@@ -1,0 +1,500 @@
+"""The SQL agent's pipeline: one question in, one verified statement run, or a refusal.
+
+The steps (docs/sql-agent-plan.md):
+
+1. Question. A follow-up is restated as one complete question (model: ``sql-question``).
+2-5. The writer (model: ``sql-writer``) picks views, loads semantics, resolves codes with its tools
+   and gives a structured answer: the SQL and the views used.
+6. Static check. The writer's answer goes through an output function that runs checks 1 to 7. A
+   failure goes back to the model as a retry.
+7. Evaluation. Checks 8 to 10 run in the proxy (no model). Then the evaluator (model:
+   ``sql-evaluator``) back-translates in TWO calls: the first sees only the SQL and the semantics and
+   says what the SQL returns; the second compares that text with the question and judges the view
+   choice. Verdict: pass, fail or unsure.
+8. Run. Only this code, never a model, asks the proxy to run the statement, and only after a pass.
+
+On a fail the reason goes back to the writer for ONE repair, and the new statement is checked again
+in full. On a second fail, on unsure, or when the model or the proxy does not answer, nothing runs
+and the user is told why: the pipeline fails closed.
+
+The result is one JSON object (the run's answer text). It never holds a row.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+from pydantic_ai import Agent, ModelRetry, RunContext, UsageLimits
+from pydantic_ai.exceptions import UsageLimitExceeded
+from pydantic_ai.messages import ModelMessage
+
+from decode.agent.deps import AgentDeps
+from decode.config.settings import settings
+from decode.runtime.events import event_writer
+from decode.tools import sql as tools
+from decode.tools.agent import run_subagent
+from sqlcheck import checks
+from sqlcheck.index import Index
+
+logger = logging.getLogger(__name__)
+
+PROMPT_VERSION = "1"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
+BACK_TRANSLATION = "back_translation"
+VIEW_CHOICE = "view_choice"
+
+TAG_VIEW = "view not found"
+TAG_MEANING = "meaning missing"
+TAG_WRITER = "writer error"
+TAG_EVALUATOR = "evaluator miss"  # set when a user marks a passed answer as wrong
+TAG_DATA = "data"
+TAGS = (TAG_VIEW, TAG_MEANING, TAG_WRITER, TAG_EVALUATOR, TAG_DATA)
+
+NOT_AVAILABLE = "The data service is not available now. Nothing was run. Try again later."
+MODEL_FAILED = "The model did not give a usable answer. Nothing was run."
+
+
+class WriterOutput(BaseModel):
+    """The writer's structured answer: a statement, or why there is none."""
+
+    answerable: bool = Field(description="False when no statement must be written.")
+    sql: str = Field("", description="The one PostgreSQL SELECT. Empty when answerable is false.")
+    views_used: list[str] = Field(
+        default_factory=list, description="The views the statement reads."
+    )
+    dropped_filters: list[str] = Field(
+        default_factory=list,
+        description="Views whose default filter the question itself asked to drop. Usually empty.",
+    )
+    reason: str = Field(
+        "", description="When answerable is false: one or two sentences for the user."
+    )
+    failure_tag: Literal["", "view not found", "meaning missing", "data"] = Field(
+        "", description="When answerable is false: which kind of refusal it is."
+    )
+
+
+class Judgement(BaseModel):
+    """The evaluator's second call: the description against the question, and the view choice."""
+
+    back_translation: Literal["pass", "fail", "unsure"]
+    view_choice: Literal["pass", "fail", "unsure"]
+    reason: str
+
+
+@dataclass
+class Verdict:
+    verdict: Literal["pass", "fail", "unsure"]
+    reason: str
+    failed_checks: list[str] = field(default_factory=list)
+
+
+class Unavailable(Exception):
+    """The proxy did not answer: fail closed."""
+
+
+# --- prompts built by code ---------------------------------------------------------------------------
+
+
+def restate_prompt(history: list[str], follow_up: str) -> str:
+    earlier = "\n".join(f"{n}. {text}" for n, text in enumerate(history, start=1))
+    return f"Earlier questions:\n{earlier}\n\nFollow-up:\n{follow_up}"
+
+
+def describe_prompt(sql: str, semantics: str, code_meanings: str) -> str:
+    """The prompt of the evaluator's FIRST call. It has no question argument on purpose: the model
+    that says what the SQL returns must not see the question."""
+    codes = f"\n\nCode meanings:\n{code_meanings}" if code_meanings else ""
+    return f"Task DESCRIBE.\n\nStatement:\n{sql}\n\nMeaning of the views and columns:\n{semantics}{codes}"
+
+
+def compare_prompt(
+    question: str,
+    description: str,
+    views: list[str],
+    applied: list[str],
+    dropped: list[str],
+    cards: str,
+) -> str:
+    """The prompt of the evaluator's SECOND call: the question against the first call's description."""
+    return (
+        "Task COMPARE.\n\n"
+        f"Question:\n{question}\n\n"
+        f"What the statement returns:\n{description}\n\n"
+        f"Views it reads: {', '.join(views)}\n"
+        f"Default filters it applies: {'; '.join(applied) or 'none'}\n"
+        f"Default filters it drops: {', '.join(dropped) or 'none'}\n\n"
+        f"All views:\n{cards}"
+    )
+
+
+def repair_prompt(verdict: Verdict) -> str:
+    checks_text = ", ".join(verdict.failed_checks) or "none named"
+    return (
+        "The evaluation agent rejected your statement.\n"
+        f"Reason: {verdict.reason}\nFailed checks: {checks_text}\n"
+        "Correct exactly this and give the whole answer again. If the question cannot be answered "
+        "from the views, answer with answerable false."
+    )
+
+
+# --- the pipeline -------------------------------------------------------------------------------------
+
+
+class Pipeline:
+    def __init__(
+        self,
+        agent: Agent[AgentDeps, Any],
+        deps: AgentDeps,
+        *,
+        events_jsonl: Path | None = None,
+        max_requests: int | None = None,
+        messages: list[ModelMessage] | None = None,
+    ) -> None:
+        self.agent = agent
+        self.deps = deps
+        self.events_jsonl = events_jsonl
+        self.max_requests = max_requests or settings.sql_writer_max_requests
+        self.messages = (
+            messages if messages is not None else []
+        )  # every model message, for the cost
+        self.index: Index | None = None
+
+    def log(self, step: str, **data: Any) -> None:
+        """One line of the pipeline's own steps in the run's event log. The evals read these lines."""
+        logger.debug("sql pipeline %s %s", step, data)
+        if self.events_jsonl is None:
+            return
+        record = {"type": "pipeline", "step": step, "at": round(time.time(), 3), **data}
+        try:
+            self.events_jsonl.parent.mkdir(parents=True, exist_ok=True)
+            with self.events_jsonl.open("a", encoding="utf-8") as out:
+                out.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except OSError:
+            logger.warning(
+                "could not append to the events log %s", self.events_jsonl, exc_info=True
+            )
+
+    async def _child(self, persona: str, prompt: str, output_type: Any = None) -> Any:
+        """One subagent call with fresh context: it sees ``prompt`` and its own persona, nothing else."""
+        result = await run_subagent(
+            SimpleNamespace(deps=self.deps),  # type: ignore[arg-type]
+            persona,
+            prompt,
+            output_type=output_type,
+        )
+        self.messages.extend(result.new_messages())
+        return result.output
+
+    # step 1
+    async def restate(self, question: str, history: list[str]) -> str:
+        if not history:
+            return question
+        restated = str(await self._child("sql-question", restate_prompt(history, question))).strip()
+        return restated or question
+
+    # steps 2 to 6
+    async def write(
+        self, prompt: str, history: list[ModelMessage] | None = None
+    ) -> tuple[WriterOutput, list[ModelMessage]]:
+        """Run the writer. Its answer passes through the static checks before it is accepted."""
+        index = self.index
+        assert index is not None
+        pipeline = self
+
+        def give_answer(ctx: RunContext[AgentDeps], answer: WriterOutput) -> WriterOutput:
+            """Give your answer: the statement, or why there is none."""
+            del ctx
+            if not answer.answerable:
+                if not answer.reason.strip() or not answer.failure_tag:
+                    raise ModelRetry("With answerable false, give a reason and a failure_tag.")
+                pipeline.log("writer_refused", tag=answer.failure_tag)
+                return answer
+            report = checks.static_checks(
+                answer.sql,
+                index,
+                dropped_filters=answer.dropped_filters,
+                max_rows=settings.sql_max_rows,
+            )
+            pipeline.log("static_check", ok=report.ok, failed=report.failed(), sql=answer.sql)
+            if report.failures:
+                lines = "\n".join(f"- {f.check}: {f.message}" for f in report.failures)
+                raise ModelRetry(
+                    f"The static check failed. Correct the statement and give the whole answer again.\n{lines}"
+                )
+            answer.views_used = report.views
+            return answer
+
+        extra: dict[str, Any] = {}
+        if self.events_jsonl is not None:
+            extra["event_stream_handler"] = event_writer(self.events_jsonl)
+        result = await self.agent.run(
+            prompt,
+            deps=self.deps,
+            output_type=give_answer,
+            message_history=history,
+            usage_limits=UsageLimits(request_limit=self.max_requests),
+            **extra,
+        )
+        self.messages.extend(result.new_messages())
+        return result.output, result.all_messages()
+
+    # step 7
+    async def evaluate(self, question: str, sql: str, dropped: list[str]) -> Verdict:
+        """Checks 8 to 12 on a statement. Never sees the writer's messages."""
+        index = self.index
+        assert index is not None
+        try:
+            checked = await tools.proxy_post("check", {"sql": sql, "dropped_filters": dropped})
+        except tools.ProxyError as exc:
+            raise Unavailable(str(exc)) from exc
+        if not checked["ok"]:
+            failures = checked["failures"]
+            return Verdict(
+                "fail",
+                " ".join(f["message"] for f in failures)[:900],
+                list(dict.fromkeys(f["check"] for f in failures)),
+            )
+        report = checks.static_checks(
+            sql, index, dropped_filters=dropped, max_rows=settings.sql_max_rows
+        )
+        meanings: list[str] = []
+        for view_name, column in dict.fromkeys(
+            (v.name, c) for v, c, _ in checks.code_filters(report, index)
+        ):
+            try:
+                data = await tools.proxy_get(
+                    "codes", {"view": view_name, "column": column, "q": ""}
+                )
+            except tools.ProxyError as exc:
+                raise Unavailable(str(exc)) from exc
+            values = ", ".join(f"'{c['value']}' = {c['description']}" for c in data["codes"])
+            meanings.append(f"{view_name}.{column}: {values}")
+        description = str(
+            await self._child(
+                "sql-evaluator",
+                describe_prompt(
+                    sql, tools.view_semantics(index, report.views), "\n".join(meanings)
+                ),
+            )
+        )
+        applied = [
+            f"{view.name}: {flt.column} {flt.op} '{flt.value}'"
+            for view in (index.views[name] for name in report.views)
+            for flt in view.default_filters
+            if view.name not in {d.upper() for d in dropped}
+        ]
+        judgement: Judgement = await self._child(
+            "sql-evaluator",
+            compare_prompt(
+                question, description, report.views, applied, dropped, tools.view_cards(index)
+            ),
+            output_type=Judgement,
+        )
+        self.log("back_translation", description=description[:1500])
+        failed = [
+            name
+            for name, value in (
+                (BACK_TRANSLATION, judgement.back_translation),
+                (VIEW_CHOICE, judgement.view_choice),
+            )
+            if value != "pass"
+        ]
+        values = {judgement.back_translation, judgement.view_choice}
+        verdict = "fail" if "fail" in values else "unsure" if "unsure" in values else "pass"
+        return Verdict(verdict, judgement.reason.strip()[:900], failed)
+
+    async def record(self, sql: str, dropped: list[str], verdict: Verdict) -> Verdict:
+        """Give the verdict to the proxy. The proxy's answer is the verdict that counts."""
+        try:
+            entry = await tools.proxy_post(
+                "verdict", {"sql": sql, "dropped_filters": dropped, **asdict(verdict)}
+            )
+        except tools.ProxyError as exc:
+            raise Unavailable(str(exc)) from exc
+        return Verdict(entry["verdict"], entry["reason"], list(entry["failed_checks"]))
+
+    # the whole question
+    async def answer(self, question: str, history: list[str]) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "status": "refused",
+            "question": question,
+            "restated": question,
+            "message": "",
+            "sql": "",
+            "views": [],
+            "dropped_filters": [],
+            "verdict": None,
+            "tag": "",
+            "repairs": 0,
+            "prompt_version": PROMPT_VERSION,
+            "checker_version": checks.CHECKER_VERSION,
+        }
+
+        def refuse(message: str, tag: str) -> dict[str, Any]:
+            out.update(status="refused", message=message, tag=tag)
+            self.log("refused", tag=tag, message=message)
+            return out
+
+        try:
+            try:
+                self.index = await tools.load_index()
+            except tools.ProxyError as exc:
+                raise Unavailable(str(exc)) from exc
+            out["semantic_version"] = self.index.version
+            out["restated"] = restated = await self.restate(question, history)
+            if history:
+                self.log("restated", question=restated)
+
+            # Before the writer: an equal question that was verified under the same versions. The
+            # proxy runs its statement again for fresh rows; no model sees that statement.
+            stamp = {"prompt_version": PROMPT_VERSION, "model": settings.active_model}
+            try:
+                hit = await tools.proxy_post(
+                    "cached", {"question": restated, **stamp}, timeout=120.0
+                )
+            except tools.ProxyError as exc:
+                raise Unavailable(str(exc)) from exc
+            if hit.get("hit"):
+                self.log("cache_hit", sql=hit["sql"], status=hit["status"])
+                out.update(
+                    sql=hit["sql"],
+                    dropped_filters=hit["dropped_filters"],
+                    verdict=hit["verdict"],
+                    cached=True,
+                    views=checks.static_checks(
+                        hit["sql"],
+                        self.index,
+                        dropped_filters=hit["dropped_filters"],
+                        max_rows=settings.sql_max_rows,
+                    ).views,
+                )
+                if hit["status"] == "ok":
+                    out.update(status="answered", row_count=hit["row_count"], lane="short")
+                else:
+                    out.update(status="queued", lane="long", job_id=hit.get("job_id", ""))
+                return out
+
+            written, messages = await self.write(restated)
+            for attempt in (1, 2):
+                if not written.answerable:
+                    return refuse(written.reason.strip(), written.failure_tag or TAG_MEANING)
+                out.update(
+                    sql=written.sql,
+                    views=written.views_used,
+                    dropped_filters=written.dropped_filters,
+                )
+                verdict = await self.record(
+                    written.sql,
+                    written.dropped_filters,
+                    await self.evaluate(restated, written.sql, written.dropped_filters),
+                )
+                out["verdict"] = asdict(verdict)
+                self.log("verdict", attempt=attempt, sql=written.sql, **asdict(verdict))
+                if verdict.verdict == "pass":
+                    break
+                if verdict.verdict == "unsure":
+                    return refuse(
+                        f"The check could not confirm the statement: {verdict.reason}", TAG_MEANING
+                    )
+                if attempt == 2:
+                    return refuse(
+                        f"The statement failed the check twice, so it was not run: {verdict.reason}",
+                        TAG_WRITER,
+                    )
+                out["repairs"] = 1
+                written, messages = await self.write(repair_prompt(verdict), messages)
+
+            try:
+                ran = await tools.proxy_post(
+                    "run",
+                    {
+                        "sql": written.sql,
+                        "dropped_filters": written.dropped_filters,
+                        "question": restated,
+                        **stamp,
+                    },
+                    timeout=120.0,
+                )
+            except tools.ProxyError as exc:
+                raise Unavailable(str(exc)) from exc
+            self.log("run", **{k: ran.get(k) for k in ("status", "row_count", "error", "lane")})
+            if ran["status"] == "ok":
+                out.update(
+                    status="answered", row_count=ran["row_count"], lane=ran.get("lane", "short")
+                )
+            elif ran["status"] == "queued":
+                out.update(status="queued", lane="long", job_id=ran.get("job_id", ""))
+            else:
+                return refuse(
+                    f"The statement was not run: {ran.get('error') or ran['status']}", TAG_DATA
+                )
+            return out
+        except Unavailable as exc:
+            logger.warning("the proxy did not answer: %s", exc)
+            return refuse(NOT_AVAILABLE, TAG_DATA)
+        except UsageLimitExceeded:
+            return refuse("The question needed too many steps. Nothing was run.", TAG_WRITER)
+        except Exception:
+            # A model error, a timeout, a bad output: no path may return unverified SQL.
+            logger.warning("the SQL pipeline failed; refusing", exc_info=True)
+            return refuse(MODEL_FAILED, TAG_WRITER)
+
+    async def evaluate_only(self, question: str, sql: str, dropped: list[str]) -> dict[str, Any]:
+        """The evaluator alone, for the checks on the evaluation. Nothing is run."""
+        try:
+            self.index = await tools.load_index()
+            verdict = await self.evaluate(question, sql, dropped)
+        except (Unavailable, tools.ProxyError):
+            verdict = Verdict("unsure", NOT_AVAILABLE, [])
+        except Exception:
+            logger.warning("the evaluator failed", exc_info=True)
+            verdict = Verdict("unsure", MODEL_FAILED, [])
+        self.log("verdict", attempt=1, sql=sql, **asdict(verdict))
+        return {"status": "evaluated", "verdict": asdict(verdict)}
+
+
+def parse_task(task: str) -> dict[str, Any]:
+    """A task is a plain question, or a JSON object: ``{"question", "history", "mode", "sql", ...}``."""
+    text = task.strip()
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+        except ValueError:
+            data = None
+        if isinstance(data, dict) and isinstance(data.get("question"), str):
+            return data
+    return {"question": text}
+
+
+async def run_question(
+    task: str,
+    *,
+    agent: Agent[AgentDeps, Any],
+    deps: AgentDeps,
+    events_jsonl: Path | None = None,
+    max_requests: int | None = None,
+    messages: list[ModelMessage] | None = None,
+) -> str:
+    """Run one task through the pipeline and return its result as JSON text."""
+    data = parse_task(task)
+    pipeline = Pipeline(
+        agent, deps, events_jsonl=events_jsonl, max_requests=max_requests, messages=messages
+    )
+    if data.get("mode") == "evaluate":
+        result = await pipeline.evaluate_only(
+            data["question"],
+            str(data.get("sql", "")),
+            [str(d) for d in data.get("dropped_filters") or []],
+        )
+    else:
+        history = [str(h) for h in data.get("history") or [] if str(h).strip()]
+        result = await pipeline.answer(data["question"], history)
+    result["model"] = settings.active_model if hasattr(settings, "active_model") else ""
+    return json.dumps(result, ensure_ascii=False)

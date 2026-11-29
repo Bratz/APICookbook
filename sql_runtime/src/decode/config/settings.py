@@ -232,6 +232,13 @@ class Settings(BaseSettings):
     sql_proxy_url: str = ""
     # The only proxy prefix the runner accepts for a run.
     runner_proxy_prefix: str = "http://127.0.0.1:7801/r/"
+    # The largest LIMIT a statement may ask for (the long lane's row cap; the proxy enforces its own).
+    sql_max_rows: int = Field(100000, gt=0)
+    # The model-request cap of the writer for one question, when ``--max-requests`` is not given.
+    sql_writer_max_requests: int = Field(15, gt=0)
+    # Emit OpenTelemetry spans for model requests and tool calls. They go to the tracer provider the
+    # process has; with only the API package installed that is a no-op.
+    sql_otel: bool = False
     # --- APICookbook fork (F1): the runner on the sandbox host (``python -m decode.runner``) ---
     # The shared secret cookbook-api sends as ``Authorization: Bearer …``; empty refuses to start.
     runner_token: SecretStr = SecretStr("")

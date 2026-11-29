@@ -90,7 +90,7 @@ async def test_restrict_to_active_agent_hides_disallowed_tools():
     from decode.agents.loader import load_agent
     from decode.tools.registry import _restrict_to_active_agent
 
-    sql = load_agent("sql")
+    sql = load_agent("sql-writer")
 
     class _Ctx:
         deps = type("D", (), {"active_agent": sql})()

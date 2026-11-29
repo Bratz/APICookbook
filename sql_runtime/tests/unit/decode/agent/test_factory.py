@@ -231,7 +231,7 @@ async def test_a_built_agent_sends_exactly_one_system_message_on_the_wire(tmp_pa
     system_messages = [m for m in requests[0]["messages"] if m["role"] == "system"]
     assert len(system_messages) == 1, requests[0]["messages"]
     # ...and it really is the whole assembled block: base prompt + the memory layered on top.
-    assert "sql agent" in system_messages[0]["content"].lower()
+    assert "one verified read-only postgresql select" in system_messages[0]["content"].lower()
     assert "PROJECT RULE: run the tests" in system_messages[0]["content"]
 
 
@@ -249,7 +249,7 @@ async def test_memory_is_injected_into_the_first_request_instructions(tmp_path, 
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
     # Both the static base prompt and the injected memory ride in the same instructions block.
-    assert "sql agent" in first.instructions.lower()
+    assert "one verified read-only postgresql select" in first.instructions.lower()
     assert "PROJECT RULE: always run the tests" in first.instructions
     assert f"# From {tmp_path / 'AGENTS.md'}" in first.instructions
 
@@ -442,7 +442,7 @@ async def test_no_memory_files_yields_only_the_static_base(tmp_path, mocker):
     first = result.all_messages()[0]
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
-    assert "sql agent" in first.instructions.lower()
+    assert "one verified read-only postgresql select" in first.instructions.lower()
     assert "# From" not in first.instructions
 
 
@@ -472,7 +472,7 @@ async def test_tool_visibility_follows_the_active_agent_per_run_without_rebuild(
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()  # built ONCE
-    sql = load_agent("sql")
+    sql = load_agent("sql-writer")
 
     with agent.override(model=TestModel(custom_output_text="ok")):
         helper_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=HELPER))
@@ -500,7 +500,7 @@ async def test_active_agent_prompt_is_injected_into_the_run_instructions(tmp_pat
     # A distinctive line from the reviewer (a test persona) body rides in the same instructions block.
     assert "reviewer test agent" in first.instructions
     # The static base prompt is still present alongside it.
-    assert "sql agent" in first.instructions.lower()
+    assert "one verified read-only postgresql select" in first.instructions.lower()
 
 
 async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_path, mocker):
@@ -508,7 +508,7 @@ async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_pa
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()  # built ONCE
-    sql = load_agent("sql")
+    sql = load_agent("sql-writer")
 
     with agent.override(model=TestModel(call_tools=[], custom_output_text="ok")):
         first_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=REVIEWER))
@@ -519,7 +519,7 @@ async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_pa
     assert isinstance(first, ModelRequest)
     assert isinstance(second, ModelRequest)
     assert "reviewer test agent" in (first.instructions or "")
-    assert "You are the SQL agent" in (second.instructions or "")
+    assert "You write ONE PostgreSQL SELECT" in (second.instructions or "")
     assert "reviewer test agent" not in (second.instructions or "")
 
 

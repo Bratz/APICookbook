@@ -27,7 +27,7 @@ ASK_USER_TOOL_NAME = "ask_user"
 # The message fed back to the model when no human can answer (headless run / cancelled prompt).
 _NO_INTERACTIVE_USER_MESSAGE = (
     "No interactive user is attached, so the question could not be answered. "
-    "Proceed without asking the user, or make a reasonable assumption and state it."
+    "Do not guess a reading: answer that the question is not clear."
 )
 
 
@@ -157,7 +157,7 @@ async def ask_through_proxy(
     """
     base = settings.sql_proxy_url.rstrip("/")
     if not base:
-        return "No user can answer in this run. Decide yourself and state the assumption."
+        return "No user can answer in this run. Do not guess a reading: answer that the question is not clear."
     try:
         async with httpx.AsyncClient(timeout=QUESTION_WAIT_S) as client:
             response = await client.post(

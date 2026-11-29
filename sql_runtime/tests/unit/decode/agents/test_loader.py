@@ -24,14 +24,14 @@ _REMOVED_NAMES = {"build", "plan", "explore", "code-reviewer"}
 def test_load_builtin_agents_returns_the_sql_persona():
     agents = loader.load_builtin_agents()
 
-    assert "sql" in agents
+    assert "sql-writer" in agents
     assert not _REMOVED_NAMES & set(agents)
     assert all(isinstance(a, AgentDef) for a in agents.values())
     assert all(name == agent.name for name, agent in agents.items())
 
 
 def test_sql_agent_is_a_default_mode_primary_with_ask_user():
-    sql = loader.load_agent("sql")
+    sql = loader.load_agent("sql-writer")
 
     assert sql.mode is PermissionMode.DEFAULT
     assert sql.subagent is False
@@ -47,7 +47,7 @@ def test_builtin_files_are_packaged_data_not_a_repo_path():
     files = importlib.resources.files("decode.agents.builtin")
     names = {entry.name for entry in files.iterdir() if entry.name.endswith(".md")}
 
-    assert "sql.md" in names
+    assert "sql-writer.md" in names
     assert not {f"{name}.md" for name in _REMOVED_NAMES} & names
     # Each is readable as package data.
     for md in names:
@@ -82,9 +82,9 @@ def test_load_builtin_agents_is_independent_per_call():
 
 
 def test_load_primary_agent_returns_a_primary():
-    sql = loader.load_primary_agent("sql")
+    sql = loader.load_primary_agent("sql-writer")
 
-    assert sql.name == "sql"
+    assert sql.name == "sql-writer"
     assert sql.subagent is False
 
 

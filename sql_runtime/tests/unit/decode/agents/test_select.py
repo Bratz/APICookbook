@@ -85,7 +85,7 @@ def test_select_sql_resets_the_gate_mode_to_default():
     gate = PermissionGate(PermissionMode.PLAN)  # start somewhere else
     deps = _deps(gate)
 
-    select_agent("sql", deps=deps, gate=gate)
+    select_agent("sql-writer", deps=deps, gate=gate)
 
     assert gate.mode is PermissionMode.DEFAULT
 
@@ -109,7 +109,7 @@ def test_selecting_a_new_agent_replaces_the_prior_agents_rules():
     select_agent("reviewer", deps=deps, gate=gate)
     assert gate.check(_bash("git diff")).outcome is PermissionOutcome.ALLOW
 
-    select_agent("sql", deps=deps, gate=gate)  # sql (a primary) carries no git rule
+    select_agent("sql-writer", deps=deps, gate=gate)  # sql (a primary) carries no git rule
 
     assert gate.check(_bash("git diff")).outcome is PermissionOutcome.ASK
 
@@ -122,7 +122,7 @@ def test_select_unknown_agent_raises_value_error_listing_available_agents():
         select_agent("nope", deps=deps, gate=gate)
 
     # The deps / gate are left untouched by a failed selection (sql default, DEFAULT mode).
-    assert deps.active_agent.name == "sql"
+    assert deps.active_agent.name == "sql-writer"
     assert gate.mode is PermissionMode.DEFAULT
 
 
@@ -137,5 +137,5 @@ def test_select_a_subagent_is_rejected_and_leaves_state_untouched():
         select_agent("helper", deps=deps, gate=gate)
 
     assert "available agents: planner, reviewer, sql" in str(excinfo.value)
-    assert deps.active_agent.name == "sql"  # untouched — still the default persona
+    assert deps.active_agent.name == "sql-writer"  # untouched — still the default persona
     assert gate.mode is PermissionMode.DEFAULT

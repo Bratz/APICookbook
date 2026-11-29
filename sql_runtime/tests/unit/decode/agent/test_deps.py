@@ -108,7 +108,7 @@ def test_agent_deps_active_agent_defaults_to_sql(mocker):
         resolve_user_question=_user_resolver,
     )
 
-    assert deps.active_agent.name == "sql"
+    assert deps.active_agent.name == "sql-writer"
 
 
 def test_agent_deps_active_agent_is_mutable(mocker):
@@ -120,7 +120,7 @@ def test_agent_deps_active_agent_is_mutable(mocker):
         resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
-    other = dataclasses.replace(load_agent("sql"), name="other")
+    other = dataclasses.replace(load_agent("sql-writer"), name="other")
 
     deps.active_agent = other
 
@@ -128,7 +128,7 @@ def test_agent_deps_active_agent_is_mutable(mocker):
 
 
 def test_agent_deps_carries_a_supplied_active_agent():
-    other = dataclasses.replace(load_agent("sql"), name="other")
+    other = dataclasses.replace(load_agent("sql-writer"), name="other")
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,

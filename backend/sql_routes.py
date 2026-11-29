@@ -23,14 +23,17 @@ import logging
 import os
 import secrets
 import time
-from dataclasses import dataclass
+import uuid
+from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+import httpx
 from decode.semantics import ossie
 from decode.semantics.store import SemanticStore, StoreError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from backend import sql_proxy
 
@@ -345,6 +348,228 @@ def job_rows(job_id: str, offset: int = 0, limit: int = 1000, user: User = Depen
 def cancel_job(job_id: str, user: User = Depends(current_user)) -> Any:
     if not sql_proxy.cancel_job(job_id, user.name):
         raise HTTPException(status_code=404, detail="No queued or running job with this id.")
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- the chat
+
+MAX_QUESTION_CHARS = 2000
+HISTORY_TURNS = 5  # how many earlier questions a follow-up is restated from
+POLL_S = 0.5
+PING_S = 15.0
+RUN_MAX_S = float(os.environ.get("SQL_RUN_MAX_S", "180"))  # a question that takes longer is stopped
+NOT_AVAILABLE = "The service is not available now. Nothing was run. Try again later."
+STEP_TEXT = {
+    "list_views": "Reading the list of views",
+    "get_view_semantics": "Reading the meaning of the chosen views",
+    "get_join_path": "Looking up the approved joins",
+    "lookup_codes": "Looking up code values",
+    "ask_user": "Asking you a question",
+    "static_check": "Checking the statement",
+    "back_translation": "Comparing the statement with your question",
+    "verdict": "Recording the check's verdict",
+    "cache_hit": "Using a statement that was verified before",
+    "run": "Running the statement",
+}
+
+
+@dataclass
+class Turn:
+    """One question of one user, from the start of its run to its answer."""
+
+    run_id: str
+    user: str
+    session_id: str
+    question: str
+    token: str  # the proxy run's token
+    started: float = field(default_factory=time.time)
+    answer: Optional[dict[str, Any]] = None
+
+
+_TURNS: dict[str, Turn] = {}
+_SESSIONS: dict[tuple[str, str], list[str]] = {}  # (user, session id) -> the complete questions asked so far
+
+
+def _append(name: str, record: dict[str, Any]) -> None:
+    """One JSON line in ``<data dir>/logs/<name>``. A log that cannot be written never stops an answer."""
+    try:
+        path = data_dir() / "logs" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as out:
+            out.write(json.dumps({"at": round(time.time(), 3), **record}, ensure_ascii=False) + "\n")
+    except OSError:
+        logger.warning("could not write the log %s", name, exc_info=True)
+
+
+async def _runner(method: str, path: str, body: Any = None) -> httpx.Response:
+    """One call to the SQL runner (a seam: the tests put a scripted runner here)."""
+    url = os.environ.get("SQL_RUNNER_URL", "http://127.0.0.1:7800").rstrip("/")
+    token = os.environ.get("SQL_RUNNER_TOKEN", "")
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        return await client.request(method, f"{url}{path}", json=body, headers={"Authorization": f"Bearer {token}"})
+
+
+def _sse(event: str, data: Any) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+def _step_text(event: dict[str, Any]) -> Optional[str]:
+    name = event.get("tool") if event.get("type") == "tool_call" else event.get("step") if event.get("type") == "pipeline" else None
+    return STEP_TEXT.get(str(name))
+
+
+def stamp_of(result: dict[str, Any]) -> dict[str, str]:
+    """The version stamp of an answer: it is on every log line and every answer."""
+    return {"semantic": str(result.get("semantic_version", "")), "prompt": str(result.get("prompt_version", "")),
+            "model": str(result.get("model", "")), "checker": str(result.get("checker_version", "")),
+            "test_data": sql_proxy.TEST_DATA_VERSION}
+
+
+def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: Optional[dict[str, Any]]) -> dict[str, Any]:
+    """Build the answer for the browser, log it, and queue it for the analysts if it is a refusal."""
+    answer: dict[str, Any] = {
+        "run_id": turn.run_id, "status": result.get("status", "refused"), "message": result.get("message", ""),
+        "question": turn.question, "restated": result.get("restated", turn.question),
+        "sql": result.get("sql", ""), "views": result.get("views", []), "filters": [],
+        "verdict": result.get("verdict"), "tag": result.get("tag", ""), "cached": bool(result.get("cached")),
+        "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [],
+    }
+    if answer["status"] == "answered":
+        if run.result is None:  # the pipeline says "answered" but the proxy holds no rows: never trust that
+            answer.update(status="refused", message=NOT_AVAILABLE, tag="data")
+        else:
+            answer.update({k: run.result[k] for k in ("sql", "views", "filters", "columns", "rows", "masked")})
+    elif answer["status"] == "queued":
+        job = sql_proxy.job_status(run.job_id, turn.user) if run.job_id else None
+        if job is None:
+            answer.update(status="refused", message=NOT_AVAILABLE, tag="data")
+        else:
+            answer.update(job_id=run.job_id, sql=job["sql"], views=job["views"], filters=job["filters"])
+    elif answer["status"] != "refused":
+        answer.update(status="refused", message=NOT_AVAILABLE, tag="data")
+    turn.answer = answer
+    usage = summary or {}
+    logged = {k: answer[k] for k in ("run_id", "status", "question", "restated", "sql", "views", "verdict", "tag", "cached", "stamp")}
+    logged.update(user=turn.user, session_id=turn.session_id, row_count=len(answer["rows"]),
+                  seconds=round(time.time() - turn.started, 2), cost_usd=usage.get("cost_usd"),
+                  requests=usage.get("requests"), message=answer["message"])
+    _append("questions.jsonl", logged)
+    if answer["status"] == "refused":
+        _append("queue.jsonl", {**logged, "source": "refusal"})
+    if answer["status"] in ("answered", "queued"):
+        _SESSIONS.setdefault((turn.user, turn.session_id), []).append(answer["restated"])
+    return answer
+
+
+async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> AsyncIterator[str]:
+    """One question, live: start the run, pass on its steps and its clarifying question, then the answer.
+    Whatever goes wrong, the user gets a refusal and nothing unverified runs."""
+    yield _sse("run", {"run_id": turn.run_id, "session_id": turn.session_id})
+    result: dict[str, Any] = {"status": "refused", "message": NOT_AVAILABLE, "tag": "data"}
+    summary = None
+    runner_id = ""
+    try:
+        task = json.dumps({"question": turn.question, "history": history})
+        proxy_url = f"{os.environ.get('SQL_PROXY_URL_FOR_RUNS', 'http://127.0.0.1:7801').rstrip('/')}/r/{run.token}"
+        started = await _runner("POST", "/runs", {"task": task, "proxy_url": proxy_url, **({"model": m} if (m := os.environ.get("SQL_MODEL")) else {})})
+        if started.status_code != 202:
+            raise RuntimeError(f"the runner answered {started.status_code}")
+        runner_id = started.json()["id"]
+        cursor, asked, last_sent = 0, set(), time.monotonic()
+        while time.time() - turn.started < RUN_MAX_S:
+            page = (await _runner("GET", f"/runs/{runner_id}/events?after={cursor}")).json()
+            cursor = page.get("next", cursor)
+            out = []
+            for event in page.get("events", []):
+                if event.get("type") == "pipeline" and event.get("step") == "restated":
+                    out.append(_sse("restated", {"question": event.get("question", "")}))
+                elif text := _step_text(event):
+                    out.append(_sse("step", {"text": text}))
+            for question in run.questions.values():
+                if question.id not in asked:
+                    asked.add(question.id)
+                    out.append(_sse("question", {"id": question.id, "question": question.question, "options": question.options}))
+            for chunk in out:
+                yield chunk
+            if out:
+                last_sent = time.monotonic()
+            if page.get("status") != "running" and not page.get("events"):
+                final = (await _runner("GET", f"/runs/{runner_id}")).json()
+                summary = final.get("summary")
+                text = str(final.get("answer") or "").strip()
+                parsed = json.loads(text[text.index("{"):]) if "{" in text else None
+                if isinstance(parsed, dict) and final.get("exit_code") == 0:
+                    result = parsed
+                break
+            if time.monotonic() - last_sent > PING_S:
+                yield ": ping\n\n"
+                last_sent = time.monotonic()
+            await asyncio.sleep(POLL_S)
+        else:
+            with contextlib.suppress(Exception):
+                await _runner("DELETE", f"/runs/{runner_id}")
+            result = {"status": "refused", "message": "The question took too long. Nothing was run.", "tag": "data"}
+    except Exception:
+        logger.warning("the question %s failed; refusing", turn.run_id, exc_info=True)
+    finally:
+        answer = _finish(turn, run, result, summary)
+        sql_proxy.end_run(run.token)
+    yield _sse("answer", answer)
+
+
+@app.post("/sql/ask")
+async def ask(request: Request, user: User = Depends(current_user)) -> StreamingResponse:
+    data = await _json(request)
+    question = str(data.get("question", "")).strip()
+    if not question or len(question) > MAX_QUESTION_CHARS:
+        raise HTTPException(status_code=400, detail=f"The question must have 1 to {MAX_QUESTION_CHARS} characters.")
+    try:
+        index = store().index()
+    except StoreError:
+        raise HTTPException(status_code=503, detail="No semantic version is published yet.") from None
+    session_id = str(data.get("session_id") or "")
+    if (user.name, session_id) not in _SESSIONS:
+        session_id = uuid.uuid4().hex[:16]
+        _SESSIONS[(user.name, session_id)] = []
+    history = _SESSIONS[(user.name, session_id)][-HISTORY_TURNS:]
+    run = sql_proxy.new_run(user.name, user.role, index, question=question)
+    turn = Turn(run_id=uuid.uuid4().hex[:16], user=user.name, session_id=session_id, question=question, token=run.token)
+    _TURNS[turn.run_id] = turn
+    for old in [i for i, item in _TURNS.items() if time.time() - item.started > 24 * 3600]:
+        _TURNS.pop(old, None)
+    return StreamingResponse(_stream(turn, run, list(history)), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def _turn_of(run_id: str, user: User) -> Turn:
+    turn = _TURNS.get(run_id)
+    if turn is None or turn.user != user.name:
+        raise HTTPException(status_code=404, detail="No such question.")
+    return turn
+
+
+@app.post("/sql/runs/{run_id}/questions/{question_id}")
+async def answer_question(run_id: str, question_id: str, request: Request, user: User = Depends(current_user)) -> Any:
+    """The user's answer to the clarifying question of their own run."""
+    data = await _json(request)
+    turn = _turn_of(run_id, user)
+    if not str(data.get("answer", "")).strip() or not sql_proxy.answer_question(turn.token, question_id, str(data["answer"])):
+        raise HTTPException(status_code=409, detail="This question is not open any more.")
+    return {"ok": True}
+
+
+@app.post("/sql/feedback")
+async def feedback(request: Request, user: User = Depends(current_user)) -> Any:
+    """The user marks an answer as wrong. It goes to the queue that the analysts and QA read."""
+    data = await _json(request)
+    turn = _turn_of(str(data.get("run_id", "")), user)
+    if turn.answer is None:
+        raise HTTPException(status_code=409, detail="This question has no answer yet.")
+    answer = turn.answer
+    # A wrong answer that the evaluator passed is an evaluator miss; a refusal keeps its own tag.
+    tag = "evaluator miss" if answer["status"] in ("answered", "queued") else answer["tag"]
+    _append("queue.jsonl", {**{k: answer[k] for k in ("run_id", "status", "question", "restated", "sql", "views", "verdict", "stamp")},
+                            "user": user.name, "tag": tag, "source": "user", "note": str(data.get("note", ""))[:1000]})
     return {"ok": True}
 
 

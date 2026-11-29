@@ -37,9 +37,9 @@ logger = logging.getLogger(__name__)
 
 # Static base system prompt; memory-file injection is layered on top by the instructions hook.
 _BASE_INSTRUCTIONS = (
-    "You are a SQL agent: you answer business questions about bank data with one verified "
-    "read-only PostgreSQL SELECT. You never invent a view, a column or a code value, and you "
-    "say plainly when you cannot answer."
+    "You are part of a service that answers business questions about bank data with one "
+    "verified read-only PostgreSQL SELECT. Never invent a view, a column or a code value, and "
+    "say plainly when something cannot be answered."
 )
 
 
@@ -69,6 +69,9 @@ def build_agent(*, model: str | None = None) -> Agent[AgentDeps, str | DeferredT
     # Subagent-spawn seam (ADR-0013 §6): ``run_subagent`` re-enters this Agent for every child,
     # reusing its model + client; one ``agent.override(model=…)`` covers parent + children.
     set_main_agent(agent)
+    if settings.sql_otel:
+        # pydantic-ai's own OpenTelemetry spans: one for each model request and each tool call.
+        agent.instrument = True
     logger.debug("built agent on llm_provider=%s", settings.llm_provider)
     return agent
 
@@ -158,6 +161,15 @@ def _provider_api_key(provider: Literal["gemini", "openrouter"]) -> str:
     return secret.get_secret_value()
 
 
+def _view_cards(persona: str) -> str:
+    """The view cards for the writer, from the index the pipeline loaded for this run ("" before that)."""
+    from decode.tools import sql
+
+    if persona != "sql-writer" or sql._INDEX is None:
+        return ""
+    return "View cards:\n" + sql.view_cards(sql._INDEX)
+
+
 def _register_instructions(agent: Agent[AgentDeps, str | DeferredToolRequests]) -> None:
     """Assemble the whole system prompt as ONE instructions block (ADR-0002 §8, ADR-0003 §6-7, ADR-0004 §1,§9).
 
@@ -177,5 +189,8 @@ def _register_instructions(agent: Agent[AgentDeps, str | DeferredToolRequests]) 
             _BASE_INSTRUCTIONS,
             ctx.deps.active_agent.prompt,
             assemble_memory(harness_home),
+            # LAST, and the same text for every question of a role: with the rest of the
+            # instructions it is the prefix the provider caches (anthropic_cache_instructions).
+            _view_cards(ctx.deps.active_agent.name),
         )
         return "\n\n".join(part for part in parts if part)

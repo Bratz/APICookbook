@@ -8,6 +8,7 @@ call belongs to one question of one signed-in user and stops working when the ru
     POST /r/<token>/check      checks 1 to 10 on a statement; never rows
     POST /r/<token>/verdict    the evaluator's verdict on a statement
     POST /r/<token>/run        run a statement that has a pass verdict; never rows
+    POST /r/<token>/cached     run the verified statement of an earlier, equal question, if there is one
     POST /r/<token>/_ask       one clarifying question for the user
 
 The proxy does not trust the agent. It parses every statement, runs the seven static checks again,
@@ -73,6 +74,7 @@ class Limits:
 
 LIMITS = Limits()
 DATABASE_URL = _env("SQL_DATABASE_URL", "")  # the read-only user of this bank project
+TEST_DATA_VERSION = _env("SQL_TEST_DATA_VERSION", "")  # part of the version stamp; empty outside tests and evals
 DATA_DIR = Path(_env("SQL_DATA_DIR", "sql_data"))
 
 
@@ -136,6 +138,7 @@ class SqlRun:
     questions: dict[str, HeldQuestion] = field(default_factory=dict)
     result: Optional[dict[str, Any]] = None  # the short-lane answer for the user: columns, rows, sql, ...
     job_id: str = ""
+    cached: bool = False  # the answer came from the verified statement cache
 
     @property
     def alive(self) -> bool:
@@ -385,10 +388,73 @@ async def verdict(token: str, request: Request) -> Any:
 async def run_statement(token: str, request: Request) -> Any:
     """Run a statement. The answer never holds rows: a status, a row count and error text."""
     run = _run_or_404(token)
-    sql, dropped = _sql_and_dropped(await _body(request))
+    data = await _body(request)
+    sql, dropped = _sql_and_dropped(data)
     out = await execute(run, sql, dropped, verified=False)
     run.checks_log.append({"step": "run", "sql": sql, **out})
+    if out["status"] in ("ok", "queued") and isinstance(data.get("question"), str):
+        remember(run, data["question"], _stamp(run, data), sql, dropped)
     return out
+
+
+# ---------------------------------------------------------------- the verified statement cache
+
+def _stamp(run: SqlRun, data: dict[str, Any]) -> dict[str, str]:
+    """The version stamp: a cached statement is good only while every part is the same."""
+    return {"semantic": str(run.index.version), "checker": checks.CHECKER_VERSION,
+            "prompt": str(data.get("prompt_version", "")), "model": str(data.get("model", "")),
+            "test_data": TEST_DATA_VERSION}
+
+
+def _cache_key(question: str) -> str:
+    return " ".join(question.lower().split())
+
+
+def _cache_path() -> Path:
+    return DATA_DIR / "data" / "verified_statements.json"
+
+
+def _load_cache() -> dict[str, Any]:
+    try:
+        return json.loads(_cache_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"stamp": {}, "statements": {}}
+
+
+def remember(run: SqlRun, question: str, stamp: dict[str, str], sql: str, dropped: list[str]) -> None:
+    """Keep a verified statement for an equal question later. SQL only, never rows. A change of any
+    version empties the cache."""
+    cache = _load_cache()
+    if cache.get("stamp") != stamp:
+        cache = {"stamp": stamp, "statements": {}}
+    cache["statements"][_cache_key(question)] = {"sql": sql, "dropped_filters": dropped,
+                                                 "verdict": run.verdicts.get(_rebuilt(run, sql, dropped), {})}
+    path = _cache_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(cache, indent=1), encoding="utf-8")
+
+
+def _rebuilt(run: SqlRun, sql: str, dropped: list[str]) -> str:
+    return _static(run, sql, dropped).statement
+
+
+@proxy_app.post("/r/{token}/cached")
+async def cached(token: str, request: Request) -> Any:
+    """If an equal question was verified under the same version stamp, run its statement again for
+    fresh rows. The statement goes through checks 1 to 10 and the role's scope like any other."""
+    run = _run_or_404(token)
+    data = await _body(request)
+    cache = _load_cache()
+    entry = cache["statements"].get(_cache_key(str(data.get("question", ""))))
+    if entry is None or cache.get("stamp") != _stamp(run, data):
+        return {"hit": False}
+    out = await execute(run, entry["sql"], list(entry["dropped_filters"]), verified=True)
+    run.checks_log.append({"step": "cached", "sql": entry["sql"], **out})
+    if out["status"] not in ("ok", "queued"):
+        return {"hit": False}  # for example a view outside this user's role: go the normal way
+    run.cached = True
+    return {"hit": True, "sql": entry["sql"], "dropped_filters": entry["dropped_filters"],
+            "verdict": entry.get("verdict") or {"verdict": "pass", "reason": "", "failed_checks": []}, **out}
 
 
 async def execute(run: SqlRun, sql: str, dropped: list[str], *, verified: bool) -> dict[str, Any]:

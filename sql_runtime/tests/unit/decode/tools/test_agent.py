@@ -73,7 +73,7 @@ async def test_a_primary_persona_is_refused(main_agent, tmp_path):
         main_agent.override(model=TestModel()),
         pytest.raises(ValueError, match="not a subagent"),
     ):
-        await run_subagent(_ctx(tmp_path), "sql", "a question")  # type: ignore[arg-type]
+        await run_subagent(_ctx(tmp_path), "sql-writer", "a question")  # type: ignore[arg-type]
 
 
 async def test_an_unknown_persona_is_refused(main_agent, tmp_path):

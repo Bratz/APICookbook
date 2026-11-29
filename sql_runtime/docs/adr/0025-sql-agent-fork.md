@@ -53,3 +53,17 @@ Build & run must keep working as it does today.
    error text.
 4. `fastapi` and `uvicorn` are in the dev group, so this fork's CI tests `backend/sql_*.py`.
 5. The proxy and the routes run in one process on two ports, like the Build & run proxy.
+
+## Amendment, 2026-11-29 (S2 and S3)
+
+1. The agents are `sql-writer` (the default), `sql-evaluator` and `sql-question`. The placeholder
+   `sql.md` is gone. There is no orchestrating model: `decode/sql_pipeline.py` is the order of the steps.
+2. `runtime/headless.py` sends a run that has `SQL_PROXY_URL` through the pipeline. The run's answer
+   text is one JSON object with no rows.
+3. `run_sql` stays in the registry, and no agent lists it. Only the pipeline asks the proxy to run a
+   statement, and only after a pass verdict.
+4. The static checks run in an output function on the writer's structured answer. pydantic-ai 2.66
+   does not allow a per-run output type together with an agent-level output validator.
+5. The factory adds the view cards at the end of the writer's instructions, so they are in the
+   cached prefix. `SQL_OTEL=true` turns on pydantic-ai's OpenTelemetry spans.
+6. New settings: `SQL_MAX_ROWS`, `SQL_WRITER_MAX_REQUESTS`, `SQL_OTEL`.

@@ -237,6 +237,19 @@ async def _run_task(
     # run DID exchange are already in this list, so the summary reports what was really spent
     # (ADR-0022 §1). Bound immediately — the list is mutated in place, and a copy taken after
     # the ``with`` would only ever run on the completed path.
+    if settings.sql_proxy_url:
+        # A SQL question: the pipeline (writer, static check, evaluator, run) is the whole run. Its
+        # result is one JSON object, and it fails closed inside, so it does not raise.
+        from decode.sql_pipeline import run_question
+
+        return await run_question(
+            task,
+            agent=agent,
+            deps=deps,
+            events_jsonl=events_jsonl,
+            max_requests=max_requests,
+            messages=state.messages,
+        )
     with capture_run_messages() as messages:
         state.messages = messages
         # APICookbook fork F2b: the step log the website streams; without it the call is upstream's.

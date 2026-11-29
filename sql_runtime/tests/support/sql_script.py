@@ -1,0 +1,116 @@
+"""A scripted model that plays the SQL agents, for tests. No real model is called.
+
+It knows which agent it is from the instructions it gets, as a real model does.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import AsyncIterator
+from typing import Any
+
+from pydantic_ai.messages import ModelMessage, ModelRequest, ToolReturnPart, UserPromptPart
+from pydantic_ai.models.function import AgentInfo, DeltaToolCall
+
+QUESTION = "List the dormant accounts: show the institution and the account number."
+DORMANT = "SELECT a.INST_ID, a.ACCT_NO FROM ACCT_MASTER_V a WHERE a.ACCT_STATUS_VAL <> 'C' AND a.ACCT_STATUS_VAL = 'D' LIMIT 1000"
+ACTIVE = DORMANT.replace(
+    "= 'D'", "= 'A'"
+)  # a wrong code value: only the back-translation can see it
+NO_FILTER = (
+    "SELECT a.INST_ID, a.ACCT_NO FROM ACCT_MASTER_V a WHERE a.ACCT_STATUS_VAL = 'D' LIMIT 1000"
+)
+BAD_CODE = DORMANT.replace("= 'D'", "= 'ZZ'")
+
+
+def answer(sql: str = "", **fields: Any) -> dict[str, Any]:
+    return {
+        "answerable": bool(sql),
+        "sql": sql,
+        "views_used": ["ACCT_MASTER_V"] if sql else [],
+        **fields,
+    }
+
+
+class Script:
+    """What each agent says, in order. ``writer`` items are tool calls ``(tool, args)`` or answers."""
+
+    def __init__(self, writer: list[Any], judgements: list[dict[str, str]] | None = None) -> None:
+        self.writer = list(writer)
+        self.judgements = list(judgements or [])
+        self.prompts: dict[str, list[str]] = {
+            "writer": [],
+            "describe": [],
+            "compare": [],
+            "question": [],
+        }
+        self.instructions: list[str] = []
+
+    async def __call__(self, messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[Any]:
+        text = "\n".join(
+            str(part.content)
+            for message in messages
+            if isinstance(message, ModelRequest)
+            for part in message.parts
+            if isinstance(part, (UserPromptPart, ToolReturnPart))
+        )
+        instructions = info.instructions or ""
+        last = messages[-1].parts[-1]
+        prompt = str(last.content) if isinstance(last, (UserPromptPart, ToolReturnPart)) else ""
+        if "You write ONE PostgreSQL SELECT" in instructions:
+            self.prompts["writer"].append(text)
+            self.instructions.append(instructions)
+            step = self.writer.pop(0)
+            if isinstance(step, tuple):
+                yield {0: DeltaToolCall(name=step[0], json_args=json.dumps(step[1]))}
+            elif isinstance(step, Exception):
+                raise step
+            else:
+                yield {
+                    0: DeltaToolCall(
+                        name=info.output_tools[0].name,
+                        json_args=json.dumps(_output_args(info, step)),
+                    )
+                }
+        elif "Rewrite the\nfollow-up as ONE complete question" in instructions:
+            self.prompts["question"].append(prompt)
+            yield "How many dormant accounts are there in each institution?"
+        elif prompt.startswith("Task DESCRIBE"):
+            self.prompts["describe"].append(prompt)
+            yield "One row for each dormant account that is not closed: the institution and the account number."
+        else:
+            assert prompt.startswith("Task COMPARE"), prompt[:80]
+            self.prompts["compare"].append(prompt)
+            yield {
+                0: DeltaToolCall(
+                    name=info.output_tools[0].name, json_args=json.dumps(self.judgements.pop(0))
+                )
+            }
+
+
+def _output_args(info: AgentInfo, value: dict[str, Any]) -> dict[str, Any]:
+    """The output tool's arguments: flat, or under one name, as the schema says."""
+    properties = info.output_tools[0].parameters_json_schema.get("properties", {})
+    return value if "answerable" in properties else {next(iter(properties)): value}
+
+
+PASS = {
+    "back_translation": "pass",
+    "view_choice": "pass",
+    "reason": "It is what the question asks.",
+}
+FAIL = {
+    "back_translation": "fail",
+    "view_choice": "pass",
+    "reason": "It lists active accounts, not dormant ones.",
+}
+UNSURE = {
+    "back_translation": "unsure",
+    "view_choice": "pass",
+    "reason": "The question has two readings.",
+}
+SEMANTICS = ("get_view_semantics", {"views": ["ACCT_MASTER_V"]})
+CODES = (
+    "lookup_codes",
+    {"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": "dormant"},
+)
