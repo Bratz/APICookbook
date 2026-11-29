@@ -25,29 +25,10 @@ def _agent(mocker):
 
 
 def test_registry_lists_the_expected_tools():
-    names = {spec.name for spec in TOOL_SPECS}
-    assert names == {
-        # BaNCS API knowledge through the run's proxy (APICookbook fork F2a): READ_ONLY lookups.
-        "search_endpoints",
-        "get_endpoint",
-        "get_body_schema",
-        "read",
-        "glob",
-        "grep",
-        # The active Code Intelligence tool (task 052 / ADR-0007): READ_ONLY, like the file readers.
-        "lsp",
-        "write",
-        "edit",
-        "bash",
-        "todo_write",
-        "ask_user",
-        # The ungated orchestration + sleep controls (task 021 / ADR-0003 §8).
-        "enter_plan_mode",
-        "exit_plan_mode",
-        "sleep",
-        # The READ_ONLY Agent tool — spawns a read-only Explore subagent (task 088 / ADR-0013).
-        "agent",
-    }
+    # S0 of the SQL fork (ADR-0025): only ask_user. The SQL tools are appended in later milestones.
+    assert "ask_user" in {spec.name for spec in TOOL_SPECS}
+    removed = {"read", "write", "edit", "bash", "lsp", "todo_write", "sleep", "agent"}
+    assert not removed & {spec.name for spec in TOOL_SPECS}
 
 
 def test_registry_does_not_expose_the_scaffolding_noop_tool():
@@ -62,43 +43,14 @@ def test_registry_does_not_expose_the_scaffolding_noop_tool():
 
 def test_tool_kinds_match_each_spec():
     by_name = {spec.name: spec for spec in TOOL_SPECS}
-    # Read-only tools (no disk/exec side effect): the three file readers, todo_write.
-    assert by_name["read"].kind is ToolKind.READ_ONLY
-    assert by_name["glob"].kind is ToolKind.READ_ONLY
-    assert by_name["grep"].kind is ToolKind.READ_ONLY
-    # lsp only reads code intelligence (task 052 / ADR-0007): READ_ONLY, auto-allowed like the readers.
-    assert by_name["lsp"].kind is ToolKind.READ_ONLY
-    # todo_write is an in-memory checklist with no disk/exec side effect: READ_ONLY (ADR-0003 §2),
-    # so it works in plan mode and never prompts.
-    assert by_name["todo_write"].kind is ToolKind.READ_ONLY
-    # The mutating file tools are FILE_EDIT (edit mode auto-allows these).
-    assert by_name["write"].kind is ToolKind.FILE_EDIT
-    assert by_name["edit"].kind is ToolKind.FILE_EDIT
-    # bash mutates the world via shell exec: OTHER (edit mode still asks for it).
-    assert by_name["bash"].kind is ToolKind.OTHER
     # ask_user is the human-interaction tool (ungated — never reaches the gate): OTHER.
     assert by_name["ask_user"].kind is ToolKind.OTHER
-    # The orchestration + sleep controls are ungated too (kind OTHER, never consulted).
-    assert by_name["enter_plan_mode"].kind is ToolKind.OTHER
-    assert by_name["exit_plan_mode"].kind is ToolKind.OTHER
-    assert by_name["sleep"].kind is ToolKind.OTHER
+    assert {name: spec.kind for name, spec in by_name.items()} == TOOL_KIND
 
 
 def test_tool_kind_reflects_the_registered_kinds():
     # The loop consults this exact function when building a PermissionRequest.
-    assert tool_kind("read") is ToolKind.READ_ONLY
-    assert tool_kind("glob") is ToolKind.READ_ONLY
-    assert tool_kind("grep") is ToolKind.READ_ONLY
-    assert tool_kind("lsp") is ToolKind.READ_ONLY
-    assert tool_kind("todo_write") is ToolKind.READ_ONLY
-    assert tool_kind("write") is ToolKind.FILE_EDIT
-    assert tool_kind("edit") is ToolKind.FILE_EDIT
-    assert tool_kind("bash") is ToolKind.OTHER
     assert tool_kind("ask_user") is ToolKind.OTHER
-    # The ungated orchestration + sleep controls are OTHER (never consulted; ADR-0003 §8).
-    assert tool_kind("enter_plan_mode") is ToolKind.OTHER
-    assert tool_kind("exit_plan_mode") is ToolKind.OTHER
-    assert tool_kind("sleep") is ToolKind.OTHER
     # Unknown tools default to OTHER (mutating/gated).
     assert tool_kind("does-not-exist") is ToolKind.OTHER
 
@@ -106,22 +58,9 @@ def test_tool_kind_reflects_the_registered_kinds():
 def test_register_tools_registers_every_spec_on_the_agent(mocker):
     agent = _agent(mocker)
 
-    # build_agent already registers via the registry; the real M1 tools must be on the agent...
+    # build_agent already registers via the registry: every spec must be on the agent...
     registered = set(registered_tools(agent))
-    assert {
-        "read",
-        "glob",
-        "grep",
-        "lsp",
-        "write",
-        "edit",
-        "bash",
-        "todo_write",
-        "ask_user",
-        "enter_plan_mode",
-        "exit_plan_mode",
-        "sleep",
-    } <= registered
+    assert {spec.name for spec in TOOL_SPECS} <= registered
     # ...and the scaffolding ``noop`` must NOT be (it is never registered in production).
     assert "noop" not in registered
 
@@ -140,25 +79,25 @@ def test_register_tools_registers_every_spec_onto_a_bare_agent():
     assert set(registered_tools(bare)) == {spec.name for spec in TOOL_SPECS}
 
 
-async def test_restrict_to_active_agent_hides_disallowed_tools(monkeypatch):
+async def test_restrict_to_active_agent_hides_disallowed_tools():
     """The per-tool ``prepare=`` callback returns ``None`` for a tool the active agent omits.
 
-    Unit-level proof of ADR-0003 §6: ``_restrict_to_active_agent("bash")`` is the prepare for the
-    ``bash`` tool. Given an active agent whose ``tools`` lacks ``bash`` it returns ``None`` (hide);
-    given one that includes ``bash`` it returns the unchanged definition (show).
+    Unit-level proof of ADR-0003 §6: given an active agent whose ``tools`` lacks the tool it
+    returns ``None`` (hide); given one that lists it, it returns the unchanged definition (show).
     """
     from pydantic_ai.tools import ToolDefinition
 
     from decode.agents.loader import load_agent
     from decode.tools.registry import _restrict_to_active_agent
 
-    prepare = _restrict_to_active_agent("bash")
-    tool_def = ToolDefinition(name="bash", parameters_json_schema={"type": "object"})
+    sql = load_agent("sql")
 
     class _Ctx:
-        def __init__(self, agent_name: str) -> None:
-            self.deps = type("D", (), {"active_agent": load_agent(agent_name)})()
+        deps = type("D", (), {"active_agent": sql})()
 
-    # plan omits bash → hidden; build includes bash → shown (returns the same definition).
-    assert await prepare(_Ctx("plan"), tool_def) is None  # type: ignore[arg-type]
-    assert await prepare(_Ctx("build"), tool_def) is tool_def  # type: ignore[arg-type]
+    shown = ToolDefinition(name="ask_user", parameters_json_schema={"type": "object"})
+    hidden = ToolDefinition(name="noop", parameters_json_schema={"type": "object"})
+
+    # sql lists ask_user → shown (the same definition); it does not list noop → hidden.
+    assert await _restrict_to_active_agent("ask_user")(_Ctx(), shown) is shown  # type: ignore[arg-type]
+    assert await _restrict_to_active_agent("noop")(_Ctx(), hidden) is None  # type: ignore[arg-type]

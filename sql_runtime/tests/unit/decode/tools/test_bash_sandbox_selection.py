@@ -1,8 +1,8 @@
 """Unit tests for the ``bash`` executor-selection seam + mode-specific description (ADR-0011 §4).
 
 Covers lazy ``_get_executor()`` selection + memoization, ``reset``/``close``/``warm``/``export``
-lifecycle hooks, the ``active_backend`` file-tool seam, ``bash_description()`` + registry
-``prepare`` composition (none byte-identical; docker adds one paragraph), end-to-end routing through the
+lifecycle hooks, the ``active_backend`` file-tool seam, ``bash_description()``
+(none byte-identical; docker adds one paragraph), end-to-end routing through the
 selected executor, and import-laziness (no sandbox/kitaru/modal modules leak). Hermetic: the
 sandbox executors are faked at the ``select_executor`` seam — no Docker daemon.
 """
@@ -18,21 +18,14 @@ from unittest.mock import AsyncMock, Mock
 
 import anyio
 import pytest
-from pydantic import SecretStr
 from pydantic_ai import RunContext
-from pydantic_ai.messages import ModelResponse, TextPart
-from pydantic_ai.models.function import AgentInfo, FunctionModel
-from pydantic_ai.tools import ToolDefinition
 
 from decode.agent.deps import AgentDeps
-from decode.agent.factory import build_agent
-from decode.agents.loader import load_agent
 from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.permissions.gate import PermissionGate
 from decode.tools import bash as bash_mod
 from decode.tools.askuser import deny_user_question_resolver
 from decode.tools.exec import ExecResult, LocalExecutor
-from decode.tools.registry import _prepare_for
 
 
 async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
@@ -49,13 +42,6 @@ def _ctx(cwd: Path) -> RunContext[AgentDeps]:
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=True)  # type: ignore[arg-type]
-
-
-class _AgentCtx:
-    """A minimal ctx exposing ``deps.active_agent`` for the registry ``prepare`` callback."""
-
-    def __init__(self, agent_name: str) -> None:
-        self.deps = SimpleNamespace(active_agent=load_agent(agent_name))
 
 
 # _get_executor: lazy selection + memo
@@ -342,99 +328,6 @@ def test_bash_description_docker_appends_the_unified_sandbox_paragraph(monkeypat
         "do NOT carry over" in out
     )  # fresh-exec: cd/export do not persist across calls (ADR-0012)
     assert "separate streams" in out  # stdout/stderr kept split
-
-
-# registry prepare
-
-
-async def test_bash_prepare_none_returns_the_definition_untouched(monkeypatch):
-    monkeypatch.setattr(bash_mod.settings, "sandbox_mode", "none")
-    prepare = _prepare_for("bash")
-    td = ToolDefinition(name="bash", parameters_json_schema={"type": "object"}, description="BASE")
-
-    result = await prepare(_AgentCtx("build"), td)  # type: ignore[arg-type]
-
-    assert result is td  # byte-identical: the exact same definition object, unmodified
-
-
-async def test_bash_prepare_docker_appends_the_paragraph(monkeypatch):
-    monkeypatch.setattr(bash_mod.settings, "sandbox_mode", "docker")
-    prepare = _prepare_for("bash")
-    td = ToolDefinition(name="bash", parameters_json_schema={"type": "object"}, description="BASE")
-
-    result = await prepare(_AgentCtx("build"), td)  # type: ignore[arg-type]
-
-    assert result is not td  # a replaced copy, not the passed object
-    assert result.description == f"BASE\n\n{bash_mod._SANDBOX_DESCRIPTION_SUFFIX}"
-
-
-async def test_bash_prepare_still_hides_bash_when_the_agent_omits_it(monkeypatch):
-    # The description composition never overrides the active-agent restriction: plan omits bash.
-    monkeypatch.setattr(bash_mod.settings, "sandbox_mode", "docker")
-    prepare = _prepare_for("bash")
-    td = ToolDefinition(name="bash", parameters_json_schema={"type": "object"}, description="BASE")
-
-    assert await prepare(_AgentCtx("plan"), td) is None  # type: ignore[arg-type]
-
-
-async def test_prepare_for_non_bash_ignores_sandbox_mode(monkeypatch):
-    # Only bash gets the mode-specific description; a non-bash tool is the plain restriction.
-    monkeypatch.setattr(bash_mod.settings, "sandbox_mode", "docker")
-    prepare = _prepare_for("read")
-    td = ToolDefinition(
-        name="read", parameters_json_schema={"type": "object"}, description="READ BASE"
-    )
-
-    result = await prepare(_AgentCtx("build"), td)  # type: ignore[arg-type]
-
-    assert result is td  # unchanged — no sandbox paragraph on a non-bash tool
-
-
-# through a real agent: the description the MODEL sees, per mode
-
-
-async def _bash_description_via_agent(mode: str, monkeypatch, cwd: Path) -> str:
-    """Build a real agent in ``mode`` and return the ``bash`` description the model is handed."""
-    monkeypatch.setattr(bash_mod.settings, "sandbox_mode", mode)
-    monkeypatch.setattr(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), raising=False
-    )
-    agent = build_agent()
-    captured: dict[str, str | None] = {}
-
-    def model_fn(messages: list[ModelResponse], info: AgentInfo) -> ModelResponse:
-        captured["bash"] = next(
-            (t.description for t in info.function_tools if t.name == "bash"), None
-        )
-        return ModelResponse(parts=[TextPart(content="ok")])
-
-    deps = AgentDeps(
-        cwd=cwd,
-        emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
-        resolve_user_question=deny_user_question_resolver,
-    )
-    with agent.override(model=FunctionModel(model_fn)):
-        await agent.run("hi", deps=deps)
-    description = captured["bash"]
-    assert description is not None  # the build persona exposes bash
-    return description
-
-
-async def test_agent_bash_description_docker_is_none_plus_the_paragraph(monkeypatch, tmp_path):
-    """The model-facing bash description: docker == none + the unified paragraph (proves none is base).
-
-    Capturing the description the model actually receives proves the end-to-end wiring (registry
-    ``prepare`` → the model schema). ``docker == none + suffix`` transitively proves the ``none``-mode
-    description is byte-identical to the untouched base (no sandbox paragraph leaks into ``none``).
-    """
-    none_desc = await _bash_description_via_agent("none", monkeypatch, tmp_path)
-    docker_desc = await _bash_description_via_agent("docker", monkeypatch, tmp_path)
-
-    assert "/workspace" not in none_desc  # none carries no sandbox paragraph
-    assert "isolated Workspace" not in none_desc
-    assert docker_desc == f"{none_desc}\n\n{bash_mod._SANDBOX_DESCRIPTION_SUFFIX}"
 
 
 # end to end: a bash call routes through the SELECTED executor

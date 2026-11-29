@@ -1,0 +1,554 @@
+"""The SQL agent's database proxy (docs/sql-agent-plan.md). It is the security boundary.
+
+The agent's only route to the database. Every path carries a run's token, ``/r/<token>/...``, so each
+call belongs to one question of one signed-in user and stops working when the run ends.
+
+    GET  /r/<token>/index      the semantic index, cut to the views of the user's role
+    GET  /r/<token>/codes      the code values of one code column (rows of the codes view only)
+    POST /r/<token>/check      checks 1 to 10 on a statement; never rows
+    POST /r/<token>/verdict    the evaluator's verdict on a statement
+    POST /r/<token>/run        run a statement that has a pass verdict; never rows
+    POST /r/<token>/_ask       one clarifying question for the user
+
+The proxy does not trust the agent. It parses every statement, runs the seven static checks again,
+checks the views against the user's role, and executes the statement that it rebuilds from the parsed
+form. ``run`` returns only a status, a row count and error text; the rows stay here, under the run,
+for the user's browser. Personal data columns are masked unless the user's role allows them.
+
+It runs inside the SQL app's process (``backend.sql_routes`` starts ``server()``), so the routes read
+the runs, the rows and the jobs without any IPC. Nothing in the public cookbook app imports it.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import datetime
+import json
+import logging
+import os
+import secrets
+import sqlite3
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+import psycopg
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from sqlcheck import checks
+from sqlglot import exp
+from sqlcheck.index import Index
+
+logger = logging.getLogger(__name__)
+
+SCOPE = "scope"  # the proxy's own check: a view outside the user's role
+MASK = "***"
+VERDICTS = ("pass", "fail", "unsure")
+
+
+def _env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+@dataclass
+class Limits:
+    """Every number of the two lanes is a setting (environment variables of the same name)."""
+
+    cost_limit: float = float(_env("SQL_LANE_COST_LIMIT", "100000"))  # plan cost over this goes to the long lane
+    short_rows: int = int(_env("SQL_SHORT_ROWS", "1000"))
+    long_rows: int = int(_env("SQL_LONG_ROWS", "100000"))
+    short_timeout_s: int = int(_env("SQL_SHORT_TIMEOUT_S", "30"))
+    long_timeout_s: int = int(_env("SQL_LONG_TIMEOUT_S", "900"))
+    short_parallel: int = int(_env("SQL_SHORT_PARALLEL", "10"))
+    long_parallel: int = int(_env("SQL_LONG_PARALLEL", "2"))
+    result_ttl_s: int = int(_env("SQL_RESULT_TTL_S", str(24 * 3600)))
+    daily_rows_per_user: int = int(_env("SQL_DAILY_ROWS_PER_USER", "200000"))
+    code_rows: int = 50
+    question_timeout_s: float = float(_env("SQL_QUESTION_TIMEOUT_S", "300"))
+    run_ttl_s: int = int(_env("SQL_RUN_TTL_S", "1200"))
+
+
+LIMITS = Limits()
+DATABASE_URL = _env("SQL_DATABASE_URL", "")  # the read-only user of this bank project
+DATA_DIR = Path(_env("SQL_DATA_DIR", "sql_data"))
+
+
+@dataclass
+class Role:
+    views: frozenset[str]  # upper-case view names; "*" means every view
+    pii: bool = False
+
+    def allows(self, view: str) -> bool:
+        return "*" in self.views or view.upper() in self.views
+
+
+@dataclass
+class HeldQuestion:
+    id: str
+    question: str
+    options: list[dict[str, str]]
+    status: str = "pending"  # pending | answered | timeout
+    answer: str = ""
+    event: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
+
+
+@dataclass
+class Job:
+    """A long-lane statement: queued, then run with the long limits into one result table."""
+
+    id: str
+    user: str
+    statement: str
+    columns: list[tuple[str, bool]]
+    answer: dict[str, Any]
+    status: str = "queued"  # queued | running | done | failed | cancelled
+    row_count: int = 0
+    error: str = ""
+    created: float = field(default_factory=time.time)
+    task: Optional[asyncio.Task] = field(default=None, repr=False)
+    connection: Any = field(default=None, repr=False)
+
+    @property
+    def path(self) -> Path:
+        return DATA_DIR / "data" / "jobs" / f"{self.id}.sqlite"
+
+    def public(self) -> dict[str, Any]:
+        return {"id": self.id, "status": self.status, "row_count": self.row_count, "error": self.error,
+                "created": self.created, **self.answer}
+
+
+@dataclass
+class SqlRun:
+    token: str
+    user: str
+    role: Role
+    index: Index  # the published index, cut to the role's views
+    all_views: frozenset[str] = frozenset()  # every published view name, to tell "out of scope" from "unknown"
+    question: str = ""
+    visitor: bool = True  # False for evals: nobody answers a question
+    created: float = field(default_factory=time.time)
+    ended: bool = False
+    verdicts: dict[str, dict[str, Any]] = field(default_factory=dict)  # rebuilt statement -> verdict
+    checks_log: list[dict[str, Any]] = field(default_factory=list)  # every check, verdict and run, in order
+    questions: dict[str, HeldQuestion] = field(default_factory=dict)
+    result: Optional[dict[str, Any]] = None  # the short-lane answer for the user: columns, rows, sql, ...
+    job_id: str = ""
+
+    @property
+    def alive(self) -> bool:
+        return not self.ended and time.time() - self.created < LIMITS.run_ttl_s
+
+
+RUNS: dict[str, SqlRun] = {}
+JOBS: dict[str, Job] = {}
+_ROWS_TODAY: dict[tuple[str, str], int] = {}
+_short = asyncio.Semaphore(LIMITS.short_parallel)
+_long = asyncio.Semaphore(LIMITS.long_parallel)
+
+
+# ---------------------------------------------------------------- used by the SQL app's routes
+
+def scoped(index: Index, role: Role) -> Index:
+    """The index with only the views of ``role``, and only the joins between them."""
+    views = {name: view for name, view in index.views.items() if role.allows(name)}
+    return Index(
+        version=index.version,
+        views=views,
+        joins=tuple(j for j in index.joins if j.from_view in views and j.to_view in views),
+        code_pairs=tuple(p for p in index.code_pairs if p.view in views),
+        codes_view=index.codes_view if index.codes_view in views else "",
+    )
+
+
+def new_run(user: str, role: Role, index: Index, *, question: str = "", visitor: bool = True) -> SqlRun:
+    for token in [t for t, r in RUNS.items() if time.time() - r.created > 2 * LIMITS.run_ttl_s]:
+        RUNS.pop(token, None)
+    run = SqlRun(token=secrets.token_urlsafe(24), user=user, role=role, index=scoped(index, role),
+                 all_views=frozenset(index.views), question=question, visitor=visitor)
+    RUNS[run.token] = run
+    return run
+
+
+def end_run(token: str) -> None:
+    run = RUNS.get(token)
+    if run:
+        run.ended = True
+        for question in run.questions.values():
+            if question.status == "pending":
+                question.status = "timeout"
+                question.event.set()
+
+
+def answer_question(token: str, question_id: str, answer: str) -> bool:
+    run = RUNS.get(token)
+    question = run.questions.get(question_id) if run else None
+    if question is None or question.status != "pending":
+        return False
+    question.answer, question.status = answer.strip()[:500], "answered"
+    question.event.set()
+    return True
+
+
+def rows_today(user: str) -> int:
+    return _ROWS_TODAY.get((user, datetime.date.today().isoformat()), 0)
+
+
+def _count_rows(user: str, count: int) -> None:
+    key = (user, datetime.date.today().isoformat())
+    _ROWS_TODAY[key] = _ROWS_TODAY.get(key, 0) + count
+
+
+# ---------------------------------------------------------------- the database
+
+def _connect(timeout_s: int) -> psycopg.Connection:
+    """A read-only connection with a statement timeout (a seam: tests point DATABASE_URL at a test database)."""
+    if not DATABASE_URL:
+        raise RuntimeError("SQL_DATABASE_URL is not set")
+    connection = psycopg.connect(DATABASE_URL, autocommit=True, connect_timeout=10)
+    connection.execute("SET default_transaction_read_only = on")
+    connection.execute(f"SET statement_timeout = {int(timeout_s) * 1000}")
+    return connection
+
+
+def _query(sql: str, params: Any = ()) -> list[tuple[Any, ...]]:
+    """One read with the short timeout: the checks' own questions to the database."""
+    with _connect(LIMITS.short_timeout_s) as connection:
+        return connection.execute(sql, params or None).fetchall()
+
+
+def _plain(value: Any) -> Any:
+    """A cell as JSON can carry it."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    return str(value)
+
+
+def _masked(rows: list[tuple[Any, ...]], columns: list[tuple[str, bool]], role: Role) -> list[list[Any]]:
+    hide = [pii and not role.pii for _, pii in columns]
+    return [[MASK if hidden and cell is not None else _plain(cell) for cell, hidden in zip(row, hide)] for row in rows]
+
+
+def _first_line(exc: BaseException) -> str:
+    return (str(exc).strip().splitlines() or [type(exc).__name__])[0][:300]
+
+
+# ---------------------------------------------------------------- checks
+
+@dataclass
+class Checked:
+    report: checks.Report
+    failures: list[checks.Failure]
+    statement: str = ""  # the rebuilt statement, when the static checks pass
+    cost: Optional[float] = None
+
+
+def _static(run: SqlRun, sql: str, dropped: list[str]) -> Checked:
+    """Checks 1 to 7 and the role's scope, on the proxy's own parse of ``sql``."""
+    report = checks.static_checks(sql, run.index, dropped_filters=dropped, max_rows=LIMITS.long_rows)
+    failures = list(report.failures)
+    # A view outside the role is not in the run's index, so it already failed names_exist. Say why.
+    if report.tree is not None:
+        for table in report.tree.find_all(exp.Table):
+            name = table.name.upper()
+            if name in run.all_views and name not in run.index.views:
+                failures.append(checks.Failure(SCOPE, f"The user's role cannot read {name}."))
+    checked = Checked(report=report, failures=failures)
+    if not failures:
+        checked.statement = checks.rebuild(report, run.index, max_rows=LIMITS.long_rows)
+    return checked
+
+
+async def _check(run: SqlRun, sql: str, dropped: list[str]) -> Checked:
+    """Checks 1 to 10. A database error fails closed, as a ``plan`` failure."""
+    checked = _static(run, sql, dropped)
+    if checked.failures:
+        return checked
+    try:
+        checked.cost, failures = await asyncio.to_thread(
+            checks.database_checks, checked.report, run.index, _query, max_rows=LIMITS.long_rows)
+        checked.failures = list(failures)
+    except Exception as exc:
+        logger.warning("database checks failed: %s", _first_line(exc))
+        checked.failures = [checks.Failure(checks.PLAN, f"The database did not answer the checks: {_first_line(exc)}")]
+    return checked
+
+
+def _failures(checked: Checked) -> list[dict[str, str]]:
+    return [{"check": f.check, "message": f.message} for f in checked.failures]
+
+
+# ---------------------------------------------------------------- the proxy app
+
+proxy_app = FastAPI(title="APICookbook SQL proxy", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+def _run_or_404(token: str) -> SqlRun:
+    run = RUNS.get(token)
+    if run is None or not run.alive:
+        raise HTTPException(status_code=404, detail="This run is over.")
+    return run
+
+
+async def _body(request: Request) -> dict[str, Any]:
+    try:
+        data = json.loads(await request.body() or b"{}")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="The body is not JSON.") from None
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="The body must be a JSON object.")
+    return data
+
+
+def _sql_and_dropped(data: dict[str, Any]) -> tuple[str, list[str]]:
+    sql = data.get("sql")
+    dropped = data.get("dropped_filters") or []
+    if not isinstance(sql, str) or not isinstance(dropped, list):
+        raise HTTPException(status_code=400, detail="Send {\"sql\": \"...\", \"dropped_filters\": [...]}.")
+    return sql, [str(d) for d in dropped]
+
+
+@proxy_app.get("/r/{token}/index")
+def index(token: str) -> Any:
+    return _run_or_404(token).index.to_json()
+
+
+@proxy_app.get("/r/{token}/codes")
+async def codes(token: str, view: str, column: str, q: str = "") -> Any:
+    """The code values of ``view.column``, from the codes view, in the fixed language. The statement is
+    built here from the index; nothing the agent sends becomes SQL text."""
+    run = _run_or_404(token)
+    target = run.index.view(view)
+    pair = run.index.code_pair(target.name, column.upper()) if target else None
+    join = run.index.code_join(view, column) if pair else None
+    codes_view = run.index.view(run.index.codes_view) if run.index.codes_view else None
+    if pair is None or join is None or codes_view is None:
+        raise HTTPException(status_code=404, detail=f"{view}.{column} is not a code column in the semantic layer.")
+    id_column, value_column = join.to_columns
+    fixed = "".join(f" AND c.{name} = %s" for name in join.fixed)
+    description = [n for n in codes_view.fields if n not in (id_column, value_column, *join.fixed)]
+    shown = description[0] if description else value_column
+    statement = (
+        f"SELECT DISTINCT c.{value_column}, c.{shown} FROM {codes_view.source} c "
+        f"WHERE c.{id_column} IN (SELECT DISTINCT v.{pair.code_column} FROM {target.source} v){fixed} "
+        f"AND (%s = '' OR c.{shown} ILIKE %s OR c.{value_column} ILIKE %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
+    )
+    try:
+        rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%"])
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"The code lookup failed: {_first_line(exc)}") from None
+    return {"view": target.name, "column": pair.val_column,
+            "codes": [{"value": _plain(value), "description": _plain(text)} for value, text in rows]}
+
+
+@proxy_app.post("/r/{token}/check")
+async def check(token: str, request: Request) -> Any:
+    run = _run_or_404(token)
+    sql, dropped = _sql_and_dropped(await _body(request))
+    checked = await _check(run, sql, dropped)
+    out = {
+        "ok": not checked.failures,
+        "failures": _failures(checked),
+        "cost": checked.cost,
+        "lane": None if checked.cost is None else ("long" if checked.cost > LIMITS.cost_limit else "short"),
+        "views": checked.report.views,
+    }
+    run.checks_log.append({"step": "check", "sql": sql, **out})
+    return out
+
+
+@proxy_app.post("/r/{token}/verdict")
+async def verdict(token: str, request: Request) -> Any:
+    """Record the evaluator's verdict. A ``pass`` is recorded only if checks 1 to 10 pass here too."""
+    run = _run_or_404(token)
+    data = await _body(request)
+    sql, dropped = _sql_and_dropped(data)
+    value = str(data.get("verdict", ""))
+    if value not in VERDICTS:
+        raise HTTPException(status_code=400, detail=f"The verdict must be one of {', '.join(VERDICTS)}.")
+    entry = {"verdict": value, "reason": str(data.get("reason", ""))[:1000],
+             "failed_checks": [str(c) for c in data.get("failed_checks") or []]}
+    if value == "pass":
+        checked = await _check(run, sql, dropped)
+        if checked.failures:
+            entry = {"verdict": "fail", "reason": "The proxy's own checks fail.",
+                     "failed_checks": [f.check for f in checked.failures]}
+        else:
+            run.verdicts[checked.statement] = entry
+    run.checks_log.append({"step": "verdict", "sql": sql, **entry})
+    return entry
+
+
+@proxy_app.post("/r/{token}/run")
+async def run_statement(token: str, request: Request) -> Any:
+    """Run a statement. The answer never holds rows: a status, a row count and error text."""
+    run = _run_or_404(token)
+    sql, dropped = _sql_and_dropped(await _body(request))
+    out = await execute(run, sql, dropped, verified=False)
+    run.checks_log.append({"step": "run", "sql": sql, **out})
+    return out
+
+
+async def execute(run: SqlRun, sql: str, dropped: list[str], *, verified: bool) -> dict[str, Any]:
+    """Check, pick the lane and run. ``verified`` is True only for a statement from the verified
+    statement cache, which the SQL app looked up itself; from the agent it is always False."""
+    checked = await _check(run, sql, dropped)
+    if checked.failures:
+        return {"status": "refused", "row_count": 0, "error": "; ".join(f"{f.check}: {f.message}" for f in checked.failures),
+                "failed_checks": [f.check for f in checked.failures]}
+    if not verified and run.verdicts.get(checked.statement, {}).get("verdict") != "pass":
+        return {"status": "refused", "row_count": 0, "failed_checks": ["not_verified"],
+                "error": "This statement has no pass verdict from the evaluation agent in this run."}
+    if rows_today(run.user) >= LIMITS.daily_rows_per_user:
+        return {"status": "refused", "row_count": 0, "failed_checks": ["daily_row_cap"],
+                "error": "The user's daily row cap is used up."}
+    columns = checks.output_columns(checked.report)
+    answer = {"sql": checked.statement, "views": checked.report.views, "filters": checks.filters_used(checked.report),
+              "columns": [name for name, _ in columns],
+              "masked": [name for name, pii in columns if pii and not run.role.pii]}
+    assert checked.cost is not None
+    if checked.cost > LIMITS.cost_limit:
+        job = _submit(run, checked.statement, columns, answer)
+        run.job_id = job.id
+        return {"status": "queued", "row_count": 0, "error": "", "lane": "long", "job_id": job.id}
+    statement = _capped(checked.report, run, LIMITS.short_rows)
+    try:
+        async with _short:
+            rows = await asyncio.to_thread(_fetch, statement, LIMITS.short_timeout_s, LIMITS.short_rows)
+    except Exception as exc:
+        return {"status": "error", "row_count": 0, "error": _first_line(exc), "lane": "short"}
+    _count_rows(run.user, len(rows))
+    run.result = {**answer, "sql": statement, "rows": _masked(rows, columns, run.role), "lane": "short"}
+    return {"status": "ok", "row_count": len(rows), "error": "", "lane": "short"}
+
+
+def _capped(report: checks.Report, run: SqlRun, max_rows: int) -> str:
+    return checks.rebuild(report, run.index, max_rows=max_rows)
+
+
+def _fetch(statement: str, timeout_s: int, max_rows: int) -> list[tuple[Any, ...]]:
+    with _connect(timeout_s) as connection:
+        return connection.execute(statement).fetchmany(max_rows)
+
+
+# ---------------------------------------------------------------- the long lane
+
+def _submit(run: SqlRun, statement: str, columns: list[tuple[str, bool]], answer: dict[str, Any]) -> Job:
+    _purge_jobs()
+    job = Job(id=uuid.uuid4().hex[:16], user=run.user, statement=statement, columns=columns,
+              answer={**answer, "lane": "long"})
+    JOBS[job.id] = job
+    job.task = asyncio.create_task(_work(job, run.role))
+    return job
+
+
+async def _work(job: Job, role: Role) -> None:
+    async with _long:
+        if job.status == "cancelled":
+            return
+        job.status = "running"
+        try:
+            rows = await asyncio.to_thread(_fetch_job, job)
+            await asyncio.to_thread(_store, job, _masked(rows, job.columns, role))
+            job.row_count, job.status = len(rows), "done"
+            _count_rows(job.user, len(rows))
+        except Exception as exc:
+            if job.status != "cancelled":
+                job.status, job.error = "failed", _first_line(exc)
+
+
+def _fetch_job(job: Job) -> list[tuple[Any, ...]]:
+    with _connect(LIMITS.long_timeout_s) as connection:
+        job.connection = connection
+        try:
+            return connection.execute(job.statement).fetchmany(LIMITS.long_rows)
+        finally:
+            job.connection = None
+
+
+def _store(job: Job, rows: list[list[Any]]) -> None:
+    """One result table per job, in its own SQLite file: the database user can only read."""
+    job.path.parent.mkdir(parents=True, exist_ok=True)
+    names = [f"c{i}" for i in range(len(job.columns))]
+    with contextlib.closing(sqlite3.connect(job.path)) as db, db:
+        db.execute(f"CREATE TABLE result ({', '.join(names)})")
+        db.executemany(f"INSERT INTO result VALUES ({', '.join('?' for _ in names)})", rows)
+
+
+def job_rows(job_id: str, user: str, *, offset: int = 0, limit: int = 1000) -> Optional[dict[str, Any]]:
+    """A page of a finished job's rows, for the user who owns it."""
+    job = JOBS.get(job_id)
+    if job is None or job.user != user or job.status != "done":
+        return None
+    with contextlib.closing(sqlite3.connect(job.path)) as db:
+        rows = db.execute("SELECT * FROM result LIMIT ? OFFSET ?", (min(limit, 1000), offset)).fetchall()
+    return {**job.public(), "rows": [list(r) for r in rows]}
+
+
+def job_status(job_id: str, user: str) -> Optional[dict[str, Any]]:
+    job = JOBS.get(job_id)
+    return job.public() if job and job.user == user else None
+
+
+def cancel_job(job_id: str, user: str) -> bool:
+    job = JOBS.get(job_id)
+    if job is None or job.user != user or job.status not in ("queued", "running"):
+        return False
+    job.status = "cancelled"
+    if job.connection is not None:
+        with contextlib.suppress(Exception):
+            job.connection.cancel()
+    return True
+
+
+def _purge_jobs() -> None:
+    """Results are kept for 24 hours (SQL_RESULT_TTL_S)."""
+    for job_id in [i for i, j in JOBS.items() if time.time() - j.created > LIMITS.result_ttl_s]:
+        job = JOBS.pop(job_id)
+        with contextlib.suppress(OSError):
+            job.path.unlink()
+
+
+# ---------------------------------------------------------------- the clarifying question
+
+@proxy_app.post("/r/{token}/_ask")
+async def ask(token: str, request: Request) -> Any:
+    """Hold one clarifying question until the user answers in the chat, or the wait ends."""
+    run = _run_or_404(token)
+    data = await _body(request)
+    text = str(data.get("question", "")).strip()[:600]
+    options = [{"label": str(o.get("label", ""))[:80], "detail": str(o.get("detail", ""))[:200]}
+               for o in (data.get("options") or []) if isinstance(o, dict)][:4]
+    if not text:
+        raise HTTPException(status_code=400, detail="The question is empty.")
+    if not run.visitor:
+        return {"answer": "", "message": "Nobody can answer in this run. Do not guess: say that the question is unclear."}
+    if run.questions:
+        return {"answer": "", "message": "One clarifying question for each run. Do not guess: say what is still unclear."}
+    question = HeldQuestion(id=uuid.uuid4().hex[:12], question=text, options=options)
+    run.questions[question.id] = question
+    with contextlib.suppress(asyncio.TimeoutError):
+        await asyncio.wait_for(question.event.wait(), LIMITS.question_timeout_s)
+    if question.status == "answered":
+        return {"answer": question.answer}
+    question.status = "timeout"
+    return {"answer": "", "message": "The user did not answer in time. Do not guess: say what is still unclear."}
+
+
+class _QuietServer(uvicorn.Server):
+    """A second server in the SQL app's event loop: it must not take over the process's signals."""
+
+    @contextlib.contextmanager
+    def capture_signals(self):  # uvicorn >= 0.29
+        yield
+
+    def install_signal_handlers(self) -> None:  # older uvicorn
+        pass
+
+
+def server(port: int, host: str = "127.0.0.1") -> uvicorn.Server:
+    """The proxy's server; the SQL app's lifespan runs ``serve()`` as a task."""
+    return _QuietServer(uvicorn.Config(proxy_app, host=host, port=port, log_level="warning",
+                                       access_log=False, lifespan="off"))

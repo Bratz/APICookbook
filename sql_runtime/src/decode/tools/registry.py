@@ -3,13 +3,12 @@
 A plain list of :class:`ToolSpec` (no plugin machinery): :func:`register_tools` registers each
 spec's function on the Agent, and :data:`TOOL_KIND` is derived from the same list so a tool's
 kind is declared exactly once. Gated tools raise :class:`pydantic_ai.ApprovalRequired` so the
-loop routes them through the gate; the ungated tools (``ask_user``, the orchestration controls,
-``skill``) never raise it and never reach the gate. See ADR-0002 §7, ADR-0003 §2,§8, ADR-0004 §7.
+loop routes them through the gate; the ungated tool (``ask_user``) never raises it and never
+reaches the gate. See ADR-0002 §7, ADR-0003 §2,§8, ADR-0004 §7.
 """
 
 from __future__ import annotations
 
-import dataclasses
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -19,15 +18,8 @@ from pydantic_ai.tools import ToolDefinition
 
 from decode.agent.deps import AgentDeps
 from decode.permissions.types import ToolKind
-from decode.tools import agent as agent_module
 from decode.tools import askuser as askuser_module
-from decode.tools import bancs as bancs_module
-from decode.tools import bash as bash_module
-from decode.tools import files
-from decode.tools import lsp as lsp_module
-from decode.tools import orchestration as orchestration_module
-from decode.tools import sleep as sleep_module
-from decode.tools import tasks as tasks_module
+from decode.tools import sql as sql_module
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +32,7 @@ class ToolSpec:
     the active mode to decide allow/ask/deny. ``func`` is the bare tool function (it takes ``ctx``
     as its first parameter) — Pydantic AI builds the model-facing schema from its signature and
     docstring. ``retries`` is the per-tool ``ModelRetry`` budget: ``None`` = the Agent default
-    (the factory sets 5); overridden only where a tool wants its own cap (``agent``, ADR-0017 §3).
+    (the factory sets 5); overridden only where a tool wants its own cap.
     """
 
     name: str
@@ -50,76 +42,33 @@ class ToolSpec:
 
 
 # The flat catalogue. Source of truth for registration and the tool-kind map.
+# The SQL tools are added in later milestones by appending ToolSpec entries here.
 TOOL_SPECS: list[ToolSpec] = [
-    # Read-only file tools: no disk/exec side effect → auto-allowed by the gate.
-    ToolSpec(name=files.READ_TOOL_NAME, func=files.read, kind=ToolKind.READ_ONLY),
-    ToolSpec(name=files.GLOB_TOOL_NAME, func=files.glob, kind=ToolKind.READ_ONLY),
-    ToolSpec(name=files.GREP_TOOL_NAME, func=files.grep, kind=ToolKind.READ_ONLY),
-    # Mutating file tools: FILE_EDIT — edit mode auto-allows them, default asks.
-    ToolSpec(name=files.WRITE_TOOL_NAME, func=files.write, kind=ToolKind.FILE_EDIT),
-    ToolSpec(name=files.EDIT_TOOL_NAME, func=files.edit, kind=ToolKind.FILE_EDIT),
-    # BaNCS API knowledge through the run's proxy (APICookbook fork F2a): read-only lookups.
+    # The SQL agent's tools (docs/sql-agent-plan.md). All read-only: they read the semantic index
+    # through the run's proxy, and ``run_sql`` returns a status and a row count, never rows.
     ToolSpec(
-        name=bancs_module.SEARCH_TOOL_NAME,
-        func=bancs_module.search_endpoints,
+        name=sql_module.LIST_VIEWS_TOOL_NAME, func=sql_module.list_views, kind=ToolKind.READ_ONLY
+    ),
+    ToolSpec(
+        name=sql_module.VIEW_SEMANTICS_TOOL_NAME,
+        func=sql_module.get_view_semantics,
         kind=ToolKind.READ_ONLY,
     ),
     ToolSpec(
-        name=bancs_module.ENDPOINT_TOOL_NAME,
-        func=bancs_module.get_endpoint,
-        kind=ToolKind.READ_ONLY,
+        name=sql_module.JOIN_PATH_TOOL_NAME, func=sql_module.get_join_path, kind=ToolKind.READ_ONLY
     ),
     ToolSpec(
-        name=bancs_module.BODY_SCHEMA_TOOL_NAME,
-        func=bancs_module.get_body_schema,
+        name=sql_module.LOOKUP_CODES_TOOL_NAME,
+        func=sql_module.lookup_codes,
         kind=ToolKind.READ_ONLY,
     ),
-    # Bash: shell execution behind the executor seam → OTHER (edit mode still asks).
-    ToolSpec(name=bash_module.BASH_TOOL_NAME, func=bash_module.bash, kind=ToolKind.OTHER),
-    # In-memory TodoWrite checklist: no disk/exec side effect → READ_ONLY (works in plan mode).
-    ToolSpec(
-        name=tasks_module.TODO_WRITE_TOOL_NAME,
-        func=tasks_module.todo_write,
-        kind=ToolKind.READ_ONLY,
-    ),
-    # LSP (ADR-0007): reads code intelligence only → READ_ONLY, auto-allowed in every mode.
-    ToolSpec(
-        name=lsp_module.LSP_TOOL_NAME,
-        func=lsp_module.lsp,
-        kind=ToolKind.READ_ONLY,
-    ),
+    ToolSpec(name=sql_module.RUN_SQL_TOOL_NAME, func=sql_module.run_sql, kind=ToolKind.READ_ONLY),
     # AskUser: the one blocking tool. NOT gated — gating the human-interaction tool would
     # double-prompt; it never raises ApprovalRequired (kind OTHER, never consulted).
     ToolSpec(
         name=askuser_module.ASK_USER_TOOL_NAME,
         func=askuser_module.ask_user,
         kind=ToolKind.OTHER,
-    ),
-    # Orchestration + sleep (ADR-0003 §8): ungated control signals; kind OTHER, never consulted.
-    ToolSpec(
-        name=orchestration_module.ENTER_PLAN_MODE_TOOL_NAME,
-        func=orchestration_module.enter_plan_mode,
-        kind=ToolKind.OTHER,
-    ),
-    ToolSpec(
-        name=orchestration_module.EXIT_PLAN_MODE_TOOL_NAME,
-        func=orchestration_module.exit_plan_mode,
-        kind=ToolKind.OTHER,
-    ),
-    ToolSpec(
-        name=sleep_module.SLEEP_TOOL_NAME,
-        func=sleep_module.sleep,
-        kind=ToolKind.OTHER,
-    ),
-    # Agent tool (ADR-0013, ADR-0017): ONE call fans out N read-only Explore subagents in-process.
-    # READ_ONLY → runs inline, auto-allowed; explore itself omits it (recursion default-deny). Its
-    # structural guards nag via ``ModelRetry`` on a deliberate budget of its own (ADR-0017 §3) —
-    # exhausting it aborts the run with ``UnexpectedModelBehavior``.
-    ToolSpec(
-        name=agent_module.AGENT_TOOL_NAME,
-        func=agent_module.agent,
-        kind=ToolKind.READ_ONLY,
-        retries=agent_module.AGENT_TOOL_RETRIES,
     ),
 ]
 
@@ -136,40 +85,11 @@ def register_tools(agent: Agent[AgentDeps, str | DeferredToolRequests]) -> None:
     returns ``None`` so it is absent from the model's schema **for that run** — when it is not in
     ``ctx.deps.active_agent.tools``. One Agent, no rebuild: switching the active agent changes the
     visible tool set on the next turn (spike-confirmed against pydantic-ai 2.22). ``retries=None``
-    (every tool but ``agent``) leaves the Agent's default budget in place.
+    leaves the Agent's default budget in place.
     """
     for spec in TOOL_SPECS:
-        agent.tool(spec.func, prepare=_prepare_for(spec.name), retries=spec.retries)
+        agent.tool(spec.func, prepare=_restrict_to_active_agent(spec.name), retries=spec.retries)
     logger.debug("registered %d tools: %s", len(TOOL_SPECS), [s.name for s in TOOL_SPECS])
-
-
-def _prepare_for(
-    tool_name: str,
-) -> Callable[[RunContext[AgentDeps], ToolDefinition], Awaitable[ToolDefinition | None]]:
-    """Build the ``prepare=`` callback for ``tool_name`` — active-agent restriction, plus bash's description.
-
-    Every tool gets :func:`_restrict_to_active_agent`; ``bash`` additionally gets its mode-specific
-    description via :func:`decode.tools.bash.bash_description` (ADR-0011 §4). ``none`` mode returns the
-    definition untouched; ``docker`` / ``modal`` return a :func:`dataclasses.replace` copy with the
-    sandbox paragraph appended (``tool_def`` is rebuilt fresh per run, so composing from it is safe).
-    """
-    restrict = _restrict_to_active_agent(tool_name)
-    if tool_name != bash_module.BASH_TOOL_NAME:
-        return restrict
-
-    async def prepare(
-        ctx: RunContext[AgentDeps], tool_def: ToolDefinition
-    ) -> ToolDefinition | None:
-        prepared = await restrict(ctx, tool_def)
-        if prepared is None:
-            return None
-        base = prepared.description or ""
-        described = bash_module.bash_description(base)
-        if described == base:
-            return prepared  # none mode: no change → byte-identical (untouched definition)
-        return dataclasses.replace(prepared, description=described)
-
-    return prepare
 
 
 def _restrict_to_active_agent(

@@ -5,6 +5,54 @@ https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-cour
 at commit 2ba55b548dbb2bb352c3651e20c8a21f3e5eb9d4 (2026-10-24),
 Copyright (c) Paul Iusztin and the course authors, licensed under the Apache License 2.0 (see LICENSE).
 
+Modified again by the APICookbook project, 2026-11-29 (SQL agent fork, S0)
+
+This directory (sql_runtime/) is a copy of APICookbook's agent_runtime/ at APICookbook commit
+3faaf65be1c5644278e83cbee541e6683f4af124, which already had the changes of 2026-11-09 listed
+further down. S0 trims that copy into the base of a text-to-SQL agent. Details:
+docs/adr/0025-sql-agent-fork.md and APICookbook's docs/sql-agent-plan.md.
+
+Removed in S0
+- The agents build, plan, explore and code-reviewer (src/decode/agents/builtin/*.md).
+- The file tools (src/decode/tools/files.py), the LSP tool (tools/lsp.py) and the LSP service
+  (src/decode/services/), the todo tool (tools/tasks.py), the sleep tool (tools/sleep.py) and
+  the plan-mode tools (tools/orchestration.py).
+- The BaNCS tools and the BaNCS part of the system prompt (tools/bancs.py).
+- The model-callable `agent` tool: the Explore fan-out, its prompt guard, its retry of a bad
+  report and its synthesis footer.
+- The runner's preview, terminal and file routes, its seed files, and all its docker calls.
+- The worker image and the sandbox host scripts (sandbox/ at the top of this directory).
+- The unused SkillDef entity (src/decode/entities/skill_def.py).
+- The settings LSP_ENABLED, LSP_SERVER_COMMAND, LSP_SERVER_ARGS, LSP_DIAGNOSTICS_ON_EDIT,
+  LSP_REQUEST_TIMEOUT_S, SLEEP_MAX_S, SUBAGENT_RESULT_MAX_BYTES and BANCS_PROXY_URL.
+- The `ty` development dependency.
+- The tests of the removed parts, and the integration tests that drove the removed tools
+  (compaction, milestone 1, sandbox, docker executor, sandbox teardown, LSP and subagent capstones).
+
+Changed in S0
+- The tool registry holds one tool, ask_user. The bash tool is out of the registry; its code
+  (tools/bash.py, exec.py, approval.py, truncate.py) stays because src/decode/sandbox/ and
+  runtime/headless.py import it. src/decode/sandbox/ stays in place, unused.
+- The default agent is `sql` (was `build`).
+- The base system prompt describes a SQL agent.
+- ask_visitor moved from tools/bancs.py to tools/askuser.py as ask_through_proxy. It reads
+  SQL_PROXY_URL and says "user", not "visitor".
+- tools/agent.py keeps the main-agent seam, the semaphore and the child deps, and has one helper,
+  run_subagent(ctx, persona, prompt, output_type=None, message_history=None). It runs one child
+  on a persona that declares `subagent: true`, returns the run result and lets errors propagate.
+- The runner passes SQL_PROXY_URL to the run (was BANCS_PROXY_URL), starts no container, and
+  listens on port 7800 by default (was 7700). RUNNER_PROXY_PREFIX defaults to
+  http://127.0.0.1:7801/r/.
+- pyproject.toml: a new description; the wheel also packages src/sqlcheck.
+- Kept tests that used a removed tool or agent as an example now use `sql`, ask_user or a
+  test-only tool or persona in tests/support.
+
+Added in S0
+- src/decode/agents/builtin/sql.md: the main agent, with a placeholder prompt.
+- The setting SQL_PROXY_URL.
+- The dependencies sqlglot, psycopg[binary], openpyxl and jsonschema.
+- tests/support/agent_catalog.py (test-only personas) and tests/unit/decode/tools/test_agent.py.
+
 Modified by the APICookbook project, 2026-11-09 (F0-F6). Summary of changes
 (details in docs/adr/0024-apicookbook-fork.md):
 

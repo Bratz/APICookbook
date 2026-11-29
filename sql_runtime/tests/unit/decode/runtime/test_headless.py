@@ -94,7 +94,7 @@ def test_a_run_past_its_request_ceiling_raises_usage_limit_exceeded(monkeypatch)
     """A model that never stops calling tools is cut off at the cap — the cost story of a background run."""
     from pydantic_ai.exceptions import UsageLimitExceeded
 
-    counter = _patch_agent(monkeypatch, [_call("bash", command="echo looping")])
+    counter = _patch_agent(monkeypatch, [_call("touch", path="looping.txt")])
 
     with pytest.raises(UsageLimitExceeded):
         hl.run_headless_task("loop forever", max_requests=3)
@@ -105,7 +105,7 @@ def test_the_ceiling_still_reaps_and_hands_back(monkeypatch, mocker):
     """The ``finally`` runs on a capped run too: work done up to the cap ships (ADR-0012 §8)."""
     from pydantic_ai.exceptions import UsageLimitExceeded
 
-    _patch_agent(monkeypatch, [_call("bash", command="echo looping")])
+    _patch_agent(monkeypatch, [_call("touch", path="looping.txt")])
     reap = mocker.patch.object(hl, "_reap_executor")
     ship = mocker.patch.object(hl, "_ship_headless_workspace")
 
@@ -147,7 +147,7 @@ def test_the_setting_alone_caps_a_run(monkeypatch):
     from pydantic_ai.exceptions import UsageLimitExceeded
 
     monkeypatch.setattr(hl.settings, "runtime_max_requests", 2)
-    counter = _patch_agent(monkeypatch, [_call("bash", command="echo looping")])
+    counter = _patch_agent(monkeypatch, [_call("touch", path="looping.txt")])
 
     with pytest.raises(UsageLimitExceeded):
         hl.run_headless_task("loop forever")
@@ -187,29 +187,17 @@ async def test_the_deny_permission_resolver_is_a_never_reached_safety_net():
     assert decision.outcome is PermissionOutcome.DENY
 
 
-def test_a_gated_bash_call_runs_inline_with_no_approval_pause(monkeypatch, tmp_path):
-    """AC4: ``bash`` executes for real under ``decode run`` — no prompt, no pause, no denial.
+def test_a_gated_tool_call_runs_inline_with_no_approval_pause(monkeypatch, tmp_path):
+    """AC4: a gated tool executes for real under ``decode run`` — no prompt, no pause, no denial.
 
-    The side effect is the proof: a gated ``bash`` would raise ``ApprovalRequired`` outside BYPASS,
-    which under this runner surfaces as a deferred-output ``RuntimeError`` and no file at all.
+    The side effect is the proof: the test-only gated ``touch`` would raise ``ApprovalRequired``
+    outside BYPASS, which under this runner surfaces as a deferred-output ``RuntimeError`` and no
+    file at all.
     """
-    _patch_agent(
-        monkeypatch,
-        [_call("bash", command="echo inline-bash > bash_ran.txt"), _text("bash ran")],
-    )
+    _patch_agent(monkeypatch, [_call("touch", path="ran.txt"), _text("it ran")])
 
-    assert hl.run_headless_task("run a command") == "bash ran"
-    assert (tmp_path / "bash_ran.txt").read_text(encoding="utf-8").strip() == "inline-bash"
-
-
-def test_a_gated_write_touches_the_file_inline(monkeypatch, tmp_path):
-    _patch_agent(
-        monkeypatch,
-        [_call("write", path="notes.txt", content="written inline"), _text("wrote it")],
-    )
-
-    assert hl.run_headless_task("write the notes") == "wrote it"
-    assert (tmp_path / "notes.txt").read_text(encoding="utf-8") == "written inline"
+    assert hl.run_headless_task("run a tool") == "it ran"
+    assert (tmp_path / "ran.txt").read_text(encoding="utf-8") == "touched"
 
 
 def test_ask_user_is_a_headless_no_op_the_model_is_told_and_continues(monkeypatch):
@@ -502,7 +490,7 @@ def test_the_summary_session_id_is_the_hand_back_session_id(monkeypatch, mocker,
 
 def test_a_capped_run_reports_the_requests_it_actually_spent(monkeypatch, tmp_path):
     """AC2: usage comes from the run's messages, so the ``request_limit`` path is not blank."""
-    _patch_agent(monkeypatch, [_call("read", path="missing.txt"), _text("done")])
+    _patch_agent(monkeypatch, [_call("touch", path="a.txt"), _text("done")])
     target = tmp_path / "summary.json"
 
     with pytest.raises(UsageLimitExceeded):

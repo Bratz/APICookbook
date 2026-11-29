@@ -3,7 +3,7 @@
 ADR-0003 §7: selecting an agent is the one place the three pieces of active state are set
 together — ``deps.active_agent`` (the persona the factory's instructions hook + ``prepare=``
 read), the gate's **mode** (reset to the agent's default), and the gate's **agent rule set**
-(loaded from the agent's catalog ``allow`` / ``deny`` so e.g. code-reviewer's ``bash(git *)``
+(loaded from the agent's catalog ``allow`` / ``deny`` so e.g. reviewer's ``bash(git *)``
 takes effect). :func:`select_agent` does exactly that and returns the resolved
 :class:`~decode.entities.agent_def.AgentDef`.
 """
@@ -11,6 +11,7 @@ takes effect). :func:`select_agent` does exactly that and returns the resolved
 from pathlib import Path
 
 import pytest
+from support.agent_catalog import install_test_catalog
 
 from decode.agent.deps import AgentDeps
 from decode.agents.loader import load_agent
@@ -42,6 +43,12 @@ def _deps(gate: PermissionGate) -> AgentDeps:
     )
 
 
+@pytest.fixture(autouse=True)
+def _test_catalog(monkeypatch):
+    """sql (real) + planner / reviewer / helper (test-only): the SQL fork ships one persona."""
+    install_test_catalog(monkeypatch)
+
+
 def _bash(subject: str) -> PermissionRequest:
     return PermissionRequest(tool_name="bash", args="", kind=ToolKind.OTHER, subject=subject)
 
@@ -50,9 +57,9 @@ def test_select_agent_sets_deps_active_agent():
     gate = PermissionGate()
     deps = _deps(gate)
 
-    selected = select_agent("plan", deps=deps, gate=gate)
+    selected = select_agent("planner", deps=deps, gate=gate)
 
-    assert selected.name == "plan"
+    assert selected.name == "planner"
     assert deps.active_agent is selected
 
 
@@ -60,49 +67,49 @@ def test_select_agent_returns_the_resolved_agent_def():
     gate = PermissionGate()
     deps = _deps(gate)
 
-    selected = select_agent("code-reviewer", deps=deps, gate=gate)
+    selected = select_agent("reviewer", deps=deps, gate=gate)
 
-    assert selected == load_agent("code-reviewer")
+    assert selected == load_agent("reviewer")
 
 
 def test_select_plan_resets_the_gate_mode_to_plan():
     gate = PermissionGate()  # starts in DEFAULT
     deps = _deps(gate)
 
-    select_agent("plan", deps=deps, gate=gate)
+    select_agent("planner", deps=deps, gate=gate)
 
     assert gate.mode is PermissionMode.PLAN
 
 
-def test_select_build_resets_the_gate_mode_to_default():
+def test_select_sql_resets_the_gate_mode_to_default():
     gate = PermissionGate(PermissionMode.PLAN)  # start somewhere else
     deps = _deps(gate)
 
-    select_agent("build", deps=deps, gate=gate)
+    select_agent("sql", deps=deps, gate=gate)
 
     assert gate.mode is PermissionMode.DEFAULT
 
 
 def test_select_code_reviewer_loads_its_git_allow_rule():
-    # ADR-0003 §4,7 acceptance: code-reviewer's `bash(git *)` auto-allows `git diff`, but a
+    # ADR-0003 §4,7 acceptance: reviewer's `bash(git *)` auto-allows `git diff`, but a
     # non-git bash command still ASKs (the agent rule does not blanket-allow bash).
     gate = PermissionGate()
     deps = _deps(gate)
 
-    select_agent("code-reviewer", deps=deps, gate=gate)
+    select_agent("reviewer", deps=deps, gate=gate)
 
     assert gate.check(_bash("git diff")).outcome is PermissionOutcome.ALLOW
     assert gate.check(_bash("rm x")).outcome is PermissionOutcome.ASK
 
 
 def test_selecting_a_new_agent_replaces_the_prior_agents_rules():
-    # Switching off code-reviewer drops its git allow rule (no lingering rules across switches).
+    # Switching off reviewer drops its git allow rule (no lingering rules across switches).
     gate = PermissionGate()
     deps = _deps(gate)
-    select_agent("code-reviewer", deps=deps, gate=gate)
+    select_agent("reviewer", deps=deps, gate=gate)
     assert gate.check(_bash("git diff")).outcome is PermissionOutcome.ALLOW
 
-    select_agent("build", deps=deps, gate=gate)  # build (a primary) carries no git rule
+    select_agent("sql", deps=deps, gate=gate)  # sql (a primary) carries no git rule
 
     assert gate.check(_bash("git diff")).outcome is PermissionOutcome.ASK
 
@@ -114,21 +121,21 @@ def test_select_unknown_agent_raises_value_error_listing_available_agents():
     with pytest.raises(ValueError, match="no such agent 'nope'"):
         select_agent("nope", deps=deps, gate=gate)
 
-    # The deps / gate are left untouched by a failed selection (build default, DEFAULT mode).
-    assert deps.active_agent.name == "build"
+    # The deps / gate are left untouched by a failed selection (sql default, DEFAULT mode).
+    assert deps.active_agent.name == "sql"
     assert gate.mode is PermissionMode.DEFAULT
 
 
-def test_select_explore_subagent_is_rejected_and_leaves_state_untouched():
-    # ADR-0013 §3: explore is a subagent — it cannot be selected as the main agent. The rejection
+def test_select_a_subagent_is_rejected_and_leaves_state_untouched():
+    # ADR-0013 §3: helper is a subagent — it cannot be selected as the main agent. The rejection
     # (primaries only) happens before any mutation, so ``deps`` / ``gate`` are untouched and the
     # REPL's ``/agent`` stays alive.
     gate = PermissionGate()
     deps = _deps(gate)
 
     with pytest.raises(ValueError) as excinfo:
-        select_agent("explore", deps=deps, gate=gate)
+        select_agent("helper", deps=deps, gate=gate)
 
-    assert "available agents: build, code-reviewer, plan" in str(excinfo.value)
-    assert deps.active_agent.name == "build"  # untouched — still the default persona
+    assert "available agents: planner, reviewer, sql" in str(excinfo.value)
+    assert deps.active_agent.name == "sql"  # untouched — still the default persona
     assert gate.mode is PermissionMode.DEFAULT

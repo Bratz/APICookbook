@@ -1,0 +1,286 @@
+"""The SQL agent's five tools. They read the compiled semantic index and talk to the database proxy.
+
+``list_views``, ``get_view_semantics`` and ``get_join_path`` read the index, which the run's proxy
+serves cut to the user's role. ``lookup_codes`` and ``run_sql`` call the proxy. No tool here calls a
+model, and no tool returns a result row to the model: ``run_sql`` gives a status, a row count and
+error text. When the proxy does not answer, every tool says so and tells the model to stop: the
+agent fails closed.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import json
+from typing import Any
+
+import httpx
+from pydantic_ai import RunContext
+
+from decode.agent.deps import AgentDeps
+from decode.config.settings import settings
+from sqlcheck.index import Index, Join
+
+LIST_VIEWS_TOOL_NAME = "list_views"
+VIEW_SEMANTICS_TOOL_NAME = "get_view_semantics"
+JOIN_PATH_TOOL_NAME = "get_join_path"
+LOOKUP_CODES_TOOL_NAME = "lookup_codes"
+RUN_SQL_TOOL_NAME = "run_sql"
+
+UNAVAILABLE = (
+    "UNAVAILABLE: the data service did not answer ({why}). Stop now. Do not write or run SQL. "
+    "Tell the user that the question cannot be answered at the moment."
+)
+MAX_VIEWS = 6  # more views than this in one question is a sign of a wrong plan
+
+_INDEX: Index | None = None
+
+
+class ProxyError(Exception):
+    """The proxy is not configured, did not answer, or answered with an error."""
+
+
+def reset_index() -> None:
+    """Forget the cached index (tests)."""
+    global _INDEX
+    _INDEX = None
+
+
+async def proxy_get(path: str, params: dict[str, str] | None = None) -> Any:
+    return await _call("GET", path, params=params)
+
+
+async def proxy_post(path: str, body: dict[str, Any], *, timeout: float = 60.0) -> Any:
+    return await _call("POST", path, body=body, timeout=timeout)
+
+
+async def _call(
+    method: str,
+    path: str,
+    *,
+    params: dict[str, str] | None = None,
+    body: dict[str, Any] | None = None,
+    timeout: float = 60.0,
+) -> Any:
+    base = settings.sql_proxy_url.rstrip("/")
+    if not base:
+        raise ProxyError("no proxy is configured for this run")
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.request(method, f"{base}/{path}", params=params, json=body)
+    except httpx.HTTPError as exc:
+        raise ProxyError(type(exc).__name__) from exc
+    if response.status_code != 200:
+        detail = ""
+        with contextlib.suppress(ValueError):
+            detail = str(response.json().get("detail", ""))
+        raise ProxyError(f"{response.status_code} {detail}".strip())
+    return response.json()
+
+
+async def load_index() -> Index:
+    """The semantic index of this run, read once from the proxy."""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = Index.from_json(await proxy_get("index"))
+    return _INDEX
+
+
+# --- plain functions: the text each tool returns ---------------------------------------------------
+
+
+def view_cards(index: Index) -> str:
+    """One short card for each view. The text is the same for every question of a role."""
+    lines = [f"Semantic layer version {index.version}. {len(index.views)} views:"]
+    for view in sorted(index.views.values(), key=lambda v: (v.family, v.name)):
+        also = f" Also called: {', '.join(view.synonyms)}." if view.synonyms else ""
+        lines.append(f"- {view.name} (family: {view.family}). {view.use_when}{also}")
+    return "\n".join(lines)
+
+
+def view_semantics(index: Index, names: list[str]) -> str:
+    unknown = [n for n in names if index.view(n) is None]
+    if unknown:
+        return f"Not in the semantic layer: {', '.join(unknown)}. Use only names from list_views."
+    blocks = []
+    for name in names:
+        view = index.view(name)
+        assert view is not None
+        lines = [
+            f"## {view.name}",
+            f"Use when: {view.use_when}",
+            f"Primary key: {', '.join(view.primary_key)}",
+        ]
+        for flt in view.default_filters:
+            note = f" ({flt.note})" if flt.note else ""
+            lines.append(
+                f"Default filter, always add it unless the question asks to drop it: {flt.column} {flt.op} '{flt.value}'{note}"
+            )
+        lines.append("Columns:")
+        for field in view.fields.values():
+            parts = [f"- {field.name} ({field.datatype})"]
+            if field.label:
+                parts.append(f"{field.label}.")
+            if field.description:
+                parts.append(field.description)
+            if field.synonyms:
+                parts.append(f"Also called: {', '.join(field.synonyms)}.")
+            if index.code_pair(view.name, field.name):
+                parts.append("Code column: find its values with lookup_codes.")
+            if field.pii:
+                parts.append("Personal data.")
+            lines.append(" ".join(parts))
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+_RESERVED = {"as", "at", "by", "do", "if", "in", "is", "no", "of", "on", "or", "to"}
+
+
+def _aliases(names: list[str]) -> dict[str, str]:
+    """A short alias for each view, from the first letters of its name parts (ACCT_MASTER_V -> am)."""
+    out: dict[str, str] = {}
+    for name in names:
+        parts = [part for part in name.lower().split("_") if part and part != "v"]
+        base = "".join(part[0] for part in parts) or "t"
+        alias, n = base, 1
+        while alias in out.values() or alias in _RESERVED:
+            n += 1
+            alias = f"{base}{n}"
+        out[name] = alias
+    return out
+
+
+def join_path(index: Index, names: list[str], code_columns: list[str] | None = None) -> str:
+    """The approved FROM and JOIN text for ``names``, with whole keys, found in the join graph."""
+    names = list(dict.fromkeys(n.upper() for n in names))
+    if not names:
+        return "Give at least one view."
+    if len(names) > MAX_VIEWS:
+        return f"At most {MAX_VIEWS} views in one statement."
+    unknown = [n for n in names if index.view(n) is None]
+    if unknown:
+        return f"Not in the semantic layer: {', '.join(unknown)}."
+    path = index.join_path(names)
+    if path is None:
+        return f"No approved join links {', '.join(names)}. Do not join them. Choose other views, or say that the question cannot be answered."
+    used = list(names)
+    for join in path:  # a path can pass through a view that was not asked for
+        for name in (join.from_view, join.to_view):
+            if name not in used:
+                used.append(name)
+    alias = _aliases(used)
+    lines = [f"FROM {used[0]} {alias[used[0]]}"]
+    placed, todo = {used[0]}, list(path)
+    while todo:
+        for join in todo:
+            if join.from_view in placed or join.to_view in placed:
+                new = join.to_view if join.from_view in placed else join.from_view
+                lines.append(
+                    f"JOIN {new} {alias[new]} ON {join.on(alias[join.from_view], alias[join.to_view])}"
+                )
+                placed.add(new)
+                todo.remove(join)
+                break
+        else:  # cannot happen for a path from the graph search
+            return "No approved join order was found."
+    problems = []
+    for n, item in enumerate(code_columns or [], start=1):
+        view_name, _, column = item.upper().partition(".")
+        code: Join | None = index.code_join(view_name, column) if view_name in alias else None
+        if code is None:
+            problems.append(f"{item} is not a code column of a view in this statement.")
+            continue
+        lines.append(f"JOIN {code.to_view} s{n} ON {code.on(alias[view_name], f's{n}')}")
+    filters = [f.sql(alias[name]) for name in used for f in index.views[name].default_filters]
+    text = "Copy these joins exactly. Use every key column.\n" + "\n".join(lines)
+    if filters:
+        text += "\nDefault filters to add in WHERE: " + " AND ".join(filters)
+    if problems:
+        text += "\n" + "\n".join(problems)
+    return text
+
+
+# --- the tools ---------------------------------------------------------------------------------------
+
+
+async def list_views(ctx: RunContext[AgentDeps]) -> str:
+    """List every view you can use, with its family and its "use when" note. Call this first."""
+    del ctx
+    try:
+        return view_cards(await load_index())
+    except ProxyError as exc:
+        return UNAVAILABLE.format(why=exc)
+
+
+async def get_view_semantics(ctx: RunContext[AgentDeps], views: list[str]) -> str:
+    """Get the columns, the primary key and the default filters of the views you chose.
+
+    Give only the few views the question needs. A column that is not in this result does not exist.
+    """
+    del ctx
+    try:
+        return view_semantics(await load_index(), views)
+    except ProxyError as exc:
+        return UNAVAILABLE.format(why=exc)
+
+
+async def get_join_path(
+    ctx: RunContext[AgentDeps], views: list[str], code_columns: list[str] | None = None
+) -> str:
+    """Get the approved FROM and JOIN text for the chosen views, with every key column.
+
+    ``views``: the views of the statement; the first one is the FROM view. ``code_columns``: code
+    value columns whose readable description you need, as "VIEW.COLUMN" (for example
+    "ACCT_MASTER_V.ACCT_STATUS_VAL"); each adds the join to the code descriptions. Never write a join
+    that this tool did not return.
+    """
+    del ctx
+    try:
+        return join_path(await load_index(), views, code_columns)
+    except ProxyError as exc:
+        return UNAVAILABLE.format(why=exc)
+
+
+async def lookup_codes(ctx: RunContext[AgentDeps], view: str, column: str, search: str = "") -> str:
+    """Find the code values of one code column, with their descriptions.
+
+    Use it before you filter on a code column: the value in the question ("dormant") is a
+    description, and the filter needs the code value ("D"). ``search`` narrows the list.
+    """
+    del ctx
+    try:
+        data = await proxy_get("codes", {"view": view, "column": column, "q": search})
+    except ProxyError as exc:
+        if str(exc).startswith("404"):
+            return f"{view}.{column} is not a code column. Check the column name with get_view_semantics."
+        return UNAVAILABLE.format(why=exc)
+    if not data["codes"]:
+        return (
+            f"No code value of {data['view']}.{data['column']} matches {search!r}. Do not guess a value. "
+            "Search again with other words or with no search text; if nothing fits, say that the question cannot be answered."
+        )
+    return json.dumps(data, ensure_ascii=False)
+
+
+async def run_sql(
+    ctx: RunContext[AgentDeps], sql: str, dropped_filters: list[str] | None = None
+) -> str:
+    """Run the verified statement. You get the status and the row count; the rows go to the user.
+
+    Only a statement that the evaluation agent passed can run. ``dropped_filters``: the same list
+    you gave the evaluation agent.
+    """
+    del ctx
+    try:
+        data = await proxy_post(
+            "run", {"sql": sql, "dropped_filters": dropped_filters or []}, timeout=120.0
+        )
+    except ProxyError as exc:
+        return UNAVAILABLE.format(why=exc)
+    return json.dumps(
+        {
+            k: data.get(k)
+            for k in ("status", "row_count", "error", "lane", "job_id")
+            if data.get(k) is not None
+        }
+    )

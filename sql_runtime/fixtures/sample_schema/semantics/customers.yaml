@@ -1,0 +1,125 @@
+version: 0.2.0.dev0
+name: customers
+datasets:
+- name: CUST_MASTER_V
+  source: edl_demo.cust_master_v
+  primary_key:
+  - INST_ID
+  - CUST_ID
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: CUST_ID
+    expression:
+      sql: CUST_ID
+    label: Customer number
+    description: The customer's number. It is unique only inside one institution.
+    datatype: String
+  - name: FULL_NAME
+    expression:
+      sql: FULL_NAME
+    label: Customer name
+    description: The full name of the person or the company.
+    datatype: String
+    ai_context:
+      synonyms:
+      - name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: ADDR_LINE
+    expression:
+      sql: ADDR_LINE
+    label: Address
+    description: The customer's postal address in one line.
+    datatype: String
+    ai_context:
+      synonyms:
+      - address
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: PHONE_NO
+    expression:
+      sql: PHONE_NO
+    label: Phone number
+    description: The customer's contact phone number.
+    datatype: String
+    ai_context:
+      synonyms:
+      - phone
+      - telephone
+      - mobile
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: SEGMENT_VAL
+    expression:
+      sql: SEGMENT_VAL
+    label: Segment
+    description: The customer segment as a code value, for example retail.
+    datatype: String
+    ai_context:
+      synonyms:
+      - customer type
+  - name: SEGMENT_CODE
+    expression:
+      sql: SEGMENT_CODE
+    label: Segment code id
+    description: The code id that SEGMENT_VAL belongs to.
+    datatype: Integer
+  - name: CUST_STATUS_VAL
+    expression:
+      sql: CUST_STATUS_VAL
+    label: Customer status
+    description: Whether the customer is active, as a code value.
+    datatype: String
+  - name: CUST_STATUS_CODE
+    expression:
+      sql: CUST_STATUS_CODE
+    label: Customer status code id
+    description: The code id that CUST_STATUS_VAL belongs to.
+    datatype: Integer
+  - name: OPEN_DT
+    expression:
+      sql: OPEN_DT
+    label: Customer since
+    description: The date the customer joined the bank.
+    datatype: Date
+  description: 'Use for who a customer is: name, contact details, segment and status. One row for each
+    customer. Not for accounts or balances.'
+  ai_context:
+    synonyms:
+    - customer
+    - client
+    - party
+description: Who the bank's customers are.
+relationships:
+- name: cust_master_v__cust_status__codes
+  from: CUST_MASTER_V
+  to: SYS_CODES_V
+  from_columns:
+  - CUST_STATUS_CODE
+  - CUST_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+- name: cust_master_v__segment__codes
+  from: CUST_MASTER_V
+  to: SYS_CODES_V
+  from_columns:
+  - SEGMENT_CODE
+  - SEGMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'

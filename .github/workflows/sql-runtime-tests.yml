@@ -1,0 +1,35 @@
+# The SQL agent's tests (sql_runtime/ and backend/sql_*.py) on Linux, with a PostgreSQL service that
+# holds the made-up sample schema. No model is called: the model steps run on scripted test models.
+name: sql_runtime tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["sql_runtime/**", "backend/sql_*", "backend/sql_static/**", ".github/workflows/sql-runtime-tests.yml"]
+  pull_request:
+    paths: ["sql_runtime/**", "backend/sql_*"]
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SQL_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    defaults:
+      run:
+        working-directory: sql_runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests fixtures scripts
+      - run: uv run pytest tests/unit -q -p no:cacheprovider

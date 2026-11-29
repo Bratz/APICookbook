@@ -1,0 +1,183 @@
+"""The SQL app's routes: named sign-in only, and the BA form with its rules (no model inside)."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[4]  # the repository root, where backend/ is
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+pytest.importorskip("sqlglot")
+pytest.importorskip("psycopg")
+pytest.importorskip("openpyxl")
+
+from backend import sql_proxy, sql_routes  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from decode.semantics import loader  # noqa: E402
+from decode.semantics.store import SemanticStore  # noqa: E402
+from fixtures.sample_schema import sample  # noqa: E402
+
+PASSWORD = "a-long-test-password"
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(sql_proxy, "DATA_DIR", tmp_path)
+    monkeypatch.setenv("SQL_COOKIE_SECURE", "0")  # the test client speaks plain http
+    sql_routes._failed.clear()
+    sample.write_workbook(tmp_path / "w.xlsx")
+    SemanticStore(tmp_path).write_drafts(
+        loader.load_workbook(tmp_path / "w.xlsx", default_schema=sample.SCHEMA).models
+    )
+    for name, role in [("ana", "analyst"), ("bea", "ba"), ("bob", "ba")]:
+        sql_routes.add_user(name, role, PASSWORD)
+    with TestClient(sql_routes.app) as test_client:
+        yield test_client
+
+
+def sign_in(client, name, password=PASSWORD):
+    return client.post("/sql/login", json={"name": name, "password": password})
+
+
+def test_nothing_works_without_a_sign_in(client):
+    for method, path in [
+        ("GET", "/sql/me"),
+        ("GET", "/sql/semantics/views"),
+        ("GET", "/sql/jobs/x"),
+        ("POST", "/sql/semantics/publish"),
+    ]:
+        assert client.request(method, path, json={}).status_code == 401, path
+
+
+def test_sign_in_sets_a_session_and_sign_out_ends_it(client):
+    assert sign_in(client, "ana", "wrong-password").status_code == 401
+    assert sign_in(client, "nobody").status_code == 401
+    out = sign_in(client, "ana")
+    assert out.json() == {"name": "ana", "role": "analyst", "pii": False, "edit_semantics": False}
+    cookie = out.headers["set-cookie"].lower()
+    assert "httponly" in cookie and "samesite=strict" in cookie
+    assert client.get("/sql/me").json()["name"] == "ana"
+    client.post("/sql/logout", json={})
+    assert client.get("/sql/me").status_code == 401
+
+
+def test_the_password_is_stored_only_as_a_hash(client, tmp_path):
+    text = (tmp_path / "data" / "users.json").read_text(encoding="utf-8")
+    assert PASSWORD not in text and set(json.loads(text)["users"]["ana"]) == {
+        "role",
+        "salt",
+        "hash",
+    }
+    with pytest.raises(ValueError, match="10 characters"):
+        sql_routes.add_user("x", "analyst", "short")
+    with pytest.raises(ValueError, match="no role"):
+        sql_routes.add_user("x", "nope", PASSWORD)
+
+
+def test_five_wrong_passwords_lock_the_name_for_a_while(client):
+    for _ in range(5):
+        assert sign_in(client, "ana", "wrong-password").status_code == 401
+    assert sign_in(client, "ana").status_code == 401  # the right password waits too
+    assert sign_in(client, "bea").status_code == 200  # another name is not locked
+
+
+def test_a_changed_or_expired_session_is_refused(client, monkeypatch):
+    cookie = sql_routes.make_session("ana")
+    assert sql_routes.read_session(cookie) == "ana"
+    assert sql_routes.read_session(cookie[:-1] + ("0" if cookie[-1] != "0" else "1")) is None
+    forged = sql_routes.make_session("bea").split(".")[0] + "." + cookie.split(".")[1]
+    assert sql_routes.read_session(forged) is None
+    monkeypatch.setattr(sql_routes, "SESSION_SECONDS", -1)
+    assert sql_routes.read_session(sql_routes.make_session("ana")) is None
+
+
+def test_only_a_ba_role_can_edit_the_semantic_layer(client):
+    sign_in(client, "ana")
+    assert client.get("/sql/semantics/views").status_code == 403
+    assert client.post("/sql/semantics/publish", json={}).status_code == 403
+
+
+def test_the_ba_form_fills_confirms_and_publishes(client, tmp_path):
+    sign_in(client, "bea")
+    listing = client.get("/sql/semantics/views").json()
+    assert (
+        listing["published_version"] == 0 and len(listing["views"]) == 8 and listing["rule_errors"]
+    )
+    # publishing is refused while a rule error is open
+    refused = client.post("/sql/semantics/publish", json={})
+    assert refused.status_code == 409 and refused.json()["detail"]["rule_errors"]
+    # an edit needs the lock
+    assert client.put("/sql/semantics/views/BRANCH_V", json={"use_when": "x"}).status_code == 409
+    for view, edit in sample.ANALYST_EDITS.items():
+        locked = client.post(f"/sql/semantics/views/{view}/lock").json()
+        assert locked["locked_by"] == "bea"
+        saved = client.put(f"/sql/semantics/views/{view}", json=edit).json()
+        assert saved["use_when"] == edit["use_when"]
+        for join in saved["joins"]:
+            assert join["confirmed"] is False  # pre-filled, not confirmed
+            confirm = join["name"] not in sample.REJECTED_JOINS
+            assert (
+                client.post(
+                    f"/sql/semantics/joins/{join['name']}", json={"confirmed": confirm}
+                ).status_code
+                == 200
+            )
+    customer = client.get("/sql/semantics/views/CUST_MASTER_V").json()
+    assert [f["name"] for f in customer["fields"] if f["pii"]] == [
+        "FULL_NAME",
+        "ADDR_LINE",
+        "PHONE_NO",
+    ]
+    assert client.get("/sql/semantics/views").json()["rule_errors"] == []
+    out = client.post("/sql/semantics/publish", json={}).json()
+    assert out["version"] == 1 and "smoke" in out["next"]
+    index = SemanticStore(tmp_path).index()
+    assert "txn_journal_v__acct_position_v" not in {
+        j.name for j in index.joins
+    }  # rejected joins are not published
+    assert (
+        index.to_json() == sample.build(tmp_path / "again")[0].to_json()
+    )  # the form gives what the sample script gives
+
+
+def test_two_analysts_cannot_edit_one_view(client):
+    sign_in(client, "bea")
+    assert client.post("/sql/semantics/views/BRANCH_V/lock").status_code == 200
+    other = TestClient(sql_routes.app)
+    sign_in(other, "bob")
+    refused = other.post("/sql/semantics/views/BRANCH_V/lock")
+    assert refused.status_code == 409 and "bea is editing BRANCH_V" in refused.json()["detail"]
+    assert other.put("/sql/semantics/views/BRANCH_V", json={"use_when": "mine"}).status_code == 409
+    assert (
+        other.get("/sql/semantics/views/BRANCH_V").json()["locked_by"] == "bea"
+    )  # reading is allowed
+    client.delete("/sql/semantics/views/BRANCH_V/lock")
+    assert other.post("/sql/semantics/views/BRANCH_V/lock").status_code == 200
+
+
+def test_a_form_post_from_another_site_is_refused(client):
+    sign_in(client, "bea")
+    out = client.post(
+        "/sql/semantics/publish",
+        content="x=1",
+        headers={"content-type": "application/x-www-form-urlencoded"},
+    )
+    assert out.status_code == 415
+
+
+def test_a_job_of_another_user_is_not_found(client):
+    sql_proxy.JOBS["j1"] = sql_proxy.Job(id="j1", user="bea", statement="", columns=[], answer={})
+    sign_in(client, "ana")
+    assert (
+        client.get("/sql/jobs/j1").status_code == 404
+        and client.delete("/sql/jobs/j1").status_code == 404
+    )
+    sign_in(client, "bea")
+    assert client.get("/sql/jobs/j1").json()["status"] == "queued"
+    assert client.delete("/sql/jobs/j1").json() == {"ok": True}
+    assert client.get("/sql/jobs/j1").json()["status"] == "cancelled"
+    sql_proxy.JOBS.clear()

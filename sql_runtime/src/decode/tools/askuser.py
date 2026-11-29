@@ -12,10 +12,12 @@ from __future__ import annotations
 import asyncio
 import logging
 
+import httpx
 from pydantic import BaseModel
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
+from decode.config.settings import settings
 from decode.entities import events
 
 logger = logging.getLogger(__name__)
@@ -117,7 +119,7 @@ async def ask_user(
     ctx.deps.emit(events.AskUserRequested(tool_call_id=ctx.tool_call_id, question=question))
     logger.debug("ask_user awaiting an answer (question=%r)", question)
     try:
-        # APICookbook fork: options go only to a resolver that shows them (the visitor's page), so
+        # APICookbook fork: options go only to a resolver that shows them (the user's page), so
         # every other resolver keeps upstream's one-argument shape.
         choices = plan_choices(options)
         more = more_choices(more_questions)
@@ -137,3 +139,45 @@ async def ask_user(
         ) from exc
     logger.debug("ask_user got an answer (%d chars)", len(answer))
     return answer
+
+
+QUESTION_WAIT_S = 330.0  # the proxy holds a question up to 5 minutes for the user
+
+
+async def ask_through_proxy(
+    question: str,
+    options: list[dict[str, str]] | None = None,
+    more: list[dict[str, object]] | None = None,
+) -> str:
+    """The ``ask_user`` resolver of a run with a proxy: the question goes to the user's page.
+
+    It is sent to the run's proxy (``SQL_PROXY_URL``, POST ``/_ask``). Always text for the model,
+    never an exception: an answer, or why there is none (skipped, no answer in time, the question
+    limit, no proxy), so a run never fails on a question.
+    """
+    base = settings.sql_proxy_url.rstrip("/")
+    if not base:
+        return "No user can answer in this run. Decide yourself and state the assumption."
+    try:
+        async with httpx.AsyncClient(timeout=QUESTION_WAIT_S) as client:
+            response = await client.post(
+                f"{base}/_ask",
+                json={
+                    "question": question,
+                    "options": list(options or [])[:2],
+                    "more": list(more or [])[:2],
+                },
+            )
+    except httpx.HTTPError as exc:
+        return (
+            f"The question did not reach the user ({type(exc).__name__}). "
+            "Do not ask again; finish with it open."
+        )
+    data = response.json() if response.status_code == 200 else {}
+    answer = str(data.get("answer") or "").strip()
+    if answer:
+        return f"The user answered: {answer}"
+    return str(
+        data.get("message")
+        or f"The question could not be asked ({response.status_code}). Finish with it open."
+    )

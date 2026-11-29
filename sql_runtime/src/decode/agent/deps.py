@@ -37,10 +37,10 @@ if TYPE_CHECKING:
 
 
 def _default_active_agent() -> AgentDef:
-    """The default persona: ``build`` (full tool set; ADR-0003 §7). Lazy import avoids the cycle."""
+    """The default persona: ``sql`` (ADR-0003 §7, ADR-0025). Lazy import avoids the cycle."""
     from decode.agents.loader import load_agent
 
-    return load_agent("build")
+    return load_agent("sql")
 
 
 @dataclass(slots=True)

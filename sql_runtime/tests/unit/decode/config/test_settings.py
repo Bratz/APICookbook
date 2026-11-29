@@ -30,15 +30,6 @@ _COMPACTION_ENV_VARS = (
     "MEMORY_COMPRESSION_ENABLED",
 )
 
-# LSP / code intelligence vars (ADR-0007).
-_LSP_ENV_VARS = (
-    "LSP_ENABLED",
-    "LSP_SERVER_COMMAND",
-    "LSP_SERVER_ARGS",
-    "LSP_DIAGNOSTICS_ON_EDIT",
-    "LSP_REQUEST_TIMEOUT_S",
-)
-
 # Headless runtime vars (ADR-0019 §1). Only the master gate survives: the durable-flow knobs
 # (RUNTIME_CHECKPOINT_STRATEGY / RUNTIME_WAIT_TIMEOUT_S) died with the flow, and the secret knobs
 # with ADR-0015 §4 / ADR-0021 — one Settings chain at every DECODE_ENV.
@@ -55,8 +46,8 @@ _SANDBOX_ENV_VARS = (
 _SUBAGENT_ENV_VARS = (
     "SUBAGENT_MAX_PARALLEL",
     "SUBAGENT_MAX_REQUESTS",
-    "SUBAGENT_RESULT_MAX_BYTES",
 )
+
 
 def test_defaults(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
@@ -317,60 +308,6 @@ def test_rejects_a_reserve_fraction_outside_the_unit_interval(monkeypatch):
         Settings(_env_file=None)
 
 
-def test_lsp_defaults(monkeypatch):
-    for var in _LSP_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    s = Settings(_env_file=None)
-    assert s.lsp_enabled is True
-    assert s.lsp_server_command == "ty"
-    assert s.lsp_server_args == ["server"]
-    assert s.lsp_diagnostics_on_edit is True
-    assert s.lsp_request_timeout_s == 10.0
-
-
-def test_reads_lsp_vars_from_process_env(monkeypatch):
-    monkeypatch.setenv("LSP_ENABLED", "false")
-    monkeypatch.setenv("LSP_SERVER_COMMAND", "pylsp")
-    monkeypatch.setenv("LSP_SERVER_ARGS", '["-v"]')
-    monkeypatch.setenv("LSP_DIAGNOSTICS_ON_EDIT", "false")
-    monkeypatch.setenv("LSP_REQUEST_TIMEOUT_S", "2.5")
-    s = Settings(_env_file=None)
-    assert s.lsp_enabled is False
-    assert s.lsp_server_command == "pylsp"
-    assert s.lsp_server_args == ["-v"]
-    assert s.lsp_diagnostics_on_edit is False
-    assert s.lsp_request_timeout_s == 2.5
-
-
-def test_loads_lsp_vars_from_a_dotenv_file(tmp_path, monkeypatch):
-    for var in _LSP_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    env = tmp_path / ".env"
-    env.write_text(
-        "LSP_ENABLED=false\n"
-        "LSP_SERVER_COMMAND=pylsp\n"
-        'LSP_SERVER_ARGS=["--check-parent-process"]\n'
-        "LSP_DIAGNOSTICS_ON_EDIT=false\n"
-        "LSP_REQUEST_TIMEOUT_S=5.0\n"
-    )
-    s = Settings(_env_file=str(env))
-    assert s.lsp_enabled is False
-    assert s.lsp_server_command == "pylsp"
-    assert s.lsp_server_args == ["--check-parent-process"]
-    assert s.lsp_diagnostics_on_edit is False
-    assert s.lsp_request_timeout_s == 5.0
-
-
-@pytest.mark.parametrize("bad", ["0", "-1.0"])
-def test_rejects_a_non_positive_lsp_request_timeout(monkeypatch, bad):
-    """A timeout <= 0 fails fast at load, not deep in a request (Field(gt=0))."""
-    for var in _LSP_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("LSP_REQUEST_TIMEOUT_S", bad)
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
-
-
 def test_runtime_defaults(monkeypatch):
     for var in _RUNTIME_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
@@ -517,30 +454,39 @@ def test_subagent_defaults(monkeypatch):
     s = Settings(_env_file=None)
     assert s.subagent_max_parallel == 4  # concurrent-children cap (Gemini free-tier friendly)
     assert s.subagent_max_requests == 25  # per-child UsageLimits(request_limit=…) runaway cap
-    assert s.subagent_result_max_bytes == 16_000  # the child-report truncation cap
 
 
 def test_reads_subagent_vars_from_process_env(monkeypatch):
     monkeypatch.setenv("SUBAGENT_MAX_PARALLEL", "8")
     monkeypatch.setenv("SUBAGENT_MAX_REQUESTS", "50")
-    monkeypatch.setenv("SUBAGENT_RESULT_MAX_BYTES", "32000")
     s = Settings(_env_file=None)
     assert s.subagent_max_parallel == 8
     assert s.subagent_max_requests == 50
-    assert s.subagent_result_max_bytes == 32000
 
 
-@pytest.mark.parametrize(
-    "var", ["SUBAGENT_MAX_PARALLEL", "SUBAGENT_MAX_REQUESTS", "SUBAGENT_RESULT_MAX_BYTES"]
-)
+@pytest.mark.parametrize("var", ["SUBAGENT_MAX_PARALLEL", "SUBAGENT_MAX_REQUESTS"])
 @pytest.mark.parametrize("bad", ["0", "-1"])
 def test_rejects_non_positive_subagent_caps(monkeypatch, var, bad):
-    """Each subagent cap <= 0 fails fast at load, not deep in a fan-out (Field(gt=0))."""
+    """Each subagent cap <= 0 fails fast at load, not deep in a child run (Field(gt=0))."""
     for name in _SUBAGENT_ENV_VARS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv(var, bad)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+# The SQL proxy (ADR-0025)
+
+
+def test_sql_proxy_defaults_and_env(monkeypatch):
+    monkeypatch.delenv("SQL_PROXY_URL", raising=False)
+    monkeypatch.delenv("RUNNER_PROXY_PREFIX", raising=False)
+    s = Settings(_env_file=None)
+    assert s.sql_proxy_url == ""  # empty: ask_user has nobody to ask
+    assert s.runner_proxy_prefix == "http://127.0.0.1:7801/r/"
+
+    monkeypatch.setenv("SQL_PROXY_URL", "http://127.0.0.1:7801/r/abc")
+    assert Settings(_env_file=None).sql_proxy_url == "http://127.0.0.1:7801/r/abc"
 
 
 # .env.example drift is covered GLOBALLY (every field, both directions, no allowlist) by

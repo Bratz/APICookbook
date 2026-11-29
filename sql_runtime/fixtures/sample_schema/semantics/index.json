@@ -1,0 +1,810 @@
+{
+ "version": 1,
+ "codes_view": "SYS_CODES_V",
+ "views": {
+  "ACCT_MASTER_V": {
+   "family": "accounts",
+   "source": "edl_demo.acct_master_v",
+   "use_when": "Use for the facts of an account: its owner, product, branch, currency, status and its open and close dates. One row for each account. It holds no amounts: use ACCT_BALANCE_V for the balance today and ACCT_POSITION_V for a balance on a past date.",
+   "primary_key": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "synonyms": [
+    "account",
+    "accounts"
+   ],
+   "default_filters": [
+    {
+     "column": "ACCT_STATUS_VAL",
+     "op": "<>",
+     "value": "C",
+     "note": "closed accounts are left out"
+    }
+   ],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "ACCT_NO": {
+     "datatype": "String",
+     "label": "Account number",
+     "description": "The account number. It is unique only inside one institution.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CUST_ID": {
+     "datatype": "String",
+     "label": "Customer number",
+     "description": "The customer who owns the account.",
+     "pii": false,
+     "synonyms": []
+    },
+    "PRODUCT_ID": {
+     "datatype": "String",
+     "label": "Product",
+     "description": "The product the account was opened under.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BRANCH_ID": {
+     "datatype": "String",
+     "label": "Branch",
+     "description": "The branch that holds the account.",
+     "pii": false,
+     "synonyms": []
+    },
+    "ACCT_STATUS_VAL": {
+     "datatype": "String",
+     "label": "Account status",
+     "description": "The account's status as a code value: active, dormant or closed.",
+     "pii": false,
+     "synonyms": [
+      "status",
+      "state"
+     ]
+    },
+    "ACCT_STATUS_CODE": {
+     "datatype": "Integer",
+     "label": "Account status code id",
+     "description": "The code id that ACCT_STATUS_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CURRENCY": {
+     "datatype": "String",
+     "label": "Currency",
+     "description": "The account's currency as a three-letter ISO code.",
+     "pii": false,
+     "synonyms": []
+    },
+    "OPEN_DT": {
+     "datatype": "Date",
+     "label": "Opened on",
+     "description": "The date the account was opened.",
+     "pii": false,
+     "synonyms": [
+      "opening date"
+     ]
+    },
+    "CLOSE_DT": {
+     "datatype": "Date",
+     "label": "Closed on",
+     "description": "The date the account was closed. Empty while the account is not closed.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "ACCT_BALANCE_V": {
+   "family": "accounts",
+   "source": "edl_demo.acct_balance_v",
+   "use_when": "Use for the balance of an account today. One row for each account and balance type (ledger, available, held), so filter BAL_TYPE_VAL or the amounts of one account add up wrongly. Not for a past date: use ACCT_POSITION_V.",
+   "primary_key": [
+    "INST_ID",
+    "ACCT_NO",
+    "BAL_TYPE_VAL"
+   ],
+   "synonyms": [
+    "current balance",
+    "balance today"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "ACCT_NO": {
+     "datatype": "String",
+     "label": "Account number",
+     "description": "The account the balance belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BAL_TYPE_VAL": {
+     "datatype": "String",
+     "label": "Balance type",
+     "description": "Which balance the row holds, as a code value: ledger, available or held.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BAL_TYPE_CODE": {
+     "datatype": "Integer",
+     "label": "Balance type code id",
+     "description": "The code id that BAL_TYPE_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BAL_AMT": {
+     "datatype": "Decimal",
+     "label": "Balance amount",
+     "description": "The amount of this balance type, in the account's currency.",
+     "pii": false,
+     "synonyms": [
+      "balance",
+      "amount"
+     ]
+    },
+    "AS_OF_DT": {
+     "datatype": "Date",
+     "label": "As of",
+     "description": "The business date of the balance.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "ACCT_POSITION_V": {
+   "family": "accounts",
+   "source": "edl_demo.acct_position_v",
+   "use_when": "Use for the balance of an account on a past month-end date, or for how a balance changed over time. One row for each account and month-end date. Not for the balance today: use ACCT_BALANCE_V.",
+   "primary_key": [
+    "INST_ID",
+    "ACCT_NO",
+    "POS_DT"
+   ],
+   "synonyms": [
+    "balance history",
+    "month-end balance",
+    "position"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "ACCT_NO": {
+     "datatype": "String",
+     "label": "Account number",
+     "description": "The account the position belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "POS_DT": {
+     "datatype": "Date",
+     "label": "Position date",
+     "description": "The month-end business date of the row.",
+     "pii": false,
+     "synonyms": []
+    },
+    "LEDGER_BAL": {
+     "datatype": "Decimal",
+     "label": "Ledger balance",
+     "description": "The ledger balance at the end of POS_DT.",
+     "pii": false,
+     "synonyms": []
+    },
+    "AVAIL_BAL": {
+     "datatype": "Decimal",
+     "label": "Available balance",
+     "description": "The available balance at the end of POS_DT.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "CUST_MASTER_V": {
+   "family": "customers",
+   "source": "edl_demo.cust_master_v",
+   "use_when": "Use for who a customer is: name, contact details, segment and status. One row for each customer. Not for accounts or balances.",
+   "primary_key": [
+    "INST_ID",
+    "CUST_ID"
+   ],
+   "synonyms": [
+    "customer",
+    "client",
+    "party"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CUST_ID": {
+     "datatype": "String",
+     "label": "Customer number",
+     "description": "The customer's number. It is unique only inside one institution.",
+     "pii": false,
+     "synonyms": []
+    },
+    "FULL_NAME": {
+     "datatype": "String",
+     "label": "Customer name",
+     "description": "The full name of the person or the company.",
+     "pii": true,
+     "synonyms": [
+      "name"
+     ]
+    },
+    "ADDR_LINE": {
+     "datatype": "String",
+     "label": "Address",
+     "description": "The customer's postal address in one line.",
+     "pii": true,
+     "synonyms": [
+      "address"
+     ]
+    },
+    "PHONE_NO": {
+     "datatype": "String",
+     "label": "Phone number",
+     "description": "The customer's contact phone number.",
+     "pii": true,
+     "synonyms": [
+      "phone",
+      "telephone",
+      "mobile"
+     ]
+    },
+    "SEGMENT_VAL": {
+     "datatype": "String",
+     "label": "Segment",
+     "description": "The customer segment as a code value, for example retail.",
+     "pii": false,
+     "synonyms": [
+      "customer type"
+     ]
+    },
+    "SEGMENT_CODE": {
+     "datatype": "Integer",
+     "label": "Segment code id",
+     "description": "The code id that SEGMENT_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CUST_STATUS_VAL": {
+     "datatype": "String",
+     "label": "Customer status",
+     "description": "Whether the customer is active, as a code value.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CUST_STATUS_CODE": {
+     "datatype": "Integer",
+     "label": "Customer status code id",
+     "description": "The code id that CUST_STATUS_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "OPEN_DT": {
+     "datatype": "Date",
+     "label": "Customer since",
+     "description": "The date the customer joined the bank.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "SYS_CODES_V": {
+   "family": "reference",
+   "source": "edl_demo.sys_codes_v",
+   "use_when": "Use only to show the readable description of a code value, joined through a _VAL and _CODE pair with one language. Never use it alone to answer a business question.",
+   "primary_key": [
+    "CODE_ID",
+    "CODE_VAL",
+    "LANG_CODE"
+   ],
+   "synonyms": [
+    "code description",
+    "lookup"
+   ],
+   "default_filters": [],
+   "fields": {
+    "CODE_ID": {
+     "datatype": "Integer",
+     "label": "Code id",
+     "description": "The code list a value belongs to, for example the list of account statuses.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CODE_VAL": {
+     "datatype": "String",
+     "label": "Code value",
+     "description": "The value stored in a _VAL column.",
+     "pii": false,
+     "synonyms": []
+    },
+    "LANG_CODE": {
+     "datatype": "String",
+     "label": "Language",
+     "description": "The language of the description. Every value has one row for each language.",
+     "pii": false,
+     "synonyms": []
+    },
+    "CODE_DESC": {
+     "datatype": "String",
+     "label": "Description",
+     "description": "The readable meaning of the value in that language.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "PRODUCT_V": {
+   "family": "reference",
+   "source": "edl_demo.product_v",
+   "use_when": "Use for the name or the class (savings, current, loan) of the product an account was opened under. One row for each product.",
+   "primary_key": [
+    "INST_ID",
+    "PRODUCT_ID"
+   ],
+   "synonyms": [
+    "product",
+    "account type"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "PRODUCT_ID": {
+     "datatype": "String",
+     "label": "Product",
+     "description": "The product's id. It is unique only inside one institution.",
+     "pii": false,
+     "synonyms": []
+    },
+    "PRODUCT_NAME": {
+     "datatype": "String",
+     "label": "Product name",
+     "description": "The name the bank sells the product under.",
+     "pii": false,
+     "synonyms": []
+    },
+    "PRODUCT_CLASS_VAL": {
+     "datatype": "String",
+     "label": "Product class",
+     "description": "The class of product as a code value: savings, current or loan.",
+     "pii": false,
+     "synonyms": []
+    },
+    "PRODUCT_CLASS_CODE": {
+     "datatype": "Integer",
+     "label": "Product class code id",
+     "description": "The code id that PRODUCT_CLASS_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "BRANCH_V": {
+   "family": "reference",
+   "source": "edl_demo.branch_v",
+   "use_when": "Use for the name or the region of the branch that holds an account. One row for each branch.",
+   "primary_key": [
+    "INST_ID",
+    "BRANCH_ID"
+   ],
+   "synonyms": [
+    "branch",
+    "office"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BRANCH_ID": {
+     "datatype": "String",
+     "label": "Branch",
+     "description": "The branch's id. It is unique only inside one institution.",
+     "pii": false,
+     "synonyms": []
+    },
+    "BRANCH_NAME": {
+     "datatype": "String",
+     "label": "Branch name",
+     "description": "The name of the branch.",
+     "pii": false,
+     "synonyms": []
+    },
+    "REGION_VAL": {
+     "datatype": "String",
+     "label": "Region",
+     "description": "The branch's region as a code value.",
+     "pii": false,
+     "synonyms": []
+    },
+    "REGION_CODE": {
+     "datatype": "Integer",
+     "label": "Region code id",
+     "description": "The code id that REGION_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  },
+  "TXN_JOURNAL_V": {
+   "family": "transactions",
+   "source": "edl_demo.txn_journal_v",
+   "use_when": "Use for single money movements on an account: date, amount, direction and type. One row for each transaction. Not for balances.",
+   "primary_key": [
+    "INST_ID",
+    "TXN_ID"
+   ],
+   "synonyms": [
+    "transaction",
+    "transactions",
+    "payment",
+    "movement",
+    "posting"
+   ],
+   "default_filters": [],
+   "fields": {
+    "INST_ID": {
+     "datatype": "String",
+     "label": "Institution",
+     "description": "The bank entity that owns the row. Part of every key.",
+     "pii": false,
+     "synonyms": []
+    },
+    "TXN_ID": {
+     "datatype": "String",
+     "label": "Transaction number",
+     "description": "The transaction's number. It is unique only inside one institution.",
+     "pii": false,
+     "synonyms": []
+    },
+    "ACCT_NO": {
+     "datatype": "String",
+     "label": "Account number",
+     "description": "The account the transaction was posted to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "TXN_DT": {
+     "datatype": "Date",
+     "label": "Transaction date",
+     "description": "The date the transaction was posted.",
+     "pii": false,
+     "synonyms": []
+    },
+    "AMOUNT": {
+     "datatype": "Decimal",
+     "label": "Amount",
+     "description": "The amount, always positive. DRCR_VAL gives the direction.",
+     "pii": false,
+     "synonyms": []
+    },
+    "DRCR_VAL": {
+     "datatype": "String",
+     "label": "Debit or credit",
+     "description": "The direction as a code value: debit takes money out, credit puts money in.",
+     "pii": false,
+     "synonyms": [
+      "direction"
+     ]
+    },
+    "DRCR_CODE": {
+     "datatype": "Integer",
+     "label": "Debit or credit code id",
+     "description": "The code id that DRCR_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "TXN_TYPE_VAL": {
+     "datatype": "String",
+     "label": "Transaction type",
+     "description": "The kind of transaction as a code value, for example cash or fee.",
+     "pii": false,
+     "synonyms": []
+    },
+    "TXN_TYPE_CODE": {
+     "datatype": "Integer",
+     "label": "Transaction type code id",
+     "description": "The code id that TXN_TYPE_VAL belongs to.",
+     "pii": false,
+     "synonyms": []
+    },
+    "NARRATIVE": {
+     "datatype": "String",
+     "label": "Narrative",
+     "description": "The free text printed on the statement.",
+     "pii": false,
+     "synonyms": []
+    }
+   }
+  }
+ },
+ "joins": [
+  {
+   "name": "acct_master_v__cust_master_v",
+   "from": "ACCT_MASTER_V",
+   "to": "CUST_MASTER_V",
+   "from_columns": [
+    "INST_ID",
+    "CUST_ID"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "CUST_ID"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "acct_master_v__product_v",
+   "from": "ACCT_MASTER_V",
+   "to": "PRODUCT_V",
+   "from_columns": [
+    "INST_ID",
+    "PRODUCT_ID"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "PRODUCT_ID"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "acct_master_v__branch_v",
+   "from": "ACCT_MASTER_V",
+   "to": "BRANCH_V",
+   "from_columns": [
+    "INST_ID",
+    "BRANCH_ID"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "BRANCH_ID"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "acct_balance_v__acct_master_v",
+   "from": "ACCT_BALANCE_V",
+   "to": "ACCT_MASTER_V",
+   "from_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "acct_position_v__acct_master_v",
+   "from": "ACCT_POSITION_V",
+   "to": "ACCT_MASTER_V",
+   "from_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "acct_master_v__acct_status__codes",
+   "from": "ACCT_MASTER_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "ACCT_STATUS_CODE",
+    "ACCT_STATUS_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "acct_balance_v__bal_type__codes",
+   "from": "ACCT_BALANCE_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "BAL_TYPE_CODE",
+    "BAL_TYPE_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "cust_master_v__cust_status__codes",
+   "from": "CUST_MASTER_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "CUST_STATUS_CODE",
+    "CUST_STATUS_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "cust_master_v__segment__codes",
+   "from": "CUST_MASTER_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "SEGMENT_CODE",
+    "SEGMENT_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "product_v__product_class__codes",
+   "from": "PRODUCT_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "PRODUCT_CLASS_CODE",
+    "PRODUCT_CLASS_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "branch_v__region__codes",
+   "from": "BRANCH_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "REGION_CODE",
+    "REGION_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "txn_journal_v__acct_master_v",
+   "from": "TXN_JOURNAL_V",
+   "to": "ACCT_MASTER_V",
+   "from_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "to_columns": [
+    "INST_ID",
+    "ACCT_NO"
+   ],
+   "fixed": {}
+  },
+  {
+   "name": "txn_journal_v__drcr__codes",
+   "from": "TXN_JOURNAL_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "DRCR_CODE",
+    "DRCR_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  },
+  {
+   "name": "txn_journal_v__txn_type__codes",
+   "from": "TXN_JOURNAL_V",
+   "to": "SYS_CODES_V",
+   "from_columns": [
+    "TXN_TYPE_CODE",
+    "TXN_TYPE_VAL"
+   ],
+   "to_columns": [
+    "CODE_ID",
+    "CODE_VAL"
+   ],
+   "fixed": {
+    "LANG_CODE": "EN"
+   }
+  }
+ ],
+ "code_pairs": [
+  {
+   "view": "ACCT_MASTER_V",
+   "val": "ACCT_STATUS_VAL",
+   "code": "ACCT_STATUS_CODE"
+  },
+  {
+   "view": "ACCT_BALANCE_V",
+   "val": "BAL_TYPE_VAL",
+   "code": "BAL_TYPE_CODE"
+  },
+  {
+   "view": "CUST_MASTER_V",
+   "val": "CUST_STATUS_VAL",
+   "code": "CUST_STATUS_CODE"
+  },
+  {
+   "view": "CUST_MASTER_V",
+   "val": "SEGMENT_VAL",
+   "code": "SEGMENT_CODE"
+  },
+  {
+   "view": "PRODUCT_V",
+   "val": "PRODUCT_CLASS_VAL",
+   "code": "PRODUCT_CLASS_CODE"
+  },
+  {
+   "view": "BRANCH_V",
+   "val": "REGION_VAL",
+   "code": "REGION_CODE"
+  },
+  {
+   "view": "TXN_JOURNAL_V",
+   "val": "DRCR_VAL",
+   "code": "DRCR_CODE"
+  },
+  {
+   "view": "TXN_JOURNAL_V",
+   "val": "TXN_TYPE_VAL",
+   "code": "TXN_TYPE_CODE"
+  }
+ ]
+}

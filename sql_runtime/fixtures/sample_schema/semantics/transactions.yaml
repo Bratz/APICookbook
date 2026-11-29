@@ -1,0 +1,119 @@
+version: 0.2.0.dev0
+name: transactions
+datasets:
+- name: TXN_JOURNAL_V
+  source: edl_demo.txn_journal_v
+  primary_key:
+  - INST_ID
+  - TXN_ID
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: TXN_ID
+    expression:
+      sql: TXN_ID
+    label: Transaction number
+    description: The transaction's number. It is unique only inside one institution.
+    datatype: String
+  - name: ACCT_NO
+    expression:
+      sql: ACCT_NO
+    label: Account number
+    description: The account the transaction was posted to.
+    datatype: String
+  - name: TXN_DT
+    expression:
+      sql: TXN_DT
+    label: Transaction date
+    description: The date the transaction was posted.
+    datatype: Date
+  - name: AMOUNT
+    expression:
+      sql: AMOUNT
+    label: Amount
+    description: The amount, always positive. DRCR_VAL gives the direction.
+    datatype: Decimal
+  - name: DRCR_VAL
+    expression:
+      sql: DRCR_VAL
+    label: Debit or credit
+    description: 'The direction as a code value: debit takes money out, credit puts money in.'
+    datatype: String
+    ai_context:
+      synonyms:
+      - direction
+  - name: DRCR_CODE
+    expression:
+      sql: DRCR_CODE
+    label: Debit or credit code id
+    description: The code id that DRCR_VAL belongs to.
+    datatype: Integer
+  - name: TXN_TYPE_VAL
+    expression:
+      sql: TXN_TYPE_VAL
+    label: Transaction type
+    description: The kind of transaction as a code value, for example cash or fee.
+    datatype: String
+  - name: TXN_TYPE_CODE
+    expression:
+      sql: TXN_TYPE_CODE
+    label: Transaction type code id
+    description: The code id that TXN_TYPE_VAL belongs to.
+    datatype: Integer
+  - name: NARRATIVE
+    expression:
+      sql: NARRATIVE
+    label: Narrative
+    description: The free text printed on the statement.
+    datatype: String
+  description: 'Use for single money movements on an account: date, amount, direction and type. One row
+    for each transaction. Not for balances.'
+  ai_context:
+    synonyms:
+    - transaction
+    - transactions
+    - payment
+    - movement
+    - posting
+description: Money movements on accounts.
+relationships:
+- name: txn_journal_v__acct_master_v
+  from: TXN_JOURNAL_V
+  to: ACCT_MASTER_V
+  from_columns:
+  - INST_ID
+  - ACCT_NO
+  to_columns:
+  - INST_ID
+  - ACCT_NO
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: txn_journal_v__drcr__codes
+  from: TXN_JOURNAL_V
+  to: SYS_CODES_V
+  from_columns:
+  - DRCR_CODE
+  - DRCR_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+- name: txn_journal_v__txn_type__codes
+  from: TXN_JOURNAL_V
+  to: SYS_CODES_V
+  from_columns:
+  - TXN_TYPE_CODE
+  - TXN_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'

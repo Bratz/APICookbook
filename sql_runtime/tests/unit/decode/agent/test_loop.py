@@ -44,7 +44,9 @@ from decode.harness.queue import InputIntent
 from decode.harness.runner import Boundary, Runner, TurnContext
 from decode.permissions.gate import PermissionGate
 from decode.permissions.types import PermissionMode, ToolKind
+from decode.tools.approval import needs_approval
 from decode.tools.askuser import NoInteractiveUserError
+from decode.tools.registry import TOOL_KIND
 
 
 async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
@@ -97,6 +99,25 @@ def gated_agent(agent):
     production tool set.
     """
     register_noop(agent)
+    return agent
+
+
+def read(ctx: RunContext[AgentDeps], path: str) -> str:
+    """A TEST-ONLY read-only tool: return the text of ``path`` under the run's cwd.
+
+    The SQL fork's registry has no read-only tool in S0 (ADR-0025). This one is gated like every
+    gated tool, and :func:`reading_agent` gives it the READ_ONLY kind so the gate auto-allows it.
+    """
+    if needs_approval(ctx):
+        raise ApprovalRequired
+    return (ctx.deps.cwd / path).read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def reading_agent(agent, monkeypatch):
+    """The production agent plus the TEST-ONLY READ_ONLY ``read`` tool."""
+    agent.tool(read)
+    monkeypatch.setitem(TOOL_KIND, "read", ToolKind.READ_ONLY)
     return agent
 
 
@@ -587,13 +608,14 @@ async def test_single_flight_lock_spans_the_whole_multi_leg_deferred_turn(gated_
 # task 017: the gate verdict is honored in the loop (auto-allow / auto-deny / ask)
 
 
-async def test_auto_allow_runs_a_read_only_tool_without_prompting(agent, tmp_path):
+async def test_auto_allow_runs_a_read_only_tool_without_prompting(reading_agent, tmp_path):
     """ADR-0003 §3: under DEFAULT mode a read-only tool auto-ALLOWs — no prompt, no event.
 
-    Driven through the real ``read`` tool (READ_ONLY in the registry) against a real file. The
+    Driven through the test-only ``read`` tool (READ_ONLY kind) against a real file. The
     resolver is a *guard* that fails the test if it is ever called, and ``PermissionRequested``
     must never be emitted: an auto-allow runs the tool with neither.
     """
+    agent = reading_agent
     (tmp_path / "data.txt").write_text("AUTO-ALLOWED-CONTENT", encoding="utf-8")
 
     emitted: list[events.Event] = []
@@ -1237,7 +1259,8 @@ async def test_middle_tier_microcompacts_through_the_turn(agent, tmp_path, mocke
     assert not [e for e in emitted if isinstance(e, events.ContextCompacted)]
 
 
-async def test_microcompaction_keeps_full_fidelity_on_disk(agent, tmp_path, mocker):
+async def test_microcompaction_keeps_full_fidelity_on_disk(reading_agent, tmp_path, mocker):
+    agent = reading_agent
     marker = "PERSISTED-TOOL-BODY-MARKER"
     (tmp_path / "data.txt").write_text(marker + " and a few words to read", encoding="utf-8")
     mocker.patch.object(loop.settings, "compaction_context_window_tokens", 70)  # micro band

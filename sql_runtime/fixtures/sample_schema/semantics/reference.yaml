@@ -1,0 +1,149 @@
+version: 0.2.0.dev0
+name: reference
+datasets:
+- name: SYS_CODES_V
+  source: edl_demo.sys_codes_v
+  primary_key:
+  - CODE_ID
+  - CODE_VAL
+  - LANG_CODE
+  fields:
+  - name: CODE_ID
+    expression:
+      sql: CODE_ID
+    label: Code id
+    description: The code list a value belongs to, for example the list of account statuses.
+    datatype: Integer
+  - name: CODE_VAL
+    expression:
+      sql: CODE_VAL
+    label: Code value
+    description: The value stored in a _VAL column.
+    datatype: String
+  - name: LANG_CODE
+    expression:
+      sql: LANG_CODE
+    label: Language
+    description: The language of the description. Every value has one row for each language.
+    datatype: String
+  - name: CODE_DESC
+    expression:
+      sql: CODE_DESC
+    label: Description
+    description: The readable meaning of the value in that language.
+    datatype: String
+  description: Use only to show the readable description of a code value, joined through a _VAL and _CODE
+    pair with one language. Never use it alone to answer a business question.
+  ai_context:
+    synonyms:
+    - code description
+    - lookup
+- name: PRODUCT_V
+  source: edl_demo.product_v
+  primary_key:
+  - INST_ID
+  - PRODUCT_ID
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product
+    description: The product's id. It is unique only inside one institution.
+    datatype: String
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product name
+    description: The name the bank sells the product under.
+    datatype: String
+  - name: PRODUCT_CLASS_VAL
+    expression:
+      sql: PRODUCT_CLASS_VAL
+    label: Product class
+    description: 'The class of product as a code value: savings, current or loan.'
+    datatype: String
+  - name: PRODUCT_CLASS_CODE
+    expression:
+      sql: PRODUCT_CLASS_CODE
+    label: Product class code id
+    description: The code id that PRODUCT_CLASS_VAL belongs to.
+    datatype: Integer
+  description: Use for the name or the class (savings, current, loan) of the product an account was opened
+    under. One row for each product.
+  ai_context:
+    synonyms:
+    - product
+    - account type
+- name: BRANCH_V
+  source: edl_demo.branch_v
+  primary_key:
+  - INST_ID
+  - BRANCH_ID
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: BRANCH_ID
+    expression:
+      sql: BRANCH_ID
+    label: Branch
+    description: The branch's id. It is unique only inside one institution.
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch name
+    description: The name of the branch.
+    datatype: String
+  - name: REGION_VAL
+    expression:
+      sql: REGION_VAL
+    label: Region
+    description: The branch's region as a code value.
+    datatype: String
+  - name: REGION_CODE
+    expression:
+      sql: REGION_CODE
+    label: Region code id
+    description: The code id that REGION_VAL belongs to.
+    datatype: Integer
+  description: Use for the name or the region of the branch that holds an account. One row for each branch.
+  ai_context:
+    synonyms:
+    - branch
+    - office
+description: Code descriptions, products and branches.
+relationships:
+- name: product_v__product_class__codes
+  from: PRODUCT_V
+  to: SYS_CODES_V
+  from_columns:
+  - PRODUCT_CLASS_CODE
+  - PRODUCT_CLASS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+- name: branch_v__region__codes
+  from: BRANCH_V
+  to: SYS_CODES_V
+  from_columns:
+  - REGION_CODE
+  - REGION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'

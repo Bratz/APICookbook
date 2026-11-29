@@ -30,7 +30,6 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
 from decode.memory.service import assemble_memory
-from decode.tools import bancs
 from decode.tools.agent import set_main_agent
 from decode.tools.registry import register_tools
 
@@ -38,10 +37,9 @@ logger = logging.getLogger(__name__)
 
 # Static base system prompt; memory-file injection is layered on top by the instructions hook.
 _BASE_INSTRUCTIONS = (
-    "You are Decode, a terminal coding agent that helps a developer in their working "
-    "directory. You are concise and precise: answer directly, prefer running the work over "
-    "describing it, and never invent file contents or command output you have not seen. "
-    "When you do not have a tool for something yet, say so plainly rather than pretending."
+    "You are a SQL agent: you answer business questions about bank data with one verified "
+    "read-only PostgreSQL SELECT. You never invent a view, a column or a code value, and you "
+    "say plainly when you cannot answer."
 )
 
 
@@ -68,8 +66,8 @@ def build_agent(*, model: str | None = None) -> Agent[AgentDeps, str | DeferredT
     )
     register_tools(agent)
     _register_instructions(agent)
-    # Subagent-spawn seam (ADR-0013 §6): the ``agent`` tool re-enters this Agent for every Explore
-    # child, reusing its model + client; one ``agent.override(model=…)`` covers parent + children.
+    # Subagent-spawn seam (ADR-0013 §6): ``run_subagent`` re-enters this Agent for every child,
+    # reusing its model + client; one ``agent.override(model=…)`` covers parent + children.
     set_main_agent(agent)
     logger.debug("built agent on llm_provider=%s", settings.llm_provider)
     return agent
@@ -178,7 +176,6 @@ def _register_instructions(agent: Agent[AgentDeps, str | DeferredToolRequests]) 
         parts = (
             _BASE_INSTRUCTIONS,
             ctx.deps.active_agent.prompt,
-            bancs.instructions(),  # APICookbook fork F2a: only when the run has a BaNCS proxy
             assemble_memory(harness_home),
         )
         return "\n\n".join(part for part in parts if part)

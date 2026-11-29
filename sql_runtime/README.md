@@ -1,13 +1,16 @@
-# agent_runtime: decode, APICookbook fork
+# sql_runtime: the SQL agent, APICookbook fork of decode
 
-The agent behind APICookbook's "Build & run" mode: a trimmed copy of
+A zero-shot text-to-SQL agent. A user asks a business question; the agent answers with one
+verified read-only PostgreSQL SELECT. It is a trimmed copy of `agent_runtime/`, which is a fork of
 [decode](https://github.com/decodingai-magazine/building-a-coding-agent-from-scratch-course)
-(Apache-2.0), running Claude in a Modal sandbox. Upstream commit and every change: [NOTICE](NOTICE)
-and [docs/adr/0024-apicookbook-fork.md](docs/adr/0024-apicookbook-fork.md). Plan:
-[../docs/decode-fork-plan.md](../docs/decode-fork-plan.md).
+(Apache-2.0). The Python package keeps the name `decode`.
+
+Plan and decisions: [../docs/sql-agent-plan.md](../docs/sql-agent-plan.md) and
+[docs/adr/0025-sql-agent-fork.md](docs/adr/0025-sql-agent-fork.md). Every change: [NOTICE](NOTICE).
 
 ```bash
-uv sync                      # Python 3.12
-uv run pytest tests/unit     # the kept upstream tests
-uv run decode run "<task>"   # one headless run (needs ANTHROPIC_API_KEY)
+uv sync                          # Python 3.12
+uv run pytest tests/unit         # the unit tests
+uv run decode run "<question>"   # one headless run (needs ANTHROPIC_API_KEY)
+uv run python -m decode.runner   # the HTTP runner, port 7800 (needs RUNNER_TOKEN)
 ```

@@ -11,7 +11,6 @@ request is issued just by building the agent — every provider constructs offli
 import inspect
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -34,6 +33,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.providers.google import GoogleProvider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
+from support.agent_catalog import HELPER, REVIEWER
 
 from decode.agent import factory
 from decode.agent.deps import AgentDeps
@@ -42,25 +42,10 @@ from decode.agents.loader import load_agent
 from decode.entities.agent_def import AgentDef
 from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.permissions.gate import PermissionGate
-from decode.tools import agent as agent_tool_module
 
 # A gateway-shaped id (``vendor/model``) for the offline OpenAI-compatible model the wire-shape test
 # drives — OpenAIProvider splits on the prefix to pick a model profile.
 _STRICT_MODEL_ID = "some-vendor/strict-openai-compatible"
-
-
-class _StubSpawnAgent:
-    """A stand-in main Agent for the ``agent`` tool's spawn seam (ADR-0013 §6).
-
-    The tool-visibility tests drive ``TestModel(call_tools='all')`` to enumerate the offered schema —
-    which now includes ``agent``. Calling ``agent`` for real would spawn an Explore child whose
-    read-only tools a bare TestModel would drive with dummy args (``lsp`` then fails its op validation).
-    Patching ``_require_main_agent`` to return this stub folds a fixed report instead, so the child is
-    never spawned and the visibility assertions stay about ``prepare=``, not about sub-runs.
-    """
-
-    async def run(self, prompt, *, deps, usage_limits, event_stream_handler=None):
-        return SimpleNamespace(output="explored")
 
 
 async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
@@ -246,7 +231,7 @@ async def test_a_built_agent_sends_exactly_one_system_message_on_the_wire(tmp_pa
     system_messages = [m for m in requests[0]["messages"] if m["role"] == "system"]
     assert len(system_messages) == 1, requests[0]["messages"]
     # ...and it really is the whole assembled block: base prompt + the memory layered on top.
-    assert "decode" in system_messages[0]["content"].lower()
+    assert "sql agent" in system_messages[0]["content"].lower()
     assert "PROJECT RULE: run the tests" in system_messages[0]["content"]
 
 
@@ -264,7 +249,7 @@ async def test_memory_is_injected_into_the_first_request_instructions(tmp_path, 
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
     # Both the static base prompt and the injected memory ride in the same instructions block.
-    assert "decode" in first.instructions.lower()
+    assert "sql agent" in first.instructions.lower()
     assert "PROJECT RULE: always run the tests" in first.instructions
     assert f"# From {tmp_path / 'AGENTS.md'}" in first.instructions
 
@@ -457,70 +442,44 @@ async def test_no_memory_files_yields_only_the_static_base(tmp_path, mocker):
     first = result.all_messages()[0]
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
-    assert "decode" in first.instructions.lower()
+    assert "sql agent" in first.instructions.lower()
     assert "# From" not in first.instructions
 
 
 # per-agent tool restriction via the per-tool prepare= callback (ADR-0003 §6)
 
 
-async def test_plan_agent_run_omits_write_edit_and_bash_from_the_visible_tools(tmp_path, mocker):
-    """With ``active_agent = plan`` the model never sees write/edit/bash (they are hidden).
+async def test_a_persona_without_ask_user_never_sees_it(tmp_path, mocker):
+    """With an active agent that lists no tools the model never sees ``ask_user`` (it is hidden).
 
     A bare ``TestModel`` calls **every** tool in the schema it is offered, so the set of tools it
-    actually called == the visible tool schema for the run. Asserting the mutating tools are never
-    called is the spike-confirmed proof that ``prepare= -> None`` hid them (ADR-0003 §6). The visible
-    ``agent`` tool (ADR-0013 §4) IS called; its spawn seam is stubbed so no real Explore child runs.
+    actually called == the visible tool schema for the run. An empty set is the proof that
+    ``prepare= -> None`` hid the tool (ADR-0003 §6).
     """
     mocker.patch(
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
-    mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
     agent = build_agent()
-    plan = load_agent("plan")
 
     with agent.override(model=TestModel(custom_output_text="ok")):
-        result = await agent.run("hi", deps=_deps(tmp_path, active_agent=plan))
+        result = await agent.run("hi", deps=_deps(tmp_path, active_agent=HELPER))
 
-    called = _tool_names_called(result.all_messages())
-    # The mutating tools are absent from the plan persona's allowlist → hidden → never called.
-    assert "write" not in called
-    assert "edit" not in called
-    assert "bash" not in called
-    # The read-only set the plan persona DOES allow is offered (and so called by TestModel).
-    assert {"read", "glob", "grep"} <= called
-
-
-async def test_build_agent_run_offers_the_full_mutating_tool_set(tmp_path, mocker):
-    mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
-    )
-    mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
-    agent = build_agent()
-    build = load_agent("build")
-
-    with agent.override(model=TestModel(custom_output_text="ok")):
-        result = await agent.run("hi", deps=_deps(tmp_path, active_agent=build))
-
-    called = _tool_names_called(result.all_messages())
-    assert {"write", "edit", "bash"} <= called
+    assert _tool_names_called(result.all_messages()) == set()
 
 
 async def test_tool_visibility_follows_the_active_agent_per_run_without_rebuild(tmp_path, mocker):
     mocker.patch(
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
-    mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
     agent = build_agent()  # built ONCE
-    plan = load_agent("plan")
-    build = load_agent("build")
+    sql = load_agent("sql")
 
     with agent.override(model=TestModel(custom_output_text="ok")):
-        plan_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=plan))
-        build_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=build))
+        helper_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=HELPER))
+        sql_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=sql))
 
-    assert "bash" not in _tool_names_called(plan_run.all_messages())
-    assert "bash" in _tool_names_called(build_run.all_messages())
+    assert "ask_user" not in _tool_names_called(helper_run.all_messages())
+    assert "ask_user" in _tool_names_called(sql_run.all_messages())
 
 
 # per-agent system prompt via the dynamic instructions hook (ADR-0003 §6,7)
@@ -531,18 +490,17 @@ async def test_active_agent_prompt_is_injected_into_the_run_instructions(tmp_pat
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()
-    reviewer = load_agent("code-reviewer")
 
     with agent.override(model=TestModel(call_tools=[], custom_output_text="ok")):
-        result = await agent.run("hi", deps=_deps(tmp_path, active_agent=reviewer))
+        result = await agent.run("hi", deps=_deps(tmp_path, active_agent=REVIEWER))
 
     first = result.all_messages()[0]
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
-    # A distinctive line from the code-reviewer body rides in the same instructions block.
-    assert "code-reviewer agent" in first.instructions
+    # A distinctive line from the reviewer (a test persona) body rides in the same instructions block.
+    assert "reviewer test agent" in first.instructions
     # The static base prompt is still present alongside it.
-    assert "decode" in first.instructions.lower()
+    assert "sql agent" in first.instructions.lower()
 
 
 async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_path, mocker):
@@ -550,20 +508,19 @@ async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_pa
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()  # built ONCE
-    reviewer = load_agent("code-reviewer")
-    build = load_agent("build")
+    sql = load_agent("sql")
 
     with agent.override(model=TestModel(call_tools=[], custom_output_text="ok")):
-        first_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=reviewer))
-        second_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=build))
+        first_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=REVIEWER))
+        second_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=sql))
 
     first = first_run.all_messages()[0]
     second = second_run.all_messages()[0]
     assert isinstance(first, ModelRequest)
     assert isinstance(second, ModelRequest)
-    assert "code-reviewer agent" in (first.instructions or "")
-    assert "build agent" in (second.instructions or "")
-    assert "code-reviewer agent" not in (second.instructions or "")
+    assert "reviewer test agent" in (first.instructions or "")
+    assert "You are the SQL agent" in (second.instructions or "")
+    assert "reviewer test agent" not in (second.instructions or "")
 
 
 # the Skills Catalog injected via the dynamic instructions hook (ADR-0004 §1,§9)
@@ -728,7 +685,7 @@ async def test_modal_tool_definitions_never_carry_the_strict_flag_on_the_wire(tm
     assert result.output == "ok"
     assert len(requests) == 1, requests
     tools = requests[0]["tools"]
-    assert {t["function"]["name"] for t in tools} >= {"bash", "read", "write"}
+    assert {t["function"]["name"] for t in tools} >= {"ask_user"}
     strict_tools = [t["function"]["name"] for t in tools if "strict" in t["function"]]
     assert strict_tools == [], strict_tools
 

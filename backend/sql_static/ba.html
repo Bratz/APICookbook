@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic layer: BA form</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --soft:#666; --line:#d9d9d4; --accent:#0b5cad; --bad:#b3261e; --ok:#1e7b34; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#222220; --ink:#ecece8; --soft:#a3a39c; --line:#3a3a36; --accent:#7db7f0; --bad:#f2b8b5; --ok:#8fd19e; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  main { display:grid; grid-template-columns: 260px 1fr; gap:16px; padding:16px; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  input, textarea, select { font:inherit; width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+  textarea { min-height:64px; resize:vertical; }
+  label { display:block; font-size:13px; color:var(--soft); margin:10px 0 3px; }
+  ul.views { list-style:none; margin:0; padding:0; }
+  ul.views li { padding:6px 8px; border-radius:6px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
+  ul.views li.on { background:var(--bg); font-weight:600; }
+  .bad { color:var(--bad); } .ok { color:var(--ok); } .soft { color:var(--soft); font-size:13px; }
+  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 4px; border-top:1px solid var(--line); vertical-align:top; }
+  th { font-size:13px; color:var(--soft); font-weight:500; }
+  .scroll { overflow-x:auto; }
+  td.narrow { width:1%; white-space:nowrap; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:90px; } .row > button { flex:0; }
+  #msg { margin:0 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Semantic layer: BA form</h1>
+  <span id="who" class="soft"></span>
+  <button id="publish" class="primary" hidden>Publish</button>
+  <button id="out" hidden>Sign out</button>
+</header>
+<p id="msg" class="soft" role="status"></p>
+<main id="login" hidden>
+  <div class="card" style="grid-column:1/-1; max-width:360px">
+    <form id="loginForm">
+      <label for="name">Name</label><input id="name" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <p><button class="primary">Sign in</button></p>
+    </form>
+  </div>
+</main>
+<main id="app" hidden>
+  <nav class="card"><p class="soft" id="version"></p><ul class="views" id="views"></ul><div id="errors" class="soft"></div></nav>
+  <section class="card" id="editor"><p class="soft">Choose a view.</p></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let me = null, current = null;
+
+async function api(method, path, body) {
+  const response = await fetch("/sql" + path, {method, headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) { const d = data.detail; throw new Error(typeof d === "string" ? d : (d && d.message) || response.statusText); }
+  return data;
+}
+function say(text, bad) { $("msg").textContent = text; $("msg").className = bad ? "bad" : "soft"; }
+
+async function start() {
+  try { me = await api("GET", "/me"); } catch { me = null; }
+  $("login").hidden = !!me; $("app").hidden = !me; $("out").hidden = !me; $("publish").hidden = !me;
+  if (!me) return;
+  $("who").textContent = me.name + " (" + me.role + ")";
+  if (!me.edit_semantics) { say("Your role cannot edit the semantic layer.", true); $("app").hidden = true; $("publish").hidden = true; return; }
+  await loadViews();
+}
+async function loadViews() {
+  const data = await api("GET", "/semantics/views");
+  $("version").textContent = data.published_version ? "Published version: " + data.published_version : "Nothing is published yet.";
+  $("views").innerHTML = data.views.map((v) => `<li data-v="${esc(v.name)}" class="${current === v.name ? "on" : ""}"><span>${esc(v.name)}${v.locked_by ? " 🔒" : ""}</span><span class="${v.errors ? "bad" : "ok"}">${v.errors || "✓"}</span></li>`).join("");
+  $("errors").innerHTML = data.rule_errors.length ? `<p class="bad">${data.rule_errors.length} rule error(s) block a publish.</p>` : `<p class="ok">No rule errors.</p>`;
+  $("publish").disabled = data.rule_errors.length > 0;
+}
+$("views").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) openView(li.dataset.v); });
+
+async function openView(name) {
+  if (current && current !== name) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {});
+  current = name;
+  let view, mine = false;
+  try { view = await api("POST", `/semantics/views/${name}/lock`); mine = true; say("You are editing " + name + "."); }
+  catch (error) { view = await api("GET", `/semantics/views/${name}`); say(error.message + " You can read it.", true); }
+  draw(view, mine); loadViews();
+}
+function draw(view, mine) {
+  const off = mine ? "" : "disabled";
+  $("editor").innerHTML = `
+    <h2 style="margin:0">${esc(view.name)}</h2>
+    <p class="soft">Family ${esc(view.family)} · source ${esc(view.source)} · key ${esc(view.primary_key.join(", ") || "none")}</p>
+    <label for="useWhen">Use when (what the view is for, and what it is not for)</label>
+    <textarea id="useWhen" ${off}>${esc(view.use_when)}</textarea>
+    <label for="syn">Other names for this view (comma-separated)</label>
+    <input id="syn" ${off} value="${esc(view.synonyms.join(", "))}">
+    <label>Default filters (added to every statement unless the question asks to drop them)</label>
+    <div id="filters">${view.default_filters.map(filterRow).join("")}</div>
+    <p><button id="addFilter" ${off}>Add a filter</button></p>
+    <div class="scroll"><table><thead><tr><th>Attribute</th><th>Business name</th><th>Description</th><th>Other names</th><th>Personal data</th></tr></thead><tbody>
+    ${view.fields.map((f) => `<tr data-f="${esc(f.name)}"><td class="narrow">${esc(f.name)}<br><span class="soft">${esc(f.datatype || "no type")}</span></td>
+      <td><input class="label" ${off} value="${esc(f.label)}" aria-label="Business name of ${esc(f.name)}"></td>
+      <td><textarea class="desc" ${off} aria-label="Description of ${esc(f.name)}">${esc(f.description)}</textarea></td>
+      <td><input class="fsyn" ${off} value="${esc(f.synonyms.join(", "))}" aria-label="Other names of ${esc(f.name)}"></td>
+      <td class="narrow"><input class="pii" type="checkbox" style="width:auto" ${off} ${f.pii ? "checked" : ""} aria-label="${esc(f.name)} is personal data"></td></tr>`).join("")}
+    </tbody></table></div>
+    <p><button id="save" class="primary" ${off}>Save</button></p>
+    <h3>Joins from this view</h3>
+    <p class="soft">Only confirmed joins are published.</p>
+    <div class="scroll"><table><tbody>${view.joins.map((j) => `<tr><td>${esc(view.name)} (${esc(j.from_columns.join(", "))}) → ${esc(j.to)} (${esc(j.to_columns.join(", "))})${Object.entries(j.fixed).map(([k, v]) => `, ${esc(k)} = '${esc(v)}'`).join("")}</td>
+      <td class="narrow ${j.confirmed ? "ok" : "bad"}">${j.confirmed ? "confirmed" : "not confirmed"}</td>
+      <td class="narrow"><button data-j="${esc(j.name)}" data-c="${j.confirmed ? "0" : "1"}" ${off}>${j.confirmed ? "Reject" : "Confirm"}</button></td></tr>`).join("") || "<tr><td class='soft'>None.</td></tr>"}</tbody></table></div>`;
+}
+const filterRow = (f) => `<div class="row filter" style="margin-bottom:6px"><input class="fc" placeholder="Column" aria-label="Filter column" value="${esc(f.column || "")}">
+  <select class="fo" aria-label="Filter operator">${["=", "<>", ">", ">=", "<", "<="].map((o) => `<option ${o === f.op ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
+  <input class="fv" placeholder="Value" aria-label="Filter value" value="${esc(f.value || "")}"><input class="fn" placeholder="Note" aria-label="Filter note" value="${esc(f.note || "")}">
+  <button class="del" aria-label="Remove this filter">×</button></div>`;
+const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
+
+$("editor").addEventListener("click", async (e) => {
+  const t = e.target;
+  try {
+    if (t.id === "addFilter") $("filters").insertAdjacentHTML("beforeend", filterRow({}));
+    else if (t.classList.contains("del")) t.closest(".filter").remove();
+    else if (t.dataset.j) { await api("POST", `/semantics/joins/${t.dataset.j}`, {confirmed: t.dataset.c === "1"}); draw(await api("GET", `/semantics/views/${current}`), true); loadViews(); }
+    else if (t.id === "save") {
+      const fields = {};
+      document.querySelectorAll("#editor tr[data-f]").forEach((row) => { fields[row.dataset.f] = {label: row.querySelector(".label").value, description: row.querySelector(".desc").value, synonyms: list(row.querySelector(".fsyn").value), pii: row.querySelector(".pii").checked}; });
+      const filters = [...document.querySelectorAll("#editor .filter")].map((r) => ({column: r.querySelector(".fc").value, op: r.querySelector(".fo").value, value: r.querySelector(".fv").value, note: r.querySelector(".fn").value})).filter((f) => f.column);
+      draw(await api("PUT", `/semantics/views/${current}`, {use_when: $("useWhen").value, synonyms: list($("syn").value), default_filters: filters, fields}), true);
+      say("Saved " + current + "."); loadViews();
+    }
+  } catch (error) { say(error.message, true); }
+});
+$("publish").addEventListener("click", async () => {
+  try { const out = await api("POST", "/semantics/publish", {}); say("Published version " + out.version + ". " + out.next); loadViews(); }
+  catch (error) { say(error.message, true); }
+});
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await api("POST", "/login", {name: $("name").value, password: $("password").value}); $("password").value = ""; say(""); start(); }
+  catch (error) { say(error.message, true); }
+});
+$("out").addEventListener("click", async () => { if (current) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); await api("POST", "/logout", {}); current = null; start(); });
+start();
+</script>
+</body>
+</html>

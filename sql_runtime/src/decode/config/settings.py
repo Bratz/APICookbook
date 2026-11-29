@@ -145,20 +145,12 @@ class Settings(BaseSettings):
     max_output_bytes: int = 50_000
     web_fetch_timeout_s: float = 30.0
 
-    # --- Orchestration (ADR-0003 §8) ---
-    # ``sleep(seconds)`` is capped to this value (never rejected) so a model cannot stall a turn.
-    sleep_max_s: float = 60.0
-
-    # --- Subagents: the ``agent`` tool + Explore-subagent runner caps (ADR-0013 §7,8; ADR-0017 §2,6) ---
-    # Parallel cap enforced by a per-running-loop Semaphore (keep modest — fan-out multiplies model
-    # calls) — the CONCURRENCY ceiling, distinct from the fan-out WIDTH cap (deliberately NOT a
-    # setting: a module constant in ``tools/agent.py``). ``subagent_result_max_bytes`` is the SHARED fold budget: one
-    # ``agent`` call divides it across its children, so the fold costs the same at any width.
-    # Per-child request cap + report truncation via the shared truncate() idiom. All gt=0 — a
-    # non-positive value is a misconfiguration and fails fast.
+    # --- Subagents: the ``run_subagent`` caps (ADR-0013 §7, ADR-0025) ---
+    # ``subagent_max_parallel`` is the size of the per-running-loop Semaphore.
+    # ``subagent_max_requests`` is the model-request cap of one child run. Both gt=0: a
+    # non-positive value fails fast.
     subagent_max_parallel: int = Field(4, gt=0)
     subagent_max_requests: int = Field(25, gt=0)
-    subagent_result_max_bytes: int = Field(16_000, gt=0)
 
     # --- Memory caps ---
     memory_max_lines: int = 200
@@ -199,20 +191,6 @@ class Settings(BaseSettings):
     # same-``name`` directory overrides a built-in skill. Missing dir → built-ins only.
     skills_dir: Path = Path(".decode/skills")
 
-    # --- LSP / code intelligence (ADR-0007) ---
-    # ``lsp_enabled`` master-gates the WHOLE feature (the ``lsp`` tool, the Diagnostics Enricher, any
-    # server spawn): ``False`` → no Language Server is ever launched.
-    lsp_enabled: bool = True
-    # The swappable stdio Language Server (default ``ty server``; ``pylsp`` is a documented drop-in).
-    # The spawn is ``[lsp_server_command, *lsp_server_args]`` — keep executable and args split.
-    lsp_server_command: str = "ty"
-    lsp_server_args: list[str] = ["server"]
-    # Gates ONLY the passive Diagnostics Enricher (post-write/edit errors block), independent of the
-    # active ``lsp`` tool; both ride ``lsp_enabled``.
-    lsp_diagnostics_on_edit: bool = True
-    # Per-request best-effort wall-clock timeout (seconds); ``initialize`` is bounded too.
-    lsp_request_timeout_s: float = Field(10.0, gt=0)
-
     # --- Headless runtime (ADR-0019 §1) ---
     # ``runtime_enabled`` master-gates the WHOLE headless feature: ``False`` → ``decode run`` exits
     # with a friendly line and never builds an agent. The durable-flow knobs
@@ -249,11 +227,11 @@ class Settings(BaseSettings):
     # per-session apt install (the image bakes git, and the locked network blocks apt anyway).
     # Off keeps upstream's worker byte-identical.
     sandbox_docker_hardened: bool = False
-    # --- APICookbook fork (F2a): the run's BaNCS proxy, http://10.0.0.49:7601/r/<token> ---
-    # Set per run by the runner. Empty: the BaNCS tools say so and the prompt has no BaNCS part.
-    bancs_proxy_url: str = ""
-    # The only proxy prefix the runner accepts for a run (cookbook-api's private proxy).
-    runner_proxy_prefix: str = "http://10.0.0.49:7601/r/"
+    # --- SQL agent (ADR-0025): the run's SQL proxy, http://127.0.0.1:7801/r/<token> ---
+    # Set per run by the runner. Empty: ``ask_user`` has nobody to ask.
+    sql_proxy_url: str = ""
+    # The only proxy prefix the runner accepts for a run.
+    runner_proxy_prefix: str = "http://127.0.0.1:7801/r/"
     # --- APICookbook fork (F1): the runner on the sandbox host (``python -m decode.runner``) ---
     # The shared secret cookbook-api sends as ``Authorization: Bearer …``; empty refuses to start.
     runner_token: SecretStr = SecretStr("")

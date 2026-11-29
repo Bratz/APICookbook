@@ -52,8 +52,7 @@ from decode.runtime.summary import (
     summarize_usage,
     write_summary,
 )
-from decode.tools.askuser import deny_user_question_resolver
-from decode.tools.bancs import ask_visitor
+from decode.tools.askuser import ask_through_proxy, deny_user_question_resolver
 from decode.tools.bash import close_executor, warm_executor
 
 if TYPE_CHECKING:
@@ -91,8 +90,8 @@ def _build_headless_deps(cwd: Path, model: str | None = None) -> AgentDeps:
 
     ``cwd`` is the tool scope (the Workspace in a sandbox mode, else the launch cwd);
     ``harness_home`` always stays the launch cwd. The gate is BYPASS so every gated tool runs
-    inline, and both decision resolvers are the headless defaults so ``ask_user`` /
-    ``exit_plan_mode`` map to a ``ModelRetry`` instead of hanging. ``model`` is threaded in only to
+    inline, and both decision resolvers are the headless defaults so ``ask_user``
+    maps to a ``ModelRetry`` instead of hanging. ``model`` is threaded in only to
     resolve THIS run's compaction window: ``decode run --model <smaller-window-id>`` must compact
     against that id.
     """
@@ -103,9 +102,9 @@ def _build_headless_deps(cwd: Path, model: str | None = None) -> AgentDeps:
         emit=_headless_emit,
         gate=PermissionGate(mode=PermissionMode.BYPASS),
         resolve_permission=_deny_permission_resolver,
-        # In a Build & run (a proxy is set) ask_user reaches the visitor's page; elsewhere nobody can answer.
-        resolve_user_question=ask_visitor
-        if settings.bancs_proxy_url
+        # With a proxy set, ask_user reaches the user's page; elsewhere nobody can answer.
+        resolve_user_question=ask_through_proxy
+        if settings.sql_proxy_url
         else deny_user_question_resolver,
         context_window_tokens=resolve_context_window(model),
     )

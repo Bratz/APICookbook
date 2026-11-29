@@ -8,6 +8,7 @@ adds the ``resolve_user_question`` hook (route the ``ask_user`` tool's question 
 Later tasks widen it further (session_log/task_store).
 """
 
+import dataclasses
 from pathlib import Path
 
 from decode.agent.deps import AgentDeps, VerboseFlag
@@ -97,9 +98,8 @@ def test_agent_deps_carries_a_supplied_task_store():
     assert deps.task_store is store
 
 
-def test_agent_deps_active_agent_defaults_to_build(mocker):
-    # The active agent (ADR-0003 §7) defaults to `build` (the full-tool persona) so a deps built
-    # without one behaves as M1 did. `run_app` / the selection helper override it.
+def test_agent_deps_active_agent_defaults_to_sql(mocker):
+    # The active agent (ADR-0003 §7) defaults to `sql`, the SQL fork's main persona (ADR-0025).
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
@@ -108,7 +108,7 @@ def test_agent_deps_active_agent_defaults_to_build(mocker):
         resolve_user_question=_user_resolver,
     )
 
-    assert deps.active_agent.name == "build"
+    assert deps.active_agent.name == "sql"
 
 
 def test_agent_deps_active_agent_is_mutable(mocker):
@@ -120,25 +120,25 @@ def test_agent_deps_active_agent_is_mutable(mocker):
         resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
-    plan = load_agent("plan")
+    other = dataclasses.replace(load_agent("sql"), name="other")
 
-    deps.active_agent = plan
+    deps.active_agent = other
 
-    assert deps.active_agent is plan
+    assert deps.active_agent is other
 
 
 def test_agent_deps_carries_a_supplied_active_agent():
-    plan = load_agent("plan")
+    other = dataclasses.replace(load_agent("sql"), name="other")
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
         gate=PermissionGate(),
         resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
-        active_agent=plan,
+        active_agent=other,
     )
 
-    assert deps.active_agent is plan
+    assert deps.active_agent is other
 
 
 def test_agent_deps_harness_home_defaults_to_cwd():

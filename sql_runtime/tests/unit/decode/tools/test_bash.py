@@ -1,13 +1,12 @@
 """Unit tests for the gated ``bash`` tool (``decode.tools.bash``) — ADR-0002 §3,7,10.
 
 Covers gating, stdout/stderr/exit-code capture, cwd, timeout (kill + partial output + child
-reaping + the clamped ceiling), truncation with temp-file spill, ``ExecResult.note`` rendering,
-and one run through a real agent (``TestModel(call_tools=["bash"])`` + an approving resolver).
+reaping + the clamped ceiling), truncation with temp-file spill and ``ExecResult.note`` rendering.
+``bash`` is not in the SQL fork's registry (ADR-0025), so no test runs it through an agent.
 All commands are real-but-tiny so the suite stays hermetic and fast — no network.
 """
 
 import asyncio
-import contextlib
 import sys
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -15,15 +14,10 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 from pydantic_ai import ApprovalRequired, ModelRetry, RunContext
-from pydantic_ai.messages import ModelRequest, ToolReturnPart
-from pydantic_ai.models.test import TestModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
-from decode.entities import events
 from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.harness.runner import TurnContext
 from decode.permissions.gate import PermissionGate
 from decode.tools import bash as bash_module
 from decode.tools.askuser import deny_user_question_resolver
@@ -267,63 +261,3 @@ def _agent(mocker):
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
     )
     return build_agent()
-
-
-async def test_bash_runs_through_the_agent_when_approved(tmp_path: Path, mocker):
-    """``TestModel(call_tools=["bash"])`` forces the gated bash call; approving resumes the turn.
-
-    This proves the whole path: the model calls ``bash`` → it raises ``ApprovalRequired`` →
-    the leg resolves to ``DeferredToolRequests`` → the gate surfaces a ``PermissionRequested``
-    event → the approving resolver allows it → bash actually runs on the resume leg and its
-    result (the exit-code report) is fed back to the model as a tool return.
-
-    ``TestModel`` synthesises the ``command`` argument itself (we cannot pin it), so we assert
-    the *gated-then-executed* contract rather than a specific command's side effect: the bash
-    result returned to the model carries the ``Exit code:`` header the tool emits, proving the
-    executor seam actually ran on the approved resume leg.
-    """
-    emitted: list[events.Event] = []
-
-    async def approving_resolver(request: PermissionRequest) -> PermissionDecision:
-        return PermissionDecision.allow()
-
-    deps = AgentDeps(
-        cwd=tmp_path,
-        emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=approving_resolver,
-        resolve_user_question=deny_user_question_resolver,
-    )
-    agent = _agent(mocker)
-    handler = AgentTurnHandler(agent, deps=deps)
-
-    # call_tools=["bash"] forces the model to call bash on the first leg (with a generated
-    # command arg), then return text on the resume leg so the turn terminates.
-    model = TestModel(call_tools=["bash"])
-
-    async def _run() -> None:
-        agen = handler(TurnContext(0, "run a command", emitted.append))
-        with contextlib.suppress(StopAsyncIteration):
-            await agen.asend(None)
-            while True:
-                await agen.asend([])
-        await agen.aclose()
-
-    with agent.override(model=model):
-        await _run()
-
-    # The gated bash call was surfaced and approved.
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert perms and perms[0].name == "bash"
-
-    # bash actually executed on the resume leg: its result (the Exit-code report) reached the
-    # model as a tool return — the deferred gate did not short-circuit execution.
-    returns = [
-        str(part.content)
-        for message in handler.message_history
-        if isinstance(message, ModelRequest)
-        for part in message.parts
-        if isinstance(part, ToolReturnPart) and part.tool_name == "bash"
-    ]
-    assert returns, "the bash result must reach the model as a tool return"
-    assert any("Exit code:" in r for r in returns)

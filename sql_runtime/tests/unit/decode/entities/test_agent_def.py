@@ -21,7 +21,7 @@ def test_agent_def_carries_its_fields():
     agent = AgentDef(
         name="build",
         description="a capable build agent",
-        tools=("read", "write", "bash"),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         allow=("bash(git *)",),
         deny=(),
@@ -30,7 +30,7 @@ def test_agent_def_carries_its_fields():
 
     assert agent.name == "build"
     assert agent.description == "a capable build agent"
-    assert agent.tools == ("read", "write", "bash")
+    assert agent.tools == ("ask_user",)
     assert agent.mode is PermissionMode.DEFAULT
     assert agent.prompt == "You are the build agent."
 
@@ -39,7 +39,7 @@ def test_agent_def_allow_and_deny_default_to_empty():
     agent = AgentDef(
         name="explore",
         description="read the codebase",
-        tools=("read",),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         prompt="Explore.",
     )
@@ -54,7 +54,7 @@ def test_agent_def_subagent_defaults_to_false():
     agent = AgentDef(
         name="build",
         description="read the codebase",
-        tools=("read",),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         prompt="Build.",
     )
@@ -68,7 +68,7 @@ def test_agent_def_carries_the_subagent_flag_when_set():
     agent = AgentDef(
         name="explore",
         description="read the codebase",
-        tools=("read",),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         prompt="Explore.",
         subagent=True,
@@ -81,7 +81,7 @@ def test_agent_def_is_frozen_and_hashable():
     agent = AgentDef(
         name="explore",
         description="x",
-        tools=("read",),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         prompt="Explore.",
     )
@@ -95,7 +95,7 @@ def test_agent_def_parses_allow_rules_into_rule_objects():
     agent = AgentDef(
         name="code-reviewer",
         description="review a diff",
-        tools=("read", "bash"),
+        tools=("ask_user",),
         mode=PermissionMode.DEFAULT,
         allow=("bash(git *)",),
         prompt="Review.",
@@ -113,24 +113,10 @@ def test_agent_def_rejects_an_unknown_tool_name():
         AgentDef(
             name="bad",
             description="x",
-            tools=("read", "nope"),
+            tools=("ask_user", "nope"),
             mode=PermissionMode.DEFAULT,
             prompt="x",
         )
-
-
-def test_agent_def_accepts_orchestration_tool_names():
-    # enter_plan_mode/exit_plan_mode/sleep are registered by task 021 but must validate now.
-    agent = AgentDef(
-        name="build",
-        description="x",
-        tools=("read", "enter_plan_mode", "exit_plan_mode", "sleep"),
-        mode=PermissionMode.DEFAULT,
-        prompt="x",
-    )
-
-    assert "enter_plan_mode" in agent.tools
-    assert "sleep" in agent.tools
 
 
 def test_agent_def_rejects_an_empty_name():
@@ -138,7 +124,7 @@ def test_agent_def_rejects_an_empty_name():
         AgentDef(
             name="   ",
             description="x",
-            tools=("read",),
+            tools=("ask_user",),
             mode=PermissionMode.DEFAULT,
             prompt="x",
         )
@@ -149,7 +135,7 @@ def test_agent_def_rejects_an_empty_prompt():
         AgentDef(
             name="build",
             description="x",
-            tools=("read",),
+            tools=("ask_user",),
             mode=PermissionMode.DEFAULT,
             prompt="   ",
         )
@@ -160,7 +146,7 @@ def test_agent_def_rejects_a_malformed_allow_rule():
         AgentDef(
             name="build",
             description="x",
-            tools=("bash",),
+            tools=("ask_user",),
             mode=PermissionMode.DEFAULT,
             allow=("(missing-tool-name)",),
             prompt="x",
@@ -172,7 +158,7 @@ def test_agent_def_rejects_a_malformed_deny_rule():
         AgentDef(
             name="build",
             description="x",
-            tools=("bash",),
+            tools=("ask_user",),
             mode=PermissionMode.DEFAULT,
             deny=("bash(unbalanced",),
             prompt="x",

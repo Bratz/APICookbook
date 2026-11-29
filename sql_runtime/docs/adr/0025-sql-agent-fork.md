@@ -1,6 +1,6 @@
 # 0025. SQL agent fork: the coding agent becomes a text-to-SQL agent
 
-**Status:** Proposed (the Plan step of `docs/sql-agent-plan.md` in the APICookbook repo)
+**Status:** Accepted (approved by the owner on 2026-11-29; the Plan step of `docs/sql-agent-plan.md` in the APICookbook repo)
 **Date:** 2026-11-29
 
 ## Context
@@ -42,3 +42,14 @@ Build & run must keep working as it does today.
   boundary. This package can be wrong and no statement other than one checked SELECT runs.
 - No real EDL name is in this package. The fixtures in `fixtures/sample_schema/` are invented.
 - Each milestone that changes this package adds an amendment below.
+
+## Amendment, 2026-11-29 (S0 and S1)
+
+1. `tools/orchestration.py` is deleted too: plan mode has no agent left. `tools/approval.py` is kept,
+   because it is the tool approval helper that the kept `bash.py` imports.
+2. The `agent` tool is replaced by the helper `run_subagent`. A model cannot start a subagent; the
+   pipeline code calls the writer and the evaluator by name.
+3. The registry holds the five SQL tools and `ask_user`. `run_sql` returns a status, a row count and
+   error text.
+4. `fastapi` and `uvicorn` are in the dev group, so this fork's CI tests `backend/sql_*.py`.
+5. The proxy and the routes run in one process on two ports, like the Build & run proxy.

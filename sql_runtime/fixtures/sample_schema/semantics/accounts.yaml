@@ -1,0 +1,273 @@
+version: 0.2.0.dev0
+name: accounts
+datasets:
+- name: ACCT_MASTER_V
+  source: edl_demo.acct_master_v
+  primary_key:
+  - INST_ID
+  - ACCT_NO
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: ACCT_NO
+    expression:
+      sql: ACCT_NO
+    label: Account number
+    description: The account number. It is unique only inside one institution.
+    datatype: String
+  - name: CUST_ID
+    expression:
+      sql: CUST_ID
+    label: Customer number
+    description: The customer who owns the account.
+    datatype: String
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product
+    description: The product the account was opened under.
+    datatype: String
+  - name: BRANCH_ID
+    expression:
+      sql: BRANCH_ID
+    label: Branch
+    description: The branch that holds the account.
+    datatype: String
+  - name: ACCT_STATUS_VAL
+    expression:
+      sql: ACCT_STATUS_VAL
+    label: Account status
+    description: 'The account''s status as a code value: active, dormant or closed.'
+    datatype: String
+    ai_context:
+      synonyms:
+      - status
+      - state
+  - name: ACCT_STATUS_CODE
+    expression:
+      sql: ACCT_STATUS_CODE
+    label: Account status code id
+    description: The code id that ACCT_STATUS_VAL belongs to.
+    datatype: Integer
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The account's currency as a three-letter ISO code.
+    datatype: String
+  - name: OPEN_DT
+    expression:
+      sql: OPEN_DT
+    label: Opened on
+    description: The date the account was opened.
+    datatype: Date
+    ai_context:
+      synonyms:
+      - opening date
+  - name: CLOSE_DT
+    expression:
+      sql: CLOSE_DT
+    label: Closed on
+    description: The date the account was closed. Empty while the account is not closed.
+    datatype: Date
+  description: 'Use for the facts of an account: its owner, product, branch, currency, status and its
+    open and close dates. One row for each account. It holds no amounts: use ACCT_BALANCE_V for the balance
+    today and ACCT_POSITION_V for a balance on a past date.'
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"default_filters": [{"column": "ACCT_STATUS_VAL", "note": "closed accounts are left out",
+      "op": "<>", "value": "C"}]}'
+  ai_context:
+    synonyms:
+    - account
+    - accounts
+    instructions: 'Default filter: ACCT_STATUS_VAL <> ''C'' (closed accounts are left out). Apply it unless
+      the question asks to drop it.'
+- name: ACCT_BALANCE_V
+  source: edl_demo.acct_balance_v
+  primary_key:
+  - INST_ID
+  - ACCT_NO
+  - BAL_TYPE_VAL
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: ACCT_NO
+    expression:
+      sql: ACCT_NO
+    label: Account number
+    description: The account the balance belongs to.
+    datatype: String
+  - name: BAL_TYPE_VAL
+    expression:
+      sql: BAL_TYPE_VAL
+    label: Balance type
+    description: 'Which balance the row holds, as a code value: ledger, available or held.'
+    datatype: String
+  - name: BAL_TYPE_CODE
+    expression:
+      sql: BAL_TYPE_CODE
+    label: Balance type code id
+    description: The code id that BAL_TYPE_VAL belongs to.
+    datatype: Integer
+  - name: BAL_AMT
+    expression:
+      sql: BAL_AMT
+    label: Balance amount
+    description: The amount of this balance type, in the account's currency.
+    datatype: Decimal
+    ai_context:
+      synonyms:
+      - balance
+      - amount
+  - name: AS_OF_DT
+    expression:
+      sql: AS_OF_DT
+    label: As of
+    description: The business date of the balance.
+    datatype: Date
+  description: 'Use for the balance of an account today. One row for each account and balance type (ledger,
+    available, held), so filter BAL_TYPE_VAL or the amounts of one account add up wrongly. Not for a past
+    date: use ACCT_POSITION_V.'
+  ai_context:
+    synonyms:
+    - current balance
+    - balance today
+- name: ACCT_POSITION_V
+  source: edl_demo.acct_position_v
+  primary_key:
+  - INST_ID
+  - ACCT_NO
+  - POS_DT
+  fields:
+  - name: INST_ID
+    expression:
+      sql: INST_ID
+    label: Institution
+    description: The bank entity that owns the row. Part of every key.
+    datatype: String
+  - name: ACCT_NO
+    expression:
+      sql: ACCT_NO
+    label: Account number
+    description: The account the position belongs to.
+    datatype: String
+  - name: POS_DT
+    expression:
+      sql: POS_DT
+    label: Position date
+    description: The month-end business date of the row.
+    datatype: Date
+  - name: LEDGER_BAL
+    expression:
+      sql: LEDGER_BAL
+    label: Ledger balance
+    description: The ledger balance at the end of POS_DT.
+    datatype: Decimal
+  - name: AVAIL_BAL
+    expression:
+      sql: AVAIL_BAL
+    label: Available balance
+    description: The available balance at the end of POS_DT.
+    datatype: Decimal
+  description: 'Use for the balance of an account on a past month-end date, or for how a balance changed
+    over time. One row for each account and month-end date. Not for the balance today: use ACCT_BALANCE_V.'
+  ai_context:
+    synonyms:
+    - balance history
+    - month-end balance
+    - position
+description: Accounts, their balances today and their balances on past dates.
+relationships:
+- name: acct_master_v__cust_master_v
+  from: ACCT_MASTER_V
+  to: CUST_MASTER_V
+  from_columns:
+  - INST_ID
+  - CUST_ID
+  to_columns:
+  - INST_ID
+  - CUST_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: acct_master_v__product_v
+  from: ACCT_MASTER_V
+  to: PRODUCT_V
+  from_columns:
+  - INST_ID
+  - PRODUCT_ID
+  to_columns:
+  - INST_ID
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: acct_master_v__branch_v
+  from: ACCT_MASTER_V
+  to: BRANCH_V
+  from_columns:
+  - INST_ID
+  - BRANCH_ID
+  to_columns:
+  - INST_ID
+  - BRANCH_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: acct_balance_v__acct_master_v
+  from: ACCT_BALANCE_V
+  to: ACCT_MASTER_V
+  from_columns:
+  - INST_ID
+  - ACCT_NO
+  to_columns:
+  - INST_ID
+  - ACCT_NO
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: acct_position_v__acct_master_v
+  from: ACCT_POSITION_V
+  to: ACCT_MASTER_V
+  from_columns:
+  - INST_ID
+  - ACCT_NO
+  to_columns:
+  - INST_ID
+  - ACCT_NO
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: acct_master_v__acct_status__codes
+  from: ACCT_MASTER_V
+  to: SYS_CODES_V
+  from_columns:
+  - ACCT_STATUS_CODE
+  - ACCT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+- name: acct_balance_v__bal_type__codes
+  from: ACCT_BALANCE_V
+  to: SYS_CODES_V
+  from_columns:
+  - BAL_TYPE_CODE
+  - BAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'

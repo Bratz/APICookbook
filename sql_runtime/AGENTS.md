@@ -1,7 +1,6 @@
-> **APICookbook fork.** This is upstream's memory file, kept for history. The fork removed the TUI,
-> Kitaru, `remote/`, web_fetch and skills, made Claude the default, and runs on a hardened Docker
-> sandbox host: see `NOTICE`, `docs/adr/0024-apicookbook-fork.md` and APICookbook's
-> `docs/decode-fork-plan.md` before trusting anything below.
+> **APICookbook SQL fork.** This is upstream's memory file, kept for history. This copy is a
+> text-to-SQL agent: the file, shell, LSP and BaNCS tools and the coding agents are gone. Read `NOTICE`,
+> `docs/adr/0025-sql-agent-fork.md` and APICookbook's `docs/sql-agent-plan.md` before trusting anything below.
 
 # decode
 

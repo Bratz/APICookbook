@@ -7,12 +7,15 @@ cancelled request (abort/shutdown) to a clean ``ModelRetry`` — never a hang.
 """
 
 import asyncio
+import json
 from pathlib import Path
 
+import httpx
 import pytest
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps, UserQuestionResolver
+from decode.config.settings import settings
 from decode.entities import events
 from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.permissions.gate import PermissionGate
@@ -186,3 +189,59 @@ async def test_ask_user_model_retries_when_the_request_is_cancelled():
 async def test_deny_user_question_resolver_raises_no_interactive_user_error():
     with pytest.raises(askuser_module.NoInteractiveUserError):
         await askuser_module.deny_user_question_resolver("a question")
+
+
+# ask_through_proxy: the resolver of a run that has a proxy (ADR-0025)
+
+_PROXY = "http://127.0.0.1:7801/r/tok_abcdefghijklmnop"
+
+
+async def test_ask_through_proxy_returns_the_answer_or_why_there_is_none(monkeypatch):
+    replies = iter(
+        [
+            httpx.Response(200, json={"answer": "831", "message": ""}),
+            httpx.Response(200, json={"answer": "", "message": "The user skipped the question."}),
+            httpx.Response(404, json={"detail": "no such run"}),
+        ]
+    )
+    asked: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        return next(replies)
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        askuser_module.httpx,
+        "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(handler), **kw),
+    )
+    monkeypatch.setattr(settings, "sql_proxy_url", _PROXY)
+
+    assert await askuser_module.ask_through_proxy("Which product?") == "The user answered: 831"
+    assert (
+        await askuser_module.ask_through_proxy("Which branch?") == "The user skipped the question."
+    )
+    assert "could not be asked (404)" in await askuser_module.ask_through_proxy("Again?")
+    assert str(asked[0].url) == f"{_PROXY}/_ask"
+    assert json.loads(asked[0].content) == {"question": "Which product?", "options": [], "more": []}
+    replies = iter([httpx.Response(200, json={"answer": "Scan 250", "message": ""})])
+    two = [
+        {"label": "Scan 250", "detail": "About 250 rows"},
+        {"label": "One branch", "detail": ""},
+    ]
+    assert (
+        await askuser_module.ask_through_proxy("How?", options=two) == "The user answered: Scan 250"
+    )
+    assert json.loads(asked[-1].content)["options"] == two
+    replies = iter([httpx.Response(200, json={"answer": "1. What? -> A page", "message": ""})])
+    more = [
+        {"question": "Where?", "options": []},
+        {"question": "Who?", "options": []},
+        {"question": "x"},
+    ]
+    assert "1. What? -> A page" in await askuser_module.ask_through_proxy("What?", more=more)
+    assert json.loads(asked[-1].content)["more"] == more[:2]  # three questions on a card at most
+
+    monkeypatch.setattr(settings, "sql_proxy_url", "")
+    assert "No user can answer" in await askuser_module.ask_through_proxy("Anyone?")

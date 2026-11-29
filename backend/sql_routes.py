@@ -1,0 +1,372 @@
+"""The SQL agent's own web app (docs/sql-agent-plan.md): sign-in, the chat, the BA form, long-lane jobs.
+
+It is a separate app with its own port, and it starts the database proxy (``backend.sql_proxy``) in the
+same process. The public cookbook app (``backend.main``) does not import it.
+
+    python -m backend.sql_routes serve              start the app (SQL_APP_PORT) and the proxy (SQL_PROXY_PORT)
+    python -m backend.sql_routes adduser NAME ROLE  add a user, or change a user's password and role
+
+Sign-in is by name and password; there is no anonymous use. Users and roles are in a file outside git
+(``<SQL_DATA_DIR>/data/users.json``). A role lists the views it can read, whether it sees personal data,
+and whether it can edit the semantic layer.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import contextlib
+import hashlib
+import hmac
+import json
+import logging
+import os
+import secrets
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Optional
+
+from decode.semantics import ossie
+from decode.semantics.store import SemanticStore, StoreError
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+
+from backend import sql_proxy
+
+logger = logging.getLogger(__name__)
+
+SESSION_COOKIE = "sqlsession"
+SESSION_SECONDS = 8 * 3600
+MAX_FAILED_LOGINS = 5
+LOCKOUT_SECONDS = 300
+STATIC = Path(__file__).parent / "sql_static"
+DEFAULT_ROLES = {
+    "analyst": {"views": ["*"], "pii": False, "edit_semantics": False},
+    "officer": {"views": ["*"], "pii": True, "edit_semantics": False},
+    "ba": {"views": ["*"], "pii": False, "edit_semantics": True},
+}
+
+_secret = os.environ.get("SQL_SESSION_SECRET", "").encode() or secrets.token_bytes(32)
+_failed: dict[str, tuple[int, float]] = {}  # name -> (failed sign-ins in a row, time of the last one)
+
+
+def data_dir() -> Path:
+    return sql_proxy.DATA_DIR
+
+
+def store() -> SemanticStore:
+    return SemanticStore(data_dir())
+
+
+# ---------------------------------------------------------------- users and sessions
+
+@dataclass(frozen=True)
+class User:
+    name: str
+    role_name: str
+    role: sql_proxy.Role
+    edit_semantics: bool = False
+
+
+def _users_path() -> Path:
+    return data_dir() / "data" / "users.json"
+
+
+def _load_users() -> dict[str, Any]:
+    path = _users_path()
+    if not path.exists():
+        return {"roles": dict(DEFAULT_ROLES), "users": {}}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _hash(password: str, salt: bytes) -> str:
+    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32).hex()
+
+
+def add_user(name: str, role: str, password: str) -> None:
+    """Add a user, or replace a user's password and role. The password is stored only as a scrypt hash."""
+    data = _load_users()
+    if role not in data["roles"]:
+        raise ValueError(f"no role named {role!r}; roles: {', '.join(sorted(data['roles']))}")
+    if len(password) < 10:
+        raise ValueError("the password needs at least 10 characters")
+    salt = secrets.token_bytes(16)
+    data["users"][name] = {"role": role, "salt": salt.hex(), "hash": _hash(password, salt)}
+    path = _users_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+
+
+def _user(name: str) -> Optional[User]:
+    data = _load_users()
+    entry = data["users"].get(name)
+    role = data["roles"].get(entry["role"]) if entry else None
+    if not entry or not role:
+        return None
+    return User(name=name, role_name=entry["role"], edit_semantics=bool(role.get("edit_semantics")),
+                role=sql_proxy.Role(views=frozenset(v.upper() for v in role.get("views", [])), pii=bool(role.get("pii"))))
+
+
+def check_password(name: str, password: str) -> Optional[User]:
+    """The user if the password is right. After 5 wrong passwords in a row the name waits 5 minutes."""
+    count, last = _failed.get(name, (0, 0.0))
+    if count >= MAX_FAILED_LOGINS and time.time() - last < LOCKOUT_SECONDS:
+        return None
+    entry = _load_users()["users"].get(name)
+    # Hash even for an unknown name, so the answer takes the same time.
+    salt = bytes.fromhex(entry["salt"]) if entry else b"\0" * 16
+    right = hmac.compare_digest(_hash(password, salt), entry["hash"] if entry else "")
+    if not right:
+        _failed[name] = (count + 1 if time.time() - last < LOCKOUT_SECONDS else 1, time.time())
+        return None
+    _failed.pop(name, None)
+    return _user(name)
+
+
+def _sign(payload: str) -> str:
+    return hmac.new(_secret, payload.encode(), hashlib.sha256).hexdigest()
+
+
+def make_session(name: str) -> str:
+    payload = base64.urlsafe_b64encode(json.dumps({"n": name, "e": int(time.time()) + SESSION_SECONDS}).encode()).decode()
+    return f"{payload}.{_sign(payload)}"
+
+
+def read_session(cookie: str) -> Optional[str]:
+    payload, _, signature = cookie.partition(".")
+    if not payload or not hmac.compare_digest(_sign(payload), signature):
+        return None
+    try:
+        data = json.loads(base64.urlsafe_b64decode(payload))
+    except ValueError:
+        return None
+    return data["n"] if data.get("e", 0) > time.time() else None
+
+
+def current_user(request: Request) -> User:
+    name = read_session(request.cookies.get(SESSION_COOKIE, ""))
+    user = _user(name) if name else None
+    if user is None:
+        raise HTTPException(status_code=401, detail="Sign in first.")
+    return user
+
+
+def semantic_editor(user: User = Depends(current_user)) -> User:
+    if not user.edit_semantics:
+        raise HTTPException(status_code=403, detail="Your role cannot edit the semantic layer.")
+    return user
+
+
+# ---------------------------------------------------------------- the app
+
+@contextlib.asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start the database proxy as a second server in this process, on the private address only."""
+    port = int(os.environ.get("SQL_PROXY_PORT", "0") or 0)
+    proxy = sql_proxy.server(port, os.environ.get("SQL_PROXY_HOST", "127.0.0.1")) if port else None
+    task = asyncio.create_task(proxy.serve()) if proxy else None
+    yield
+    if proxy and task:
+        proxy.should_exit = True
+        with contextlib.suppress(Exception):
+            await task
+
+
+app = FastAPI(title="APICookbook SQL agent", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+
+async def _json(request: Request) -> dict[str, Any]:
+    """The JSON body. A form post from another site cannot send this content type, so it also stops CSRF."""
+    if "application/json" not in request.headers.get("content-type", ""):
+        raise HTTPException(status_code=415, detail="Send JSON.")
+    try:
+        data = json.loads(await request.body() or b"{}")
+    except ValueError:
+        raise HTTPException(status_code=400, detail="The body is not JSON.") from None
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="The body must be a JSON object.")
+    return data
+
+
+@app.post("/sql/login")
+async def login(request: Request, response: Response) -> Any:
+    data = await _json(request)
+    user = check_password(str(data.get("name", "")), str(data.get("password", "")))
+    if user is None:
+        raise HTTPException(status_code=401, detail="The name or the password is wrong, or the name must wait 5 minutes.")
+    response.set_cookie(SESSION_COOKIE, make_session(user.name), max_age=SESSION_SECONDS, httponly=True,
+                        samesite="strict", secure=os.environ.get("SQL_COOKIE_SECURE", "1") != "0", path="/sql")
+    return _me(user)
+
+
+@app.post("/sql/logout")
+def logout(response: Response) -> Any:
+    response.delete_cookie(SESSION_COOKIE, path="/sql")
+    return {"ok": True}
+
+
+def _me(user: User) -> dict[str, Any]:
+    return {"name": user.name, "role": user.role_name, "pii": user.role.pii, "edit_semantics": user.edit_semantics}
+
+
+@app.get("/sql/me")
+def me(user: User = Depends(current_user)) -> Any:
+    return _me(user)
+
+
+@app.get("/sql/")
+def chat_page() -> Any:
+    return FileResponse(STATIC / "chat.html")
+
+
+@app.get("/sql/ba")
+def ba_page() -> Any:
+    return FileResponse(STATIC / "ba.html")
+
+
+# ---------------------------------------------------------------- the BA form (no model inside)
+
+def _refuse(exc: StoreError) -> HTTPException:
+    return HTTPException(status_code=409, detail=str(exc))
+
+
+def _view_payload(view: str) -> dict[str, Any]:
+    """One view as the form shows it: the dataset, its pre-filled joins, who holds the lock."""
+    semantic_store = store()
+    for model in semantic_store.models().values():
+        for dataset in model["datasets"]:
+            if dataset["name"] == view.upper():
+                context = dataset.get("ai_context") if isinstance(dataset.get("ai_context"), dict) else {}
+                return {
+                    "name": dataset["name"], "family": model["name"], "source": dataset["source"],
+                    "primary_key": dataset.get("primary_key", []), "use_when": dataset.get("description", ""),
+                    "synonyms": context.get("synonyms", []),
+                    "default_filters": ossie.get_ext(dataset).get("default_filters", []),
+                    "fields": [{
+                        "name": f["name"], "datatype": f.get("datatype", ""), "label": f.get("label", ""),
+                        "description": f.get("description", ""), "pii": bool(ossie.get_ext(f).get("pii")),
+                        "synonyms": (f.get("ai_context") or {}).get("synonyms", []) if isinstance(f.get("ai_context"), dict) else [],
+                    } for f in dataset.get("fields", [])],
+                    "joins": [{
+                        "name": r["name"], "to": r["to"], "from_columns": r["from_columns"], "to_columns": r["to_columns"],
+                        "fixed": ossie.get_ext(r).get("fixed", {}), "confirmed": ossie.get_ext(r).get("confirmed"),
+                    } for m in semantic_store.models().values() for r in m.get("relationships", []) if r["from"] == dataset["name"]],
+                    "locked_by": semantic_store.lock_owner(dataset["name"]),
+                }
+    raise HTTPException(status_code=404, detail=f"No view named {view}.")
+
+
+@app.get("/sql/semantics/views")
+def semantic_views(user: User = Depends(semantic_editor)) -> Any:
+    semantic_store = store()
+    errors = semantic_store.rule_errors()
+    return {
+        "published_version": semantic_store.current_version(),
+        "rule_errors": errors,
+        "views": [{"name": d["name"], "family": m["name"], "locked_by": semantic_store.lock_owner(d["name"]),
+                   "errors": sum(1 for e in errors if e.startswith(d["name"]))}
+                  for m in semantic_store.models().values() for d in m["datasets"]],
+    }
+
+
+@app.get("/sql/semantics/views/{view}")
+def semantic_view(view: str, user: User = Depends(semantic_editor)) -> Any:
+    return _view_payload(view)
+
+
+@app.post("/sql/semantics/views/{view}/lock")
+def lock_view(view: str, user: User = Depends(semantic_editor)) -> Any:
+    try:
+        store().lock(view, user.name)
+    except StoreError as exc:
+        raise _refuse(exc) from None
+    return _view_payload(view)
+
+
+@app.delete("/sql/semantics/views/{view}/lock")
+def unlock_view(view: str, user: User = Depends(semantic_editor)) -> Any:
+    store().unlock(view, user.name)
+    return {"ok": True}
+
+
+@app.put("/sql/semantics/views/{view}")
+async def save_view(view: str, request: Request, user: User = Depends(semantic_editor)) -> Any:
+    edit = await _json(request)
+    try:
+        store().save_view(view, user.name, edit)
+    except (StoreError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc) or "The edit is not valid.") from None
+    return _view_payload(view)
+
+
+@app.post("/sql/semantics/joins/{name}")
+async def confirm_join(name: str, request: Request, user: User = Depends(semantic_editor)) -> Any:
+    data = await _json(request)
+    try:
+        store().confirm_join(name, user.name, bool(data.get("confirmed")))
+    except StoreError as exc:
+        raise _refuse(exc) from None
+    return {"ok": True}
+
+
+@app.post("/sql/semantics/publish")
+async def publish(request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """Publish the drafts as a new version. Refused while any rule error is open."""
+    await _json(request)
+    semantic_store = store()
+    errors = semantic_store.rule_errors()
+    if errors:
+        raise HTTPException(status_code=409, detail={"message": "Publishing needs zero rule errors.", "rule_errors": errors})
+    version = semantic_store.publish()
+    logger.info("semantic version %s published by %s", version, user.name)
+    return {"version": version, "next": "Run the smoke set (SQL eval, gate: smoke) before users rely on this version."}
+
+
+# ---------------------------------------------------------------- long-lane jobs
+
+@app.get("/sql/jobs/{job_id}")
+def job(job_id: str, user: User = Depends(current_user)) -> Any:
+    status = sql_proxy.job_status(job_id, user.name)
+    if status is None:
+        raise HTTPException(status_code=404, detail="No such job.")
+    return status
+
+
+@app.get("/sql/jobs/{job_id}/rows")
+def job_rows(job_id: str, offset: int = 0, limit: int = 1000, user: User = Depends(current_user)) -> Any:
+    page = sql_proxy.job_rows(job_id, user.name, offset=max(offset, 0), limit=max(1, limit))
+    if page is None:
+        raise HTTPException(status_code=404, detail="No finished job with this id.")
+    return page
+
+
+@app.delete("/sql/jobs/{job_id}")
+def cancel_job(job_id: str, user: User = Depends(current_user)) -> Any:
+    if not sql_proxy.cancel_job(job_id, user.name):
+        raise HTTPException(status_code=404, detail="No queued or running job with this id.")
+    return {"ok": True}
+
+
+def main() -> None:
+    import argparse
+    import getpass
+
+    import uvicorn
+
+    parser = argparse.ArgumentParser(description="The SQL agent's app")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("serve")
+    adduser = commands.add_parser("adduser")
+    adduser.add_argument("name")
+    adduser.add_argument("role")
+    args = parser.parse_args()
+    if args.command == "adduser":
+        add_user(args.name, args.role, getpass.getpass("Password (10 characters or more): "))
+        print(f"saved {args.name} ({args.role}) in {_users_path()}")
+        return
+    uvicorn.run(app, host=os.environ.get("SQL_APP_HOST", "127.0.0.1"), port=int(os.environ.get("SQL_APP_PORT", "7810")))
+
+
+if __name__ == "__main__":
+    main()
