@@ -47,7 +47,6 @@ jobs:
             for i in $(seq 30); do
               if curl -fsS -m 10 "https://$HOST/health"; then
                 echo
-                curl -s -m 10 -o /dev/null -w "public KB writes blocked: %{http_code}\n" -X POST "https://$HOST/api/knowledge/add"
                 curl -fsS -m 10 -o /dev/null -w "liq still answers: %{http_code}\n" https://liq.161-33-9-182.sslip.io/api/v1/health
                 exit 0
               fi
