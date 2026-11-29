@@ -1,6 +1,6 @@
 # The zero-shot text-to-SQL agent: decisions and plan
 
-Status: plan approved 2026-11-29; S0 to S4 built on 2026-11-29 (reports in `docs/sql-agent-reports/`); S5 run on 2026-11-29: every target met but one (see `docs/sql-agent-reports/S5.md`) · Decided with the owner in an interview on 2026-11-29 · Source: `agent_runtime/` at commit `3faaf65` (the APICookbook fork of decode, Apache-2.0)
+Status: plan approved 2026-11-29; S0 to S4 built on 2026-11-29 (reports in `docs/sql-agent-reports/`); S5 run twice on 2026-11-29: every target met but one, the evaluator's rejection of broken variants (see `docs/sql-agent-reports/S5.md`) · Decided with the owner in an interview on 2026-11-29 · Source: `agent_runtime/` at commit `3faaf65` (the APICookbook fork of decode, Apache-2.0)
 
 ## Intent
 
