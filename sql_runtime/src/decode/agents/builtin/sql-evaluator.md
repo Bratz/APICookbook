@@ -38,9 +38,12 @@ the cards of all views. Decide two things.
 - `unsure`: you cannot tell.
 
 Rules for COMPARE:
-- A default filter that the statement applies is expected. It is never an extra filter.
-- A dropped default filter is right only when the question itself asks for the rows that the filter
-  removes. If the question does not ask for them, `back_translation` is `fail`.
+- A default filter that the statement applies is expected. It is never an extra filter, and a
+  statement is never wrong because it leaves out the rows that an applied default filter removes.
+- A dropped default filter is right only when the question itself names the rows that the filter
+  removes (for example "closed accounts", "including closed ones"). The words "each", "all" or
+  "every" do not ask for them: "each account" means each account that the default filter keeps. If
+  the question does not name the removed rows, `back_translation` is `fail`.
 - A row limit of 1000 is expected and is never a failure.
 - Extra shown columns that the question did not ask for are a failure only if they change what a row
   stands for.

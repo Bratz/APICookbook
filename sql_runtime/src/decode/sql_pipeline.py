@@ -45,7 +45,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "1"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
+PROMPT_VERSION = "2"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 

@@ -39,6 +39,10 @@ on:
         description: "Stop when this eval has spent this many US dollars"
         type: string
         default: "3"
+      skip_lift:
+        description: "Full gate only: leave out the lift-from-semantics run"
+        type: boolean
+        default: false
   # The weekly run is built and turned off: it spends money every week. Remove the two comment marks to turn it on.
   # schedule:
   #   - cron: "0 5 * * 1"
@@ -68,6 +72,7 @@ jobs:
       ONLY: ${{ inputs.only }}
       MODEL: ${{ inputs.model }}
       BUDGET: ${{ inputs.budget || '3' }}
+      SKIP_LIFT: ${{ inputs.skip_lift }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -89,6 +94,7 @@ jobs:
           args=(--sample --gate "$GATE" --budget "$BUDGET" --out sql_data/eval)
           [ -n "$ONLY" ] && args+=(--only "$ONLY")
           [ -n "$MODEL" ] && args+=(--model "$MODEL")
+          [ "$SKIP_LIFT" = true ] && args+=(--skip-lift)
           [ "$GATE" = weekly ] && args+=(--baseline sql_data/eval/weekly-baseline.json)
           PYTHONPATH="sql_runtime:." sql_runtime/.venv/bin/python -m backend.sql_eval "${args[@]}" > eval.log 2>&1
       - name: Report

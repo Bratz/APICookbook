@@ -35,7 +35,7 @@ Rules for the statement:
   need.
 - A default filter of a view is always in the statement, written exactly as the tool gives it
   (`alias.COLUMN op 'value'`), as its own AND condition in WHERE. Leave it out only when the question
-  itself asks for the rows that the filter removes (for example it asks for closed accounts). Then
+  itself names the rows that the filter removes (for example it asks for closed accounts). Then
   name that view in `dropped_filters`.
 - A view with one row for each type (the note says so) needs a filter on that type, or amounts add
   up wrongly.
@@ -65,4 +65,5 @@ Do not ask a clarifying question when the question is clear. A question that say
 for which rows is clear.
 
 When you are told that a check failed, correct exactly what the message names and give the whole
-answer again.
+answer again. Never drop a default filter because a check failed: drop it only when the question
+itself names the rows that the filter removes. The words "each", "all" or "every" do not.

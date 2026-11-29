@@ -1227,6 +1227,9 @@ async def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="a scripted model: no cost, proves the harness"
     )
+    parser.add_argument(
+        "--skip-lift", action="store_true", help="in the full gate, leave out the lift-from-semantics run"
+    )
     args = parser.parse_args(argv)
     if not args.sample:
         parser.error(
@@ -1280,7 +1283,8 @@ async def main(argv: Optional[list[str]] = None) -> int:
             if alarms is not None:
                 found.insert(next(i for i, m in enumerate(found) if m.group == PATH), alarms)
             if args.gate == "full" and not setup.over_budget():
-                found.append(await lift_from_semantics(setup, questions, scored, bare))
+                if not args.skip_lift:
+                    found.append(await lift_from_semantics(setup, questions, scored, bare))
                 import psycopg
 
                 with psycopg.connect(admin_url, autocommit=True) as connection:
