@@ -90,6 +90,7 @@ class Index:
     joins: tuple[Join, ...]
     code_pairs: tuple[CodePair, ...]
     codes_view: str = ""
+    families: dict[str, str] = field(default_factory=dict)  # family name -> what it is about
 
     def view(self, name: str) -> View | None:
         return self.views.get(name.upper())
@@ -152,6 +153,7 @@ class Index:
         return {
             "version": self.version,
             "codes_view": self.codes_view,
+            "families": dict(self.families),
             "views": {
                 v.name: {
                     "family": v.family,
@@ -239,6 +241,7 @@ class Index:
             joins=joins,
             code_pairs=pairs,
             codes_view=data.get("codes_view", ""),
+            families=dict(data.get("families", {})),
         )
 
     @classmethod

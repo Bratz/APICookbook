@@ -67,3 +67,14 @@ Build & run must keep working as it does today.
 5. The factory adds the view cards at the end of the writer's instructions, so they are in the
    cached prefix. `SQL_OTEL=true` turns on pydantic-ai's OpenTelemetry spans.
 6. New settings: `SQL_MAX_ROWS`, `SQL_WRITER_MAX_REQUESTS`, `SQL_OTEL`.
+
+## Amendment, 2026-11-29 (three more agents; prompt version 4)
+
+1. `sql-enhancer` replaces `sql-question`: it rewrites every question as one complete question and
+   restates a follow-up. It may not add meaning or choose between two readings.
+2. `sql-intent` picks the families whose view cards the writer and the evaluator see, when the
+   user's scope has more than `SQL_INTENT_MIN_VIEWS` views. The checks still use the whole index.
+3. `sql-column-pruner` picks the columns of a wide view that `get_view_semantics` shows. Key, join
+   and default filter columns and the partner of a code column are always kept.
+4. The compiled index holds what each family is about. Each agent has a setting that turns it off,
+   and each falls back to the behaviour before it when its answer cannot be used.

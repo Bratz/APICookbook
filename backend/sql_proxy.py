@@ -164,6 +164,7 @@ def scoped(index: Index, role: Role) -> Index:
         joins=tuple(j for j in index.joins if j.from_view in views and j.to_view in views),
         code_pairs=tuple(p for p in index.code_pairs if p.view in views),
         codes_view=index.codes_view if index.codes_view in views else "",
+        families={name: text for name, text in index.families.items() if any(v.family == name for v in views.values())},
     )
 
 

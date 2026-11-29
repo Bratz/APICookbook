@@ -238,6 +238,14 @@ class Settings(BaseSettings):
     sql_max_rows: int = Field(100000, gt=0)
     # The model-request cap of the writer for one question, when ``--max-requests`` is not given.
     sql_writer_max_requests: int = Field(15, gt=0)
+    # The prompt enhancer: one model call that rewrites the question as one complete, precise question
+    # (it also restates a follow-up). Off: a follow-up is not restated either.
+    sql_enhancer: bool = True
+    # The intent agent picks the families for a question when the user's scope has more views than
+    # this; the writer then sees only their view cards. 0 turns it off.
+    sql_intent_min_views: int = Field(40, ge=0)
+    # The column prune agent: for a wide view, one model call picks the columns the question needs.
+    sql_column_prune: bool = True
     # Emit OpenTelemetry spans for model requests and tool calls. They go to the tracer provider the
     # process has; with only the API package installed that is a no-op.
     sql_otel: bool = False

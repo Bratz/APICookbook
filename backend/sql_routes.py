@@ -361,6 +361,7 @@ PING_S = 15.0
 RUN_MAX_S = float(os.environ.get("SQL_RUN_MAX_S", "180"))  # a question that takes longer is stopped
 NOT_AVAILABLE = "The service is not available now. Nothing was run. Try again later."
 STEP_TEXT = {
+    "intent": "Choosing the data areas for the question",
     "list_views": "Reading the list of views",
     "get_view_semantics": "Reading the meaning of the chosen views",
     "get_join_path": "Looking up the approved joins",

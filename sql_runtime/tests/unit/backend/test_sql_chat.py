@@ -271,7 +271,7 @@ def test_an_equal_question_reuses_the_verified_statement_and_runs_it_again(chat,
         and final["cached"] is True
         and final["rows"] == [["B01", "A1007"]]
     )
-    assert again.prompts == {"writer": [], "describe": [], "compare": [], "question": []}
+    assert not any(again.prompts.values())  # no model was called at all
     cache = json.loads((tmp_path / "data" / "verified_statements.json").read_text(encoding="utf-8"))
     assert next(iter(cache["statements"].values()))["sql"] == DORMANT and "A1007" not in json.dumps(
         cache

@@ -268,7 +268,14 @@ async def _scripted_run(
             properties = info.output_tools[0].parameters_json_schema.get("properties", {})
             args = value if "answerable" in properties else {next(iter(properties)): value}
             yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps(args))}
-        elif "follow-up as ONE complete question" in instructions.replace("\n", " "):
+        elif "Pick the families whose views" in instructions:
+            listed = [line[2:].split(":", 1)[0] for line in prompt.splitlines() if line.startswith("- ")]
+            yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps({"families": listed}))}
+        elif "Pick the columns that a query for this question" in instructions:
+            yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps({"columns": []}))}
+        elif "Rewrite it as ONE complete question" in instructions and "Follow-up:\n" not in prompt:
+            yield prompt.split("Question:\n", 1)[1]  # a complete question comes back as it is
+        elif "Rewrite it as ONE complete question" in instructions:
             follow_up = prompt.split("Follow-up:\n")[-1]
             yield next(
                 (
@@ -514,6 +521,16 @@ def _valid_tool_calls(run: RunOut) -> tuple[int, int]:
     return valid, len(results)
 
 
+def _views_offered(run: RunOut, index: Index) -> set[str]:
+    """The views whose cards the writer saw: every view, or the views of the families that the
+    intent agent chose for this run (and the codes view)."""
+    chosen = [e for e in _steps(run, "intent") if e.get("families")]
+    if not chosen:
+        return set(index.views)
+    families = set(chosen[-1]["families"])
+    return {name for name, view in index.views.items() if view.family in families or name == index.codes_view}
+
+
 def _views_loaded(run: RunOut) -> int:
     names: set[str] = set()
     for event in _tool_events(run, "tool_call", "get_view_semantics"):
@@ -731,7 +748,7 @@ def measures(
         Measure(
             PATH,
             "View offered: the right view was in the list the model saw",
-            _share(sum(set(s.question.views) <= set(index.views) for s in offered), len(offered)),
+            _share(sum(set(s.question.views) <= _views_offered(s.run, index) for s in offered), len(offered)),
         )
     )
     grounded = [g for s in with_sql if (g := _grounded(s.run, index)) is not None]

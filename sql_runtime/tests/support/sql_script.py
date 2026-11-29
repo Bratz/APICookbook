@@ -43,8 +43,17 @@ class Script:
             "describe": [],
             "compare": [],
             "question": [],
+            "intent": [],
+            "prune": [],
         }
         self.instructions: list[str] = []
+        self.families: list[str] | None = (
+            None  # what the intent agent answers; None = every family listed
+        )
+        self.columns: list[str] = []  # what the column prune agent answers
+        self.enhanced: str | None = (
+            None  # what the enhancer answers for a question that is no follow-up
+        )
 
     async def __call__(self, messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[Any]:
         text = "\n".join(
@@ -72,9 +81,30 @@ class Script:
                         json_args=json.dumps(_output_args(info, step)),
                     )
                 }
-        elif "Rewrite the\nfollow-up as ONE complete question" in instructions:
+        elif "Rewrite it as ONE complete question" in instructions:
             self.prompts["question"].append(prompt)
-            yield "How many dormant accounts are there in each institution?"
+            if "Follow-up:\n" in prompt:
+                yield "How many dormant accounts are there in each institution?"
+            else:  # a complete question comes back as it is, unless the test says otherwise
+                yield self.enhanced or prompt.split("Question:\n", 1)[1]
+        elif "Pick the families whose views" in instructions:
+            self.prompts["intent"].append(prompt)
+            listed = [
+                line[2:].split(":", 1)[0] for line in prompt.splitlines() if line.startswith("- ")
+            ]
+            families = listed if self.families is None else self.families
+            yield {
+                0: DeltaToolCall(
+                    name=info.output_tools[0].name, json_args=json.dumps({"families": families})
+                )
+            }
+        elif "Pick the columns that a query for this question" in instructions:
+            self.prompts["prune"].append(prompt)
+            yield {
+                0: DeltaToolCall(
+                    name=info.output_tools[0].name, json_args=json.dumps({"columns": self.columns})
+                )
+            }
         elif prompt.startswith("Task DESCRIBE"):
             self.prompts["describe"].append(prompt)
             yield "One row for each dormant account that is not closed: the institution and the account number."

@@ -169,7 +169,7 @@ def _view_cards(persona: str) -> str:
 
     if persona != "sql-writer" or sql._INDEX is None:
         return ""
-    return "View cards:\n" + sql.view_cards(sql._INDEX)
+    return "View cards:\n" + sql.view_cards(sql._INDEX, sql.chosen_families())
 
 
 def _register_instructions(agent: Agent[AgentDeps, str | DeferredToolRequests]) -> None:

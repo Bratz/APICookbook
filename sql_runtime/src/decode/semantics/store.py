@@ -361,4 +361,5 @@ def compile_index(
         joins=tuple(joins),
         code_pairs=tuple(pairs),
         codes_view=codes_view,
+        families={model["name"]: model.get("description", "") for model in models.values()},
     )

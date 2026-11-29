@@ -369,3 +369,145 @@ def test_a_task_is_a_question_or_a_json_object() -> None:
 
 def test_the_callable_type() -> None:
     assert isinstance(Script([]), Callable)  # type: ignore[arg-type]
+
+
+# --- the prompt enhancer, the intent agent and the column prune agent ------------------------------------
+
+
+async def test_the_enhancer_rewrites_a_loose_question_and_the_user_sees_it(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.enhanced = QUESTION
+    result, lines = await ask(script, tmp_path, "dormant accts: inst + acct no")
+    assert result["question"] == "dormant accts: inst + acct no" and result["restated"] == QUESTION
+    assert script.prompts["question"] == ["Question:\ndormant accts: inst + acct no"]
+    assert script.prompts["writer"][0] == QUESTION  # the writer gets the complete question
+    assert steps(lines)[0] == "restated" and result["status"] == "answered"
+    assert QUESTION in script.prompts["compare"][0]  # and the evaluator judges against it
+
+
+async def test_a_complete_question_comes_back_unchanged_and_nothing_is_announced(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    result, lines = await ask(script, tmp_path)
+    assert result["restated"] == QUESTION and "restated" not in steps(lines)
+    assert len(script.prompts["question"]) == 1  # the enhancer was asked once
+
+
+async def test_with_the_enhancer_off_no_model_rewrites_the_question(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "sql_enhancer", False)
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    result, _ = await ask(script, tmp_path)
+    assert script.prompts["question"] == [] and result["status"] == "answered"
+
+
+async def test_an_enhancer_answer_that_is_no_rewrite_is_ignored(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.enhanced = "Here is a long explanation. " * 60
+    result, _ = await ask(script, tmp_path)
+    assert result["restated"] == QUESTION and script.prompts["writer"][0] == QUESTION
+
+
+async def test_the_intent_agent_narrows_the_view_cards_to_the_chosen_families(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        settings, "sql_intent_min_views", 1
+    )  # the sample has 8 views: make the scope "large"
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.families = ["accounts", "no_such_family"]
+    result, lines = await ask(script, tmp_path)
+    assert result["status"] == "answered"
+    intent = script.prompts["intent"][0]
+    assert (
+        QUESTION in intent
+        and "- accounts: Accounts, their balances today" in intent
+        and "ACCT_MASTER_V" in intent
+    )
+    cards = script.instructions[0].split("View cards:\n")[1]
+    assert "4 views of 8 (the families chosen for this question: accounts)" in cards
+    assert (
+        "ACCT_BALANCE_V" in cards and "CUST_MASTER_V" not in cards and "TXN_JOURNAL_V" not in cards
+    )
+    assert "SYS_CODES_V" in cards  # the codes view stays: every family can join to it
+    assert "CUST_MASTER_V" not in script.prompts["compare"][0]  # the evaluator reads the same cards
+    logged = next(line for line in lines if line.get("step") == "intent")
+    assert logged["families"] == ["accounts"]  # a name that is no family is dropped
+
+
+async def test_an_intent_answer_with_no_known_family_keeps_every_view(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "sql_intent_min_views", 1)
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.families = ["nonsense"]
+    await ask(script, tmp_path)
+    assert "Semantic layer version 1. 8 views:" in script.instructions[0]
+
+
+async def test_in_a_small_scope_the_intent_agent_is_not_called(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    await ask(script, tmp_path)
+    assert script.prompts["intent"] == [] and script.prompts["prune"] == []
+
+
+async def test_the_column_prune_agent_picks_the_columns_of_a_wide_view(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(tools, "WIDE_VIEW_COLUMNS", 5)  # the sample's widest view has 10 columns
+    script = Script([SEMANTICS, SEMANTICS, answer(DORMANT)], [PASS])
+    script.columns = ["CURRENCY", "ACCT_STATUS_VAL", "NOT_A_COLUMN"]
+    result, _ = await ask(script, tmp_path)
+    assert result["status"] == "answered"
+    assert (
+        len(script.prompts["prune"]) == 1
+    )  # one call for a view in a run, also when the writer asks twice
+    prune = script.prompts["prune"][0]
+    assert prune.startswith(f"Question:\n{QUESTION}") and "- CLOSE_DT | Closed on |" in prune
+    assert "- ACCT_STATUS_VAL | Account status |" in prune and "| code column" in prune
+    shown = script.prompts["writer"][1]
+    assert "This view has 10 columns. The 8 that fit the question are below." in shown
+    for kept in (
+        "CURRENCY",
+        "ACCT_STATUS_VAL",
+        "ACCT_STATUS_CODE",
+        "INST_ID",
+        "ACCT_NO",
+        "CUST_ID",
+        "PRODUCT_ID",
+    ):
+        assert f"- {kept} (" in shown, kept  # chosen, its code partner, the key, the join columns
+    assert (
+        "- CLOSE_DT (" not in shown and "- OPEN_DT (" not in shown and "NOT_A_COLUMN" not in shown
+    )
+
+
+async def test_a_prune_answer_with_no_column_shows_the_view_the_plain_way(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(tools, "WIDE_VIEW_COLUMNS", 5)
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])  # script.columns is empty
+    result, _ = await ask(script, tmp_path)
+    assert result["status"] == "answered"
+    assert (
+        "Other columns (name, type, business name):" in script.prompts["writer"][1]
+    )  # nothing is hidden
+
+
+async def test_with_the_prune_agent_off_it_is_not_called(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(tools, "WIDE_VIEW_COLUMNS", 5)
+    monkeypatch.setattr(settings, "sql_column_prune", False)
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.columns = ["CURRENCY"]
+    await ask(script, tmp_path)
+    assert script.prompts["prune"] == []

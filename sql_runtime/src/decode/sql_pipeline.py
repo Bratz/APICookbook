@@ -2,7 +2,10 @@
 
 The steps (docs/sql-agent-plan.md):
 
-1. Question. A follow-up is restated as one complete question (model: ``sql-question``).
+1. Question. The prompt enhancer rewrites it as one complete, precise question, and restates a
+   follow-up (model: ``sql-enhancer``). In a large scope the intent agent then picks the families
+   whose view cards the writer sees (model: ``sql-intent``). For a wide view the column prune
+   agent picks the columns to show (model: ``sql-column-pruner``, called from ``get_view_semantics``).
 2-5. The writer (model: ``sql-writer``) picks views, loads semantics, resolves codes with its tools
    and gives a structured answer: the SQL and the views used.
 6. Static check. The writer's answer goes through an output function that runs checks 1 to 7. A
@@ -45,7 +48,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "3"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
+PROMPT_VERSION = "4"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -80,6 +83,12 @@ class WriterOutput(BaseModel):
     )
 
 
+class Intent(BaseModel):
+    """The intent agent's answer: the families whose views the question can need."""
+
+    families: list[str]
+
+
 class Judgement(BaseModel):
     """The evaluator's second call: the description against the question, and the view choice."""
 
@@ -103,8 +112,21 @@ class Unavailable(Exception):
 
 
 def restate_prompt(history: list[str], follow_up: str) -> str:
+    """The enhancer's prompt: the question alone, or a follow-up with the questions before it."""
+    if not history:
+        return f"Question:\n{follow_up}"
     earlier = "\n".join(f"{n}. {text}" for n, text in enumerate(history, start=1))
     return f"Earlier questions:\n{earlier}\n\nFollow-up:\n{follow_up}"
+
+
+def intent_prompt(question: str, index: Index) -> str:
+    """The intent agent's prompt: the question and every family with what it holds and its views."""
+    lines = []
+    for family in sorted(index.families):
+        views = sorted(v.name for v in index.views.values() if v.family == family)
+        about = index.families[family] or "no description"
+        lines.append(f"- {family}: {about} Views: {', '.join(views)}.")
+    return f"Question:\n{question}\n\nFamilies:\n" + "\n".join(lines)
 
 
 def describe_prompt(sql: str, semantics: str, code_meanings: str) -> str:
@@ -194,10 +216,30 @@ class Pipeline:
 
     # step 1
     async def restate(self, question: str, history: list[str]) -> str:
-        if not history:
+        """The prompt enhancer: the question as one complete, precise question. A follow-up is
+        restated from the questions before it. With the enhancer off the question stays as typed."""
+        if not settings.sql_enhancer:
             return question
-        restated = str(await self._child("sql-question", restate_prompt(history, question))).strip()
-        return restated or question
+        enhanced = str(await self._child("sql-enhancer", restate_prompt(history, question))).strip()
+        # An empty answer, or one that is far longer than the question, is not a rewrite: keep the original.
+        if not enhanced or len(enhanced) > 3 * len(question) + 300:
+            return question
+        return enhanced
+
+    async def choose_families(self, question: str) -> frozenset[str] | None:
+        """The intent agent: the families whose view cards the writer sees. ``None`` means all of
+        them: the scope is small, the agent is off, or its answer names no known family."""
+        index = self.index
+        assert index is not None
+        limit = settings.sql_intent_min_views
+        if not limit or len(index.views) <= limit or len(index.families) < 2:
+            return None
+        answer: Intent = await self._child(
+            "sql-intent", intent_prompt(question, index), output_type=Intent
+        )
+        chosen = frozenset(name for name in answer.families if name in index.families)
+        self.log("intent", families=sorted(chosen), asked_for=answer.families[:20])
+        return chosen or None
 
     # steps 2 to 6
     async def write(
@@ -295,7 +337,13 @@ class Pipeline:
         judgement: Judgement = await self._child(
             "sql-evaluator",
             compare_prompt(
-                question, description, report.views, applied, dropped, tools.view_cards(index)
+                question,
+                description,
+                report.views,
+                applied,
+                dropped,
+                # The same view cards as the writer saw: the families chosen for this question.
+                tools.view_cards(index, tools.chosen_families()),
             ),
             output_type=Judgement,
         )
@@ -370,7 +418,7 @@ class Pipeline:
             restated = question
             if not hit.get("hit"):
                 restated = await self.restate(question, history)
-                if history:
+                if restated != question:
                     self.log("restated", question=restated)
                 if restated != question:
                     hit = await cached(restated)
@@ -395,6 +443,9 @@ class Pipeline:
                     out.update(status="queued", lane="long", job_id=hit.get("job_id", ""))
                 return out
 
+            # The intent agent narrows the view cards, and the tools learn the question (the column
+            # prune agent needs it).
+            tools.set_question(restated, await self.choose_families(restated))
             written, messages = await self.write(restated)
             for attempt in (1, 2):
                 if not written.answerable:

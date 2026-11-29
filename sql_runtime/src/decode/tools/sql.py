@@ -11,14 +11,18 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 from typing import Any
 
 import httpx
+from pydantic import BaseModel
 from pydantic_ai import RunContext
 
 from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
 from sqlcheck.index import Index, Join
+
+logger = logging.getLogger(__name__)
 
 LIST_VIEWS_TOOL_NAME = "list_views"
 VIEW_SEMANTICS_TOOL_NAME = "get_view_semantics"
@@ -35,6 +39,22 @@ WIDE_VIEW_COLUMNS = 30  # a wider view shows the meaning of the key and the sear
 MAX_DETAILED_COLUMNS = 40
 
 _INDEX: Index | None = None
+_QUESTION = ""  # the question of this run, for the column prune agent
+_FAMILIES: frozenset[str] | None = None  # the families the intent agent chose; None = all
+_PRUNED: dict[
+    str, set[str]
+] = {}  # view -> the columns the prune agent kept, for this run's question
+
+
+def set_question(question: str, families: frozenset[str] | None = None) -> None:
+    """Tell the tools which question this run answers, and which families its view cards show."""
+    global _QUESTION, _FAMILIES
+    _QUESTION, _FAMILIES = question, families
+    _PRUNED.clear()
+
+
+def chosen_families() -> frozenset[str] | None:
+    return _FAMILIES
 
 
 class ProxyError(Exception):
@@ -45,6 +65,7 @@ def reset_index() -> None:
     """Forget the cached index (tests)."""
     global _INDEX
     _INDEX = None
+    set_question("")
 
 
 async def proxy_get(path: str, params: dict[str, str] | None = None) -> Any:
@@ -90,10 +111,20 @@ async def load_index() -> Index:
 # --- plain functions: the text each tool returns ---------------------------------------------------
 
 
-def view_cards(index: Index) -> str:
-    """One short card for each view. The text is the same for every question of a role."""
-    lines = [f"Semantic layer version {index.version}. {len(index.views)} views:"]
-    for view in sorted(index.views.values(), key=lambda v: (v.family, v.name)):
+def view_cards(index: Index, families: frozenset[str] | None = None) -> str:
+    """One short card for each view. The text is the same for every question of a role and a set
+    of families. With ``families`` only their views are shown, and the codes view, which every
+    family can join to."""
+    shown = [
+        v
+        for v in index.views.values()
+        if families is None or v.family in families or v.name == index.codes_view
+    ]
+    head = f"Semantic layer version {index.version}. {len(shown)} views"
+    if families is not None and len(shown) < len(index.views):
+        head += f" of {len(index.views)} (the families chosen for this question: {', '.join(sorted(families))})"
+    lines = [head + ":"]
+    for view in sorted(shown, key=lambda v: (v.family, v.name)):
         also = f" Also called: {', '.join(view.synonyms)}." if view.synonyms else ""
         lines.append(f"- {view.name} (family: {view.family}). {view.use_when}{also}")
     return "\n".join(lines)
@@ -130,6 +161,7 @@ def view_semantics(
     search: list[str] | None = None,
     *,
     columns: dict[str, set[str]] | None = None,
+    keep: dict[str, set[str]] | None = None,
 ) -> str:
     """The key, the default filters and the columns of ``names``.
 
@@ -137,7 +169,9 @@ def view_semantics(
     column by name, type and business name, and gives the full description only for its key columns
     and for the columns that match a ``search`` word: a wide view has up to 200 columns, and their
     descriptions are most of what a question costs. ``columns`` (view name -> column names) shows
-    only those columns, in full: the evaluator uses it for the columns a statement reads.
+    only those columns, in full: the evaluator uses it for the columns a statement reads. ``keep``
+    (view name -> column names) is what the column prune agent chose for a wide view: those columns,
+    the key columns and the searched ones are shown in full, and the others are not listed.
     """
     unknown = [n for n in names if index.view(n) is None]
     if unknown:
@@ -169,6 +203,21 @@ def view_semantics(
         elif len(fields) <= WIDE_VIEW_COLUMNS:
             lines.append("Columns:")
             lines += [_column_line(index, view.name, f, full=True) for f in fields]
+        elif keep is not None and view.name in keep:
+            chosen = [
+                f
+                for f in fields
+                if f.name in keep[view.name]
+                or f.name in view.primary_key
+                or (words and _matches(f, words))
+            ]
+            lines.append(
+                f"This view has {len(fields)} columns. The {len(chosen)} that fit the question are below. "
+                "If you need a column that is not here, call get_view_semantics again for this view "
+                "with the search words for it; do not guess a column name."
+            )
+            lines.append("Columns:")
+            lines += [_column_line(index, view.name, f, full=True) for f in chosen]
         else:
             detailed = [
                 f for f in fields if f.name in view.primary_key or (words and _matches(f, words))
@@ -257,6 +306,85 @@ def join_path(index: Index, names: list[str], code_columns: list[str] | None = N
     return text
 
 
+# --- the column prune agent ----------------------------------------------------------------------------
+
+
+class PrunedColumns(BaseModel):
+    """The column prune agent's answer for one view."""
+
+    columns: list[str]
+
+
+def protected_columns(index: Index, view_name: str) -> set[str]:
+    """Columns that are never pruned: the key, the default filter columns, and the join columns."""
+    view = index.views[view_name]
+    kept = set(view.primary_key) | {f.column for f in view.default_filters}
+    for join in index.joins:
+        if join.fixed:
+            continue
+        if join.from_view == view_name:
+            kept |= set(join.from_columns)
+        if join.to_view == view_name:
+            kept |= set(join.to_columns)
+    return kept
+
+
+def prune_prompt(question: str, index: Index, view_name: str) -> str:
+    view = index.views[view_name]
+    lines = [
+        f"- {f.name} | {f.label} | {f.description[:160]}"
+        + (" | code column" if index.code_pair(view_name, f.name) else "")
+        for f in view.fields.values()
+    ]
+    return (
+        f"Question:\n{question}\n\nView {view.name}: {view.use_when}\n\nColumns (name | business name | meaning):\n"
+        + "\n".join(lines)
+    )
+
+
+async def prune_wide_views(
+    ctx: RunContext[AgentDeps], index: Index, names: list[str]
+) -> dict[str, set[str]] | None:
+    """For each wide view in ``names``, the columns the column prune agent keeps for this run's
+    question. ``None`` or a missing view means: not pruned (the agent is off, there is no question,
+    or its call failed), and the caller shows the view the plain way."""
+    if not settings.sql_column_prune or not _QUESTION or ctx is None:
+        return None
+    from decode.tools.agent import run_subagent  # lazy: tools.agent imports the loader
+
+    keep: dict[str, set[str]] = {}
+    for name in names:
+        view = index.view(name)
+        if view is None or len(view.fields) <= WIDE_VIEW_COLUMNS:
+            continue
+        if view.name in _PRUNED:  # one call for each view in a run
+            keep[view.name] = _PRUNED[view.name]
+            continue
+        try:
+            result = await run_subagent(
+                ctx,
+                "sql-column-pruner",
+                prune_prompt(_QUESTION, index, view.name),
+                output_type=PrunedColumns,
+            )
+            chosen = {c.upper() for c in result.output.columns} & set(view.fields)
+        except Exception:
+            logger.warning(
+                "the column prune agent failed for %s; showing the view unpruned",
+                name,
+                exc_info=True,
+            )
+            continue
+        if not chosen:
+            continue
+        # A code value and its code id go together, and so do the columns a join needs.
+        for pair in index.code_pairs:
+            if pair.view == view.name and {pair.val_column, pair.code_column} & chosen:
+                chosen |= {pair.val_column, pair.code_column}
+        keep[view.name] = _PRUNED[view.name] = chosen | protected_columns(index, view.name)
+    return keep or None
+
+
 # --- the tools ---------------------------------------------------------------------------------------
 
 
@@ -264,7 +392,7 @@ async def list_views(ctx: RunContext[AgentDeps]) -> str:
     """List every view you can use, with its family and its "use when" note. Call this first."""
     del ctx
     try:
-        return view_cards(await load_index())
+        return view_cards(await load_index(), _FAMILIES)
     except ProxyError as exc:
         return UNAVAILABLE.format(why=exc)
 
@@ -280,9 +408,10 @@ async def get_view_semantics(
     columns that match these words, so always give them. A column that is not in the result does
     not exist.
     """
-    del ctx
     try:
-        return view_semantics(await load_index(), views, search)
+        index = await load_index()
+        keep = await prune_wide_views(ctx, index, views)
+        return view_semantics(index, views, search, keep=keep)
     except ProxyError as exc:
         return UNAVAILABLE.format(why=exc)
 
