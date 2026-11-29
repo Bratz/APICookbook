@@ -44,6 +44,7 @@ SESSION_SECONDS = 8 * 3600
 MAX_FAILED_LOGINS = 5
 LOCKOUT_SECONDS = 300
 STATIC = Path(__file__).parent / "sql_static"
+_NO_CACHE = {"Cache-Control": "no-cache"}  # a browser asks for the page each time, so a new version is seen at once
 DEFAULT_ROLES = {
     "analyst": {"views": ["*"], "pii": False, "edit_semantics": False},
     "officer": {"views": ["*"], "pii": True, "edit_semantics": False},
@@ -220,12 +221,12 @@ def me(user: User = Depends(current_user)) -> Any:
 
 @app.get("/sql/")
 def chat_page() -> Any:
-    return FileResponse(STATIC / "chat.html")
+    return FileResponse(STATIC / "chat.html", headers=_NO_CACHE)
 
 
 @app.get("/sql/ba")
 def ba_page() -> Any:
-    return FileResponse(STATIC / "ba.html")
+    return FileResponse(STATIC / "ba.html", headers=_NO_CACHE)
 
 
 # ---------------------------------------------------------------- the BA form (no model inside)

@@ -8,10 +8,11 @@
   :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --soft:#666; --line:#d9d9d4; --accent:#0b5cad; --bad:#b3261e; --ok:#1e7b34; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#222220; --ink:#ecece8; --soft:#a3a39c; --line:#3a3a36; --accent:#7db7f0; --bad:#f2b8b5; --ok:#8fd19e; } }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
   header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   header h1 { font-size:17px; margin:0; flex:1; }
-  main { display:grid; grid-template-columns: 260px 1fr; gap:16px; padding:16px; }
+  main { display:grid; grid-template-columns: minmax(260px, 340px) 1fr; gap:16px; padding:16px; }
   @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
   button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
@@ -23,6 +24,7 @@
   ul.views { list-style:none; margin:0; padding:0; }
   ul.views li { padding:6px 8px; border-radius:6px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
   ul.views li.on { background:var(--bg); font-weight:600; }
+  ul.views li span:first-child { overflow-wrap:anywhere; min-width:0; }
   .bad { color:var(--bad); } .ok { color:var(--ok); } .soft { color:var(--soft); font-size:13px; }
   table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 4px; border-top:1px solid var(--line); vertical-align:top; }
   th { font-size:13px; color:var(--soft); font-weight:500; }

@@ -8,6 +8,7 @@
   :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --soft:#666; --line:#d9d9d4; --accent:#0b5cad; --bad:#b3261e; --ok:#1e7b34; --warn:#8a5a00; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#222220; --ink:#ecece8; --soft:#a3a39c; --line:#3a3a36; --accent:#7db7f0; --bad:#f2b8b5; --ok:#8fd19e; --warn:#f0c674; } }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); display:flex; flex-direction:column; min-height:100vh; }
   header { padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   header h1 { font-size:17px; margin:0; flex:1; }
@@ -136,12 +137,17 @@ $("log").addEventListener("click", async (e) => {
   const t = e.target;
   try {
     if (t.classList.contains("wrong")) {
-      const note = prompt("What is wrong with it? (optional)") ?? null;
-      if (note === null) return;
-      await api("POST", "/feedback", {run_id: t.dataset.run, note});
-      t.disabled = true; t.parentElement.querySelector(".fb").textContent = "Thank you. The analysts will look at it.";
+      // Ask what is wrong in the page itself: a browser dialog stops the page and cannot be styled.
+      t.hidden = true;
+      t.insertAdjacentHTML("afterend", `<input class="why" aria-label="What is wrong with it" placeholder="What is wrong with it? (optional)" style="flex:1;min-width:160px"><button class="primary sendwrong" data-run="${esc(t.dataset.run)}">Send</button>`);
+      t.parentElement.querySelector(".why").focus();
+    } else if (t.classList.contains("sendwrong")) {
+      const row = t.parentElement;
+      await api("POST", "/feedback", {run_id: t.dataset.run, note: row.querySelector(".why").value});
+      row.querySelector(".why").remove(); t.remove();
+      row.querySelector(".fb").textContent = "Thank you. The analysts will look at it.";
     } else if (t.classList.contains("cancel")) { await api("DELETE", "/jobs/" + t.dataset.job); t.remove(); }
-  } catch (error) { alert(error.message); }
+  } catch (error) { (t.parentElement.querySelector(".fb") || t).textContent = error.message; }
 });
 $("ask").addEventListener("submit", async (e) => {
   e.preventDefault();

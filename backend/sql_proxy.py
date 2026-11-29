@@ -408,7 +408,8 @@ def _stamp(run: SqlRun, data: dict[str, Any]) -> dict[str, str]:
 
 
 def _cache_key(question: str) -> str:
-    return " ".join(question.lower().split())
+    """The question in lower case with its words only: "Show X, and Y." and "show x and y" are one key."""
+    return " ".join("".join(c if c.isalnum() else " " for c in question.lower()).split())
 
 
 def _cache_path() -> Path:

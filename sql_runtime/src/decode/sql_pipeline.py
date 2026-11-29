@@ -350,21 +350,31 @@ class Pipeline:
             except tools.ProxyError as exc:
                 raise Unavailable(str(exc)) from exc
             out["semantic_version"] = self.index.version
-            out["restated"] = restated = await self.restate(question, history)
-            if history:
-                self.log("restated", question=restated)
-
-            # Before the writer: an equal question that was verified under the same versions. The
-            # proxy runs its statement again for fresh rows; no model sees that statement.
+            # Before any model call: an equal question that was verified under the same versions. The
+            # proxy runs its statement again for fresh rows; no model sees that statement. The
+            # question is looked up first as it was typed: a complete question inside a conversation
+            # needs no restating, and a restating model can change its words.
             stamp = {"prompt_version": PROMPT_VERSION, "model": settings.active_model}
-            try:
-                hit = await tools.proxy_post(
-                    "cached",
-                    {"question": restated, **stamp},
-                    timeout=2 * settings.sql_proxy_timeout_s,
-                )
-            except tools.ProxyError as exc:
-                raise Unavailable(str(exc)) from exc
+
+            async def cached(text: str) -> dict[str, Any]:
+                try:
+                    return await tools.proxy_post(
+                        "cached",
+                        {"question": text, **stamp},
+                        timeout=2 * settings.sql_proxy_timeout_s,
+                    )
+                except tools.ProxyError as exc:
+                    raise Unavailable(str(exc)) from exc
+
+            hit = await cached(question)
+            restated = question
+            if not hit.get("hit"):
+                restated = await self.restate(question, history)
+                if history:
+                    self.log("restated", question=restated)
+                if restated != question:
+                    hit = await cached(restated)
+            out["restated"] = restated
             if hit.get("hit"):
                 self.log("cache_hit", sql=hit["sql"], status=hit["status"])
                 out.update(
