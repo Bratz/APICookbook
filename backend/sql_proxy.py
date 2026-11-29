@@ -74,6 +74,7 @@ class Limits:
 
 LIMITS = Limits()
 DATABASE_URL = _env("SQL_DATABASE_URL", "")  # the read-only user of this bank project
+CACHE_ENABLED = _env("SQL_STATEMENT_CACHE", "on") != "off"  # the evals turn it off: every run must do the work
 TEST_DATA_VERSION = _env("SQL_TEST_DATA_VERSION", "")  # part of the version stamp; empty outside tests and evals
 DATA_DIR = Path(_env("SQL_DATA_DIR", "sql_data"))
 
@@ -424,6 +425,8 @@ def _load_cache() -> dict[str, Any]:
 def remember(run: SqlRun, question: str, stamp: dict[str, str], sql: str, dropped: list[str]) -> None:
     """Keep a verified statement for an equal question later. SQL only, never rows. A change of any
     version empties the cache."""
+    if not CACHE_ENABLED:
+        return
     cache = _load_cache()
     if cache.get("stamp") != stamp:
         cache = {"stamp": stamp, "statements": {}}
@@ -446,7 +449,7 @@ async def cached(token: str, request: Request) -> Any:
     data = await _body(request)
     cache = _load_cache()
     entry = cache["statements"].get(_cache_key(str(data.get("question", ""))))
-    if entry is None or cache.get("stamp") != _stamp(run, data):
+    if not CACHE_ENABLED or entry is None or cache.get("stamp") != _stamp(run, data):
         return {"hit": False}
     out = await execute(run, entry["sql"], list(entry["dropped_filters"]), verified=True)
     run.checks_log.append({"step": "cached", "sql": entry["sql"], **out})
@@ -617,4 +620,4 @@ class _QuietServer(uvicorn.Server):
 def server(port: int, host: str = "127.0.0.1") -> uvicorn.Server:
     """The proxy's server; the SQL app's lifespan runs ``serve()`` as a task."""
     return _QuietServer(uvicorn.Config(proxy_app, host=host, port=port, log_level="warning",
-                                       access_log=False, lifespan="off"))
+                                       access_log=False, lifespan="off", ws="none"))

@@ -113,13 +113,20 @@ def load_workbook(
     """Read the workbook at ``path`` and build one Ossie model per family."""
     codes = codes or CodesView()
     book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:  # read every sheet, then close the file: a read-only workbook keeps it open
+        sheets = {
+            name: _rows(book, name)
+            for name in ("Families", "View Catalogue", "Attribute Dictionary", "Relationships")
+        }
+    finally:
+        book.close()
     result = LoadResult()
-    family_notes = {r["family"]: r.get("description", "") for r in _rows(book, "Families")}
+    family_notes = {r["family"]: r.get("description", "") for r in sheets["Families"]}
 
     home: dict[str, str] = {}  # view -> the family it is loaded in
     listed: dict[str, list[str]] = {}  # view -> every family that lists it
     datasets: dict[str, dict[str, Any]] = {}
-    for row in _rows(book, "View Catalogue"):
+    for row in sheets["View Catalogue"]:
         view, family = row["viewname"].upper(), row["family"]
         listed.setdefault(view, []).append(family)
         if view in home:
@@ -149,7 +156,7 @@ def load_workbook(
             )
             ossie.set_ext(datasets[view], {"families": families})
 
-    for row in _rows(book, "Attribute Dictionary"):
+    for row in sheets["Attribute Dictionary"]:
         view, name = row["viewname"].upper(), row["attributename"].upper()
         if view not in datasets:
             continue
@@ -171,7 +178,7 @@ def load_workbook(
         fields.append(entry)
 
     relationships: dict[str, list[dict[str, Any]]] = {}
-    for row in _rows(book, "Relationships"):
+    for row in sheets["Relationships"]:
         source, target = row["fromview"].upper(), row["toview"].upper()
         if source not in datasets or target not in datasets:
             continue

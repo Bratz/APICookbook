@@ -147,10 +147,10 @@ QUESTIONS: tuple[Question, ...] = (
     Question(
         "q11",
         THREE_VIEW,
-        "For the retail customers of institution B01, show the customer number, the account number and the available balance today.",
+        "For the retail customers of institution B01, show the customer name, the account number and the available balance today.",
         views=("ACCT_BALANCE_V", "ACCT_MASTER_V", "CUST_MASTER_V"),
         sql=(
-            f"SELECT c.CUST_ID, a.ACCT_NO, b.BAL_AMT FROM ACCT_BALANCE_V b {B_A} {A_C} "
+            f"SELECT c.FULL_NAME, a.ACCT_NO, b.BAL_AMT FROM ACCT_BALANCE_V b {B_A} {A_C} "
             f"WHERE {OPEN} AND a.INST_ID = 'B01' AND c.SEGMENT_VAL = 'RET' AND b.BAL_TYPE_VAL = 'AVL' LIMIT 1000"
         ),
     ),

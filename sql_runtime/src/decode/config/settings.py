@@ -232,6 +232,8 @@ class Settings(BaseSettings):
     sql_proxy_url: str = ""
     # The only proxy prefix the runner accepts for a run.
     runner_proxy_prefix: str = "http://127.0.0.1:7801/r/"
+    # How long a tool waits for the proxy before the run fails closed. A run of a statement waits twice as long.
+    sql_proxy_timeout_s: float = Field(60.0, gt=0)
     # The largest LIMIT a statement may ask for (the long lane's row cap; the proxy enforces its own).
     sql_max_rows: int = Field(100000, gt=0)
     # The model-request cap of the writer for one question, when ``--max-requests`` is not given.

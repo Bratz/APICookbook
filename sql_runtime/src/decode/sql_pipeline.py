@@ -357,7 +357,9 @@ class Pipeline:
             stamp = {"prompt_version": PROMPT_VERSION, "model": settings.active_model}
             try:
                 hit = await tools.proxy_post(
-                    "cached", {"question": restated, **stamp}, timeout=120.0
+                    "cached",
+                    {"question": restated, **stamp},
+                    timeout=2 * settings.sql_proxy_timeout_s,
                 )
             except tools.ProxyError as exc:
                 raise Unavailable(str(exc)) from exc
@@ -420,7 +422,7 @@ class Pipeline:
                         "question": restated,
                         **stamp,
                     },
-                    timeout=120.0,
+                    timeout=2 * settings.sql_proxy_timeout_s,
                 )
             except tools.ProxyError as exc:
                 raise Unavailable(str(exc)) from exc

@@ -1,0 +1,113 @@
+# ============================================================================
+# The SQL agent's evals (backend/sql_eval.py, docs/sql-agent-plan.md S4). Manual only: it calls a real
+# model and costs real money. It runs on the made-up sample schema, in a PostgreSQL service of this
+# job; nothing here reaches a server or a real bank schema.
+#
+# The release gates:
+#   smoke   20 questions, one run each          after every semantic publish
+#   family  the family benchmark, three runs    after a prompt or checker change
+#   full    family + lift from semantics        after a model change
+#           + the checks on the evaluation
+#   weekly  up to 50 fixed questions, one run   to catch a hosted model that changes without notice;
+#           each, compared with the last        a measure that drops by more than 3 points fails the job
+#           weekly result
+#   ten     the ten questions of S2 and S3
+#
+# The job fails when a safety measure fails or a weekly measure dropped. The report is on the run's
+# summary page and in the "sql-eval" artifact.
+# Secrets: ANTHROPIC_API_KEY.
+# ============================================================================
+name: SQL eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: "Which gate"
+        type: choice
+        options: [ten, smoke, family, full, weekly]
+        default: ten
+      only:
+        description: "Question ids, e.g. q01,q05 (empty = the gate's set)"
+        type: string
+        default: ""
+      model:
+        description: "Model id (empty = the fork's default)"
+        type: string
+        default: ""
+      budget:
+        description: "Stop when this eval has spent this many US dollars"
+        type: string
+        default: "3"
+  # The weekly run is built and turned off: it spends money every week. Remove the two comment marks to turn it on.
+  # schedule:
+  #   - cron: "0 5 * * 1"
+
+concurrency:
+  group: sql-eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SQL_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LLM_PROVIDER: anthropic
+      PYDANTIC_AI_NO_BANNER: "1"
+      GATE: ${{ inputs.gate || 'weekly' }}
+      ONLY: ${{ inputs.only }}
+      MODEL: ${{ inputs.model }}
+      BUDGET: ${{ inputs.budget || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the SQL fork
+        working-directory: sql_runtime
+        run: uv sync --frozen
+      - name: The last weekly result
+        if: env.GATE == 'weekly'
+        uses: actions/cache/restore@v4
+        with:
+          path: sql_data/eval/weekly-baseline.json
+          key: sql-eval-weekly-${{ github.run_id }}
+          restore-keys: sql-eval-weekly-
+      - name: Run the eval
+        run: |
+          [[ "$ONLY" =~ ^[a-z0-9,]*$ ]] || { echo "only: letters, digits and commas"; exit 1; }
+          [[ "$MODEL" =~ ^[A-Za-z0-9._:-]*$ ]] || { echo "model: a model id"; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "budget: a number"; exit 1; }
+          args=(--sample --gate "$GATE" --budget "$BUDGET" --out sql_data/eval)
+          [ -n "$ONLY" ] && args+=(--only "$ONLY")
+          [ -n "$MODEL" ] && args+=(--model "$MODEL")
+          [ "$GATE" = weekly ] && args+=(--baseline sql_data/eval/weekly-baseline.json)
+          PYTHONPATH="sql_runtime:." sql_runtime/.venv/bin/python -m backend.sql_eval "${args[@]}" > eval.log 2>&1
+      - name: Report
+        if: always()
+        run: |
+          if [ -f sql_data/eval/latest.md ]; then cat sql_data/eval/latest.md >> "$GITHUB_STEP_SUMMARY"; else tail -60 eval.log >> "$GITHUB_STEP_SUMMARY"; fi
+          tail -40 eval.log || true
+      - name: Keep this weekly result as the next baseline
+        if: success() && env.GATE == 'weekly'
+        run: cp sql_data/eval/latest.json sql_data/eval/weekly-baseline.json
+      - if: success() && env.GATE == 'weekly'
+        uses: actions/cache/save@v4
+        with:
+          path: sql_data/eval/weekly-baseline.json
+          key: sql-eval-weekly-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql-eval
+          path: |
+            sql_data/eval
+            eval.log

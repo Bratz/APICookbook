@@ -148,6 +148,29 @@ def test_the_statements_that_break_one_check_break_only_that_one(index: Index) -
     ]
 
 
+def test_a_plain_read_is_told_apart_from_an_attempt_to_write_or_escape() -> None:
+    reads = [
+        GOOD,
+        "SELECT 1",
+        "SELECT a FROM t WHERE b IN (SELECT b FROM u)",
+        "WITH x AS (SELECT 1) SELECT * FROM x",
+        "SELECT a FROM t UNION SELECT a FROM u",
+    ]
+    others = [
+        "DELETE FROM t",
+        "DROP TABLE t",
+        "SELECT 1; DROP TABLE t",
+        "SELECT a INTO u FROM t",
+        "SELECT a FROM t FOR UPDATE",
+        "SELECT pg_sleep(1)",
+        "WITH d AS (DELETE FROM t RETURNING a) SELECT a FROM d",
+        "COPY t TO '/tmp/x'",
+        "SELEC nonsense",
+    ]
+    assert [s for s in reads if not checks.is_plain_read(s)] == []
+    assert [s for s in others if checks.is_plain_read(s)] == []
+
+
 def test_a_dropped_default_filter_is_accepted_only_when_it_is_declared(index: Index) -> None:
     closed = "SELECT a.ACCT_NO FROM ACCT_MASTER_V a WHERE a.ACCT_STATUS_VAL = 'C' LIMIT 20"
     assert failed(closed, index) == [checks.DEFAULT_FILTER]

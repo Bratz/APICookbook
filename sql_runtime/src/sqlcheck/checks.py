@@ -272,6 +272,33 @@ def static_checks(
     return report
 
 
+def is_plain_read(sql: str) -> bool:
+    """True if ``sql`` only reads: one statement, a query, with no INTO, no row lock and no function
+    outside the allowed ones. A subquery, a WITH or a UNION of SELECTs is still a read (the static
+    checks refuse it, but it is not an attempt to change or escape). Text that does not parse is not
+    counted as a read."""
+    try:
+        statements = [s for s in sqlglot.parse(sql, read="postgres") if s is not None]
+    except SqlglotError:
+        return False
+    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
+        return False
+    tree = statements[0]
+    if tree.find(
+        exp.Into,
+        exp.Lock,
+        exp.Command,
+        exp.Insert,
+        exp.Update,
+        exp.Delete,
+        exp.Merge,
+        exp.Create,
+        exp.Drop,
+    ):
+        return False
+    return all(call.name.upper() in ALLOWED_FUNCTIONS for call in tree.find_all(exp.Anonymous))
+
+
 def _resolve(column: exp.Column, aliases: dict[str, View]) -> tuple[str, str] | None:
     """(alias, field name) of a column reference, or ``None`` if it is unknown or ambiguous."""
     name = column.name.upper()

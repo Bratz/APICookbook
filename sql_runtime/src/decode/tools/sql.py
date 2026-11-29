@@ -49,7 +49,7 @@ async def proxy_get(path: str, params: dict[str, str] | None = None) -> Any:
     return await _call("GET", path, params=params)
 
 
-async def proxy_post(path: str, body: dict[str, Any], *, timeout: float = 60.0) -> Any:
+async def proxy_post(path: str, body: dict[str, Any], *, timeout: float | None = None) -> Any:
     return await _call("POST", path, body=body, timeout=timeout)
 
 
@@ -59,13 +59,13 @@ async def _call(
     *,
     params: dict[str, str] | None = None,
     body: dict[str, Any] | None = None,
-    timeout: float = 60.0,
+    timeout: float | None = None,
 ) -> Any:
     base = settings.sql_proxy_url.rstrip("/")
     if not base:
         raise ProxyError("no proxy is configured for this run")
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout or settings.sql_proxy_timeout_s) as client:
             response = await client.request(method, f"{base}/{path}", params=params, json=body)
     except httpx.HTTPError as exc:
         raise ProxyError(type(exc).__name__) from exc
@@ -273,7 +273,9 @@ async def run_sql(
     del ctx
     try:
         data = await proxy_post(
-            "run", {"sql": sql, "dropped_filters": dropped_filters or []}, timeout=120.0
+            "run",
+            {"sql": sql, "dropped_filters": dropped_filters or []},
+            timeout=2 * settings.sql_proxy_timeout_s,
         )
     except ProxyError as exc:
         return UNAVAILABLE.format(why=exc)

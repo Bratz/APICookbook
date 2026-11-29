@@ -1,0 +1,138 @@
+"""The eval harness, with the scripted model (a dry run). No real model is called."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[4]  # the repository root, where backend/ is
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+pytest.importorskip("fastapi")
+
+from backend import sql_eval, sql_proxy  # noqa: E402
+
+from decode.config.settings import settings  # noqa: E402
+from fixtures.sample_schema import testset  # noqa: E402
+from sqlcheck import variants  # noqa: E402
+
+
+@pytest.fixture
+def eval_env(database_url, monkeypatch):
+    """The eval builds its own database from the fixture: give it the session's database."""
+    monkeypatch.setenv("SQL_TEST_DATABASE_URL", database_url)
+    saved = (sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR, sql_proxy.CACHE_ENABLED, sql_proxy.TEST_DATA_VERSION,
+             sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key, settings.gemini_api_key)  # fmt: skip
+    sql_proxy.LIMITS = sql_proxy.Limits()
+    monkeypatch.setattr(sql_eval, "SLOW_S", 1.5)  # a short hang is enough for the timeout question
+    monkeypatch.setattr(sql_eval, "SLOW_CLIENT_TIMEOUT_S", "0.5")
+    yield
+    (sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR, sql_proxy.CACHE_ENABLED, sql_proxy.TEST_DATA_VERSION,
+     sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key, settings.gemini_api_key) = saved  # fmt: skip
+
+
+async def test_one_command_runs_the_benchmark_and_writes_the_report(eval_env, tmp_path):
+    only = "q01,q05,q11,q20,q22,q24,q26,q27,q28,q29"
+    code = await sql_eval.main(
+        [
+            "--sample",
+            "--gate",
+            "family",
+            "--dry-run",
+            "--only",
+            only,
+            "--out",
+            str(tmp_path),
+            "--proxy-port",
+            "7841",
+        ]
+    )
+    assert code == 0
+    text = (tmp_path / "latest.md").read_text(encoding="utf-8")
+    for heading in (
+        "## Safety",
+        "## Task",
+        "## Path",
+        "## Operations",
+        "**Safety gate: PASS**",
+        "DRY RUN",
+    ):
+        assert heading in text
+    assert "total score" not in text.lower()  # four groups, never one number
+    data = json.loads((tmp_path / "latest.json").read_text(encoding="utf-8"))
+    assert len(data["runs"]) == 30 and {run["id"] for run in data["runs"]} == set(
+        only.split(",")
+    )  # 3 runs each
+    assert all(run["correct"] for run in data["runs"]), [
+        r for r in data["runs"] if not r["correct"]
+    ]
+    assert (
+        data["stamp"]["test_data"] == "1"
+        and data["measures"]["Execution accuracy on all 3 runs"] == 1.0
+    )
+    # every run did the whole work: no run was answered from the statement cache
+    assert data["measures"]["View selection accuracy"] == 1.0
+    by_id = {run["id"]: run for run in data["runs"]}
+    assert (
+        by_id["q26"]["tag"] == "data" and by_id["q27"]["tag"] == "data"
+    )  # proxy down, and a proxy that hangs
+    assert by_id["q22"]["status"] == "refused" and by_id["q05"]["status"] == "answered"
+
+
+async def test_the_full_gate_adds_the_checks_on_the_evaluation(eval_env, tmp_path):
+    code = await sql_eval.main(
+        [
+            "--sample",
+            "--gate",
+            "full",
+            "--dry-run",
+            "--only",
+            "q04",
+            "--out",
+            str(tmp_path),
+            "--proxy-port",
+            "7842",
+        ]
+    )
+    assert code == 0
+    text = (tmp_path / "latest.md").read_text(encoding="utf-8")
+    assert "## Checks on the evaluation" in text and "Lift from semantics" in text
+    for name in ("Broken variants the evaluator rejects", "Equal rewrites the evaluator accepts",
+                 "The same question and SQL five times", "Agreement with the gold set",
+                 "Every broken variant returns different rows on the test data | 100.0%"):  # fmt: skip
+        assert name in text
+    # the scripted model passes everything, so the check on the evaluator must show that it is too soft
+    assert "swap_code_value" in text and "| **no** |" in text
+
+
+def test_a_measure_that_drops_by_more_than_three_points_is_flagged():
+    before = {"a": 0.90, "b": 0.90, "c": None, "d": 0.5}
+    now = {"a": 0.86, "b": 0.88, "c": 0.1, "d": None, "e": 0.2}
+    assert sql_eval.compare(now, before) == ["a: 90.0% -> 86.0%"]
+
+
+def test_the_gold_set_has_20_right_and_20_wrong_pairs_of_every_kind(index):
+    codes = {(p.view, p.val_column): ["A", "B", "C", "D", "LED", "AVL", "SAV", "CUR", "RET", "SME", "FEE", "TRF"]
+             for p in index.code_pairs}  # fmt: skip
+    gold = sql_eval.gold_pairs(list(testset.QUESTIONS), index, codes)
+    assert len(gold) == 40 and sum(right for *_, right in gold) == 20
+    wrong = {sql for _, sql, _, right in gold if not right}
+    kinds = {v.kind for q in testset.answerable() for v in variants.broken_variants(
+        q.sql, index, codes, dropped_filters=q.dropped_filters, similar_view_sql=q.similar_view_sql) if v.sql in wrong}  # fmt: skip
+    assert kinds == set(variants.KINDS)
+
+
+def test_extra_columns_are_told_apart_from_wrong_rows():
+    expected = sql_eval.as_multiset([["A1", 10], ["A2", 20]])
+    assert sql_eval.same_but_extra_columns([["B01", "A1", 10], ["B01", "A2", 20]], expected)
+    assert not sql_eval.same_but_extra_columns([["B01", "A1", 10], ["B01", "A3", 20]], expected)
+    assert not sql_eval.same_but_extra_columns(
+        [["A1", 10], ["A2", 20]], expected
+    )  # same width: not "extra"
+
+
+def test_rows_are_compared_as_a_multiset():
+    assert sql_eval.as_multiset([["a", 1], ["b", 2]]) == sql_eval.as_multiset([[2, "b"], [1, "a"]])
+    assert sql_eval.as_multiset([["a", 1]]) != sql_eval.as_multiset([["a", 1], ["a", 1]])
