@@ -1,0 +1,44 @@
+# 0025. SQL agent fork: the coding agent becomes a text-to-SQL agent
+
+**Status:** Proposed (the Plan step of `docs/sql-agent-plan.md` in the APICookbook repo)
+**Date:** 2026-11-29
+
+## Context
+
+APICookbook adds a zero-shot text-to-SQL agent. A signed-in user asks a business question; the agent
+returns one verified PostgreSQL SELECT against the EDL views, runs it and shows the rows. The owner's
+decisions (prompt and interview of 2026-11-29) are in `docs/sql-agent-plan.md`. The agent reuses the
+loop, the agents catalog, subagents, `ask_user`, the session log and the runner of the Build & run
+fork. It does not need that fork's file, shell and LSP tools, its sandbox, or its bank-write approvals.
+Build & run must keep working as it does today.
+
+## Decision
+
+1. **Copy, don't share.** `agent_runtime/` is copied into `sql_runtime/` at APICookbook commit
+   `3faaf65be1c5644278e83cbee541e6683f4af124` and trimmed. `agent_runtime/` is not changed. `LICENSE`
+   is kept and `NOTICE` lists every change.
+2. **The package name stays `decode`.** The two forks have separate environments, lock files and CI
+   jobs.
+3. **Removed:** the agents `build.md`, `plan.md`, `explore.md` and `code-reviewer.md`; the BaNCS tools
+   and the bank-write approvals; the LSP service; the worker image and the sandbox host scripts; the
+   runner's preview, terminal and file routes.
+4. **Out of the registry, code kept only where imported:** the file, shell, sleep and todo tools.
+5. **Kept, unused:** `sandbox/`. The SQL agents run with `SANDBOX_MODE=none`, one `decode run`
+   process per question, started by the runner with no container.
+6. **Added:** the agents `sql.md`, `sql-writer.md` and `sql-evaluator.md`; the tools `list_views`,
+   `get_view_semantics`, `get_join_path`, `lookup_codes` and `run_sql`; structured output for the
+   writer and the evaluator; the semantic loader and index compiler (`decode/semantics/`); and a
+   second package, `sqlcheck`, with checks 1 to 10, which the output validator, the database proxy,
+   the evaluator and the evals all import.
+7. **New packages:** `sqlglot`, `psycopg[binary]`, `openpyxl`, `jsonschema`.
+8. **The Ossie schema is pinned** at version `0.2.0.dev0`: `core-spec/ossie-schema.json` of
+   `open-semantic-interchange/OSI` at commit `21e849da3bc207c03e79efa2a0f21b325fe3bf86`.
+
+## Consequences
+
+- A fix in `agent_runtime/` does not reach `sql_runtime/`, and the reverse. Record the source commit
+  on every sync.
+- The database proxy (`backend/sql_proxy.py`), not a prompt and not this package, is the security
+  boundary. This package can be wrong and no statement other than one checked SELECT runs.
+- No real EDL name is in this package. The fixtures in `fixtures/sample_schema/` are invented.
+- Each milestone that changes this package adds an amendment below.
