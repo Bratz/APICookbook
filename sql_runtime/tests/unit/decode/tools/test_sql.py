@@ -126,3 +126,83 @@ async def test_run_sql_passes_on_no_rows_and_an_empty_code_lookup_says_do_not_gu
     )
     text = await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
     assert "Do not guess a value" in text
+
+
+def _wide_index() -> Index:
+    """An invented view with 60 columns, wider than the limit for a full listing."""
+    from sqlcheck.index import Field, View
+
+    fields = {
+        f"COL_{n:02d}": Field(
+            name=f"COL_{n:02d}",
+            datatype="String",
+            label=f"thing {n}",
+            description=f"Meaning of thing {n}.",
+        )
+        for n in range(57)
+    }
+    fields["LOAN_ID"] = Field(
+        name="LOAN_ID", datatype="Integer", label="loan", description="The loan's number."
+    )
+    fields["OPEN_DT"] = Field(
+        name="OPEN_DT",
+        datatype="Date",
+        label="opened on",
+        description="The opening date of the loan.",
+    )
+    fields["HOLDER"] = Field(
+        name="HOLDER", datatype="String", label="holder", description="Who holds it.", pii=True
+    )
+    view = View(
+        name="LOAN_WIDE_V",
+        family="loans",
+        source="x.loan_wide_v",
+        use_when="Loans.",
+        primary_key=("LOAN_ID",),
+        fields=fields,
+    )
+    return Index(version=1, views={view.name: view}, joins=(), code_pairs=())
+
+
+def test_a_wide_view_lists_every_column_and_explains_the_key_and_the_searched_ones() -> None:
+    index = _wide_index()
+    text = sql.view_semantics(index, ["LOAN_WIDE_V"], ["opening date"])
+    assert "This view has 60 columns." in text
+    explained, listed = text.split("Other columns (name, type, business name):")
+    assert "- LOAN_ID (Integer) loan. The loan's number." in explained  # the key, always
+    assert (
+        "- OPEN_DT (Date) opened on. The opening date of the loan." in explained
+    )  # it matches "opening"
+    assert (
+        "COL_07" not in explained
+        and "- COL_07 (String) thing 7." in listed
+        and "Meaning of thing 7" not in text
+    )
+    assert "- HOLDER (String) holder. Personal data." in listed  # the marks stay in the short form
+    assert all(name in text for name in index.views["LOAN_WIDE_V"].fields)  # no column is hidden
+    assert len(text) < len(
+        "".join(
+            f"- {f.name} ({f.datatype}) {f.label}. {f.description}\n"
+            for f in index.views["LOAN_WIDE_V"].fields.values()
+        )
+    )
+    # with no search words only the key is explained
+    assert "The opening date of the loan." not in sql.view_semantics(index, ["LOAN_WIDE_V"])
+
+
+def test_the_evaluator_reads_only_the_columns_of_the_statement() -> None:
+    index = _wide_index()
+    text = sql.view_semantics(
+        index, ["LOAN_WIDE_V"], columns={"LOAN_WIDE_V": {"LOAN_ID", "COL_03"}}
+    )
+    assert (
+        "- COL_03 (String) thing 3. Meaning of thing 3." in text and "- LOAN_ID (Integer)" in text
+    )
+    assert "COL_04" not in text and "Columns that the statement reads:" in text
+
+
+def test_a_narrow_view_is_shown_in_full_as_before(index: Index) -> None:
+    text = sql.view_semantics(index, ["ACCT_MASTER_V"], ["nothing that matches"])
+    assert (
+        "This view has" not in text and "The account's currency as a three-letter ISO code." in text
+    )

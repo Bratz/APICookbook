@@ -23,7 +23,7 @@ def test_tool_calls_and_results_become_records_and_text_is_left_out():
         FunctionToolCallEvent(ToolCallPart("bash", {"command": "ls"}, tool_call_id="c1"))
     )
     result = event_record(
-        FunctionToolResultEvent(ToolReturnPart("bash", "x" * 9000, tool_call_id="c1"))
+        FunctionToolResultEvent(ToolReturnPart("bash", "x" * (MAX_OUTPUT_CHARS + 5000), tool_call_id="c1"))
     )
 
     assert call == {"type": "tool_call", "id": "c1", "tool": "bash", "args": '{"command":"ls"}'}

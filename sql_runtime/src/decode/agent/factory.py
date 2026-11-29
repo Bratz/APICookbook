@@ -101,6 +101,8 @@ def _build_model(*, model: str | None = None) -> Model:
                 anthropic_effort=settings.anthropic_effort,
                 anthropic_cache_instructions=True,
                 anthropic_cache_tool_definitions=True,
+                # A question is several requests, and each one sends the tool results again: cache them.
+                anthropic_cache_messages=True,
                 anthropic_betas=["server-side-fallback-2026-07-01"],
                 extra_body={"fallbacks": "default"},
             ),

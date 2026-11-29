@@ -31,6 +31,8 @@ UNAVAILABLE = (
     "Tell the user that the question cannot be answered at the moment."
 )
 MAX_VIEWS = 6  # more views than this in one question is a sign of a wrong plan
+WIDE_VIEW_COLUMNS = 30  # a wider view shows the meaning of the key and the searched columns only
+MAX_DETAILED_COLUMNS = 40
 
 _INDEX: Index | None = None
 
@@ -97,10 +99,52 @@ def view_cards(index: Index) -> str:
     return "\n".join(lines)
 
 
-def view_semantics(index: Index, names: list[str]) -> str:
+def _column_line(index: Index, view_name: str, field: Any, *, full: bool) -> str:
+    """One column: its name, type and business name, and with ``full`` its description and synonyms."""
+    parts = [f"- {field.name} ({field.datatype})"]
+    if field.label:
+        parts.append(f"{field.label}.")
+    if full and field.description:
+        parts.append(field.description)
+    if full and field.synonyms:
+        parts.append(f"Also called: {', '.join(field.synonyms)}.")
+    if index.code_pair(view_name, field.name):
+        parts.append("Code column: find its values with lookup_codes.")
+    if field.pii:
+        parts.append("Personal data.")
+    return " ".join(parts)
+
+
+def _matches(field: Any, words: list[str]) -> bool:
+    text = (
+        " ".join([field.name, field.label, field.description, *field.synonyms])
+        .lower()
+        .replace("_", " ")
+    )
+    return any(word in text for word in words)
+
+
+def view_semantics(
+    index: Index,
+    names: list[str],
+    search: list[str] | None = None,
+    *,
+    columns: dict[str, set[str]] | None = None,
+) -> str:
+    """The key, the default filters and the columns of ``names``.
+
+    A view with at most :data:`WIDE_VIEW_COLUMNS` columns is shown in full. A wider view shows every
+    column by name, type and business name, and gives the full description only for its key columns
+    and for the columns that match a ``search`` word: a wide view has up to 200 columns, and their
+    descriptions are most of what a question costs. ``columns`` (view name -> column names) shows
+    only those columns, in full: the evaluator uses it for the columns a statement reads.
+    """
     unknown = [n for n in names if index.view(n) is None]
     if unknown:
         return f"Not in the semantic layer: {', '.join(unknown)}. Use only names from list_views."
+    words = [
+        w for text in search or [] for w in text.lower().replace("_", " ").split() if len(w) >= 3
+    ]
     blocks = []
     for name in names:
         view = index.view(name)
@@ -115,20 +159,33 @@ def view_semantics(index: Index, names: list[str]) -> str:
             lines.append(
                 f"Default filter, always add it unless the question asks to drop it: {flt.column} {flt.op} '{flt.value}'{note}"
             )
-        lines.append("Columns:")
-        for field in view.fields.values():
-            parts = [f"- {field.name} ({field.datatype})"]
-            if field.label:
-                parts.append(f"{field.label}.")
-            if field.description:
-                parts.append(field.description)
-            if field.synonyms:
-                parts.append(f"Also called: {', '.join(field.synonyms)}.")
-            if index.code_pair(view.name, field.name):
-                parts.append("Code column: find its values with lookup_codes.")
-            if field.pii:
-                parts.append("Personal data.")
-            lines.append(" ".join(parts))
+        fields = list(view.fields.values())
+        if columns is not None:
+            wanted = columns.get(view.name, set())
+            lines.append("Columns that the statement reads:")
+            lines += [
+                _column_line(index, view.name, f, full=True) for f in fields if f.name in wanted
+            ]
+        elif len(fields) <= WIDE_VIEW_COLUMNS:
+            lines.append("Columns:")
+            lines += [_column_line(index, view.name, f, full=True) for f in fields]
+        else:
+            detailed = [
+                f for f in fields if f.name in view.primary_key or (words and _matches(f, words))
+            ]
+            detailed = detailed[:MAX_DETAILED_COLUMNS]
+            shown = {f.name for f in detailed}
+            lines.append(
+                f"This view has {len(fields)} columns. Every column is listed below by name. The meaning is "
+                "given for the key columns and for the columns that match your search words. For the meaning "
+                "of another column, call get_view_semantics again for this view with other search words."
+            )
+            lines.append("Columns with their meaning:")
+            lines += [_column_line(index, view.name, f, full=True) for f in detailed]
+            lines.append("Other columns (name, type, business name):")
+            lines += [
+                _column_line(index, view.name, f, full=False) for f in fields if f.name not in shown
+            ]
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
 
@@ -212,14 +269,20 @@ async def list_views(ctx: RunContext[AgentDeps]) -> str:
         return UNAVAILABLE.format(why=exc)
 
 
-async def get_view_semantics(ctx: RunContext[AgentDeps], views: list[str]) -> str:
+async def get_view_semantics(
+    ctx: RunContext[AgentDeps], views: list[str], search: list[str] | None = None
+) -> str:
     """Get the columns, the primary key and the default filters of the views you chose.
 
-    Give only the few views the question needs. A column that is not in this result does not exist.
+    Give only the few views the question needs. ``search``: the business words of the question that
+    name what to show or to filter on (for example ["status", "opening date", "currency"]). A wide
+    view lists every column by name and gives the full meaning only for its key columns and for the
+    columns that match these words, so always give them. A column that is not in the result does
+    not exist.
     """
     del ctx
     try:
-        return view_semantics(await load_index(), views)
+        return view_semantics(await load_index(), views, search)
     except ProxyError as exc:
         return UNAVAILABLE.format(why=exc)
 

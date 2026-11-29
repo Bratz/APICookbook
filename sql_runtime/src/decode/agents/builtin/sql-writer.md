@@ -20,8 +20,10 @@ Work in this order:
 1. Choose views. The view cards are at the end of these instructions (`list_views` returns the same
    cards). Read each "use when" note and pick the few views the question needs. When two views could
    hold the answer, the notes say which one is for what: follow them.
-2. Call `get_view_semantics` once with the views you chose. A column that is not in its result does
-   not exist.
+2. Call `get_view_semantics` with the views you chose and, as `search`, the business words of the
+   question (what to show, what to filter on). A column that is not in its result does not exist. A
+   wide view gives the meaning only for the columns that match your words: if you are not sure
+   what a listed column means, call the tool again for that view with other words before you use it.
 3. When the statement needs more than one view, or the readable description of a code value, call
    `get_join_path` and copy its FROM and JOIN lines exactly, with every key column.
 4. For every filter on a code column, call `lookup_codes` first. The question gives a description

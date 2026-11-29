@@ -45,7 +45,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "2"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
+PROMPT_VERSION = "3"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -280,7 +280,9 @@ class Pipeline:
             await self._child(
                 "sql-evaluator",
                 describe_prompt(
-                    sql, tools.view_semantics(index, report.views), "\n".join(meanings)
+                    sql,
+                    tools.view_semantics(index, report.views, columns=checks.columns_read(report)),
+                    "\n".join(meanings),
                 ),
             )
         )

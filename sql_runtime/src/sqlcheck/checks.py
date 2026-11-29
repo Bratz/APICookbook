@@ -441,6 +441,17 @@ def output_columns(report: Report) -> list[tuple[str, bool]]:
     return out
 
 
+def columns_read(report: Report) -> dict[str, set[str]]:
+    """The columns that the statement reads, by view name."""
+    assert report.tree is not None
+    out: dict[str, set[str]] = {}
+    for column in report.tree.find_all(exp.Column):
+        owner = _resolve(column, report.aliases)
+        if owner is not None:
+            out.setdefault(report.aliases[owner[0]].name, set()).add(owner[1])
+    return out
+
+
 def filters_used(report: Report) -> list[str]:
     """The WHERE conditions, as text, for the answer shown to the user."""
     assert report.tree is not None

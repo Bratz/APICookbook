@@ -25,7 +25,7 @@ from pydantic_ai.messages import AgentStreamEvent, FunctionToolCallEvent, Functi
 logger = logging.getLogger(__name__)
 
 MAX_ARGS_CHARS = 4000
-MAX_OUTPUT_CHARS = 4000
+MAX_OUTPUT_CHARS = 20000  # the column list of a wide view: the evals look for names in it
 
 
 def event_record(event: AgentStreamEvent) -> dict[str, Any] | None:
