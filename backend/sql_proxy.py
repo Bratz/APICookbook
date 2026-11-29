@@ -337,7 +337,7 @@ async def codes(token: str, view: str, column: str, q: str = "") -> Any:
     statement = (
         f"SELECT DISTINCT c.{value_column}, c.{shown} FROM {codes_view.source} c "
         f"WHERE c.{id_column} IN (SELECT DISTINCT v.{pair.code_column} FROM {target.source} v){fixed} "
-        f"AND (%s = '' OR c.{shown} ILIKE %s OR c.{value_column} ILIKE %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
+        f"AND (%s = '' OR c.{shown}::text ILIKE %s OR c.{value_column}::text ILIKE %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
     )
     try:
         rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%"])
