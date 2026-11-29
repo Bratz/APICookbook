@@ -209,3 +209,181 @@ def test_without_analyst_text_the_safety_parts_stay(tmp_path: Path) -> None:
         index.views["ACCT_MASTER_V"].default_filters
         and index.views["CUST_MASTER_V"].fields["FULL_NAME"].pii
     )
+
+
+def titled_workbook(path: Path) -> Path:
+    """A workbook in the second layout: a title row on each sheet, other header names, and one
+    relationship row for each column pair. Every name is invented."""
+    book = openpyxl.Workbook()
+    book.active.title = "Families"
+    sheets = {
+        "Families": [
+            ["Data model families"],
+            ["Family", "Content", "Views"],
+            ["LOANS", "Loans and their schedules", "3"],
+        ],
+        "View Catalogue": [
+            ["View catalogue"],
+            ["Family", "View", "Attributes", "Primary key"],
+            ["LOANS", "LOAN_VIEW", "4", "LOAN_ID, ENTITY_ID"],
+            ["LOANS", "SCHEDULE_VIEW", "5", "-"],
+            ["LOANS", "CODES_VIEW", "3", "CODE_ID, CODE_VAL, LNG"],
+        ],
+        "Attribute Dictionary": [
+            ["Attribute dictionary"],
+            [
+                "Family",
+                "View",
+                "Attribute (technical)",
+                "Business name",
+                "Description",
+                "Logical type",
+                "PostgreSQL type (X)",
+                "PK",
+            ],
+            ["LOANS", "LOAN_VIEW", "LOAN_ID", "loan", "The loan.", "Number", "INTEGER", "Y"],
+            [
+                "LOANS",
+                "LOAN_VIEW",
+                "ENTITY_ID",
+                "entity",
+                "The entity.",
+                "String",
+                "VARCHAR(8)",
+                "Y",
+            ],
+            ["LOANS", "LOAN_VIEW", "STATE_VAL", "state", "The state.", "Number", "INTEGER", None],
+            [
+                "LOANS",
+                "LOAN_VIEW",
+                "STATE_CODE",
+                "state code id",
+                "The code id.",
+                "Number",
+                "BIGINT",
+                None,
+            ],
+            ["LOANS", "LOAN_VIEW", "KIND_VAL", "kind", "The kind.", "String", "VARCHAR(4)", None],
+            [
+                "LOANS",
+                "LOAN_VIEW",
+                "KIND_CODE",
+                "kind code id",
+                "The code id.",
+                "Number",
+                "BIGINT",
+                None,
+            ],
+            ["LOANS", "SCHEDULE_VIEW", "LOAN_ID", "loan", "The loan.", "Number", "INTEGER", "Y"],
+            [
+                "LOANS",
+                "SCHEDULE_VIEW",
+                "ENTITY_ID",
+                "entity",
+                "The entity.",
+                "String",
+                "VARCHAR(8)",
+                "Y",
+            ],
+            [
+                "LOANS",
+                "SCHEDULE_VIEW",
+                "DUE_NO",
+                "instalment",
+                "The instalment.",
+                "Number",
+                "INTEGER",
+                "Y",
+            ],
+            [
+                "LOANS",
+                "SCHEDULE_VIEW",
+                "GUARANTOR_LOAN_ID",
+                "other loan",
+                "Another loan.",
+                "Number",
+                "INTEGER",
+                None,
+            ],
+            ["LOANS", "SCHEDULE_VIEW", "AMOUNT", "amount", "The amount.", "-", "-", None],
+            ["LOANS", "CODES_VIEW", "CODE_ID", "code id", "The list.", "Number", "BIGINT", "Y"],
+            ["LOANS", "CODES_VIEW", "CODE_VAL", "value", "The value.", "Number", "BIGINT", "Y"],
+            ["LOANS", "CODES_VIEW", "LNG", "language", "The language.", "Number", "INTEGER", "Y"],
+        ],
+        "Relationships": [
+            ["Relationships"],
+            ["Child family", "Child view", "Child attribute", "Parent view", "Parent attribute"],
+            ["LOANS", "SCHEDULE_VIEW", "LOAN_ID", "LOAN_VIEW", "LOAN_ID"],
+            ["LOANS", "SCHEDULE_VIEW", "ENTITY_ID", "LOAN_VIEW", "ENTITY_ID"],
+            [
+                "LOANS",
+                "SCHEDULE_VIEW",
+                "GUARANTOR_LOAN_ID",
+                "LOAN_VIEW",
+                "LOAN_ID",
+            ],  # a second join, not a wider key
+            ["LOANS", "SCHEDULE_VIEW", "NOPE", "CODES_VIEW", "CODE_ID"],
+            ["LOANS", "SCHEDULE_VIEW", "LOAN_ID", "MISSING_VIEW", "LOAN_ID"],
+            ["LOANS", "LOAN_VIEW", "LOAN_ID", "CODES_VIEW", None],
+        ],
+    }
+    for name, rows in sheets.items():
+        sheet = book[name] if name == "Families" else book.create_sheet(name)
+        for row in rows:
+            sheet.append(row)
+    book.save(path)
+    return path
+
+
+def test_the_second_workbook_layout_loads_with_title_rows_and_one_row_for_each_column_pair(
+    tmp_path: Path,
+) -> None:
+    codes = loader.CodesView(name="CODES_VIEW", language_column="LNG", language="1")
+    result = loader.load_workbook(titled_workbook(tmp_path / "w.xlsx"), codes=codes)
+    model = result.models["LOANS"]
+    assert model["description"] == "Loans and their schedules" and ossie.schema_errors(model) == []
+    views = {d["name"]: d for d in model["datasets"]}
+    assert (
+        views["LOAN_VIEW"]["primary_key"] == ["LOAN_ID", "ENTITY_ID"]
+        and views["LOAN_VIEW"]["source"] == "edl.loan_view"
+    )
+    # the catalogue gives no key for SCHEDULE_VIEW ("-"): the dictionary's PK marks are used
+    assert views["SCHEDULE_VIEW"]["primary_key"] == ["LOAN_ID", "ENTITY_ID", "DUE_NO"]
+    assert [f["datatype"] for f in views["LOAN_VIEW"]["fields"][:2]] == [
+        "Integer",
+        "String",
+    ]  # the physical type
+    joins = {r["name"]: r for r in model["relationships"]}
+    first, second = joins["schedule_view__loan_view"], joins["schedule_view__loan_view_2"]
+    assert (first["from_columns"], first["to_columns"]) == (
+        ["LOAN_ID", "ENTITY_ID"],
+        ["LOAN_ID", "ENTITY_ID"],
+    )
+    assert (second["from_columns"], second["to_columns"]) == (["GUARANTOR_LOAN_ID"], ["LOAN_ID"])
+    pair = joins["loan_view__state__codes"]
+    assert ossie.get_ext(pair)["fixed"] == {"LNG": "1"} and pair["to_columns"] == [
+        "CODE_ID",
+        "CODE_VAL",
+    ]
+    kinds = sorted((i.kind, i.view) for i in result.issues)
+    assert kinds == [
+        (
+            loader.CODE_PAIR_TYPE_DIFFERS,
+            "LOAN_VIEW",
+        ),  # KIND_VAL is a string, the codes value is a number
+        (loader.INCOMPLETE_RELATIONSHIP, "LOAN_VIEW"),  # no parent attribute
+        (loader.MISSING_DATATYPE, "SCHEDULE_VIEW"),  # "-" is not a type
+        (loader.UNKNOWN_COLUMN_IN_RELATIONSHIP, "SCHEDULE_VIEW"),
+        (loader.UNKNOWN_VIEW_IN_RELATIONSHIP, "SCHEDULE_VIEW"),
+    ]
+
+
+def test_a_sheet_with_no_header_row_is_an_error(tmp_path: Path) -> None:
+    book = openpyxl.Workbook()
+    book.active.title = "Families"
+    book["Families"].append(["Something else"])
+    for name in ("View Catalogue", "Attribute Dictionary", "Relationships"):
+        book.create_sheet(name)
+    book.save(tmp_path / "w.xlsx")
+    with pytest.raises(ValueError, match="no header row"):
+        loader.load_workbook(tmp_path / "w.xlsx")
