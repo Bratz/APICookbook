@@ -17,6 +17,9 @@ import yaml
 
 OSSIE_VERSION = "0.2.0.dev0"
 VENDOR = "APICOOKBOOK_SQL"
+# The C versions of the SAFE loader and dumper, when PyYAML has them: a real family file is large.
+_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_DUMPER = getattr(yaml, "CSafeDumper", yaml.SafeDumper)
 
 
 @cache
@@ -57,11 +60,11 @@ def set_ext(entity: dict[str, Any], data: dict[str, Any]) -> None:
 
 
 def dump(model: dict[str, Any]) -> str:
-    return yaml.safe_dump(model, sort_keys=False, allow_unicode=True, width=100)
+    return yaml.dump(model, Dumper=_DUMPER, sort_keys=False, allow_unicode=True, width=100)
 
 
 def load(text: str) -> dict[str, Any]:
-    data = yaml.safe_load(text)
+    data = yaml.load(text, Loader=_LOADER)
     if not isinstance(data, dict):
         raise ValueError("a semantic file must be a YAML mapping")
     return data

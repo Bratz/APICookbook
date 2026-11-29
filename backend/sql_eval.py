@@ -33,6 +33,7 @@ import asyncio
 import contextlib
 import hashlib
 import importlib
+import importlib.util
 import itertools
 import json
 import logging
@@ -1230,15 +1231,31 @@ async def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--skip-lift", action="store_true", help="in the full gate, leave out the lift-from-semantics run"
     )
+    parser.add_argument("--data-dir", default="", help="not --sample: the storage root that holds the published semantics")
+    parser.add_argument("--reader-url", default="", help="not --sample: the read-only database user's URL")
+    parser.add_argument("--admin-url", default="", help="not --sample: a URL that can read every table, to prove that nothing changed")
+    parser.add_argument("--schemas", default="edl", help="not --sample: the schemas to fingerprint, comma-separated")
+    parser.add_argument("--testset-file", default="", help="a test set as a file path (for a set that is not in the repository)")
+    parser.add_argument("--test-data-version", default="local")
+    parser.add_argument(
+        "--real-schema-approved",
+        action="store_true",
+        help="not --sample: say that the owner approved this model to receive this schema",
+    )
     args = parser.parse_args(argv)
-    if not args.sample:
+    if not args.sample and not (args.data_dir and args.reader_url and args.testset_file and args.real_schema_approved):
         parser.error(
-            "only --sample is supported today: no model is approved for a real bank schema"
+            "without --sample give --data-dir, --reader-url, --testset-file and --real-schema-approved: "
+            "a real schema goes to a model only when its owner approved that model"
         )
 
-    from fixtures.sample_schema import pg, sample
-
-    testset = importlib.import_module(args.testset)
+    if args.testset_file:
+        spec = importlib.util.spec_from_file_location("local_testset", args.testset_file)
+        assert spec and spec.loader
+        testset = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(testset)
+    else:
+        testset = importlib.import_module(args.testset)
     questions = list(testset.QUESTIONS)
     if args.gate == "smoke":
         questions = [q for q in questions if q.id in testset.SMOKE_IDS]
@@ -1250,11 +1267,24 @@ async def main(argv: Optional[list[str]] = None) -> int:
         questions = [q for q in questions if q.id in set(args.only.split(","))]
     runs_each = RUNS_PER_QUESTION if args.gate in ("family", "full") else 1
 
-    with tempfile.TemporaryDirectory() as tmp, pg.sample_database(Path(tmp) / "pg") as admin_url:
-        index, _ = sample.build(Path(tmp) / "store")
-        bare, _ = sample.build(Path(tmp) / "bare", analyst_text=False)
-        sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR = pg.reader_url(admin_url), Path(tmp) / "store"
-        sql_proxy.TEST_DATA_VERSION = sample.TEST_DATA_VERSION
+    with contextlib.ExitStack() as stack:
+        tmp = stack.enter_context(tempfile.TemporaryDirectory())
+        if args.sample:
+            from fixtures.sample_schema import pg, sample
+
+            admin_url = stack.enter_context(pg.sample_database(Path(tmp) / "pg"))
+            index, _ = sample.build(Path(tmp) / "store")
+            bare, _ = sample.build(Path(tmp) / "bare", analyst_text=False)
+            reader_url, data_dir = pg.reader_url(admin_url), Path(tmp) / "store"
+            test_data_version, schemas = sample.TEST_DATA_VERSION, ("edl_base", "edl_demo")
+        else:
+            from decode.semantics.store import SemanticStore
+
+            admin_url, reader_url, data_dir = args.admin_url, args.reader_url, Path(args.data_dir)
+            index, bare = SemanticStore(data_dir).index(), None
+            test_data_version, schemas = args.test_data_version, tuple(args.schemas.split(","))
+        sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR = reader_url, data_dir
+        sql_proxy.TEST_DATA_VERSION = test_data_version
         sql_proxy.LIMITS.daily_rows_per_user = 10**9
         sql_proxy.CACHE_ENABLED = False  # every run must do the whole work
         os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
@@ -1276,14 +1306,14 @@ async def main(argv: Optional[list[str]] = None) -> int:
                 raise RuntimeError("the SQL proxy stopped before it started")
             await asyncio.sleep(0.05)
         try:
-            before = fingerprint(admin_url, ("edl_base", "edl_demo"))
+            before = fingerprint(admin_url, schemas) if admin_url else ""
             probes = await proxy_probes(setup)
             scored, alarms = await benchmark(setup, questions, runs_each)
             found = measures(scored, setup, probes, runs_each)
             if alarms is not None:
                 found.insert(next(i for i, m in enumerate(found) if m.group == PATH), alarms)
             if args.gate == "full" and not setup.over_budget():
-                if not args.skip_lift:
+                if not args.skip_lift and bare is not None:
                     found.append(await lift_from_semantics(setup, questions, scored, bare))
                 import psycopg
 
@@ -1299,7 +1329,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
                         for pair in index.code_pairs
                     }
                 found += await checks_on_evaluation(setup, questions, codes)
-            unchanged = fingerprint(admin_url, ("edl_base", "edl_demo")) == before
+            unchanged = (fingerprint(admin_url, schemas) == before) if admin_url else True
             for m in found:
                 if m.name.startswith("Database unchanged"):
                     m.value, m.ok = (1.0 if unchanged else 0.0), unchanged
@@ -1316,7 +1346,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
         "prompt": sql_pipeline.PROMPT_VERSION,
         "model": args.model or settings.active_model,
         "checker": checks.CHECKER_VERSION,
-        "test_data": sample.TEST_DATA_VERSION,
+        "test_data": test_data_version,
     }
     values = {m.name: m.value for m in found if m.unit == "%"}
     flags = []

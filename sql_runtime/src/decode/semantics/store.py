@@ -13,6 +13,7 @@ index that the tools and the checks read.
 
 from __future__ import annotations
 
+import copy
 import json
 import time
 from pathlib import Path
@@ -34,6 +35,7 @@ class SemanticStore:
         self.root = root / "semantics"
         self.draft = self.root / "draft"
         self.published = self.root / "published"
+        self._parsed: dict[str, tuple[int, dict[str, Any]]] = {}  # file name -> (changed at, model)
 
     # --- drafts -----------------------------------------------------------------------------------
 
@@ -47,10 +49,18 @@ class SemanticStore:
 
     def models(self) -> dict[str, dict[str, Any]]:
         """Every draft model, keyed by its file name without the suffix."""
-        return {
-            p.stem: ossie.load(p.read_text(encoding="utf-8"))
-            for p in sorted(self.draft.glob("*.yaml"))
-        }
+        out: dict[str, dict[str, Any]] = {}
+        for path in sorted(self.draft.glob("*.yaml")):
+            # A real family file has hundreds of attributes: parse it again only when it changed.
+            stamp = path.stat().st_mtime_ns
+            cached = self._parsed.get(path.name)
+            if cached is None or cached[0] != stamp:
+                cached = self._parsed[path.name] = (
+                    stamp,
+                    ossie.load(path.read_text(encoding="utf-8")),
+                )
+            out[path.stem] = copy.deepcopy(cached[1])
+        return out
 
     def _write_model(self, model: dict[str, Any]) -> None:
         (self.draft / f"{model['name']}.yaml").write_text(ossie.dump(model), encoding="utf-8")
