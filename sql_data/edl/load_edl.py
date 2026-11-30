@@ -12,7 +12,9 @@
 - The 13 views of field_map_more.json are filled too. Seven need no call (their rows are in answers
   the first load saved). Six need about 370 calls and are loaded only with --more.
 - With --loans the loan views and the BSPL code list of field_map_loans.json are filled too: one list
-  call for each customer, six calls for each loan, and the BSPL list.
+  call for each customer, six calls for each loan, and the BSPL list. A customer can have over a
+  hundred loans, so --loans-per-customer caps the loans that are fetched for each customer; a loan
+  whose answers are saved already is always loaded.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -252,7 +254,7 @@ def choose_customers(bank: Bank, count: int) -> list[int]:
     return list(dict.fromkeys([KNOWN_CUSTOMER] + people + firms))[:count]
 
 
-def load_loans(bank: Bank, views: dict, customer: int) -> None:
+def load_loans(bank: Bank, views: dict, customer: int, cap: int) -> None:
     """The loans of one customer: one list call, then six calls for each loan. Owner's decisions of
     2026-11-30: the loan's key is the loan id with position type 12; key columns that the bank does not
     give are numbered here, in a fixed order, so that a rerun gives a row the same number."""
@@ -263,8 +265,11 @@ def load_loans(bank: Bank, views: dict, customer: int) -> None:
     if not loans:
         return  # no loan: no balance list call
     balances = by_reference(bank.pages(f"loanbals_{customer}", f"/loans/listWithBalance/{customer}", {}, "loanAccountList"), "loanReference")
-    for loan in loans:
+    for position, loan in enumerate(loans):
         ref = str(loan["loanReference"])
+        if position >= cap and not (CACHE / f"loandet_{ref}.json").exists():
+            views["LOAN_ACCOUNT_VIEW"].skipped["over the cap of loans for a customer"] += 1
+            continue  # not fetched: a shared demo bank, and a sample is enough
         details = bank.get(f"loandet_{ref}", f"/loans/details/{ref}", {})
         ctx = {LOAN_LIST: {}, (LOAN_LIST, "loanListResponse[]"): loan, LOAN_DETAILS: details, "loan_ref": ref, "customer": customer,
                LOAN_BALANCES: {}, (LOAN_BALANCES, "loanAccountList[]"): balances.get(ref)}
@@ -306,6 +311,7 @@ def main() -> None:
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--loans", action="store_true", help="also load the loan views and the BSPL code list of field_map_loans.json")
+    parser.add_argument("--loans-per-customer", type=int, default=10, help="fetch at most this many loans for a customer; saved loans are always loaded")
     parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
     args = parser.parse_args()
 
@@ -367,7 +373,7 @@ def main() -> None:
                     views["FATCA_DETAILS_VIEW"].add({FATCA: {}, (FATCA, "retailFatcaDetailsResponse[]"): item})
                     countries.update(item.get(k) for k in ("nationality", "countryofBirth", "countryOfTaxResidency1"))
         if args.loans and not details.get("_failed"):
-            load_loans(bank, views, customer)
+            load_loans(bank, views, customer, args.loans_per_customer)
         accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
         if not accounts:
             continue  # no account: no balance call
