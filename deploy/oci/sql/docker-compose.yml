@@ -1,0 +1,94 @@
+# ============================================================================
+# The SQL agent on the OCI VM: stage A of E4 in docs/edl-sandbox-plan.md (the made-up sample schema).
+# A project of its own, beside the cookbook's (deploy/oci/docker-compose.yml). It changes nothing
+# of Build & run: its own containers, volumes, network, ports and tokens.
+#
+#   sql-db    PostgreSQL. No published port. Only on this project's private network.
+#   sql-init  Runs once at each `up`: creates the sample schema, the read-only user and the
+#             semantic store if they are missing. It alone holds the database's admin URL.
+#   sql-app   The SQL app (7810, reached by Caddy) and its proxy (7801, reached by the SQL runner
+#             on the sandbox host). It holds only the read-only user's URL. It calls no model.
+#
+# deploy/oci/sql/.env (untracked, mode 600) holds the secrets. The deploy workflow writes it:
+#   SQL_DB_PASSWORD, SQL_READER_PASSWORD, SQL_SESSION_SECRET   made on the VM at the first deploy
+#   SQL_RUNNER_TOKEN                                           from the GitHub secret of that name
+#
+#   sudo docker compose up -d --build     (run by .github/workflows/sql-deploy.yml, by hand only)
+# Add a user (it asks for the password):
+#   sudo docker exec -it cookbook-sql-app python -m backend.sql_routes adduser NAME analyst
+# Remove everything (the data volumes too):  sudo docker compose down -v
+# ============================================================================
+name: cookbook-sql
+
+services:
+  sql-db:
+    image: postgres:16
+    container_name: cookbook-sql-db
+    restart: unless-stopped
+    logging: &logging { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+    mem_limit: 512m  # shared VM; the sample schema is a few hundred rows
+    environment:
+      POSTGRES_PASSWORD: ${SQL_DB_PASSWORD:?set SQL_DB_PASSWORD in .env}
+    volumes: [sql_pgdata:/var/lib/postgresql/data]
+    networks: [sql_private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  sql-init:
+    build: &build { context: ../../.., dockerfile: deploy/oci/sql/Dockerfile }
+    image: cookbook-sql-app:latest
+    container_name: cookbook-sql-init
+    restart: "no"
+    logging: *logging
+    mem_limit: 256m
+    command: ["python", "deploy/oci/sql/init_sample.py"]
+    environment:
+      SQL_ADMIN_DATABASE_URL: postgresql://postgres:${SQL_DB_PASSWORD}@sql-db:5432/postgres
+      SQL_READER_PASSWORD: ${SQL_READER_PASSWORD:?set SQL_READER_PASSWORD in .env}
+      SQL_DATA_DIR: /data
+    volumes: [sql_data:/data]
+    networks: [sql_private]
+    depends_on:
+      sql-db: { condition: service_healthy }
+
+  sql-app:
+    build: *build
+    image: cookbook-sql-app:latest
+    container_name: cookbook-sql-app  # the deploy workflow execs into it by this name
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    expose: ["7810"]  # reached by Caddy over oci_default; never published
+    # The SQL proxy, published on the VM's PRIVATE address only, for the SQL runner on the sandbox
+    # host (10.0.0.223). The same pattern as Build & run's proxy on 7601; it needs its own firewall rule.
+    ports: ["${SQL_PROXY_BIND:-10.0.0.49}:7801:7801"]
+    environment:
+      SQL_APP_HOST: 0.0.0.0
+      SQL_APP_PORT: "7810"
+      SQL_PROXY_HOST: 0.0.0.0
+      SQL_PROXY_PORT: "7801"
+      SQL_PROXY_URL_FOR_RUNS: ${SQL_PROXY_URL_FOR_RUNS:-http://10.0.0.49:7801}
+      SQL_DATA_DIR: /data
+      SQL_DATABASE_URL: postgresql://edl_reader:${SQL_READER_PASSWORD}@sql-db:5432/postgres
+      SQL_SESSION_SECRET: ${SQL_SESSION_SECRET:?set SQL_SESSION_SECRET in .env}
+      SQL_RUNNER_URL: ${SQL_RUNNER_URL:-http://10.0.0.223:7800}
+      SQL_RUNNER_TOKEN: ${SQL_RUNNER_TOKEN:-}  # empty: a question gets no answer, sign-in and the BA form still work
+      SQL_COOKIE_SECURE: ${SQL_COOKIE_SECURE:-1}  # 1: the sign-in cookie needs HTTPS (Caddy)
+    volumes: [sql_data:/data]
+    networks: [sql_private, default]
+    depends_on:
+      sql-init: { condition: service_completed_successfully }
+
+volumes:
+  sql_pgdata:
+  sql_data:
+
+networks:
+  sql_private:
+    internal: true  # the database has no way out and nothing outside this project reaches it
+  default:
+    name: oci_default   # created by vam-portal's compose project; Caddy is on it
+    external: true      # attach, never own: `down` here must not remove the sibling's network

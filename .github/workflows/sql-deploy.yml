@@ -1,0 +1,137 @@
+# ============================================================================
+# The SQL agent's containers (deploy/oci/sql/): build and smoke-test them, and deploy BY HAND only.
+# Stage A of E4 in docs/edl-sandbox-plan.md: the made-up sample schema.
+#
+#   image    Every push that touches the SQL app or its container files: builds the image on a
+#            GitHub runner, starts the three containers there and runs deploy/oci/sql/smoke.py.
+#            It touches no server.
+#   deploy   Only from Actions -> "SQL agent: image and deploy" -> Run workflow with deploy = true.
+#            SSH into the OCI VM, pull, `docker compose up -d --build` in deploy/oci/sql.
+#            A push never deploys the SQL agent.
+#
+# It uses the same VM secrets as deploy-oci.yml (VM_HOST, VM_USER, VM_SSH_KEY) and one of its own:
+#   SQL_RUNNER_TOKEN   the bearer token of the SQL runner on the sandbox host. Unset: the app
+#                      starts, sign-in and the BA form work, a question gets no answer.
+# The database passwords and the session secret are made on the VM at the first deploy and stay
+# there, in deploy/oci/sql/.env (untracked, mode 600). They are never in GitHub and never echoed.
+#
+# Not done by this workflow: the Caddy route, the firewall rule for port 7801, the SQL runner on
+# the sandbox host, and the users (see deploy/oci/sql/docker-compose.yml).
+# ============================================================================
+name: "SQL agent: image and deploy"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/oci/sql/**"
+      - "backend/sql_routes.py"
+      - "backend/sql_proxy.py"
+      - "backend/sql_static/**"
+      - "sql_runtime/src/decode/semantics/**"
+      - "sql_runtime/src/sqlcheck/**"
+      - "sql_runtime/fixtures/**"
+      - ".github/workflows/sql-deploy.yml"
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy to the OCI VM after the image test passes"
+        type: boolean
+        default: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the three containers on this runner
+        working-directory: deploy/oci/sql
+        run: |
+          set -e
+          docker network create oci_default
+          ( umask 077
+            printf 'SQL_DB_PASSWORD=%s\nSQL_READER_PASSWORD=%s\nSQL_SESSION_SECRET=%s\n' \
+              "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
+            printf 'SQL_PROXY_BIND=127.0.0.1\nSQL_COOKIE_SECURE=0\n' >> .env )
+          docker compose up -d --build
+          docker compose ps -a
+      - name: Smoke test
+        run: |
+          set -e
+          for i in $(seq 30); do
+            if docker exec cookbook-sql-app python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7810/sql/', timeout=3)" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec -i -e SMOKE_PASSWORD="$(openssl rand -hex 12)" cookbook-sql-app python - < deploy/oci/sql/smoke.py
+          # The database must not be reachable from the runner: it has no published port.
+          if docker port cookbook-sql-db | grep -q .; then echo "the database publishes a port"; exit 1; fi
+          # A second run of the init must change nothing: it finds everything in place.
+          (cd deploy/oci/sql && docker compose run --rm sql-init) | tee init2.log
+          grep -q "sample schema: already there" init2.log && grep -q "semantic store: already there" init2.log
+      - name: Logs if it failed
+        if: failure()
+        run: |
+          docker logs --tail 60 cookbook-sql-init || true
+          docker logs --tail 60 cookbook-sql-app || true
+          docker logs --tail 30 cookbook-sql-db || true
+
+  deploy:
+    needs: image
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-oci  # the same checkout and the same disk as deploy-oci.yml: never both at once
+      cancel-in-progress: false
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+    steps:
+      - name: SSH into VM and deploy the SQL agent
+        if: env.VM_HOST != ''
+        uses: appleboy/ssh-action@v1
+        env:
+          REPO: ${{ github.repository }}
+          SQL_RUNNER_TOKEN: ${{ secrets.SQL_RUNNER_TOKEN }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: REPO,SQL_RUNNER_TOKEN
+          command_timeout: 25m
+          script: |
+            set -e
+            [ -d ~/APICookbook/.git ] || git clone "https://github.com/$REPO.git" ~/APICookbook
+            cd ~/APICookbook
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            cd deploy/oci/sql
+            # The secrets that only this VM needs are made here once and kept. Never echoed.
+            ( umask 077; touch .env
+              for name in SQL_DB_PASSWORD SQL_READER_PASSWORD SQL_SESSION_SECRET; do
+                grep -q "^$name=" .env || printf '%s=%s\n' "$name" "$(openssl rand -hex 24)" >> .env
+              done
+              sed -i '/^SQL_RUNNER_TOKEN=/d' .env
+              if [ -n "$SQL_RUNNER_TOKEN" ]; then printf 'SQL_RUNNER_TOKEN=%s\n' "$SQL_RUNNER_TOKEN" >> .env; fi )
+            echo "SQL runner token on the VM: $(grep -q '^SQL_RUNNER_TOKEN=' .env && echo yes || echo no)"
+            # The VM is shared. Do not build on a full disk or with little free memory.
+            free_gb=$(df --output=avail -BG /var/lib/docker | tail -1 | tr -dc 0-9)
+            free_mb=$(free -m | awk '/^Mem:/ {print $7}')
+            echo "free disk for docker: ${free_gb}G, memory available: ${free_mb}M"
+            [ "$free_gb" -ge 4 ] || { echo "less than 4G free: not building"; exit 1; }
+            [ "$free_mb" -ge 1500 ] || { echo "less than 1500M of memory available: not starting"; exit 1; }
+            sudo docker compose up -d --build
+            sudo docker image prune -f
+            for i in $(seq 30); do
+              if sudo docker exec cookbook-sql-app python -c \
+                "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7810/sql/', timeout=3)"; then
+                echo "cookbook-sql-app serves its page"
+                sudo docker logs --tail 5 cookbook-sql-init
+                sudo docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' cookbook-sql-app cookbook-sql-db
+                exit 0
+              fi
+              sleep 2
+            done
+            sudo docker logs --tail 60 cookbook-sql-init || true
+            sudo docker logs --tail 60 cookbook-sql-app
+            exit 1

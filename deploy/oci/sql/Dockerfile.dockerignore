@@ -1,0 +1,12 @@
+# The build context of this Dockerfile only (BuildKit reads <Dockerfile>.dockerignore before the
+# root .dockerignore). Only what the Dockerfile copies is sent.
+*
+!backend/__init__.py
+!backend/sql_routes.py
+!backend/sql_proxy.py
+!backend/sql_static/
+!sql_runtime/src/
+!sql_runtime/fixtures/
+!deploy/oci/sql/requirements.txt
+!deploy/oci/sql/init_sample.py
+**/__pycache__
