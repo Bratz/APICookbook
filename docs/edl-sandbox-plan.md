@@ -1,6 +1,6 @@
 # Exposing the EDL in a sandbox for agents: decisions and plan
 
-Status: E0 to E4 are done as drafts and the agent is deployed on the EDL model (2026-11-30); E5 onwards is not started; the three deployment decisions are made · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
+Status: E0 to E4 are done as drafts and the agent is deployed on the EDL model (2026-11-30); a first gate run on the deployed agent was made (E5), and E6 is not started; the three deployment decisions are made · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
 
 ## Intent
 
@@ -142,11 +142,12 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 
 | Milestone | State | What exists | What is missing |
 |---|---|---|---|
-| E0. Field map | Draft | Two maps, for 18 views in all: the five core views, and 13 more (see "The second load"). Both were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
-| E1. Database and load job | Partly done | One command fills 17 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 38 views of the semantic store: they are empty. Movements of deposit and loan accounts. Three operations of the first map for each account |
-| E2. Semantic layer | Draft | Four families published locally (55 views) with zero rule errors. The input errors of the workbook are listed | A model drafted the analyst text. No analyst has reviewed it |
+| E0. Field map | Draft | Three maps, for 32 views in all: the five core views, 13 more (see "The second load"), and 14 for loans and the BSPL code list (see "The third load"). All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
+| E1. Database and load job | Partly done | One command fills 27 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 319 views of the workbook: they are empty. Deposits, trade finance, products and the rest are not loaded. Three operations of the first map for each account |
+| E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. No join of the 291 new views is confirmed |
 | E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
-| E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only. No gate run on the VM |
+| E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only |
+| E5. Gate | A first run | The 17 questions through the deployed agent, twice in part (see "The gate on the deployed agent") | Several runs for each question. Questions on the views loaded later. The local eval's measures of what happens inside a run |
 
 ### Columns that the APIs can fill
 
@@ -213,6 +214,71 @@ What is still open in these views:
 - **Three views have an operation that does not fit:** account statistics, customer employment and additional customer details.
 - **The bank refused 83 of the 107 cash-block calls.** These look like accounts with no blocks. Each one was not checked.
 
+### The third load: loans and the BSPL code list
+
+A probe made 43 GET calls for the loan and the financial accounting operations. 14 views got a map; 10 loan views and the BSPL code list got rows.
+
+| View | Rows |
+|---|---|
+| Repayment schedule | 1,366 |
+| Interest details | 174 |
+| BSPL code list | 138 |
+| Disbursement schedule | 106 |
+| Loan holders | 106 |
+| Loan account | 102 |
+| Application details | 102 |
+| Loan contract | 87 |
+| Loan balances | 87 |
+| Repayment master | 20 |
+| Loan movements, in the movement view | 142 |
+
+The load took 635 GET calls for 102 loans of 9 customers. The database now holds 129,083 rows in 27 views.
+
+The owner's decisions on this map (2026-11-30):
+
+- **A loan's key is the loan id with position type 12,** which the bank's code list names "Credit Loan". The loan list also gives an account position with type 17 ("Product"); it is kept in its own columns.
+- **Key columns with no API field get a number made by the load job:** the holder relation id, the interest condition number, the repayment event id, and the instalment number of a schedule line.
+- **The account sub id of a loan contract is always 1.**
+- **The loan's account status is the business status,** not the workflow status.
+- **Loan transactions go into the movement view,** with the loan's position in the account key columns. The made-up movement id starts with the position type, so it never equals an account movement's id.
+- **The key of the BSPL code list is the BSPL reference.** The BSPL code repeats: several entries share one code.
+- **At most 10 loans are fetched for a customer.** One customer has 140 loans; the first estimate of the calls was wrong by a factor of two because of it.
+
+What has no source:
+
+- **Three loan views:** the disbursement list, the disbursement list details and the repayment details. The spec has no read operation for them.
+- **About 25 other loan views,** such as early settlement, freeze, insurance, write-off and syndication.
+- **General ledger.** The workbook has no ledger account master, no ledger balances, no journal entries and no trial balance. Near that subject it has the BSPL code list, a feed view with no key, two audit trails and three provision views. The API has four read operations for financial accounting; only the BSPL list fits a view.
+
+### The semantic layer: all views as drafts
+
+The first cut published 55 views of four families. Since 2026-11-30 the draft store holds all 346 views of the workbook, in 26 families, so that an analyst can work on any of them on the page.
+
+- **A publish holds back the views with rule errors.** Before, one rule error in any draft refused every publish. Now the views with no error are published and the others stay drafts. A view that is published cannot be dropped this way: its errors still refuse the publish.
+- **A publish from the page takes a chosen set:** the views that are published, plus the drafts that are ticked in the list, and no other.
+- **A model drafted the "use when" note for 196 views** whose only rule error was the missing note, with marks for personal data on 367 columns and 379 notes for an analyst. These are unreviewed, and the marks are uneven between families.
+- **95 views are still held back:** 886 columns have no description, 16 views have no key, and 6 columns have no data type.
+- **No join of the 291 new views is confirmed.** Published as they are, the agent can query each of them alone and cannot join them.
+- **The agent still answers on the 55 views of version 6.** Nothing else was published.
+
+### The gate on the deployed agent (E5, a first run)
+
+The test set ran through the whole deployed path: app, runner, model, proxy and database. A script in the app container asks each question as a temporary user and compares the rows of the answer with the rows of the expected statement, both read through the proxy.
+
+| Measure | First run, 17 questions |
+|---|---|
+| Execution accuracy | 11 of 15 |
+| Wrong answers returned | 0 of 17 |
+| Correct refusal and correct clarification | 1 of 2 |
+| Seconds for a question | median 21.2, longest 46.9 |
+| Model spend | 1.60 USD |
+
+- **Four of the misses were clarifying questions.** The agent asked the user something, the script did not reply, and the question counted as no answer. In a second run of those four, with a reply to the clarifying question, three were asked and all three were correct; the fourth was not asked because the limit was reached.
+- **The agent's clarifying questions are not steady.** Two questions were asked about in the first run and answered directly in the second. One run for each question is a fragile number.
+- **One question was refused by the second check in both runs.** A movement's position type has no code row for 12 of the loaded rows, and the check refused a filter on it.
+- **The two runs cost 2.02 USD, 2 cents over the owner's limit.** The script checks the budget before a question, not during one.
+- **It differs from the local eval:** the statement cache is on, one run for each question, and what the runner does inside a run is not seen.
+
 ### What was learned
 
 - **The code lists load in full, and their ids agree with the EDL.** Every account status in the loaded rows finds its description through the code list.
@@ -224,6 +290,9 @@ What is still open in these views:
 - **A code list can have several ids:** a base list and up to ten variants. Which variant the demo entity uses is not known. The load job takes the lowest id that holds the value, so that the join finds a row.
 - **One transaction number is not one document.** A key taken from a field that looks like an id must be tested for repeats before it is used.
 - **Loans answer well, deposits did not.** The loan list of the demo customer returned rows, and a loan transaction list exists. The deposit list came back empty for that customer.
+- **A code column can join and still be wrong.** After a decision moved another status into a column, its code list was the one of the old status; every row still found a name, a wrong one. A check that every value finds a row does not prove the list is the right one.
+- **Estimate calls from more than one customer.** One customer had four times the loans of the demo customer.
+- **Model drafts scale, their review does not.** 196 notes were drafted in minutes; 187 of the views carry an open doubt for an analyst.
 
 ### A first run with the real model
 
@@ -249,7 +318,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 
 | Part | Where | What |
 |---|---|---|
-| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 126,653 rows) |
+| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 129,083 rows) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
 | Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
@@ -268,8 +337,9 @@ What protects it:
 
 What is true of the data:
 
-- **17 of the 55 views hold rows** (5 after the first load, 12 more after the second). A question on another view is answered with zero rows.
-- **One question was answered end to end** on the EDL model by a signed-in user. That shows the path works. It is not a gate.
+- **27 views hold rows; 18 of them are among the 55 published views.** The nine loan views with rows are drafts, so the agent cannot answer on them until they are published. A question on an empty view is answered with zero rows.
+- **The 17 questions of the test set ran through the deployed agent** (see "The gate on the deployed agent"). It returned no wrong answer.
+- **The meanings page lists all 346 views.** A publish from it takes the views that are ticked.
 
 ## What is not known
 
