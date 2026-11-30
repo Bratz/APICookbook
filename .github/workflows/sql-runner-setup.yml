@@ -1,0 +1,118 @@
+# ============================================================================
+# Set up the SQL runner on the sandbox host (docs/edl-sandbox-plan.md, E4, stage A, step 5).
+# Manual only; idempotent, so run it again to deploy a change. mode=remove takes it away again.
+#
+#   1. deploy/oci/sql/setup-runner.sh: a user of its own, the code at this commit, its Python
+#      environment, one firewall rule, the runner service on port 7800
+#   2. /etc/decode-sql/runner.env: the runner's config and secrets (piped over SSH, never in an argv)
+#   3. the runner's health, from the host itself
+#
+# It changes nothing of Build & run on that host: see the head of setup-runner.sh.
+#
+# Secrets: SANDBOX_HOST, SANDBOX_USER, SANDBOX_SSH_KEY, ANTHROPIC_API_KEY (the ones Build & run's
+# setup uses) and SQL_RUNNER_TOKEN: a random string of at least 32 characters, NOT the same as
+# RUNNER_TOKEN. The SQL app on the main VM gets the same one from sql-deploy.yml.
+#
+# Also needed, and not done here: the network path between the two hosts (sql-firewall.yml and
+# the OCI security list).
+# ============================================================================
+name: "SQL agent: runner setup"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply or remove"
+        type: choice
+        options: [apply, remove]
+        default: apply
+
+concurrency:
+  group: sandbox-host  # the same host as Build & run's setup: never both at once
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HOST: ${{ secrets.SANDBOX_HOST }}
+      USER_: ${{ secrets.SANDBOX_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets exist
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SQL_RUNNER_TOKEN: ${{ secrets.SQL_RUNNER_TOKEN }}
+          RUNNER_TOKEN: ${{ secrets.RUNNER_TOKEN }}
+        run: |
+          [ -n "$HOST" ] && [ -n "$USER_" ] || { echo "SANDBOX_HOST / SANDBOX_USER missing"; exit 1; }
+          [ "${{ inputs.mode }}" = remove ] && exit 0
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "ANTHROPIC_API_KEY missing"; exit 1; }
+          [ ${#SQL_RUNNER_TOKEN} -ge 32 ] || { echo "SQL_RUNNER_TOKEN missing or shorter than 32 characters"; exit 1; }
+          [ "$SQL_RUNNER_TOKEN" != "$RUNNER_TOKEN" ] || { echo "SQL_RUNNER_TOKEN must differ from RUNNER_TOKEN"; exit 1; }
+
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.SANDBOX_SSH_KEY }}" > ~/.ssh/sandbox
+          chmod 600 ~/.ssh/sandbox
+          echo 'r() { ssh -i ~/.ssh/sandbox -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 "$USER_@$HOST" "$@"; }' > ~/r.sh
+
+      - name: Remove the SQL runner
+        if: inputs.mode == 'remove'
+        run: |
+          . ~/r.sh
+          r 'sudo systemctl disable --now decode-sql-runner.service decode-sql-firewall.service 2>/dev/null || true
+             while sudo iptables -D INPUT -p tcp -s 10.0.0.49 --dport 7800 -j ACCEPT 2>/dev/null; do :; done
+             sudo rm -f /etc/systemd/system/decode-sql-runner.service /etc/systemd/system/decode-sql-firewall.service /usr/local/sbin/decode-sql-firewall.sh
+             sudo rm -rf /etc/decode-sql /opt/apicookbook-sql /var/lib/decode-sql
+             sudo systemctl daemon-reload
+             id sqlrunner >/dev/null 2>&1 && sudo userdel sqlrunner || true
+             echo "removed; Build and run is: $(systemctl is-active decode-runner.service)"'
+
+      - name: 1. Set up the SQL runner
+        if: inputs.mode == 'apply'
+        run: |
+          . ~/r.sh
+          r 'cat > /tmp/setup-sql-runner.sh' < deploy/oci/sql/setup-runner.sh
+          r "sudo REPO_SHA=$GITHUB_SHA bash /tmp/setup-sql-runner.sh && rm -f /tmp/setup-sql-runner.sh"
+
+      - name: 2. Write the runner's config and secrets
+        if: inputs.mode == 'apply'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SQL_RUNNER_TOKEN: ${{ secrets.SQL_RUNNER_TOKEN }}
+        run: |
+          . ~/r.sh
+          {
+            echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY"
+            echo "RUNNER_TOKEN=$SQL_RUNNER_TOKEN"
+            echo "LLM_PROVIDER=anthropic"
+            echo "SANDBOX_MODE=none"
+            echo "RUNNER_RUNS_DIR=/var/lib/decode-sql/runs"
+            echo "RUNNER_PROXY_PREFIX=http://10.0.0.49:7801/r/"
+            echo "PYDANTIC_AI_NO_BANNER=1"
+          } | r 'sudo bash -c "umask 027; cat > /etc/decode-sql/runner.env" &&
+                 sudo chown root:sqlrunner /etc/decode-sql/runner.env &&
+                 sudo systemctl restart decode-sql-runner.service'
+
+      - name: 3. The runner's health, and Build & run untouched
+        if: inputs.mode == 'apply'
+        run: |
+          . ~/r.sh
+          for i in $(seq 1 20); do
+            if r 'curl -sf --max-time 3 "http://$(hostname -I | cut -d" " -f1):7800/health"'; then
+              echo
+              r 'echo "Build and run runner: $(systemctl is-active decode-runner.service)"; free -m | sed -n 2p'
+              exit 0
+            fi
+            sleep 3
+          done
+          r 'sudo journalctl -u decode-sql-runner -n 40 --no-pager'
+          exit 1
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/sandbox ~/r.sh

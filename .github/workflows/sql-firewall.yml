@@ -1,0 +1,75 @@
+# ============================================================================
+# On the SHARED main VM (10.0.0.49): let the sandbox host (10.0.0.223) open ONE more port, the SQL
+# proxy on 7801 (docs/edl-sandbox-plan.md, E4, stage A, step 5). Manual only.
+#
+# Build & run's guard (main-vm-sandbox-firewall.yml) drops every new connection from the sandbox
+# host except its own proxy port 7601. This workflow does not edit that guard. It adds a unit of
+# its own that puts one accept rule for 7801 into the guard's chain, and puts it back after every
+# docker start (the guard rebuilds its chain then). mode=remove takes the rule and the unit away;
+# the guard stays as it was.
+#
+# The other direction (the SQL app calling the runner on 10.0.0.223:7800) is opened on the sandbox
+# host by sql-runner-setup.yml. Both directions also need the OCI security list to allow the port.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY (the deploy's).
+# ============================================================================
+name: "SQL agent: main VM firewall rule"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply or remove"
+        type: choice
+        options: [apply, remove]
+        default: apply
+
+jobs:
+  firewall:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: One rule on the main VM
+        uses: appleboy/ssh-action@v1
+        env:
+          MODE: ${{ inputs.mode }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: MODE
+          script: |
+            set -euo pipefail
+            if [ "$MODE" = remove ]; then
+              sudo systemctl disable --now decode-sql-guard.service 2>/dev/null || true
+              while sudo iptables -D SANDBOX-IN -p tcp --dport 7801 -j RETURN 2>/dev/null; do :; done
+              sudo rm -f /usr/local/sbin/decode-sql-guard.sh /etc/systemd/system/decode-sql-guard.service
+              sudo systemctl daemon-reload
+              echo "removed"; sudo iptables -S SANDBOX-IN; exit 0
+            fi
+            sudo iptables -S SANDBOX-IN >/dev/null 2>&1 || { echo "Build & run's guard chain SANDBOX-IN is not there: apply main-vm-sandbox-firewall.yml first"; exit 1; }
+            sudo tee /usr/local/sbin/decode-sql-guard.sh >/dev/null <<'EOF'
+            #!/usr/bin/env bash
+            # From the sandbox host (10.0.0.223): also the SQL proxy port. Position 2: after the rule
+            # for replies, before the guard's final DROP.
+            set -euo pipefail
+            iptables -C SANDBOX-IN -p tcp --dport 7801 -j RETURN 2>/dev/null || iptables -I SANDBOX-IN 2 -p tcp --dport 7801 -j RETURN
+            EOF
+            sudo chmod 755 /usr/local/sbin/decode-sql-guard.sh
+            sudo tee /etc/systemd/system/decode-sql-guard.service >/dev/null <<'EOF'
+            [Unit]
+            Description=Let the sandbox host reach the SQL proxy port (APICookbook SQL agent)
+            After=docker.service decode-sandbox-guard.service
+            PartOf=docker.service decode-sandbox-guard.service
+
+            [Service]
+            Type=oneshot
+            RemainAfterExit=yes
+            ExecStart=/usr/local/sbin/decode-sql-guard.sh
+
+            [Install]
+            WantedBy=multi-user.target docker.service decode-sandbox-guard.service
+            EOF
+            sudo systemctl daemon-reload
+            sudo systemctl enable decode-sql-guard.service
+            sudo systemctl restart decode-sql-guard.service
+            echo "== the guard's chain now"; sudo iptables -S SANDBOX-IN
