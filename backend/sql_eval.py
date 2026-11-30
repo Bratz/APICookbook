@@ -1337,10 +1337,12 @@ async def main(argv: Optional[list[str]] = None) -> int:
                 with psycopg.connect(admin_url, autocommit=True) as connection:
                     codes: variants.Codes = {
                         (pair.view, pair.val_column): sorted(
-                            row[0]
+                            # As text on both sides: a schema may keep code ids and values as numbers
+                            # in one view and as text in another.
+                            str(row[0])
                             for row in connection.execute(
-                                f"SELECT DISTINCT c.code_val FROM {index.views[index.codes_view].source} c WHERE c.code_id IN "
-                                f"(SELECT v.{pair.code_column} FROM {index.views[pair.view].source} v)"
+                                f"SELECT DISTINCT c.code_val FROM {index.views[index.codes_view].source} c WHERE c.code_id::text IN "
+                                f"(SELECT v.{pair.code_column}::text FROM {index.views[pair.view].source} v)"
                             ).fetchall()
                         )
                         for pair in index.code_pairs

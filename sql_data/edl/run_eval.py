@@ -27,13 +27,14 @@ from backend import sql_eval  # noqa: E402
 API = sys.argv[1:2] == ["api"]
 args = sys.argv[2:] if API else sys.argv[1:]
 DB, TESTSET, OUT, DATA = ("edl_api", "testset_api.py", "eval_api", "edl-api-1") if API else ("postgres", "testset.py", "eval", "edl-local-1")
+PORT = os.environ.get("EDL_PG_PORT", "54330")  # the port of the local test cluster
 gate, budget = (args[:2] + ["smoke", "3"])[:2]
 extra = args[2:]  # for example: --only e01,e08
 sys.exit(asyncio.run(sql_eval.main([
     "--gate", gate, "--budget", budget, "--real-schema-approved",
     "--data-dir", str(HERE / "test_store"),
-    "--reader-url", "postgresql://edl_reader:reader@127.0.0.1:54330/" + DB,
-    "--admin-url", "postgresql://postgres@127.0.0.1:54330/" + DB,
+    "--reader-url", "postgresql://edl_reader:reader@127.0.0.1:" + PORT + "/" + DB,
+    "--admin-url", "postgresql://postgres@127.0.0.1:" + PORT + "/" + DB,
     "--schemas", "edl", "--testset-file", str(HERE / TESTSET),
     "--out", str(HERE / OUT), "--proxy-port", "7851", "--test-data-version", DATA, *extra,
 ])))
