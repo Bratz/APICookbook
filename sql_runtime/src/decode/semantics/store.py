@@ -7,8 +7,9 @@ Layout under the storage root (never committed)::
     semantics/published/v<N>/<family>.yaml and index.json
     semantics/published/current          the number of the version in use
 
-A publish needs zero rule errors. It writes only the confirmed relationships, and compiles the
-index that the tools and the checks read.
+A publish writes the views that break no rule, with the confirmed relationships between them, and
+compiles the index that the tools and the checks read. A view with a rule error is held back: it
+stays a draft. A view that is published now cannot be held back: its errors refuse the publish.
 """
 
 from __future__ import annotations
@@ -194,44 +195,60 @@ class SemanticStore:
     # --- rules and publish -------------------------------------------------------------------------------
 
     def rule_errors(self) -> list[str]:
-        """Every rule that the drafts break. A publish needs this list to be empty."""
+        """Every rule that the drafts break. Each one holds back the view it is about."""
+        return self._rules(self.models())[0]
+
+    def held_back(self) -> set[str]:
+        """The views that a publish leaves out, because a rule error is about them."""
+        return self._rules(self.models())[1]
+
+    def _rules(self, models: dict[str, dict[str, Any]]) -> tuple[list[str], set[str]]:
         errors: list[str] = []
-        models = self.models()
+        held: set[str] = set()
+
+        def bad(view: str, text: str) -> None:
+            errors.append(text)
+            held.add(view)
+
         fields: dict[str, set[str]] = {}
         keys: dict[str, list[str]] = {}
         for stem, model in models.items():
-            errors += [f"{stem}.yaml: {e}" for e in ossie.schema_errors(model)]
+            for error in ossie.schema_errors(
+                model
+            ):  # the file is not valid: all its views are held back
+                errors.append(f"{stem}.yaml: {error}")
+                held.update(d.get("name", "?") for d in model.get("datasets", []))
             for dataset in model.get("datasets", []):
                 name = dataset.get("name", "?")
                 if name in fields:
-                    errors.append(f"{name}: the view is in two files")
+                    bad(name, f"{name}: the view is in two files")
                 names = [f.get("name", "") for f in dataset.get("fields", [])]
                 fields[name] = set(names)
                 keys[name] = list(dataset.get("primary_key", []))
                 if len(names) != len(set(names)):
-                    errors.append(f"{name}: an attribute name is used twice")
+                    bad(name, f"{name}: an attribute name is used twice")
                 if not dataset.get("description", "").strip():
-                    errors.append(f"{name}: the 'use when' note is empty")
+                    bad(name, f"{name}: the 'use when' note is empty")
                 if not keys[name]:
-                    errors.append(f"{name}: no primary key")
+                    bad(name, f"{name}: no primary key")
                 for column in keys[name]:
                     if column not in fields[name]:
-                        errors.append(
-                            f"{name}: the primary key column {column} is not an attribute"
-                        )
+                        bad(name, f"{name}: the primary key column {column} is not an attribute")
                 for item in dataset.get("fields", []):
                     if not item.get("datatype"):
-                        errors.append(f"{name}.{item.get('name')}: no data type")
+                        bad(name, f"{name}.{item.get('name')}: no data type")
                     if not item.get("description", "").strip():
-                        errors.append(f"{name}.{item.get('name')}: no description")
+                        bad(name, f"{name}.{item.get('name')}: no description")
                 for flt in ossie.get_ext(dataset).get("default_filters", []):
                     if flt["column"] not in fields[name]:
-                        errors.append(
-                            f"{name}: the default filter column {flt['column']} is not an attribute"
+                        bad(
+                            name,
+                            f"{name}: the default filter column {flt['column']} is not an attribute",
                         )
                     if flt["op"] not in FILTER_OPS:
-                        errors.append(
-                            f"{name}: the default filter operator {flt['op']!r} is not one of {' '.join(FILTER_OPS)}"
+                        bad(
+                            name,
+                            f"{name}: the default filter operator {flt['op']!r} is not one of {' '.join(FILTER_OPS)}",
                         )
         for model in models.values():
             for relation in model.get("relationships", []):
@@ -240,41 +257,62 @@ class SemanticStore:
                     continue  # an unconfirmed join is not published, so it cannot break a rule
                 name, source, target = relation["name"], relation["from"], relation["to"]
                 if source not in fields or target not in fields:
-                    errors.append(f"join {name}: {source} or {target} is not a view")
+                    bad(source, f"join {name}: {source} or {target} is not a view")
                     continue
                 if len(relation["from_columns"]) != len(relation["to_columns"]):
-                    errors.append(f"join {name}: the two column lists have different lengths")
+                    bad(source, f"join {name}: the two column lists have different lengths")
                 for column in relation["from_columns"]:
                     if column not in fields[source]:
-                        errors.append(f"join {name}: {source} has no attribute {column}")
+                        bad(source, f"join {name}: {source} has no attribute {column}")
                 for column in list(relation["to_columns"]) + list(ext.get("fixed", {})):
                     if column not in fields[target]:
-                        errors.append(f"join {name}: {target} has no attribute {column}")
+                        bad(source, f"join {name}: {target} has no attribute {column}")
                 covered = set(relation["to_columns"]) | set(ext.get("fixed", {}))
                 if keys[target] and not set(keys[target]) <= covered:
                     missing = ", ".join(sorted(set(keys[target]) - covered))
-                    errors.append(
-                        f"join {name}: it does not use the whole key of {target} (missing {missing})"
+                    bad(
+                        source,
+                        f"join {name}: it does not use the whole key of {target} (missing {missing})",
                     )
-        return errors
+        return errors, held
 
     def current_version(self) -> int:
         path = self.published / "current"
         return int(path.read_text(encoding="utf-8").strip()) if path.exists() else 0
 
-    def publish(self, *, codes_view: str = "SYS_CODES_V") -> int:
-        """Publish the drafts as the next version and compile its index. Returns the new version."""
-        errors = self.rule_errors()
-        if errors:
-            raise StoreError(f"{len(errors)} rule error(s); the first is: {errors[0]}")
+    def publish(self, *, codes_view: str | None = None) -> int:
+        """Publish the views that break no rule as the next version and compile its index. Returns the
+        new version. A view with a rule error is held back. Refused when that would take away a view
+        that is published now, or when no view is left. ``codes_view`` is kept from the version in use."""
+        models = self.models()
+        errors, held = self._rules(models)
+        current = self.index() if self.current_version() else None
+        lost = sorted(held & set(current.views)) if current else []
+        if lost:
+            first = next(
+                (e for e in errors if e.startswith((f"{lost[0]}:", f"{lost[0]}."))), errors[0]
+            )
+            raise StoreError(
+                f"{len(lost)} published view(s) have a rule error; the first is: {first}"
+            )
+        keep = {d["name"] for m in models.values() for d in m.get("datasets", [])} - held
+        if not keep:
+            raise StoreError(
+                f"{len(errors)} rule error(s) and no view without one; the first is: {errors[0]}"
+            )
+        codes_view = codes_view or (current.codes_view if current else "") or "SYS_CODES_V"
         version = self.current_version() + 1
         target = self.published / f"v{version}"
         target.mkdir(parents=True)
-        models = self.models()
         for stem, model in models.items():
             out = json.loads(json.dumps(model))  # a deep copy
+            out["datasets"] = [d for d in out.get("datasets", []) if d["name"] in keep]
+            if not out["datasets"]:
+                continue  # every view of this family is held back
             confirmed = [
-                r for r in out.get("relationships", []) if ossie.get_ext(r).get("confirmed")
+                r
+                for r in out.get("relationships", [])
+                if ossie.get_ext(r).get("confirmed") and r["from"] in keep and r["to"] in keep
             ]
             if confirmed:
                 out["relationships"] = confirmed

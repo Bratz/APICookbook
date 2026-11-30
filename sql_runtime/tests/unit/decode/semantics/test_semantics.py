@@ -387,3 +387,44 @@ def test_a_sheet_with_no_header_row_is_an_error(tmp_path: Path) -> None:
     book.save(tmp_path / "w.xlsx")
     with pytest.raises(ValueError, match="no header row"):
         loader.load_workbook(tmp_path / "w.xlsx")
+
+
+def test_a_view_with_a_rule_error_is_held_back_and_the_others_are_published(
+    store: SemanticStore,
+) -> None:
+    for view, edit in sample.ANALYST_EDITS.items():
+        if view == "BRANCH_V":
+            continue  # no "use when" note: this view stays a draft
+        store.lock(view, "ana")
+        store.save_view(view, "ana", edit)
+    for model in store.models().values():  # confirm every join, also those that touch BRANCH_V
+        for relation in model.get("relationships", []):
+            if relation["name"] not in sample.REJECTED_JOINS:
+                store.lock(relation["from"], "ana")
+                store.confirm_join(relation["name"], "ana", True)
+    assert store.held_back() == {"BRANCH_V"} and store.rule_errors()
+    assert store.publish(codes_view="SYS_CODES_V") == 1
+    index = store.index()
+    assert "BRANCH_V" not in index.views and len(index.views) == len(sample.ANALYST_EDITS) - 1
+    assert all("BRANCH_V" not in (j.from_view, j.to_view) for j in index.joins) and index.joins
+    # The draft is still there for the analyst, and a later publish adds the view.
+    assert any(d["name"] == "BRANCH_V" for m in store.models().values() for d in m["datasets"])
+    store.lock("BRANCH_V", "ana")
+    store.save_view("BRANCH_V", "ana", sample.ANALYST_EDITS["BRANCH_V"])
+    assert store.publish() == 2 and "BRANCH_V" in store.index().views
+
+
+def test_a_published_view_cannot_be_dropped_by_a_publish_and_the_codes_view_is_kept(
+    tmp_path: Path,
+) -> None:
+    sample.build(tmp_path)
+    store = SemanticStore(tmp_path)
+    assert store.publish(codes_view="MY_CODES_V") == 2
+    assert store.publish() == 3 and store.index().codes_view == "MY_CODES_V"
+    store.lock("BRANCH_V", "ana")
+    store.save_view("BRANCH_V", "ana", {"use_when": ""})
+    with pytest.raises(
+        StoreError, match=r"1 published view.*BRANCH_V: the 'use when' note is empty"
+    ):
+        store.publish()
+    assert store.current_version() == 3

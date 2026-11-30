@@ -54,7 +54,9 @@
   </div>
 </main>
 <main id="app" hidden>
-  <nav class="card"><p class="soft" id="version"></p><ul class="views" id="views"></ul><div id="errors" class="soft"></div></nav>
+  <nav class="card"><p class="soft" id="version"></p><div id="errors" class="soft"></div>
+    <input id="find" type="search" placeholder="Find a view" aria-label="Find a view" style="margin:6px 0">
+    <ul class="views" id="views"></ul></nav>
   <section class="card" id="editor"><p class="soft">Choose a view.</p></section>
 </main>
 <main id="usersMain" hidden>
@@ -116,11 +118,26 @@ $("userForm").addEventListener("submit", async (e) => {
 async function loadViews() {
   const data = await api("GET", "/semantics/views");
   $("version").textContent = data.published_version ? "Published version: " + data.published_version : "Nothing is published yet.";
-  $("views").innerHTML = data.views.map((v) => `<li data-v="${esc(v.name)}" class="${current === v.name ? "on" : ""}"><span>${esc(v.name)}${v.locked_by ? " 🔒" : ""}</span><span class="${v.errors ? "bad" : "ok"}">${v.errors || "✓"}</span></li>`).join("");
-  $("errors").innerHTML = data.rule_errors.length ? `<p class="bad">${data.rule_errors.length} rule error(s) block a publish.</p>` : `<p class="ok">No rule errors.</p>`;
-  $("publish").disabled = data.rule_errors.length > 0;
+  views = data.views;
+  const live = views.filter((v) => v.published).length;
+  $("version").textContent += ` · ${views.length} views: ${live} published, ${views.length - live} drafts only.`;
+  $("errors").innerHTML = data.held_back ? `<p class="bad">${data.held_back} view(s) have rule errors and stay drafts at a publish.</p>` : `<p class="ok">No rule errors.</p>`;
+  drawViews();
 }
-$("views").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) openView(li.dataset.v); });
+let views = [];
+function drawViews() {
+  // Grouped by family; the search box filters by a part of the view's name.
+  const want = $("find").value.trim().toUpperCase();
+  let family = null, html = "";
+  for (const v of views) {
+    if (want && !v.name.includes(want)) continue;
+    if (v.family !== family) { family = v.family; html += `<li class="soft" style="cursor:default; font-weight:600">${esc(family)}</li>`; }
+    html += `<li data-v="${esc(v.name)}" class="${current === v.name ? "on" : ""}"><span>${esc(v.name)}${v.locked_by ? " 🔒" : ""}${v.published ? "" : " <span class='soft'>(draft)</span>"}</span><span class="${v.errors ? "bad" : "ok"}">${v.errors || "✓"}</span></li>`;
+  }
+  $("views").innerHTML = html || "<li class='soft'>No view has this in its name.</li>";
+}
+$("find").addEventListener("input", drawViews);
+$("views").addEventListener("click", (e) => { const li = e.target.closest("li[data-v]"); if (li) openView(li.dataset.v); });
 
 async function openView(name) {
   if (current && current !== name) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {});
@@ -178,7 +195,7 @@ $("editor").addEventListener("click", async (e) => {
   } catch (error) { say(error.message, true); }
 });
 $("publish").addEventListener("click", async () => {
-  try { const out = await api("POST", "/semantics/publish", {}); say("Published version " + out.version + ". " + out.next); loadViews(); }
+  try { const out = await api("POST", "/semantics/publish", {}); say(`Published version ${out.version}: ${out.views} views` + (out.held_back ? `, ${out.held_back} held back as drafts` : "") + ". " + out.next); loadViews(); }
   catch (error) { say(error.message, true); }
 });
 $("loginForm").addEventListener("submit", async (e) => {

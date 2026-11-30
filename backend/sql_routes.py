@@ -330,11 +330,20 @@ def _view_payload(view: str) -> dict[str, Any]:
 def semantic_views(user: User = Depends(semantic_editor)) -> Any:
     semantic_store = store()
     errors = semantic_store.rule_errors()
+    version = semantic_store.current_version()
+    published = set(semantic_store.index().views) if version else set()
+    locks = semantic_store._locks()  # read once: a real store has hundreds of views
+    # An error starts with "VIEW:" or "VIEW.ATTRIBUTE:"; a join error is counted for no view here.
+    counts: dict[str, int] = {}
+    for error in errors:
+        head = error.split(":", 1)[0].split(".", 1)[0]
+        counts[head] = counts.get(head, 0) + 1
     return {
-        "published_version": semantic_store.current_version(),
+        "published_version": version,
         "rule_errors": errors,
-        "views": [{"name": d["name"], "family": m["name"], "locked_by": semantic_store.lock_owner(d["name"]),
-                   "errors": sum(1 for e in errors if e.startswith(d["name"]))}
+        "held_back": len(semantic_store.held_back()),
+        "views": [{"name": d["name"], "family": m["name"], "locked_by": (locks.get(d["name"]) or {}).get("user"),
+                   "errors": counts.get(d["name"], 0), "published": d["name"] in published}
                   for m in semantic_store.models().values() for d in m["datasets"]],
     }
 
@@ -381,15 +390,19 @@ async def confirm_join(name: str, request: Request, user: User = Depends(semanti
 
 @app.post("/sql/semantics/publish")
 async def publish(request: Request, user: User = Depends(semantic_editor)) -> Any:
-    """Publish the drafts as a new version. Refused while any rule error is open."""
+    """Publish the views with no rule error as a new version. A view with an error is held back as a
+    draft. Refused when a view that is published now has an error, or when no view is without one."""
     await _json(request)
     semantic_store = store()
-    errors = semantic_store.rule_errors()
-    if errors:
-        raise HTTPException(status_code=409, detail={"message": "Publishing needs zero rule errors.", "rule_errors": errors})
-    version = semantic_store.publish()
-    logger.info("semantic version %s published by %s", version, user.name)
-    return {"version": version, "next": "Run the smoke set (SQL eval, gate: smoke) before users rely on this version."}
+    try:
+        version = semantic_store.publish()
+    except StoreError as exc:
+        raise HTTPException(status_code=409, detail={"message": str(exc), "rule_errors": semantic_store.rule_errors()[:200]}) from None
+    index = semantic_store.index()
+    held = len(semantic_store.held_back())
+    logger.info("semantic version %s published by %s: %s views, %s held back", version, user.name, len(index.views), held)
+    return {"version": version, "views": len(index.views), "held_back": held,
+            "next": "Run the smoke set (SQL eval, gate: smoke) before users rely on this version."}
 
 
 # ---------------------------------------------------------------- long-lane jobs
