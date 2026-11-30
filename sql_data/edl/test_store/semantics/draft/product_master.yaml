@@ -4319,6 +4319,8 @@ datasets:
     expression:
       sql: ATRBT_NAME
     datatype: Integer
+    description: The name of a user-defined attribute of the product. The workbook gives no label and
+      no description for this column, so this text is a draft that an analyst must confirm.
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -4331,6 +4333,15 @@ datasets:
     label: dm Useridue
     description: Specify the Description for the user defined data.
     datatype: Integer
+  description: 'Use this view for the products of the bank: the product name, its instrument type, its
+    status and the date it is valid from. One row for each product; PRODUCT_ID is the instrument id. It
+    is not for the currencies of a product (use PRODUCT_CURRENCY_VIEW) and not for its interest conditions
+    (use CURRENCY_INTEREST_VIEW).'
+  ai_context:
+    synonyms:
+    - product
+    - product master
+    - product list
 - name: TRANSACTION_COUNTERS_VIEW
   source: edl.transaction_counters_view
   primary_key:

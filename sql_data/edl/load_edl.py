@@ -15,6 +15,9 @@
   call for each customer, six calls for each loan, and the BSPL list. A customer can have over a
   hundred loans, so --loans-per-customer caps the loans that are fetched for each customer; a loan
   whose answers are saved already is always loaded.
+- With --reference the reference lists of field_map_reference.json are filled too: banks, products with
+  their currencies and interest conditions (two calls for each product), and exchange rates. No
+  operation lists branches: a branch row is made for each branch that a loaded account or loan names.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -63,6 +66,9 @@ NEED_CALLS = {"ACCOUNT_MANDATE_VIEW", "ACCOUNT_INTEREST_CONDITION_VIEW", "CASH_B
 LOAN_LIST, LOAN_BALANCES, LOAN_DETAILS = "CRET1401GetCRLoanLst_POSTUsingGET", "CBCETGetLoanAccountListUsingGET", "CRET0101FetchLoanDetailsUsingGET"
 LOAN_IB, LOAN_DISB, LOAN_SCHEDULE = "CBCETGetLoanDetailsIBUsingGET", "CRET0601GtDsbrsmntSchdlLst_GETUsingGET", "CRET2811GetRpymntDtls_POSTUsingGET"
 LOAN_HISTORY, LOAN_TXN, BSPL = "CRET0317FetchRepymntListUsingGET", "CBCET2001CalcRNGBal_POSTUsingGET", "FAET0301GetBSPLLst_POSTUsingGET"
+# The operations of field_map_reference.json.
+BANKS, PRODUCTS, PRODUCT_CURRENCIES = "BSET0804FtchBankLst_POSTUsingGET", "FIETGetProductDtlsUsingGET", "FIET3302GetPdtCrnLst_GETUsingGET"
+PRODUCT_INTEREST, EXCHANGE_RATES = "FIET1401GetCrncyIntrLst_POSTUsingGET", "MIET1210ListOthrPrpsEXRTUsingGET"
 LOAN_MOVEMENTS = "MOVEMENT_VIEW/loans"  # the loan map's rows for the movement view; merged into MOVEMENT_VIEW before it is written
 STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
 
@@ -180,6 +186,10 @@ class View:
                 value = ctx.get("row_number")
             elif source == "$request.loanReference":
                 value = ctx.get("loan_ref")
+            elif source == "$request.entity":
+                value = HEADERS["entity"]
+            elif source == "$request.instrumentId":
+                value = ctx.get("instrument")
             elif source.startswith("$fixed."):
                 value = source[7:]  # the same number for every row
             else:
@@ -199,7 +209,7 @@ class View:
         if missing:
             self.skipped["no value for " + ", ".join(missing)] += 1
             return
-        key = tuple(row.get(c) for c in self.key)
+        key = tuple(row.get(c) for c in self.key) if self.key else (len(self.rows),)  # a view with no key keeps every row
         if key in self.rows:
             self.skipped["key seen twice"] += 1
             return
@@ -254,7 +264,40 @@ def choose_customers(bank: Bank, count: int) -> list[int]:
     return list(dict.fromkeys([KNOWN_CUSTOMER] + people + firms))[:count]
 
 
-def load_loans(bank: Bank, views: dict, customer: int, cap: int) -> None:
+def load_reference(bank: Bank, views: dict, branches: dict) -> None:
+    """Banks, products with their currencies and interest conditions, exchange rates, and the branches
+    that the loaded accounts and loans name. Owner's decision: the product id is the instrument id."""
+    for item in bank.pages("banks", "/bankstructure/bank/list", {}, "data"):
+        views["BANK_MASTER_VIEW"].add({BANKS: {}, (BANKS, "data[]"): item})
+    for item in bank.pages("fx", "/marketInformation/exchangeRatesAsOnDate", {}, "exchangeRate"):
+        views["EXCHANGE_RATE_VIEW"].add({EXCHANGE_RATES: {}, (EXCHANGE_RATES, "exchangeRate[]"): item})
+    seen = set()
+    # The product list needs a customer: it is asked for the demo customer of the field map.
+    for product in bank.pages("products", "/referenceData/product/list", {"CustomerID": str(KNOWN_CUSTOMER)}, "product"):
+        instrument = str(product.get("instrumentId"))
+        ctx = {PRODUCTS: {}, (PRODUCTS, "product[]"): product, "instrument": instrument}
+        views["PRODUCT_VIEW"].add(ctx)
+        if instrument in seen:
+            continue  # two products share this instrument: its currencies and interest were fetched already
+        seen.add(instrument)
+        currencies = bank.pages(f"prodcur_{instrument}", "/productSetUp/productCurrency/list",
+                                {"instrumentId": instrument, "currencyRestart": "0", "instrumentRestart": "0"}, "data")
+        for item in currencies:
+            views["PRODUCT_CURRENCY_VIEW"].add({**ctx, PRODUCT_CURRENCIES: {}, (PRODUCT_CURRENCIES, "data[]"): item})
+        interest = bank.get(f"prodint_{instrument}", "/productSetUp/instruments/currencyInterest/list",
+                            {"instrumentReference": instrument, "pageNum": "1", "pageSize": str(PAGE)})
+        status = (interest.get("moCurrencyInterestResponse") or [None])[0]
+        for item in interest.get("currencyInterestResponse") or []:
+            views["CURRENCY_INTEREST_VIEW"].add({**ctx, PRODUCT_INTEREST: {}, (PRODUCT_INTEREST, "currencyInterestResponse[]"): item,
+                                                 (PRODUCT_INTEREST, "moCurrencyInterestResponse[]"): status})
+    for branch_id in sorted(branches):
+        account, loan = branches[branch_id].get("account") or {}, branches[branch_id].get("loan")
+        if loan is None:  # the branch is named by an account only: take what the account answer has
+            loan = {"branchId": account.get("branchId"), "branchName": account.get("branchName"), "ifscCode": account.get("ifsCcode")}
+        views["BRANCH_MASTER_VIEW"].add({LOAN_IB: {}, (LOAN_IB, "loanDetailsResponse[]"): loan, ADDR: {"accountDetailsWithAddress": account}})
+
+
+def load_loans(bank: Bank, views: dict, customer: int, cap: int, branches: dict) -> None:
     """The loans of one customer: one list call, then six calls for each loan. Owner's decisions of
     2026-11-30: the loan's key is the loan id with position type 12; key columns that the bank does not
     give are numbered here, in a fixed order, so that a rerun gives a row the same number."""
@@ -281,6 +324,8 @@ def load_loans(bank: Bank, views: dict, customer: int, cap: int) -> None:
             views["LOAN_INTEREST_DETAILS_VIEW"].add({**ctx, (LOAN_DETAILS, "interestDetails[]"): item, "row_number": count})
         banking = bank.get(f"loanib_{ref}", f"/loans/loan/detailsIB/{ref}", {"loanReference": ref, "primaryBorrowerId": str(customer)})
         for item in (banking.get("loanDetailsResponse") or [])[:1]:
+            if item.get("branchId") is not None:
+                branches.setdefault(str(item["branchId"]), {}).setdefault("loan", item)
             views["LOAN_LOC_BALANCE_VIEW"].add({**ctx, LOAN_IB: {}, (LOAN_IB, "loanDetailsResponse[]"): item})
         schedule = bank.get(f"loandisb_{ref}", f"/loans/disbursement/view/{ref}", {})
         for item in schedule.get("moDisbursementSchedule") or []:
@@ -311,6 +356,7 @@ def main() -> None:
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--loans", action="store_true", help="also load the loan views and the BSPL code list of field_map_loans.json")
+    parser.add_argument("--reference", action="store_true", help="also load the reference lists of field_map_reference.json")
     parser.add_argument("--loans-per-customer", type=int, default=10, help="fetch at most this many loans for a customer; saved loans are always loaded")
     parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
     args = parser.parse_args()
@@ -330,7 +376,11 @@ def main() -> None:
         code_ids.setdefault(row.get("codeName"), row.get("codeId"))
         key = (row.get("codeName"), str(row.get("codeValue")))
         code_values[key] = min(code_values.get(key, row.get("codeId")), row.get("codeId"))
+    if args.reference:
+        reference = json.loads((HERE / "field_map_reference.json").read_text(encoding="utf-8"))["views"]
+        spec.update({name: view for name, view in reference.items() if view["load"] == "yes"})
     views = {name: View(name.split("/")[0], spec[name], conn, code_ids, code_values) for name in spec}
+    branches: dict = {}  # branch id -> the account answer and the loan answer that name it
     for row in codes:
         views["SYSTEM_CODES_VIEW"].add({CODES_OP: {}, (CODES_OP, "data[]"): row})
 
@@ -373,7 +423,7 @@ def main() -> None:
                     views["FATCA_DETAILS_VIEW"].add({FATCA: {}, (FATCA, "retailFatcaDetailsResponse[]"): item})
                     countries.update(item.get(k) for k in ("nationality", "countryofBirth", "countryOfTaxResidency1"))
         if args.loans and not details.get("_failed"):
-            load_loans(bank, views, customer, args.loans_per_customer)
+            load_loans(bank, views, customer, args.loans_per_customer, branches)
         accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
         if not accounts:
             continue  # no account: no balance call
@@ -394,6 +444,8 @@ def main() -> None:
                 continue  # no account key: its movements cannot be keyed either
             actx["customer"] = customer
             wrapper = actx[ADDR].get("accountDetailsWithAddress") or {}
+            if wrapper.get("branchId") is not None:
+                branches.setdefault(str(wrapper["branchId"]), {}).setdefault("account", wrapper)
             # Owner's decision: "effective from" is the valid-from date of the customer's address with the same purpose.
             same_purpose = [a for a in (details.get("addressDetailsMultirow") or []) if str(a.get("addressPurpose")) == str(wrapper.get("addressPurpose"))]
             views["ACCOUNT_ADDRESS_VIEW"].add({**actx, DET: details, (DET, "addressDetailsMultirow[]"): same_purpose[0] if same_purpose else None})
@@ -434,6 +486,8 @@ def main() -> None:
             for item in bank.pages(f"country_{code}", f"/referenceData/directory/details/{code}", {}, "countryDirectory"):
                 views["COUNTRY_DIRECTORY_VIEW"].add({COUNTRY: {}, (COUNTRY, "countryDirectory[]"): item})
 
+    if args.reference:
+        load_reference(bank, views, branches)
     if args.loans:
         for item in bank.pages("bspl", "/financialAccounting/bsplList", {}, "bsplList"):
             views["BSPL_CODE_VIEW"].add({BSPL: {}, (BSPL, "bsplList[]"): item})
