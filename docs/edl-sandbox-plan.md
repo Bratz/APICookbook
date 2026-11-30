@@ -1,6 +1,6 @@
 # Exposing the EDL in a sandbox for agents: decisions and plan
 
-Status: proposal, waiting for the owner's decisions (2026-11-30) · Nothing in this plan is built · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
+Status: proposal; the interim data option is decided, three decisions are open (2026-11-30) · Nothing in this plan is built · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
 
 ## Intent
 
@@ -27,7 +27,7 @@ The EDL is exposed as a **governed data product with a published contract**, rea
 | Where access is enforced | In the database (read-only roles, row and column security) and in the gateway. Never by a prompt | Decided in `docs/sql-agent-plan.md` |
 | Result rows | Never sent to a model | Decided in `docs/sql-agent-plan.md` |
 | Example question-and-SQL pairs | None. The agent is zero-shot | Decided in `docs/sql-agent-plan.md` |
-| Interim data source | **Open.** Option A, B, or B for the core views with A for the rest (see "Interim data") | Owner to decide |
+| Interim data source | Option B (filled from the BaNCS APIs) for the core views, option A (invented rows) for the others (see "Interim data") | Decided by the owner, 2026-11-30 |
 | A model for a deployed agent on the EDL schema | **Open.** The owner approved one model for local tests only. A deployed agent sends view cards and column meanings to the model on every question | Owner to decide |
 | Changes on the shared VM | **Open.** A new container, a Caddy site and a firewall rule need the owner's go-ahead | Owner to decide |
 | Who may sign in, and from where | **Open.** Named users only. Open to the internet, or limited to known addresses | Owner to decide |
@@ -124,7 +124,7 @@ Also needed: one new Caddy site for the SQL app, and one firewall rule so that t
 
 | Milestone | Work | Done when |
 |---|---|---|
-| Plan | This file | The owner decides the four open points |
+| Plan | This file | The owner decides the open points. E0 to E3 touch no server and do not wait for the three that are about deployment |
 | E0. Field map | For each core view: which API operation and which field fills each column. Drafted from the Swagger file and the workbook, confirmed by a person who knows both | A reviewed map for the core views, kept outside git |
 | E1. Database and load job, local | The EDL tables in a local PostgreSQL. The load job against the sandbox APIs for the core views. Invented rows for the rest. The code lists | One command fills the database, and a second run changes nothing |
 | E2. Semantic layer | The workbook loaded. Analysts complete the BA form for the families in scope. Published | A publish with zero rule errors, and the input errors of the workbook listed for its owner |
