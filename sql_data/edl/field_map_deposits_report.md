@@ -9,7 +9,7 @@ A model drafted it from one real answer of each operation, for one demo customer
 | `DEP_ACC_ADDRESS_VIEW` | One address of one customer of one deposit. | 29 | 0 | 0 | 0 | 29 | 0 | no: The key columns ACCOUNT_SUB_ID and VLD_FRM have no API field, and no answer has an address type. The only address fields (DDET.depositDetails) hold values that are clearly not an address in the real answer. |
 | `DEP_ACC_NOMINEE_DETAILS_VIEW` | One nominee of one deposit. | 22 | 0 | 0 | 7 | 15 | 7 | no: The key column NMN_GRDN_ID has no API field, and the only relation row in the real answer is the customer, not a nominee. No answer has nominee percentage, date of birth, guardian or address. |
 | `DEP_ACC_RELATION_DETAILS_VIEW` | One relation between a deposit and a customer (holder, joint holder and so on). | 12 | 6 | 2 | 0 | 4 | 8 | yes |
-| `DEP_ACC_SETTLMENT_DETAILS_VIEW` | One settlement instruction of one deposit (the account that funds it or receives interest or principal). | 51 | 3 | 4 | 3 | 41 | 10 | yes |
+| `DEP_ACC_SETTLMENT_DETAILS_VIEW` | One settlement instruction of one deposit (the account that funds it or receives interest or principal). | 51 | 3 | 4 | 3 | 41 | 10 | no: Left out for now (owner agreed, 2026-11-30): the key allows one row for a deposit, and the bank gives a list of settlement instructions. |
 | `DEP_FUND_HOLD_VIEW` | One fund hold (lien) on one deposit. | 16 | 0 | 0 | 0 | 16 | 0 | no: The key column FUND_HOLD_ID has no API field. No answer lists holds; only a total lien amount and a lien marking flag exist. |
 | `DEP_INTEREST_CONDITIONS_VIEW` | One interest condition (one rate band) of one deposit. | 21 | 2 | 6 | 3 | 10 | 8 | no: The key columns INTRST_CNDTN_NUM and AMT_FRM have no API field. The answers hold one interest rate per deposit, not a list of conditions. The listed columns show what could be filled if the owner accepts one fixed condition per deposit. |
 | `DEPOSIT_ACTIVITY_VIEW` | One event of one deposit (creation, renewal, closure and so on). | 32 | 8 | 11 | 1 | 12 | 19 | yes |
@@ -28,6 +28,12 @@ A model drafted it from one real answer of each operation, for one demo customer
 - `AMET8290AcntBalStatmntUsingGET_1` (`/deposits/deposit/statement/{depositAccountReference}`): 1 for each deposit
 - `DEPET0316GetNomineeRlts_GETUsingGET` (`/deposits/fetchDepositRelations`): 1 for each deposit
 - `DEPET1051GetDepHeaderDtls_POSTUsingGET` (`/deposits/{dealPosNum}/{dealPosTyp}`): 1 for each deposit
+
+## The owner's answers (2026-11-30)
+
+- The deposit's key is the deal id with its own position type (such as 551), not the account position: the same rule as for loans.
+- A deposit's transactions go into the movement view, with the deposit's position in the account key columns and the position type built into the movement id.
+- Settlement details is left out for now: its key allows one row for a deposit, and the bank gives a list.
 
 ## Questions still open (most ask if a column with no source may stay empty)
 

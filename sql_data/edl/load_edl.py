@@ -18,6 +18,8 @@
 - With --reference the reference lists of field_map_reference.json are filled too: banks, products with
   their currencies and interest conditions (two calls for each product), and exchange rates. No
   operation lists branches: a branch row is made for each branch that a loaded account or loan names.
+- With --deposits the term deposit views of field_map_deposits.json are filled too: one list call for
+  each customer and five calls for each deposit.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -69,6 +71,10 @@ LOAN_HISTORY, LOAN_TXN, BSPL = "CRET0317FetchRepymntListUsingGET", "CBCET2001Cal
 # The operations of field_map_reference.json.
 BANKS, PRODUCTS, PRODUCT_CURRENCIES = "BSET0804FtchBankLst_POSTUsingGET", "FIETGetProductDtlsUsingGET", "FIET3302GetPdtCrnLst_GETUsingGET"
 PRODUCT_INTEREST, EXCHANGE_RATES = "FIET1401GetCrncyIntrLst_POSTUsingGET", "MIET1210ListOthrPrpsEXRTUsingGET"
+# The operations of field_map_deposits.json.
+DEP_LIST, DEP_DETAILS, DEP_MATURED = "DEPET0203GetDealLst_POSTUsingGET_1", "DEPET0202GetDealDtlsWrapperUsingGET", "DEPET0715MtrdDpstAmt_POSTUsingGET"
+DEP_EVENTS, DEP_STATEMENT, DEP_RELATIONS = "DEPET0401GetDealEvntLst_POSTUsingGET", "AMET8290AcntBalStatmntUsingGET_1", "DEPET0316GetNomineeRlts_GETUsingGET"
+DEPOSIT_MOVEMENTS = "MOVEMENT_VIEW/deposits"
 LOAN_MOVEMENTS = "MOVEMENT_VIEW/loans"  # the loan map's rows for the movement view; merged into MOVEMENT_VIEW before it is written
 STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
 
@@ -264,6 +270,30 @@ def choose_customers(bank: Bank, count: int) -> list[int]:
     return list(dict.fromkeys([KNOWN_CUSTOMER] + people + firms))[:count]
 
 
+def load_deposits(bank: Bank, views: dict, customer: int) -> None:
+    """The term deposits of one customer: one list call, then five calls for each deposit. The deposit's
+    key is the deal id with its own position type (the owner's rule for loans, agreed for deposits)."""
+    for deposit in bank.pages(f"deposits_{customer}", "/deposits/depositList", {"CustomerID": str(customer)}, "deposit"):
+        deal, kind, ref = str(deposit["dealId"]), str(deposit["dealType"]), str(deposit["accountReference"])
+        details = bank.get(f"depdet_{deal}", f"/deposits/{deal}/details", {})
+        matured = bank.get(f"depmat_{deal}", f"/deposits/maturedDeposit/{deal}", {})
+        ctx = {DEP_LIST: {}, (DEP_LIST, "deposit[]"): deposit, DEP_DETAILS: details, DEP_MATURED: matured, "customer": customer, "account_ref": ref}
+        views["DEPOSIT_VIEW"].add(ctx)
+        views["DEPOSIT_BALANCES_VIEW"].add(ctx)
+        for item in bank.pages(f"depevt_{deal}", f"/deposits/dealEventList/{deal}/{kind}", {}, "dealEventList"):
+            views["DEPOSIT_ACTIVITY_VIEW"].add({**ctx, DEP_EVENTS: {}, (DEP_EVENTS, "dealEventList[]"): item})
+        relations = bank.get(f"deprel_{deal}", "/deposits/fetchDepositRelations", {"AccountReference": ref})
+        for item in relations.get("br_Account_Relations_Response") or []:
+            views["DEP_ACC_RELATION_DETAILS_VIEW"].add({**ctx, DEP_RELATIONS: relations, (DEP_RELATIONS, "br_Account_Relations_Response[]"): item})
+        statement = bank.pages(f"depstmt_{deal}", f"/deposits/deposit/statement/{ref}", {"fromDate": STATEMENT["fromDate"], "toDate": STATEMENT["toDate"]},
+                               "depositAccountStatement")
+        ordered = sorted(statement, key=lambda i: (str(i.get("transactionDate")), str(i.get("transactionId"))))
+        for count, item in enumerate(ordered, start=1):
+            # The position type is in the id (such as 551), so it never equals an account's or a loan's id.
+            movement_id = int(kind) * 10**12 + int(deal) * 1_000_000 + count
+            views[DEPOSIT_MOVEMENTS].add({**ctx, DEP_STATEMENT: {}, (DEP_STATEMENT, "depositAccountStatement[]"): item}, {"MOVEMENT_ID": movement_id})
+
+
 def load_reference(bank: Bank, views: dict, branches: dict) -> None:
     """Banks, products with their currencies and interest conditions, exchange rates, and the branches
     that the loaded accounts and loans name. Owner's decision: the product id is the instrument id."""
@@ -356,6 +386,7 @@ def main() -> None:
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--loans", action="store_true", help="also load the loan views and the BSPL code list of field_map_loans.json")
+    parser.add_argument("--deposits", action="store_true", help="also load the term deposit views of field_map_deposits.json")
     parser.add_argument("--reference", action="store_true", help="also load the reference lists of field_map_reference.json")
     parser.add_argument("--loans-per-customer", type=int, default=10, help="fetch at most this many loans for a customer; saved loans are always loaded")
     parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
@@ -376,6 +407,9 @@ def main() -> None:
         code_ids.setdefault(row.get("codeName"), row.get("codeId"))
         key = (row.get("codeName"), str(row.get("codeValue")))
         code_values[key] = min(code_values.get(key, row.get("codeId")), row.get("codeId"))
+    if args.deposits:
+        deposits = json.loads((HERE / "field_map_deposits.json").read_text(encoding="utf-8"))["views"]
+        spec.update({(DEPOSIT_MOVEMENTS if name == "MOVEMENT_VIEW" else name): view for name, view in deposits.items() if view["load"] == "yes"})
     if args.reference:
         reference = json.loads((HERE / "field_map_reference.json").read_text(encoding="utf-8"))["views"]
         spec.update({name: view for name, view in reference.items() if view["load"] == "yes"})
@@ -422,6 +456,8 @@ def main() -> None:
                 for item in bank.pages(f"fatca_{customer}", f"/customerManagement/customer/{customer}/fatcaDetails/retail", {}, "retailFatcaDetailsResponse"):
                     views["FATCA_DETAILS_VIEW"].add({FATCA: {}, (FATCA, "retailFatcaDetailsResponse[]"): item})
                     countries.update(item.get(k) for k in ("nationality", "countryofBirth", "countryOfTaxResidency1"))
+        if args.deposits and not details.get("_failed"):
+            load_deposits(bank, views, customer)
         if args.loans and not details.get("_failed"):
             load_loans(bank, views, customer, args.loans_per_customer, branches)
         accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
@@ -491,13 +527,15 @@ def main() -> None:
     if args.loans:
         for item in bank.pages("bspl", "/financialAccounting/bsplList", {}, "bsplList"):
             views["BSPL_CODE_VIEW"].add({BSPL: {}, (BSPL, "bsplList[]"): item})
-        loan_movements = views.pop(LOAN_MOVEMENTS)  # one table, two maps: write the loan rows with the account rows
-        for key, row in loan_movements.rows.items():
+    # One table, several maps: the loan and deposit rows are written with the account rows.
+    for extra in [name for name in views if "/" in name]:
+        movements = views.pop(extra)
+        for key, row in movements.rows.items():
             if key in views["MOVEMENT_VIEW"].rows:
-                loan_movements.skipped["key seen twice"] += 1
+                movements.skipped["key seen twice"] += 1
             else:
                 views["MOVEMENT_VIEW"].rows[key] = row
-        print(f"loan movements: {len(loan_movements.rows)} rows | left out: {dict(loan_movements.skipped)} | values that did not fit: {dict(loan_movements.bad)}")
+        print(f"{extra}: {len(movements.rows)} rows | left out: {dict(movements.skipped)} | values that did not fit: {dict(movements.bad)}")
 
     print(f"calls made: {bank.calls} | calls the bank refused: {len(bank.failed)} {bank.failed[:8]}")
     for name, view in views.items():

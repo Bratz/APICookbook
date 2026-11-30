@@ -1,9 +1,13 @@
 {
  "generated": "2026-11-30",
- "status": "draft by a model: no owner answer yet; no row is loaded from it",
+ "status": "draft by a model, with the owner's answers of 2026-11-30; no row is loaded from it",
  "evidence": "real GET answers of the demo bank, one of each operation, saved in api_samples/",
  "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
- "owner_answers": [],
+ "owner_answers": [
+  "The deposit's key is the deal id with its own position type (such as 551), not the account position: the same rule as for loans.",
+  "A deposit's transactions go into the movement view, with the deposit's position in the account key columns and the position type built into the movement id.",
+  "Settlement details is left out for now: its key allows one row for a deposit, and the bank gives a list."
+ ],
  "problems_found_by_the_check": [],
  "views": {
   "DEP_ACC_ADDRESS_VIEW": {
@@ -569,8 +573,8 @@
   "DEP_ACC_SETTLMENT_DETAILS_VIEW": {
    "one_row_is": "One settlement instruction of one deposit (the account that funds it or receives interest or principal).",
    "row_from": "DDET2.settlementInstruction[]",
-   "load": "yes",
-   "why_not": "",
+   "load": "no",
+   "why_not": "Left out for now (owner agreed, 2026-11-30): the key allows one row for a deposit, and the bank gives a list of settlement instructions.",
    "operations": {
     "DEPET0202GetDealDtlsWrapperUsingGET": {
      "path": "/deposits/{dealId}/details",

@@ -65,7 +65,11 @@ OPS = OPS_BY_SET[SET]
 TITLE = {"loans": "the loan views and the BSPL code list", "reference": "the reference lists: banks, branches, products and rates",
          "deposits": "the term deposit views"}[SET]
 LEVELS = ("sure", "likely", "guess")
-ANSWERS_BY_SET = {"reference": [], "deposits": [], "loans": [
+ANSWERS_BY_SET = {"reference": [], "deposits": [
+    "The deposit's key is the deal id with its own position type (such as 551), not the account position: the same rule as for loans.",
+    "A deposit's transactions go into the movement view, with the deposit's position in the account key columns and the position type built into the movement id.",
+    "Settlement details is left out for now: its key allows one row for a deposit, and the bank gives a list.",
+], "loans": [
     "The loan's key is the loan id with position type 12, not the account position with type 17.",
     "Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).",
     "Loan contract: the account sub id is always 1.",
