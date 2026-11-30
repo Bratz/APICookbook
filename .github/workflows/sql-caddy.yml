@@ -1,0 +1,62 @@
+# ============================================================================
+# The SQL agent's Caddy site, run by hand (docs/edl-sandbox-plan.md, E4, stage A, step 6).
+# Run it after deploy/oci/sql/Caddyfile.sql has been appended to vam-portal's Caddyfile (with the
+# allowed addresses filled in) and vam-portal's own deploy has pulled it onto the VM. It validates
+# the Caddyfile in a throwaway container, reloads Caddy, and checks from the VM that the site
+# answers with a certificate and REFUSES the VM's own address (which is not in the list).
+# It changes nothing in vam-portal's files. Safe to re-run.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY.
+# ============================================================================
+name: "SQL agent: Caddy site"
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-oci
+  cancel-in-progress: false
+
+jobs:
+  caddy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          command_timeout: 10m
+          script: |
+            set -e
+            HOST=sql.161-33-9-182.sslip.io
+            cd ~/VAM/deploy/oci
+            grep -q "$HOST" Caddyfile || { echo "the $HOST block is not in ~/VAM/deploy/oci/Caddyfile yet: has vam-portal's deploy pulled it?"; exit 1; }
+            if grep -q "ALLOWED_ADDRESSES" Caddyfile; then echo "the block still has the placeholder ALLOWED_ADDRESSES: fill in the addresses first"; exit 1; fi
+            sudo docker ps --format '{{.Names}}' | grep -q cookbook-sql-app || { echo "cookbook-sql-app is not running: not adding a site with no upstream"; exit 1; }
+            # Validate in a throwaway container first: a broken Caddyfile must never reach the live one.
+            sudo docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+            COMPOSE="sudo docker compose --profile mcp --profile defectfix --profile fileingest"
+            # The Caddyfile is bind-mounted as a single file; git replaces the file on pull, so the
+            # running container can still be looking at the old one.
+            if $COMPOSE exec -T caddy grep -q "$HOST" /etc/caddy/Caddyfile; then
+              $COMPOSE exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+            else
+              $COMPOSE restart caddy
+            fi
+            # First request makes Caddy fetch a certificate; give it time. The VM's own address is
+            # not in the list, so the right answer here is 403.
+            for i in $(seq 30); do
+              code=$(curl -s -m 10 -o /dev/null -w "%{http_code}" "https://$HOST/sql/" || true)
+              if [ "$code" = 403 ]; then
+                echo "$HOST answers over HTTPS and refuses an address outside the list (403)"
+                curl -fsS -m 10 -o /dev/null -w "liq still answers: %{http_code}\n" https://liq.161-33-9-182.sslip.io/api/v1/health
+                curl -fsS -m 10 -o /dev/null -w "cookbook still answers: %{http_code}\n" https://cookbook.161-33-9-182.sslip.io/health
+                exit 0
+              fi
+              if [ "$code" = 200 ]; then echo "the site ANSWERED an address outside the list: the address rule does not work"; exit 1; fi
+              sleep 4
+            done
+            echo "last answer: $code"
+            $COMPOSE logs --tail 40 caddy
+            exit 1
