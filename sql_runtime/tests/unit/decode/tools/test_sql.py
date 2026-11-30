@@ -206,3 +206,28 @@ def test_a_narrow_view_is_shown_in_full_as_before(index: Index) -> None:
     assert (
         "This view has" not in text and "The account's currency as a three-letter ISO code." in text
     )
+
+
+def test_a_search_that_matches_more_columns_than_the_limit_says_so() -> None:
+    text = sql.view_semantics(_wide_index(), ["LOAN_WIDE_V"], ["thing"])  # 57 columns are a "thing"
+    cut = 57 + 1 - sql.MAX_DETAILED_COLUMNS  # the key column is explained too
+    assert f"Your search words match {cut} more columns than the {sql.MAX_DETAILED_COLUMNS}" in text
+    narrow = sql.view_semantics(_wide_index(), ["LOAN_WIDE_V"], ["opening date"])
+    assert "more columns than" not in narrow  # nothing was cut, so nothing is said
+
+
+async def test_a_code_list_that_was_cut_tells_the_writer_to_search(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answer = {"view": "V", "column": "C", "more": True, "codes": [{"value": "1", "description": "One"}]}
+    real = httpx.AsyncClient
+    monkeypatch.setattr(
+        sql.httpx,
+        "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=answer)), **kw),
+    )
+    monkeypatch.setattr(settings, "sql_proxy_url", "http://proxy/r/t")
+    text = await sql.lookup_codes(None, "V", "C")  # type: ignore[arg-type]
+    assert "The list is cut after 1 values and has more" in text
+    answer["more"] = False
+    assert "is cut" not in await sql.lookup_codes(None, "V", "C")  # type: ignore[arg-type]

@@ -939,20 +939,38 @@ def append_history(out: Path, name: str, gate: str, stamp: dict[str, str], runs:
     """One line for each measure of this run in ``history.csv``, so that the runs can be compared by date."""
     path = out / "history.csv"
     new = not path.exists()
+    if not new:  # a file from before the limits were recorded: give its header the new last column
+        head, _, rest = path.read_text(encoding="utf-8").partition("\n")
+        if not head.rstrip("\r").endswith(",limits"):
+            path.write_text(head.rstrip("\r") + ",limits\n" + rest, encoding="utf-8")
     with path.open("a", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         if new:
             writer.writerow(["date", "run", "gate", *HISTORY_STAMP, "runs", "spend_usd", "stopped_at_budget",
-                             "group", "measure", "value", "unit", "shown", "target", "met"])  # fmt: skip
+                             "group", "measure", "value", "unit", "shown", "target", "met", "limits"])  # fmt: skip
         when = time.strftime("%Y-%m-%d %H:%M")
         for m in measures:
             met = "" if m.ok is None else "yes" if m.ok else "no"
             writer.writerow([when, name, gate, *[stamp.get(k, "") for k in HISTORY_STAMP], runs, f"{spent:.2f}",
                              "yes" if stopped else "no", m.group, m.name, "" if m.value is None else round(m.value, 4),
-                             m.unit, m.shown(), m.target, met])  # fmt: skip
+                             m.unit, m.shown(), m.target, met, stamp.get("limits", "")])  # fmt: skip
 
 
 HISTORY_STAMP = ("model", "semantic", "prompt", "checker", "test_data")
+
+
+def limits_stamp() -> str:
+    """The numbers that decide what a model is shown, as they are in this process. A report that
+    names them cannot be read as a result for other values."""
+    from decode.config.settings import settings
+    from decode.tools import sql as sql_tools
+
+    return (
+        f"wide view over {sql_tools.WIDE_VIEW_COLUMNS} columns; {sql_tools.MAX_DETAILED_COLUMNS} detailed columns; "
+        f"{sql_tools.MAX_VIEWS} views; {sql_proxy.LIMITS.code_rows} code values; intent over {settings.sql_intent_min_views} views; "
+        f"{settings.sql_writer_max_requests} writer requests; enhancer {'on' if settings.sql_enhancer else 'off'}; "
+        f"column prune {'on' if settings.sql_column_prune else 'off'}"
+    )
 
 
 # ---------------------------------------------------------------- the checks on the evaluation
@@ -1444,6 +1462,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
         "model": args.model or settings.active_model,
         "checker": checks.CHECKER_VERSION,
         "test_data": test_data_version,
+        "limits": limits_stamp(),
     }
     values = {m.name: m.value for m in found if m.unit == "%"}
     flags = []

@@ -56,7 +56,8 @@ def _env(name: str, default: str) -> str:
 
 @dataclass
 class Limits:
-    """Every number of the two lanes is a setting (environment variables of the same name)."""
+    """The numbers of the two lanes are settings (environment variables of the same name).
+    ``code_rows`` is fixed here: it is in the eval's version stamp, and a cut list says so ("more")."""
 
     cost_limit: float = float(_env("SQL_LANE_COST_LIMIT", "100000"))  # plan cost over this goes to the long lane
     short_rows: int = int(_env("SQL_SHORT_ROWS", "1000"))
@@ -340,14 +341,16 @@ async def codes(token: str, view: str, column: str, q: str = "", value: str = ""
         f"SELECT DISTINCT c.{value_column}, c.{shown} FROM {codes_view.source} c "
         f"WHERE c.{id_column} IN (SELECT DISTINCT v.{pair.code_column} FROM {target.source} v){fixed} "
         f"AND (%s = '' OR c.{shown}::text ILIKE %s OR c.{value_column}::text ILIKE %s) "
-        f"AND (%s = '' OR c.{value_column}::text = %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
+        f"AND (%s = '' OR c.{value_column}::text = %s) ORDER BY 1 LIMIT {LIMITS.code_rows + 1}"
     )
     try:
         rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%", value, value])
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"The code lookup failed: {_first_line(exc)}") from None
-    return {"view": target.name, "column": pair.val_column,
-            "codes": [{"value": _plain(value), "description": _plain(text)} for value, text in rows]}
+    # One row more than the cap was asked for: "more" says that the list was cut, so that no reader
+    # takes a value that is not shown for a value that does not exist.
+    return {"view": target.name, "column": pair.val_column, "more": len(rows) > LIMITS.code_rows,
+            "codes": [{"value": _plain(value), "description": _plain(text)} for value, text in rows[:LIMITS.code_rows]]}
 
 
 @proxy_app.post("/r/{token}/check")

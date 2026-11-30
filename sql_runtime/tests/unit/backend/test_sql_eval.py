@@ -149,7 +149,7 @@ async def test_the_decoupled_run_gives_each_question_only_its_expected_views(eva
 
 
 def test_every_run_adds_its_measures_to_the_history(tmp_path):
-    stamp = {"model": "m1", "semantic": "6", "prompt": "4", "checker": "1", "test_data": "t"}
+    stamp = {"model": "m1", "semantic": "6", "prompt": "4", "checker": "1", "test_data": "t", "limits": "L1"}
     measures = [sql_eval.Measure(sql_eval.TASK, "Accuracy", 0.875, "85% or more", True),
                 sql_eval.Measure(sql_eval.OPERATIONS, "Seconds", 21.2, unit="s")]  # fmt: skip
     for name in ("smoke-1", "smoke-2"):
@@ -157,5 +157,19 @@ def test_every_run_adds_its_measures_to_the_history(tmp_path):
     lines = (tmp_path / "history.csv").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 5 and lines[0].startswith("date,run,gate,model,semantic")  # one header, then 2 x 2
     assert lines[1].split(",")[1:] == ["smoke-1", "smoke", "m1", "6", "4", "1", "t", "17", "1.47", "no",
-                                       "Task", "Accuracy", "0.875", "%", "87.5%", "85% or more", "yes"]  # fmt: skip
-    assert lines[4].split(",")[-6:] == ["Seconds", "21.2", "s", "21.2 s", "Reported", ""]
+                                       "Task", "Accuracy", "0.875", "%", "87.5%", "85% or more", "yes", "L1"]  # fmt: skip
+    assert lines[4].split(",")[-7:] == ["Seconds", "21.2", "s", "21.2 s", "Reported", "", "L1"]
+    # a file from before the limits were recorded gets the new last column in its header, once
+    old = tmp_path / "old"
+    old.mkdir()
+    (old / "history.csv").write_text("date,run,gate,met\n2026-11-30,r0,smoke,yes\n", encoding="utf-8")
+    for name in ("r1", "r2"):
+        sql_eval.append_history(old, name, "smoke", stamp, 1, 0.1, False, measures[:1])
+    rows = (old / "history.csv").read_text(encoding="utf-8").splitlines()
+    assert rows[0] == "date,run,gate,met,limits" and rows[1] == "2026-11-30,r0,smoke,yes" and len(rows) == 4
+
+
+def test_the_limits_that_shape_what_a_model_reads_are_named_in_the_stamp():
+    text = sql_eval.limits_stamp()
+    for part in ("wide view over 30 columns", "40 detailed columns", "6 views", "50 code values", "intent over 40 views"):
+        assert part in text

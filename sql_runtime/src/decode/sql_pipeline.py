@@ -48,7 +48,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "4"  # change it when a prompt in agents/builtin/sql-*.md or in this file changes
+PROMPT_VERSION = "5"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -335,6 +335,9 @@ class Pipeline:
             first = list(dict.fromkeys(v for v in literals if v in known))
             order = first + [v for v in known if v not in first]
             values = ", ".join(f"'{v}' = {known[v]}" for v in order)
+            if data.get("more"):
+                values += " (the code list has more values than are shown here)"
+                self.log("code_list_cut", view=view_name, column=column, shown=len(known), used=first)
             meanings.append(f"{view_name}.{column}: {values}")
         description = str(
             await self._child(

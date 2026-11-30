@@ -222,6 +222,7 @@ def view_semantics(
             detailed = [
                 f for f in fields if f.name in view.primary_key or (words and _matches(f, words))
             ]
+            cut = len(detailed) - MAX_DETAILED_COLUMNS
             detailed = detailed[:MAX_DETAILED_COLUMNS]
             shown = {f.name for f in detailed}
             lines.append(
@@ -229,6 +230,11 @@ def view_semantics(
                 "given for the key columns and for the columns that match your search words. For the meaning "
                 "of another column, call get_view_semantics again for this view with other search words."
             )
+            if cut > 0:  # never cut in silence: the writer must know that a match has no meaning here
+                lines.append(
+                    f"Your search words match {cut} more columns than the {MAX_DETAILED_COLUMNS} whose meaning "
+                    "is given. Those are listed by name only: search again with narrower words for their meaning."
+                )
             lines.append("Columns with their meaning:")
             lines += [_column_line(index, view.name, f, full=True) for f in detailed]
             lines.append("Other columns (name, type, business name):")
@@ -451,7 +457,13 @@ async def lookup_codes(ctx: RunContext[AgentDeps], view: str, column: str, searc
             f"No code value of {data['view']}.{data['column']} matches {search!r}. Do not guess a value. "
             "Search again with other words or with no search text; if nothing fits, say that the question cannot be answered."
         )
-    return json.dumps(data, ensure_ascii=False)
+    text = json.dumps(data, ensure_ascii=False)
+    if data.get("more"):  # the proxy cut the list: a value that is not shown may still exist
+        text += (
+            f"\nThe list is cut after {len(data['codes'])} values and has more. A value that is not shown "
+            "may exist: search again with a word of the description you look for."
+        )
+    return text
 
 
 async def run_sql(

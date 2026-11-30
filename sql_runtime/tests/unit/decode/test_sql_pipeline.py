@@ -171,6 +171,7 @@ async def test_the_evaluator_gets_the_meaning_of_a_value_far_down_a_long_code_li
     (describe,) = script.prompts["describe"]
     assert "'D' = Dormant" in describe and "'C' = Closed" in describe  # both values the statement uses
     assert describe.index("'D' = Dormant") < describe.index("'A' = Active")  # the used values come first
+    assert "(the code list has more values than are shown here)" in describe  # a cut is never silent
 
 
 async def test_a_static_failure_goes_back_to_the_writer_as_a_retry(
