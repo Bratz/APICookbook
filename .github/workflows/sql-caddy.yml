@@ -51,10 +51,8 @@ jobs:
                 me=$(curl -s -m 10 -o /dev/null -w "%{http_code}" "https://$HOST/sql/me")
                 echo "a call with no session answers: $me"
                 [ "$me" = 401 ] || { echo "a call with no session was not refused"; exit 1; }
-                curl -fsS -m 10 -o /dev/null -w "liq still answers: %{http_code}
-" https://liq.161-33-9-182.sslip.io/api/v1/health
-                curl -fsS -m 10 -o /dev/null -w "cookbook still answers: %{http_code}
-" https://cookbook.161-33-9-182.sslip.io/health
+                curl -fsS -m 10 -o /dev/null -w "liq still answers: %{http_code}\n" https://liq.161-33-9-182.sslip.io/api/v1/health
+                curl -fsS -m 10 -o /dev/null -w "cookbook still answers: %{http_code}\n" https://cookbook.161-33-9-182.sslip.io/health
                 exit 0
               fi
               sleep 4
