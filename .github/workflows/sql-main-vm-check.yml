@@ -1,5 +1,5 @@
 # ============================================================================
-# Read-only check of the main OCI VM before the SQL agent is deployed there (docs/edl-sandbox-plan.md,
+# Read-only check of the main OCI VM (and of the path to and from the sandbox host) before the SQL agent is deployed there (docs/edl-sandbox-plan.md,
 # E4, stage A, step 2). Run it by hand from the Actions tab. It changes nothing on the VM: it only
 # prints the memory, the disk, the load, what each container uses, and if the SQL agent's ports and
 # names are free. It prints no environment variable and no file content.
@@ -45,8 +45,28 @@ jobs:
             sudo docker volume ls --format '{{.Name}}' | grep -E '^cookbook-sql' || echo "no cookbook-sql volume"
             section "the shared network"
             sudo docker network inspect oci_default -f '{{len .Containers}} containers on oci_default' 2>&1
-            section "the path to the sandbox host (10.0.0.223:7800, the SQL runner's port)"
-            timeout 4 bash -c '</dev/tcp/10.0.0.223/7800' 2>/dev/null; rc=$?
-            case $rc in 0) echo "open (something listens)";; 124) echo "dropped (a firewall rule is needed)";; *) echo "reachable (refused: nothing listens yet)";; esac
+            probe() { timeout 4 bash -c "</dev/tcp/$1/$2" 2>/dev/null; rc=$?
+              case $rc in 0) echo "$1:$2 open (something listens)";; 124) echo "$1:$2 dropped (no answer: a firewall or the OCI security list)";; *) echo "$1:$2 refused or rejected (the packet arrived at the host)";; esac; }
+            section "the path to the sandbox host: 7700 is Build & run's runner (known to work), 7800 is the SQL runner's"
+            probe 10.0.0.223 7700; probe 10.0.0.223 7800
+            section "where the SQL proxy listens (must be the private address only)"
+            sudo ss -tlnp 2>/dev/null | grep ":7801 " | awk '{print $4}' || true
             section "out-of-memory kills since boot"
             sudo dmesg 2>/dev/null | grep -ci "out of memory" || true
+
+      - name: From the sandbox host, the path back to the main VM (read-only)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SANDBOX_HOST }}
+          username: ${{ secrets.SANDBOX_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          script: |
+            probe() { timeout 4 bash -c "</dev/tcp/$1/$2" 2>/dev/null; rc=$?
+              case $rc in 0) echo "$1:$2 open (something listens)";; 124) echo "$1:$2 dropped (no answer: a firewall or the OCI security list)";; *) echo "$1:$2 refused or rejected (the packet arrived at the host)";; esac; }
+            echo "== to the main VM: 7601 is Build & run's proxy (known to work), 7801 is the SQL proxy"
+            probe 10.0.0.49 7601; probe 10.0.0.49 7801
+            echo "== this host"; echo "cpus: $(nproc)"; free -m | sed -n 1,2p; df -h / | tail -1
+            echo "== the SQL runner's port and names (must be free and absent before the setup)"
+            if ss -tln 2>/dev/null | grep -q ":7800 "; then echo "7800: IN USE"; else echo "7800: free"; fi
+            id sqlrunner 2>/dev/null || echo "no user sqlrunner"
+            echo "Build and run runner: $(systemctl is-active decode-runner.service)"
