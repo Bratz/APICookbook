@@ -1,0 +1,151 @@
+"""Draft field map for the loan views and the BSPL code list (2026-11-30). It writes
+field_map_loans.json and field_map_loans_report.md from the drafts in map_loans/, and checks every
+source against a real answer of the demo bank saved in api_samples/. It calls nothing.
+
+    python sql_data/edl/fm_loans.py        (from the repo root)
+
+map_loans/<VIEW>.json is a model's draft: which field of which answer fills each column, with a
+confidence and the questions it raises. The format of a column in the output is the one of
+field_map.json: source "<operationId>.<json path>", confidence sure / likely / guess / none,
+real_data seen / null / missing. Sources that are not API fields:
+  $request.<name>       a parameter of the call (the loan reference, the customer id)
+  $invented.row_number  a number the load job makes, because the bank gives no id (a key column)
+"""
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path[:0] = [str(HERE.parent.parent / "sql_runtime" / "src")]
+from decode.semantics import ossie  # noqa: E402
+from decode.semantics.store import SemanticStore  # noqa: E402
+
+SPEC = json.loads((HERE.parent.parent / "api_specs" / "api-docs.json").read_text(encoding="utf-8"))["paths"]
+CODES_OP = "QZET0403FtchSysCodes_POSTUsingGET"
+# alias -> (path in the spec, saved real answer, calls it costs)
+OPS = {
+    "LIST": ("/loans/enquiry/loanList/{primaryBorrowerId}", "probe_loans_enquiry_loanList__primaryBorrowerId_", "1 for each customer, more if over 500 loans"),
+    "BAL": ("/loans/listWithBalance/{primaryBorrowerId}", "probe_loans_listWithBalance__primaryBorrowerId_", "1 for each customer"),
+    "DET": ("/loans/details/{loanReference}", "probe2_details", "1 for each loan"),
+    "SCH": ("/loans/repaymentSchedule/{loanReference}", "probe2_schedule", "1 for each loan"),
+    "TXN": ("/loans/enquiry/transactionList/{loanReference}", "probe2_transactions", "1 for each loan"),
+    "HIST": ("/loans/repaymentHistory", "probe2_repayment_history", "1 for each loan"),
+    "DISB": ("/loans/disbursement/view/{loanAccountNumber}", "probe2_disbursement", "1 for each loan"),
+    "DIS": ("/loans/enquiry/loanDischargeEnquiry", "probe2_discharge_principal", "1 for each loan and balance type"),
+    "BSPL": ("/financialAccounting/bsplList", "probe2_fa_bspl_all", "7 in all (138 codes)"),
+}
+LEVELS = ("sure", "likely", "guess")
+
+
+def op_id(alias: str) -> str:
+    return SPEC[OPS[alias][0]]["get"]["operationId"]
+
+
+def expand(source: str) -> str:
+    if source.startswith("$"):
+        return source
+    alias, _, rest = source.partition(".")
+    return f"{op_id(alias)}.{rest}"
+
+
+def real(source: str) -> str | None:
+    """seen: the real answer has a value; null: the field is there, with no value; missing: it is not there."""
+    if source.startswith("$"):
+        return None
+    alias, _, rest = source.partition(".")
+    values = [json.loads((HERE / "api_samples" / f"{OPS[alias][1]}.json").read_text(encoding="utf-8"))]
+    for part in rest.split("."):
+        name, step = part.removesuffix("[]"), []
+        for value in values:
+            if isinstance(value, dict) and name in value:
+                step += (value[name] or []) if part.endswith("[]") else [value[name]]
+        if not step:
+            return "missing"
+        values = step
+    return "seen" if any(v not in (None, "") for v in values) else "null"
+
+
+def build() -> dict:
+    store = SemanticStore(HERE / "test_store")
+    datasets = {d["name"]: d for m in store.models().values() for d in m["datasets"]}
+    pairs = {}  # (view, code column) -> value column, from the drafts: the loan views are not published yet
+    for model in store.models().values():
+        for relation in model.get("relationships", []):
+            if ossie.get_ext(relation).get("kind") == "code_pair":
+                code_column, value_column = relation["from_columns"]
+                pairs[(relation["from"], code_column)] = value_column
+    views, problems = {}, []
+    for path in sorted((HERE / "map_loans").glob("*.json")):
+        name, draft = path.stem, json.loads(path.read_text(encoding="utf-8"))
+        dataset = datasets[name]
+        names = [f["name"] for f in dataset["fields"]]
+        key = list(dataset.get("primary_key", []))
+        mapping = draft.get("columns", {})
+        problems += [f"{name}.{c}: not a column of the view" for c in mapping if c not in names]
+        columns, code_pairs = [], []
+        for column in names:
+            source, confidence, note = (list(mapping.get(column, [])) + [None, "none", ""])[:3] if column in mapping else (None, "none", "")
+            if source and (confidence not in LEVELS or (not source.startswith("$") and source.partition(".")[0] not in OPS)):
+                problems.append(f"{name}.{column}: bad source or confidence: {source!r} {confidence!r}")
+                source, confidence = None, "none"
+            entry = {"column": column, "source": expand(source) if source else None, "confidence": confidence,
+                     "note": note or "", "real_data": real(source) if source else None}
+            if entry["real_data"] == "missing":
+                problems.append(f"{name}.{column}: the source {source} is not in the real answer")
+            code_list = (draft.get("code_lists") or {}).get(column)
+            if code_list and (name, column) in pairs:
+                code_pairs.append({"value_column": pairs[(name, column)], "code_column": column, "system_code_name": code_list})
+                entry.update(source=CODES_OP + ".data[].codeId", confidence="likely", real_data=None,
+                             note=f"The code id of the list {code_list}, which the API spec names for {pairs[(name, column)]}.")
+            elif code_list:
+                problems.append(f"{name}.{column}: a code list is named, but the column is not the code column of a pair")
+            if column in key:
+                entry["primary_key"] = True
+            columns.append(entry)
+        aliases = sorted({c[0].partition(".")[0] for c in mapping.values() if c and c[0] and not c[0].startswith("$")} & set(OPS))
+        weak = [c["column"] for c in columns if c.get("primary_key") and c["confidence"] not in ("sure", "likely")]
+        views[name] = {
+            "one_row_is": draft.get("one_row_is", ""), "row_from": draft.get("row_from", ""),
+            "load": "no" if draft.get("load") == "no" else ("yes" if not weak else "not yet: a key column has no sure or likely source"),
+            "why_not": draft.get("why_not", ""),
+            "operations": {op_id(a): {"path": OPS[a][0], "calls": OPS[a][2]} for a in aliases},
+            "primary_key": key, "code_pairs": code_pairs,
+            "counts": dict(Counter(c["confidence"] for c in columns)),
+            "key_columns_without_sure_or_likely_source": weak,
+            "questions": draft.get("questions", []),
+            "columns": columns,
+        }
+    return {"generated": "2026-11-30", "status": "draft by a model: no owner answer yet, and no row is loaded from it",
+            "evidence": "real GET answers of the demo bank for customer 146020 and one of its loans that was paid out, saved in api_samples/",
+            "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
+            "problems_found_by_the_check": problems, "views": views}
+
+
+def report(data: dict) -> str:
+    lines = ["# Field map for the loan views and the BSPL code list (draft, 2026-11-30)", "",
+             "The full map is `field_map_loans.json`; `fm_loans.py` writes both files from the drafts in `map_loans/`. No row is loaded from this map yet.", "",
+             "A model drafted it from one real answer of each operation, for one demo customer and one loan that was paid out. Nobody who knows the bank has reviewed it.", "",
+             "| View | One row is | Columns | sure | likely | guess | none | Seen with a value | Can it load |", "|---|---|---|---|---|---|---|---|---|"]
+    for name, view in data["views"].items():
+        counts = view["counts"]
+        seen = sum(1 for c in view["columns"] if c["real_data"] == "seen")
+        can = view["load"] + (f": {view['why_not']}" if view["load"] == "no" and view["why_not"] else "")
+        lines.append(f"| `{name}` | {view['one_row_is']} | {len(view['columns'])} | {counts.get('sure', 0)} | {counts.get('likely', 0)} | {counts.get('guess', 0)} | {counts.get('none', 0)} | {seen} | {can} |")
+    lines += ["", "## Calls", ""] + [f"- `{op_id(a)}` (`{p}`): {calls}" for a, (p, _, calls) in OPS.items()]
+    lines += ["", "## Questions for the owner", ""]
+    for name, view in data["views"].items():
+        if view["questions"]:
+            lines += [f"### `{name}`", ""] + [f"- {q}" for q in view["questions"]] + [""]
+    if data["problems_found_by_the_check"]:
+        lines += ["## Problems the check found in the draft", ""] + [f"- {p}" for p in data["problems_found_by_the_check"]]
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    result = build()
+    (HERE / "field_map_loans.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
+    (HERE / "field_map_loans_report.md").write_text(report(result), encoding="utf-8", newline="\n")
+    for view_name, view_data in result["views"].items():
+        print(f"{view_name}: {view_data['counts']} | load: {view_data['load']} | weak keys: {view_data['key_columns_without_sure_or_likely_source']}")
+    print("problems:", len(result["problems_found_by_the_check"]), result["problems_found_by_the_check"][:8])

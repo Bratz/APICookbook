@@ -1,0 +1,93 @@
+{
+ "one_row_is": "One planned disbursement (tranche) of one loan, with its dates, status and amounts.",
+ "row_from": "DISB.moDisbursementSchedule[]",
+ "columns": {
+  "LOAN_REF": [
+   "$request.loanReference",
+   "likely",
+   "The path parameter of this call is named loanAccountNumber. Small doubt that it is the loan reference."
+  ],
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "DISB_TYPE_VAL": [
+   "DISB.moDisbursementSchedule[].disbursementType",
+   "likely",
+   "The column label says disbursement type, but its description talks about the purpose of the loan. DET.loan.disbursementType names the list d_DisbType; the DISB field does not."
+  ],
+  "DISB_SCHD_FROM_DATE": [
+   "DISB.moDisbursementSchedule[].disbursementFromDate",
+   "sure",
+   ""
+  ],
+  "DISB_SCHD_TO_DATE": [
+   "DISB.moDisbursementSchedule[].toDate",
+   "sure",
+   ""
+  ],
+  "DISB_STATUS_VAL": [
+   "DISB.moDisbursementSchedule[].disbursementStatus",
+   "sure",
+   "Real value 2 (Disbursed)."
+  ],
+  "ACTL_DISB_DATE": [
+   "DISB.moDisbursementSchedule[].dateOfActualDisbursement",
+   "sure",
+   ""
+  ],
+  "DISB_NUM": [
+   "DISB.moDisbursementSchedule[].disbursementNumber",
+   "sure",
+   "Key column."
+  ],
+  "DISB_CURRENCY": [
+   "DISB.moDisbursementSchedule[].disbursementCurrency",
+   "sure",
+   ""
+  ],
+  "TOTAL_DISBURSED_AMT": [
+   "DISB.moDisbursementSchedule[].totalDisbursedAmount",
+   "sure",
+   ""
+  ],
+  "DISBURSED_AMT": [
+   "DISB.moDisbursementSchedule[].disbursementAmount",
+   "guess",
+   "The label says total disbursed amount, which is already TOTAL_DISBURSED_AMT. The planned amount of the tranche is the only amount left over."
+  ],
+  "AMT_OF_ACTL_DSB": [
+   "DISB.moDisbursementSchedule[].actualDisbursmentAmount",
+   "sure",
+   ""
+  ],
+  "LOAN_AMOUNT": [
+   "LIST.loanListResponse[].approvedLoanAmt",
+   "likely",
+   "The approved loan amount, from the loan list. It could also mean the planned amount of the tranche."
+  ],
+  "BUSINESS_STATUS_VAL": [
+   "LIST.loanListResponse[].loanBusinessStatus",
+   "guess",
+   "The business status of the loan, not of the disbursement. The DISB answer has no business status."
+  ]
+ },
+ "code_lists": {
+  "DISB_STATUS_CODE": "d_DisbStatus",
+  "BUSINESS_STATUS_CODE": "d_LoanStatus"
+ },
+ "questions": [
+  "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?",
+  "Is the disbursement number counted per loan (1, 2, 3 for each loan)? The key needs that.",
+  "Which amount goes in DISBURSED_AMT and which in LOAN_AMOUNT: the planned tranche amount, the total disbursed, or the approved loan amount?",
+  "Is BUSINESS_STATUS_VAL the status of the loan, or a status of the disbursement that the API does not give?",
+  "No API field for DISB_FREQUENCY_VAL and MODE_OF_PAYMENT_VAL. May they stay empty?"
+ ],
+ "load": "yes"
+}

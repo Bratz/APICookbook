@@ -1,0 +1,204 @@
+{
+ "view": "LOAN_INTEREST_DETAILS_VIEW",
+ "primary_key": [
+  "LOAN_POS_ID",
+  "LOAN_POS_TYP_VAL",
+  "PRODUCT_ID",
+  "INTRST_CNDTN_NUM"
+ ],
+ "code_pairs": [],
+ "fields": [
+  {
+   "name": "LOAN_REF",
+   "datatype": "String",
+   "label": "Account Number",
+   "description": "Account Number provided to Customer based on Account Number Scheme. This can be same as BBAN or can be different also."
+  },
+  {
+   "name": "LOAN_POS_ID",
+   "datatype": "Integer",
+   "label": "Internal Reference for loan account",
+   "description": "All loan accounts are treated as product accounts in BaNCS. This defines the reference  sequence  assigned to loan accounts."
+  },
+  {
+   "name": "LOAN_POS_TYP_VAL",
+   "datatype": "Integer",
+   "label": "loan pos type value",
+   "description": "This is the account postype to derive whether its cash account , Loan account. This holds the numeric value."
+  },
+  {
+   "name": "LOAN_POS_TYP_CODE",
+   "datatype": "Integer",
+   "label": "Loan Pos type code",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "PRODUCT_ID",
+   "datatype": "Integer",
+   "label": "Product id",
+   "description": "Product id / instrument number"
+  },
+  {
+   "name": "PRODUCT_NAME",
+   "datatype": "String",
+   "label": "Product name",
+   "description": "Product name / Instrument Name"
+  },
+  {
+   "name": "INT_RT_VALID_FROM",
+   "datatype": "DateTime",
+   "label": "Interest rate valid from",
+   "description": "date from which the interest details effective from"
+  },
+  {
+   "name": "INT_RAT_REF_BASIS_VAL",
+   "datatype": "Integer",
+   "label": "Interest rate Reference Basis Value",
+   "description": "Interest rate Reference Basis Value"
+  },
+  {
+   "name": "INT_RAT_REF_BASIS_CODE",
+   "datatype": "Decimal",
+   "label": "Interest rate Reference Basis Code",
+   "description": "Interest rate Reference Basis Code"
+  },
+  {
+   "name": "INT_BAS_RT",
+   "datatype": "Decimal",
+   "label": "Base Rate",
+   "description": "Base rate applied to the loan account in percentage"
+  },
+  {
+   "name": "MRGN_RT",
+   "datatype": "Decimal",
+   "label": "Margin Rate",
+   "description": "Margin rate that is above or less than the base rate. This rate together with base rate will be the applicable interest rate"
+  },
+  {
+   "name": "NET_RT",
+   "datatype": "Decimal",
+   "label": "Net Rate",
+   "description": "base rate + or minus margin rate is the net rate applied"
+  },
+  {
+   "name": "TIERED_RATE_STRT_DT",
+   "datatype": "DateTime",
+   "label": "Start Date",
+   "description": "Tiered rate Start Date"
+  },
+  {
+   "name": "TIERED_RATE_END_DT",
+   "datatype": "DateTime",
+   "label": "End Date",
+   "description": "tiered rate End Date"
+  },
+  {
+   "name": "MIN_RT",
+   "datatype": "Decimal",
+   "label": "Minimum rate",
+   "description": "final rate applied should not go below this rate"
+  },
+  {
+   "name": "MAX_RT",
+   "datatype": "Decimal",
+   "label": "Maximum rate",
+   "description": "final rate applied should not go above this rate"
+  },
+  {
+   "name": "FLOOR_REF_RT",
+   "datatype": "Decimal",
+   "label": "Floor Ref Rate",
+   "description": "similar to minimum rate"
+  },
+  {
+   "name": "CAP_REF_RT",
+   "datatype": "Decimal",
+   "label": "Cap Ref Rate",
+   "description": "maximum rate that can be applied for the loan"
+  },
+  {
+   "name": "INTRST_CNDTN_NUM",
+   "datatype": "Integer",
+   "label": "Interest Condition Number",
+   "description": "Interest Condition Number"
+  },
+  {
+   "name": "TIER_NO",
+   "datatype": "Integer",
+   "label": "Tier number",
+   "description": "Tier number"
+  },
+  {
+   "name": "RATE_CATEGORY_VAL",
+   "datatype": "Integer",
+   "label": "rate category value",
+   "description": "rate category value"
+  },
+  {
+   "name": "RATE_CATEGORY_CODE",
+   "datatype": "Decimal",
+   "label": "rate category code",
+   "description": "Code id tto link system codes view to get the description of the value under column RATE_CATEGORY_VAL"
+  },
+  {
+   "name": "SUB_CATEGORY_VAL",
+   "datatype": "Integer",
+   "label": "sub category value",
+   "description": "sub category value"
+  },
+  {
+   "name": "SUB_CATEGORY_CODE",
+   "datatype": "Decimal",
+   "label": "sub category code",
+   "description": "Code id tto link system codes view to get the description of the value under column SUB_CATEGORY_VAL"
+  },
+  {
+   "name": "INTER_RATE_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "interest rate type value",
+   "description": "interest rate type value"
+  },
+  {
+   "name": "INTER_RATE_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "interest rate type code",
+   "description": "Code id tto link system codes view to get the description of the value under column INTER_RATE_TYPE_VAL"
+  },
+  {
+   "name": "NEXT_RESET_DATE",
+   "datatype": "DateTime",
+   "label": "next reset date",
+   "description": "next reset date"
+  },
+  {
+   "name": "LOAN_PRODUCT_OVERRIDE",
+   "datatype": "String",
+   "label": "loan product override",
+   "description": "loan product override"
+  },
+  {
+   "name": "LOAN_DISABLE",
+   "datatype": "String",
+   "label": "loan disable",
+   "description": "Loan Interest floor cap disabled Yes or NO"
+  },
+  {
+   "name": "AMOUNT_FROM",
+   "datatype": "Decimal",
+   "label": "amount from",
+   "description": "amount from"
+  },
+  {
+   "name": "AMOUNT_TO",
+   "datatype": "Decimal",
+   "label": "amount to",
+   "description": "amount to"
+  },
+  {
+   "name": "ABSOLUTE_FIXED",
+   "datatype": "String",
+   "label": "absolute fixed",
+   "description": "absolute fixed"
+  }
+ ]
+}

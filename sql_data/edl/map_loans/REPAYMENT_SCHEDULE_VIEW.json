@@ -1,0 +1,107 @@
+{
+ "one_row_is": "One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid.",
+ "row_from": "SCH.repaymentEvents[]",
+ "columns": {
+  "LOAN_REF": [
+   "SCH.loanDetails.loanRef",
+   "sure",
+   ""
+  ],
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "RPYMNT_ID": [
+   "$invented.row_number",
+   "guess",
+   "Key column with no API field. The load job numbers the instalments of a loan in due date order."
+  ],
+  "EVENT_ID": [
+   "$invented.row_number",
+   "guess",
+   "Key column with no API field. The load job must make a value; a fixed 0 would also keep the key unique."
+  ],
+  "REP_INST_STATUS_VAL": [
+   "SCH.repaymentEvents[].status",
+   "sure",
+   "Real value 1 (Not Paid)."
+  ],
+  "REP_INST_DATE": [
+   "SCH.repaymentEvents[].dueDt",
+   "sure",
+   "The due date after the holiday calendar."
+  ],
+  "ORIGNL_DUE_DT": [
+   "SCH.repaymentEvents[].originalDueDt",
+   "sure",
+   ""
+  ],
+  "PRJCTD_INTRST_DUE_AMT": [
+   "SCH.repaymentEvents[].projectedIntAmt",
+   "sure",
+   ""
+  ],
+  "REP_INST_AMT": [
+   "SCH.repaymentEvents[].installmentAmt",
+   "sure",
+   ""
+  ],
+  "PRIN_DUE_AMT": [
+   "SCH.repaymentEvents[].principalAmt",
+   "likely",
+   "Projected principal part of the instalment. EXP_PRIN_AMT has the same description, so the two could be swapped."
+  ],
+  "EXP_PRIN_AMT": [
+   "SCH.repaymentEvents[].expectedPrincipal",
+   "guess",
+   "The spec calls the field EXPCTD_PROD_BAL, which reads as a balance, not a part of the instalment. Real value 0.0."
+  ],
+  "PRIN_PAID_AMT": [
+   "SCH.repaymentEvents[].principalPaid",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ],
+  "INT_DUE": [
+   "SCH.repaymentEvents[].interestDue",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ],
+  "INT_PAID": [
+   "SCH.repaymentEvents[].interestPaid",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ],
+  "PNL_INT_DUE": [
+   "SCH.repaymentEvents[].penalDueAmount",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ],
+  "PNL_INT_PAID": [
+   "SCH.repaymentEvents[].penalPaid",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ],
+  "PAID_DATE": [
+   "SCH.repaymentEvents[].paidDt",
+   "likely",
+   "Empty in the demo data, so the data type is not checked."
+  ]
+ },
+ "code_lists": {
+  "REP_INST_STATUS_CODE": "d_RpymntEvnt"
+ },
+ "questions": [
+  "RPYMNT_ID and EVENT_ID are key columns with no API field. May the load job put the instalment number in RPYMNT_ID and 0 in EVENT_ID?",
+  "An invented instalment number changes when the loan is rescheduled. Is that acceptable, or must the real repayment id come from another API?",
+  "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?",
+  "Which column takes principalAmt and which takes expectedPrincipal: PRIN_DUE_AMT or EXP_PRIN_AMT?",
+  "No API field for charges, insurance and the currencies. May DUE_CCY and REPAYMENT_CCY take the loan currency?"
+ ],
+ "load": "yes"
+}

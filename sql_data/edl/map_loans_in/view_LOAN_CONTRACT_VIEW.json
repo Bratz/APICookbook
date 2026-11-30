@@ -1,0 +1,812 @@
+{
+ "view": "LOAN_CONTRACT_VIEW",
+ "primary_key": [
+  "LOAN_POS_ID",
+  "LOAN_POS_TYP_VAL",
+  "PRODUCT_ID",
+  "ACCOUNT_SUB_ID",
+  "ACNT_POS_TYPE",
+  "ACNT_POS_ID"
+ ],
+ "code_pairs": [],
+ "fields": [
+  {
+   "name": "LOAN_REF",
+   "datatype": "String",
+   "label": "Account Number",
+   "description": "Account Number provided to Customer based on Account Number Scheme. This can be same as BBAN or can be different also."
+  },
+  {
+   "name": "LOAN_POS_ID",
+   "datatype": "Integer",
+   "label": "Internal Reference for loan account",
+   "description": "All loan accounts are treated as product accounts in BaNCS. This defines the reference  sequence  assigned to loan accounts."
+  },
+  {
+   "name": "LOAN_POS_TYP_VAL",
+   "datatype": "Integer",
+   "label": "Internal Reference for loan type code value",
+   "description": "This is the loan account postype to derive whether its cash account , Loan account. This holds the numeric value."
+  },
+  {
+   "name": "LOAN_POS_TYP_CODE",
+   "datatype": "Decimal",
+   "label": "Internal Reference for loan type code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "ACCOUNT_REF",
+   "datatype": "String",
+   "label": "Account Reference",
+   "description": "Loan account number from account table"
+  },
+  {
+   "name": "PARTY_ID",
+   "datatype": "Integer",
+   "label": "Party id",
+   "description": "customer Number that uniquely identifies a customer in the bank."
+  },
+  {
+   "name": "ACCOUNT_NAME",
+   "datatype": "String",
+   "label": "Account Name",
+   "description": "Account Name"
+  },
+  {
+   "name": "STATUS_VAL",
+   "datatype": "Integer",
+   "label": "Status Value",
+   "description": "Loan account Status Value"
+  },
+  {
+   "name": "STATUS_CODE",
+   "datatype": "Decimal",
+   "label": "Status code",
+   "description": "Code id to link system codes view to get the description for the values under column STATUS_VAL"
+  },
+  {
+   "name": "PRODUCT_ID",
+   "datatype": "Integer",
+   "label": "Product",
+   "description": "Product id under which the loan account is being opened"
+  },
+  {
+   "name": "PRODUCT_NAME",
+   "datatype": "String",
+   "label": "Product name",
+   "description": "Product Name"
+  },
+  {
+   "name": "JOINT_HOLDER",
+   "datatype": "String",
+   "label": "Joint holder",
+   "description": "Joint loan account holder Yes OR no"
+  },
+  {
+   "name": "LINKED_ACCOUNT",
+   "datatype": "String",
+   "label": "Linked Account",
+   "description": "Linked account Yes or NO"
+  },
+  {
+   "name": "LIMIT_NO",
+   "datatype": "String",
+   "label": "Limit Number",
+   "description": "Limit Number"
+  },
+  {
+   "name": "OLD_ACT_NO",
+   "datatype": "String",
+   "label": "Old Account Number",
+   "description": "old account number in case of migrated account"
+  },
+  {
+   "name": "LN_STATUS_VAL",
+   "datatype": "Integer",
+   "label": "Loan Status Value",
+   "description": "Loan Status Value"
+  },
+  {
+   "name": "LN_STATUS_CODE",
+   "datatype": "Decimal",
+   "label": "Loan Status Code",
+   "description": "Code id to link system codes view to get the description for the values under column LN_STATUS_VAL"
+  },
+  {
+   "name": "BRANCH_CODE",
+   "datatype": "String",
+   "label": "Branch Number",
+   "description": "Branch Number"
+  },
+  {
+   "name": "BRANCH_NAME",
+   "datatype": "String",
+   "label": "Branch Name",
+   "description": "Branch Name"
+  },
+  {
+   "name": "SNCTION_DATE",
+   "datatype": "DateTime",
+   "label": "Sanction Date",
+   "description": "date on which the loan got sanctioned"
+  },
+  {
+   "name": "NXT_REVIEW_DATE",
+   "datatype": "DateTime",
+   "label": "Next Review Date",
+   "description": "Next review date of the credit facility"
+  },
+  {
+   "name": "BPI_METHOD",
+   "datatype": "Integer",
+   "label": "BPI method",
+   "description": "BPI Method"
+  },
+  {
+   "name": "NXT_INT_CAP_DATE",
+   "datatype": "DateTime",
+   "label": "Next Interest Capitalization Date",
+   "description": "next date on which the interest accrued will get capitalized"
+  },
+  {
+   "name": "ORGL_EFF_INT_RT_OR_APPL_PRD_RT",
+   "datatype": "Decimal",
+   "label": "Original EIR/APR",
+   "description": "Original Effective Interest Rate or Actual Product rate"
+  },
+  {
+   "name": "CURNT_EFF_INT_RT_OR_APPL_PRD_RT",
+   "datatype": "Decimal",
+   "label": "Current EIR/APR",
+   "description": "Current Effective Interest Rate or Actual Product rate"
+  },
+  {
+   "name": "ACNT_POS_TYP_VAL",
+   "datatype": "Integer",
+   "label": "Account Type Internal Code value",
+   "description": "This is the account postype to derive whether its cash account , Loan account. This holds the numeric value."
+  },
+  {
+   "name": "ACNT_POS_TYP_CODE",
+   "datatype": "Decimal",
+   "label": "Account Type Internal Code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "APLCTN_NUM",
+   "datatype": "String",
+   "label": "Application ID",
+   "description": "Application Id associated with the loan. Usually sent by the Loan origination Systems."
+  },
+  {
+   "name": "TOTAL_REPAY_AMT",
+   "datatype": "Decimal",
+   "label": "Total repayment amount",
+   "description": "Total Amount Payable: Total projected amount payable by the customer comprising principal, fees and interest calculated during Loan Creation"
+  },
+  {
+   "name": "TENOR_UNIT_VAL",
+   "datatype": "Integer",
+   "label": "Tenor unit code value",
+   "description": "Tenor unit code value"
+  },
+  {
+   "name": "START_DATE",
+   "datatype": "DateTime",
+   "label": "Start date",
+   "description": "Loan Start Date. This is the start date of loan period in the application. If the Loan term is 30 years then this is the start date for the term, based on which the maturity date is drawn. The Loan Start Date can be the current date, a back date or a future date. In case of current date and back date, the account is activated as soon as the account is authorized. In case of future date, the account is activated on the future date. ISO 8601 Format  YYYY-MM-DD"
+  },
+  {
+   "name": "REPAY_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Repayment type code value",
+   "description": "Repayment Type Associated with loan. This defines the pattern of the repayment schedule. Values can be : 1: EMI i.e. Installment amount is to be paid equally at the pre-defined frequency such as monthly, quarterly, half-yearly and yearly. 3 : Interest Only i.e. The principal is paid at the end of the tenure and the interest is paid as per schedule at the pre-defined frequency. 4 : Negotiated i.e. Both dates and installment amounts are flexible and set as per the loan contract drawn with customer 5: Balloon i.e. Both principal and interest are paid at the end of the tenure 6: Fixed Principal i.e. fixed amount paid periodically over the amortization period."
+  },
+  {
+   "name": "REPAY_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Repayment type code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "REPAY_DAY",
+   "datatype": "DateTime",
+   "label": "Repayment day",
+   "description": "Loan Repayment Date"
+  },
+  {
+   "name": "REPAY_APRPRTN_MTHD_VAL",
+   "datatype": "Integer",
+   "label": "Repayment Appropriation Method code value",
+   "description": "Repayment Appropriation Method. This  defines the logic used for apportioning repayment amount. Derived from product parameter setup. Example: PIC(Principal first, then Interest and charge as last), IPC,etc  The numeric value corresponding to repayment appropriation method is stored here"
+  },
+  {
+   "name": "REPAY_APRPRTN_MTHD_CODE",
+   "datatype": "Integer",
+   "label": "Repayment Appropriation Metho code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "REGEN_OPTION",
+   "datatype": "String",
+   "label": "Repayment Schedule Regeneration Option",
+   "description": "Repayment Schedule Generation Option"
+  },
+  {
+   "name": "REGEN_BAL_OPTION",
+   "datatype": "Integer",
+   "label": "Repayment Schedule Regeneration Balance Option",
+   "description": "Which balance to consider when repayment schedule is regenerated for reschedule/restructure"
+  },
+  {
+   "name": "PRINC_REPAY_FREQ_VAL",
+   "datatype": "Integer",
+   "label": "Principal frequency repay code value",
+   "description": "The frequency at which at which  the principal amount is to be paid. It can be quarterly, monthly, half yearly or yearly."
+  },
+  {
+   "name": "PRINC_REPAY_FREQ_CODE",
+   "datatype": "String",
+   "label": "Principal frequency repay code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "PORTFOLIO_NUM",
+   "datatype": "Integer",
+   "label": "Portfolio number",
+   "description": "Defines the portfolio number to which this account belongs. This portfolio can hold multiple accounts."
+  },
+  {
+   "name": "PENAL_RATE_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Penal Rate type Value",
+   "description": "Penal Rate type Value like 1=fixed, 2= FixedFloating, 3= FloatFloating"
+  },
+  {
+   "name": "PENAL_RATE_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Penal Rate type Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PENAL_RATE_TYPE_VAL"
+  },
+  {
+   "name": "ENTITY_ID",
+   "datatype": "String",
+   "label": "Operational unit of loan",
+   "description": "The operational unit in which the account is opened."
+  },
+  {
+   "name": "MRTRM_PRD_FREQ_VAL",
+   "datatype": "Integer",
+   "label": "Moratorium frequency unit Code ID",
+   "description": "Moratorium period value. E.g. if moratorium is provided for 3 months period then it contains the value as 3."
+  },
+  {
+   "name": "MRTRM_PRD_FREQ_CODE",
+   "datatype": "Decimal",
+   "label": "Moratorium frequency unit Code value",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "MRTRM_END_DATE",
+   "datatype": "DateTime",
+   "label": "Moratorium End Date",
+   "description": "The end date of the moratorium which is derived by the system."
+  },
+  {
+   "name": "LOAN_VARIANT_VAL",
+   "datatype": "Integer",
+   "label": "Loan variant Code value",
+   "description": "Variant of Term Loans e.g. Discounted Loan, Callable Loans etc."
+  },
+  {
+   "name": "LOAN_VARIANT_CODE",
+   "datatype": "Decimal",
+   "label": "Loan variant Code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "LOAN_SIGNED_DT",
+   "datatype": "DateTime",
+   "label": "Loan Signed Date",
+   "description": "Date on which loan contract is officially signed between borrower and lender"
+  },
+  {
+   "name": "LOAN_RESIDUAL_AMT",
+   "datatype": "Decimal",
+   "label": "Amortization Amount",
+   "description": "Amortization Amount. This is the principal amount paid at fixed duration as part of loan repayment. Customer can repay at regular frequencies like monthly, quarterly etc."
+  },
+  {
+   "name": "LOAN_PURPOSE_VAL",
+   "datatype": "Integer",
+   "label": "Purpose code value",
+   "description": "Purpose code of the loan. This is a system code value which determines the purpose of the loan. Example: Loan for renovation, down payment purpose etc"
+  },
+  {
+   "name": "LOAN_PURPOSE_CODE",
+   "datatype": "Decimal",
+   "label": "Purpose code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "LOAN_SUB_PURPOSE_VAL",
+   "datatype": "Integer",
+   "label": "SUB Purpose code Value",
+   "description": "Loan sub purpose code value"
+  },
+  {
+   "name": "LOAN_SUB_PURPOSE_CODE",
+   "datatype": "Decimal",
+   "label": "Sub Purpose Code",
+   "description": "Code id tto link system codes view to get the description of the value under column LOAN_SUB_PURPOSE_VAL"
+  },
+  {
+   "name": "LOAN_OPERATION_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Domain Values of Loan type",
+   "description": "Domain Values of Loan type"
+  },
+  {
+   "name": "LOAN_OPERATION_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Domain Code of Loan type",
+   "description": "Code id tto link system codes view to get the description of the value under columnLOAN_OPERATION_TYPE_VAL"
+  },
+  {
+   "name": "LOAN_OPERATION_SUB_TYP_VAL",
+   "datatype": "Integer",
+   "label": "Domain Values of Operation Sub type",
+   "description": "Domain Values of Operation Sub type"
+  },
+  {
+   "name": "LOAN_OPERATION_SUB_TYP_CODE",
+   "datatype": "Decimal",
+   "label": "Domain Code of Operation Sub Type",
+   "description": "Code id tto link system codes view to get the description of the value under column LOAN_OPERATION_SUB_TYP_VAL"
+  },
+  {
+   "name": "LOAN_LIMIT_ID",
+   "datatype": "Integer",
+   "label": "Loan limit ID",
+   "description": "Describes the limit ID linked to the loan"
+  },
+  {
+   "name": "AVAILABLE_PARENT_LMT_BALANCE",
+   "datatype": "Decimal",
+   "label": "Available Parent Limit Balance",
+   "description": "balance in the parent limit linked to this loan account"
+  },
+  {
+   "name": "LOAN_INSTRMNT_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Account Instrument Type Code value",
+   "description": "Instrument type associated with account. These are parameterized in the system.  It holds the numeric value describing type of instrument."
+  },
+  {
+   "name": "LOAN_INSTRMNT_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Account Instrument Type Code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "LOAN_FACILITY_KEYWORD_VAL",
+   "datatype": "Integer",
+   "label": "Loan Facility Keyword Value",
+   "description": "Loan Facility Keyword Value"
+  },
+  {
+   "name": "LOAN_FACILITY_KEYWORD_CODE",
+   "datatype": "Decimal",
+   "label": "Loan Facility Keyword Code",
+   "description": "Loan Facility Keyword Code"
+  },
+  {
+   "name": "CREDIT_STRT_DT",
+   "datatype": "DateTime",
+   "label": "Credit Start Date",
+   "description": "Credit facility start date"
+  },
+  {
+   "name": "CUST_LMT_REF",
+   "datatype": "Integer",
+   "label": "Customer Limit Reference",
+   "description": "customer limit reference number"
+  },
+  {
+   "name": "SANCTION_AUTHORITY_VAL",
+   "datatype": "Integer",
+   "label": "Saction Authority Value",
+   "description": "Saction Authority Value"
+  },
+  {
+   "name": "SANCTION_AUTHORITY_CODE",
+   "datatype": "Decimal",
+   "label": "Sanction Authority Code",
+   "description": "Code id tto link system codes view to get the description of the value under column SANCTION_AUTHORITY_VAL"
+  },
+  {
+   "name": "SANCTIONED_BRANCH",
+   "datatype": "String",
+   "label": "Sanctioned Branch",
+   "description": "loan sanctioned branch"
+  },
+  {
+   "name": "ROLLOVER_ALLOWED",
+   "datatype": "String",
+   "label": "Rollover Allowed",
+   "description": "is Rollover is allowed"
+  },
+  {
+   "name": "ROLLOVER_CONDITION_VAL",
+   "datatype": "Integer",
+   "label": "Rollover Condition Value",
+   "description": "Rollover Condition Value"
+  },
+  {
+   "name": "ROLLOVER_CONDITION_CODE",
+   "datatype": "Decimal",
+   "label": "Rollover Condition Code",
+   "description": "Code id tto link system codes view to get the description of the value under column ROLLOVER_CONDITION_VAL"
+  },
+  {
+   "name": "ROLLOVER_CONDITION_VALUE",
+   "datatype": "Decimal",
+   "label": "Condition Value",
+   "description": "Loan account rollover Conditon value"
+  },
+  {
+   "name": "ROLLOVER_CONDITION_AMOUNT",
+   "datatype": "Decimal",
+   "label": "Condition Amount",
+   "description": "Loan account rollover Conditon amount"
+  },
+  {
+   "name": "LOAN_CURCODE",
+   "datatype": "String",
+   "label": "currency of account",
+   "description": "Currency of account. ISO format 4217"
+  },
+  {
+   "name": "LOAN_AMOUNT_APPROVED",
+   "datatype": "Decimal",
+   "label": "Amount approved",
+   "description": "Approved loan amount. After the review by credit team either the full amount is approved or only partial amount is approved. This attribute identifies the amount of loan actually approved"
+  },
+  {
+   "name": "LOAN_AMOUNT_APPLIED",
+   "datatype": "Decimal",
+   "label": "Amount applied",
+   "description": "Loan amount applied for. This can be different from loan sanctioned amount."
+  },
+  {
+   "name": "INIT_TOTAL_INSTALMENT_NUM",
+   "datatype": "Integer",
+   "label": "Total number of installments",
+   "description": "Number of installment as per the repayment schedule of loan account"
+  },
+  {
+   "name": "INIT_PRINC_REPAY_START_DT",
+   "datatype": "DateTime",
+   "label": "Initial Principal Repayment start date",
+   "description": "Start date of Principal Repayment. While approving the loan after discussion with customer the first date when principal repayment would be done is decided upon. ISO 8601 Format  YYYY-MM-DD"
+  },
+  {
+   "name": "INIT_LAST_INSTALMENT_DATE",
+   "datatype": "DateTime",
+   "label": "Initial Last Instalment date",
+   "description": "Loan initial last instalment date"
+  },
+  {
+   "name": "INIT_INTRST_REPAY_START_DT",
+   "datatype": "DateTime",
+   "label": "Start date of Interest Repayment",
+   "description": "Start date of Interest Repayment. The first date of interest payment based on which the schedule is drawn ISO 8601 Format  YYYY-MM-DD"
+  },
+  {
+   "name": "GRACE_DAYS",
+   "datatype": "Integer",
+   "label": "Grace days",
+   "description": "Describes the number of days for which grace is provided. In case of non payment of loan, this defines the period for which penal interest will not be applied. E.g. if grace period is 5 days and customer is 4 days late for repayment, then penal interest will not be calculated. But if customer pays after 6 days then for whole 6 days penal interest will be applied."
+  },
+  {
+   "name": "DEBIT_RATE_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Interest repay type code value",
+   "description": "Interest Rate Type associated with Loan. Fixed: For entire duration of loan interest rate is same. Floating: Interest rate changes based on market conditions. Interest Reset: Interest rate fixed for specific period of time. This is defaulted from the product parameter. However, they can be overridden at the account level."
+  },
+  {
+   "name": "DEBIT_RATE_TYPE_CODE",
+   "datatype": "Integer",
+   "label": "Interest repay type code ID",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "COLLATERAL_LINKED",
+   "datatype": "String",
+   "label": "Collateral Linked Flag",
+   "description": "Indicates is there any collateral linked to the loan account"
+  },
+  {
+   "name": "MATURITY_DATE",
+   "datatype": "DateTime",
+   "label": "Maturity date",
+   "description": "Defines the date on which account is closed. Loan could be closed after completing the full term or even earlier in case of pre closure. This is the date when loan is closed in system.  ISO 8601 Format  YYYY-MM-DD."
+  },
+  {
+   "name": "CLOSED_DATE",
+   "datatype": "DateTime",
+   "label": "Closed date",
+   "description": "closed date"
+  },
+  {
+   "name": "CANCELLATION_DATE",
+   "datatype": "DateTime",
+   "label": "Cancellation date",
+   "description": "Loan Cancellation Date. Loan application can be cancelled  any time during the life of loan before disbursement. ISO 8601 Format  YYYY-MM-DD."
+  },
+  {
+   "name": "APR",
+   "datatype": "Decimal",
+   "label": "Actual Product Rate",
+   "description": "Loan actual product rate"
+  },
+  {
+   "name": "APPROVED_BY",
+   "datatype": "Integer",
+   "label": "Loan Approval By",
+   "description": "Loan is approved by user"
+  },
+  {
+   "name": "APPROVAL_DATE",
+   "datatype": "DateTime",
+   "label": "Loan approval date",
+   "description": "Loan Approval Date. The date when loan is approved by loan officer"
+  },
+  {
+   "name": "ACCOUNT_SUB_ID",
+   "datatype": "Integer",
+   "label": "Account sub id",
+   "description": "Account sub id"
+  },
+  {
+   "name": "ACNT_POS_TYPE",
+   "datatype": "Integer",
+   "label": "account pos type",
+   "description": "This is the account postype to derive whether its cash account , Loan account. This holds the numeric value."
+  },
+  {
+   "name": "ACNT_POS_ID",
+   "datatype": "Integer",
+   "label": "account pos id",
+   "description": "All loan accounts are treated as product accounts in BaNCS. This defines the reference  sequence  assigned to loan accounts."
+  },
+  {
+   "name": "SECURED_LOAN_VAL",
+   "datatype": "Integer",
+   "label": "Secured Loan Value",
+   "description": "Secured Loan Value"
+  },
+  {
+   "name": "SECURED_LOAN_CODE",
+   "datatype": "Decimal",
+   "label": "Secured Loan Code",
+   "description": "Code id tto link system codes view to get the description of the value under column SECURED_LOAN_VAL"
+  },
+  {
+   "name": "PRIROTY_SECTOR_VAL",
+   "datatype": "Integer",
+   "label": "Priority Sector Value",
+   "description": "Priority Sector Value"
+  },
+  {
+   "name": "PRIROTY_SECTOR_CODE",
+   "datatype": "Decimal",
+   "label": "Priority Sector Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PRIROTY_SECTOR_VAL"
+  },
+  {
+   "name": "PRIORTY_CLASSIFICATION_VAL",
+   "datatype": "Integer",
+   "label": "Priority Classification Value",
+   "description": "Priority Classification Value"
+  },
+  {
+   "name": "PRIORTY_CLASSIFICATION_CODE",
+   "datatype": "Decimal",
+   "label": "Priority Classification Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PRIORTY_CLASSIFICATION_VAL"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_1_VAL",
+   "datatype": "Integer",
+   "label": "Priority Sub Classification 1 Value",
+   "description": "Priority Sub Classification 1 Value"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_1_CODE",
+   "datatype": "Decimal",
+   "label": "Priority Sub Classification 1 Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PRIORTY_SUB_CLASSIFICATON_1_VAL"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_2_VAL",
+   "datatype": "Integer",
+   "label": "Priority Sub Classification 2 Value",
+   "description": "Priority Sub Classification 2 Value"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_2_CODE",
+   "datatype": "Decimal",
+   "label": "Priority Sub Classification 2 Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PRIORTY_SUB_CLASSIFICATON_2_VAL"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_3_VAL",
+   "datatype": "Integer",
+   "label": "Priority Sub Classification 3 Value",
+   "description": "Priority Sub Classification 3 Value"
+  },
+  {
+   "name": "PRIORTY_SUB_CLASSIFICATON_3_CODE",
+   "datatype": "Decimal",
+   "label": "Priority Sub Classification 3 Code",
+   "description": "Code id tto link system codes view to get the description of the value under column PRIORTY_SUB_CLASSIFICATON_3_VAL"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Weaker Section Type Value",
+   "description": "Weaker Section Type Value"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Weaker Section Type Code",
+   "description": "Code id tto link system codes view to get the description of the value under column WEAKER_SECTION_TYPE_VAL"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_1_VAL",
+   "datatype": "Integer",
+   "label": "Weaker Section Subtype 1 Value",
+   "description": "Weaker Section Subtype 1 Value"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_1_CODE",
+   "datatype": "Decimal",
+   "label": "Weaker Section Subtype 1 Code",
+   "description": "Code id tto link system codes view to get the description of the value under column WEAKER_SECTION_TYPE_1_VAL"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_2_VAL",
+   "datatype": "Integer",
+   "label": "Weaker Section Subtype 2 Value",
+   "description": "Weaker Section Subtype 2 Value"
+  },
+  {
+   "name": "WEAKER_SECTION_TYPE_2_CODE",
+   "datatype": "Decimal",
+   "label": "Weaker Section Subtype 2 Code",
+   "description": "Code id tto link system codes view to get the description of the value under column WEAKER_SECTION_TYPE_2_VAL"
+  },
+  {
+   "name": "SYNDICATION_FLAG",
+   "datatype": "String",
+   "label": "Syndication Flag",
+   "description": "Syndication Flag"
+  },
+  {
+   "name": "ARRANGEMENT_ID",
+   "datatype": "String",
+   "label": "Arrangement Id",
+   "description": "Arrangement Id"
+  },
+  {
+   "name": "ARRANGEMENT_NAME",
+   "datatype": "String",
+   "label": "Arrangement Name",
+   "description": "Arrangement Name"
+  },
+  {
+   "name": "SYNDICATION_STATUS",
+   "datatype": "Integer",
+   "label": "Status",
+   "description": "Status"
+  },
+  {
+   "name": "ROLE_OF_BANK",
+   "datatype": "Integer",
+   "label": "Role Of Bank",
+   "description": "Role Of Bank"
+  },
+  {
+   "name": "GOVT_SCHEME_ID",
+   "datatype": "Integer",
+   "label": "Govt Scheme Identifier",
+   "description": "Identification that indicates the government Scheme"
+  },
+  {
+   "name": "REP_FRQ_VAL",
+   "datatype": "Integer",
+   "label": "Repayment Frequency Value",
+   "description": "Repayment Frequency Value"
+  },
+  {
+   "name": "REP_FRQ_CODE",
+   "datatype": "Integer",
+   "label": "Repayment Frequency Code",
+   "description": "Code id tto link system codes view to get the description of the value under column REP_FRQ_VAL"
+  },
+  {
+   "name": "REP_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Repayment Type Va;ie",
+   "description": "Repayment Type Value"
+  },
+  {
+   "name": "DM_USERID",
+   "datatype": "Integer",
+   "label": "DM USER ID",
+   "description": "DM USER ID"
+  },
+  {
+   "name": "REP_TYPE_CODE",
+   "datatype": "Integer",
+   "label": "Repayment Type Code",
+   "description": "Code id tto link system codes view to get the description of the value under column REP_TYPE_VAL"
+  },
+  {
+   "name": "MRTRM_PRD_VAL",
+   "datatype": "Integer",
+   "label": "moratorium period value",
+   "description": "moratorium period value"
+  },
+  {
+   "name": "NEXT_INSTALLMENT_AMOUNT",
+   "datatype": "Decimal",
+   "label": "next installment amount",
+   "description": "next installment amount"
+  },
+  {
+   "name": "SANCTIONED_BY",
+   "datatype": "String",
+   "label": "Sanctioned By",
+   "description": "Loan sanctioned by"
+  },
+  {
+   "name": "MORATORIUM_TYPE_CODE",
+   "datatype": "Decimal",
+   "label": "Moratorium type code",
+   "description": "Code id to link system codes view to get the description for values under column MORATORIUM_TYPE_VAL"
+  },
+  {
+   "name": "MORATORIUM_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "moratorium type value",
+   "description": "moratorium type value"
+  },
+  {
+   "name": "MORATORIUM_REQUIRED",
+   "datatype": "String",
+   "label": "Moratorium required",
+   "description": "Moratorium required yes or no flag"
+  },
+  {
+   "name": "CUST_DECEASED",
+   "datatype": "Integer",
+   "label": "customer deceased",
+   "description": "Customer deceased Yes or no flag"
+  },
+  {
+   "name": "LOAN_TNR_PRD_FREQ_VAL",
+   "datatype": "Integer",
+   "label": "Loan turnover period frequency value",
+   "description": "Loan turnover period frequency value"
+  },
+  {
+   "name": "LOAN_TNR_PRD_FREQ_CODE",
+   "datatype": "Decimal",
+   "label": "Loan turnover period frequency code",
+   "description": "Code id to link system codes view to get the description for values under column LOAN_TNR_PRD_FREQ_VAL"
+  }
+ ]
+}

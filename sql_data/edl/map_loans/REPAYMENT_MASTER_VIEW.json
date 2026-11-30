@@ -1,0 +1,80 @@
+{
+ "one_row_is": "One repayment made on one loan (one payment transaction).",
+ "row_from": "HIST.loanrepaymentHistory[]",
+ "columns": {
+  "LOAN_REF": [
+   "HIST.loanrepaymentHistory[].loanAccountReference",
+   "sure",
+   ""
+  ],
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "likely",
+   "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm."
+  ],
+  "EVENT_ID": [
+   "$invented.row_number",
+   "guess",
+   "Key column with no API field. The load job numbers the repayments of a loan."
+  ],
+  "TRANSACTION_REFERENCE": [
+   "HIST.loanrepaymentHistory[].transactionReference",
+   "guess",
+   "Real value 10172. The same field also fills TXN_POS_NUM; the EDL text may be the pair 271-10172."
+  ],
+  "TXN_POS_NUM": [
+   "HIST.loanrepaymentHistory[].transactionReference",
+   "likely",
+   "Real value 10172, a number. Current accounts show the pair as 271-10167 (type, dash, id)."
+  ],
+  "TXN_POS_TYP": [
+   "HIST.loanrepaymentHistory[].transactionType",
+   "likely",
+   "Real value 271."
+  ],
+  "REPAYMENT_DATE": [
+   "HIST.loanrepaymentHistory[].valueDate",
+   "guess",
+   "Value date and execution date are the same in the demo row, so the two date columns could be swapped."
+  ],
+  "TRANSACTION_DATE": [
+   "HIST.loanrepaymentHistory[].executionDate",
+   "likely",
+   ""
+  ],
+  "REPAY_AMOUNT": [
+   "HIST.loanrepaymentHistory[].repaymentAmount",
+   "sure",
+   ""
+  ],
+  "REPAY_CURRENCY": [
+   "HIST.loanrepaymentHistory[].currency",
+   "sure",
+   ""
+  ],
+  "STATUS_VAL": [
+   "HIST.loanrepaymentHistory[].status",
+   "guess",
+   "Real value 3. The spec only says Status and names no list. It could also be TXN_BUSINESS_STATUS_VAL."
+  ],
+  "REPAYMENT_ACCOUNT_REF": [
+   "HIST.loanrepaymentHistory[].debitAccountReference",
+   "likely",
+   "Empty in the demo data."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "EVENT_ID is a key column with no API field. May the load job number the repayments of a loan, and is HIST transactionReference a better key?",
+  "Does HIST status fill STATUS_VAL or TXN_BUSINESS_STATUS_VAL, and which code list does it use?",
+  "Is REPAYMENT_DATE the value date and TRANSACTION_DATE the execution date?",
+  "Does TRANSACTION_REFERENCE hold 10172 or the pair 271-10172?",
+  "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?"
+ ],
+ "load": "yes"
+}

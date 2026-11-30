@@ -1,0 +1,12 @@
+{
+ "one_row_is": "One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges.",
+ "row_from": "none",
+ "columns": {},
+ "code_lists": {},
+ "questions": [
+  "Which API shows how one repayment was split over instalments, with the transaction pos number? The schedule gives amounts per instalment and the history gives payments, but nothing links them.",
+  "If no such API exists, is this view needed, since REPAYMENT_SCHEDULE_VIEW already holds due and paid amounts per instalment?"
+ ],
+ "load": "no",
+ "why_not": "It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field."
+}

@@ -1,0 +1,117 @@
+{
+  "one_row_is": "The balances of one loan on one day, one column for each balance part (principal, interest, penal, charges).",
+  "row_from": "DIS",
+  "columns": {
+    "LOAN_REF": [
+      "$request.loanReference",
+      "sure",
+      "DIS does not give the loan reference back."
+    ],
+    "LOAN_POS_ID": [
+      "DIS.loanBalanceDetails.writeOffDetails.loanId",
+      "likely",
+      "Same choice as in the other views: loanId, not the account position."
+    ],
+    "LOAN_POS_TYP_VAL": [
+      "DIS.loanBalanceDetails.writeOffDetails.loanIdType",
+      "likely",
+      "The type that goes with loanId (12). The spec text points to d_PosTyp but not in the fixed form, so no code list is given."
+    ],
+    "BAL_TYPE": [
+      "$invented.row_number",
+      "guess",
+      "Key column with no API field and no description."
+    ],
+    "EVNT_ID": [
+      "DIS.loanBalanceDetails.writeOffDetails.loanEventId",
+      "likely",
+      "Value 0 in the demo data."
+    ],
+    "BAL_SEQ_ID": [
+      "DIS.loanBalanceDetails.writeOffDetails.sequenceId",
+      "likely",
+      "Value 0 in the demo data."
+    ],
+    "CURRENCY": [
+      "DIS.loanBalanceDetails.currency",
+      "sure",
+      ""
+    ],
+    "BALANCE_DATE": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceDate",
+      "likely",
+      "Taken from the list items. It could fill REPORTING_DATE just as well."
+    ],
+    "GROSS_LOAN_BALANCE": [
+      "DET.loanDetails.loanBalance",
+      "likely",
+      "LIST loanBalance is the same idea but empty in the demo data."
+    ],
+    "TOTAL_OVERDUE": [
+      "LIST.loanListResponse[].overDueBalance",
+      "likely",
+      "Empty in the demo data. BAL overDueBalance is the same idea."
+    ],
+    "INSTRMNT_TYPE_VAL": [
+      "LIST.loanListResponse[].instrumentType",
+      "likely",
+      "PRODUCT_TYPE_VAL has the same label. Left out."
+    ],
+    "PRIN_BALANC_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 5 (Principal). The load job must pick that item. LIST principalBalance is a plain field for it but empty in the demo data."
+    ],
+    "PRIN_OVD_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 6 (ODPrincipal). The load job must pick that item. LIST principalOverdue is a plain field for it but empty in the demo data."
+    ],
+    "INT_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 1 (Interest). The load job must pick that item."
+    ],
+    "INT_OVD_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 7 (ODInterest). The load job must pick that item. LIST interestOverdue is a plain field for it but empty in the demo data."
+    ],
+    "PENAL_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 4 (Penal). The load job must pick that item."
+    ],
+    "PENAL_OVERDUE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 8 (ODPenalInterest). The load job must pick that item."
+    ],
+    "CHARGE_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 2 (Fees). The load job must pick that item."
+    ],
+    "CHARGE_OVERDUE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 9 (ODFees). The load job must pick that item."
+    ],
+    "INSURANCE_1_BALANCE_AMT": [
+      "DIS.loanBalanceDetails.balanceDetails[].balanceAmount",
+      "guess",
+      "Only the list item where componentType = 31 (InsuranceBal). The load job must pick that item."
+    ]
+  },
+  "code_lists": {
+    "INSTRMNT_TYPE_CODE": "d_InstrTyp"
+  },
+  "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "What is BAL_TYPE? It is a key column with no API field and gets an invented number.",
+    "DIS gives one list item for each balance part, the view wants one column for each. Can the load job turn items into columns by componentType?",
+    "Are loanEventId and sequenceId (both 0 in the demo data) the right EVNT_ID and BAL_SEQ_ID?",
+    "With an invented BAL_TYPE the key cannot tell two enquiries of the same loan apart. Is one row for each loan enough?"
+  ],
+  "load": "yes"
+}

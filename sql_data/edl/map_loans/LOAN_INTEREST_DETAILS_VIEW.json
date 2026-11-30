@@ -1,0 +1,78 @@
+{
+  "one_row_is": "One interest condition of one loan, for example the debit rate or the penal rate.",
+  "row_from": "DET.interestDetails[]",
+  "columns": {
+    "LOAN_REF": [
+      "DET.loan.loanReference",
+      "sure",
+      ""
+    ],
+    "LOAN_POS_ID": [
+      "DET.loan.loanId",
+      "likely",
+      "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair."
+    ],
+    "LOAN_POS_TYP_VAL": [
+      "LIST.loanListResponse[].pos_Typ",
+      "likely",
+      "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num."
+    ],
+    "PRODUCT_ID": [
+      "DET.loan.productId",
+      "sure",
+      ""
+    ],
+    "PRODUCT_NAME": [
+      "DET.loanDetails.productName",
+      "sure",
+      ""
+    ],
+    "INTRST_CNDTN_NUM": [
+      "$invented.row_number",
+      "guess",
+      "Key column with no API field. Without it the key cannot tell the interest rows of one loan apart."
+    ],
+    "INT_RAT_REF_BASIS_VAL": [
+      "DET.interestDetails[].referenceBasis",
+      "sure",
+      ""
+    ],
+    "INT_BAS_RT": [
+      "DET.interestDetails[].baseRate",
+      "sure",
+      ""
+    ],
+    "MRGN_RT": [
+      "DET.interestDetails[].marginRate",
+      "likely",
+      "The spec text says add on. Empty in the demo data."
+    ],
+    "NET_RT": [
+      "DET.interestDetails[].netInterestRate",
+      "sure",
+      ""
+    ],
+    "RATE_CATEGORY_VAL": [
+      "DET.interestDetails[].interestCategory",
+      "sure",
+      ""
+    ],
+    "INTER_RATE_TYPE_VAL": [
+      "DET.interestDetails[].interestRateType",
+      "sure",
+      ""
+    ]
+  },
+  "code_lists": {
+    "INT_RAT_REF_BASIS_CODE": "d_IntRatePurpose",
+    "RATE_CATEGORY_CODE": "d_IntrCatg",
+    "INTER_RATE_TYPE_CODE": "d_InstrIntrTyp"
+  },
+  "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "INTRST_CNDTN_NUM has no API field and gets an invented number. Could interestCategory serve as the condition number?",
+    "One loan can have several interest rows. Is at most one row for each interest category sure?",
+    "Valid from date, tier, minimum, maximum, floor and cap columns have no API field. Can they stay empty?"
+  ],
+  "load": "yes"
+}

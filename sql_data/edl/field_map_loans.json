@@ -1,0 +1,4210 @@
+{
+ "generated": "2026-11-30",
+ "status": "draft by a model: no owner answer yet, and no row is loaded from it",
+ "evidence": "real GET answers of the demo bank for customer 146020 and one of its loans that was paid out, saved in api_samples/",
+ "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
+ "problems_found_by_the_check": [],
+ "views": {
+  "APPLICATION_DETAILS_VIEW": {
+   "one_row_is": "The loan application behind one loan: application number, sanction date, instalment type, channel and purpose.",
+   "row_from": "LIST.loanListResponse[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "INSTLLMNT_TYPE_VAL",
+     "code_column": "INSTLLMNT_TYPE_CODE",
+     "system_code_name": "d_InstallmntType"
+    }
+   ],
+   "counts": {
+    "sure": 6,
+    "likely": 3,
+    "none": 7,
+    "guess": 2
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "May LOAN_AMT_REQUESTED take the approved amount, or must it stay empty?",
+    "Is MORATORIUM a flag or a number of periods?",
+    "The margin, moratorium end date and collateral columns have no API field. Can they stay empty?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "APPL_REF_NUM",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].aplctn_Id",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_SNCT_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.sanctionedDate",
+     "confidence": "sure",
+     "note": "LIST snctnd_Dt is the same idea.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_AMT_REQUESTED",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].approvedLoanAmt",
+     "confidence": "guess",
+     "note": "This is the approved amount. The API has no requested amount.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MRGN_PERCENT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTLLMNT_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].installmentType",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSTLLMNT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstallmntType, which the API spec names for INSTLLMNT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MRGN_RQRD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MORATORIUM",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.moratorium",
+     "confidence": "guess",
+     "note": "The API field is a flag, the column asks for a holiday period. Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "MORATORIUM_END_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.channel",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CHANNEL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLTRL_REQ_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PURPOSE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].purpose",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "BSPL_CODE_VIEW": {
+   "one_row_is": "One balance sheet or profit and loss code of the bank, in one entity.",
+   "row_from": "BSPL.bsplList[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "FAET0301GetBSPLLst_POSTUsingGET": {
+     "path": "/financialAccounting/bsplList",
+     "calls": "7 in all (138 codes)"
+    }
+   },
+   "primary_key": [
+    "BSPL_ID",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "likely": 3,
+    "sure": 3,
+    "none": 13
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is BSPL_ID the bsplCode (100007) and BSPL_CODE_REF the bsplReference (10064), or the other way round?",
+    "Is bsplCode unique inside one entity? The key needs that.",
+    "Which code list holds the FA classification values? The spec does not name it.",
+    "bpCode is empty in the demo data. Does it belong to a column here, such as EXTERNLA_BSPL_REFERENCE?"
+   ],
+   "columns": [
+    {
+     "column": "BSPL_ID",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplCode",
+     "confidence": "likely",
+     "note": "Key column. Real value 100007. The other number, bsplReference, goes to BSPL_CODE_REF by name; the two could be swapped.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].entity",
+     "confidence": "sure",
+     "note": "Key column. Real value GPRDTTSTOU.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "INST_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INST_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BSPL_CODE_REF",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplReference",
+     "confidence": "likely",
+     "note": "Real value 10064.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BSPL_CODE_NAME",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].description",
+     "confidence": "likely",
+     "note": "The demo row has the same text in description and shortName.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FA_CLASSIFICATION_VAL",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].faClassification",
+     "confidence": "sure",
+     "note": "Real value 1. The spec names no code list.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FA_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FA_INST_CLASSIFICATION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FA_INST_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BSPL_CODE_SHORT_NAME",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].shortName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSTRUMENT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEGATIVE_BALANCE_GL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "POSITIVE_BALANCE_GL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNLA_BSPL_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEGATIVE_BALANCE_BSPL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_ACCOUNT_VIEW": {
+   "one_row_is": "One loan account of a customer, with its status, rates and main dates.",
+   "row_from": "LIST.loanListResponse[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "ACNT_STAT_VAL",
+     "code_column": "ACNT_STAT_CODE",
+     "system_code_name": "d_LoanStatus"
+    }
+   ],
+   "counts": {
+    "sure": 10,
+    "likely": 7,
+    "none": 11,
+    "guess": 3
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "Is ACNT_STAT_VAL the business status (loanBusinessStatus) or the workflow status (status)?",
+    "The row comes from LIST and some columns from DET. Will the load job call DET once for each loan?",
+    "EIR2_RATE, the EIR dates, NET_PENAL_RATE, REPAY_DAY, CLOSED_DATE and CUST_DECEASED have no API field. Can they stay empty?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].primaryBorrowerId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].relationName",
+     "confidence": "guess",
+     "note": "A list of holders. Take the item where customerReference equals primaryBorrowerId.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.productId",
+     "confidence": "sure",
+     "note": "LIST prdct holds the same value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.branchId",
+     "confidence": "sure",
+     "note": "LIST mu_Id holds the same value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_STAT_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanBusinessStatus",
+     "confidence": "guess",
+     "note": "Two statuses exist: the business status (d_LoanStatus) and the workflow status (LIST status, DET loan.loanStatus). The column text fits both.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_STAT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_LoanStatus, which the API spec names for ACNT_STAT_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "NET_DEBIT_RATE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].out_Dr_Intrst_Rt",
+     "confidence": "likely",
+     "note": "The spec text is only the field name. BAL interestRate says net debit rate but BAL lists active loans only.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NET_PENAL_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_DUE_DT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.nextDueDate",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "OVERDUE_STAT_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanOverdueStatus",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "OVERDUE_STAT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TOTAL_DISBURSED_AMT",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].tot_Disb_Amt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TOTAL_UNDRAWN_AMT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.toBeDisbursedAmount",
+     "confidence": "likely",
+     "note": "LIST availableLimit is another candidate.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REPAY_DAY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EIR1_RATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanRateDetails.currentEir",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "EIR_RATE_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EIR2_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EIR2_RATE_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_OPENING_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanStartDate",
+     "confidence": "guess",
+     "note": "The loan start date may differ from the day the account was opened.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLOSED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MATURITY_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanMaturityDate",
+     "confidence": "sure",
+     "note": "LIST loan_End_Date is the same idea.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanCurrency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_NAME",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SANCTION_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.sanctionedDate",
+     "confidence": "sure",
+     "note": "LIST snctnd_Dt is the same idea.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_DECEASED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_CONTRACT_VIEW": {
+   "one_row_is": "The contract of one loan: product, amounts, dates, repayment terms and status.",
+   "row_from": "LIST.loanListResponse[]",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CBCETGetLoanAccountListUsingGET": {
+     "path": "/loans/listWithBalance/{primaryBorrowerId}",
+     "calls": "1 for each customer"
+    },
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "PRODUCT_ID",
+    "ACCOUNT_SUB_ID",
+    "ACNT_POS_TYPE",
+    "ACNT_POS_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "STATUS_VAL",
+     "code_column": "STATUS_CODE",
+     "system_code_name": "d_WorkflowStatus"
+    },
+    {
+     "value_column": "LN_STATUS_VAL",
+     "code_column": "LN_STATUS_CODE",
+     "system_code_name": "d_LoanStatus"
+    },
+    {
+     "value_column": "LOAN_VARIANT_VAL",
+     "code_column": "LOAN_VARIANT_CODE",
+     "system_code_name": "d_LoanType"
+    },
+    {
+     "value_column": "LOAN_INSTRMNT_TYPE_VAL",
+     "code_column": "LOAN_INSTRMNT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "REP_FRQ_VAL",
+     "code_column": "REP_FRQ_CODE",
+     "system_code_name": "d_IntrApplFreq"
+    },
+    {
+     "value_column": "MORATORIUM_TYPE_VAL",
+     "code_column": "MORATORIUM_TYPE_CODE",
+     "system_code_name": "d_FreqUnit"
+    }
+   ],
+   "counts": {
+    "sure": 23,
+    "likely": 22,
+    "none": 79,
+    "guess": 9
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "ACCOUNT_SUB_ID"
+   ],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "ACCOUNT_SUB_ID is a key column with no API field and gets an invented number. Is a fixed value right, and which one?",
+    "Which status is STATUS_VAL and which is LN_STATUS_VAL: workflow status (loanStatus) or business status (loanBusinessStatus)?",
+    "DET has four tenure fields (12, 4, 1, 8). Which fill TENOR_UNIT_VAL and LOAN_TNR_PRD_FREQ_VAL?",
+    "Is DET loan.moratoriumType the moratorium type or the moratorium time unit?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_REF",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.acntReference",
+     "confidence": "likely",
+     "note": "Looks like customer id plus account position.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].primaryBorrowerId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_NAME",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanStatus",
+     "confidence": "guess",
+     "note": "Workflow status. The view has two status columns and the API has two statuses. The split could be the other way round.",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_WorkflowStatus, which the API spec names for STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.productId",
+     "confidence": "sure",
+     "note": "LIST prdct holds the same value.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].productName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "JOINT_HOLDER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LINKED_ACCOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LIMIT_NO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OLD_ACT_NO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LN_STATUS_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanBusinessStatus",
+     "confidence": "likely",
+     "note": "Business status of the loan.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LN_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_LoanStatus, which the API spec names for LN_STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.branchId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": "CBCETGetLoanAccountListUsingGET.loanAccountList[].branchName",
+     "confidence": "likely",
+     "note": "From the BAL row with the same loanReference. BAL lists active loans only.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SNCTION_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.sanctionedDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "NXT_REVIEW_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BPI_METHOD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NXT_INT_CAP_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.nextInterestCapitalizationDate",
+     "confidence": "likely",
+     "note": "The name says next but the spec text says last date of interest application.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ORGL_EFF_INT_RT_OR_APPL_PRD_RT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanRateDetails.originalEir",
+     "confidence": "sure",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "CURNT_EFF_INT_RT_OR_APPL_PRD_RT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanRateDetails.currentEir",
+     "confidence": "sure",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "ACNT_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Typ",
+     "confidence": "likely",
+     "note": "Same source as ACNT_POS_TYPE.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "APLCTN_NUM",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].aplctn_Id",
+     "confidence": "sure",
+     "note": "DET loanDetails.applicationId is the same field.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TOTAL_REPAY_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TENOR_UNIT_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanTenureUnit",
+     "confidence": "guess",
+     "note": "The name says unit but the spec text says tenure value (12). Three other tenure fields exist in DET.",
+     "real_data": "seen"
+    },
+    {
+     "column": "START_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanStartDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "REPAY_TYPE_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.installmentType",
+     "confidence": "likely",
+     "note": "1 = EMI fits the column text. LIST installmentType is the same field.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REPAY_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAY_DAY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAY_APRPRTN_MTHD_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAY_APRPRTN_MTHD_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REGEN_OPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REGEN_BAL_OPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRINC_REPAY_FREQ_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRINC_REPAY_FREQ_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PORTFOLIO_NUM",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.portfolioId",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "PENAL_RATE_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENAL_RATE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].ou_Id",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MRTRM_PRD_FREQ_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MRTRM_PRD_FREQ_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MRTRM_END_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_VARIANT_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanTyp",
+     "confidence": "likely",
+     "note": "The spec text says loan variant. LOAN_OPERATION_TYPE_VAL (loan type) may want the same field. Left out.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_VARIANT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_LoanType, which the API spec names for LOAN_VARIANT_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_SIGNED_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_RESIDUAL_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_PURPOSE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].purpose",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_SUB_PURPOSE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_SUB_PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_OPERATION_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_OPERATION_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_OPERATION_SUB_TYP_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_OPERATION_SUB_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_LIMIT_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.limitId",
+     "confidence": "likely",
+     "note": "Empty in the demo data. LIMIT_NO and CUST_LMT_REF may want the same field. Left out.",
+     "real_data": "null"
+    },
+    {
+     "column": "AVAILABLE_PARENT_LMT_BALANCE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].availableLimit",
+     "confidence": "guess",
+     "note": "The spec text does not say which limit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_INSTRMNT_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].instrumentType",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_INSTRMNT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for LOAN_INSTRMNT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_FACILITY_KEYWORD_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].facility_Keyword",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_FACILITY_KEYWORD_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CREDIT_STRT_DT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.startDateOfCreditPeriod",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_LMT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SANCTION_AUTHORITY_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.sanctionedAuthority",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SANCTION_AUTHORITY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SANCTIONED_BRANCH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLLOVER_ALLOWED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLLOVER_CONDITION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLLOVER_CONDITION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLLOVER_CONDITION_VALUE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLLOVER_CONDITION_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_CURCODE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanCurrency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_AMOUNT_APPROVED",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.approvedAmount",
+     "confidence": "sure",
+     "note": "LIST approvedLoanAmt is the same idea.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_AMOUNT_APPLIED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INIT_TOTAL_INSTALMENT_NUM",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].total_instalmnts",
+     "confidence": "likely",
+     "note": "The spec text of this field is wrong (CUST_NM2), the name and the value 12 fit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INIT_PRINC_REPAY_START_DT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.emiStartDate",
+     "confidence": "guess",
+     "note": "The repayment start date. It could fill INIT_INTRST_REPAY_START_DT just as well.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INIT_LAST_INSTALMENT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INIT_INTRST_REPAY_START_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GRACE_DAYS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_RATE_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].out_Intrst_Rt_Typ",
+     "confidence": "likely",
+     "note": "The spec text is only the field name.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEBIT_RATE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "COLLATERAL_LINKED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MATURITY_DATE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanMaturityDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CLOSED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CANCELLATION_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "APR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "APPROVED_BY",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.sanctionedBy",
+     "confidence": "guess",
+     "note": "Only if approved and sanctioned mean the same here.",
+     "real_data": "seen"
+    },
+    {
+     "column": "APPROVAL_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_TYPE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Typ",
+     "confidence": "likely",
+     "note": "The type of the account position (17 = Product). DET loan.loanAccountType is the same field.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Num",
+     "confidence": "likely",
+     "note": "The account position. DET loan.loanAccountNumber is the same field.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "SECURED_LOAN_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SECURED_LOAN_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIROTY_SECTOR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIROTY_SECTOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_CLASSIFICATION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_1_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_1_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_2_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_2_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_3_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIORTY_SUB_CLASSIFICATON_3_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_1_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_1_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_2_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WEAKER_SECTION_TYPE_2_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SYNDICATION_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ARRANGEMENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ARRANGEMENT_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SYNDICATION_STATUS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLE_OF_BANK",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GOVT_SCHEME_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REP_FRQ_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].installmentFreq",
+     "confidence": "sure",
+     "note": "PRINC_REPAY_FREQ_VAL may want the same field. Left out.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REP_FRQ_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_IntrApplFreq, which the API spec names for REP_FRQ_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "REP_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].rpymnt_Type",
+     "confidence": "guess",
+     "note": "The spec text is only the field name. It could also be the instalment type again.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REP_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MRTRM_PRD_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_INSTALLMENT_AMOUNT",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanEmi",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SANCTIONED_BY",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.sanctionedBy",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MORATORIUM_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_FreqUnit, which the API spec names for MORATORIUM_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MORATORIUM_TYPE_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.moratoriumType",
+     "confidence": "guess",
+     "note": "The spec text says holiday type but names the code list of time units (d_FreqUnit). It may be the moratorium unit, MRTRM_PRD_FREQ_VAL. Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "MORATORIUM_REQUIRED",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.moratorium",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the yes or no form is not known.",
+     "real_data": "null"
+    },
+    {
+     "column": "CUST_DECEASED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_TNR_PRD_FREQ_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanExtendedDetails.loanTenurePeriodFrequency",
+     "confidence": "guess",
+     "note": "DET loanDetails.loanTenureFrequency could fill it too (4 = month against 8 = year here).",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_TNR_PRD_FREQ_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_DISBURSEMENT_LIST_DETAILS_VIEW": {
+   "one_row_is": "One leg of a disbursement instruction: the debit of the loan or the credit to a beneficiary, with payment mode and beneficiary bank.",
+   "row_from": "none",
+   "load": "no",
+   "why_not": "No answer has disbursement instruction legs. The key columns DISB_INSTRUCTION_SEQ_NO, TXN_POS_ID and TXN_POS_TYP have no API field, and no beneficiary or payment mode field exists in any answer.",
+   "operations": {},
+   "primary_key": [
+    "DISB_INSTRUCTION_SEQ_NO",
+    "TXN_POS_ID",
+    "TXN_POS_TYP"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 25
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "DISB_INSTRUCTION_SEQ_NO",
+    "TXN_POS_ID",
+    "TXN_POS_TYP"
+   ],
+   "questions": [
+    "Which API gives the legs of a disbursement instruction (sequence number, beneficiary account, bank, payment mode)? None of the nine answers has them."
+   ],
+   "columns": [
+    {
+     "column": "ACNT_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_TYP",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BEN_ACCOUNT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BEN_BANK_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BEN_BANK_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BEN_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FALG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_COMPONENT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_COMPONENT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_INSTRUCTION_SEQ_NO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "ENTITY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXCHANGE_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_PAYMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_PAYMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SUB_ACCOUNT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_VALUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "TXN_POS_TYP",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "REVERSAL_INDICATOR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_DISBURSEMENT_LIST_VIEW": {
+   "one_row_is": "One disbursement transaction of one loan (the booking that paid out a tranche).",
+   "row_from": "TXN.transactionListDetailsResponseArray[] : only the rows that are disbursements",
+   "load": "no",
+   "why_not": "No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id.",
+   "operations": {
+    "CBCET2001CalcRNGBal_POSTUsingGET": {
+     "path": "/loans/enquiry/transactionList/{loanReference}",
+     "calls": "1 for each loan"
+    }
+   },
+   "primary_key": [
+    "TXN_POS_ID",
+    "TXN_POS_TYP"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 6,
+    "guess": 5,
+    "sure": 1,
+    "likely": 1
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "TXN_POS_ID"
+   ],
+   "questions": [
+    "Which transaction type marks a disbursement in the loan transaction list? Is it 272?",
+    "Is TXN loanId really the transaction pos id (10424 in the narrative 272-10424), not the loan id?",
+    "Is there another API that lists disbursement transactions with status, branch and reversal flag?"
+   ],
+   "columns": [
+    {
+     "column": "BRANCH_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISBURSEMENT_REQUEST_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISBURSEMENT_REQUEST_STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISBURSEMENT_VALUE_DATE",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].valueDt",
+     "confidence": "guess",
+     "note": "Right only for the rows that are disbursements.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_REF",
+     "source": "$request.loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_ID",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].bookingId",
+     "confidence": "guess",
+     "note": "The booking reference of the transaction. It could also be the text 272-10424.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_ID",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].loanId",
+     "confidence": "guess",
+     "note": "Key column. The field is described as the loan id, but the real value 10424 is not the loan id of this loan (11684). The narrative starts with 272-10424, which reads as transaction type and transaction id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "TXN_POS_TYP",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].loanTxnTyp",
+     "confidence": "likely",
+     "note": "Key column. The spec calls it TXN_POS_TYP; real value 272.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DISBURSED_AMOUNT",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].bookedAmt",
+     "confidence": "guess",
+     "note": "Right only for the rows that are disbursements.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISBURSEMENT_TRANSACTION_DATE",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].txnDt",
+     "confidence": "guess",
+     "note": "Right only for the rows that are disbursements.",
+     "real_data": "seen"
+    }
+   ]
+  },
+  "LOAN_DISBURSEMENT_SCHEDULE_VIEW": {
+   "one_row_is": "One planned disbursement (tranche) of one loan, with its dates, status and amounts.",
+   "row_from": "DISB.moDisbursementSchedule[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "CRET0601GtDsbrsmntSchdlLst_GETUsingGET": {
+     "path": "/loans/disbursement/view/{loanAccountNumber}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "DISB_NUM"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "DISB_STATUS_VAL",
+     "code_column": "DISB_STATUS_CODE",
+     "system_code_name": "d_DisbStatus"
+    },
+    {
+     "value_column": "BUSINESS_STATUS_VAL",
+     "code_column": "BUSINESS_STATUS_CODE",
+     "system_code_name": "d_LoanStatus"
+    }
+   ],
+   "counts": {
+    "likely": 7,
+    "none": 6,
+    "sure": 8,
+    "guess": 2
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?",
+    "Is the disbursement number counted per loan (1, 2, 3 for each loan)? The key needs that.",
+    "Which amount goes in DISBURSED_AMT and which in LOAN_AMOUNT: the planned tranche amount, the total disbursed, or the approved loan amount?",
+    "Is BUSINESS_STATUS_VAL the status of the loan, or a status of the disbursement that the API does not give?",
+    "No API field for DISB_FREQUENCY_VAL and MODE_OF_PAYMENT_VAL. May they stay empty?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "$request.loanReference",
+     "confidence": "likely",
+     "note": "The path parameter of this call is named loanAccountNumber. Small doubt that it is the loan reference.",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_TYPE_VAL",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementType",
+     "confidence": "likely",
+     "note": "The column label says disbursement type, but its description talks about the purpose of the loan. DET.loan.disbursementType names the list d_DisbType; the DISB field does not.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISB_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_SCHD_FROM_DATE",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementFromDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISB_FREQUENCY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISB_SCHD_TO_DATE",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].toDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISB_STATUS_VAL",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementStatus",
+     "confidence": "sure",
+     "note": "Real value 2 (Disbursed).",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISB_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_DisbStatus, which the API spec names for DISB_STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "ACTL_DISB_DATE",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].dateOfActualDisbursement",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISB_NUM",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementNumber",
+     "confidence": "sure",
+     "note": "Key column.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DISB_CURRENCY",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementCurrency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TOTAL_DISBURSED_AMT",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].totalDisbursedAmount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DISBURSED_AMT",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].disbursementAmount",
+     "confidence": "guess",
+     "note": "The label says total disbursed amount, which is already TOTAL_DISBURSED_AMT. The planned amount of the tranche is the only amount left over.",
+     "real_data": "seen"
+    },
+    {
+     "column": "AMT_OF_ACTL_DSB",
+     "source": "CRET0601GtDsbrsmntSchdlLst_GETUsingGET.moDisbursementSchedule[].actualDisbursmentAmount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_AMOUNT",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].approvedLoanAmt",
+     "confidence": "likely",
+     "note": "The approved loan amount, from the loan list. It could also mean the planned amount of the tranche.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MODE_OF_PAYMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_PAYMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_STATUS_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanBusinessStatus",
+     "confidence": "guess",
+     "note": "The business status of the loan, not of the disbursement. The DISB answer has no business status.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_LoanStatus, which the API spec names for BUSINESS_STATUS_VAL.",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_HOLDER_VIEW": {
+   "one_row_is": "One customer linked to one loan, for example the owner or a person with power of attorney.",
+   "row_from": "DET.accountRelations[]",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "RLTN_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "RLTN_TYPE_VAL",
+     "code_column": "RLTN_TYPE_CODE",
+     "system_code_name": "d_BPReln"
+    }
+   ],
+   "counts": {
+    "sure": 5,
+    "likely": 5,
+    "guess": 1,
+    "none": 5
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "RLTN_ID"
+   ],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "RLTN_ID has no API field and gets an invented number. Could the holder's customerReference be the key instead?",
+    "In a holder row, which is PARTY_ID and which is RELATED_PARTY_ID: customerReference or primaryBorrowerId?",
+    "STATUS_VAL, OWNERSHIP and HOLDING_AMOUNT have no API field. Can they stay empty?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].customerReference",
+     "confidence": "likely",
+     "note": "primaryBorrowerId is in the same item with the same value in the demo data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].relationName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLTN_TYPE_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].relationType",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLTN_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_BPReln, which the API spec names for RLTN_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "HLDING_PERCENT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].holdingPercentage",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLTN_VALID_FROM",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].validFrom",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLTN_VALID_TILL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.accountRelations[].validTill",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanId",
+     "confidence": "likely",
+     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "RLTN_ID",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field. Without it the key cannot tell the holders of one loan apart.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELATED_PARTY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OWNERSHIP",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "HOLDING_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_INTEREST_DETAILS_VIEW": {
+   "one_row_is": "One interest condition of one loan, for example the debit rate or the penal rate.",
+   "row_from": "DET.interestDetails[]",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "PRODUCT_ID",
+    "INTRST_CNDTN_NUM"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "INT_RAT_REF_BASIS_VAL",
+     "code_column": "INT_RAT_REF_BASIS_CODE",
+     "system_code_name": "d_IntRatePurpose"
+    },
+    {
+     "value_column": "RATE_CATEGORY_VAL",
+     "code_column": "RATE_CATEGORY_CODE",
+     "system_code_name": "d_IntrCatg"
+    },
+    {
+     "value_column": "INTER_RATE_TYPE_VAL",
+     "code_column": "INTER_RATE_TYPE_CODE",
+     "system_code_name": "d_InstrIntrTyp"
+    }
+   ],
+   "counts": {
+    "sure": 8,
+    "likely": 6,
+    "none": 17,
+    "guess": 1
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "INTRST_CNDTN_NUM"
+   ],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "INTRST_CNDTN_NUM has no API field and gets an invented number. Could interestCategory serve as the condition number?",
+    "One loan can have several interest rows. Is at most one row for each interest category sure?",
+    "Valid from date, tier, minimum, maximum, floor and cap columns have no API field. Can they stay empty?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanId",
+     "confidence": "likely",
+     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.productId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.productName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INT_RT_VALID_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INT_RAT_REF_BASIS_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].referenceBasis",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INT_RAT_REF_BASIS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_IntRatePurpose, which the API spec names for INT_RAT_REF_BASIS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "INT_BAS_RT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].baseRate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MRGN_RT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].marginRate",
+     "confidence": "likely",
+     "note": "The spec text says add on. Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "NET_RT",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].netInterestRate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TIERED_RATE_STRT_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TIERED_RATE_END_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MIN_RT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MAX_RT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FLOOR_REF_RT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CAP_REF_RT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTRST_CNDTN_NUM",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field. Without it the key cannot tell the interest rows of one loan apart.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "TIER_NO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RATE_CATEGORY_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].interestCategory",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "RATE_CATEGORY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_IntrCatg, which the API spec names for RATE_CATEGORY_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "SUB_CATEGORY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SUB_CATEGORY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTER_RATE_TYPE_VAL",
+     "source": "CRET0101FetchLoanDetailsUsingGET.interestDetails[].interestRateType",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTER_RATE_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrIntrTyp, which the API spec names for INTER_RATE_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_RESET_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_PRODUCT_OVERRIDE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_DISABLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMOUNT_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMOUNT_TO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ABSOLUTE_FIXED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "LOAN_LOC_BALANCE_VIEW": {
+   "one_row_is": "The balances of one loan on one day, one column for each balance part (principal, interest, penal, charges).",
+   "row_from": "DIS",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CRET0101FetchLoanDetailsUsingGET": {
+     "path": "/loans/details/{loanReference}",
+     "calls": "1 for each loan"
+    },
+    "CRET6827FetchLoanWriteoffDtlsUsingGET": {
+     "path": "/loans/enquiry/loanDischargeEnquiry",
+     "calls": "1 for each loan and balance type"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "BAL_TYPE",
+    "EVNT_ID",
+    "BAL_SEQ_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "INSTRMNT_TYPE_VAL",
+     "code_column": "INSTRMNT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    }
+   ],
+   "counts": {
+    "sure": 2,
+    "likely": 9,
+    "none": 17,
+    "guess": 10
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "BAL_TYPE"
+   ],
+   "questions": [
+    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+    "What is BAL_TYPE? It is a key column with no API field and gets an invented number.",
+    "DIS gives one list item for each balance part, the view wants one column for each. Can the load job turn items into columns by componentType?",
+    "Are loanEventId and sequenceId (both 0 in the demo data) the right EVNT_ID and BAL_SEQ_ID?",
+    "With an invented BAL_TYPE the key cannot tell two enquiries of the same loan apart. Is one row for each loan enough?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "$request.loanReference",
+     "confidence": "sure",
+     "note": "DIS does not give the loan reference back.",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanId",
+     "confidence": "likely",
+     "note": "Same choice as in the other views: loanId, not the account position.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanIdType",
+     "confidence": "likely",
+     "note": "The type that goes with loanId (12). The spec text points to d_PosTyp but not in the fixed form, so no code list is given.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPORTING_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TOTAL_OVERDUE_PI",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CR_ARREARS_LOAN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GROSS_LOAN_BALANCE",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.loanBalance",
+     "confidence": "likely",
+     "note": "LIST loanBalance is the same idea but empty in the demo data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRIN_BALANC_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 5 (Principal). The load job must pick that item. LIST principalBalance is a plain field for it but empty in the demo data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRIN_OVD_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 6 (ODPrincipal). The load job must pick that item. LIST principalOverdue is a plain field for it but empty in the demo data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INT_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 1 (Interest). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BAL_TYPE",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field and no description.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "EVNT_ID",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanEventId",
+     "confidence": "likely",
+     "note": "Value 0 in the demo data.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "BAL_SEQ_ID",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.sequenceId",
+     "confidence": "likely",
+     "note": "Value 0 in the demo data.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "INT_OVD_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 7 (ODInterest). The load job must pick that item. LIST interestOverdue is a plain field for it but empty in the demo data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INT_RESERV_BALANCE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENAL_INTEREST_ACCRUED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_ACCURED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENAL_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 4 (Penal). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PENAL_OVERDUE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 8 (ODPenalInterest). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PENAL_INT_RESERVE_BALANCE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHARGE_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 2 (Fees). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CHARGE_OVERDUE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 9 (ODFees). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSURANCE_1_BALANCE_AMT",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "confidence": "guess",
+     "note": "Only the list item where componentType = 31 (InsuranceBal). The load job must pick that item.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSURANCE_1_DUE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSURANCE_2_BALANCE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSURANCE_2_DUE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAST_MATURITY_INTEREST_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BROKEN_PERIOD_INTEREST_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BROKEN_PERIOD_INTEREST_DUE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RESERVE_CHARGE_BALANCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTRMNT_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].instrumentType",
+     "confidence": "likely",
+     "note": "PRODUCT_TYPE_VAL has the same label. Left out.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSTRMNT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for INSTRMNT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "BALANCE_DATE",
+     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceDate",
+     "confidence": "likely",
+     "note": "Taken from the list items. It could fill REPORTING_DATE just as well.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TOTAL_OVERDUE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].overDueBalance",
+     "confidence": "likely",
+     "note": "Empty in the demo data. BAL overDueBalance is the same idea.",
+     "real_data": "seen"
+    }
+   ]
+  },
+  "MOVEMENT_VIEW": {
+   "one_row_is": "One posting (transaction) on one loan account.",
+   "row_from": "TXN.transactionListDetailsResponseArray[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    },
+    "CBCET2001CalcRNGBal_POSTUsingGET": {
+     "path": "/loans/enquiry/transactionList/{loanReference}",
+     "calls": "1 for each loan"
+    }
+   },
+   "primary_key": [
+    "MOVEMENT_ID",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "code_column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    }
+   ],
+   "counts": {
+    "sure": 8,
+    "guess": 3,
+    "likely": 9,
+    "none": 43
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Can a loan position stand in ACNT_POS_ID and ACNT_POS_TYPE_VAL? The types fit (both integers; 17 and 11055 against 1 and 101850). The doubt is which loan pair: type 17 with loan_Acc_Pos_Num, or type 12 with loanId.",
+    "Is TXN loanId really the transaction pos id (10424 in the narrative 272-10424), not the loan id? TXN_POS_ID depends on it.",
+    "The load job makes MOVEMENT_ID. How will loan movement ids stay apart from the ids already given to current and savings account rows?",
+    "TXN_NARRATION is an Integer column, so the transaction text cannot fill it. Is the data type wrong?",
+    "Is TRANSACTION_ID the bookingId (37743) or the pair 272-10424?"
+   ],
+   "columns": [
+    {
+     "column": "ACCOUNT_REF",
+     "source": "$request.loanReference",
+     "confidence": "sure",
+     "note": "The loan the transaction list was asked for.",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].prdct",
+     "confidence": "guess",
+     "note": "Real value 3373, the same as DET.loan.productId. For current accounts this column takes the instrument id; not confirmed that the loan product id is the instrument id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].instrumentType",
+     "confidence": "sure",
+     "note": "Real value 244 (Loans).",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for ACCOUNT_INSTRUMENT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_ID",
+     "source": "$invented.row_number",
+     "confidence": "sure",
+     "note": "Key column. Made by the load job, as for current accounts. TXN bookingId is not used here.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "TXN_POS_ID",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].loanId",
+     "confidence": "guess",
+     "note": "Described as the loan id, but the real value 10424 is not the loan id of this loan (11684). The narrative starts with 272-10424, which reads as transaction type and transaction id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_VAL",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].loanTxnTyp",
+     "confidence": "sure",
+     "note": "The spec calls it TXN_POS_TYP; real value 272. The spec names no code list here; current accounts use d_PosTyp.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_EVENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Num",
+     "confidence": "likely",
+     "note": "The loan position stands in for the account position. From the loan list, joined on the loan reference. DET gives the same pair as loan.loanAccountNumber and loan.loanAccountType.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Typ",
+     "confidence": "likely",
+     "note": "Real value 17 (Product); current accounts have 1.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_DESCRIPTION",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].txnDesc",
+     "confidence": "likely",
+     "note": "Real value '272-10424:101000000111466:Loan debited w'.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNTG_ENTRY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].debitCreditFlg",
+     "confidence": "sure",
+     "note": "1 credit, 2 debit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_AMT",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].bookedAmt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_CRNCY",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].accountCurrency",
+     "confidence": "likely",
+     "note": "The currency of the loan account.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BASE_CRNCY_EQVLNT_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASE_CRNCY_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DT",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].txnDt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRADE_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DT",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].valueDt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNTING_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_GEN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_GEN_TM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUNDING_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUSTOMER_REFERENE",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].primaryBorrowerId",
+     "confidence": "likely",
+     "note": "The primary borrower of the loan. The same as $request.CustomerID of the loan list call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_NARRATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].ou_Id",
+     "confidence": "likely",
+     "note": "Key column. The TXN answer has no entity. Real value GPRDTTSTOU, the same as the entity header of the request.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].prdct",
+     "confidence": "likely",
+     "note": "Real value 3373, the same as DET.loan.productId (internal id of the product).",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE_CD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_AUTH_USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_MOVEMENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_REASON",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUST_EXCHANGE_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDERING_SYSTEM_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDER_SYSTEM_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RECONCELIATION_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WITHDRAW_EXCEMPTION_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASH_INDICATOR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_CHANNEL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRTN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLASSIFICATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG_VAL",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].debitCreditFlg",
+     "confidence": "likely",
+     "note": "Domain d_CrDrFlg.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_ID",
+     "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].bookingId",
+     "confidence": "guess",
+     "note": "Real value 37743. For current accounts this column holds text like 271-10167, so the pair 272-10424 may be meant.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_EVENT_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INITIATE_BRANCH_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "REPAYMENT_DETAILS_VIEW": {
+   "one_row_is": "One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges.",
+   "row_from": "none",
+   "load": "no",
+   "why_not": "It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field.",
+   "operations": {},
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "EVENT_ID",
+    "RPYMNT_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 26
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "EVENT_ID",
+    "RPYMNT_ID"
+   ],
+   "questions": [
+    "Which API shows how one repayment was split over instalments, with the transaction pos number? The schedule gives amounts per instalment and the history gives payments, but nothing links them.",
+    "If no such API exists, is this view needed, since REPAYMENT_SCHEDULE_VIEW already holds due and paid amounts per instalment?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "RPYMNT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "REPAY_CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REP_INSTAL_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIN_DUE_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIN_PAID_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INT_DUE_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INT_PAID_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENAL_INT_DUE_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENAL_INT_PAID_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INS_DUE_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INS_PAID_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHARGE_DUE_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHARGE_PAID_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRAN_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRAN_POS_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAID_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "REPAYMENT_MASTER_VIEW": {
+   "one_row_is": "One repayment made on one loan (one payment transaction).",
+   "row_from": "HIST.loanrepaymentHistory[]",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CRET0317FetchRepymntListUsingGET": {
+     "path": "/loans/repaymentHistory",
+     "calls": "1 for each loan"
+    },
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "EVENT_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "sure": 3,
+    "guess": 4,
+    "likely": 6,
+    "none": 22
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "EVENT_ID"
+   ],
+   "questions": [
+    "EVENT_ID is a key column with no API field. May the load job number the repayments of a loan, and is HIST transactionReference a better key?",
+    "Does HIST status fill STATUS_VAL or TXN_BUSINESS_STATUS_VAL, and which code list does it use?",
+    "Is REPAYMENT_DATE the value date and TRANSACTION_DATE the execution date?",
+    "Does TRANSACTION_REFERENCE hold 10172 or the pair 271-10172?",
+    "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].loanAccountReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_REFERENCE",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].transactionReference",
+     "confidence": "guess",
+     "note": "Real value 10172. The same field also fills TXN_POS_NUM; the EDL text may be the pair 271-10172.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_ID",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field. The load job numbers the repayments of a loan.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "REPAYMENT_DATE",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].valueDate",
+     "confidence": "guess",
+     "note": "Value date and execution date are the same in the demo row, so the two date columns could be swapped.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_DATE",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].executionDate",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "REPAY_AMOUNT",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].repaymentAmount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "REPAY_CURRENCY",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].status",
+     "confidence": "guess",
+     "note": "Real value 3. The spec only says Status and names no list. It could also be TXN_BUSINESS_STATUS_VAL.",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_BUSINESS_STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_BUSINESS_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_PAYMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_PAYMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAYMENT_ACCOUNT_REF",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].debitAccountReference",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "REP_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_POS_TYP",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].transactionType",
+     "confidence": "likely",
+     "note": "Real value 271.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_NUM",
+     "source": "CRET0317FetchRepymntListUsingGET.loanrepaymentHistory[].transactionReference",
+     "confidence": "likely",
+     "note": "Real value 10172, a number. Current accounts show the pair as 271-10167 (type, dash, id).",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_EVENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_OF_INCOME_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_OF_INCOME_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_OF_PAYMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_OF_PAYMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SUB_TXN_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SUB_TXN_POS_TYP",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_LSTUPDDT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_BTNUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_BTID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADVANCE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADVNC_STRT_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADVANCE_ALLOWED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAYMENT_METHOD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "REPAYMENT_SCHEDULE_VIEW": {
+   "one_row_is": "One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid.",
+   "row_from": "SCH.repaymentEvents[]",
+   "load": "not yet: a key column has no sure or likely source",
+   "why_not": "",
+   "operations": {
+    "CRET1401GetCRLoanLst_POSTUsingGET": {
+     "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
+     "calls": "1 for each customer, more if over 500 loans"
+    },
+    "CRET2811GetRpymntDtls_POSTUsingGET": {
+     "path": "/loans/repaymentSchedule/{loanReference}",
+     "calls": "1 for each loan"
+    }
+   },
+   "primary_key": [
+    "LOAN_POS_ID",
+    "LOAN_POS_TYP_VAL",
+    "RPYMNT_ID",
+    "EVENT_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "REP_INST_STATUS_VAL",
+     "code_column": "REP_INST_STATUS_CODE",
+     "system_code_name": "d_RpymntEvnt"
+    }
+   ],
+   "counts": {
+    "sure": 6,
+    "likely": 10,
+    "none": 15,
+    "guess": 3
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "RPYMNT_ID",
+    "EVENT_ID"
+   ],
+   "questions": [
+    "RPYMNT_ID and EVENT_ID are key columns with no API field. May the load job put the instalment number in RPYMNT_ID and 0 in EVENT_ID?",
+    "An invented instalment number changes when the loan is rescheduled. Is that acceptable, or must the real repayment id come from another API?",
+    "The loan has two position pairs: type 17 with loan_Acc_Pos_Num (product account) and type 12 with loanId (credit loan). Is the EDL loan key the type 17 pair?",
+    "Which column takes principalAmt and which takes expectedPrincipal: PRIN_DUE_AMT or EXP_PRIN_AMT?",
+    "No API field for charges, insurance and the currencies. May DUE_CCY and REPAYMENT_CCY take the loan currency?"
+   ],
+   "columns": [
+    {
+     "column": "LOAN_REF",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.loanDetails.loanRef",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LOAN_POS_ID",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_VAL",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "likely",
+     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LOAN_POS_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RPYMNT_ID",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field. The load job numbers the instalments of a loan in due date order.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "REP_INST_STATUS_VAL",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].status",
+     "confidence": "sure",
+     "note": "Real value 1 (Not Paid).",
+     "real_data": "seen"
+    },
+    {
+     "column": "REP_INST_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_RpymntEvnt, which the API spec names for REP_INST_STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "REP_INST_DATE",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].dueDt",
+     "confidence": "sure",
+     "note": "The due date after the holiday calendar.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRJCTD_INTRST_DUE_AMT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].projectedIntAmt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRJCTD_CHRG_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORIGNL_DUE_DT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].originalDueDt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "EXPTD_INTRST_BAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXP_PRIN_AMT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].expectedPrincipal",
+     "confidence": "guess",
+     "note": "The spec calls the field EXPCTD_PROD_BAL, which reads as a balance, not a part of the instalment. Real value 0.0.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REP_INST_AMT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].installmentAmt",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRIN_DUE_AMT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].principalAmt",
+     "confidence": "likely",
+     "note": "Projected principal part of the instalment. EXP_PRIN_AMT has the same description, so the two could be swapped.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRIN_PAID_AMT",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].principalPaid",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "INT_DUE",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].interestDue",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "INT_PAID",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].interestPaid",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "PNL_INT_DUE",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].penalDueAmount",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "PNL_INT_PAID",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].penalPaid",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "CHRG_DUE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHRG_PAID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PNL_INT_ACCRUED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PNL_INT_REM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAST_DUE_INT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_ID",
+     "source": "$invented.row_number",
+     "confidence": "guess",
+     "note": "Key column with no API field. The load job must make a value; a fixed 0 would also keep the key unique.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "DUE_CCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REPAYMENT_CCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRJ_INSURANCE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSURANCE_PAID_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSURANCE_DUE_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_WITHDRAWAL_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAID_DATE",
+     "source": "CRET2811GetRpymntDtls_POSTUsingGET.repaymentEvents[].paidDt",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the data type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "RESCHEDULE_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  }
+ }
+}

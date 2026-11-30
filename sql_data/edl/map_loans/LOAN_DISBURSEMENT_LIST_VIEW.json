@@ -1,0 +1,49 @@
+{
+ "one_row_is": "One disbursement transaction of one loan (the booking that paid out a tranche).",
+ "row_from": "TXN.transactionListDetailsResponseArray[] : only the rows that are disbursements",
+ "columns": {
+  "LOAN_REF": [
+   "$request.loanReference",
+   "sure",
+   ""
+  ],
+  "TXN_POS_ID": [
+   "TXN.transactionListDetailsResponseArray[].loanId",
+   "guess",
+   "Key column. The field is described as the loan id, but the real value 10424 is not the loan id of this loan (11684). The narrative starts with 272-10424, which reads as transaction type and transaction id."
+  ],
+  "TXN_POS_TYP": [
+   "TXN.transactionListDetailsResponseArray[].loanTxnTyp",
+   "likely",
+   "Key column. The spec calls it TXN_POS_TYP; real value 272."
+  ],
+  "TRANSACTION_ID": [
+   "TXN.transactionListDetailsResponseArray[].bookingId",
+   "guess",
+   "The booking reference of the transaction. It could also be the text 272-10424."
+  ],
+  "DISBURSED_AMOUNT": [
+   "TXN.transactionListDetailsResponseArray[].bookedAmt",
+   "guess",
+   "Right only for the rows that are disbursements."
+  ],
+  "DISBURSEMENT_TRANSACTION_DATE": [
+   "TXN.transactionListDetailsResponseArray[].txnDt",
+   "guess",
+   "Right only for the rows that are disbursements."
+  ],
+  "DISBURSEMENT_VALUE_DATE": [
+   "TXN.transactionListDetailsResponseArray[].valueDt",
+   "guess",
+   "Right only for the rows that are disbursements."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Which transaction type marks a disbursement in the loan transaction list? Is it 272?",
+  "Is TXN loanId really the transaction pos id (10424 in the narrative 272-10424), not the loan id?",
+  "Is there another API that lists disbursement transactions with status, branch and reversal flag?"
+ ],
+ "load": "no",
+ "why_not": "No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id."
+}

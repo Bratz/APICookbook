@@ -1,0 +1,44 @@
+{
+ "one_row_is": "One balance sheet or profit and loss code of the bank, in one entity.",
+ "row_from": "BSPL.bsplList[]",
+ "columns": {
+  "BSPL_ID": [
+   "BSPL.bsplList[].bsplCode",
+   "likely",
+   "Key column. Real value 100007. The other number, bsplReference, goes to BSPL_CODE_REF by name; the two could be swapped."
+  ],
+  "ENTITY_ID": [
+   "BSPL.bsplList[].entity",
+   "sure",
+   "Key column. Real value GPRDTTSTOU."
+  ],
+  "BSPL_CODE_REF": [
+   "BSPL.bsplList[].bsplReference",
+   "likely",
+   "Real value 10064."
+  ],
+  "BSPL_CODE_NAME": [
+   "BSPL.bsplList[].description",
+   "likely",
+   "The demo row has the same text in description and shortName."
+  ],
+  "BSPL_CODE_SHORT_NAME": [
+   "BSPL.bsplList[].shortName",
+   "sure",
+   ""
+  ],
+  "FA_CLASSIFICATION_VAL": [
+   "BSPL.bsplList[].faClassification",
+   "sure",
+   "Real value 1. The spec names no code list."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is BSPL_ID the bsplCode (100007) and BSPL_CODE_REF the bsplReference (10064), or the other way round?",
+  "Is bsplCode unique inside one entity? The key needs that.",
+  "Which code list holds the FA classification values? The spec does not name it.",
+  "bpCode is empty in the demo data. Does it belong to a column here, such as EXTERNLA_BSPL_REFERENCE?"
+ ],
+ "load": "yes"
+}

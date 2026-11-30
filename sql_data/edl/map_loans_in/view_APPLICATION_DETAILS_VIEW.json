@@ -1,0 +1,118 @@
+{
+ "view": "APPLICATION_DETAILS_VIEW",
+ "primary_key": [
+  "LOAN_POS_ID",
+  "LOAN_POS_TYP_VAL"
+ ],
+ "code_pairs": [],
+ "fields": [
+  {
+   "name": "LOAN_REF",
+   "datatype": "String",
+   "label": "Account Number",
+   "description": "Account Number provided to Customer based on Account Number Scheme. This can be same as BBAN or can be different also."
+  },
+  {
+   "name": "LOAN_POS_ID",
+   "datatype": "Integer",
+   "label": "Internal Reference for loan account",
+   "description": "All loan accounts are treated as product accounts in BaNCS. This defines the reference  sequence  assigned to loan accounts."
+  },
+  {
+   "name": "LOAN_POS_TYP_VAL",
+   "datatype": "Integer",
+   "label": "loan pos type value",
+   "description": "Internal number together with LOAN_POS_ID is used to link other tables to get the account number"
+  },
+  {
+   "name": "LOAN_POS_TYP_CODE",
+   "datatype": "Integer",
+   "label": "Loan Pos type code",
+   "description": "Attribute is used for multi lingual support. It holds the code identifier. Against this identifier separate entity will hold the values in multiple languages."
+  },
+  {
+   "name": "APPL_REF_NUM",
+   "datatype": "String",
+   "label": "Application ID",
+   "description": "Loan application no through which the customer have applied for loan"
+  },
+  {
+   "name": "LOAN_SNCT_DATE",
+   "datatype": "DateTime",
+   "label": "Loan Sanction Date",
+   "description": "date on which the loan is sanctioned"
+  },
+  {
+   "name": "LOAN_AMT_REQUESTED",
+   "datatype": "Decimal",
+   "label": "Loan requested",
+   "description": "Loan amount that is applied for by the customer"
+  },
+  {
+   "name": "MRGN_PERCENT",
+   "datatype": "Decimal",
+   "label": "Margin %",
+   "description": "margin contribution percent of the total project cost"
+  },
+  {
+   "name": "INSTLLMNT_TYPE_VAL",
+   "datatype": "Integer",
+   "label": "Installment type Value",
+   "description": "Installment type Value 1= Equal Installment, 4= Negotiated, 5=Balloon etc."
+  },
+  {
+   "name": "INSTLLMNT_TYPE_CODE",
+   "datatype": "Integer",
+   "label": "Installment type Code",
+   "description": "Code id to get the descriptin from system codes view for the values under INSTLLMNT_TYPE_VAL"
+  },
+  {
+   "name": "MRGN_RQRD",
+   "datatype": "Integer",
+   "label": "Margin required",
+   "description": "whether margin on the total cost of the loan is required or not"
+  },
+  {
+   "name": "MORATORIUM",
+   "datatype": "Integer",
+   "label": "Moratorium",
+   "description": "repayent holiday period"
+  },
+  {
+   "name": "MORATORIUM_END_DATE",
+   "datatype": "DateTime",
+   "label": "Moratorium end date",
+   "description": "date by which the repayment holiday ends"
+  },
+  {
+   "name": "CHANNEL_VAL",
+   "datatype": "String",
+   "label": "Channel Value",
+   "description": "Channel through wich the application received/processed in Numbers like 1 = InternetBanking, 14= Call Center, 11=Requested By Teller etc."
+  },
+  {
+   "name": "CHANNEL_CODE",
+   "datatype": "Decimal",
+   "label": "Channel Code",
+   "description": "Code it to link system codes view to get the description for value under column CHANNEL_VAL"
+  },
+  {
+   "name": "CLTRL_REQ_FLAG",
+   "datatype": "String",
+   "label": "Collateral Required",
+   "description": "Collateral Required flag yes or no"
+  },
+  {
+   "name": "PURPOSE_VAL",
+   "datatype": "Integer",
+   "label": "Purpose Value",
+   "description": "Loan purpose value expressed in numbers like 51=Education, 52=WorkingCapital, 56=PurchaseofTransportVehicle"
+  },
+  {
+   "name": "PURPOSE_CODE",
+   "datatype": "Decimal",
+   "label": "Purpose Code",
+   "description": "Code it to link system codes view to get the description for value under column PURPOSE_VAL"
+  }
+ ]
+}
