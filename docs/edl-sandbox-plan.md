@@ -1,6 +1,6 @@
 # Exposing the EDL in a sandbox for agents: decisions and plan
 
-Status: E0 to E3 are built on a developer machine, as drafts (2026-11-30); E4 onwards is not started; three decisions are open · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
+Status: E0 to E4 are done as drafts and the agent is deployed on the EDL model (2026-11-30); E5 onwards is not started; the three deployment decisions are made · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
 
 ## Intent
 
@@ -28,9 +28,10 @@ The EDL is exposed as a **governed data product with a published contract**, rea
 | Result rows | Never sent to a model | Decided in `docs/sql-agent-plan.md` |
 | Example question-and-SQL pairs | None. The agent is zero-shot | Decided in `docs/sql-agent-plan.md` |
 | Interim data source | Option B (filled from the BaNCS APIs) for the core views, option A (invented rows) for the others (see "Interim data") | Decided by the owner, 2026-11-30 |
-| A model for a deployed agent on the EDL schema | **Open.** The owner approved one model for local tests only. A deployed agent sends view cards and column meanings to the model on every question | Owner to decide |
-| Changes on the shared VM | **Open.** A new container, a Caddy site and a firewall rule need the owner's go-ahead | Owner to decide |
-| Who may sign in, and from where | **Open.** Named users only. Open to the internet, or limited to known addresses | Owner to decide |
+| A model for a deployed agent on the EDL schema | The model that was approved for the local tests, now also for the deployed agent. A deployed agent sends view cards and column meanings to the model on every question | Decided by the owner, 2026-11-30 |
+| Changes on the shared VM | Done with the owner's go-ahead for each step: three containers, a Caddy site, a firewall rule on each host, and two rules in the cloud network | Decided by the owner, 2026-11-30 |
+| Who may sign in, and from where | Named users only. The site is open to the internet: the sign-in is the barrier | Decided by the owner, 2026-11-30 |
+| Is the EDL work public | Yes: the workbook, the field map, the semantic store, the test sets and a dump of the demo rows are in this repository, because the rows are demo data (see "Rules for the interim") | Decided by the owner, 2026-11-30 |
 
 ## The target: what a sandbox should expose
 
@@ -137,14 +138,15 @@ E1 to E3 touch no server. E4 is the first step that changes the shared VM.
 
 ## Progress (2026-11-30)
 
-E0 to E3 are built on a developer machine. Everything that holds a real name (the map, the rows, the semantic files, the test set) is under `sql_data/`, which git ignores. Nothing is deployed.
+E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/`, which is in this repository since the owner's decision of the same day. E4 is deployed (see "E4: what is deployed").
 
 | Milestone | State | What exists | What is missing |
 |---|---|---|---|
 | E0. Field map | Draft | A map for five core views: accounts, balances, movements, customers and the code lists. It was checked against real answers of the demo bank, and the owner answered six questions on it | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below) |
-| E1. Database and load job | Partly done | One command fills the five core views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Invented rows for the other views. Movements of deposit and loan accounts. Three operations of the map for each account |
+| E1. Database and load job | Partly done | One command fills the five core views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 50 views of the semantic store: they are empty in the database of the demo rows. Movements of deposit and loan accounts. Three operations of the map for each account |
 | E2. Semantic layer | Draft | Four families published locally (55 views) with zero rule errors. The input errors of the workbook are listed | A model drafted the analyst text. No analyst has reviewed it |
 | E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
+| E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only. No gate run on the VM |
 
 ### Columns that the APIs can fill
 
@@ -196,20 +198,49 @@ Three more things were measured after it:
 2. **One three-view question was correct in 3 of 5 runs** and refused in 2. One run for each question is a fragile number; a gate needs several.
 3. **The three added agents (enhancer, intent, column prune) add no measurable cost.** With all three off, a question cost the same.
 
+## E4: what is deployed (2026-11-30)
+
+E4 was done in two stages. Stage A put the agent on the VM with the made-up sample schema. Stage B added the EDL model beside it.
+
+| Part | Where | What |
+|---|---|---|
+| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 125,228 rows) |
+| SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
+| SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
+| Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
+| Page | The cookbook's Build & run page | Two paths: "Build with APIs" and "Build with data" |
+
+How it is run, all by hand from GitHub Actions:
+
+- **"SQL agent: image and deploy"** builds the image on both machine types, tests it, and deploys it. A push never deploys.
+- **"SQL agent: data model"** switches between `edl` and `demo`. It restores the dump in one transaction, checks that the database holds exactly the rows of the dump and that the read-only user cannot write, and swaps the semantic store. No restart is needed, and users and logs stay.
+
+What protects it:
+
+- **Users.** The first user is added with a command on the VM. A role with the right `manage_users` (the `ba` role) adds, changes and removes users on the meanings page. Nobody can change their own role or remove themselves.
+- **Spend.** A question is refused before the model is called when the user has spent 2 USD today, or all users together 10 USD. Both numbers are settings.
+- **Sign-in.** After 5 wrong passwords a name waits 5 minutes. A session lasts 8 hours.
+
+What is true of the data:
+
+- **Only 5 of the 55 views hold rows:** code lists, movements, accounts, balances and customers. A question on another view is answered with zero rows.
+- **One question was answered end to end** on the EDL model by a signed-in user. That shows the path works. It is not a gate.
+
 ## What is not known
 
 - **If the field map is right.** A draft exists (see "Progress"). Nobody who knows the bank has reviewed it column by column.
 - **Why the bank's counts disagree.** The counts of customers and accounts differ between operations.
 - **Why some accounts have no key row.** About 1 in 7 of the accounts that were tried.
-- **Capacity of the shared VM.** What PostgreSQL and the SQL app add has not been measured.
-- **Time on the serving host.** The 30-second target was met in GitHub Actions on the sample schema. It has not been measured on the sandbox host or on the real schema there.
+- **Capacity of the shared VM under load.** At rest the SQL app and its database use about 60 MB each. Nothing was measured with several users.
+- **Time on the serving host.** One question on the sample schema took 20.6 seconds on the hosts. It has not been measured on the EDL model there.
 - **What the sandbox team plans.** This plan does not assume that they will provide any of the five items.
 
 ## Risks
 
 - **A stand-in drifts from the real EDL.** Tables built from a workbook can differ from the views that BaNCS ships. E6 exists to find that.
 - **The field map is wrong in places.** A wrong map gives data that looks real and is not. The map is reviewed by a person, and E3 checks answers against API calls.
-- **Schema text leaves the network on every question.** That is true for any hosted model. It needs the owner's approval for the deployed case, not only for local tests.
+- **Schema text leaves the network on every question.** That is true for any hosted model. The owner approved it for the deployed case on 2026-11-30.
+- **The site is open to the internet.** A weak password of one user is enough to read the demo rows and to spend up to the daily limit.
 - **A model drafts the analyst text.** Drafts are useful, and they are wrong in places. Only an analyst's confirmation makes them a contract.
 - **The workbook has input errors.** The loader reports them (repeated attributes, views with no key, relationships that name a missing column). Each one removes a view or a join from the agent until its owner corrects it.
 - **One more app on a shared VM.** A failure or a load peak there can touch the other apps.
