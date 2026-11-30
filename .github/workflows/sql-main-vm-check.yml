@@ -1,0 +1,52 @@
+# ============================================================================
+# Read-only check of the main OCI VM before the SQL agent is deployed there (docs/edl-sandbox-plan.md,
+# E4, stage A, step 2). Run it by hand from the Actions tab. It changes nothing on the VM: it only
+# prints the memory, the disk, the load, what each container uses, and if the SQL agent's ports and
+# names are free. It prints no environment variable and no file content.
+#
+# Repository secrets: the ones deploy-oci.yml uses (VM_HOST, VM_USER, VM_SSH_KEY).
+# ============================================================================
+name: "SQL agent: main VM check"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect the main VM (read-only)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            section() { echo; echo "== $1"; }
+            section "os and cpu"; . /etc/os-release && echo "$PRETTY_NAME"; uname -m; echo "cpus: $(nproc)"
+            section "uptime and load"; uptime
+            section "memory (MB)"; free -m
+            section "swap"; swapon --show 2>/dev/null || true; echo "swappiness: $(cat /proc/sys/vm/swappiness)"
+            section "disk"; df -h / /var/lib/docker 2>/dev/null | sort -u
+            section "docker disk"; sudo docker system df
+            section "containers: memory and cpu now"
+            sudo docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.CPUPerc}}'
+            section "containers: memory limits (0 = none)"
+            for c in $(sudo docker ps --format '{{.Names}}'); do
+              echo "$c $(( $(sudo docker inspect -f '{{.HostConfig.Memory}}' "$c") / 1048576 ))M"
+            done
+            section "the SQL agent's ports (must be free)"
+            for p in 7801 7810; do
+              if ss -tln 2>/dev/null | grep -q ":$p "; then echo "$p: IN USE"; else echo "$p: free"; fi
+            done
+            section "the SQL agent's names (must be absent)"
+            sudo docker ps -a --format '{{.Names}}' | grep -E '^cookbook-sql' || echo "no cookbook-sql container"
+            sudo docker volume ls --format '{{.Name}}' | grep -E '^cookbook-sql' || echo "no cookbook-sql volume"
+            section "the shared network"
+            sudo docker network inspect oci_default -f '{{len .Containers}} containers on oci_default' 2>&1
+            section "the path to the sandbox host (10.0.0.223:7800, the SQL runner's port)"
+            timeout 4 bash -c '</dev/tcp/10.0.0.223/7800' 2>/dev/null; rc=$?
+            case $rc in 0) echo "open (something listens)";; 124) echo "dropped (a firewall rule is needed)";; *) echo "reachable (refused: nothing listens yet)";; esac
+            section "out-of-memory kills since boot"
+            sudo dmesg 2>/dev/null | grep -ci "out of memory" || true
