@@ -11,12 +11,19 @@ stays as it is. EDL_PG_PORT names the port of the local test cluster (default 54
 For every question that expects an answer: the expected SQL must pass checks 1 to 10, read exactly
 the expected views, and return at least one row. It prints one line for each problem and ends with
 "OK" only when there is none.
+
+It also checks the wrong statements that the eval gives to the agent's evaluator (the "broken
+variants" of sqlcheck/variants.py, and the hand-written statement on a similar view): each must
+pass the static checks, and must return other rows than the expected SQL. A wrong statement that
+returns the same rows would count against the evaluator for being right.
 """
 import importlib.util
 import os
+import re
 import shutil
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import psycopg
@@ -24,7 +31,7 @@ import psycopg
 HERE = Path(__file__).parent
 sys.path[:0] = ["sql_runtime/src", "sql_runtime"]
 from decode.semantics.store import SemanticStore  # noqa: E402
-from sqlcheck import checks  # noqa: E402
+from sqlcheck import checks, variants  # noqa: E402
 
 PORT = os.environ.get("EDL_PG_PORT", "54330")
 ADMIN = f"postgresql://postgres@127.0.0.1:{PORT}/postgres"
@@ -65,6 +72,7 @@ def main() -> int:
         shutil.copytree(HERE / "test_store", copy)
         store = SemanticStore(copy)
         wanted = {view for q in testset.QUESTIONS for view in q.views}
+        wanted |= {view for q in testset.QUESTIONS for view in re.findall(r"\b\w+_VIEW\b", q.similar_view_sql)}
         drafts = sorted(wanted - set(store.index().views))
         store.publish(add=set(drafts))
         print("published in a temporary copy only:", ", ".join(drafts))
@@ -72,10 +80,30 @@ def main() -> int:
     ids = [q.id for q in testset.QUESTIONS]
     if len(ids) != len(set(ids)):
         problems.append("question ids repeat")
+    kinds: Counter = Counter()
     with psycopg.connect(READER, autocommit=True) as connection:
 
         def query(sql, params):
             return connection.execute(sql, params or None).fetchall()
+
+        def rows_of(sql, dropped):
+            """The rows of a statement as the eval compares them: in any order. None when it cannot run."""
+            report = checks.static_checks(sql, index, dropped_filters=dropped)
+            if report.failures:
+                return None
+            try:
+                return sorted(map(repr, query(checks.rebuild(report, index, max_rows=1000), [])))
+            except psycopg.Error:
+                return None
+
+        # Every code value of each code column pair, as text. backend/sql_eval.py reads them with no
+        # cast, which fails on this schema: some code columns are text, and the code values are numbers.
+        codes = {
+            (pair.view, pair.val_column): sorted(str(row[0]) for row in query(
+                f"SELECT DISTINCT c.code_val FROM {index.views[index.codes_view].source} c WHERE c.code_id::text IN "
+                f"(SELECT v.{pair.code_column}::text FROM {index.views[pair.view].source} v)", None))
+            for pair in index.code_pairs
+        }
 
         for q in testset.QUESTIONS:
             if q.expect != "answer":
@@ -99,10 +127,22 @@ def main() -> int:
             rows = query(checks.rebuild(report, index, max_rows=1000), [])
             if not rows:
                 problems.append(f"{q.id}: the expected SQL returns no rows on the test data")
-            else:
-                print(f"  {q.id}: {len(rows)} row(s), plan cost {cost}")
+                continue
+            right = rows_of(q.sql, q.dropped_filters)
+            made = variants.broken_variants(q.sql, index, codes, dropped_filters=tuple(q.dropped_filters),
+                                            similar_view_sql=getattr(q, "similar_view_sql", ""))
+            for v in made:
+                wrong = rows_of(v.sql, v.dropped_filters)
+                if v.kind == variants.SIMILAR_VIEW and wrong is None:
+                    problems.append(f"{q.id}: the statement on a similar view does not pass the checks or does not run")
+                elif wrong == right:
+                    problems.append(f"{q.id}: the wrong statement ({v.kind}) returns the same rows as the expected SQL")
+                else:
+                    kinds[v.kind] += 1
+            print(f"  {q.id}: {len(rows)} row(s), plan cost {cost}, wrong statements: {', '.join(v.kind for v in made) or 'none'}")
     print("tables with rows:", len(filled), "| questions:", len(testset.QUESTIONS),
           "| expecting an answer:", sum(q.expect == "answer" for q in testset.QUESTIONS))
+    print("wrong statements for the evaluator, proven to differ:", dict(kinds) or "none")
     for line in problems:
         print("PROBLEM", line)
     print("OK" if not problems else f"{len(problems)} problem(s)")

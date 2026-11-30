@@ -38,6 +38,8 @@ QUESTIONS: tuple[Question, ...] = (
         "Show the account number, the currency and the opening date of the accounts of customer number 146020.",
         views=("ACCOUNT_VIEW",),
         sql="SELECT a.ACCOUNT_REF, a.ACCOUNT_CURRENCY, a.ACCOUNT_OPEN_DATE FROM ACCOUNT_VIEW a WHERE a.PARTY_ID = 146020 LIMIT 1000",
+        # Wrong on purpose, for the test of the evaluator: the balances view has no opening date, and not every account has a balance row.
+        similar_view_sql="SELECT b.ACCOUNT_REF, b.CURRENCY FROM ACCOUNT_BALANCES_VIEW b WHERE b.PARTY_ID = 146020 LIMIT 1000",
     ),
     Question(
         "a02",
@@ -120,6 +122,8 @@ QUESTIONS: tuple[Question, ...] = (
         "How many accounts are there in each account currency? Show the currency and the count.",
         views=("ACCOUNT_VIEW",),
         sql="SELECT a.ACCOUNT_CURRENCY, COUNT(*) AS accounts FROM ACCOUNT_VIEW a GROUP BY a.ACCOUNT_CURRENCY",
+        # Wrong on purpose, for the test of the evaluator: counts balance rows, not accounts: six accounts have no balance row.
+        similar_view_sql="SELECT b.CURRENCY, COUNT(*) AS accounts FROM ACCOUNT_BALANCES_VIEW b GROUP BY b.CURRENCY",
     ),
     Question(
         "a12",
@@ -147,6 +151,8 @@ QUESTIONS: tuple[Question, ...] = (
             "SELECT a.ACCOUNT_REF, a.ACCOUNT_PRODUCT, a.ACCOUNT_OPEN_DATE FROM ACCOUNT_VIEW a "
             "WHERE a.ACCOUNT_OPEN_DATE >= DATE '2031-01-01' AND a.ACCOUNT_OPEN_DATE < DATE '2031-10-01' LIMIT 1000"
         ),
+        # Wrong on purpose, for the test of the evaluator: the start of a relation is not the opening date of the account.
+        similar_view_sql="SELECT r.ACCOUNT_REF, r.VALID_FROM FROM ACCOUNT_RELATIONS_VIEW r WHERE r.VALID_FROM >= DATE '2031-01-01' AND r.VALID_FROM < DATE '2031-10-01' LIMIT 1000",
     ),
     Question(
         "a15",
