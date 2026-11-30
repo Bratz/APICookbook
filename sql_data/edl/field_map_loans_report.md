@@ -41,7 +41,7 @@ A model drafted it from one real answer of each operation, for one demo customer
 - Loan contract: the account sub id is always 1.
 - The loan's account status is the business status.
 - A loan's transactions go into the movement view, with the loan's position in the account key columns and the position type built into the movement id.
-- BSPL code list: the key is the BSPL code.
+- BSPL code list: the key is the BSPL reference. The BSPL code repeats (8 codes in 20 entries), so it goes into its own column.
 - Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.
 - The three views with no source: three more calls were made and found nothing; they stay empty.
 

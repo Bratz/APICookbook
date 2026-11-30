@@ -11,6 +11,8 @@
 - Only columns that the field map marks "sure" or "likely" are filled.
 - The 13 views of field_map_more.json are filled too. Seven need no call (their rows are in answers
   the first load saved). Six need about 370 calls and are loaded only with --more.
+- With --loans the loan views and the BSPL code list of field_map_loans.json are filled too: one list
+  call for each customer, six calls for each loan, and the BSPL list.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -55,6 +57,11 @@ RISK, FATCA, COUNTRY = "BRET0303GetRiskRatingUsingGET", "BRET1592FetchRetailsFat
 # The views of field_map_more.json that need calls of their own: loaded only with --more.
 NEED_CALLS = {"ACCOUNT_MANDATE_VIEW", "ACCOUNT_INTEREST_CONDITION_VIEW", "CASH_BLOCKS_VIEW", "BP_RISK_PROFILE_VIEW",
               "FATCA_DETAILS_VIEW", "COUNTRY_DIRECTORY_VIEW"}
+# The operations of field_map_loans.json.
+LOAN_LIST, LOAN_BALANCES, LOAN_DETAILS = "CRET1401GetCRLoanLst_POSTUsingGET", "CBCETGetLoanAccountListUsingGET", "CRET0101FetchLoanDetailsUsingGET"
+LOAN_IB, LOAN_DISB, LOAN_SCHEDULE = "CBCETGetLoanDetailsIBUsingGET", "CRET0601GtDsbrsmntSchdlLst_GETUsingGET", "CRET2811GetRpymntDtls_POSTUsingGET"
+LOAN_HISTORY, LOAN_TXN, BSPL = "CRET0317FetchRepymntListUsingGET", "CBCET2001CalcRNGBal_POSTUsingGET", "FAET0301GetBSPLLst_POSTUsingGET"
+LOAN_MOVEMENTS = "MOVEMENT_VIEW/loans"  # the loan map's rows for the movement view; merged into MOVEMENT_VIEW before it is written
 STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
 
 
@@ -169,6 +176,10 @@ class View:
                 value = ctx.get("customer")
             elif source == "$invented.row_number":
                 value = ctx.get("row_number")
+            elif source == "$request.loanReference":
+                value = ctx.get("loan_ref")
+            elif source.startswith("$fixed."):
+                value = source[7:]  # the same number for every row
             else:
                 value = pick(source, ctx)
             data_type, size = self.types[column]
@@ -241,6 +252,48 @@ def choose_customers(bank: Bank, count: int) -> list[int]:
     return list(dict.fromkeys([KNOWN_CUSTOMER] + people + firms))[:count]
 
 
+def load_loans(bank: Bank, views: dict, customer: int) -> None:
+    """The loans of one customer: one list call, then six calls for each loan. Owner's decisions of
+    2026-11-30: the loan's key is the loan id with position type 12; key columns that the bank does not
+    give are numbered here, in a fixed order, so that a rerun gives a row the same number."""
+    def number(items: list, *fields: str) -> list:
+        return list(enumerate(sorted(items, key=lambda i: tuple(str(i.get(f)) for f in fields)), start=1))
+
+    loans = bank.pages(f"loans_{customer}", f"/loans/enquiry/loanList/{customer}", {}, "loanListResponse")
+    if not loans:
+        return  # no loan: no balance list call
+    balances = by_reference(bank.pages(f"loanbals_{customer}", f"/loans/listWithBalance/{customer}", {}, "loanAccountList"), "loanReference")
+    for loan in loans:
+        ref = str(loan["loanReference"])
+        details = bank.get(f"loandet_{ref}", f"/loans/details/{ref}", {})
+        ctx = {LOAN_LIST: {}, (LOAN_LIST, "loanListResponse[]"): loan, LOAN_DETAILS: details, "loan_ref": ref, "customer": customer,
+               LOAN_BALANCES: {}, (LOAN_BALANCES, "loanAccountList[]"): balances.get(ref)}
+        for view in ("LOAN_ACCOUNT_VIEW", "LOAN_CONTRACT_VIEW", "APPLICATION_DETAILS_VIEW"):
+            views[view].add(ctx)
+        for count, item in number(details.get("accountRelations") or [], "customerReference", "relationType"):
+            views["LOAN_HOLDER_VIEW"].add({**ctx, (LOAN_DETAILS, "accountRelations[]"): item, "row_number": count})
+        for count, item in number(details.get("interestDetails") or [], "interestCategory", "interestRateType"):
+            views["LOAN_INTEREST_DETAILS_VIEW"].add({**ctx, (LOAN_DETAILS, "interestDetails[]"): item, "row_number": count})
+        banking = bank.get(f"loanib_{ref}", f"/loans/loan/detailsIB/{ref}", {"loanReference": ref, "primaryBorrowerId": str(customer)})
+        for item in (banking.get("loanDetailsResponse") or [])[:1]:
+            views["LOAN_LOC_BALANCE_VIEW"].add({**ctx, LOAN_IB: {}, (LOAN_IB, "loanDetailsResponse[]"): item})
+        schedule = bank.get(f"loandisb_{ref}", f"/loans/disbursement/view/{ref}", {})
+        for item in schedule.get("moDisbursementSchedule") or []:
+            views["LOAN_DISBURSEMENT_SCHEDULE_VIEW"].add({**ctx, LOAN_DISB: schedule, (LOAN_DISB, "moDisbursementSchedule[]"): item})
+        events = bank.pages(f"loansch_{ref}", f"/loans/repaymentSchedule/{ref}", {"repayOption": "1"}, "repaymentEvents")
+        for count, item in number(events, "dueDt"):
+            views["REPAYMENT_SCHEDULE_VIEW"].add({**ctx, LOAN_SCHEDULE: {}, (LOAN_SCHEDULE, "repaymentEvents[]"): item, "row_number": count})
+        history = bank.pages(f"loanhist_{ref}", "/loans/repaymentHistory", {"loanAccountReference": ref, "customerReference": str(customer)}, "loanrepaymentHistory")
+        for count, item in number(history, "executionDate", "transactionReference"):
+            views["REPAYMENT_MASTER_VIEW"].add({**ctx, LOAN_HISTORY: {}, (LOAN_HISTORY, "loanrepaymentHistory[]"): item, "row_number": count})
+        transactions = bank.pages(f"loantxn_{ref}", f"/loans/enquiry/transactionList/{ref}", {"FromDate": STATEMENT["fromDate"], "ToDate": STATEMENT["toDate"]},
+                                  "transactionListDetailsResponseArray")
+        for count, item in number(transactions, "txnDt", "bookingId"):
+            # The position type is in the id (12 for a loan), so a loan's id never equals an account's id, which starts with its position number.
+            movement_id = int(loan["pos_Typ"]) * 10**12 + int(loan["loanId"]) * 1_000_000 + count
+            views[LOAN_MOVEMENTS].add({**ctx, LOAN_TXN: {}, (LOAN_TXN, "transactionListDetailsResponseArray[]"): item}, {"MOVEMENT_ID": movement_id})
+
+
 def by_reference(items: list, field: str = "accountReference") -> dict:
     return {str(i.get(field)): i for i in items}
 
@@ -252,12 +305,16 @@ def main() -> None:
     parser.add_argument("--no-codes", action="store_true")
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--loans", action="store_true", help="also load the loan views and the BSPL code list of field_map_loans.json")
     parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
     args = parser.parse_args()
 
     spec = json.loads((HERE / "field_map.json").read_text(encoding="utf-8"))["views"]
     more = json.loads((HERE / "field_map_more.json").read_text(encoding="utf-8"))["views"]
     spec.update({name: view for name, view in more.items() if args.more or name not in NEED_CALLS})
+    if args.loans:
+        loans = json.loads((HERE / "field_map_loans.json").read_text(encoding="utf-8"))["views"]
+        spec.update({(LOAN_MOVEMENTS if name == "MOVEMENT_VIEW" else name): view for name, view in loans.items() if view["load"] == "yes"})
     bank = Bank(args.refresh, args.max_calls)
     conn = prepare_database()
 
@@ -267,7 +324,7 @@ def main() -> None:
         code_ids.setdefault(row.get("codeName"), row.get("codeId"))
         key = (row.get("codeName"), str(row.get("codeValue")))
         code_values[key] = min(code_values.get(key, row.get("codeId")), row.get("codeId"))
-    views = {name: View(name, spec[name], conn, code_ids, code_values) for name in spec}
+    views = {name: View(name.split("/")[0], spec[name], conn, code_ids, code_values) for name in spec}
     for row in codes:
         views["SYSTEM_CODES_VIEW"].add({CODES_OP: {}, (CODES_OP, "data[]"): row})
 
@@ -309,6 +366,8 @@ def main() -> None:
                 for item in bank.pages(f"fatca_{customer}", f"/customerManagement/customer/{customer}/fatcaDetails/retail", {}, "retailFatcaDetailsResponse"):
                     views["FATCA_DETAILS_VIEW"].add({FATCA: {}, (FATCA, "retailFatcaDetailsResponse[]"): item})
                     countries.update(item.get(k) for k in ("nationality", "countryofBirth", "countryOfTaxResidency1"))
+        if args.loans and not details.get("_failed"):
+            load_loans(bank, views, customer)
         accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
         if not accounts:
             continue  # no account: no balance call
@@ -368,6 +427,17 @@ def main() -> None:
         for code in sorted(c for c in countries if isinstance(c, str) and len(c) == 2):
             for item in bank.pages(f"country_{code}", f"/referenceData/directory/details/{code}", {}, "countryDirectory"):
                 views["COUNTRY_DIRECTORY_VIEW"].add({COUNTRY: {}, (COUNTRY, "countryDirectory[]"): item})
+
+    if args.loans:
+        for item in bank.pages("bspl", "/financialAccounting/bsplList", {}, "bsplList"):
+            views["BSPL_CODE_VIEW"].add({BSPL: {}, (BSPL, "bsplList[]"): item})
+        loan_movements = views.pop(LOAN_MOVEMENTS)  # one table, two maps: write the loan rows with the account rows
+        for key, row in loan_movements.rows.items():
+            if key in views["MOVEMENT_VIEW"].rows:
+                loan_movements.skipped["key seen twice"] += 1
+            else:
+                views["MOVEMENT_VIEW"].rows[key] = row
+        print(f"loan movements: {len(loan_movements.rows)} rows | left out: {dict(loan_movements.skipped)} | values that did not fit: {dict(loan_movements.bad)}")
 
     print(f"calls made: {bank.calls} | calls the bank refused: {len(bank.failed)} {bank.failed[:8]}")
     for name, view in views.items():

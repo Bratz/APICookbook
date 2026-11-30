@@ -9,7 +9,7 @@
   "Loan contract: the account sub id is always 1.",
   "The loan's account status is the business status.",
   "A loan's transactions go into the movement view, with the loan's position in the account key columns and the position type built into the movement id.",
-  "BSPL code list: the key is the BSPL code.",
+  "BSPL code list: the key is the BSPL reference. The BSPL code repeats (8 codes in 20 entries), so it goes into its own column.",
   "Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.",
   "The three views with no source: three more calls were made and found nothing; they stay empty."
  ],
@@ -216,9 +216,9 @@
    "columns": [
     {
      "column": "BSPL_ID",
-     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplCode",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplReference",
      "confidence": "sure",
-     "note": "Owner decided 2026-11-30: the BSPL code is the key. The load job must test that it is unique in the list.",
+     "note": "Owner decided 2026-11-30: the BSPL reference is the key. The BSPL code was the first choice, but it repeats: 8 codes in 20 entries.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -246,9 +246,9 @@
     },
     {
      "column": "BSPL_CODE_REF",
-     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplReference",
+     "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplCode",
      "confidence": "sure",
-     "note": "Owner decided 2026-11-30: the BSPL reference.",
+     "note": "Owner decided 2026-11-30: the BSPL code. Several entries share one code.",
      "real_data": "seen"
     },
     {
