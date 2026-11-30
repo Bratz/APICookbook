@@ -1,0 +1,6123 @@
+version: 0.2.0.dev0
+name: product_master
+datasets:
+- name: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  source: edl.age_based_interest_or_deposit_view
+  primary_key:
+  - PRODUCT_ID
+  - INTEREST_BASIS_VAL
+  - PERIOD_FROM
+  - PERIOD_TO
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product_id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: INTEREST_TYPE_VAL
+    expression:
+      sql: INTEREST_TYPE_VAL
+    label: Interest Type Value
+    description: Interest Type Value
+    datatype: Integer
+  - name: INTEREST_TYPE_CODE
+    expression:
+      sql: INTEREST_TYPE_CODE
+    label: Interest Type Code
+    description: Interest Type Code
+    datatype: Decimal
+  - name: COMPOUNDING_FREQUENCY_VAL
+    expression:
+      sql: COMPOUNDING_FREQUENCY_VAL
+    label: Compounding Frequency Value
+    description: Compounding Frequency Value
+    datatype: Integer
+  - name: COMPOUNDING_FREQUENCY_CODE
+    expression:
+      sql: COMPOUNDING_FREQUENCY_CODE
+    label: Compounding Frequency Code
+    description: Compounding Frequency Code
+    datatype: Decimal
+  - name: INTEREST_BASIS_VAL
+    expression:
+      sql: INTEREST_BASIS_VAL
+    label: Interest Basis Value
+    description: Interest Basis Value
+    datatype: Integer
+  - name: INTEREST_BASIS_CODE
+    expression:
+      sql: INTEREST_BASIS_CODE
+    label: Interest Basis Code
+    description: Interest Basis Code
+    datatype: Decimal
+  - name: INTEREST_ADD_ON
+    expression:
+      sql: INTEREST_ADD_ON
+    label: Interest Add On %
+    description: Interest Add on after each exit period
+    datatype: Decimal
+  - name: PERIOD_FROM
+    expression:
+      sql: PERIOD_FROM
+    label: Period From
+    description: Period from which the interest definition can be valid.
+    datatype: Integer
+  - name: PERIOD_FROM_FREQUENCY
+    expression:
+      sql: PERIOD_FROM_FREQUENCY
+    label: Period From Frequency
+    description: In this field, you specify the unit of the Period From.
+    datatype: Integer
+  - name: PERIOD_TO
+    expression:
+      sql: PERIOD_TO
+    label: Period To
+    description: Period To which the interest definition can be valid.
+    datatype: Integer
+  - name: PERIOD_TO_FREQUENCY
+    expression:
+      sql: PERIOD_TO_FREQUENCY
+    label: Period to Frequency
+    description: In this field, you specify the unit of the Period To.
+    datatype: Integer
+  - name: LINKED
+    expression:
+      sql: LINKED
+    label: Linked
+    description: Indicates weather the instrument/product Is linked to any index
+    datatype: String
+  - name: DEPOSIT_VARIATION
+    expression:
+      sql: DEPOSIT_VARIATION
+    label: Deposit Variation
+    description: Defines the type of Link allowed it is dropdown field and user can select the required
+      option  Currency Linked  Index LinkedDefines the type of Link allowed it is dropdown field and
+      user can select the required option 
+    datatype: Integer
+  - name: LINKED_TO_INTEREST
+    expression:
+      sql: LINKED_TO_INTEREST
+    label: Linked To Interest
+    description: Indicates whether the Interest Component is linked or not
+    datatype: String
+  - name: LINKED_TO_CURRENCY
+    expression:
+      sql: LINKED_TO_CURRENCY
+    label: Linked to Currency
+    description: If Deposit Variation is defined as ‘Currency Linked,’ you can specify the type of currency
+      in the field.
+    datatype: String
+  - name: LINKED_PRINCIPAL
+    expression:
+      sql: LINKED_PRINCIPAL
+    label: Linked Principal
+    description: Using this feature, a Term Deposit account’s Principal and Interest components can be
+      linked to the external index such as Consumer Inflation index. Based on the variation in the index
+      value, the system automatically computes the equivalent Principal and Interest amount as part of
+      the batch process.
+    datatype: String
+  - name: PRINCIPAL_LINKAGE
+    expression:
+      sql: PRINCIPAL_LINKAGE
+    label: Principal Linkage %
+    description: If Linked Principal is selected, the value in this field defines the linkage percentage
+      for the Principal.
+    datatype: Integer
+  - name: LINKED_INTEREST
+    expression:
+      sql: LINKED_INTEREST
+    label: Linked Interest
+    description: Indicates whether the Interest Component is linked or not
+    datatype: Integer
+  - name: INTEREST_LINKAGE
+    expression:
+      sql: INTEREST_LINKAGE
+    label: Interest Linkage %
+    description: If Linked Interest is selected, the value in this field defines the Linkage percentage
+      for Interest.
+    datatype: Integer
+  - name: LINKAGE_FLOOR
+    expression:
+      sql: LINKAGE_FLOOR
+    label: Linkage Floor
+    description: When Linkage Floor is selected, Interest Linkage and Principal Linkage will be defaulted
+      to 100%.
+    datatype: Integer
+  - name: EXIT_FREQUENCY_VAL
+    expression:
+      sql: EXIT_FREQUENCY_VAL
+    label: Exit Frequency Value
+    description: Exit Frequency Value
+    datatype: Integer
+  - name: EXIT_FREQUENCY_CODE
+    expression:
+      sql: EXIT_FREQUENCY_CODE
+    label: Exit Frequency Code
+    description: Exit Frequency Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity_code
+    description: Entity code
+    datatype: String
+- name: BDC_DETAILS_DEPOSITS_VIEW
+  source: edl.bdc_details_deposits_view
+  primary_key:
+  - PRODUCT_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: CONVENTION_TYPE_VAL
+    expression:
+      sql: CONVENTION_TYPE_VAL
+    label: Convention Type Value
+    description: Convention Type Value
+    datatype: Integer
+  - name: CONVENTION_TYPE_CODE
+    expression:
+      sql: CONVENTION_TYPE_CODE
+    label: Convention Type Code
+    description: Convention Type Code
+    datatype: Decimal
+  - name: CALCULATION_TYPE_VAL
+    expression:
+      sql: CALCULATION_TYPE_VAL
+    label: Calculation Type Value
+    description: Calculation Type Value
+    datatype: Integer
+  - name: CALCULATION_TYPE_CODE
+    expression:
+      sql: CALCULATION_TYPE_CODE
+    label: Calculation Type Code
+    description: Calculation Type Code
+    datatype: Decimal
+- name: BRANCH_RESTRICTION_VIEW
+  source: edl.branch_restriction_view
+  primary_key:
+  - PRODUCT_ID
+  - INCLUDE_AND_EXCLUDE_FLAG
+  - BRANCH_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product name
+    description: Product Name
+    datatype: String
+  - name: INCLUDE_AND_EXCLUDE_FLAG
+    expression:
+      sql: INCLUDE_AND_EXCLUDE_FLAG
+    label: Include and Exclude Flag
+    description: Include and Exclude Flag
+    datatype: String
+  - name: BRANCH_ID
+    expression:
+      sql: BRANCH_ID
+    label: Branch Id
+    description: Branch Id
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity_code
+    description: Entity_code
+    datatype: String
+  - name: INCL_EXCL_FLAG
+    expression:
+      sql: INCL_EXCL_FLAG
+    label: Include and Exclude Flag
+    description: Include and Exclude Flag
+    datatype: Integer
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch Name
+    description: Branch Name
+    datatype: String
+- name: CURRENCY_INTEREST_DETAILS_VIEW
+  source: edl.currency_interest_details_view
+  primary_key:
+  - PRODUCT_ID
+  - CID_REFERENCE
+  - AMOUNT_ABOVE
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: product id
+    description: product id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product name
+    description: product name
+    datatype: String
+  - name: INTEREST_RATE_CHANGE_DATE
+    expression:
+      sql: INTEREST_RATE_CHANGE_DATE
+    label: interest rate change date
+    description: The date from which the interest rate will be applicable
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_VAL
+    expression:
+      sql: INTEREST_RATE_TYPE_VAL
+    label: Interest Rate Type Value
+    description: Interest Rate Type Value
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_CODE
+    expression:
+      sql: INTEREST_RATE_TYPE_CODE
+    label: Interest Rate Type Code
+    description: Interest Rate Type Code
+    datatype: Decimal
+  - name: REF_INTEREST_BASIS_VAL
+    expression:
+      sql: REF_INTEREST_BASIS_VAL
+    label: Ref Interest Basis Value
+    description: Ref Interest Basis Value
+    datatype: Integer
+  - name: REF_INTEREST_BASIS_CODE
+    expression:
+      sql: REF_INTEREST_BASIS_CODE
+    label: Ref Interest Basis Code
+    description: Ref Interest Basis Code
+    datatype: Decimal
+  - name: BASIS_PERIOD
+    expression:
+      sql: BASIS_PERIOD
+    label: Basis Period
+    description: Basis Period
+    datatype: Integer
+  - name: BASIS_PERIOD_UNIT_VAL
+    expression:
+      sql: BASIS_PERIOD_UNIT_VAL
+    label: Basis Period Unit Value
+    description: Basis Period Unit Value
+    datatype: Integer
+  - name: BASIS_PERIOD_UNIT_CODE
+    expression:
+      sql: BASIS_PERIOD_UNIT_CODE
+    label: Basis Period Unit Code
+    description: Basis Period Unit Code
+    datatype: Decimal
+  - name: REF_INTEREST_RATE
+    expression:
+      sql: REF_INTEREST_RATE
+    label: Ref Interest Rate
+    description: Ref Interest Rate
+    datatype: Decimal
+  - name: INTEREST_FIXING_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_FIXING_FREQUENCY_VAL
+    label: Interest Fixing Frequency Value
+    description: Interest Fixing Frequency Value
+    datatype: Integer
+  - name: INTEREST_FIXING_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_FIXING_FREQUENCY_CODE
+    label: Interest Fixing Frequency Code
+    description: Interest Fixing Frequency Code
+    datatype: Decimal
+  - name: AMOUNT_FROM
+    expression:
+      sql: AMOUNT_FROM
+    label: Amount From
+    description: Amount From
+    datatype: Decimal
+  - name: ADD_ON_REF_RATE
+    expression:
+      sql: ADD_ON_REF_RATE
+    label: Add on Ref. Rate
+    description: Add on Ref. Rate
+    datatype: Decimal
+  - name: MIN_INTEREST_RATE
+    expression:
+      sql: MIN_INTEREST_RATE
+    label: Min Interest Rate
+    description: Min Interest Rate
+    datatype: Decimal
+  - name: MAX_INTEREST_RATE
+    expression:
+      sql: MAX_INTEREST_RATE
+    label: Max Interest Rate
+    description: Max Interest Rate
+    datatype: Decimal
+  - name: ROUNDING_FACTOR_VAL
+    expression:
+      sql: ROUNDING_FACTOR_VAL
+    label: Rounding Factor Value
+    description: Rounding Factor Value
+    datatype: Integer
+  - name: ROUNDING_FACTOR_CODE
+    expression:
+      sql: ROUNDING_FACTOR_CODE
+    label: Rounding Factor Code
+    description: Rounding Factor Code
+    datatype: Decimal
+  - name: INTEREST_RATE
+    expression:
+      sql: INTEREST_RATE
+    label: Interest Rate
+    description: Interest Rate
+    datatype: Decimal
+  - name: GROSS_INTEREST_RATE
+    expression:
+      sql: GROSS_INTEREST_RATE
+    label: Gross Interest Rate
+    description: Gross Interest Rate
+    datatype: Decimal
+  - name: CID_REFERENCE
+    expression:
+      sql: CID_REFERENCE
+    label: CID Reference
+    description: CID Reference
+    datatype: Integer
+  - name: RATE_FIX_DATE
+    expression:
+      sql: RATE_FIX_DATE
+    label: Rate Fix Date
+    description: Rate Fix Date
+    datatype: DateTime
+  - name: AMOUNT_ABOVE
+    expression:
+      sql: AMOUNT_ABOVE
+    label: Amount Above
+    description: Amount Above
+    datatype: Decimal
+  - name: THRESHOLD_FLAG
+    expression:
+      sql: THRESHOLD_FLAG
+    label: Threshold Flag
+    description: Threshold Flag
+    datatype: String
+- name: CURRENCY_INTEREST_VIEW
+  source: edl.currency_interest_view
+  primary_key:
+  - PRODUCT_ID
+  - CID_REFERENCE
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product Id
+    description: Product Id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: PRODUCT_NAME
+    description: PRODUCT_NAME
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The currency for which interest rate is defined.
+    datatype: String
+  - name: INTEREST_CATEGORY_VAL
+    expression:
+      sql: INTEREST_CATEGORY_VAL
+    label: Interest Category Value
+    description: Interest Category Value
+    datatype: Integer
+  - name: INTEREST_CATEGORY_CODE
+    expression:
+      sql: INTEREST_CATEGORY_CODE
+    label: Interest Category Code
+    description: Interest Category Code
+    datatype: Decimal
+  - name: MAX_CR_INTEREST
+    expression:
+      sql: MAX_CR_INTEREST
+    label: Max CR Interest
+    description: Specify the Maximum CR Interest.  When account level interest rate is exceeds this limit
+      during an online transaction system generates the exception
+    datatype: Decimal
+  - name: RESTRICT_OVERRIDE_VAL
+    expression:
+      sql: RESTRICT_OVERRIDE_VAL
+    label: Restrict Override Value
+    description: Restrict Override Value
+    datatype: Integer
+  - name: RESTRICT_OVERRIDE_CODE
+    expression:
+      sql: RESTRICT_OVERRIDE_CODE
+    label: Restrict Override Code
+    description: Restrict Override Code
+    datatype: Decimal
+  - name: INTEREST_PRACTICE_VAL
+    expression:
+      sql: INTEREST_PRACTICE_VAL
+    label: Interest Practice Value
+    description: Interest Practice Value
+    datatype: Integer
+  - name: INTEREST_PRACTICE_CODE
+    expression:
+      sql: INTEREST_PRACTICE_CODE
+    label: Interest Practice Code
+    description: Interest Practice Code
+    datatype: Decimal
+  - name: INCREMENTAL_SLAB
+    expression:
+      sql: INCREMENTAL_SLAB
+    label: Incremental Slab
+    description: Select this check box if slab-wise interest rate is defined based on the different amount
+      slabs
+    datatype: String
+  - name: THRESHOLD_INTEREST
+    expression:
+      sql: THRESHOLD_INTEREST
+    label: Threshold Interest
+    description: Specify if there is any threshold amount for debit interest . Actual amount is defined
+      in the threshold amount field.
+    datatype: Integer
+  - name: INTEREST_APPLICATION_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_VAL
+    label: Interest Application Frequency Value
+    description: Interest Application Frequency Value
+    datatype: Integer
+  - name: INTEREST_APPLICATION_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_CODE
+    label: Interest Application Frequency Code
+    description: Interest Application Frequency Code
+    datatype: Decimal
+  - name: OVERRIDE_PROPOGATION_FLAG
+    expression:
+      sql: OVERRIDE_PROPOGATION_FLAG
+    label: Override Propogation Flag
+    description: Indicates to propagate or restrict any modification done in the Instrument property to
+      the customer or account level based on the “Override Propagation Flag” set.
+    datatype: String
+  - name: THRESHOLD_AMOUNT
+    expression:
+      sql: THRESHOLD_AMOUNT
+    label: Threshold Amount
+    description: This is applicable when the Interest Category is Debit.
+    datatype: Decimal
+  - name: DEBIT_OVERDRAFT
+    expression:
+      sql: DEBIT_OVERDRAFT
+    label: Debit Overdraft
+    description: Selection of the checkbox indicates that the debit overdraft is allowed on the instrument.
+      This check box is enabled only if the interest category is Debit.
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity
+    description: The entity code to which the instrument is attached. This is defaulted to the entity
+      code of the OU to which you are logged in.
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid from
+    description: Valid from
+    datatype: DateTime
+  - name: CID_REFERENCE
+    expression:
+      sql: CID_REFERENCE
+    label: cid reference
+    description: cid reference
+    datatype: Integer
+  - name: INTEREST_RATE_CHANGE_DATE
+    expression:
+      sql: INTEREST_RATE_CHANGE_DATE
+    label: interest rate change date
+    description: interest rate change date
+    datatype: DateTime
+- name: DEPOSIT_GLOBAL_DATA_VIEW
+  source: edl.deposit_global_data_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  - CRNCY
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The currency for which loc are defined.
+    datatype: String
+  - name: WITHHOLDING_TAX_APPLICABLE_VAL
+    expression:
+      sql: WITHHOLDING_TAX_APPLICABLE_VAL
+    label: Withholding Tax Applicable Value
+    description: Withholding Tax Applicable Value
+    datatype: Integer
+  - name: WITHHOLDING_TAX_APPLICABLE_CODE
+    expression:
+      sql: WITHHOLDING_TAX_APPLICABLE_CODE
+    label: Withholding Tax Applicable Code
+    description: Withholding Tax Applicable Code
+    datatype: Decimal
+  - name: MINIMUM_AMOUNT
+    expression:
+      sql: MINIMUM_AMOUNT
+    label: Minimum Amount
+    description: The minimum deposit amount in the respective currency.
+    datatype: Decimal
+  - name: INTEREST_APPLICATION_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_VAL
+    label: Interest Application Frequency Value
+    description: Interest Application Frequency Value
+    datatype: Integer
+  - name: INTEREST_APPLICATION_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_CODE
+    label: Interest Application Frequency Code
+    description: Interest Application Frequency Code
+    datatype: Decimal
+  - name: ACCEPTANCE_PLACE_FLAG_VAL
+    expression:
+      sql: ACCEPTANCE_PLACE_FLAG_VAL
+    label: Acceptance Place Flag Value
+    description: Acceptance Place Flag Value
+    datatype: Integer
+  - name: ACCEPTANCE_PLACE_FLAG_CODE
+    expression:
+      sql: ACCEPTANCE_PLACE_FLAG_CODE
+    label: Acceptance Place Flag Code
+    description: Acceptance Place Flag Code
+    datatype: Decimal
+  - name: INTEREST_PAY_FORFEIT_FLAG_VAL
+    expression:
+      sql: INTEREST_PAY_FORFEIT_FLAG_VAL
+    label: Interest Pay Forfeit Flag Value
+    description: Interest Pay Forfeit Flag Value
+    datatype: Integer
+  - name: INTEREST_PAY_FORFEIT_FLAG_CODE
+    expression:
+      sql: INTEREST_PAY_FORFEIT_FLAG_CODE
+    label: Interest Pay Forfeit Flag Code
+    description: Interest Pay Forfeit Flag Code
+    datatype: Decimal
+  - name: MIN_INITIAL_DOWN_PAYMENT_AMOUNT
+    expression:
+      sql: MIN_INITIAL_DOWN_PAYMENT_AMOUNT
+    label: Min. Initial Down Payment Amount
+    description: The minimum Initial Down Payment Amount in the respective currency.
+    datatype: Decimal
+  - name: MAX_INITIAL_DOWN_PAYMENT_AMOUNT
+    expression:
+      sql: MAX_INITIAL_DOWN_PAYMENT_AMOUNT
+    label: Max. Initial Down Payment Amount
+    description: The Maximum Initial Down Payment Amount in the respective currency.
+    datatype: Decimal
+  - name: MAXIMUM_AMOUNT
+    expression:
+      sql: MAXIMUM_AMOUNT
+    label: Maximum Amount
+    datatype: Decimal
+  - name: MINIMUM_DEPOSIT_PERIOD
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD
+    label: Minimum Deposit Period
+    description: The minimum deposit period for a deposit in the respective currency.
+    datatype: Integer
+  - name: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    label: Minimum Deposit Period Frequency Value
+    description: Minimum Deposit Period Frequency Value
+    datatype: Integer
+  - name: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    label: Minimum Deposit Period Frequency Code
+    description: Minimum Deposit Period Frequency Code
+    datatype: Decimal
+  - name: MAXIMUM_DEPOSIT_PERIOD
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD
+    label: Maximum Deposit Period
+    description: The maximum deposit period for a deposit in the respective currency.
+    datatype: Integer
+  - name: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    label: Maximum Deposit Period Frequency Value
+    description: Maximum Deposit Period Frequency Value
+    datatype: Integer
+  - name: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    label: Maximum Deposit Period Frequency Code
+    description: Maximum Deposit Period Frequency Code
+    datatype: Decimal
+  - name: MIN_INT_RATE
+    expression:
+      sql: MIN_INT_RATE
+    label: min_int_rate
+    description: Minimum Interest rate that can be applied to the deposit account
+    datatype: Decimal
+  - name: MAX_INT_RATE
+    expression:
+      sql: MAX_INT_RATE
+    label: max_int_rate
+    description: Maximum Interest rate that can be applied to the deposit account
+    datatype: Decimal
+  - name: INSURNCE_APPLICABILITY
+    expression:
+      sql: INSURNCE_APPLICABILITY
+    label: Insurance Applicability
+    description: Insurance Applicability
+    datatype: Integer
+  - name: INSURANCE_AMOUNT
+    expression:
+      sql: INSURANCE_AMOUNT
+    label: Insurance Amount
+    description: Insurance Amount
+    datatype: Decimal
+  - name: TYPE_OF_INSURANCE
+    expression:
+      sql: TYPE_OF_INSURANCE
+    label: Type Of Insurance
+    description: Type Of Insurance
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: CRNCY
+    expression:
+      sql: CRNCY
+    label: Currency
+    description: Currency
+    datatype: String
+- name: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
+  source: edl.deposit_interest_matrix_amount_view
+  primary_key:
+  - PRODUCT_ID
+  - VALID_FROM
+  - CURRENCY
+  - INTEREST_BASIS_VAL
+  - BASIS_VAL
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid from
+    description: Date from which the term deposit can be valid.
+    datatype: DateTime
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The currency for which the loan amount limits are defined.
+    datatype: String
+  - name: INTEREST_BASIS_VAL
+    expression:
+      sql: INTEREST_BASIS_VAL
+    label: Interest Basis Value
+    description: Interest Basis Value
+    datatype: Integer
+  - name: INTEREST_BASIS_CODE
+    expression:
+      sql: INTEREST_BASIS_CODE
+    label: Interest Basis Code
+    description: Interest Basis Code
+    datatype: Decimal
+  - name: BASIS_VAL
+    expression:
+      sql: BASIS_VAL
+    label: Basis value
+    description: Basis value
+    datatype: Integer
+  - name: BASIS_CODE
+    expression:
+      sql: BASIS_CODE
+    label: Basis Code
+    description: Basis Code
+    datatype: Decimal
+  - name: AMOUNT
+    expression:
+      sql: AMOUNT
+    label: amount
+    description: For each currency, interest can be defined for a maximum of five amount slabs.
+    datatype: Decimal
+  - name: BASIS_PERIOD
+    expression:
+      sql: BASIS_PERIOD
+    label: Basis Period
+    description: Basis period can be different for one Basis.
+    datatype: String
+  - name: AMOUNT_SEQUENCE
+    expression:
+      sql: AMOUNT_SEQUENCE
+    label: Ammount sequence
+    description: Amount Sequence
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: BASIC_PERIOD_VAL
+    expression:
+      sql: BASIC_PERIOD_VAL
+    label: basis period 1 Value
+    description: basis period 1 Value
+    datatype: Integer
+  - name: BASIC_PERIOD_CODE
+    expression:
+      sql: BASIC_PERIOD_CODE
+    label: basis period 1 Code
+    description: basis period 1 Code
+    datatype: Decimal
+- name: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
+  source: edl.deposit_interest_matrix_period_view
+  primary_key:
+  - PRODUCT_ID
+  - VALID_FROM
+  - CURRENCY
+  - INTEREST_BASIS_VAL
+  - BASIS_VAL
+  - PERIOD_SEQUENCE
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Date from which the term deposit can be valid.
+    datatype: DateTime
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The currency for which the loan amount limits are defined.
+    datatype: String
+  - name: INTEREST_BASIS_VAL
+    expression:
+      sql: INTEREST_BASIS_VAL
+    label: Interest Basis value
+    description: Interest Basis value
+    datatype: Integer
+  - name: INTEREST_BASIS_CODE
+    expression:
+      sql: INTEREST_BASIS_CODE
+    label: Interest Bases code
+    description: Interest Bases code
+    datatype: Decimal
+  - name: BASIS_VAL
+    expression:
+      sql: BASIS_VAL
+    label: Basis_Period_Val
+    description: Basis_Period_Val
+    datatype: Integer
+  - name: BASIS_CODE
+    expression:
+      sql: BASIS_CODE
+    label: Basis Period code
+    description: Basis Period code
+    datatype: Decimal
+  - name: PERIOD_VALUE
+    expression:
+      sql: PERIOD_VALUE
+    label: Period value
+    description: The unit of the period for which the rate is to be entered.
+    datatype: Integer
+  - name: PERIOD_FREQUENCY_VAL
+    expression:
+      sql: PERIOD_FREQUENCY_VAL
+    label: preriod frequency value
+    description: preriod frequency value
+    datatype: Integer
+  - name: PERIOD_FREQUENCY_CODE
+    expression:
+      sql: PERIOD_FREQUENCY_CODE
+    label: period frequency code
+    description: period frequency code
+    datatype: Decimal
+  - name: PERIOD_SEQUENCE
+    expression:
+      sql: PERIOD_SEQUENCE
+    label: period sequence
+    description: Period Sequence
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity_code
+    description: Entity_code
+    datatype: String
+- name: DEPOSIT_INTEREST_MATRIX_VIEW
+  source: edl.deposit_interest_matrix_view
+  primary_key:
+  - PRODUCT_ID
+  - VALID_FROM
+  - CURRENCY
+  - INTEREST_BASIS_VAL
+  - BASIS_VAL
+  - AMOUNT_SEQ
+  - PERIOD_SEQ
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Date from which the term deposit can be valid.
+    datatype: DateTime
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The currency for which the loan amount limits are defined.
+    datatype: String
+  - name: INTEREST_BASIS_VAL
+    expression:
+      sql: INTEREST_BASIS_VAL
+    label: Interest Basis value
+    description: Interest Basis value
+    datatype: Integer
+  - name: INTEREST_BASIS_CODE
+    expression:
+      sql: INTEREST_BASIS_CODE
+    label: Interest Basis code
+    description: Interest Basis code
+    datatype: Decimal
+  - name: BASIS_VAL
+    expression:
+      sql: BASIS_VAL
+    label: Basis value
+    description: Basis value
+    datatype: Integer
+  - name: BASIS_CODE
+    expression:
+      sql: BASIS_CODE
+    label: Basis Code
+    description: Basis Code
+    datatype: Decimal
+  - name: AMOUNT_SEQ
+    expression:
+      sql: AMOUNT_SEQ
+    label: Amount Seq
+    description: This is the sequence of intrest matrix rows
+    datatype: Integer
+  - name: PERIOD_SEQ
+    expression:
+      sql: PERIOD_SEQ
+    label: Period Seq
+    description: This is the sequence of intrest matrix rows
+    datatype: Integer
+  - name: INTEREST_RATE
+    expression:
+      sql: INTEREST_RATE
+    label: Interest Rate
+    description: The interest rate for the specified amount slab. For interest rate type Floating, the
+      system calculates and displays the interest rate for the slab, based on the values specified in
+      other fields by the user.
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+- name: DEPOSIT_PARAMETERS_VIEW
+  source: edl.deposit_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product_id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity_code
+    description: Entity_code
+    datatype: String
+  - name: INTEREST_TYPE_VAL
+    expression:
+      sql: INTEREST_TYPE_VAL
+    label: Interest Type Value
+    description: Interest Type Value
+    datatype: Integer
+  - name: INTEREST_TYPE_CODE
+    expression:
+      sql: INTEREST_TYPE_CODE
+    label: Interest type code
+    description: Interest type code
+    datatype: Decimal
+  - name: COMPOUND_FREQUENCY_VAL
+    expression:
+      sql: COMPOUND_FREQUENCY_VAL
+    label: Compound Frequency Value
+    description: Compound Frequency Value
+    datatype: Integer
+  - name: COMPOUND_FREQUENCY_CODE
+    expression:
+      sql: COMPOUND_FREQUENCY_CODE
+    label: Compound Frequency Code
+    description: Compound Frequency Code
+    datatype: Decimal
+  - name: INTEREST_SETTLEMENT_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_SETTLEMENT_FREQUENCY_VAL
+    label: Interest Settlement Frequency Value
+    description: Interest Settlement Frequency Value
+    datatype: Integer
+  - name: INTEREST_SETTLEMENT_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_SETTLEMENT_FREQUENCY_CODE
+    label: Interest Settlement Frequency Code
+    description: Interest Settlement Frequency Code
+    datatype: Decimal
+  - name: INTEREST_PRACTICE_VAL
+    expression:
+      sql: INTEREST_PRACTICE_VAL
+    label: Interest Practice Value
+    description: Interest Practice Value
+    datatype: Integer
+  - name: INTEREST_PRACTICE_CODE
+    expression:
+      sql: INTEREST_PRACTICE_CODE
+    label: Interest Practice Code
+    description: Interest Practice Code
+    datatype: Decimal
+  - name: INTEREST_OVERRIDE_VAL
+    expression:
+      sql: INTEREST_OVERRIDE_VAL
+    label: interest override value
+    description: interest override value
+    datatype: Integer
+  - name: INTEREST_OVERRIDE_CODE
+    expression:
+      sql: INTEREST_OVERRIDE_CODE
+    label: interest override code
+    description: interest override code
+    datatype: String
+  - name: PARTIAL_WITHDRAWAL_ALLOWED
+    expression:
+      sql: PARTIAL_WITHDRAWAL_ALLOWED
+    label: Partial Withdrawal Allowed
+    description: Defines whether part withdrawal on the deposit is allowed
+    datatype: String
+  - name: MAXIMUM_NO_OF_PART_WITHDRAWALS
+    expression:
+      sql: MAXIMUM_NO_OF_PART_WITHDRAWALS
+    label: Maximum No. of Part Withdrawals
+    description: The Maximum Number of Part Withdrawals allowed.
+    datatype: Integer
+  - name: RENEWAL_ALLOWED
+    expression:
+      sql: RENEWAL_ALLOWED
+    label: Renewal Allowed
+    description: Selection indicates that manual renewal instructions can be provided during the life
+      of the deposit.
+    datatype: String
+  - name: MAXIMUM_NUMBER_OF_RENEWAL
+    expression:
+      sql: MAXIMUM_NUMBER_OF_RENEWAL
+    label: Maximum Number of Renewal
+    description: The maximum number of renewals allowed.
+    datatype: Integer
+  - name: AUTO_RENEWAL_ALLOWED
+    expression:
+      sql: AUTO_RENEWAL_ALLOWED
+    label: Auto Renewal Allowed
+    description: Selection indicates that automatic renewal of the deposit is allowed.
+    datatype: String
+  - name: LIEN_MARKING
+    expression:
+      sql: LIEN_MARKING
+    label: Lien Marking
+    description: Defines if the lien creation/cash block can be created on deposit account
+    datatype: String
+  - name: FORE_CLOSURE_REQUIRED
+    expression:
+      sql: FORE_CLOSURE_REQUIRED
+    label: Fore Closure Required
+    description: Selection indicates that the deposit can be closed before the maturity date if required.
+    datatype: String
+  - name: NOMINEE_REQUIRED
+    expression:
+      sql: NOMINEE_REQUIRED
+    label: Nominee Required
+    description: This field indicated whether nominee is mandatory or not on the account opened under
+      this product
+    datatype: String
+  - name: INTEREST_DURING_GRACE_PERIOD
+    expression:
+      sql: INTEREST_DURING_GRACE_PERIOD
+    label: Interest During Grace Period
+    description: It is used for RD, it's a dropdown field with values  ‘Yes’ and ‘No’. This attribute
+      is to define whether interest during the grace period should be calculated or not when a deposit
+      instalment is not paid on due date by customer.
+    datatype: String
+  - name: GRACE_DAYS
+    expression:
+      sql: GRACE_DAYS
+    label: Grace Days
+    description: It is used for RD. These are the grace days given to the customer to pay the deposit
+      instalment amount after the due date is passed
+    datatype: Integer
+  - name: DEPOSIT_FREQUENCY_VAL
+    expression:
+      sql: DEPOSIT_FREQUENCY_VAL
+    label: Deposit Frequency Value
+    description: Deposit Frequency Value
+    datatype: Integer
+  - name: DEPOSIT_FREQUENCY_CODE
+    expression:
+      sql: DEPOSIT_FREQUENCY_CODE
+    label: Deposit Frequency Code
+    description: Deposit Frequency Code
+    datatype: Decimal
+  - name: AMOUNT_MULTIPLER_VAL
+    expression:
+      sql: AMOUNT_MULTIPLER_VAL
+    label: Amount Multipler Value
+    description: Amount Multipler Value
+    datatype: Integer
+  - name: AMOUNT_MULTIPLER_CODE
+    expression:
+      sql: AMOUNT_MULTIPLER_CODE
+    label: Amount multiplier code
+    description: Amount multiplier code
+    datatype: Decimal
+  - name: MINIMUM_DEPOSIT_PERIOD
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD
+    label: Minimum Deposit Period
+    description: The minimum deposit period for a deposit in the respective currency.
+    datatype: Integer
+  - name: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    label: Minimum Deposit Period Frequency Value
+    description: Minimum Deposit Period Frequency Value
+    datatype: Integer
+  - name: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    label: Minimum Deposit Period Frequency Code
+    description: Minimum Deposit Period Frequency Code
+    datatype: Decimal
+  - name: MAXIMUM_DEPOSIT_PERIOD
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD
+    label: Maximum Deposit Period
+    description: The maximum deposit period for a deposit in the respective currency.
+    datatype: Integer
+  - name: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+    label: Maximum Deposit Period Frequency Value
+    description: Maximum Deposit Period Frequency Value
+    datatype: Integer
+  - name: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+    label: Maximum Deposit Period Frequency Code
+    description: Maximum Deposit Period Frequency Code
+    datatype: Decimal
+  - name: MAX_CUMULATIVE_DEPOSIT_PERIOD
+    expression:
+      sql: MAX_CUMULATIVE_DEPOSIT_PERIOD
+    label: Maximum Cumulative Deposit Period
+    description: Maximum Cumulative Deposit Period
+    datatype: Integer
+  - name: INITIAL_DOWN_PAYMENT_ALLOWED
+    expression:
+      sql: INITIAL_DOWN_PAYMENT_ALLOWED
+    label: Initial Down Payment Allowed
+    description: Initial Down Payment Allowed or not for respective Instrument
+    datatype: String
+  - name: FAILED_INSTALLMENT_PENALITY
+    expression:
+      sql: FAILED_INSTALLMENT_PENALITY
+    label: Failed installment penality
+    description: Check Box indication for pre closure of RD
+    datatype: Integer
+  - name: MAX_RETROSPECTIVE_PERIOD_VAL
+    expression:
+      sql: MAX_RETROSPECTIVE_PERIOD_VAL
+    label: Maximum retrospective period Value
+    description: Maximum retrospective period Value
+    datatype: Integer
+  - name: MAX_RETROSPECTIVE_PERIOD_CODE
+    expression:
+      sql: MAX_RETROSPECTIVE_PERIOD_CODE
+    label: Maximum retrospective period Code
+    description: Maximum retrospective period Code
+    datatype: Decimal
+  - name: RETROSPECTIVE
+    expression:
+      sql: RETROSPECTIVE
+    label: Retrospective
+    description: Defines whether back-dated deposits will be allowed
+    datatype: String
+  - name: SMART_PRODUCT
+    expression:
+      sql: SMART_PRODUCT
+    label: Smart product
+    description: Selection indicates that the product is smart product. In case of smart product, 2 rates
+      will be defines in the interest matrix (Fixed and Floating). System will always use the best rate
+      to compute the maturity proceeds on the account.
+    datatype: String
+  - name: AUTO_PRECLOSURE
+    expression:
+      sql: AUTO_PRECLOSURE
+    label: Auto preclosure
+    description: Auto Preclosure allowed or not; This is applicable for RD
+    datatype: Integer
+  - name: ACCOUNT_PRECLOSURE_PERIOD
+    expression:
+      sql: ACCOUNT_PRECLOSURE_PERIOD
+    label: account preclosure period
+    description: Preclosure value
+    datatype: Integer
+  - name: ACCOUNT_PRECLOSURE_PERIOD_VAL
+    expression:
+      sql: ACCOUNT_PRECLOSURE_PERIOD_VAL
+    label: account preclosure period value
+    description: account preclosure period value
+    datatype: Integer
+  - name: MAX_FUTURE_DATING_PERIOD_VAL
+    expression:
+      sql: MAX_FUTURE_DATING_PERIOD_VAL
+    label: Maximum future dating period value
+    description: Maximum future dating period value
+    datatype: Integer
+  - name: MAX_FUTURE_DATING_PERIOD_CODE
+    expression:
+      sql: MAX_FUTURE_DATING_PERIOD_CODE
+    label: maximum future dating period code
+    description: maximum future dating period code
+    datatype: Decimal
+- name: GLOBAL_PARAMETERS_VIEW
+  source: edl.global_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product _id
+    description: Product Reference
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: Product Name
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity_Code
+    description: entity code
+    datatype: String
+  - name: WITHHOLDING_TAX_APPLICABLE
+    expression:
+      sql: WITHHOLDING_TAX_APPLICABLE
+    label: Withholding Tax Applicable
+    description: 'Select this check box if that withholding tax is to be applied on the interest accrued
+      on the instrument. Note: The ''Basis for WHT Calculation'' field is enabled when you select this
+      field.'
+    datatype: String
+  - name: WHT_PERIOD_VAL
+    expression:
+      sql: WHT_PERIOD_VAL
+    label: witholding tax period value
+    description: witholding tax period value
+    datatype: Integer
+  - name: WHT_PERIOD_CODE
+    expression:
+      sql: WHT_PERIOD_CODE
+    label: witholding tax period code
+    description: witholding tax period code
+    datatype: Decimal
+  - name: WHT_AMOUNT
+    expression:
+      sql: WHT_AMOUNT
+    label: withholding tax amount
+    description: withholding tax amount
+    datatype: Decimal
+  - name: BASIS_FOR_WHT_CALCULATION
+    expression:
+      sql: BASIS_FOR_WHT_CALCULATION
+    label: Basis For W.H.T. Calculation
+    description: This is applicable when Withholding Tax Applicable flag is selected.
+    datatype: Integer
+  - name: DEBIT_CARD_APPLICABLE
+    expression:
+      sql: DEBIT_CARD_APPLICABLE
+    label: Debit Card Applicable
+    description: Select this check box if debit card facility is appliacable for this instrument
+    datatype: String
+  - name: NEGATIVE_CR_INTEREST_ALLOWED
+    expression:
+      sql: NEGATIVE_CR_INTEREST_ALLOWED
+    label: Max. Retrospective Period_val
+    description: Max. Retrospective Period_val
+    datatype: String
+  - name: MULTI_CURRENCY_ACCOUNT_PERMISSIBLE
+    expression:
+      sql: MULTI_CURRENCY_ACCOUNT_PERMISSIBLE
+    label: Multi Currency Account Permissible
+    description: Select this check box if multi-currency account is allowed for this instrument
+    datatype: String
+  - name: LAST_DAY_INCLUSION
+    expression:
+      sql: LAST_DAY_INCLUSION
+    label: Last Day Inclusion
+    description: This flag indicates whether the last day of a given interest period is to be included
+      in interest calculation for the period.
+    datatype: String
+  - name: STATEMENT_PRINT_FREQUENCY
+    expression:
+      sql: STATEMENT_PRINT_FREQUENCY
+    description: The frequency at which account statement will be generated for the accounts opened under
+      this instrument.
+    datatype: Integer
+  - name: STATEMENT_PRINT_FREQUENCY_VALUE
+    expression:
+      sql: STATEMENT_PRINT_FREQUENCY_VALUE
+    label: Statement Print Frequency Value
+    description: Statement Print Frequency Value
+    datatype: Integer
+  - name: OVERDRAFT_ALLOWED
+    expression:
+      sql: OVERDRAFT_ALLOWED
+    label: Overdraft Allowed
+    description: Select this check box if overdraft is allowed on the instrument
+    datatype: String
+  - name: RECEIPT_ALLOWED
+    expression:
+      sql: RECEIPT_ALLOWED
+    label: Receipt Allowed
+    description: Select this check box if receipts will be generated for transactions on the instrument
+    datatype: String
+  - name: WITHDRAWAL_ALLOWED
+    expression:
+      sql: WITHDRAWAL_ALLOWED
+    label: Withdrawal Allowed
+    description: Select this check box if withdrawal is allowed on the instrument.
+    datatype: String
+  - name: CHEQUE_BOOK_ALLOWED_FLAG
+    expression:
+      sql: CHEQUE_BOOK_ALLOWED_FLAG
+    label: Cheque Book Allowed Flag
+    description: Indicates whether the cheque book is allowed for the account under this product or not
+    datatype: String
+  - name: MANUAL_ENTRIES_ALLOWED
+    expression:
+      sql: MANUAL_ENTRIES_ALLOWED
+    label: Manual Entries Allowed
+    description: Indicates whether the manual entries allowed on the accounts under this instrument.
+    datatype: String
+  - name: PRODUCT_SWITCH_ALLOWED
+    expression:
+      sql: PRODUCT_SWITCH_ALLOWED
+    label: Product Switch Allowed
+    description: Indicates switching of product  on the account under  this instrument is allowed
+    datatype: String
+  - name: INOPERATIVE_PERIOD
+    expression:
+      sql: INOPERATIVE_PERIOD
+    label: Inoperative Period
+    description: Period from the last movement date that will be considered to mark an account ‘inoperative’
+      if no user operations have taken place.
+    datatype: Integer
+  - name: INOPERATIVE_PERIOD_VALUE
+    expression:
+      sql: INOPERATIVE_PERIOD_VALUE
+    label: Inoperative Period Value
+    description: Inoperative Period Value
+    datatype: Integer
+  - name: AUTO_CLOSURE_PERIOD
+    expression:
+      sql: AUTO_CLOSURE_PERIOD
+    label: Auto Closure Period
+    description: Period defined for auto closure of the account. If there is no customer initiated transactions
+      on the account for this period account will be auto closed by system
+    datatype: Integer
+  - name: AUTO_CLOSURE_PERIOD_VALUE
+    expression:
+      sql: AUTO_CLOSURE_PERIOD_VALUE
+    label: Auto Closure Period Value
+    description: Auto Closure Period Value
+    datatype: Integer
+  - name: DORMANCY_PERIOD
+    expression:
+      sql: DORMANCY_PERIOD
+    label: Dormancy Period
+    description: The account will be marked 'Inactive', if no transactions have taken place for the period
+      specified in this field.
+    datatype: Integer
+  - name: DORMANCY_PERIOD_VALUE
+    expression:
+      sql: DORMANCY_PERIOD_VALUE
+    label: Dormancy Period Value
+    description: Dormancy Period Value
+    datatype: Integer
+  - name: DORMANCY_NOTIFICATION_PERIOD
+    expression:
+      sql: DORMANCY_NOTIFICATION_PERIOD
+    label: Dormancy Notification Period
+    description: Defines the period by when the alert notification has to be generated for account dormancy
+    datatype: Integer
+  - name: DORMANCY_NOTIFICATION_PERIOD_VALUE
+    expression:
+      sql: DORMANCY_NOTIFICATION_PERIOD_VALUE
+    label: Dormancy Notification Period Value
+    datatype: Integer
+  - name: INTEREST_COMPUTATION_METHOD_VAL
+    expression:
+      sql: INTEREST_COMPUTATION_METHOD_VAL
+    label: Interest Computation Method value
+    description: Interest Computation Method value
+    datatype: Integer
+  - name: INTEREST_COMPUTATION_METHOD_CODE
+    expression:
+      sql: INTEREST_COMPUTATION_METHOD_CODE
+    label: Interest Computation Method Code
+    description: Interest Computation Method Code
+    datatype: Decimal
+  - name: BACK_VALUE_DATED_DAYS
+    expression:
+      sql: BACK_VALUE_DATED_DAYS
+    label: Back Value Dated Days
+    description: No of days up to which a backdated account can be opened under this product
+    datatype: Integer
+  - name: SUBSCRIPTION_ALLOWED
+    expression:
+      sql: SUBSCRIPTION_ALLOWED
+    label: Subscription Allowed
+    description: Indicates the subscription for this instrument is allowed
+    datatype: String
+  - name: SAVINGS_ACCOUNT
+    expression:
+      sql: SAVINGS_ACCOUNT
+    label: Savings Account
+    description: Kind of instrument
+    datatype: String
+  - name: SWEEP_ALLOWED
+    expression:
+      sql: SWEEP_ALLOWED
+    label: sweep allowed
+    description: Indicates the sweep allowed for the instrument
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: The additional comments.
+    datatype: String
+  - name: DORMANCY_PRODUCT_SWITCH
+    expression:
+      sql: DORMANCY_PRODUCT_SWITCH
+    label: dormancy product switch
+    description: Defines whether product switch is allowed for the account in dormant status
+    datatype: String
+  - name: POINT_OF_SALE_APPLICABLE
+    expression:
+      sql: POINT_OF_SALE_APPLICABLE
+    label: point of sale applicable
+    description: This flag indicates whether the account would allow for an E-MoneyBox service to be setup
+      on the account.
+    datatype: String
+  - name: PRODUCT_CLOSURE
+    expression:
+      sql: PRODUCT_CLOSURE
+    label: product closure
+    description: Select this check box if the product is not is use any more. System does not allow to
+      open new account under thid product once the check box is selected
+    datatype: String
+  - name: CASH_DEPOSIT_ALLOWED
+    expression:
+      sql: CASH_DEPOSIT_ALLOWED
+    label: Multi Currency Account Permissible
+    description: Indicates that cash deposit  for this instrument is allowed
+    datatype: String
+  - name: CASH_WITHDRAWAL_ALLOWED
+    expression:
+      sql: CASH_WITHDRAWAL_ALLOWED
+    label: Cash Withdrawal Allowed
+    description: Select this check box if cash withdrawal is allowed on the account under this instrument.
+    datatype: String
+  - name: REPATRIATION_APPLICABLE
+    expression:
+      sql: REPATRIATION_APPLICABLE
+    label: repatriation applicable
+    description: repatriation applicable
+    datatype: String
+  - name: ADVICE_REQUIRED
+    expression:
+      sql: ADVICE_REQUIRED
+    label: Advice required
+    description: Advice required
+    datatype: String
+  - name: FROZEN_STATUS_ACTION
+    expression:
+      sql: FROZEN_STATUS_ACTION
+    label: frozen status action
+    description: frozen status action
+    datatype: Integer
+  - name: BALANCE_EXCLUSION
+    expression:
+      sql: BALANCE_EXCLUSION
+    label: balance exclusion
+    description: balance exclusion
+    datatype: String
+  - name: PRE_MATURE_CLOSURE_PERIOD
+    expression:
+      sql: PRE_MATURE_CLOSURE_PERIOD
+    label: Statement Print Frequency
+    description: Statement Print Frequency
+    datatype: Integer
+  - name: PRE_MATURE_CLOSURE_PERIOD_UNIT
+    expression:
+      sql: PRE_MATURE_CLOSURE_PERIOD_UNIT
+    label: Statement Print Frequency Value
+    description: Statement Print Frequency Value
+    datatype: Integer
+  - name: SPECIAL_REPORT_FLAG
+    expression:
+      sql: SPECIAL_REPORT_FLAG
+    label: Overdraft Allowed
+    description: Overdraft Allowed
+    datatype: String
+  - name: CHARGE_CARD
+    expression:
+      sql: CHARGE_CARD
+    label: Charge card
+    description: Charge card
+    datatype: String
+  - name: APPLICATION_START_DAY
+    expression:
+      sql: APPLICATION_START_DAY
+    label: application start day
+    description: application start day
+    datatype: Integer
+  - name: ANALYSIS_FLAG
+    expression:
+      sql: ANALYSIS_FLAG
+    label: analysis flag
+    description: analysis flag
+    datatype: Integer
+  - name: CUSTOMER_COLLECTED_BALANCE
+    expression:
+      sql: CUSTOMER_COLLECTED_BALANCE
+    label: Customer collected balance
+    description: Customer collected balance
+    datatype: Integer
+  - name: ISSUE_CHEQUE
+    expression:
+      sql: ISSUE_CHEQUE
+    label: Issue cheque
+    description: Issue cheque
+    datatype: String
+  - name: STANDING_ORDER_ALLOWED
+    expression:
+      sql: STANDING_ORDER_ALLOWED
+    label: standing order allowed
+    description: standing order allowed
+    datatype: String
+  - name: E_MONEY_BOX_APPLICABLE
+    expression:
+      sql: E_MONEY_BOX_APPLICABLE
+    label: e-money box applicable
+    description: e-money box applicable
+    datatype: String
+  - name: ACH
+    expression:
+      sql: ACH
+    label: ACH
+    description: ACH
+    datatype: Integer
+  - name: ABANDONED_PERIOD
+    expression:
+      sql: ABANDONED_PERIOD
+    label: abandoned period
+    description: abandoned period
+    datatype: Integer
+  - name: ABANDONED_PERIOD_UNIT
+    expression:
+      sql: ABANDONED_PERIOD_UNIT
+    label: abandoned period unit
+    description: abandoned period unit
+    datatype: Integer
+- name: LOAN_INDEX_LINK_PARAMETERS_VIEW
+  source: edl.loan_index_link_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - PERIOD1
+  - INTEREST_BASIS
+  - PERIOD2
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: product id
+    description: product id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product name
+    description: product name
+    datatype: String
+  - name: PERIOD1
+    expression:
+      sql: PERIOD1
+    label: period 1
+    description: period 1
+    datatype: Integer
+  - name: INTEREST_BASIS
+    expression:
+      sql: INTEREST_BASIS
+    label: Interest Basis
+    description: Interest Basis
+    datatype: Integer
+  - name: PERIOD2
+    expression:
+      sql: PERIOD2
+    label: period 2
+    description: period 2
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: LINKAGE_TYPE_VAL
+    expression:
+      sql: LINKAGE_TYPE_VAL
+    label: linkage type value
+    description: linkage type value
+    datatype: Integer
+  - name: LINKAGE_TYPE_CODE
+    expression:
+      sql: LINKAGE_TYPE_CODE
+    label: linkage type code
+    description: linkage type code
+    datatype: Decimal
+  - name: INDEX_LINKED_VAL
+    expression:
+      sql: INDEX_LINKED_VAL
+    label: Index linked value
+    description: Index linked value
+    datatype: Integer
+  - name: INDEX_LINKED_CODE
+    expression:
+      sql: INDEX_LINKED_CODE
+    label: Index linked code
+    description: Index linked code
+    datatype: Decimal
+  - name: INTEREST_LINKED
+    expression:
+      sql: INTEREST_LINKED
+    label: Interest Linked
+    description: Interest Linked
+    datatype: String
+  - name: INTEREST_LINK_PERCENTAGE
+    expression:
+      sql: INTEREST_LINK_PERCENTAGE
+    label: Interest link percentage
+    description: Interest link percentage
+    datatype: Integer
+  - name: PRINC_LINKED
+    expression:
+      sql: PRINC_LINKED
+    label: pinc linked
+    description: pinc linked
+    datatype: String
+  - name: PRINCIPAL_LINK_PERCENTAGE
+    expression:
+      sql: PRINCIPAL_LINK_PERCENTAGE
+    label: principal like percentage
+    description: principal like percentage
+    datatype: Integer
+- name: LOAN_INTEREST_PARAMETERS_VIEW
+  source: edl.loan_interest_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: PRODUCT_NAME
+    description: PRODUCT_NAME
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: Currency
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Valid From
+    datatype: DateTime
+  - name: INTEREST_SUB_CATEGORY_VAL
+    expression:
+      sql: INTEREST_SUB_CATEGORY_VAL
+    label: Interest Sub category Value
+    description: Interest Sub category Value
+    datatype: Integer
+  - name: INTEREST_SUB_CATEGORY_CODE
+    expression:
+      sql: INTEREST_SUB_CATEGORY_CODE
+    label: Interest Sub category code
+    description: Interest Sub category code
+    datatype: Decimal
+  - name: INTEREST_CHANGE_DATE
+    expression:
+      sql: INTEREST_CHANGE_DATE
+    label: Interest Change Date
+    description: Interest Change Date
+    datatype: DateTime
+  - name: INTEREST_RATE_TYPE_VAL
+    expression:
+      sql: INTEREST_RATE_TYPE_VAL
+    label: Interest Rate Type Value
+    description: Interest Rate Type Value
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_CODE
+    expression:
+      sql: INTEREST_RATE_TYPE_CODE
+    label: Interest Rate Type Code
+    description: Interest Rate Type Code
+    datatype: Decimal
+  - name: INTEREST_APPLICATION_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_VAL
+    label: Interest Application Frequency Value
+    description: Interest Application Frequency Value
+    datatype: Integer
+  - name: INTEREST_APPLICATION_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_APPLICATION_FREQUENCY_CODE
+    label: Interest Application Frequency Code
+    description: Interest Application Frequency Code
+    datatype: Decimal
+  - name: INTEREST_PRACTICE_VAL
+    expression:
+      sql: INTEREST_PRACTICE_VAL
+    label: Interest Practice Value
+    description: Interest Practice Value
+    datatype: Integer
+  - name: INTEREST_PRACTICE_CODE
+    expression:
+      sql: INTEREST_PRACTICE_CODE
+    label: Interest Practice Code
+    description: Interest Practice Code
+    datatype: Decimal
+  - name: INTEREST_TYPE_AFTER_MATURITY_VAL
+    expression:
+      sql: INTEREST_TYPE_AFTER_MATURITY_VAL
+    label: Interest Type after Maturity Value
+    description: Interest Type after Maturity Value
+    datatype: Integer
+  - name: INTEREST_TYPE_AFTER_MATURITY_CODE
+    expression:
+      sql: INTEREST_TYPE_AFTER_MATURITY_CODE
+    label: Interest Type after Maturity Code
+    description: Interest Type after Maturity Code
+    datatype: Decimal
+  - name: INTEREST_BASIS_VAL
+    expression:
+      sql: INTEREST_BASIS_VAL
+    label: Interest Basis Value
+    description: Interest Basis Value
+    datatype: Integer
+  - name: INTEREST_BASIS_CODE
+    expression:
+      sql: INTEREST_BASIS_CODE
+    label: Interest Basis Code
+    description: Interest Basis Code
+    datatype: String
+  - name: BASIS_PERIOD
+    expression:
+      sql: BASIS_PERIOD
+    label: Basis period
+    description: Basis period
+    datatype: Integer
+  - name: BASIS_PERIOD_UNIT
+    expression:
+      sql: BASIS_PERIOD_UNIT
+    label: basis period Unit
+    description: basis period Unit
+    datatype: Integer
+  - name: INTEREST_TYPE_VAL
+    expression:
+      sql: INTEREST_TYPE_VAL
+    label: Interest type value
+    description: Interest type value
+    datatype: Integer
+  - name: INTEREST_TYPE_CODE
+    expression:
+      sql: INTEREST_TYPE_CODE
+    label: interest Type code
+    description: interest Type code
+    datatype: Integer
+  - name: MIN_MAX_APPLC
+    expression:
+      sql: MIN_MAX_APPLC
+    label: Min Maximum application
+    description: Min Maximum application
+    datatype: String
+  - name: MIN_INTEREST_RATE
+    expression:
+      sql: MIN_INTEREST_RATE
+    label: Min interest rate
+    description: Min interest rate
+    datatype: Decimal
+  - name: MAX_INTEREST_RATE
+    expression:
+      sql: MAX_INTEREST_RATE
+    label: Maximum interest rate
+    description: Maximum interest rate
+    datatype: Decimal
+  - name: FLOOR_CAP_REFERENCE_APPLC
+    expression:
+      sql: FLOOR_CAP_REFERENCE_APPLC
+    label: floor cap referecen application
+    description: floor cap referecen application
+    datatype: String
+  - name: FLOOR_REF_RATE
+    expression:
+      sql: FLOOR_REF_RATE
+    label: floor reference rate
+    description: floor reference rate
+    datatype: Decimal
+  - name: CAP_REF_RATE
+    expression:
+      sql: CAP_REF_RATE
+    label: cap reference rate
+    description: cap reference rate
+    datatype: Decimal
+  - name: MIN_MAX_OVERRIDE
+    expression:
+      sql: MIN_MAX_OVERRIDE
+    label: min maximum override
+    description: min maximum override
+    datatype: String
+  - name: FLOOR_CAP_OVERRIDE
+    expression:
+      sql: FLOOR_CAP_OVERRIDE
+    label: floor cap override
+    description: floor cap override
+    datatype: String
+  - name: INCREMENTAL_SLAB
+    expression:
+      sql: INCREMENTAL_SLAB
+    label: incremental slag
+    description: incremental slag
+    datatype: String
+  - name: SLAB_BASIS_VAL
+    expression:
+      sql: SLAB_BASIS_VAL
+    label: slab basis value
+    description: slab basis value
+    datatype: Integer
+  - name: SLAB_BASIS_CODE
+    expression:
+      sql: SLAB_BASIS_CODE
+    label: slag basis code
+    description: slag basis code
+    datatype: Decimal
+  - name: PENAL_INCREMENTAL
+    expression:
+      sql: PENAL_INCREMENTAL
+    label: penal incremental
+    description: penal incremental
+    datatype: String
+  - name: INTEREST_DUE_MENTHOD_VAL
+    expression:
+      sql: INTEREST_DUE_MENTHOD_VAL
+    label: interest due method value
+    description: interest due method value
+    datatype: Integer
+  - name: INTEREST_DUE_MENTHOD_CODE
+    expression:
+      sql: INTEREST_DUE_MENTHOD_CODE
+    label: interest due method code
+    description: interest due method code
+    datatype: Decimal
+  - name: THRESHHOLD_DEVIATION_PERCENT
+    expression:
+      sql: THRESHHOLD_DEVIATION_PERCENT
+    label: threshold deviation percent
+    description: threshold deviation percent
+    datatype: Decimal
+  - name: UPFRONT_ROLLOVER_FREQ_VAL
+    expression:
+      sql: UPFRONT_ROLLOVER_FREQ_VAL
+    label: upfront rollover freqency Value
+    description: upfront rollover freqency Value
+    datatype: Integer
+  - name: UPFRONT_ROLLOVER_FREQ_CODE
+    expression:
+      sql: UPFRONT_ROLLOVER_FREQ_CODE
+    label: upfront rollover freqency Code
+    description: upfront rollover freqency Code
+    datatype: Decimal
+  - name: UPFRONT_ROLLOVER_FREQ_UNIT
+    expression:
+      sql: UPFRONT_ROLLOVER_FREQ_UNIT
+    label: Upfront Rollover Freq Unit
+    description: Upfront Rollover Freq Unit
+    datatype: Integer
+  - name: INT_CAL_FOR_ADV_VAL
+    expression:
+      sql: INT_CAL_FOR_ADV_VAL
+    label: Interest calculation for advances Value
+    description: Interest calculation for advances Value
+    datatype: Integer
+  - name: INT_CAL_FOR_ADV_CODE
+    expression:
+      sql: INT_CAL_FOR_ADV_CODE
+    label: Interest calculation for advances Code
+    description: Interest calculation for advances Code
+    datatype: Decimal
+  - name: PRODUCT_OVERRIDE
+    expression:
+      sql: PRODUCT_OVERRIDE
+    label: Product Override
+    description: Product Override
+    datatype: String
+  - name: INTEREST_METHOD_VAL
+    expression:
+      sql: INTEREST_METHOD_VAL
+    label: Interest Method Value
+    description: Interest Method Value
+    datatype: Integer
+  - name: INTEREST_METHOD_CODE
+    expression:
+      sql: INTEREST_METHOD_CODE
+    label: Interest Method Code
+    description: Interest Method Code
+    datatype: Decimal
+  - name: FLAT_CHARGE_AMOUNT
+    expression:
+      sql: FLAT_CHARGE_AMOUNT
+    label: Flat Charge Amount
+    description: Flat Charge Amount
+    datatype: Decimal
+  - name: MAX_CHARGE_AMOUNT
+    expression:
+      sql: MAX_CHARGE_AMOUNT
+    label: Max Charge Amount
+    description: Max Charge Amount
+    datatype: Integer
+  - name: UPFRONT_CALL_BASIS_VAL
+    expression:
+      sql: UPFRONT_CALL_BASIS_VAL
+    label: Upfront Call Basis Value
+    description: Upfront Call Basis Value
+    datatype: Integer
+  - name: UPFRONT_CALL_BASIS_CODE
+    expression:
+      sql: UPFRONT_CALL_BASIS_CODE
+    label: Upfront Call Basis Code
+    description: Upfront Call Basis Code
+    datatype: Decimal
+  - name: PSEUDO_CAPZ_APPL_VAL
+    expression:
+      sql: PSEUDO_CAPZ_APPL_VAL
+    label: Pseudo capitalization application Value
+    description: Pseudo capitalization application Value
+    datatype: Integer
+  - name: PSEUDO_CAPZ_APPL_CODE
+    expression:
+      sql: PSEUDO_CAPZ_APPL_CODE
+    label: Pseudo capitalization application Code
+    description: Pseudo capitalization application Code
+    datatype: Decimal
+  - name: TRANCH_SLAB_RATE_VAL
+    expression:
+      sql: TRANCH_SLAB_RATE_VAL
+    label: Tranch Slab rate value
+    description: Tranch Slab rate value
+    datatype: Integer
+  - name: TRANCH_SLAB_RATE_CODE
+    expression:
+      sql: TRANCH_SLAB_RATE_CODE
+    label: Tranch Slab Rate Code
+    description: Tranch Slab Rate Code
+    datatype: Decimal
+  - name: INTEREST_CATEGORY_VAL
+    expression:
+      sql: INTEREST_CATEGORY_VAL
+    label: Interest Category Value
+    description: Interest Category Value
+    datatype: Integer
+  - name: INTEREST_CATEGORY_CODE
+    expression:
+      sql: INTEREST_CATEGORY_CODE
+    label: Interest Category Code
+    description: Interest Category Code
+    datatype: Integer
+  - name: CLACULATION_BASIS_VAL
+    expression:
+      sql: CLACULATION_BASIS_VAL
+    label: Claculation Basis Value
+    description: Claculation Basis Value
+    datatype: Integer
+  - name: CLACULATION_BASIS_CODE
+    expression:
+      sql: CLACULATION_BASIS_CODE
+    label: Claculation Basis Code
+    description: Claculation Basis Code
+    datatype: Integer
+  - name: CID_REFERENCE
+    expression:
+      sql: CID_REFERENCE
+    label: condition Numberue
+    description: condition Numberue
+    datatype: Integer
+- name: LOAN_INVOICE_PARAMETERS_VIEW
+  source: edl.loan_invoice_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - INVOICE_TYPE_VAL
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product_id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: INVOICE_TYPE_VAL
+    expression:
+      sql: INVOICE_TYPE_VAL
+    label: Invoice Type Value
+    description: Invoice Type Value
+    datatype: Integer
+  - name: INVOICE_TYPE_CODE
+    expression:
+      sql: INVOICE_TYPE_CODE
+    label: Invoice Type Code
+    description: Invoice Type Code
+    datatype: Decimal
+  - name: ADV_NOTICE_DAYS
+    expression:
+      sql: ADV_NOTICE_DAYS
+    label: Adv Notice Days
+    description: Adv Notice Days
+    datatype: Integer
+  - name: FREEZE_REQUIRED
+    expression:
+      sql: FREEZE_REQUIRED
+    label: Freeze Required
+    description: Freeze Required
+    datatype: String
+  - name: LINKED_FEE
+    expression:
+      sql: LINKED_FEE
+    label: Linked Fee
+    description: Linked Fee
+    datatype: String
+  - name: DAFAULT_INDICATOR
+    expression:
+      sql: DAFAULT_INDICATOR
+    label: Default indicator
+    description: Default indicator
+    datatype: Integer
+  - name: EARLY_PAYMENT_BENEFIT_VAL
+    expression:
+      sql: EARLY_PAYMENT_BENEFIT_VAL
+    label: Early payment benefit Value
+    description: Early payment benefit Value
+    datatype: Integer
+  - name: EARLY_PAYMENT_BENEFIT_CODE
+    expression:
+      sql: EARLY_PAYMENT_BENEFIT_CODE
+    label: Early payment benefit Code
+    description: Early payment benefit Code
+    datatype: Decimal
+- name: LOAN_LIMIT_PARAMETERS_VIEW
+  source: edl.loan_limit_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: FACILITY_KEY_WORD_VAL
+    expression:
+      sql: FACILITY_KEY_WORD_VAL
+    label: Facility Key Word Value
+    description: Facility Key Word Value
+    datatype: Integer
+  - name: FACILITY_KEY_WORD_CODE
+    expression:
+      sql: FACILITY_KEY_WORD_CODE
+    label: Facility Key Word Code
+    description: Facility Key Word Code
+    datatype: Decimal
+  - name: ACTIVATION_FLAG_VAL
+    expression:
+      sql: ACTIVATION_FLAG_VAL
+    label: Activation Flag Value
+    description: Activation Flag Value
+    datatype: Integer
+  - name: ACTIVATION_FLAG_CODE
+    expression:
+      sql: ACTIVATION_FLAG_CODE
+    label: Activation Flag Code
+    description: Activation Flag Code
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity Id
+    description: Entity Id
+    datatype: String
+  - name: LIMIT_UPDATION_LEVEL_VAL
+    expression:
+      sql: LIMIT_UPDATION_LEVEL_VAL
+    label: Limit updation level Value
+    description: Limit updation level Value
+    datatype: Integer
+  - name: LIMIT_UPDATION_LEVEL_CODE
+    expression:
+      sql: LIMIT_UPDATION_LEVEL_CODE
+    label: Limit updation level Code
+    description: Limit updation level Code
+    datatype: Decimal
+- name: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  source: edl.loan_loc_amount_limits_view
+  primary_key:
+  - PRODUCT_ID
+  - CURRENCY
+  - VALID_FROM
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product Id
+    description: Product Id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: Currency
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Valid From
+    datatype: DateTime
+  - name: MINIMUM_LOAN_AMOUNT
+    expression:
+      sql: MINIMUM_LOAN_AMOUNT
+    label: Minimum Loan Amount
+    description: Minimum Loan Amount
+    datatype: Decimal
+  - name: MAXIMUM_LOAN_AMOUNT
+    expression:
+      sql: MAXIMUM_LOAN_AMOUNT
+    label: Maximum Loan Amount
+    description: Maximum Loan Amount
+    datatype: Decimal
+  - name: MINUMUM_LOAN_PERIOD_VAL
+    expression:
+      sql: MINUMUM_LOAN_PERIOD_VAL
+    label: Minumum Loan Period Value
+    description: Minumum Loan Period Value
+    datatype: Integer
+  - name: MINUMUM_LOAN_PERIOD_CODE
+    expression:
+      sql: MINUMUM_LOAN_PERIOD_CODE
+    label: Minumum Loan Period Code
+    description: Minumum Loan Period Code
+    datatype: Decimal
+  - name: MINUMUM_LOAN_PERIOD_UNIT
+    expression:
+      sql: MINUMUM_LOAN_PERIOD_UNIT
+    label: Minumum Loan Period Unit
+    description: Minumum Loan Period Unit
+    datatype: Integer
+  - name: MAXIMUM_LOAN_PERIOD_VAL
+    expression:
+      sql: MAXIMUM_LOAN_PERIOD_VAL
+    label: Maximum Loan Period Value
+    description: Maximum Loan Period Value
+    datatype: Integer
+  - name: MAXIMUM_LOAN_PERIOD_CODE
+    expression:
+      sql: MAXIMUM_LOAN_PERIOD_CODE
+    label: Maximum Loan Period Code
+    description: Maximum Loan Period Code
+    datatype: Decimal
+  - name: MAXIMUM_LOAN_PERIOD_UNIT
+    expression:
+      sql: MAXIMUM_LOAN_PERIOD_UNIT
+    label: Maximum Loan Period Unit
+    description: Maximum Loan Period Unit
+    datatype: Integer
+  - name: MAXIMUM_AMORTIZATION_PERIOD_VAL
+    expression:
+      sql: MAXIMUM_AMORTIZATION_PERIOD_VAL
+    label: Maximum Amortization Period Value
+    description: Maximum Amortization Period Value
+    datatype: Integer
+  - name: MAXIMUM_AMORTIZATION_PERIOD_CODE
+    expression:
+      sql: MAXIMUM_AMORTIZATION_PERIOD_CODE
+    label: Maximum Amortization Period Code
+    description: Maximum Amortization Period Code
+    datatype: Decimal
+  - name: MAXIMUM_AMORTIZATION_PERIOD_UNIT
+    expression:
+      sql: MAXIMUM_AMORTIZATION_PERIOD_UNIT
+    label: Maximum Amortization Period Unit
+    description: Maximum Amortization Period Unit
+    datatype: Integer
+  - name: MAXIMUM_CANCELLATION_PERIOD_VAL
+    expression:
+      sql: MAXIMUM_CANCELLATION_PERIOD_VAL
+    label: Maximum Cancellation Period Value
+    description: Maximum Cancellation Period Value
+    datatype: Integer
+  - name: MAXIMUM_CANCELLATION_PERIOD_CODE
+    expression:
+      sql: MAXIMUM_CANCELLATION_PERIOD_CODE
+    label: Maximum Cancellation Period Code
+    description: Maximum Cancellation Period Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity Id
+    description: Entity Id
+    datatype: String
+  - name: MAXIMUM_CANCELLATION_PERIOD_UNIT
+    expression:
+      sql: MAXIMUM_CANCELLATION_PERIOD_UNIT
+    label: Maximum Cancellation Period Unit
+    description: Maximum Cancellation Period Unit
+    datatype: Integer
+- name: LOAN_LOC_PARAMETERS_VIEW
+  source: edl.loan_loc_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product name
+    description: Product name
+    datatype: String
+  - name: LOAN_TYPE_VAL
+    expression:
+      sql: LOAN_TYPE_VAL
+    label: Loan type value
+    description: Loan type value
+    datatype: Integer
+  - name: LOAN_TYPE_CODE
+    expression:
+      sql: LOAN_TYPE_CODE
+    label: Loan Type code
+    description: Loan Type code
+    datatype: Decimal
+  - name: INSTALLMENT_TYPE_VAL
+    expression:
+      sql: INSTALLMENT_TYPE_VAL
+    label: Installment Type Value
+    description: Installment Type Value
+    datatype: Integer
+  - name: INSTALLMENT_TYPE_CODE
+    expression:
+      sql: INSTALLMENT_TYPE_CODE
+    label: Installment Type code
+    description: Installment Type code
+    datatype: Decimal
+  - name: DISBURSEMENT_TYPE_VAL
+    expression:
+      sql: DISBURSEMENT_TYPE_VAL
+    label: Disbursement Type Value
+    description: Disbursement Type Value
+    datatype: Integer
+  - name: DISBURSEMENT_TYPE_CODE
+    expression:
+      sql: DISBURSEMENT_TYPE_CODE
+    label: Disbursement Type Code
+    description: Disbursement Type Code
+    datatype: Decimal
+  - name: DISBURSEMENT_AFTER_DAYS
+    expression:
+      sql: DISBURSEMENT_AFTER_DAYS
+    label: Disbursement After Days
+    description: Disbursement After Days
+    datatype: Integer
+  - name: DISBURSEMENT_TENURE
+    expression:
+      sql: DISBURSEMENT_TENURE
+    label: Disbursement Tenure
+    description: Disbursement Tenure
+    datatype: Integer
+  - name: INSTALLMENT_FREQUENCY_VAL
+    expression:
+      sql: INSTALLMENT_FREQUENCY_VAL
+    label: Installment Frequency Value
+    description: Installment Frequency Value
+    datatype: Integer
+  - name: INSTALLMENT_FREQUENCY_CODE
+    expression:
+      sql: INSTALLMENT_FREQUENCY_CODE
+    label: Installment Frequency Code
+    description: Installment Frequency Code
+    datatype: Decimal
+  - name: REPAYMENT_APPROPRIATION_TYPE_VAL
+    expression:
+      sql: REPAYMENT_APPROPRIATION_TYPE_VAL
+    label: Repayment Appropriation Type Value
+    description: Repayment Appropriation Type Value
+    datatype: Integer
+  - name: REPAYMENT_APPROPRIATION_TYPE_CODE
+    expression:
+      sql: REPAYMENT_APPROPRIATION_TYPE_CODE
+    label: Repayment Appropriation Type Code
+    description: Repayment Appropriation Type Code
+    datatype: String
+  - name: MORATORIUM_REQUIRED
+    expression:
+      sql: MORATORIUM_REQUIRED
+    label: Moratorium Required
+    description: Moratorium Required
+    datatype: String
+  - name: MORATORIUM_TYPE_VAL
+    expression:
+      sql: MORATORIUM_TYPE_VAL
+    label: Moratorium Type Value
+    description: Moratorium Type Value
+    datatype: Integer
+  - name: MORATORIUM_TYPE_CODE
+    expression:
+      sql: MORATORIUM_TYPE_CODE
+    label: Moratorium Type Code
+    description: Moratorium Type Code
+    datatype: Decimal
+  - name: MORATORIUM_PERIOD_VAL
+    expression:
+      sql: MORATORIUM_PERIOD_VAL
+    label: Moratorium Period Value
+    description: Moratorium Period Value
+    datatype: Integer
+  - name: MORATORIUM_PERIOD_CODE
+    expression:
+      sql: MORATORIUM_PERIOD_CODE
+    label: Moratorium Period Code
+    description: Moratorium Period Code
+    datatype: Decimal
+  - name: MORATORIUM_PERIOD_UNIT
+    expression:
+      sql: MORATORIUM_PERIOD_UNIT
+    label: Moratorium Period Unit
+    description: Moratorium Period Unit
+    datatype: Integer
+  - name: GRACE_PERIOD
+    expression:
+      sql: GRACE_PERIOD
+    label: Grace Period
+    description: Grace Period
+    datatype: Integer
+  - name: GRACE_PERIOD_UNIT
+    expression:
+      sql: GRACE_PERIOD_UNIT
+    label: Grace Period Unit
+    description: Grace Period Unit
+    datatype: Integer
+  - name: GRACE_PERIOD_OVERRIDE
+    expression:
+      sql: GRACE_PERIOD_OVERRIDE
+    label: Grace Period Override
+    description: Grace Period Override
+    datatype: Integer
+  - name: COLLATERAL_REQUIRED
+    expression:
+      sql: COLLATERAL_REQUIRED
+    label: Collateral Required
+    description: Collateral Required
+    datatype: String
+  - name: INTEREST_RATE_TYPE_VAL
+    expression:
+      sql: INTEREST_RATE_TYPE_VAL
+    label: Interest Rate Type Value
+    description: Interest Rate Type Value
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_CODE
+    expression:
+      sql: INTEREST_RATE_TYPE_CODE
+    label: Interest Rate Type Code
+    description: Interest Rate Type Code
+    datatype: Decimal
+  - name: INT_OVERRIDE_AT_ACT
+    expression:
+      sql: INT_OVERRIDE_AT_ACT
+    label: Int Override at A/C
+    description: Int Override at A/C
+    datatype: String
+  - name: INT_RESET_NOTICE_REQD
+    expression:
+      sql: INT_RESET_NOTICE_REQD
+    label: Int Reset Notice Rqd
+    description: Int Reset Notice Rqd
+    datatype: String
+  - name: LOAN_PURPOSE_VAL
+    expression:
+      sql: LOAN_PURPOSE_VAL
+    label: Loan Purpose Value
+    description: Loan Purpose Value
+    datatype: Integer
+  - name: LOAN_PURPOSE_CODE
+    expression:
+      sql: LOAN_PURPOSE_CODE
+    label: Loan Purpose Code
+    description: Loan Purpose Code
+    datatype: Decimal
+  - name: ABSOLUTE_RATE_ALLOWED
+    expression:
+      sql: ABSOLUTE_RATE_ALLOWED
+    label: Absolute Rate Allowed
+    description: Absolute Rate Allowed
+    datatype: String
+  - name: COLLATERAL_VALIDATION
+    expression:
+      sql: COLLATERAL_VALIDATION
+    label: Collateral Validation
+    description: Collateral Validation
+    datatype: Integer
+  - name: BROKEN_PERIODS
+    expression:
+      sql: BROKEN_PERIODS
+    label: Broken Periods
+    description: Broken Periods
+    datatype: Integer
+  - name: MAX_PAYMENTS
+    expression:
+      sql: MAX_PAYMENTS
+    label: Max Payments
+    description: Max Payments
+    datatype: Integer
+  - name: PRIORITY_SECTOR
+    expression:
+      sql: PRIORITY_SECTOR
+    label: Priority Sector
+    description: Priority Sector
+    datatype: String
+  - name: RESIDUAL_VALUE_APPLICABLE
+    expression:
+      sql: RESIDUAL_VALUE_APPLICABLE
+    label: Residual Value Applicable
+    description: Residual Value Applicable
+    datatype: String
+  - name: SECURITY_DEPOSIT_APPLICABLE
+    expression:
+      sql: SECURITY_DEPOSIT_APPLICABLE
+    label: Security Deposit Applicable
+    description: Security Deposit Applicable
+    datatype: String
+  - name: ADJUSTMENT_FLAG
+    expression:
+      sql: ADJUSTMENT_FLAG
+    label: Adjustment Flag
+    description: Adjustment Flag
+    datatype: String
+  - name: CUT_OFF
+    expression:
+      sql: CUT_OFF
+    label: Cut Off
+    description: Cut Off
+    datatype: Integer
+  - name: CONTINGENT_ACCOUNTING
+    expression:
+      sql: CONTINGENT_ACCOUNTING
+    label: Contingent Accounting
+    description: Contingent Accounting
+    datatype: String
+  - name: INTEREST_SETTLEMENT_CURRENCY
+    expression:
+      sql: INTEREST_SETTLEMENT_CURRENCY
+    label: Interest Settlement Currency
+    description: Interest Settlement Currency
+    datatype: String
+  - name: STRETCHED_TERM_APPLICABLE
+    expression:
+      sql: STRETCHED_TERM_APPLICABLE
+    label: Stretched Term Applicable
+    description: Stretched Term Applicable
+    datatype: String
+  - name: MULTI_TIER_INTEREST_INTERAPPLICABLE
+    expression:
+      sql: MULTI_TIER_INTEREST_INTERAPPLICABLE
+    label: Multi-tier Interest Applicable
+    description: Multi-tier Interest Applicable
+    datatype: Integer
+  - name: VARIENT_OR_SUB_TYPE_VAL
+    expression:
+      sql: VARIENT_OR_SUB_TYPE_VAL
+    label: varient or sub type value
+    description: varient or sub type value
+    datatype: Integer
+  - name: VARIENT_OR_SUB_TYPE_CODE
+    expression:
+      sql: VARIENT_OR_SUB_TYPE_CODE
+    label: varient or sub type code
+    description: varient or sub type code
+    datatype: Decimal
+  - name: FACILITY_KEY_WORD_VAL
+    expression:
+      sql: FACILITY_KEY_WORD_VAL
+    label: Facility Key Word Value
+    description: Facility Key Word Value
+    datatype: Integer
+  - name: FACILITY_KEY_WORD_CODE
+    expression:
+      sql: FACILITY_KEY_WORD_CODE
+    label: Facility Key Word Code
+    description: Facility Key Word Code
+    datatype: Decimal
+  - name: LIMIT_BASIS_VAL
+    expression:
+      sql: LIMIT_BASIS_VAL
+    label: Limit Basis value
+    description: Limit Basis value
+    datatype: Integer
+  - name: LIMIT_BASIS_CODE
+    expression:
+      sql: LIMIT_BASIS_CODE
+    label: Limit Basis code
+    description: Limit Basis code
+    datatype: Decimal
+  - name: PURPOSE_VAL
+    expression:
+      sql: PURPOSE_VAL
+    label: Purpose value
+    description: Purpose value
+    datatype: Integer
+  - name: PURPOSE_CODE
+    expression:
+      sql: PURPOSE_CODE
+    label: Purpose Code
+    description: Purpose Code
+    datatype: Decimal
+  - name: LIMIT_TERM_PERIOD
+    expression:
+      sql: LIMIT_TERM_PERIOD
+    label: Limit Term Period
+    description: Limit Term Period
+    datatype: Integer
+  - name: LIMIT_TERM_PERIOD_UNIT
+    expression:
+      sql: LIMIT_TERM_PERIOD_UNIT
+    label: Limit Term Period Unit
+    description: Limit Term Period Unit
+    datatype: Integer
+  - name: LIMIT_REVIEW_FREQUENCY_VAL
+    expression:
+      sql: LIMIT_REVIEW_FREQUENCY_VAL
+    label: Limit Review Frequency Value
+    description: Limit Review Frequency Value
+    datatype: Integer
+  - name: LIMIT_REVIEW_FREQUENCY_CODE
+    expression:
+      sql: LIMIT_REVIEW_FREQUENCY_CODE
+    label: Limit Review Frequency Code
+    description: Limit Review Frequency Code
+    datatype: Decimal
+  - name: LIMIT_REVIEW_FREQUENCY_UNIT
+    expression:
+      sql: LIMIT_REVIEW_FREQUENCY_UNIT
+    label: Limit Review Frequency Unit
+    description: Limit Review Frequency Unit
+    datatype: Integer
+  - name: UFN
+    expression:
+      sql: UFN
+    label: UFN
+    description: UFN
+    datatype: Integer
+  - name: ACTION_LATE_REVIEW
+    expression:
+      sql: ACTION_LATE_REVIEW
+    label: Action Late Review
+    description: Action Late Review
+    datatype: String
+  - name: GRACE_DAYS
+    expression:
+      sql: GRACE_DAYS
+    label: Grace Days
+    description: Grace Days
+    datatype: Integer
+  - name: INTEREST_SERVICIABILITY
+    expression:
+      sql: INTEREST_SERVICIABILITY
+    label: Interest Serviciability
+    description: Interest Serviciability
+    datatype: String
+  - name: CHARGES_FEES_SERVCE
+    expression:
+      sql: CHARGES_FEES_SERVCE
+    label: Charges / Fees Servc
+    description: Charges / Fees Servc
+    datatype: String
+  - name: ROLLOWER_ALLOWED
+    expression:
+      sql: ROLLOWER_ALLOWED
+    label: rollower allowed
+    description: rollower allowed
+    datatype: String
+  - name: ROLLOVER_FREQ
+    expression:
+      sql: ROLLOVER_FREQ
+    label: Rollover Freq
+    description: Rollover Freq
+    datatype: Integer
+  - name: ROLLOWER_CUTOFF_DAY
+    expression:
+      sql: ROLLOWER_CUTOFF_DAY
+    label: Rollower Cutoff Day
+    description: Rollower Cutoff Day
+    datatype: DateTime
+  - name: CLOSURE_ACCRUAL
+    expression:
+      sql: CLOSURE_ACCRUAL
+    label: Closure Accrual
+    description: Closure Accrual
+    datatype: Integer
+  - name: CLS_CHARGE_DAYS_MIN
+    expression:
+      sql: CLS_CHARGE_DAYS_MIN
+    label: closure charge days min
+    description: closure charge days min
+    datatype: Integer
+  - name: DRAW_PERIOD
+    expression:
+      sql: DRAW_PERIOD
+    label: Draw period
+    description: Draw period
+    datatype: Integer
+  - name: DRAW_PERIOD_UNIT
+    expression:
+      sql: DRAW_PERIOD_UNIT
+    label: draw period unit
+    description: draw period unit
+    datatype: Integer
+  - name: REPAY_PERIOD
+    expression:
+      sql: REPAY_PERIOD
+    label: repayment period
+    description: repayment period
+    datatype: Integer
+  - name: REPAY_PERIOD_UNIT
+    expression:
+      sql: REPAY_PERIOD_UNIT
+    label: repayment period unit
+    description: repayment period unit
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: NPA_BASED_ON_OVERDUE_DT_REQ
+    expression:
+      sql: NPA_BASED_ON_OVERDUE_DT_REQ
+    label: NPA Based on Overdue Date Req.
+    description: NPA Based on Overdue Date Req.
+    datatype: Integer
+  - name: NPA_BASED_ON_OVERDUE_DT_REVIEW_REQ
+    expression:
+      sql: NPA_BASED_ON_OVERDUE_DT_REVIEW_REQ
+    label: NPA Based on Overdue Date (Review) Req.
+    description: NPA Based on Overdue Date (Review) Req.
+    datatype: Integer
+  - name: NPA_BASED_ON_OVERDUE_DT_COLLEXPIRY_REQ
+    expression:
+      sql: NPA_BASED_ON_OVERDUE_DT_COLLEXPIRY_REQ
+    label: NPA Based on Overdue Date (Collateral Expiry) Req.
+    description: NPA Based on Overdue Date (Collateral Expiry) Req.
+    datatype: Integer
+- name: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  source: edl.loan_operational_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product name
+    description: Product name
+    datatype: String
+  - name: ADVANCE_ALLOWED
+    expression:
+      sql: ADVANCE_ALLOWED
+    label: Advance Allowed
+    description: Advance Allowed
+    datatype: String
+  - name: PERIOD_BETWEEN_TOPUPS_MONTHS
+    expression:
+      sql: PERIOD_BETWEEN_TOPUPS_MONTHS
+    label: Period between tup ups in months
+    description: Period between tup ups in months
+    datatype: Integer
+  - name: RECALL_NOTICE_PERIOD_VAL
+    expression:
+      sql: RECALL_NOTICE_PERIOD_VAL
+    label: Recall notice period Value
+    description: Recall notice period Value
+    datatype: Integer
+  - name: RECALL_NOTICE_PERIOD_CODE
+    expression:
+      sql: RECALL_NOTICE_PERIOD_CODE
+    label: Recall notice period Code
+    description: Recall notice period Code
+    datatype: Decimal
+  - name: RECALL_NOTICE_PERIOD_UNIT
+    expression:
+      sql: RECALL_NOTICE_PERIOD_UNIT
+    label: Recall notice period Unit
+    description: Recall notice period Unit
+    datatype: Integer
+  - name: RECALL_WAIT_PERIOD_VAL
+    expression:
+      sql: RECALL_WAIT_PERIOD_VAL
+    label: Recall wait period value
+    description: Recall wait period value
+    datatype: Integer
+  - name: RECALL_WAIT_PERIOD_CODE
+    expression:
+      sql: RECALL_WAIT_PERIOD_CODE
+    label: recall wait period code
+    description: recall wait period code
+    datatype: Decimal
+  - name: RECALL_WAIT_PERIOD_UNIT
+    expression:
+      sql: RECALL_WAIT_PERIOD_UNIT
+    label: recall wait period unit
+    description: recall wait period unit
+    datatype: Integer
+  - name: RETENTION_APPLICABLE
+    expression:
+      sql: RETENTION_APPLICABLE
+    label: Retention Applicable
+    description: Retention Applicable
+    datatype: String
+  - name: MIN_RETENTION_PERCENT
+    expression:
+      sql: MIN_RETENTION_PERCENT
+    label: min retention percent
+    description: min retention percent
+    datatype: Decimal
+  - name: APPR_FOR_ADVANCE_VAL
+    expression:
+      sql: APPR_FOR_ADVANCE_VAL
+    label: APPR_FOR_ADVANCE_VAL
+    description: APPR_FOR_ADVANCE_VAL
+    datatype: Integer
+  - name: APPR_FOR_ADVANCE_CODE
+    expression:
+      sql: APPR_FOR_ADVANCE_CODE
+    label: APPR_FOR_ADVANCE_CODE
+    description: APPR_FOR_ADVANCE_CODE
+    datatype: Decimal
+  - name: SYNDICATION_ALLOWED
+    expression:
+      sql: SYNDICATION_ALLOWED
+    label: Syndication allowed
+    description: Syndication allowed
+    datatype: String
+  - name: REFINANCE_ALLOWED
+    expression:
+      sql: REFINANCE_ALLOWED
+    label: refinance allowed
+    description: refinance allowed
+    datatype: String
+  - name: TOP_UP_ALLOWED
+    expression:
+      sql: TOP_UP_ALLOWED
+    label: top up allowed
+    description: top up allowed
+    datatype: String
+  - name: DOWN_PAYMENT_ALLOWED
+    expression:
+      sql: DOWN_PAYMENT_ALLOWED
+    label: down payment allowed
+    description: down payment allowed
+    datatype: String
+  - name: CHARGE_COLLECTION_PERIODICITY
+    expression:
+      sql: CHARGE_COLLECTION_PERIODICITY
+    label: charge collection periodicity
+    description: charge collection periodicity
+    datatype: Integer
+  - name: CHARGE_POSTING
+    expression:
+      sql: CHARGE_POSTING
+    label: charge posting
+    description: charge posting
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: CHARGE_COLLECTION_OPTION_VAL
+    expression:
+      sql: CHARGE_COLLECTION_OPTION_VAL
+    label: charge collection option value
+    description: charge collection option value
+    datatype: Integer
+  - name: CHARGE_COLLECTION_OPTION_CODE
+    expression:
+      sql: CHARGE_COLLECTION_OPTION_CODE
+    label: charge collection option code
+    description: charge collection option code
+    datatype: Decimal
+- name: LOAN_PRECLOSURE_PARAMERTERS_VIEW
+  source: edl.loan_preclosure_paramerters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product_id
+    description: Product_id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product name
+    description: product name
+    datatype: String
+  - name: PRECLOSURE_ALLOWED
+    expression:
+      sql: PRECLOSURE_ALLOWED
+    label: preclosure allowed
+    description: Preclosure Allowed
+    datatype: String
+  - name: PREPAYMENT_ALLOWED
+    expression:
+      sql: PREPAYMENT_ALLOWED
+    label: Prepayment Allowed
+    description: Prepayment Allowed
+    datatype: String
+  - name: PREPAYMENT_PERIOD
+    expression:
+      sql: PREPAYMENT_PERIOD
+    label: Prepayment Period
+    description: Prepayment Period
+    datatype: Integer
+  - name: PREPAYMENT_PERIOD_UNIT
+    expression:
+      sql: PREPAYMENT_PERIOD_UNIT
+    label: Prepayment Period Unit
+    description: Prepayment Period Unit
+    datatype: Integer
+  - name: PREPAYMENT_APPL_AFTER
+    expression:
+      sql: PREPAYMENT_APPL_AFTER
+    label: Prepayment Appl. After
+    description: Prepayment Appl. After
+    datatype: Integer
+  - name: PREPAYMENT_APPL_AFTER_UNIT
+    expression:
+      sql: PREPAYMENT_APPL_AFTER_UNIT
+    label: Prepayment Appl. After unit
+    description: Prepayment Appl. After unit
+    datatype: Integer
+  - name: PRECLLOSURE_APPL_AFTER
+    expression:
+      sql: PRECLLOSURE_APPL_AFTER
+    label: Precllosure Appl. After
+    description: Precllosure Appl. After
+    datatype: Integer
+  - name: PRECLLOSURE_APPL_AFTER_UNIT
+    expression:
+      sql: PRECLLOSURE_APPL_AFTER_UNIT
+    label: Precllosure Appl. After Unit
+    description: Precllosure Appl. After Unit
+    datatype: Integer
+  - name: MAX_PREPAYMENT_BASIS_VAL
+    expression:
+      sql: MAX_PREPAYMENT_BASIS_VAL
+    label: Max Prepayment Basis Value
+    description: Max Prepayment Basis Value
+    datatype: Integer
+  - name: MAX_PREPAYMENT_BASIS_CODE
+    expression:
+      sql: MAX_PREPAYMENT_BASIS_CODE
+    label: Max Prepayment Basis Code
+    description: Max Prepayment Basis Code
+    datatype: Decimal
+  - name: MAX_PREPAYMENT_BASIS_UNT
+    expression:
+      sql: MAX_PREPAYMENT_BASIS_UNT
+    label: Max Prepayment Basis Unt
+    description: Max Prepayment Basis Unt
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: PRE_NOTICE_REQUIRED
+    expression:
+      sql: PRE_NOTICE_REQUIRED
+    label: Pre-Notice Required
+    description: Pre-Notice Required
+    datatype: String
+  - name: CLS_CHARGE_DAYS_MIN
+    expression:
+      sql: CLS_CHARGE_DAYS_MIN
+    label: Cls. Charge days (Min)
+    description: Cls. Charge days (Min)
+    datatype: Integer
+- name: LOAN_ROLLOVER_PARAMETERS_VIEW
+  source: edl.loan_rollover_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product name
+    description: product name
+    datatype: String
+  - name: ROLLOVER_ALLOWED
+    expression:
+      sql: ROLLOVER_ALLOWED
+    label: Rollover Allowed
+    description: Rollover Allowed
+    datatype: String
+  - name: ROLLOVER_PERIOD_VAL
+    expression:
+      sql: ROLLOVER_PERIOD_VAL
+    label: Rollover Period Value
+    description: Rollover Period Value
+    datatype: Integer
+  - name: ROLLOVER_PERIOD_CODE
+    expression:
+      sql: ROLLOVER_PERIOD_CODE
+    label: Rollover Period Code
+    description: Rollover Period Code
+    datatype: Decimal
+  - name: ROLLOVER_PERIOD_UNIT
+    expression:
+      sql: ROLLOVER_PERIOD_UNIT
+    label: Rollover Period Unit
+    description: Rollover Period Unit
+    datatype: Integer
+  - name: MAX_NUMBER_OF_ROLLOVERS
+    expression:
+      sql: MAX_NUMBER_OF_ROLLOVERS
+    label: Max. Number of Rollovers
+    description: Max. Number of Rollovers
+    datatype: Integer
+  - name: PERIOD_BETWEEN_ROLLOVERS_VAL
+    expression:
+      sql: PERIOD_BETWEEN_ROLLOVERS_VAL
+    label: Period Between Rollovers Code
+    description: Period Between Rollovers Code
+    datatype: Integer
+  - name: PERIOD_BETWEEN_ROLLOVERS_CODE
+    expression:
+      sql: PERIOD_BETWEEN_ROLLOVERS_CODE
+    label: Period Between Rollovers Value
+    description: Period Between Rollovers Value
+    datatype: Decimal
+  - name: PERIOD_BETWEEN_ROLLOVERS_UNIT
+    expression:
+      sql: PERIOD_BETWEEN_ROLLOVERS_UNIT
+    label: Period Between Rollovers Unit
+    description: Period Between Rollovers Unit
+    datatype: Integer
+  - name: ROLLOVER_CONDITION_VAL
+    expression:
+      sql: ROLLOVER_CONDITION_VAL
+    label: Rollover Condition Value
+    description: Rollover Condition Value
+    datatype: Integer
+  - name: ROLLOVER_CONDITION_CODE
+    expression:
+      sql: ROLLOVER_CONDITION_CODE
+    label: Rollover Condition Code
+    description: Rollover Condition Code
+    datatype: String
+  - name: ROLLOVER_CONDITION_UNIT
+    expression:
+      sql: ROLLOVER_CONDITION_UNIT
+    label: Rollover Condition Unit
+    description: Rollover Condition Unit
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: ROLLOVER_TYPE_VAL
+    expression:
+      sql: ROLLOVER_TYPE_VAL
+    label: Rollover Type Value
+    description: Rollover Type Value
+    datatype: Integer
+  - name: ROLLOVER_TYPE_CODE
+    expression:
+      sql: ROLLOVER_TYPE_CODE
+    label: Rollover Type Code
+    description: Rollover Type Code
+    datatype: Decimal
+- name: LOAN_SCHEDULE_PARAMETERS_VIEW
+  source: edl.loan_schedule_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT ID
+    description: PRODUCT ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product name
+    description: product Name
+    datatype: String
+  - name: AUTO_DEBIT_OPTION_VAL
+    expression:
+      sql: AUTO_DEBIT_OPTION_VAL
+    label: Auto Debit Option Value
+    description: Auto Debit Option Value
+    datatype: Integer
+  - name: AUTO_DEBIT_OPTION_CODE
+    expression:
+      sql: AUTO_DEBIT_OPTION_CODE
+    label: Auto Debit Option Code
+    description: Auto Debit Option Code
+    datatype: Decimal
+  - name: REPAYMENT_CHASE_DAYS
+    expression:
+      sql: REPAYMENT_CHASE_DAYS
+    label: Repayment Chase Days
+    description: Repayment Chase Days
+    datatype: Integer
+  - name: MAX_SKIP_PER_TRANSACTION
+    expression:
+      sql: MAX_SKIP_PER_TRANSACTION
+    label: Max Skip per transaction
+    description: Max Skip per transaction
+    datatype: Integer
+  - name: MAX_SKIP_PER_ACCOUNT
+    expression:
+      sql: MAX_SKIP_PER_ACCOUNT
+    label: Max Skip Per Account
+    description: Max Skip Per Account
+    datatype: Integer
+  - name: HOLIDAY_DEBT_METHOD
+    expression:
+      sql: HOLIDAY_DEBT_METHOD
+    label: Holiday Debt Method
+    description: Holiday Debt Method
+    datatype: String
+  - name: HOLIDAY_MOVEMENT_METHOD_VAL
+    expression:
+      sql: HOLIDAY_MOVEMENT_METHOD_VAL
+    label: Holiday Movement Method Value
+    description: Holiday Movement Method Value
+    datatype: Integer
+  - name: HOLIDAY_MOVEMENT_METHOD_CODE
+    expression:
+      sql: HOLIDAY_MOVEMENT_METHOD_CODE
+    label: Holiday Movement Method Code
+    description: Holiday Movement Method Code
+    datatype: String
+  - name: PART_RECOVERY_FLAG
+    expression:
+      sql: PART_RECOVERY_FLAG
+    label: Part Recovery Flag
+    description: Part Recovery Flag
+    datatype: String
+  - name: REGENERATION_BALANCE_VAL
+    expression:
+      sql: REGENERATION_BALANCE_VAL
+    label: Regeneration Balance Value
+    description: Regeneration Balance Value
+    datatype: Integer
+  - name: REGENERATION_BALANCE_CODE
+    expression:
+      sql: REGENERATION_BALANCE_CODE
+    label: Regeneration Balance Code
+    description: Regeneration Balance Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: SETTLEMENT_IN_DIFFERENT_CURRENCY_ALLOWED
+    expression:
+      sql: SETTLEMENT_IN_DIFFERENT_CURRENCY_ALLOWED
+    label: Settlement in different currency allowed
+    description: Settlement in different currency allowed
+    datatype: String
+- name: LOAN_SUBSIDY_PARAMETERS_VIEW
+  source: edl.loan_subsidy_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  - SUBSIDY_COMPONENT_VAL
+  - SUBSIDY_PROGRAM_VAL
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: SUBSIDY_APPLICABLE
+    expression:
+      sql: SUBSIDY_APPLICABLE
+    label: Subsidy Applicable
+    description: Subsidy Applicable
+    datatype: String
+  - name: SUBSIDY_COMPONENT_VAL
+    expression:
+      sql: SUBSIDY_COMPONENT_VAL
+    label: Subsidy Component Value
+    description: Subsidy Component Value
+    datatype: Integer
+  - name: SUBSIDY_COMPONENT_CODE
+    expression:
+      sql: SUBSIDY_COMPONENT_CODE
+    label: Subsidy Component Code
+    description: Subsidy Component Code
+    datatype: Decimal
+  - name: SUBSIDY_PROGRAM_VAL
+    expression:
+      sql: SUBSIDY_PROGRAM_VAL
+    label: Subsidy Program Value
+    description: Subsidy Program Value
+    datatype: Integer
+  - name: SUBSIDY_PROGRAM_CODE
+    expression:
+      sql: SUBSIDY_PROGRAM_CODE
+    label: Subsidy Program Code
+    description: Subsidy Program Code
+    datatype: Decimal
+  - name: SUBSIDY_TYPE_VAL
+    expression:
+      sql: SUBSIDY_TYPE_VAL
+    label: Subsidy Type
+    description: Subsidy Type
+    datatype: Integer
+  - name: SUBSIDY_TYPE_CODE
+    expression:
+      sql: SUBSIDY_TYPE_CODE
+    label: Subsidy Type
+    description: Subsidy Type
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: SUBSIDY_PERCENT
+    expression:
+      sql: SUBSIDY_PERCENT
+    label: Subsidy percent
+    description: Subsidy percent
+    datatype: Decimal
+- name: NPA_PARAMETERS_VIEW
+  source: edl.npa_parameters_view
+  primary_key:
+  - PRODUCT_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: REPAYMENT_APPROPRIATION_TYPE_VAL
+    expression:
+      sql: REPAYMENT_APPROPRIATION_TYPE_VAL
+    label: Repayment Appropriation Type Value
+    description: Repayment Appropriation Type Value
+    datatype: Integer
+  - name: REPAYMENT_APPROPRIATION_TYPE_CODE
+    expression:
+      sql: REPAYMENT_APPROPRIATION_TYPE_CODE
+    label: Repayment Appropriation Type Code
+    description: Repayment Appropriation Type Code
+    datatype: Decimal
+  - name: REPAYMENT_APPROPRIATION
+    expression:
+      sql: REPAYMENT_APPROPRIATION
+    label: Repayment Appropriation
+    description: Repayment Appropriation
+    datatype: Integer
+  - name: REVERSAL_TYPE_VAL
+    expression:
+      sql: REVERSAL_TYPE_VAL
+    label: Reversal Type value
+    description: Reversal Type value
+    datatype: Integer
+  - name: REVERSAL_TYPE_CODE
+    expression:
+      sql: REVERSAL_TYPE_CODE
+    label: Reversal Type Code
+    description: Reversal Type Code
+    datatype: Decimal
+  - name: NPA_OVERDUE_BALANCE
+    expression:
+      sql: NPA_OVERDUE_BALANCE
+    label: NPA Overdue Balance
+    description: NPA Overdue Balance
+    datatype: Integer
+  - name: NPA_TOLERANCE_CURRENCY
+    expression:
+      sql: NPA_TOLERANCE_CURRENCY
+    label: NPA Tolerance Currency
+    description: NPA Tolerance Currency
+    datatype: String
+  - name: NPA_TOLERANCE_AMOUNT
+    expression:
+      sql: NPA_TOLERANCE_AMOUNT
+    label: NPA Tolerance Amount
+    description: NPA Tolerance Amount
+    datatype: Decimal
+  - name: DEFFERED_PROFIT_PROVISION
+    expression:
+      sql: DEFFERED_PROFIT_PROVISION
+    label: Deffered Profit Provision
+    description: Deffered Profit Provision
+    datatype: Integer
+  - name: NPA_TOLERANCE_TYPE
+    expression:
+      sql: NPA_TOLERANCE_TYPE
+    label: NPA Tolerance Type
+    description: NPA Tolerance Type
+    datatype: Integer
+  - name: NPA_HOLIDAY_APPLICABLE
+    expression:
+      sql: NPA_HOLIDAY_APPLICABLE
+    label: NPA Holiday Applicable
+    description: NPA Holiday Applicable
+    datatype: String
+  - name: NPA_HOLIDAY_FROM
+    expression:
+      sql: NPA_HOLIDAY_FROM
+    label: NPA Holiday from
+    description: NPA Holiday from
+    datatype: DateTime
+  - name: NPA_HOLIDAY_TILL
+    expression:
+      sql: NPA_HOLIDAY_TILL
+    label: NPA Holiday Till
+    description: NPA Holiday Till
+    datatype: DateTime
+  - name: STGNT_THAN_PRD_VAL
+    expression:
+      sql: STGNT_THAN_PRD_VAL
+    label: NPA Period code Value
+    description: NPA Period code Value
+    datatype: Integer
+  - name: STGNT_THAN_PRD_CODE
+    expression:
+      sql: STGNT_THAN_PRD_CODE
+    label: NPA Period code
+    description: NPA Period code
+    datatype: Decimal
+  - name: STGNT_THAN_PRD_UNIT
+    expression:
+      sql: STGNT_THAN_PRD_UNIT
+    label: NPA Period unit
+    description: NPA Period unit
+    datatype: Integer
+  - name: PROVISION_PERCENT_SECURED
+    expression:
+      sql: PROVISION_PERCENT_SECURED
+    label: Provision % Secured
+    description: Provision % Secured
+    datatype: Decimal
+  - name: PROVISION_PERSENT_UNSECURED
+    expression:
+      sql: PROVISION_PERSENT_UNSECURED
+    label: Provision % Unsecured
+    description: Provision % Unsecured
+    datatype: Decimal
+  - name: NPA_STATUS_VAL
+    expression:
+      sql: NPA_STATUS_VAL
+    label: NPA Status Value
+    description: NPA Status Value
+    datatype: Integer
+  - name: NPA_STATUS_CODE
+    expression:
+      sql: NPA_STATUS_CODE
+    label: NPA Status Code
+    description: NPA Status Code
+    datatype: Decimal
+  - name: RESTRICTION_TYPE_VAL
+    expression:
+      sql: RESTRICTION_TYPE_VAL
+    label: Restriction Type Value
+    description: Restriction Type Value
+    datatype: Integer
+  - name: RESTRICTION_TYPE_CODE
+    expression:
+      sql: RESTRICTION_TYPE_CODE
+    label: Restriction Type Code
+    description: Restriction Type Code
+    datatype: Decimal
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Valid From
+    datatype: DateTime
+  - name: VALID_TILL
+    expression:
+      sql: VALID_TILL
+    label: Valid Till
+    description: Valid Till
+    datatype: DateTime
+  - name: PRVSN_SEQID
+    expression:
+      sql: PRVSN_SEQID
+    label: Provision Sequence id
+    description: Provision Sequence id
+    datatype: Integer
+  - name: NPA_PRD_ABOVE_DYS
+    expression:
+      sql: NPA_PRD_ABOVE_DYS
+    label: NPA Period above days
+    description: NPA Period above days
+    datatype: Integer
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+- name: PENALTY_GRACE_DAYS_VIEW
+  source: edl.penalty_grace_days_view
+  primary_key:
+  - PRODUCT_ID
+  - GRACE_PENAL_SEQ_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: PRODUCT_ID
+    description: PRODUCT_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: TENOR_TYPE_VAL
+    expression:
+      sql: TENOR_TYPE_VAL
+    label: Tenor Type Value
+    description: Tenor Type Value
+    datatype: Integer
+  - name: TENOR_TYPE_CODE
+    expression:
+      sql: TENOR_TYPE_CODE
+    label: Tenor Type Code
+    description: Tenor Type Code
+    datatype: Decimal
+  - name: TENOR_VALUE
+    expression:
+      sql: TENOR_VALUE
+    label: Tenor Value
+    description: Tenor Value
+    datatype: Integer
+  - name: TENOR_VALUE_UNIT_VAL
+    expression:
+      sql: TENOR_VALUE_UNIT_VAL
+    label: Tenor Value Unit Value
+    description: Tenor Value Unit Value
+    datatype: Integer
+  - name: TENOR_VALUE_UNIT_CODE
+    expression:
+      sql: TENOR_VALUE_UNIT_CODE
+    label: Tenor Value Unit code
+    description: Tenor Value Unit code
+    datatype: Decimal
+  - name: GRACE_PENAL_SEQ_ID
+    expression:
+      sql: GRACE_PENAL_SEQ_ID
+    label: Grace penal sequency id
+    description: Grace penal sequency id
+    datatype: Integer
+  - name: GRACE_DAYS
+    expression:
+      sql: GRACE_DAYS
+    label: Grace Days
+    description: Grace Days
+    datatype: Integer
+- name: PRODUCT_ACCESS_CHANNELS_VIEW
+  source: edl.product_access_channels_view
+  primary_key:
+  - PRODUCT_ID
+  - AVAILABLE_CHANNEL_VAL
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: AVAILABLE_CHANNEL_VAL
+    expression:
+      sql: AVAILABLE_CHANNEL_VAL
+    label: Available channel value
+    description: Available channel value
+    datatype: Integer
+  - name: AVAILABLE_CHANNEL_CODE
+    expression:
+      sql: AVAILABLE_CHANNEL_CODE
+    label: Available channel code
+    description: Available channel code
+    datatype: Decimal
+  - name: ACCOUNT_LEVEL_OVERRIDE_ALLOWED
+    expression:
+      sql: ACCOUNT_LEVEL_OVERRIDE_ALLOWED
+    label: Account Level Override Allowed
+    description: Account Level Override Allowed
+    datatype: String
+  - name: ACCESS_ALLOWED_VAL
+    expression:
+      sql: ACCESS_ALLOWED_VAL
+    label: Access Allowed Value
+    description: Access Allowed Value
+    datatype: Integer
+  - name: ACCESS_ALLOWED_CODE
+    expression:
+      sql: ACCESS_ALLOWED_CODE
+    label: Access Allowed Code
+    description: Access Allowed Code
+    datatype: Decimal
+  - name: TRANSACTION_VALIDATION_VAL
+    expression:
+      sql: TRANSACTION_VALIDATION_VAL
+    label: Transaction Validation Value
+    description: Transaction Validation Value
+    datatype: Integer
+  - name: TRANSACTION_VALIDATION_CODE
+    expression:
+      sql: TRANSACTION_VALIDATION_CODE
+    label: Transaction Validation Code
+    description: Transaction Validation Code
+    datatype: Decimal
+- name: PRODUCT_CURRENCY_VIEW
+  source: edl.product_currency_view
+  primary_key:
+  - PRODUCT_ID
+  - CURRENCY
+  - ENTITY_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product Id
+    description: Product Id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The transaction currency for which this settlement instruction is applicable
+    datatype: String
+  - name: MINIMUM_BALANCE_AMOUNT
+    expression:
+      sql: MINIMUM_BALANCE_AMOUNT
+    label: Minimum Balance Amount
+    description: Enter the Minimum Balance to be maintained in the specified currency account.
+    datatype: Decimal
+  - name: THRESHOLD_AMOUNT
+    expression:
+      sql: THRESHOLD_AMOUNT
+    label: Threshold Amount
+    description: The threshold debit amount. This field is applicable when the interest category is 'Debit'.
+    datatype: Decimal
+  - name: AUTO_OPEN
+    expression:
+      sql: AUTO_OPEN
+    label: Auto Open
+    description: Select the Auto Open check box if you want the account to be automatically opened for
+      the specified currency in the Account Management module when the money market deals are authorised.
+      This should work only when Multi-Currency permisssible is marked as 'Yes'
+    datatype: String
+  - name: INTEREST_ACCRUAL_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_ACCRUAL_FREQUENCY_VAL
+    label: Interest Accrual Frequency Value
+    description: Interest Accrual Frequency Value
+    datatype: Integer
+  - name: INTEREST_ACCRUAL_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_ACCRUAL_FREQUENCY_CODE
+    label: Interest Accrual Frequency Code
+    description: Interest Accrual Frequency Code
+    datatype: Decimal
+  - name: NEXT_ACCRUAL_DATE
+    expression:
+      sql: NEXT_ACCRUAL_DATE
+    label: Next Accrual Date
+    description: The first interest accrual will be done on this date.
+    datatype: DateTime
+  - name: WITHDRAWAL_PERIOD
+    expression:
+      sql: WITHDRAWAL_PERIOD
+    label: Withdrawal period
+    description: The notice period to be given for withdrawal of cash from the account.
+    datatype: Integer
+  - name: WITHDRAWAL_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: WITHDRAWAL_PERIOD_FREQUENCY_VAL
+    label: Withdrawal Period Frequency Value
+    description: Withdrawal Period Frequency Value
+    datatype: Integer
+  - name: WITHDRAWAL_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: WITHDRAWAL_PERIOD_FREQUENCY_CODE
+    label: Withdrawal Period Frequency Code
+    description: Withdrawal Period Frequency Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: The entity of the instrument.
+    datatype: String
+  - name: VALID_TILL
+    expression:
+      sql: VALID_TILL
+    label: Valid Till
+    description: The date till which the card is valid
+    datatype: DateTime
+  - name: BILLING_PERIOD_FREQUENCY_VAL
+    expression:
+      sql: BILLING_PERIOD_FREQUENCY_VAL
+    label: Billing Period frequency Value
+    description: Billing Period frequency Value
+    datatype: Integer
+  - name: BILLING_PERIOD_FREQUENCY_CODE
+    expression:
+      sql: BILLING_PERIOD_FREQUENCY_CODE
+    label: Billing Period frequency Code
+    description: Billing Period frequency Code
+    datatype: Decimal
+  - name: THRESHHOLD_CURRENCY
+    expression:
+      sql: THRESHHOLD_CURRENCY
+    label: Threshhold currency
+    description: Threshhold currency
+    datatype: String
+  - name: INTEREST_FRACTION_VAL
+    expression:
+      sql: INTEREST_FRACTION_VAL
+    label: Interest Fraction Value
+    description: Interest Fraction Value
+    datatype: Integer
+  - name: INTEREST_FRACTION_CODE
+    expression:
+      sql: INTEREST_FRACTION_CODE
+    label: Interest Fraction Code
+    description: Interest Fraction Code
+    datatype: Decimal
+  - name: MIN_INITIAL_DEPOSIT
+    expression:
+      sql: MIN_INITIAL_DEPOSIT
+    label: Min Initial Deposit
+    description: Min Initial Deposit
+    datatype: Decimal
+  - name: CLOSURE_THRESHHOLD_AMOUNT
+    expression:
+      sql: CLOSURE_THRESHHOLD_AMOUNT
+    label: Closure Threshhold Amount
+    description: Closure Threshhold Amount
+    datatype: Decimal
+- name: PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW
+  source: edl.product_definition_account_type_view
+  primary_key:
+  - PRODUCT_ID
+  - PRODUCT_TYPE_ACCOUNT_VAL
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: product Id
+    description: product Id
+    datatype: Integer
+  - name: PRODUCT_TYPE_ACCOUNT_VAL
+    expression:
+      sql: PRODUCT_TYPE_ACCOUNT_VAL
+    label: PRODUCT TYPE Value
+    description: PRODUCT TYPE Value
+    datatype: Integer
+  - name: PRODUCT_TYPE_ACCOUNT_CODE
+    expression:
+      sql: PRODUCT_TYPE_ACCOUNT_CODE
+    label: PRODUCT TYPE Code
+    description: PRODUCT TYPE Code
+    datatype: Decimal
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+- name: PRODUCT_DEFINITION_ACCOUNT_VIEW
+  source: edl.product_definition_account_view
+  primary_key:
+  - PRODUCT_ID
+  - ACNT_USG_VAL
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product _id
+    description: Product _id
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: ACNT_USG_VAL
+    expression:
+      sql: ACNT_USG_VAL
+    label: accounting usage Value
+    description: accounting usage Value
+    datatype: Integer
+  - name: ACNT_USG_CODE
+    expression:
+      sql: ACNT_USG_CODE
+    label: accounting usage Code
+    description: accounting usage Code
+    datatype: Decimal
+- name: PRODUCT_DEFINITION_BP_VIEW
+  source: edl.product_definition_bp_view
+  primary_key:
+  - PRODUCT_ID
+  - SEQ_ID
+  - BP_CATEGORY_VAL
+  - MARKET_SEGMENT_VAL
+  - CUSTOMER_GROUP_VAL
+  fields:
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product Name
+    description: Product Name
+    datatype: String
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product Id
+    description: Product Id
+    datatype: Integer
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    label: SEQ_ID
+    description: SEQ_ID
+    datatype: Integer
+  - name: BP_CATEGORY_VAL
+    expression:
+      sql: BP_CATEGORY_VAL
+    label: BP Category Value
+    description: BP Category Value
+    datatype: Integer
+  - name: BP_CATEGORY_CODE
+    expression:
+      sql: BP_CATEGORY_CODE
+    label: BP Category Code
+    description: BP Category Code
+    datatype: Decimal
+  - name: BP_SUB_CATEGORY_VAL
+    expression:
+      sql: BP_SUB_CATEGORY_VAL
+    label: Bp Sub category Value
+    description: Bp Sub category Value
+    datatype: Integer
+  - name: BP_SUB_CATEGORY_CODE
+    expression:
+      sql: BP_SUB_CATEGORY_CODE
+    label: Bp Sub category Code
+    description: Bp Sub category Code
+    datatype: Decimal
+  - name: MARKET_SEGMENT_VAL
+    expression:
+      sql: MARKET_SEGMENT_VAL
+    label: Market Segment Value
+    description: Market Segment Value
+    datatype: Integer
+  - name: MARKET_SEGMENT_CODE
+    expression:
+      sql: MARKET_SEGMENT_CODE
+    label: Market Segment
+    description: Market Segment
+    datatype: Decimal
+  - name: CUSTOMER_GROUP_VAL
+    expression:
+      sql: CUSTOMER_GROUP_VAL
+    label: customer group Value
+    description: customer group Value
+    datatype: Integer
+  - name: CUSTOMER_GROUP_CODE
+    expression:
+      sql: CUSTOMER_GROUP_CODE
+    label: customer group Code
+    description: customer group Code
+    datatype: Decimal
+- name: PRODUCT_VIEW
+  source: edl.product_view
+  primary_key:
+  - PRODUCT_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: PRODUCT_TYPE_VAL
+    expression:
+      sql: PRODUCT_TYPE_VAL
+    label: Product Type Value
+    description: instrument type Value
+    datatype: Integer
+  - name: PRODUCT_TYPE_CODE
+    expression:
+      sql: PRODUCT_TYPE_CODE
+    label: Product Type Code
+    description: instrument type Code
+    datatype: Decimal
+  - name: INSTRMNT_TYPE_VAL
+    expression:
+      sql: INSTRMNT_TYPE_VAL
+    label: instrument type Value
+    description: Product Type Value
+    datatype: String
+  - name: INSTRMNT_TYPE_CODE
+    expression:
+      sql: INSTRMNT_TYPE_CODE
+    label: instrument type Code
+    description: Product Type Code
+    datatype: Decimal
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Short Name
+    description: Short name for the instrument
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    label: Description
+    description: Short description on the instrument
+    datatype: String
+  - name: PERSON_RESPONSIBLE
+    expression:
+      sql: PERSON_RESPONSIBLE
+    label: Person Responsible
+    description: The Owner of this Product
+    datatype: Integer
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Date from which instrument is valid.It is used when a product be launched/used from a
+      future date.
+    datatype: DateTime
+  - name: LONG_DESCRIPTION
+    expression:
+      sql: LONG_DESCRIPTION
+    label: Long Description
+    description: Long Description
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: Status Value
+    description: Status Value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: Status Code
+    description: Status Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_CODE
+    description: ENTITY_CODE
+    datatype: String
+  - name: INSTRMNT_PRODUCT_ID_NAME_VAL
+    expression:
+      sql: INSTRMNT_PRODUCT_ID_NAME_VAL
+    label: Instrument product id Name Value
+    description: Instrument product id Name Value
+    datatype: String
+  - name: INSTRMNT_PRODUCT_ID_NAME_CODE
+    expression:
+      sql: INSTRMNT_PRODUCT_ID_NAME_CODE
+    label: Instrument product id Name Code
+    description: Instrument product id Name Code
+    datatype: Decimal
+  - name: INTERNAL_PRODUCT_NAME_VAL
+    expression:
+      sql: INTERNAL_PRODUCT_NAME_VAL
+    label: Internal Product Name Value
+    description: Internal Product Name Value
+    datatype: Integer
+  - name: INTERNAL_PRODUCT_NAME_CODE
+    expression:
+      sql: INTERNAL_PRODUCT_NAME_CODE
+    label: Internal Product Name Code
+    description: Internal Product Name Code
+    datatype: Decimal
+  - name: EXTERNAL_PRODUCT_NAME_VAL
+    expression:
+      sql: EXTERNAL_PRODUCT_NAME_VAL
+    label: External Product Name Value
+    description: External Product Name Value
+    datatype: Integer
+  - name: EXTERNAL_PRODUCT_NAME_CODE
+    expression:
+      sql: EXTERNAL_PRODUCT_NAME_CODE
+    label: External Product Name Code
+    description: External Product Name Code
+    datatype: Decimal
+  - name: MAX_NUMBER_OF_PRODUCTS
+    expression:
+      sql: MAX_NUMBER_OF_PRODUCTS
+    label: Max Number of Products
+    description: Max Number of Products
+    datatype: Integer
+  - name: ATRBT_NAME
+    expression:
+      sql: ATRBT_NAME
+    datatype: Integer
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last modified date
+    description: Last modified date
+    datatype: DateTime
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm Useridue
+    description: Specify the Description for the user defined data.
+    datatype: Integer
+- name: TRANSACTION_COUNTERS_VIEW
+  source: edl.transaction_counters_view
+  primary_key:
+  - PRODUCT_ID
+  - SEQ_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product ID
+    description: The number of counters defined for the counter type e.g. count of the savings withdrawal
+      allowed.
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: product Name
+    description: product Name
+    datatype: String
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    label: SEQ_ID
+    description: This field  indicate the types of counters or limits that is tracked for the account
+      under this financial instrument.
+    datatype: Integer
+  - name: COUNTER_TYPE_VAL
+    expression:
+      sql: COUNTER_TYPE_VAL
+    label: Counter Type Value
+    description: Counter Type Value
+    datatype: String
+  - name: COUNTER_TYPE_CODE
+    expression:
+      sql: COUNTER_TYPE_CODE
+    label: Counter Type Code
+    description: Counter Type Code
+    datatype: Decimal
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: Currency
+    description: The Level Type will indicate if the Counters being set will be maintained at Customer
+      Level or Account level
+    datatype: String
+  - name: LEVEL_TYPE_VAL
+    expression:
+      sql: LEVEL_TYPE_VAL
+    label: Level Type Value
+    description: Level Type Value
+    datatype: Integer
+  - name: LEVEL_TYPE_CODE
+    expression:
+      sql: LEVEL_TYPE_CODE
+    label: Level Type Code
+    description: Level Type Code
+    datatype: Decimal
+  - name: CUSTOMER_SEGMENT
+    expression:
+      sql: CUSTOMER_SEGMENT
+    label: Customer Segment
+    description: The Domicile  for which the counter type properties are applicable.
+    datatype: Integer
+  - name: DOMICILE
+    expression:
+      sql: DOMICILE
+    label: Domicile
+    description: The product id for which the counter type properties are applicable. The product id should
+      be linked to the instrument level prior to this setup.
+    datatype: String
+  - name: COUNT_LIMIT
+    expression:
+      sql: COUNT_LIMIT
+    label: Count Limit
+    description: Specify the amount limit which is applicable to the defined counter type. This limit
+      is applicable when the counter type is Saving Withdrawal, Security Limit or Cash Withdrawal.
+    datatype: Decimal
+  - name: AMOUNT_LIMIT
+    expression:
+      sql: AMOUNT_LIMIT
+    label: Amount limit
+    description: The Period for which the Counter attributes are applicable. The Period will be maintained
+      at the Financial Instrument level and cannot be overridden at the Account or Customer level.
+    datatype: Decimal
+  - name: PERIOD
+    expression:
+      sql: PERIOD
+    label: Period
+    description: The Frequency for which the counter attributes is applicable. The Frequency will be maintained
+      at the Financial Instrument level and cannot be overridden at the Account or Customer level.
+    datatype: Integer
+  - name: FREQUENCY_VAL
+    expression:
+      sql: FREQUENCY_VAL
+    label: frequency Value
+    description: frequency Value
+    datatype: Integer
+  - name: FREQUENCY_CODE
+    expression:
+      sql: FREQUENCY_CODE
+    label: frequency Code
+    description: frequency Code
+    datatype: Decimal
+  - name: RESTRICT_OVERRIDE_VAL
+    expression:
+      sql: RESTRICT_OVERRIDE_VAL
+    label: Restrict Override Value
+    description: Restrict Override Value
+    datatype: Integer
+  - name: RESTRICT_OVERRIDE_CODE
+    expression:
+      sql: RESTRICT_OVERRIDE_CODE
+    label: Restrict Override Code
+    description: Restrict Override Code
+    datatype: Decimal
+  - name: OVERRIDE_PROPG_FLAG
+    expression:
+      sql: OVERRIDE_PROPG_FLAG
+    label: Override Propg Flag
+    description: The Flag "Yes" indicates that the current counter limit or amount can be reset at the
+      individual account level.
+    datatype: String
+  - name: UTILIZATION_RESET
+    expression:
+      sql: UTILIZATION_RESET
+    label: Utilization Reset
+    description: Utilization Reset
+    datatype: String
+  - name: ALERT_LIMIT
+    expression:
+      sql: ALERT_LIMIT
+    label: Alert limit %
+    description: Alert is defined as a percentage exceeding which an alert can be generated in the system,
+      applicable when the counter type is Saving Withdrawal
+    datatype: Decimal
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: The date from which the counter type is applicable
+    datatype: DateTime
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity
+    description: Entity of the instrument property
+    datatype: String
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status Value
+    description: status Value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status Code
+    description: status Code
+    datatype: Decimal
+  - name: CHARGES_APPLICABLE
+    expression:
+      sql: CHARGES_APPLICABLE
+    label: Charges Applicable
+    description: Charges Applicable
+    datatype: String
+  - name: TRANSACTION_TYPE_VAL
+    expression:
+      sql: TRANSACTION_TYPE_VAL
+    label: Transaction Type Value
+    description: Transaction Type Value
+    datatype: Integer
+  - name: TRANSACTION_TYPE_CODE
+    expression:
+      sql: TRANSACTION_TYPE_CODE
+    label: Transaction Type Code
+    description: Transaction Type Code
+    datatype: Decimal
+  - name: DIRECTION_VAL
+    expression:
+      sql: DIRECTION_VAL
+    label: direction Value
+    description: direction Value
+    datatype: Integer
+  - name: DIRECTION_CODE
+    expression:
+      sql: DIRECTION_CODE
+    label: direction Code
+    description: direction Code
+    datatype: Decimal
+  - name: SOURCE_CHANNEL_VAL
+    expression:
+      sql: SOURCE_CHANNEL_VAL
+    label: Source Channel Value
+    description: Source Channel Value
+    datatype: Integer
+  - name: SOURCE_CHANNEL_CODE
+    expression:
+      sql: SOURCE_CHANNEL_CODE
+    label: Source Channel Code
+    description: Source Channel Code
+    datatype: Decimal
+- name: USER_DEFINED_DATA_VIEW
+  source: edl.user_defined_data_view
+  primary_key:
+  - PRODUCT_ID
+  fields:
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+description: Product definitions and parameters for deposits and loans
+relationships:
+- name: age_based_interest_or_deposit_view__product_view
+  from: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: bdc_details_deposits_view__product_view
+  from: BDC_DETAILS_DEPOSITS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: branch_restriction_view__product_view
+  from: BRANCH_RESTRICTION_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: currency_interest_details_view__product_view
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: currency_interest_view__product_view
+  from: CURRENCY_INTEREST_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_global_data_view__product_view
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_interest_matrix_amount_view__product_view
+  from: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_interest_matrix_period_view__product_view
+  from: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_interest_matrix_view__product_view
+  from: DEPOSIT_INTEREST_MATRIX_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_parameters_view__product_view
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: global_parameters_view__product_view
+  from: GLOBAL_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_index_link_parameters_view__product_view
+  from: LOAN_INDEX_LINK_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_interest_parameters_view__product_view
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_invoice_parameters_view__product_view
+  from: LOAN_INVOICE_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_limit_parameters_view__product_view
+  from: LOAN_LIMIT_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_loc_amount_limits_view__product_view
+  from: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_loc_parameters_view__product_view
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_operational_parameters_view__product_view
+  from: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_preclosure_paramerters_view__product_view
+  from: LOAN_PRECLOSURE_PARAMERTERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_rollover_parameters_view__product_view
+  from: LOAN_ROLLOVER_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_schedule_parameters_view__product_view
+  from: LOAN_SCHEDULE_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: loan_subsidy_parameters_view__product_view
+  from: LOAN_SUBSIDY_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: npa_parameters_view__product_view
+  from: NPA_PARAMETERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: penalty_grace_days_view__product_view
+  from: PENALTY_GRACE_DAYS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: product_access_channels_view__product_view
+  from: PRODUCT_ACCESS_CHANNELS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: product_currency_view__product_view
+  from: PRODUCT_CURRENCY_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: product_definition_account_type_view__product_view
+  from: PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: product_definition_account_view__product_view
+  from: PRODUCT_DEFINITION_ACCOUNT_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: product_definition_bp_view__product_view
+  from: PRODUCT_DEFINITION_BP_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: transaction_counters_view__product_view
+  from: TRANSACTION_COUNTERS_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: user_defined_data_view__product_view
+  from: USER_DEFINED_DATA_VIEW
+  to: PRODUCT_VIEW
+  from_columns:
+  - PRODUCT_ID
+  to_columns:
+  - PRODUCT_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: age_based_interest_or_deposit_view__compounding_frequency__codes
+  from: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COMPOUNDING_FREQUENCY_CODE
+  - COMPOUNDING_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: age_based_interest_or_deposit_view__exit_frequency__codes
+  from: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EXIT_FREQUENCY_CODE
+  - EXIT_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: age_based_interest_or_deposit_view__interest_basis__codes
+  from: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_BASIS_CODE
+  - INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: age_based_interest_or_deposit_view__interest_type__codes
+  from: AGE_BASED_INTEREST_OR_DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_TYPE_CODE
+  - INTEREST_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: bdc_details_deposits_view__calculation_type__codes
+  from: BDC_DETAILS_DEPOSITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CALCULATION_TYPE_CODE
+  - CALCULATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: bdc_details_deposits_view__convention_type__codes
+  from: BDC_DETAILS_DEPOSITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CONVENTION_TYPE_CODE
+  - CONVENTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_details_view__basis_period_unit__codes
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BASIS_PERIOD_UNIT_CODE
+  - BASIS_PERIOD_UNIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_details_view__interest_fixing_frequency__codes
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_FIXING_FREQUENCY_CODE
+  - INTEREST_FIXING_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_details_view__interest_rate_type__codes
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_RATE_TYPE_CODE
+  - INTEREST_RATE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_details_view__ref_interest_basis__codes
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REF_INTEREST_BASIS_CODE
+  - REF_INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_details_view__rounding_factor__codes
+  from: CURRENCY_INTEREST_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ROUNDING_FACTOR_CODE
+  - ROUNDING_FACTOR_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_view__interest_application_frequency__codes
+  from: CURRENCY_INTEREST_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_APPLICATION_FREQUENCY_CODE
+  - INTEREST_APPLICATION_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_view__interest_category__codes
+  from: CURRENCY_INTEREST_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_CATEGORY_CODE
+  - INTEREST_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_view__interest_practice__codes
+  from: CURRENCY_INTEREST_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PRACTICE_CODE
+  - INTEREST_PRACTICE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: currency_interest_view__restrict_override__codes
+  from: CURRENCY_INTEREST_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RESTRICT_OVERRIDE_CODE
+  - RESTRICT_OVERRIDE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__acceptance_place_flag__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACCEPTANCE_PLACE_FLAG_CODE
+  - ACCEPTANCE_PLACE_FLAG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__interest_application_frequency__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_APPLICATION_FREQUENCY_CODE
+  - INTEREST_APPLICATION_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__interest_pay_forfeit_flag__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PAY_FORFEIT_FLAG_CODE
+  - INTEREST_PAY_FORFEIT_FLAG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__maximum_deposit_period_frequency__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+  - MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__minimum_deposit_period_frequency__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+  - MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_global_data_view__withholding_tax_applicable__codes
+  from: DEPOSIT_GLOBAL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - WITHHOLDING_TAX_APPLICABLE_CODE
+  - WITHHOLDING_TAX_APPLICABLE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_amount_view__basic_period__codes
+  from: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BASIC_PERIOD_CODE
+  - BASIC_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_amount_view__basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BASIS_CODE
+  - BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_amount_view__interest_basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_BASIS_CODE
+  - INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_period_view__basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BASIS_CODE
+  - BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_period_view__interest_basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_BASIS_CODE
+  - INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_period_view__period_frequency__codes
+  from: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PERIOD_FREQUENCY_CODE
+  - PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_view__basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BASIS_CODE
+  - BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_interest_matrix_view__interest_basis__codes
+  from: DEPOSIT_INTEREST_MATRIX_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_BASIS_CODE
+  - INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__amount_multipler__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AMOUNT_MULTIPLER_CODE
+  - AMOUNT_MULTIPLER_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__compound_frequency__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COMPOUND_FREQUENCY_CODE
+  - COMPOUND_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__deposit_frequency__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_FREQUENCY_CODE
+  - DEPOSIT_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__interest_override__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_OVERRIDE_CODE
+  - INTEREST_OVERRIDE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__interest_practice__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PRACTICE_CODE
+  - INTEREST_PRACTICE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__interest_settlement_frequency__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_SETTLEMENT_FREQUENCY_CODE
+  - INTEREST_SETTLEMENT_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__interest_type__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_TYPE_CODE
+  - INTEREST_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__maximum_deposit_period_frequency__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+  - MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__max_future_dating_period__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAX_FUTURE_DATING_PERIOD_CODE
+  - MAX_FUTURE_DATING_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__max_retrospective_period__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAX_RETROSPECTIVE_PERIOD_CODE
+  - MAX_RETROSPECTIVE_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_parameters_view__minimum_deposit_period_frequency__codes
+  from: DEPOSIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE
+  - MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: global_parameters_view__interest_computation_method__codes
+  from: GLOBAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_COMPUTATION_METHOD_CODE
+  - INTEREST_COMPUTATION_METHOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: global_parameters_view__wht_period__codes
+  from: GLOBAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - WHT_PERIOD_CODE
+  - WHT_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_index_link_parameters_view__index_linked__codes
+  from: LOAN_INDEX_LINK_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INDEX_LINKED_CODE
+  - INDEX_LINKED_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_index_link_parameters_view__linkage_type__codes
+  from: LOAN_INDEX_LINK_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LINKAGE_TYPE_CODE
+  - LINKAGE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__claculation_basis__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CLACULATION_BASIS_CODE
+  - CLACULATION_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_application_frequency__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_APPLICATION_FREQUENCY_CODE
+  - INTEREST_APPLICATION_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_basis__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_BASIS_CODE
+  - INTEREST_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_category__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_CATEGORY_CODE
+  - INTEREST_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_due_menthod__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_DUE_MENTHOD_CODE
+  - INTEREST_DUE_MENTHOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_method__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_METHOD_CODE
+  - INTEREST_METHOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_practice__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PRACTICE_CODE
+  - INTEREST_PRACTICE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_rate_type__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_RATE_TYPE_CODE
+  - INTEREST_RATE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_sub_category__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_SUB_CATEGORY_CODE
+  - INTEREST_SUB_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_type_after_maturity__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_TYPE_AFTER_MATURITY_CODE
+  - INTEREST_TYPE_AFTER_MATURITY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__interest_type__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_TYPE_CODE
+  - INTEREST_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__int_cal_for_adv__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INT_CAL_FOR_ADV_CODE
+  - INT_CAL_FOR_ADV_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__pseudo_capz_appl__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PSEUDO_CAPZ_APPL_CODE
+  - PSEUDO_CAPZ_APPL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__slab_basis__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SLAB_BASIS_CODE
+  - SLAB_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__tranch_slab_rate__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANCH_SLAB_RATE_CODE
+  - TRANCH_SLAB_RATE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__upfront_call_basis__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - UPFRONT_CALL_BASIS_CODE
+  - UPFRONT_CALL_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_interest_parameters_view__upfront_rollover_freq__codes
+  from: LOAN_INTEREST_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - UPFRONT_ROLLOVER_FREQ_CODE
+  - UPFRONT_ROLLOVER_FREQ_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_invoice_parameters_view__early_payment_benefit__codes
+  from: LOAN_INVOICE_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EARLY_PAYMENT_BENEFIT_CODE
+  - EARLY_PAYMENT_BENEFIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_invoice_parameters_view__invoice_type__codes
+  from: LOAN_INVOICE_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INVOICE_TYPE_CODE
+  - INVOICE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_limit_parameters_view__activation_flag__codes
+  from: LOAN_LIMIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACTIVATION_FLAG_CODE
+  - ACTIVATION_FLAG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_limit_parameters_view__facility_key_word__codes
+  from: LOAN_LIMIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FACILITY_KEY_WORD_CODE
+  - FACILITY_KEY_WORD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_limit_parameters_view__limit_updation_level__codes
+  from: LOAN_LIMIT_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LIMIT_UPDATION_LEVEL_CODE
+  - LIMIT_UPDATION_LEVEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_amount_limits_view__maximum_amortization_period__codes
+  from: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAXIMUM_AMORTIZATION_PERIOD_CODE
+  - MAXIMUM_AMORTIZATION_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_amount_limits_view__maximum_cancellation_period__codes
+  from: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAXIMUM_CANCELLATION_PERIOD_CODE
+  - MAXIMUM_CANCELLATION_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_amount_limits_view__maximum_loan_period__codes
+  from: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAXIMUM_LOAN_PERIOD_CODE
+  - MAXIMUM_LOAN_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_amount_limits_view__minumum_loan_period__codes
+  from: LOAN_LOC_AMOUNT_LIMITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MINUMUM_LOAN_PERIOD_CODE
+  - MINUMUM_LOAN_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__disbursement_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DISBURSEMENT_TYPE_CODE
+  - DISBURSEMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__facility_key_word__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FACILITY_KEY_WORD_CODE
+  - FACILITY_KEY_WORD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__installment_frequency__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTALLMENT_FREQUENCY_CODE
+  - INSTALLMENT_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__installment_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTALLMENT_TYPE_CODE
+  - INSTALLMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__interest_rate_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_RATE_TYPE_CODE
+  - INTEREST_RATE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__limit_basis__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LIMIT_BASIS_CODE
+  - LIMIT_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__limit_review_frequency__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LIMIT_REVIEW_FREQUENCY_CODE
+  - LIMIT_REVIEW_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__loan_purpose__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LOAN_PURPOSE_CODE
+  - LOAN_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__loan_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LOAN_TYPE_CODE
+  - LOAN_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__moratorium_period__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MORATORIUM_PERIOD_CODE
+  - MORATORIUM_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__moratorium_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MORATORIUM_TYPE_CODE
+  - MORATORIUM_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__purpose__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PURPOSE_CODE
+  - PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__repayment_appropriation_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REPAYMENT_APPROPRIATION_TYPE_CODE
+  - REPAYMENT_APPROPRIATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_loc_parameters_view__varient_or_sub_type__codes
+  from: LOAN_LOC_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VARIENT_OR_SUB_TYPE_CODE
+  - VARIENT_OR_SUB_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_operational_parameters_view__appr_for_advance__codes
+  from: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - APPR_FOR_ADVANCE_CODE
+  - APPR_FOR_ADVANCE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_operational_parameters_view__charge_collection_option__codes
+  from: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHARGE_COLLECTION_OPTION_CODE
+  - CHARGE_COLLECTION_OPTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_operational_parameters_view__recall_notice_period__codes
+  from: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RECALL_NOTICE_PERIOD_CODE
+  - RECALL_NOTICE_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_operational_parameters_view__recall_wait_period__codes
+  from: LOAN_OPERATIONAL_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RECALL_WAIT_PERIOD_CODE
+  - RECALL_WAIT_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_preclosure_paramerters_view__max_prepayment_basis__codes
+  from: LOAN_PRECLOSURE_PARAMERTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MAX_PREPAYMENT_BASIS_CODE
+  - MAX_PREPAYMENT_BASIS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_rollover_parameters_view__period_between_rollovers__codes
+  from: LOAN_ROLLOVER_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PERIOD_BETWEEN_ROLLOVERS_CODE
+  - PERIOD_BETWEEN_ROLLOVERS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_rollover_parameters_view__rollover_condition__codes
+  from: LOAN_ROLLOVER_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ROLLOVER_CONDITION_CODE
+  - ROLLOVER_CONDITION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_rollover_parameters_view__rollover_period__codes
+  from: LOAN_ROLLOVER_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ROLLOVER_PERIOD_CODE
+  - ROLLOVER_PERIOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_rollover_parameters_view__rollover_type__codes
+  from: LOAN_ROLLOVER_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ROLLOVER_TYPE_CODE
+  - ROLLOVER_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_schedule_parameters_view__auto_debit_option__codes
+  from: LOAN_SCHEDULE_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AUTO_DEBIT_OPTION_CODE
+  - AUTO_DEBIT_OPTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_schedule_parameters_view__holiday_movement_method__codes
+  from: LOAN_SCHEDULE_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - HOLIDAY_MOVEMENT_METHOD_CODE
+  - HOLIDAY_MOVEMENT_METHOD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_schedule_parameters_view__regeneration_balance__codes
+  from: LOAN_SCHEDULE_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REGENERATION_BALANCE_CODE
+  - REGENERATION_BALANCE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_subsidy_parameters_view__subsidy_component__codes
+  from: LOAN_SUBSIDY_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SUBSIDY_COMPONENT_CODE
+  - SUBSIDY_COMPONENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_subsidy_parameters_view__subsidy_program__codes
+  from: LOAN_SUBSIDY_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SUBSIDY_PROGRAM_CODE
+  - SUBSIDY_PROGRAM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: loan_subsidy_parameters_view__subsidy_type__codes
+  from: LOAN_SUBSIDY_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SUBSIDY_TYPE_CODE
+  - SUBSIDY_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: npa_parameters_view__npa_status__codes
+  from: NPA_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NPA_STATUS_CODE
+  - NPA_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: npa_parameters_view__repayment_appropriation_type__codes
+  from: NPA_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REPAYMENT_APPROPRIATION_TYPE_CODE
+  - REPAYMENT_APPROPRIATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: npa_parameters_view__restriction_type__codes
+  from: NPA_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RESTRICTION_TYPE_CODE
+  - RESTRICTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: npa_parameters_view__reversal_type__codes
+  from: NPA_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REVERSAL_TYPE_CODE
+  - REVERSAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: npa_parameters_view__stgnt_than_prd__codes
+  from: NPA_PARAMETERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STGNT_THAN_PRD_CODE
+  - STGNT_THAN_PRD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: penalty_grace_days_view__tenor_type__codes
+  from: PENALTY_GRACE_DAYS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TENOR_TYPE_CODE
+  - TENOR_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: penalty_grace_days_view__tenor_value_unit__codes
+  from: PENALTY_GRACE_DAYS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TENOR_VALUE_UNIT_CODE
+  - TENOR_VALUE_UNIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_access_channels_view__access_allowed__codes
+  from: PRODUCT_ACCESS_CHANNELS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACCESS_ALLOWED_CODE
+  - ACCESS_ALLOWED_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_access_channels_view__available_channel__codes
+  from: PRODUCT_ACCESS_CHANNELS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AVAILABLE_CHANNEL_CODE
+  - AVAILABLE_CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_access_channels_view__transaction_validation__codes
+  from: PRODUCT_ACCESS_CHANNELS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_VALIDATION_CODE
+  - TRANSACTION_VALIDATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_currency_view__billing_period_frequency__codes
+  from: PRODUCT_CURRENCY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILLING_PERIOD_FREQUENCY_CODE
+  - BILLING_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_currency_view__interest_accrual_frequency__codes
+  from: PRODUCT_CURRENCY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_ACCRUAL_FREQUENCY_CODE
+  - INTEREST_ACCRUAL_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_currency_view__interest_fraction__codes
+  from: PRODUCT_CURRENCY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_FRACTION_CODE
+  - INTEREST_FRACTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_currency_view__withdrawal_period_frequency__codes
+  from: PRODUCT_CURRENCY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - WITHDRAWAL_PERIOD_FREQUENCY_CODE
+  - WITHDRAWAL_PERIOD_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_account_type_view__product_type_account__codes
+  from: PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PRODUCT_TYPE_ACCOUNT_CODE
+  - PRODUCT_TYPE_ACCOUNT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_account_view__acnt_usg__codes
+  from: PRODUCT_DEFINITION_ACCOUNT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACNT_USG_CODE
+  - ACNT_USG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_bp_view__bp_category__codes
+  from: PRODUCT_DEFINITION_BP_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BP_CATEGORY_CODE
+  - BP_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_bp_view__bp_sub_category__codes
+  from: PRODUCT_DEFINITION_BP_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BP_SUB_CATEGORY_CODE
+  - BP_SUB_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_bp_view__customer_group__codes
+  from: PRODUCT_DEFINITION_BP_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CUSTOMER_GROUP_CODE
+  - CUSTOMER_GROUP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_definition_bp_view__market_segment__codes
+  from: PRODUCT_DEFINITION_BP_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MARKET_SEGMENT_CODE
+  - MARKET_SEGMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__external_product_name__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EXTERNAL_PRODUCT_NAME_CODE
+  - EXTERNAL_PRODUCT_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__instrmnt_product_id_name__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTRMNT_PRODUCT_ID_NAME_CODE
+  - INSTRMNT_PRODUCT_ID_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__instrmnt_type__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTRMNT_TYPE_CODE
+  - INSTRMNT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__internal_product_name__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTERNAL_PRODUCT_NAME_CODE
+  - INTERNAL_PRODUCT_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__product_type__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PRODUCT_TYPE_CODE
+  - PRODUCT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: product_view__status__codes
+  from: PRODUCT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__counter_type__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COUNTER_TYPE_CODE
+  - COUNTER_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__direction__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DIRECTION_CODE
+  - DIRECTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__frequency__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FREQUENCY_CODE
+  - FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__level_type__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LEVEL_TYPE_CODE
+  - LEVEL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__restrict_override__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RESTRICT_OVERRIDE_CODE
+  - RESTRICT_OVERRIDE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__source_channel__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SOURCE_CHANNEL_CODE
+  - SOURCE_CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__status__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transaction_counters_view__transaction_type__codes
+  from: TRANSACTION_COUNTERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_TYPE_CODE
+  - TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

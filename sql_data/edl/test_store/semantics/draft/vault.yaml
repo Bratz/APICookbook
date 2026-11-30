@@ -1,0 +1,1577 @@
+version: 0.2.0.dev0
+name: vault
+datasets:
+- name: VAULT_ACCESS_DETAILS_VIEW
+  source: edl.vault_access_details_view
+  primary_key:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  - ACCESSED_PARTY_ID
+  - DATE_OF_ACCESS
+  - ACCESS_IN_TIME
+  fields:
+  - name: VALUT_REFERENCE
+    expression:
+      sql: VALUT_REFERENCE
+    label: Locker Contract Reference
+    description: Contract reference generted  / Provided  to customer on  Locker contract
+    datatype: String
+  - name: VALUT_POS_NUM
+    expression:
+      sql: VALUT_POS_NUM
+    label: Locker Contract Pos number
+    description: Locker Contract Pos number
+    datatype: Integer
+  - name: VALUT_POS_TYPE_VAL
+    expression:
+      sql: VALUT_POS_TYPE_VAL
+    label: Locker Contract Pos type Value
+    description: Locker Contract Pos type Value
+    datatype: Integer
+  - name: VALUT_POS_TYPE_CODE
+    expression:
+      sql: VALUT_POS_TYPE_CODE
+    label: Locker Contract Pos type Code
+    description: Locker Contract Pos type Code
+    datatype: Integer
+  - name: ACCESSED_PARTY_ID
+    expression:
+      sql: ACCESSED_PARTY_ID
+    label: Accessed Party Id
+    description: Party/Customer reference who accessed the  Locker
+    datatype: Integer
+  - name: ACCESSED_PARTY_NAME
+    expression:
+      sql: ACCESSED_PARTY_NAME
+    label: Accessed Party Name
+    description: Party/Customer name who accessed the  Locker
+    datatype: String
+  - name: DATE_OF_ACCESS
+    expression:
+      sql: DATE_OF_ACCESS
+    label: Date of Access
+    description: Date of  Locker Access
+    datatype: DateTime
+  - name: ACCESS_IN_TIME
+    expression:
+      sql: ACCESS_IN_TIME
+    label: Access IN time
+    description: Access In time
+    datatype: Integer
+  - name: ACCESS_OUT_TIME
+    expression:
+      sql: ACCESS_OUT_TIME
+    label: Access Out Time
+    description: Access out Time
+    datatype: Integer
+  - name: INPUT_USER_REFERENCE
+    expression:
+      sql: INPUT_USER_REFERENCE
+    label: Input User Reference
+    description: Input user who allowed the access to the  Locker to the person
+    datatype: String
+  - name: AUTHORIZER_REFERENCE
+    expression:
+      sql: AUTHORIZER_REFERENCE
+    label: Authorizer reference
+    description: Authorizer reference who approved the access
+    datatype: Integer
+- name: VAULT_CONTRACT_EVENTS_VIEW
+  source: edl.vault_contract_events_view
+  primary_key:
+  - ENTITY_ID
+  - EVENT_ID
+  - BRANCH_CODE
+  - VAULT_ID
+  - VAULT_SIZE_VAL
+  - VAULT_UNIT_NUMBER
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY ID
+    description: ENTITY ID
+    datatype: String
+  - name: EVENT_POS_TYP
+    expression:
+      sql: EVENT_POS_TYP
+    label: event pos type
+    description: event pos type
+    datatype: Integer
+  - name: EVENT_POS_NUM
+    expression:
+      sql: EVENT_POS_NUM
+    label: event pos number
+    description: event pos number
+    datatype: Integer
+  - name: EVENT_ID
+    expression:
+      sql: EVENT_ID
+    label: event id
+    description: event id
+    datatype: Integer
+  - name: EVENT_PURPOSE_VAL
+    expression:
+      sql: EVENT_PURPOSE_VAL
+    label: event purpose code value
+    description: event purpose code value
+    datatype: Integer
+  - name: EVENT_PURPOSE_CODE
+    expression:
+      sql: EVENT_PURPOSE_CODE
+    label: eent purpose code
+    description: eent purpose code
+    datatype: Integer
+  - name: EVENT_STATUS_VAL
+    expression:
+      sql: EVENT_STATUS_VAL
+    label: event status code value
+    description: event status code value
+    datatype: Integer
+  - name: EVENT_STATUS_CODE
+    expression:
+      sql: EVENT_STATUS_CODE
+    label: event status code
+    description: event status code
+    datatype: Integer
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: branch number
+    description: branch number
+    datatype: String
+  - name: ORDER_BY_BP_ID
+    expression:
+      sql: ORDER_BY_BP_ID
+    label: event order by customer id
+    description: event order by customer id
+    datatype: Integer
+  - name: CONTRACT_DATE
+    expression:
+      sql: CONTRACT_DATE
+    label: contract date
+    description: contract date
+    datatype: DateTime
+  - name: BLOCK_DATE
+    expression:
+      sql: BLOCK_DATE
+    label: block date
+    description: block date
+    datatype: DateTime
+  - name: RENT_DUE_DATE
+    expression:
+      sql: RENT_DUE_DATE
+    label: rent due date
+    description: rent due date
+    datatype: DateTime
+  - name: RENT_AMOUNT
+    expression:
+      sql: RENT_AMOUNT
+    label: rent amount
+    description: rent amount
+    datatype: Decimal
+  - name: RENT_CURRENCY
+    expression:
+      sql: RENT_CURRENCY
+    label: rent currency
+    description: rent currency
+    datatype: String
+  - name: EVENT_REMARKS
+    expression:
+      sql: EVENT_REMARKS
+    label: event remarks
+    description: event remarks
+    datatype: String
+  - name: DEPOSIT_AMOUNT
+    expression:
+      sql: DEPOSIT_AMOUNT
+    label: deposit amount
+    description: deposit amount
+    datatype: Decimal
+  - name: MODE_OF_PAYMENT
+    expression:
+      sql: MODE_OF_PAYMENT
+    label: mode of payment
+    description: mode of payment
+    datatype: Integer
+  - name: MODE_OF_OPERATION
+    expression:
+      sql: MODE_OF_OPERATION
+    label: mode of operation
+    description: mode of operation
+    datatype: Integer
+  - name: EVENT_VALUE_DATE
+    expression:
+      sql: EVENT_VALUE_DATE
+    label: event value date
+    description: event value date
+    datatype: DateTime
+  - name: CLIENT_KEY_NUMBER
+    expression:
+      sql: CLIENT_KEY_NUMBER
+    label: client key number
+    description: client key number
+    datatype: String
+  - name: MODE_OF_ACTUAL_OPERATION
+    expression:
+      sql: MODE_OF_ACTUAL_OPERATION
+    label: mode of actual operation
+    description: mode of actual operation
+    datatype: DateTime
+  - name: BLOCK_PURPOSE_VAL
+    expression:
+      sql: BLOCK_PURPOSE_VAL
+    label: block purpose code value
+    description: block purpose code value
+    datatype: Integer
+  - name: BLOCK_PURPOSE_CODE
+    expression:
+      sql: BLOCK_PURPOSE_CODE
+    label: block purpose code
+    description: block purpose code
+    datatype: Integer
+  - name: EVENT_REMARKS1
+    expression:
+      sql: EVENT_REMARKS1
+    label: eevent remarks 1
+    description: eevent remarks 1
+    datatype: String
+  - name: BLOCK_BREAK_OPEN_PURPOSE_CODE
+    expression:
+      sql: BLOCK_BREAK_OPEN_PURPOSE_CODE
+    label: block break open purpose code
+    description: block break open purpose code
+    datatype: Integer
+  - name: BLOCK_BREAK_OPEN_PURPOSE_VAL
+    expression:
+      sql: BLOCK_BREAK_OPEN_PURPOSE_VAL
+    label: block break open purpose code value
+    description: block break open purpose code value
+    datatype: Integer
+  - name: BREAK_OPEN_DATE
+    expression:
+      sql: BREAK_OPEN_DATE
+    label: break open date
+    description: break open date
+    datatype: DateTime
+  - name: BREAK_OPEN_CHARGE
+    expression:
+      sql: BREAK_OPEN_CHARGE
+    label: breack open charge
+    description: breack open charge
+    datatype: Decimal
+  - name: BREAK_OPEN_TAX
+    expression:
+      sql: BREAK_OPEN_TAX
+    label: break open charge
+    description: break open charge
+    datatype: Decimal
+  - name: CHARGE_AMOUNT
+    expression:
+      sql: CHARGE_AMOUNT
+    label: charge amount
+    description: charge amount
+    datatype: Decimal
+  - name: NET_TAX_AMOUNT
+    expression:
+      sql: NET_TAX_AMOUNT
+    label: next tax amount
+    description: next tax amount
+    datatype: Decimal
+  - name: NET_CHARGE_AMOUNT
+    expression:
+      sql: NET_CHARGE_AMOUNT
+    label: net charge amount
+    description: net charge amount
+    datatype: Decimal
+  - name: PAYMENT_MODE
+    expression:
+      sql: PAYMENT_MODE
+    label: payment move
+    description: payment move
+    datatype: Integer
+  - name: CHARGE_ACOUNT_POS_ID
+    expression:
+      sql: CHARGE_ACOUNT_POS_ID
+    label: charge account pos id
+    description: charge account pos id
+    datatype: Integer
+  - name: EVENT_DATE
+    expression:
+      sql: EVENT_DATE
+    label: event date
+    description: event date
+    datatype: DateTime
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: account reference
+    description: account reference
+    datatype: String
+  - name: RMRKS_2
+    expression:
+      sql: RMRKS_2
+    datatype: String
+  - name: VAULT_ID
+    expression:
+      sql: VAULT_ID
+    datatype: Integer
+  - name: VAULT_NUMBER
+    expression:
+      sql: VAULT_NUMBER
+    datatype: String
+  - name: VAULT_SIZE_CODE
+    expression:
+      sql: VAULT_SIZE_CODE
+    datatype: Integer
+  - name: VAULT_SIZE_VAL
+    expression:
+      sql: VAULT_SIZE_VAL
+    datatype: Integer
+  - name: VAULT_UNIT_NUMBER
+    expression:
+      sql: VAULT_UNIT_NUMBER
+    datatype: Integer
+  - name: VENDOR_NAME
+    expression:
+      sql: VENDOR_NAME
+    datatype: String
+  - name: WITNESS_NAME1
+    expression:
+      sql: WITNESS_NAME1
+    datatype: String
+  - name: WITNESS_NAME2
+    expression:
+      sql: WITNESS_NAME2
+    datatype: String
+  - name: WITNESS_ADDRESS1
+    expression:
+      sql: WITNESS_ADDRESS1
+    datatype: String
+  - name: WITNESS_ADDRESS2
+    expression:
+      sql: WITNESS_ADDRESS2
+    datatype: String
+  - name: WITNESS_CONTACT_N01
+    expression:
+      sql: WITNESS_CONTACT_N01
+    datatype: Integer
+  - name: WITNESS_CONTACT_N02
+    expression:
+      sql: WITNESS_CONTACT_N02
+    datatype: Integer
+  - name: VALUT_CONTRACT_REFERENCE
+    expression:
+      sql: VALUT_CONTRACT_REFERENCE
+    datatype: String
+- name: VAULT_CONTRACT_HOLDERS_VIEW
+  source: edl.vault_contract_holders_view
+  primary_key:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  - PARTY_ID
+  fields:
+  - name: VALUT_CONTRACT_REFERENCE
+    expression:
+      sql: VALUT_CONTRACT_REFERENCE
+    label: Locker Contract Reference
+    description: Contract reference generted  / Provided  to customer on  Locker contract
+    datatype: String
+  - name: VALUT_POS_NUM
+    expression:
+      sql: VALUT_POS_NUM
+    label: Locker Contract Pos number
+    description: Locker Contract Pos number
+    datatype: Integer
+  - name: VALUT_POS_TYPE_VAL
+    expression:
+      sql: VALUT_POS_TYPE_VAL
+    label: Locker Contract Pos type Value
+    description: Locker Contract Pos type Value
+    datatype: Integer
+  - name: VALUT_CONTRACT_POS_TYP_CODE
+    expression:
+      sql: VALUT_CONTRACT_POS_TYP_CODE
+    label: Locker Contract Pos type Code
+    description: Locker Contract Pos type Code
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Party/Custmer Reference
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Party Name
+    description: Name of the party/Customer
+    datatype: String
+  - name: HOLDER_TYPE_VAL
+    expression:
+      sql: HOLDER_TYPE_VAL
+    label: Holder type value
+    description: Holder type value
+    datatype: Integer
+  - name: HOLDER_TYPE_CODE
+    expression:
+      sql: HOLDER_TYPE_CODE
+    label: Holder type code
+    description: Holder type code
+    datatype: Decimal
+  - name: VALID_FROM_DATE
+    expression:
+      sql: VALID_FROM_DATE
+    label: Valid From Date
+    description: Valid from Date for the Holder right
+    datatype: DateTime
+  - name: VALID_TILL_DATE
+    expression:
+      sql: VALID_TILL_DATE
+    label: Valid Till Date
+    description: Valid till date for the Holder rght
+    datatype: DateTime
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    datatype: Integer
+- name: VAULT_CONTRACT_VIEW
+  source: edl.vault_contract_view
+  primary_key:
+  - VALUT_CONTRACT_POS_NUM
+  - VALUT_CONTRACT_POS_TYP_VAL
+  fields:
+  - name: VALUT_CONTRACT_REFERENCE
+    expression:
+      sql: VALUT_CONTRACT_REFERENCE
+    label: Locker Contract Reference
+    description: Contract reference generted  / Provided  to customer on  Locker contract
+    datatype: String
+  - name: VALUT_CONTRACT_POS_NUM
+    expression:
+      sql: VALUT_CONTRACT_POS_NUM
+    label: Locker Contract Pos number
+    description: Locker Contract Pos number
+    datatype: Integer
+  - name: VALUT_CONTRACT_POS_TYP_VAL
+    expression:
+      sql: VALUT_CONTRACT_POS_TYP_VAL
+    label: Locker Contract Pos type Value
+    description: Locker Contract Pos type Value
+    datatype: Integer
+  - name: VALUT_CONTRACT_POS_TYP_CODE
+    expression:
+      sql: VALUT_CONTRACT_POS_TYP_CODE
+    label: Locker Contract Pos type Code
+    description: Locker Contract Pos type Code
+    datatype: Integer
+  - name: BANK_CODE
+    expression:
+      sql: BANK_CODE
+    label: Bank Code
+    description: Bank code - Under which Bank this  Locker is defined
+    datatype: String
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: Branch code
+    description: Branch reference under which the  Locker is defined
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch name
+    description: Branch name of the  Locker
+    datatype: String
+  - name: VAULT_ID
+    expression:
+      sql: VAULT_ID
+    label: Locker Reference
+    description: Locker Reference - Internal
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Customer Reference to whom  this  Locker is allocated
+    datatype: Integer
+  - name: VAULT_CONTRACT_STATUS_VAL
+    expression:
+      sql: VAULT_CONTRACT_STATUS_VAL
+    label: Locker Contract Status Value
+    description: Locker Contract Status Value
+    datatype: Integer
+  - name: VAULT_CONTRACT_STATUS_CODE
+    expression:
+      sql: VAULT_CONTRACT_STATUS_CODE
+    label: Locker Contract Status Code
+    description: Locker Contract Status Code
+    datatype: Integer
+  - name: VAULT_SIZE_VAL
+    expression:
+      sql: VAULT_SIZE_VAL
+    label: Locker Size Value
+    description: Locker Size Value
+    datatype: Integer
+  - name: VAULT_UNIT_REFERENCE
+    expression:
+      sql: VAULT_UNIT_REFERENCE
+    label: Locker Unit Reference
+    description: Unit reference number under which the allocated  Locker belongs to
+    datatype: Integer
+  - name: VAULT_NUMBER
+    expression:
+      sql: VAULT_NUMBER
+    label: Locker number
+    description: Locker Number given to customer
+    datatype: String
+  - name: MASTER_KEY_NUMBER
+    expression:
+      sql: MASTER_KEY_NUMBER
+    label: Master Key Number
+    description: Master key of the Unit
+    datatype: String
+  - name: CLIENT_KEY_NUMBER
+    expression:
+      sql: CLIENT_KEY_NUMBER
+    label: Client key Number
+    description: Lockery Key number of the  Locker
+    datatype: String
+  - name: CONTRACT_START_DATE
+    expression:
+      sql: CONTRACT_START_DATE
+    label: contract Start Date
+    description: Date on Which the  Locker contract created/alloted
+    datatype: DateTime
+  - name: CONTRACT_CLOSED_DATE
+    expression:
+      sql: CONTRACT_CLOSED_DATE
+    label: Contract Closed Date
+    description: date of contract closed (applicable only for the Contract which was closed)
+    datatype: DateTime
+  - name: MODE_OF_OPERATION_VAL
+    expression:
+      sql: MODE_OF_OPERATION_VAL
+    label: Mode of Operation Value
+    description: Internal reference for Mode of operation
+    datatype: Integer
+  - name: MODE_OF_OPERATION_CODE
+    expression:
+      sql: MODE_OF_OPERATION_CODE
+    label: Mode of Operation code
+    description: Internal reference for Mode of operation
+    datatype: Integer
+  - name: SECURITY_DEPOSIT_REFERENCE_NUMBER
+    expression:
+      sql: SECURITY_DEPOSIT_REFERENCE_NUMBER
+    label: Security Deposit Reference Number
+    description: Deposit Reference which was given as Security for this Deposit
+    datatype: String
+  - name: SECURITY_DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: SECURITY_DEPOSIT_POS_TYPE_VAL
+    label: Security Deposit pos type Value
+    description: Security Deposit pos type Value
+    datatype: Integer
+  - name: SECURITY_DEPOSIT_POS_TYPE_CODE
+    expression:
+      sql: SECURITY_DEPOSIT_POS_TYPE_CODE
+    label: Security Deposit pos type Code
+    description: Security Deposit pos type Code
+    datatype: Decimal
+  - name: SECURITY_DEPOSIT_POS_ID
+    expression:
+      sql: SECURITY_DEPOSIT_POS_ID
+    label: Security Deposit Pos id
+    description: Security Deposit Pos id
+    datatype: Integer
+  - name: SECURITY_DEPOSIT_AMOUNT
+    expression:
+      sql: SECURITY_DEPOSIT_AMOUNT
+    label: Security Deposit Amount
+    description: Deposit Amount which was given as Security
+    datatype: Decimal
+  - name: SECURITY_DEPOSIT_AMOUNT_CURRENCY
+    expression:
+      sql: SECURITY_DEPOSIT_AMOUNT_CURRENCY
+    label: Security Deposit Amount Currency
+    description: Security Deposit Amount Currency
+    datatype: String
+  - name: RENT_AMOUNT
+    expression:
+      sql: RENT_AMOUNT
+    label: Rent amount
+    description: Rent Amount as Per agreement
+    datatype: Decimal
+  - name: RENT_AMOUNT_CURRENCY
+    expression:
+      sql: RENT_AMOUNT_CURRENCY
+    label: Rent Amount Currency
+    description: Rent Amount Currency
+    datatype: String
+  - name: RENT_AMOUNT_SETTELMENT_ACCOUNT_REF
+    expression:
+      sql: RENT_AMOUNT_SETTELMENT_ACCOUNT_REF
+    label: Rent Amount Settelment Account Ref
+    description: Account reference from where the Rent will be collected/Recovered by the Bank on due
+      date
+    datatype: String
+  - name: RENT_SETLMNT_POS_TYPE_VAL
+    expression:
+      sql: RENT_SETLMNT_POS_TYPE_VAL
+    label: Rent Amount collection Account pos type Value
+    description: Rent Amount collection Account pos type Value
+    datatype: Integer
+  - name: RENT_SETLMNT_POS_TYPE_CODE
+    expression:
+      sql: RENT_SETLMNT_POS_TYPE_CODE
+    label: Rent Amount collection Account pos type Code
+    description: Rent Amount collection Account pos type Code
+    datatype: Decimal
+  - name: RENT_SETLMNT_POS_ID
+    expression:
+      sql: RENT_SETLMNT_POS_ID
+    label: Rent Amount collection Account pos number
+    description: Rent Amount collection Account pos number
+    datatype: Integer
+  - name: RENT_PERIOD_UNIT
+    expression:
+      sql: RENT_PERIOD_UNIT
+    label: Rent Period Unit
+    description: Rent Period Unit
+    datatype: Integer
+  - name: NEXT_RENT_APPLICATION_DATE
+    expression:
+      sql: NEXT_RENT_APPLICATION_DATE
+    label: Next Rent Application Date
+    description: Next Date of Rent Application
+    datatype: DateTime
+  - name: RENT_DUE_AMOUNT
+    expression:
+      sql: RENT_DUE_AMOUNT
+    label: Rent Due Amount
+    description: Rent Due from the customer , if any
+    datatype: Decimal
+  - name: RENT_DUE_FROM_DATE
+    expression:
+      sql: RENT_DUE_FROM_DATE
+    label: Rent Due From Date
+    description: Rend due from date, if rent due is ?
+    datatype: DateTime
+  - name: RENT_LAST_APPLICATION_DATE
+    expression:
+      sql: RENT_LAST_APPLICATION_DATE
+    label: Rent Last Application Date
+    description: Last application date for Rent
+    datatype: DateTime
+  - name: INPUT_USER_REFERENCE
+    expression:
+      sql: INPUT_USER_REFERENCE
+    label: Input User Reference
+    description: Input User reference who allocated the  Locker to customer
+    datatype: Integer
+  - name: AUTHORIZER_REFERENCE
+    expression:
+      sql: AUTHORIZER_REFERENCE
+    label: Authorizer reference
+    description: Authorizer reference who allocated the  Locker to customer
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: Account pos id
+    description: Account pos id
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: account sub id
+    description: account sub id
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: account pos type
+    description: account pos type
+    datatype: Integer
+  - name: EVNT_ID
+    expression:
+      sql: EVNT_ID
+    label: Event Id
+    description: Event id
+    datatype: Integer
+  - name: VLT_MASTER_ID
+    expression:
+      sql: VLT_MASTER_ID
+    label: Locker Master id
+    description: Locker Master id
+    datatype: Integer
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last Modified Date
+    description: Last Modified Date
+    datatype: DateTime
+  - name: NET_TAX_APPLICABLE
+    expression:
+      sql: NET_TAX_APPLICABLE
+    label: net tax applicable
+    description: net tax applicable
+    datatype: Decimal
+  - name: MODE_OF_PAYMENT_VAL
+    expression:
+      sql: MODE_OF_PAYMENT_VAL
+    label: mode of payment code value
+    description: mode of payment code value
+    datatype: String
+  - name: MODE_OF_PAYMENT_CODE
+    expression:
+      sql: MODE_OF_PAYMENT_CODE
+    label: mode of payments code
+    description: mode of payments code
+    datatype: Integer
+  - name: OUTSTANDING_RENT
+    expression:
+      sql: OUTSTANDING_RENT
+    label: outstanding rent
+    description: outstanding rent
+    datatype: Decimal
+  - name: FACILITY_SECURITY_CODE
+    expression:
+      sql: FACILITY_SECURITY_CODE
+    label: facility security code
+    description: facility security code
+    datatype: Decimal
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: remarks
+    description: remarks
+    datatype: String
+  - name: CUST_KEY_SURRENDERED_FLG
+    expression:
+      sql: CUST_KEY_SURRENDERED_FLG
+    label: customer key surrendered flag
+    description: customer key surrendered flag
+    datatype: String
+  - name: SDB_EMPTY_FLG
+    expression:
+      sql: SDB_EMPTY_FLG
+    label: sdb empty flag
+    description: sdb empty flag
+    datatype: Integer
+  - name: SDB_IN_GOOD_CONDITION
+    expression:
+      sql: SDB_IN_GOOD_CONDITION
+    label: sdb in good condition flag
+    description: sdb in good condition flag
+    datatype: Integer
+  - name: REASON_FOR_CLOSURE
+    expression:
+      sql: REASON_FOR_CLOSURE
+    label: reason for closure
+    description: reason for closure
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: DM User id
+    description: DM User id
+    datatype: Integer
+  - name: STANDING_ORDER_FLAG
+    expression:
+      sql: STANDING_ORDER_FLAG
+    label: standing order flag
+    description: standing order flag
+    datatype: String
+  - name: TYPE_OF_ACCOUNT_VAL
+    expression:
+      sql: TYPE_OF_ACCOUNT_VAL
+    label: type of account value
+    description: type of account value
+    datatype: String
+  - name: TYPE_OF_ACCOUNT_CODE
+    expression:
+      sql: TYPE_OF_ACCOUNT_CODE
+    label: type of account code
+    description: type of account code
+    datatype: Decimal
+  - name: EXCESS_RENT_AMNT_REVERSED
+    expression:
+      sql: EXCESS_RENT_AMNT_REVERSED
+    label: excess rent amount reversed
+    description: excess rent amount reversed
+    datatype: Decimal
+  - name: ADVANCE_RENT_ACCOUNT_TYPE_VAL
+    expression:
+      sql: ADVANCE_RENT_ACCOUNT_TYPE_VAL
+    label: advance rent account type value
+    description: advance rent account type value
+    datatype: String
+  - name: ADVANCE_RENT_ACCOUNT_TYPE_CODE
+    expression:
+      sql: ADVANCE_RENT_ACCOUNT_TYPE_CODE
+    label: advance rent account type code
+    description: advance rent account type code
+    datatype: Decimal
+  - name: NET_BRKOPN_AMT
+    expression:
+      sql: NET_BRKOPN_AMT
+    datatype: Decimal
+  - name: VLT_OUID
+    expression:
+      sql: VLT_OUID
+    datatype: String
+  - name: VLT_SZ
+    expression:
+      sql: VLT_SZ
+    datatype: Integer
+  - name: VLT_ID
+    expression:
+      sql: VLT_ID
+    datatype: Integer
+  - name: UNIT_NO
+    expression:
+      sql: UNIT_NO
+    datatype: Integer
+- name: VAULT_MASTER_VIEW
+  source: edl.vault_master_view
+  primary_key:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  - ENTITY_ID
+  - BRANCH_CODE
+  - VAULT_ID
+  - VAULT_SIZE_VAL
+  - VAULT_UNIT_NUMBER
+  fields:
+  - name: VALUT_POS_NUM
+    expression:
+      sql: VALUT_POS_NUM
+    label: Locker Contract Pos number
+    description: Locker Contract Pos number
+    datatype: Integer
+  - name: VALUT_POS_TYPE_VAL
+    expression:
+      sql: VALUT_POS_TYPE_VAL
+    label: Locker Contract Pos type Value
+    description: Locker Contract Pos type Value
+    datatype: Integer
+  - name: VALUT_POS_TYPE_CODE
+    expression:
+      sql: VALUT_POS_TYPE_CODE
+    label: Locker Contract Pos type Code
+    description: Locker Contract Pos type Code
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Bank_Code
+    description: Bank code - Under which Bank this  Locker is defined
+    datatype: String
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: Branch Number
+    description: Branch reference under which the  Locker is defined
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch Name
+    description: Branch name of the  Locker
+    datatype: String
+  - name: VAULT_ID
+    expression:
+      sql: VAULT_ID
+    label: Locker Reference Number
+    description: Locker Reference Number
+    datatype: Integer
+  - name: VAULT_SIZE_VAL
+    expression:
+      sql: VAULT_SIZE_VAL
+    label: Locker Size Value
+    description: Locker Size Value
+    datatype: Integer
+  - name: VAULT_SIZE_CODE
+    expression:
+      sql: VAULT_SIZE_CODE
+    label: Locker Size Code
+    description: Locker Size Code
+    datatype: Integer
+  - name: VAULT_UNIT_NUMBER
+    expression:
+      sql: VAULT_UNIT_NUMBER
+    label: Locker Unit Reference
+    description: Locker Unit reference
+    datatype: Integer
+  - name: VAULT_NUMBER
+    expression:
+      sql: VAULT_NUMBER
+    label: Locker number
+    description: Locker _Reference provided for users
+    datatype: String
+  - name: MASTER_KEY_NUMBER
+    expression:
+      sql: MASTER_KEY_NUMBER
+    label: Master Key Number
+    description: Master key of the Unit
+    datatype: String
+  - name: CLIENT_KEY_NUMBER
+    expression:
+      sql: CLIENT_KEY_NUMBER
+    label: Client key Number
+    description: Lockery Key number of the  Locker
+    datatype: String
+  - name: VAULT_STATUS_VAL
+    expression:
+      sql: VAULT_STATUS_VAL
+    label: Locker Status val
+    description: Locker Status val
+    datatype: Integer
+  - name: VAULT_STATUS_CODE
+    expression:
+      sql: VAULT_STATUS_CODE
+    label: Locker Status code
+    description: Locker Status code
+    datatype: Integer
+  - name: VALUT_CREATED_DATE
+    expression:
+      sql: VALUT_CREATED_DATE
+    label: Locker created date
+    description: Locker Created date
+    datatype: DateTime
+  - name: SPECIAL_VAULT
+    expression:
+      sql: SPECIAL_VAULT
+    label: Special Vault
+    description: 'Field to identify if the locker is marked for Special needs customers Domain : 1 - Yes
+      2 - No'
+    datatype: Integer
+- name: VAULT_NOMINEE_DETAILS_VIEW
+  source: edl.vault_nominee_details_view
+  primary_key:
+  - VALUT_POS_NUM
+  - VAULT_NOMINEE_REFERENCE
+  - VALUT_POS_TYPE_VAL
+  fields:
+  - name: VALUT_REFERENCE
+    expression:
+      sql: VALUT_REFERENCE
+    label: Locker Contract Reference
+    description: Contract reference generted  / Provided  to customer on  Locker contract
+    datatype: String
+  - name: VALUT_POS_NUM
+    expression:
+      sql: VALUT_POS_NUM
+    label: Locker Contract Pos number
+    description: Locker Contract Pos number
+    datatype: String
+  - name: VAULT_NOMINEE_REFERENCE
+    expression:
+      sql: VAULT_NOMINEE_REFERENCE
+    label: Locker Nominee Reference
+    description: Locker Nominee Reference
+    datatype: Integer
+  - name: VALUT_POS_TYPE_VAL
+    expression:
+      sql: VALUT_POS_TYPE_VAL
+    label: Locker Contract Pos type Value
+    description: Locker Contract Pos type Value
+    datatype: Integer
+  - name: VALUT_POS_TYPE_CODE
+    expression:
+      sql: VALUT_POS_TYPE_CODE
+    label: Locker Contract Pos type Code
+    description: Locker Contract Pos type Code
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Party Reference who is defined as Nominee for the  Locker
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Party Name
+    description: Party Name who is defined as Nominee for the  Locker
+    datatype: String
+  - name: RELATION_TYPE_VAL
+    expression:
+      sql: RELATION_TYPE_VAL
+    label: Relation type value
+    description: Relation type value
+    datatype: Integer
+  - name: RELATION_TYPE_CODE
+    expression:
+      sql: RELATION_TYPE_CODE
+    label: Relation type code
+    description: Relation type code
+    datatype: Integer
+  - name: VALID_FROM_DATE
+    expression:
+      sql: VALID_FROM_DATE
+    label: Valid From Date
+    description: Valid from date for Nomination
+    datatype: DateTime
+  - name: VALID_TILL_DATE
+    expression:
+      sql: VALID_TILL_DATE
+    label: Valid Till Date
+    description: Valid till date for the Nomination
+    datatype: DateTime
+  - name: PERCENTAGE_OF_NOMINATION
+    expression:
+      sql: PERCENTAGE_OF_NOMINATION
+    label: Percentage of Nomination
+    description: Percentage of nomination for this  Locker contract
+    datatype: Decimal
+  - name: VAULT_NUMBER
+    expression:
+      sql: VAULT_NUMBER
+    label: Locker number
+    description: Locker number
+    datatype: String
+  - name: VAULT_UNIT_NUMBER
+    expression:
+      sql: VAULT_UNIT_NUMBER
+    label: Locker unit reference
+    description: Locker unit reference
+    datatype: Integer
+  - name: EFFECTIVE_DATE
+    expression:
+      sql: EFFECTIVE_DATE
+    label: Effective date
+    description: Effective date
+    datatype: DateTime
+  - name: NOMINEE_NAME
+    expression:
+      sql: NOMINEE_NAME
+    label: Nominee Name
+    description: Nominee Name
+    datatype: String
+  - name: NOMINEE_REFERENCE
+    expression:
+      sql: NOMINEE_REFERENCE
+    label: Nominiee reference
+    description: Nominiee reference
+    datatype: Integer
+  - name: NOMINEE_DATE_OF_BIRTH
+    expression:
+      sql: NOMINEE_DATE_OF_BIRTH
+    label: Nominee Date Of Birth
+    description: Nominee Date Of Birth
+    datatype: DateTime
+  - name: PIN_CODE
+    expression:
+      sql: PIN_CODE
+    label: Pin Code
+    description: Pin Code
+    datatype: String
+  - name: NOMINEE_ADDRESS_LINE1
+    expression:
+      sql: NOMINEE_ADDRESS_LINE1
+    label: Nominee Address Line1
+    description: Nominee Address Line1
+    datatype: String
+  - name: NOMINEE_ADDRESS_LINE2
+    expression:
+      sql: NOMINEE_ADDRESS_LINE2
+    label: Nominee Address Line2
+    description: Nominee Address Line2
+    datatype: String
+  - name: NOMINEE_ADDRESS_LINE3
+    expression:
+      sql: NOMINEE_ADDRESS_LINE3
+    label: Nominee Address Line3
+    description: Nominee Address Line3
+    datatype: String
+  - name: VILLAGE
+    expression:
+      sql: VILLAGE
+    label: Village
+    description: Village
+    datatype: String
+  - name: DISTRICT
+    expression:
+      sql: DISTRICT
+    label: District
+    description: District
+    datatype: String
+  - name: STATE
+    expression:
+      sql: STATE
+    label: State
+    description: State
+    datatype: String
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: CONTACT_NUMBER
+    expression:
+      sql: CONTACT_NUMBER
+    label: Contact Number
+    description: Contact Number
+    datatype: String
+  - name: GUARDIAN_NAME
+    expression:
+      sql: GUARDIAN_NAME
+    label: Guardian Name
+    description: Guardian Name
+    datatype: String
+  - name: IS_EXITING_CUSTOMER
+    expression:
+      sql: IS_EXITING_CUSTOMER
+    label: is existing customer
+    description: is existing customer
+    datatype: String
+- name: VAULT_VIEW
+  source: edl.vault_view
+  primary_key:
+  - ENTITY_ID
+  - UNIT_NUMBER
+  - VAULT_SIZE_VAL
+  - BRANCH_CODE
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY ID
+    description: ENTITY ID
+    datatype: String
+  - name: UNIT_NUMBER
+    expression:
+      sql: UNIT_NUMBER
+    label: Locker master id
+    description: Locker master id
+    datatype: Integer
+  - name: MASTER_KEY_NUMBER
+    expression:
+      sql: MASTER_KEY_NUMBER
+    label: Master key no
+    description: Master key no
+    datatype: String
+  - name: VAULT_SIZE_VAL
+    expression:
+      sql: VAULT_SIZE_VAL
+    label: Locker size code val
+    description: Locker size code val
+    datatype: Integer
+  - name: VAULT_SIZE_CODE
+    expression:
+      sql: VAULT_SIZE_CODE
+    label: Locker size code
+    description: Locker size code
+    datatype: Integer
+  - name: NUMBER_OF_VAULTS
+    expression:
+      sql: NUMBER_OF_VAULTS
+    label: no of units in the locker unit
+    description: no of units in the locker unit
+    datatype: Integer
+  - name: VAULT_STATUS_CODE
+    expression:
+      sql: VAULT_STATUS_CODE
+    label: Locker status code
+    description: Locker status code
+    datatype: Integer
+  - name: VAULT_STATUS_VAL
+    expression:
+      sql: VAULT_STATUS_VAL
+    label: Locker status code value
+    description: Locker status code value
+    datatype: Integer
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: branch number
+    description: branch number
+    datatype: String
+  - name: VAULT_MOVEMENT
+    expression:
+      sql: VAULT_MOVEMENT
+    label: Locker moevement yes or no
+    description: Locker moevement yes or no
+    datatype: Integer
+  - name: NEW_BRANCH_CODE
+    expression:
+      sql: NEW_BRANCH_CODE
+    label: new branch no
+    description: new branch no
+    datatype: Integer
+  - name: VAULT_MOVEMENT_REMARKS
+    expression:
+      sql: VAULT_MOVEMENT_REMARKS
+    label: Locker movement remarks
+    description: Locker movement remarks
+    datatype: String
+  - name: VAULT_CATEGORY
+    expression:
+      sql: VAULT_CATEGORY
+    label: Locker category
+    description: Locker category
+    datatype: String
+  - name: VAULT_CATEGORY_CODE
+    expression:
+      sql: VAULT_CATEGORY_CODE
+    label: Locker category code
+    description: Locker category code
+    datatype: String
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: last update date
+    description: last update date
+    datatype: DateTime
+  - name: LOCKER_MOVEMENT
+    expression:
+      sql: LOCKER_MOVEMENT
+    label: locker movement
+    description: locker movement
+    datatype: String
+description: Safe deposit locker contracts and access
+relationships:
+- name: vault_access_details_view__vault_contract_view
+  from: VAULT_ACCESS_DETAILS_VIEW
+  to: VAULT_CONTRACT_VIEW
+  from_columns:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - VALUT_CONTRACT_POS_NUM
+  - VALUT_CONTRACT_POS_TYP_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: vault_contract_holders_view__vault_contract_view
+  from: VAULT_CONTRACT_HOLDERS_VIEW
+  to: VAULT_CONTRACT_VIEW
+  from_columns:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - VALUT_CONTRACT_POS_NUM
+  - VALUT_CONTRACT_POS_TYP_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: vault_master_view__branch_master_view
+  from: VAULT_MASTER_VIEW
+  to: BRANCH_MASTER_VIEW
+  from_columns:
+  - BRANCH_CODE
+  - ENTITY_ID
+  to_columns:
+  - BRANCH_NUMBER
+  - ENTITY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: vault_master_view__vault_contract_view
+  from: VAULT_MASTER_VIEW
+  to: VAULT_CONTRACT_VIEW
+  from_columns:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - VALUT_CONTRACT_POS_NUM
+  - VALUT_CONTRACT_POS_TYP_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: vault_nominee_details_view__vault_contract_view
+  from: VAULT_NOMINEE_DETAILS_VIEW
+  to: VAULT_CONTRACT_VIEW
+  from_columns:
+  - VALUT_POS_NUM
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - VALUT_CONTRACT_POS_NUM
+  - VALUT_CONTRACT_POS_TYP_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: vault_access_details_view__valut_pos_type__codes
+  from: VAULT_ACCESS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VALUT_POS_TYPE_CODE
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_events_view__block_break_open_purpose__codes
+  from: VAULT_CONTRACT_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BLOCK_BREAK_OPEN_PURPOSE_CODE
+  - BLOCK_BREAK_OPEN_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_events_view__block_purpose__codes
+  from: VAULT_CONTRACT_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BLOCK_PURPOSE_CODE
+  - BLOCK_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_events_view__event_purpose__codes
+  from: VAULT_CONTRACT_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EVENT_PURPOSE_CODE
+  - EVENT_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_events_view__event_status__codes
+  from: VAULT_CONTRACT_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EVENT_STATUS_CODE
+  - EVENT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_events_view__vault_size__codes
+  from: VAULT_CONTRACT_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_SIZE_CODE
+  - VAULT_SIZE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_holders_view__holder_type__codes
+  from: VAULT_CONTRACT_HOLDERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - HOLDER_TYPE_CODE
+  - HOLDER_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_holders_view__status__codes
+  from: VAULT_CONTRACT_HOLDERS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__advance_rent_account_type__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ADVANCE_RENT_ACCOUNT_TYPE_CODE
+  - ADVANCE_RENT_ACCOUNT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__mode_of_operation__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_OPERATION_CODE
+  - MODE_OF_OPERATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__mode_of_payment__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_PAYMENT_CODE
+  - MODE_OF_PAYMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__rent_setlmnt_pos_type__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RENT_SETLMNT_POS_TYPE_CODE
+  - RENT_SETLMNT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__security_deposit_pos_type__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SECURITY_DEPOSIT_POS_TYPE_CODE
+  - SECURITY_DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__type_of_account__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_OF_ACCOUNT_CODE
+  - TYPE_OF_ACCOUNT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__valut_contract_pos_typ__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VALUT_CONTRACT_POS_TYP_CODE
+  - VALUT_CONTRACT_POS_TYP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_contract_view__vault_contract_status__codes
+  from: VAULT_CONTRACT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_CONTRACT_STATUS_CODE
+  - VAULT_CONTRACT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_master_view__valut_pos_type__codes
+  from: VAULT_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VALUT_POS_TYPE_CODE
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_master_view__vault_size__codes
+  from: VAULT_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_SIZE_CODE
+  - VAULT_SIZE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_master_view__vault_status__codes
+  from: VAULT_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_STATUS_CODE
+  - VAULT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_nominee_details_view__relation_type__codes
+  from: VAULT_NOMINEE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RELATION_TYPE_CODE
+  - RELATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_nominee_details_view__valut_pos_type__codes
+  from: VAULT_NOMINEE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VALUT_POS_TYPE_CODE
+  - VALUT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_view__vault_size__codes
+  from: VAULT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_SIZE_CODE
+  - VAULT_SIZE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: vault_view__vault_status__codes
+  from: VAULT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VAULT_STATUS_CODE
+  - VAULT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

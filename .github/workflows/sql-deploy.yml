@@ -29,6 +29,7 @@ on:
       - "backend/sql_proxy.py"
       - "backend/sql_static/**"
       - "sql_runtime/src/decode/semantics/**"
+      - "sql_data/edl/test_store/semantics/**"
       - "sql_runtime/src/sqlcheck/**"
       - "sql_runtime/fixtures/**"
       - ".github/workflows/sql-deploy.yml"
@@ -93,6 +94,14 @@ jobs:
           "
           bash deploy/oci/sql/load_edl.sh edl > again.log    # a second run changes no store
           grep -q "already in use" again.log
+          # The draft files: nothing to add after a fresh copy; a file edited on the machine is kept; a missing one is added.
+          bash deploy/oci/sql/load_edl.sh drafts | tee drafts.log
+          grep -q "draft files: 0 added, 0 replaced by a newer version, 26 the same, 0 kept" drafts.log
+          grep -q "drafts: 346 views in 26 families" drafts.log && grep -q "published views with a rule error: 0" drafts.log
+          docker exec -u 0 cookbook-sql-app sh -c 'rm /data/semantics/draft/vault.yaml && echo "# edited here" >> /data/semantics/draft/ums.yaml'
+          bash deploy/oci/sql/load_edl.sh drafts > drafts2.log; cat drafts2.log
+          grep -q "kept, it was edited on this machine: ums.yaml" drafts2.log
+          grep -q "draft files: 1 added, 0 replaced by a newer version, 24 the same, 1 kept" drafts2.log
           bash deploy/oci/sql/load_edl.sh demo > demo.log
           grep -q "in use: the demo store" demo.log
           bash deploy/oci/sql/load_edl.sh edl > back.log     # and back, from the kept store

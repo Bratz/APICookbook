@@ -3,6 +3,8 @@
 #   mode = edl    load the EDL rows (sql_data/edl/edl_api_dump.sql) beside the sample schema and
 #                 use the EDL semantic store. Safe to run again: it loads the rows again.
 #   mode = demo   go back to the sample schema's semantic store. The EDL rows and store stay.
+#   mode = drafts bring the EDL store's draft files up to the repository's. A file that was edited
+#                 on the VM is kept. It publishes nothing.
 # It runs deploy/oci/sql/load_edl.sh, which the image test of sql-deploy.yml also runs on a GitHub
 # runner. Users, the spend ledger and the logs are not touched, and no container restarts.
 # It prints counts only.
@@ -16,7 +18,7 @@ on:
       mode:
         description: "Which data model the SQL agent answers on"
         type: choice
-        options: [edl, demo]
+        options: [edl, demo, drafts]
         required: true
 
 concurrency:

@@ -1,0 +1,2111 @@
+version: 0.2.0.dev0
+name: ums
+datasets:
+- name: CHANNEL_SERVICE_DETAILS_VIEW
+  source: edl.channel_service_details_view
+  primary_key:
+  - SERVICE_DETAIL_ID
+  - ENTITY_ID
+  fields:
+  - name: SERVICE_DETAIL_ID
+    expression:
+      sql: SERVICE_DETAIL_ID
+    label: SERVICE_DETAIL_ID
+    datatype: Integer
+  - name: SERVICE_ID
+    expression:
+      sql: SERVICE_ID
+    label: SERVICE_ID
+    datatype: String
+  - name: ACTIVITY_DESCRIPTION
+    expression:
+      sql: ACTIVITY_DESCRIPTION
+    label: DESCRIPTION
+    datatype: String
+  - name: SERVICE_TYPE
+    expression:
+      sql: SERVICE_TYPE
+    label: SERVICE_TYPE
+    datatype: Integer
+  - name: CHANNEL
+    expression:
+      sql: CHANNEL
+    label: CHANNEL
+    datatype: Integer
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    label: HOST_ID
+    datatype: Decimal
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    label: transaction code
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_ID
+    datatype: Decimal
+- name: CH_ACCNT_PYMNT_TYP_MPPNG_VIEW
+  source: edl.ch_accnt_pymnt_typ_mppng_view
+  primary_key:
+  - ACCNT_NUMBER
+  - PYMNT_TYP_VAL
+  - CHNNL_CSTMR_ID
+  fields:
+  - name: ACCNT_NUMBER
+    expression:
+      sql: ACCNT_NUMBER
+    label: ACCNT_NUMBER
+    datatype: String
+  - name: PYMNT_TYP
+    expression:
+      sql: PYMNT_TYP
+    datatype: String
+  - name: PYMNT_TYP_VAL
+    expression:
+      sql: PYMNT_TYP_VAL
+    label: PYMNT_TYP_VAL
+    datatype: Integer
+  - name: PYMNT_TYP_CD
+    expression:
+      sql: PYMNT_TYP_CD
+    label: PYMNT_TYP_CD
+    datatype: Integer
+  - name: CHNNL_CSTMR_ID
+    expression:
+      sql: CHNNL_CSTMR_ID
+    label: CHNNL_CSTMR_ID
+    datatype: Decimal
+- name: CH_TXN_AUDIT_DETAILS_VIEW
+  source: edl.ch_txn_audit_details_view
+  primary_key:
+  - AUD_SEQ_NO
+  - BUSSINESS_KEY
+  - BUSSINESS_OBJECT_NAME
+  fields:
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    datatype: Decimal
+  - name: AUD_SEQ_NO
+    expression:
+      sql: AUD_SEQ_NO
+    datatype: Decimal
+  - name: BUSSINESS_KEY
+    expression:
+      sql: BUSSINESS_KEY
+    datatype: String
+  - name: BUSSINESS_OBJECT_NAME
+    expression:
+      sql: BUSSINESS_OBJECT_NAME
+    datatype: String
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    datatype: Decimal
+  - name: STATUS
+    expression:
+      sql: STATUS
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+- name: HBC_TXN_DTL_VIEW
+  source: edl.hbc_txn_dtl_view
+  primary_key:
+  - CHNL_TRANSACTION_ID
+  fields:
+  - name: TRANSACTION_CODE
+    expression:
+      sql: TRANSACTION_CODE
+    label: TRANSACTION_CODE
+    datatype: Integer
+  - name: CHNL_TRANSACTION_ID
+    expression:
+      sql: CHNL_TRANSACTION_ID
+    datatype: Integer
+  - name: CREATED_NAME
+    expression:
+      sql: CREATED_NAME
+    datatype: String
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    datatype: DateTime
+  - name: HOST_TRANSACTION_ID
+    expression:
+      sql: HOST_TRANSACTION_ID
+    label: HOST_TRANSACTION_ID
+    datatype: String
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: ACCOUNT_REFERENCE
+    datatype: String
+  - name: INITIATING_IP_ADDRESS
+    expression:
+      sql: INITIATING_IP_ADDRESS
+    label: INITIATING_IP_ADDRESS
+    datatype: String
+  - name: HOST_TRANSACTION_REF_NO
+    expression:
+      sql: HOST_TRANSACTION_REF_NO
+    label: HOST_TRANSACTION_REF_NO
+    datatype: String
+  - name: PORTFOLIO_REFERENCE
+    expression:
+      sql: PORTFOLIO_REFERENCE
+    label: PORTFOLIO_REFERENCE
+    datatype: String
+  - name: TXN_AMT
+    expression:
+      sql: TXN_AMT
+    label: TXN_AMT
+    datatype: Decimal
+  - name: TXN_CURR
+    expression:
+      sql: TXN_CURR
+    label: TXN_CURR
+    datatype: String
+  - name: INITIATING_CHANNEL
+    expression:
+      sql: INITIATING_CHANNEL
+    label: INITIATING_CHANNEL
+    datatype: Integer
+  - name: INITIATING_MODE_ID
+    expression:
+      sql: INITIATING_MODE_ID
+    label: INITIATING_MODE_ID
+    datatype: Integer
+  - name: INITIATING_MODE_VAL
+    expression:
+      sql: INITIATING_MODE_VAL
+    label: INITIATING_MODE_VAL
+    datatype: Integer
+  - name: INITIATING_MODE_CODE
+    expression:
+      sql: INITIATING_MODE_CODE
+    datatype: Decimal
+  - name: INITIATED_PARTY_ID
+    expression:
+      sql: INITIATED_PARTY_ID
+    label: INITIATED_PARTY_ID
+    datatype: String
+  - name: INITIATED_PARTY_NAME
+    expression:
+      sql: INITIATED_PARTY_NAME
+    label: INITIATED_PARTY_NAME
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: REMARKS
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_ID
+    datatype: Decimal
+  - name: MODIFIED_BY
+    expression:
+      sql: MODIFIED_BY
+    label: MODIFIED_BY
+    datatype: Decimal
+  - name: MODIFIED_NAME
+    expression:
+      sql: MODIFIED_NAME
+    label: MODIFIED_NAME
+    datatype: String
+  - name: MODIFIED_DATE
+    expression:
+      sql: MODIFIED_DATE
+    label: MODIFIED_DATE
+    datatype: DateTime
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    datatype: Integer
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    datatype: String
+- name: PRD_CORP_PARAMETERS_VIEW
+  source: edl.prd_corp_parameters_view
+  primary_key:
+  - ENTITY_ID
+  - CHANNEL_CUST_ID
+  - PARAM_TYPE
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_ID
+    datatype: Decimal
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    label: Channel customer id
+    datatype: Decimal
+  - name: PARAM_TYPE
+    expression:
+      sql: PARAM_TYPE
+    label: PARAM_TYPE
+    datatype: String
+  - name: PARAM_NAME
+    expression:
+      sql: PARAM_NAME
+    label: PARAM_NAME
+    datatype: String
+  - name: PARAM_VAL
+    expression:
+      sql: PARAM_VAL
+    label: PARAM_VAL
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    label: DESCRIPTION
+    datatype: String
+- name: PRD_PAYMENT_TYPE_MAPPING_VIEW
+  source: edl.prd_payment_type_mapping_view
+  primary_key:
+  - ENTITY
+  - PAYMENT_TYPE_CODE
+  - CHANNEL_CUST_ID
+  - ACCNT_NMBR
+  - CURRENCY
+  fields:
+  - name: ENTITY
+    expression:
+      sql: ENTITY
+    label: ENTITY
+    datatype: Decimal
+  - name: PAYMENT_TYPE_CODE
+    expression:
+      sql: PAYMENT_TYPE_CODE
+    label: PAYMENT_TYPE_CODE
+    datatype: Decimal
+  - name: SUB_PYMNT_TYPE
+    expression:
+      sql: SUB_PYMNT_TYPE
+    label: SUB_PYMNT_TYPE
+    datatype: Integer
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    label: Channel customer id
+    datatype: Decimal
+  - name: PER_DAY_LIMIT
+    expression:
+      sql: PER_DAY_LIMIT
+    label: PER_DAY_LIMIT
+    datatype: Decimal
+  - name: PER_TXN_LMT
+    expression:
+      sql: PER_TXN_LMT
+    label: PER_TXN_LMT
+    datatype: Decimal
+  - name: PRE_CLOSURE_PERIOD
+    expression:
+      sql: PRE_CLOSURE_PERIOD
+    label: PRE_CLOSURE_PERIOD
+    datatype: Decimal
+  - name: PRE_CLOSURE_REC_PER_FILE
+    expression:
+      sql: PRE_CLOSURE_REC_PER_FILE
+    label: PRE_CLOSURE_REC_PER_FILE
+    datatype: Decimal
+  - name: PRE_CLOSURE_FILE_LMT_PER_USER
+    expression:
+      sql: PRE_CLOSURE_FILE_LMT_PER_USER
+    label: PRE_CLOSURE_FILE_LMT_PER_USER
+    datatype: Decimal
+  - name: ACCNT_NMBR
+    expression:
+      sql: ACCNT_NMBR
+    label: ACCNT_NMBR
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    datatype: String
+- name: PRD_TRANSACTION_SUBCLASS_VIEW
+  source: edl.prd_transaction_subclass_view
+  primary_key:
+  - TXN_CODE
+  - ENTITY_ID
+  fields:
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    datatype: Integer
+  - name: SUB_CLASS_CODE
+    expression:
+      sql: SUB_CLASS_CODE
+    datatype: String
+  - name: CLASS_CODE
+    expression:
+      sql: CLASS_CODE
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    datatype: String
+  - name: DETAILED_DESC
+    expression:
+      sql: DETAILED_DESC
+    datatype: String
+  - name: TXN_CATEGORY_FLAG
+    expression:
+      sql: TXN_CATEGORY_FLAG
+    datatype: String
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    datatype: Decimal
+  - name: CUST_IND
+    expression:
+      sql: CUST_IND
+    datatype: Integer
+  - name: PARAM3
+    expression:
+      sql: PARAM3
+    datatype: String
+  - name: PARAM4
+    expression:
+      sql: PARAM4
+    datatype: String
+  - name: AUTHORISATION_REQUIRED
+    expression:
+      sql: AUTHORISATION_REQUIRED
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+  - name: TXN_REVERSAL
+    expression:
+      sql: TXN_REVERSAL
+    datatype: Integer
+  - name: TXN_TYPE_FLAG
+    expression:
+      sql: TXN_TYPE_FLAG
+    datatype: Integer
+  - name: CHANNEL
+    expression:
+      sql: CHANNEL
+    datatype: Integer
+- name: TXN_AUTH_MATRIX_DETAILS_VIEW
+  source: edl.txn_auth_matrix_details_view
+  primary_key:
+  - AUTHORISATION_LEVEL
+  - MATRIX_ID
+  - NO_OF_APPROVERS
+  - NO_OF_LEVEL_APPROVERS
+  - PATH_ID
+  - REPETITION_ALLOWED_FLAG
+  - STAGE
+  - STAGE_LINK_ID
+  fields:
+  - name: AUTHORISATION_LEVEL
+    expression:
+      sql: AUTHORISATION_LEVEL
+    datatype: String
+  - name: CHANNEL
+    expression:
+      sql: CHANNEL
+    datatype: Integer
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    datatype: Decimal
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    datatype: Decimal
+  - name: MATRIX_ID
+    expression:
+      sql: MATRIX_ID
+    datatype: Decimal
+  - name: NO_OF_APPROVERS
+    expression:
+      sql: NO_OF_APPROVERS
+    datatype: Integer
+  - name: NO_OF_LEVEL_APPROVERS
+    expression:
+      sql: NO_OF_LEVEL_APPROVERS
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    datatype: String
+  - name: PATH_ID
+    expression:
+      sql: PATH_ID
+    datatype: Decimal
+  - name: REPETITION_ALLOWED_FLAG
+    expression:
+      sql: REPETITION_ALLOWED_FLAG
+    datatype: String
+  - name: STAGE
+    expression:
+      sql: STAGE
+    datatype: Integer
+  - name: STAGE_LINK_ID
+    expression:
+      sql: STAGE_LINK_ID
+    datatype: Decimal
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    datatype: Integer
+  - name: TXN_LOWER_LIMIT
+    expression:
+      sql: TXN_LOWER_LIMIT
+    datatype: Decimal
+  - name: TXN_UPPER_LIMIT
+    expression:
+      sql: TXN_UPPER_LIMIT
+    datatype: Decimal
+- name: UMS_BCC_ACCOUNT_MASTER_VIEW
+  source: edl.ums_bcc_account_master_view
+  primary_key:
+  - INTRNL_ACCNT_NMBR
+  - CHNNL_CSTMR_ID
+  - ENTITY_ID
+  fields:
+  - name: INTRNL_ACCNT_NMBR
+    expression:
+      sql: INTRNL_ACCNT_NMBR
+    label: INTRNL_ACCNT_NMBR
+    datatype: String
+  - name: EXTRNL_ACCNT_NMBR
+    expression:
+      sql: EXTRNL_ACCNT_NMBR
+    label: EXTRNL_ACCNT_NMBR
+    datatype: String
+  - name: ACCNT_NM
+    expression:
+      sql: ACCNT_NM
+    label: ACCNT_NM
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Host customer id or party id
+    description: Host customer id or party id
+    datatype: String
+  - name: HOST_CSTMR_NM
+    expression:
+      sql: HOST_CSTMR_NM
+    label: HOST_CSTMR_NM
+    datatype: String
+  - name: ACCNT_TYP
+    expression:
+      sql: ACCNT_TYP
+    label: ACCNT_TYP
+    datatype: String
+  - name: ACCNT_CRRNCY_CD
+    expression:
+      sql: ACCNT_CRRNCY_CD
+    label: ACCNT_CRRNCY_CD
+    datatype: String
+  - name: ACCNT_CNTRY_CD
+    expression:
+      sql: ACCNT_CNTRY_CD
+    label: ACCNT_CNTRY_CD
+    datatype: String
+  - name: STATUS_ID
+    expression:
+      sql: STATUS_ID
+    label: STTUS_ID
+    datatype: String
+  - name: CHNNL_CSTMR_ID
+    expression:
+      sql: CHNNL_CSTMR_ID
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+- name: UMS_CHECKER_LIMIT_DETAILS_VIEW
+  source: edl.ums_checker_limit_details_view
+  primary_key:
+  - CHANNEL_CUST_ID
+  - CHANNEL_VAL
+  - DAP_ID
+  - ENTITY_ID
+  - TXN_CODE
+  - USER_ID
+  - FREQUENCY
+  fields:
+  - name: ACTIVATION_DATE
+    expression:
+      sql: ACTIVATION_DATE
+    datatype: DateTime
+  - name: CHANNEL_CODE
+    expression:
+      sql: CHANNEL_CODE
+    datatype: Decimal
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    datatype: Decimal
+  - name: CHANNEL_VAL
+    expression:
+      sql: CHANNEL_VAL
+    datatype: Decimal
+  - name: CLASS_CODE
+    expression:
+      sql: CLASS_CODE
+    datatype: String
+  - name: CUST_ID
+    expression:
+      sql: CUST_ID
+    datatype: Integer
+  - name: CUST_NAME
+    expression:
+      sql: CUST_NAME
+    datatype: String
+  - name: DAP_ID
+    expression:
+      sql: DAP_ID
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+  - name: FUTURE_TXN_LIMIT
+    expression:
+      sql: FUTURE_TXN_LIMIT
+    datatype: Decimal
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    datatype: Decimal
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    datatype: String
+  - name: PER_DAY_LIMITS
+    expression:
+      sql: PER_DAY_LIMITS
+    datatype: Decimal
+  - name: TXN_CATEGORY_FLAG
+    expression:
+      sql: TXN_CATEGORY_FLAG
+    datatype: String
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    datatype: Integer
+  - name: TXN_CURRENCY
+    expression:
+      sql: TXN_CURRENCY
+    datatype: String
+  - name: TXN_DESCRIPTION
+    expression:
+      sql: TXN_DESCRIPTION
+    datatype: String
+  - name: TXN_GROUP_CODE
+    expression:
+      sql: TXN_GROUP_CODE
+    datatype: String
+  - name: TXN_LOWER_LIMIT
+    expression:
+      sql: TXN_LOWER_LIMIT
+    datatype: Decimal
+  - name: TXN_NAME
+    expression:
+      sql: TXN_NAME
+    datatype: String
+  - name: TXN_TYPE_FLAG
+    expression:
+      sql: TXN_TYPE_FLAG
+    datatype: Integer
+  - name: TXN_UPPER_LIMIT
+    expression:
+      sql: TXN_UPPER_LIMIT
+    datatype: Decimal
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    datatype: Decimal
+  - name: FREQUENCY
+    expression:
+      sql: FREQUENCY
+    datatype: Integer
+- name: UMS_CUST_ROLES_DETAILS_VIEW
+  source: edl.ums_cust_roles_details_view
+  primary_key:
+  - USER_ID
+  - GROUP_ID
+  - ENTITY_ID
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: USER_ID
+    datatype: Decimal
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login ID
+    datatype: String
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    label: GROUP_ID
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_ID
+    datatype: Decimal
+  - name: GROUP_TYPE_VAL
+    expression:
+      sql: GROUP_TYPE_VAL
+    label: group type
+    datatype: Integer
+  - name: GROUP_TYPE_CODE
+    expression:
+      sql: GROUP_TYPE_CODE
+    label: group type
+    datatype: Decimal
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: STATUS
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: STATUS
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    label: created date
+    datatype: DateTime
+  - name: PARENT_GROUP_ID
+    expression:
+      sql: PARENT_GROUP_ID
+    label: Parent group id
+    datatype: Decimal
+  - name: PARENT_ROLE_ID
+    expression:
+      sql: PARENT_ROLE_ID
+    label: parent role id
+    datatype: Decimal
+  - name: ROLE_NAME
+    expression:
+      sql: ROLE_NAME
+    label: Role Name
+    description: Role Name
+    datatype: String
+  - name: FROM_DATE
+    expression:
+      sql: FROM_DATE
+    label: From date
+    description: From date
+    datatype: DateTime
+  - name: TO_DATE
+    expression:
+      sql: TO_DATE
+    label: To Date
+    description: To Date
+    datatype: DateTime
+- name: UMS_DAP_GROUP_MAPPING_HISOTRY_VIEW
+  source: edl.ums_dap_group_mapping_hisotry_view
+  primary_key:
+  - SERIAL_NO
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    datatype: Decimal
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    datatype: Decimal
+  - name: DAP_ID
+    expression:
+      sql: DAP_ID
+    datatype: Decimal
+  - name: DAP_NAME
+    expression:
+      sql: DAP_NAME
+    datatype: String
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    datatype: DateTime
+  - name: REMOVED_DATE
+    expression:
+      sql: REMOVED_DATE
+    datatype: DateTime
+  - name: ROLE_NAME
+    expression:
+      sql: ROLE_NAME
+    datatype: String
+  - name: REMOVED_BY
+    expression:
+      sql: REMOVED_BY
+    datatype: String
+  - name: SERIAL_NO
+    expression:
+      sql: SERIAL_NO
+    datatype: Decimal
+- name: UMS_DAP_GROUP_MAPPING_VIEW
+  source: edl.ums_dap_group_mapping_view
+  primary_key:
+  - USER_ID
+  - GROUP_ID
+  - DAP_ID
+  - ENTITY_ID
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    datatype: Decimal
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    datatype: Decimal
+  - name: DAP_ID
+    expression:
+      sql: DAP_ID
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    datatype: DateTime
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    datatype: String
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login ID
+    description: Login ID
+    datatype: String
+  - name: USER_NAME
+    expression:
+      sql: USER_NAME
+    label: User Name
+    description: User Name
+    datatype: String
+  - name: DAP_NAME
+    expression:
+      sql: DAP_NAME
+    label: DAP Name
+    description: DAP Name
+    datatype: String
+  - name: DAP_DESCRIPTION
+    expression:
+      sql: DAP_DESCRIPTION
+    label: DAP_DESCRIPTION
+    datatype: String
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    label: Channel customer id
+    datatype: Decimal
+  - name: DAP_CATEGORY_VAL
+    expression:
+      sql: DAP_CATEGORY_VAL
+    label: DAP_CATEGORY_VAL
+    datatype: Integer
+  - name: DAP_CATEGORY_CODE
+    expression:
+      sql: DAP_CATEGORY_CODE
+    label: DAP_CATEGORY_CODE
+    datatype: Decimal
+  - name: ROLE_NAME
+    expression:
+      sql: ROLE_NAME
+    label: Role Name
+    description: Role Name
+    datatype: String
+  - name: ACCOUNT_NO
+    expression:
+      sql: ACCOUNT_NO
+    label: DAP value
+    description: dap value
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+- name: UMS_FAP_VIEW
+  source: edl.ums_fap_view
+  primary_key:
+  - FAP_ID
+  - ENTITY_ID
+  fields:
+  - name: FAP_ID
+    expression:
+      sql: FAP_ID
+    label: FAP_ID
+    datatype: Decimal
+  - name: FAP_NAME
+    expression:
+      sql: FAP_NAME
+    label: FAP name
+    datatype: String
+  - name: FAP_DESCRIPTION
+    expression:
+      sql: FAP_DESCRIPTION
+    label: FAP description
+    datatype: String
+  - name: CHANNEL
+    expression:
+      sql: CHANNEL
+    label: channel val
+    datatype: Decimal
+  - name: CODE_ID
+    expression:
+      sql: CODE_ID
+    datatype: Decimal
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    label: created by
+    datatype: Decimal
+  - name: FAP_TYPE_VAL
+    expression:
+      sql: FAP_TYPE_VAL
+    label: fap type val
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY ID
+    datatype: Decimal
+- name: UMS_JOB_PROFILE_FAP_DETAILS_VIEW
+  source: edl.ums_job_profile_fap_details_view
+  primary_key:
+  - GROUP_ID
+  - JOB_PROFILE_ID
+  - DEPT_ID
+  - ENTITY_ID
+  fields:
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    label: group id
+    datatype: Decimal
+  - name: GROUP_NAME
+    expression:
+      sql: GROUP_NAME
+    label: group name
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    label: Group Name Description
+    datatype: String
+  - name: JOB_PROFILE_ID
+    expression:
+      sql: JOB_PROFILE_ID
+    label: Job Profile id
+    datatype: Decimal
+  - name: DEPT_ID
+    expression:
+      sql: DEPT_ID
+    label: dept id
+    datatype: Decimal
+  - name: JOB_PROFILE_NAME
+    expression:
+      sql: JOB_PROFILE_NAME
+    label: Job Profile name
+    datatype: String
+  - name: JOB_PROFILE_DESCRIPTION
+    expression:
+      sql: JOB_PROFILE_DESCRIPTION
+    label: Job Profile description
+    datatype: String
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: Profile Name Status
+    datatype: String
+  - name: FAP_ID
+    expression:
+      sql: FAP_ID
+    label: fap id
+    datatype: Decimal
+  - name: FAP_NAME
+    expression:
+      sql: FAP_NAME
+    label: fap name
+    datatype: String
+  - name: FAP_DESCRIPTION
+    expression:
+      sql: FAP_DESCRIPTION
+    label: fap description
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+- name: UMS_MAKER_LIMIT_DETAILS_VIEW
+  source: edl.ums_maker_limit_details_view
+  primary_key:
+  - CHANNEL_CUST_ID
+  - DAP_ID
+  - ENTITY_ID
+  - USER_ID
+  - TXN_CODE
+  - CHANNEL_VAL
+  - FREQUENCY
+  fields:
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    datatype: Decimal
+  - name: TXN_UPPER_LIMIT
+    expression:
+      sql: TXN_UPPER_LIMIT
+    datatype: Decimal
+  - name: TXN_LOWER_LIMIT
+    expression:
+      sql: TXN_LOWER_LIMIT
+    datatype: Decimal
+  - name: FUTURE_TXN_LIMIT
+    expression:
+      sql: FUTURE_TXN_LIMIT
+    datatype: Decimal
+  - name: TXN_CURRENCY
+    expression:
+      sql: TXN_CURRENCY
+    datatype: String
+  - name: ACTIVATION_DATE
+    expression:
+      sql: ACTIVATION_DATE
+    datatype: DateTime
+  - name: PER_DAY_LIMITS
+    expression:
+      sql: PER_DAY_LIMITS
+    datatype: Decimal
+  - name: DAP_ID
+    expression:
+      sql: DAP_ID
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    datatype: String
+  - name: CUST_NAME
+    expression:
+      sql: CUST_NAME
+    datatype: String
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    datatype: Decimal
+  - name: TXN_CODE
+    expression:
+      sql: TXN_CODE
+    datatype: Integer
+  - name: CLASS_CODE
+    expression:
+      sql: CLASS_CODE
+    datatype: String
+  - name: TXN_DESCRIPTION
+    expression:
+      sql: TXN_DESCRIPTION
+    datatype: String
+  - name: TXN_CATEGORY_FLAG
+    expression:
+      sql: TXN_CATEGORY_FLAG
+    datatype: String
+  - name: CUST_ID
+    expression:
+      sql: CUST_ID
+    datatype: Integer
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    datatype: Decimal
+  - name: TXN_TYPE_FLAG
+    expression:
+      sql: TXN_TYPE_FLAG
+    datatype: Integer
+  - name: TXN_NAME
+    expression:
+      sql: TXN_NAME
+    datatype: String
+  - name: TXN_GROUP_CODE
+    expression:
+      sql: TXN_GROUP_CODE
+    datatype: String
+  - name: CHANNEL_VAL
+    expression:
+      sql: CHANNEL_VAL
+    datatype: Integer
+  - name: CHANNEL_CODE
+    expression:
+      sql: CHANNEL_CODE
+    datatype: Decimal
+  - name: FREQUENCY
+    expression:
+      sql: FREQUENCY
+    datatype: Integer
+- name: UMS_USER_AUDIT_LOG_VIEW
+  source: edl.ums_user_audit_log_view
+  primary_key:
+  - AUD_SEQ_NO
+  - BUSSINESS_KEY
+  - ENTITY_ID
+  - BUSSINESS_OBJECT_NAME
+  fields:
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login ID
+    datatype: String
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: USER ID
+    datatype: String
+  - name: ACTION_ID
+    expression:
+      sql: ACTION_ID
+    label: Action id
+    description: Action id
+    datatype: Integer
+  - name: ACTED_BY_NAME
+    expression:
+      sql: ACTED_BY_NAME
+    label: acted by NAME
+    description: acted by
+    datatype: String
+  - name: ACTED_BY
+    expression:
+      sql: ACTED_BY
+    label: acted by
+    datatype: Decimal
+  - name: ACTED_ON
+    expression:
+      sql: ACTED_ON
+    label: acted on
+    description: acted on
+    datatype: DateTime
+  - name: SERVICE_DESCRIPTION
+    expression:
+      sql: SERVICE_DESCRIPTION
+    label: Service Description
+    description: Service Description
+    datatype: String
+  - name: AUD_SEQ_NO
+    expression:
+      sql: AUD_SEQ_NO
+    datatype: Decimal
+  - name: BUSSINESS_KEY
+    expression:
+      sql: BUSSINESS_KEY
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    datatype: Decimal
+  - name: BUSSINESS_OBJECT_NAME
+    expression:
+      sql: BUSSINESS_OBJECT_NAME
+    datatype: String
+- name: UMS_USER_CHANNEL_VIEW
+  source: edl.ums_user_channel_view
+  primary_key:
+  - CHANNEL_CUST_ID
+  fields:
+  - name: CHANNEL_CUST_ID
+    expression:
+      sql: CHANNEL_CUST_ID
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    datatype: DateTime
+  - name: CUSTOMER_CATEGORY
+    expression:
+      sql: CUSTOMER_CATEGORY
+    datatype: Integer
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    datatype: Decimal
+  - name: PARAM1
+    expression:
+      sql: PARAM1
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    datatype: String
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    datatype: Integer
+- name: UMS_USER_DETAILS_VIEW
+  source: edl.ums_user_details_view
+  primary_key:
+  - USER_ID
+  fields:
+  - name: USER_NAME
+    expression:
+      sql: USER_NAME
+    label: User Name
+    description: User Name
+    datatype: String
+  - name: MAKER_LEVEL
+    expression:
+      sql: MAKER_LEVEL
+    label: Maker Level
+    description: Maker Level
+    datatype: String
+  - name: CHECKER_LEVEL
+    expression:
+      sql: CHECKER_LEVEL
+    label: Checker Level
+    description: Checker Level
+    datatype: String
+  - name: USER_CATEGORY_VAL
+    expression:
+      sql: USER_CATEGORY_VAL
+    label: User Category val
+    description: User category as Customer Admin, Customer User
+    datatype: Integer
+  - name: USER_CATEGORY_CODE
+    expression:
+      sql: USER_CATEGORY_CODE
+    label: User Category code
+    description: User Category
+    datatype: Decimal
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login ID
+    description: Login ID
+    datatype: String
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User ID
+    description: User ID
+    datatype: Decimal
+  - name: FIRST_NAME
+    expression:
+      sql: FIRST_NAME
+    label: First Name
+    description: First Name
+    datatype: String
+  - name: MIDDLE_NAME
+    expression:
+      sql: MIDDLE_NAME
+    label: Middle Name
+    description: Middle Name
+    datatype: String
+  - name: LAST_NAME
+    expression:
+      sql: LAST_NAME
+    label: Last Name
+    description: Last Name
+    datatype: String
+  - name: GENDER
+    expression:
+      sql: GENDER
+    label: Gender
+    description: Gender
+    datatype: String
+  - name: DATE_OF_BIRTH
+    expression:
+      sql: DATE_OF_BIRTH
+    label: Date of Birth
+    description: Date of Birth
+    datatype: DateTime
+  - name: NATIONAL_ID_TYPE
+    expression:
+      sql: NATIONAL_ID_TYPE
+    label: National ID Type
+    description: National ID Type
+    datatype: Integer
+  - name: NATIONAL_ID
+    expression:
+      sql: NATIONAL_ID
+    label: National ID
+    description: National ID
+    datatype: String
+  - name: EMPLOYEE_NUMBER
+    expression:
+      sql: EMPLOYEE_NUMBER
+    label: Employee Number
+    description: Employee Number
+    datatype: String
+  - name: ADDRESS_LINE1
+    expression:
+      sql: ADDRESS_LINE1
+    label: Address Line1
+    description: Address Line1
+    datatype: String
+  - name: ADDRESS_LINE2
+    expression:
+      sql: ADDRESS_LINE2
+    label: Address Line2
+    description: Address Line2
+    datatype: String
+  - name: ADDRESS_LINE3
+    expression:
+      sql: ADDRESS_LINE3
+    label: Address Line3
+    description: Address Line3
+    datatype: String
+  - name: ADDRESS_LINE4
+    expression:
+      sql: ADDRESS_LINE4
+    label: Address Line4
+    description: Address Line4
+    datatype: String
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: STATE
+    expression:
+      sql: STATE
+    label: State
+    description: State
+    datatype: String
+  - name: CITY
+    expression:
+      sql: CITY
+    label: City
+    description: City
+    datatype: String
+  - name: ZIP_CODE
+    expression:
+      sql: ZIP_CODE
+    label: ZIP Code
+    description: ZIP Code
+    datatype: String
+  - name: PHONE_NUMBER_OFFICE
+    expression:
+      sql: PHONE_NUMBER_OFFICE
+    label: Phone Number (Office )
+    description: Phone Number (Office )
+    datatype: String
+  - name: MOBILE_NUMBER_WORK
+    expression:
+      sql: MOBILE_NUMBER_WORK
+    label: Mobile Number (Work)
+    description: Mobile Number (Work)
+    datatype: String
+  - name: MOBILE_NUMBER_PRIVATE
+    expression:
+      sql: MOBILE_NUMBER_PRIVATE
+    label: Mobile Number (Private)
+    description: Mobile Number (Private)
+    datatype: String
+  - name: EMAIL_ID
+    expression:
+      sql: EMAIL_ID
+    label: Email ID
+    description: Email ID
+    datatype: String
+  - name: E_MAIL_ALERT_REQUIRED
+    expression:
+      sql: E_MAIL_ALERT_REQUIRED
+    label: E-mail Alert Required
+    description: E-mail Alert Required  flag as tick box
+    datatype: Integer
+  - name: SPECIAL_PRIVILAGES_USER
+    expression:
+      sql: SPECIAL_PRIVILAGES_USER
+    label: Special Privilages User
+    description: Yes Or NO
+    datatype: String
+  - name: ACCESS_TO_INTERNAL_EMPLOYEE_ACCOUNTS
+    expression:
+      sql: ACCESS_TO_INTERNAL_EMPLOYEE_ACCOUNTS
+    label: Access to Internal Employee Accounts
+    description: Yes Or NO
+    datatype: String
+  - name: ACCES_FOR_NOSTRO_ACCOUNTS
+    expression:
+      sql: ACCES_FOR_NOSTRO_ACCOUNTS
+    label: Acces for NOSTRO accounts
+    description: Yes Or NO
+    datatype: String
+  - name: ACCESS_FOR_SENSITIVE_DATA
+    expression:
+      sql: ACCESS_FOR_SENSITIVE_DATA
+    label: Access for Sensitive data
+    description: Yes Or NO
+    datatype: String
+  - name: CUSTOMER_CLASS_VAL
+    expression:
+      sql: CUSTOMER_CLASS_VAL
+    label: Customer Class val
+    description: Customer Class
+    datatype: Integer
+  - name: UNIT_CODE
+    expression:
+      sql: UNIT_CODE
+    label: Unit code
+    datatype: String
+  - name: USER_DEPARTMENT
+    expression:
+      sql: USER_DEPARTMENT
+    label: user department
+    datatype: String
+  - name: JOB_PROFILE_NAME
+    expression:
+      sql: JOB_PROFILE_NAME
+    label: Job Profile Name
+    description: Job Profile Name
+    datatype: String
+  - name: UNIT_NAME
+    expression:
+      sql: UNIT_NAME
+    label: Unit Name
+    datatype: String
+  - name: JOB_PROFILE_ID
+    expression:
+      sql: JOB_PROFILE_ID
+    label: job profile id
+    description: job profile id
+    datatype: Decimal
+  - name: ASSIGNED_BRANCH_NO
+    expression:
+      sql: ASSIGNED_BRANCH_NO
+    label: assigned branch no
+    datatype: String
+  - name: ASSIGNED_BRANCH_NAME
+    expression:
+      sql: ASSIGNED_BRANCH_NAME
+    label: assigned branch name
+    datatype: String
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    datatype: String
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    datatype: DateTime
+- name: UMS_USER_DEVICE_DETAILS_VIEW
+  source: edl.ums_user_device_details_view
+  primary_key:
+  - USER_ID
+  fields:
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login ID
+    description: Login ID
+    datatype: String
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User id
+    description: User id
+    datatype: Decimal
+  - name: DEVICE_USER_REL_ID
+    expression:
+      sql: DEVICE_USER_REL_ID
+    label: Device user relationship id
+    datatype: Integer
+  - name: APPLICATION_ID
+    expression:
+      sql: APPLICATION_ID
+    label: application id
+    datatype: Integer
+  - name: DEVICE_ID
+    expression:
+      sql: DEVICE_ID
+    label: Device Id
+    description: Device Id
+    datatype: Integer
+  - name: UNIQUE_DEVICE_ID
+    expression:
+      sql: UNIQUE_DEVICE_ID
+    label: unique device id
+    description: unique device id
+    datatype: String
+  - name: UNIQUE_ID_TYPE
+    expression:
+      sql: UNIQUE_ID_TYPE
+    label: unique device id type
+    description: unique device id type
+    datatype: String
+  - name: DEVICE_NAME
+    expression:
+      sql: DEVICE_NAME
+    label: Device name
+    datatype: String
+  - name: NICK_NAME
+    expression:
+      sql: NICK_NAME
+    label: Nick Name
+    description: Nick Name
+    datatype: String
+  - name: DEVICE_MAKE
+    expression:
+      sql: DEVICE_MAKE
+    label: Device Make
+    description: Device Make
+    datatype: String
+  - name: DEVICE_MODEL
+    expression:
+      sql: DEVICE_MODEL
+    label: Device Model
+    description: Device Model
+    datatype: String
+  - name: LAST_ACCESSED_TIME
+    expression:
+      sql: LAST_ACCESSED_TIME
+    label: Last Accessed Time
+    description: Last Accessed Time
+    datatype: DateTime
+  - name: DEVICE_STATUS_VAL
+    expression:
+      sql: DEVICE_STATUS_VAL
+    label: Device Status
+    description: Device Status
+    datatype: Integer
+  - name: DEVICE_STATUS_CODE
+    expression:
+      sql: DEVICE_STATUS_CODE
+    label: Device Status code
+    description: Device Status
+    datatype: Decimal
+  - name: DEVICE_CREATED_DATE
+    expression:
+      sql: DEVICE_CREATED_DATE
+    label: created date
+    description: created date
+    datatype: DateTime
+  - name: ID
+    expression:
+      sql: ID
+    datatype: Integer
+- name: UMS_USER_GROUP_HISTORY_VIEW
+  source: edl.ums_user_group_history_view
+  primary_key:
+  - SERIAL_NO
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: USER ID
+    datatype: Decimal
+  - name: UNIT_ID
+    expression:
+      sql: UNIT_ID
+    label: unit id
+    datatype: String
+  - name: GROUP_ID
+    expression:
+      sql: GROUP_ID
+    label: group id
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    datatype: Decimal
+  - name: END_DATE
+    expression:
+      sql: END_DATE
+    label: end date
+    datatype: DateTime
+  - name: UNIT_SEQ
+    expression:
+      sql: UNIT_SEQ
+    label: unit sequence
+    datatype: Decimal
+  - name: SERIAL_NO
+    expression:
+      sql: SERIAL_NO
+    label: serial no
+    datatype: Decimal
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    label: created by
+    datatype: String
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: start date
+    datatype: DateTime
+- name: UMS_USER_LEVEL_MAPPING_VIEW
+  source: edl.ums_user_level_mapping_view
+  primary_key:
+  - SERIAL_NO
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User id
+    description: User id
+    datatype: Decimal
+  - name: SERIAL_NO
+    expression:
+      sql: SERIAL_NO
+    label: serial no
+    description: serial no
+    datatype: Decimal
+  - name: MAKER_LEVEL
+    expression:
+      sql: MAKER_LEVEL
+    label: Maker Level
+    description: Maker Level
+    datatype: String
+  - name: CHECKER_LEVEL
+    expression:
+      sql: CHECKER_LEVEL
+    label: Checker Level
+    description: Checker Level
+    datatype: String
+  - name: CHANGE_MODE
+    expression:
+      sql: CHANGE_MODE
+    label: change_mode
+    description: change_mode
+    datatype: String
+  - name: BRANCH
+    expression:
+      sql: BRANCH
+    label: branch
+    description: branch
+    datatype: String
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status
+    description: status
+    datatype: String
+  - name: MODIFIED_BY
+    expression:
+      sql: MODIFIED_BY
+    label: modified by
+    description: modified by
+    datatype: String
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: valid from
+    description: valid from
+    datatype: DateTime
+  - name: VALID_TO
+    expression:
+      sql: VALID_TO
+    label: valid to
+    description: valid to
+    datatype: DateTime
+- name: UMS_USER_LOGIN_SECURITY_DETAILS_VIEW
+  source: edl.ums_user_login_security_details_view
+  primary_key:
+  - USER_ID
+  - CHANNEL
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User id
+    datatype: Decimal
+  - name: NO_OF_ATTEMPTS
+    expression:
+      sql: NO_OF_ATTEMPTS
+    label: no of login attempts
+    datatype: Integer
+  - name: IS_LOCKED
+    expression:
+      sql: IS_LOCKED
+    label: is user locked
+    datatype: String
+  - name: IS_TXN_LOCKED
+    expression:
+      sql: IS_TXN_LOCKED
+    label: is transaction locked
+    datatype: String
+  - name: USER_STATUS_VAL
+    expression:
+      sql: USER_STATUS_VAL
+    label: user status
+    datatype: Integer
+  - name: USER_STATUS_CODE
+    expression:
+      sql: USER_STATUS_CODE
+    datatype: Decimal
+  - name: LAST_LOGIN_DATE
+    expression:
+      sql: LAST_LOGIN_DATE
+    label: last login date
+    datatype: DateTime
+  - name: CHANNEL
+    expression:
+      sql: CHANNEL
+    label: channel
+    datatype: Integer
+  - name: CHANNEL_VAL
+    expression:
+      sql: CHANNEL_VAL
+    label: channel
+    datatype: Decimal
+  - name: ACTIVATION_DATE
+    expression:
+      sql: ACTIVATION_DATE
+    label: activation date
+    datatype: DateTime
+  - name: INCORRECT_ATTEMPT_DATETIME
+    expression:
+      sql: INCORRECT_ATTEMPT_DATETIME
+    label: incorrect attemt date and time
+    datatype: DateTime
+- name: UMS_USER_STATUS_HISTORY_VIEW
+  source: edl.ums_user_status_history_view
+  primary_key:
+  - USER_ID
+  - CREATED_BY
+  - CREATED_DATE
+  - CHANNEL_VAL
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User ID
+    description: User ID
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status val
+    description: status val
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: Status code
+    description: Status code
+    datatype: Decimal
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    label: created by
+    description: created by
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    label: created date
+    description: created date
+    datatype: DateTime
+  - name: COMMENTS
+    expression:
+      sql: COMMENTS
+    label: comments
+    description: comments
+    datatype: String
+  - name: CHANNEL_VAL
+    expression:
+      sql: CHANNEL_VAL
+    label: channel
+    description: channel
+    datatype: Integer
+  - name: CHANNEL_CODE
+    expression:
+      sql: CHANNEL_CODE
+    label: Channel code
+    description: Channel code
+    datatype: Decimal
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: start date
+    description: start date
+    datatype: DateTime
+  - name: END_DATE
+    expression:
+      sql: END_DATE
+    label: end date
+    description: end date
+    datatype: DateTime
+- name: UMS_USER_TRANSFER_HISTORY_VIEW
+  source: edl.ums_user_transfer_history_view
+  primary_key:
+  - TRANSFER_SEQ_NO
+  fields:
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: User id
+    datatype: Decimal
+  - name: CURRENT_UNIT_ID
+    expression:
+      sql: CURRENT_UNIT_ID
+    label: current branch no
+    datatype: Decimal
+  - name: TRANSFERRED_UNIT_ID
+    expression:
+      sql: TRANSFERRED_UNIT_ID
+    label: transferred branch no
+    datatype: Decimal
+  - name: CHANNEL_VAL
+    expression:
+      sql: CHANNEL_VAL
+    label: channel
+    datatype: Integer
+  - name: CHANNEL_CODE
+    expression:
+      sql: CHANNEL_CODE
+    label: channel
+    datatype: Decimal
+  - name: TRANSFER_SEQ_NO
+    expression:
+      sql: TRANSFER_SEQ_NO
+    label: Transfer sequence no
+    datatype: Decimal
+  - name: TRANSFERRED_BY
+    expression:
+      sql: TRANSFERRED_BY
+    label: transferred by
+    datatype: Decimal
+  - name: TRANSFERRED_ON
+    expression:
+      sql: TRANSFERRED_ON
+    label: transferred on
+    datatype: DateTime
+  - name: APPROVED_BY
+    expression:
+      sql: APPROVED_BY
+    label: approved by
+    datatype: Decimal
+  - name: APPROVED_ON
+    expression:
+      sql: APPROVED_ON
+    label: approved on
+    datatype: DateTime
+  - name: COMMENTS
+    expression:
+      sql: COMMENTS
+    label: transfer comments
+    datatype: String
+- name: USER_MASTER_VIEW
+  source: edl.user_master_view
+  primary_key:
+  - PARTY_ID
+  - EMPLOYEE_REF
+  fields:
+  - name: LOGIN_ID
+    expression:
+      sql: LOGIN_ID
+    label: Login
+    datatype: String
+  - name: USER_NAME
+    expression:
+      sql: USER_NAME
+    label: User Name
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Business Partner
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: BP name From BP table
+    datatype: String
+  - name: USER_STATUS_VAL
+    expression:
+      sql: USER_STATUS_VAL
+    label: User Status value
+    datatype: Integer
+  - name: USER_STATUS_CODE
+    expression:
+      sql: USER_STATUS_CODE
+    label: User Status code
+    datatype: Integer
+  - name: CREATION_DATE
+    expression:
+      sql: CREATION_DATE
+    label: Creation Date
+    datatype: DateTime
+  - name: USER_EFFECTIVE_DATE
+    expression:
+      sql: USER_EFFECTIVE_DATE
+    label: User Effective Date
+    datatype: DateTime
+  - name: USER_VALIDITY_END_DATE
+    expression:
+      sql: USER_VALIDITY_END_DATE
+    label: User Validity End Date
+    datatype: DateTime
+  - name: EMPLOYEE_REF
+    expression:
+      sql: EMPLOYEE_REF
+    label: Employee Ref.
+    datatype: Integer
+  - name: DEPARTMENT
+    expression:
+      sql: DEPARTMENT
+    label: Department
+    datatype: String
+  - name: LAST_LOGIN_DATE
+    expression:
+      sql: LAST_LOGIN_DATE
+    label: Last Login Date
+    datatype: Integer
+  - name: LAST_LOGIN_TIME
+    expression:
+      sql: LAST_LOGIN_TIME
+    datatype: Integer
+  - name: CONNECT_STATUS_CODE
+    expression:
+      sql: CONNECT_STATUS_CODE
+    datatype: Integer
+  - name: CONNECT_STATUS_VAL
+    expression:
+      sql: CONNECT_STATUS_VAL
+    datatype: Integer
+description: Users, roles and entitlements
+relationships:
+- name: user_master_view__party_view
+  from: USER_MASTER_VIEW
+  to: PARTY_VIEW
+  from_columns:
+  - PARTY_ID
+  to_columns:
+  - PARTY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: hbc_txn_dtl_view__initiating_mode__codes
+  from: HBC_TXN_DTL_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INITIATING_MODE_CODE
+  - INITIATING_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: hbc_txn_dtl_view__status__codes
+  from: HBC_TXN_DTL_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_checker_limit_details_view__channel__codes
+  from: UMS_CHECKER_LIMIT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHANNEL_CODE
+  - CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_cust_roles_details_view__group_type__codes
+  from: UMS_CUST_ROLES_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - GROUP_TYPE_CODE
+  - GROUP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_cust_roles_details_view__status__codes
+  from: UMS_CUST_ROLES_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_dap_group_mapping_view__dap_category__codes
+  from: UMS_DAP_GROUP_MAPPING_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DAP_CATEGORY_CODE
+  - DAP_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_maker_limit_details_view__channel__codes
+  from: UMS_MAKER_LIMIT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHANNEL_CODE
+  - CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_channel_view__status__codes
+  from: UMS_USER_CHANNEL_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_details_view__user_category__codes
+  from: UMS_USER_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - USER_CATEGORY_CODE
+  - USER_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_device_details_view__device_status__codes
+  from: UMS_USER_DEVICE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEVICE_STATUS_CODE
+  - DEVICE_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_login_security_details_view__user_status__codes
+  from: UMS_USER_LOGIN_SECURITY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - USER_STATUS_CODE
+  - USER_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_status_history_view__channel__codes
+  from: UMS_USER_STATUS_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHANNEL_CODE
+  - CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_status_history_view__status__codes
+  from: UMS_USER_STATUS_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ums_user_transfer_history_view__channel__codes
+  from: UMS_USER_TRANSFER_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHANNEL_CODE
+  - CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: user_master_view__connect_status__codes
+  from: USER_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CONNECT_STATUS_CODE
+  - CONNECT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: user_master_view__user_status__codes
+  from: USER_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - USER_STATUS_CODE
+  - USER_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

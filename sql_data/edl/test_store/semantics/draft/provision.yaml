@@ -1,0 +1,772 @@
+version: 0.2.0.dev0
+name: provision
+datasets:
+- name: PROVISION_CLTRL_DATA_VIEW
+  source: edl.provision_cltrl_data_view
+  fields:
+  - name: GENERAL_EXEMPTION_BALANCE
+    expression:
+      sql: GENERAL_EXEMPTION_BALANCE
+    label: General exempt balance
+    description: General exempt balance
+    datatype: Decimal
+  - name: PROVISION_DATE
+    expression:
+      sql: PROVISION_DATE
+    label: Provision Date
+    description: Provision Date
+    datatype: DateTime
+  - name: MODULE_CODE
+    expression:
+      sql: MODULE_CODE
+    label: Module code
+    description: Module
+    datatype: Decimal
+  - name: MODULE_VAL
+    expression:
+      sql: MODULE_VAL
+    datatype: String
+  - name: COLLATERAL_TYPE_VAL
+    expression:
+      sql: COLLATERAL_TYPE_VAL
+    datatype: Integer
+  - name: COLLATERAL_TYPE_CODE
+    expression:
+      sql: COLLATERAL_TYPE_CODE
+    datatype: Decimal
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Branch code
+    description: Branch code
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: customer number
+    description: Customer ID
+    datatype: Integer
+  - name: SCRT_CODE
+    expression:
+      sql: SCRT_CODE
+    label: CBK Secret code of the customer
+    description: CBK ref. code
+    datatype: String
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Customer name
+    description: Customer name
+    datatype: String
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: Collateral number
+    description: Collateral ID
+    datatype: String
+  - name: COLLATERAL_SUB_TYPE_GROUP_DESCRIPTION
+    expression:
+      sql: COLLATERAL_SUB_TYPE_GROUP_DESCRIPTION
+    label: Collateral sub type group description
+    description: Collateral Sub-Type \
+  - name: PRODUCT_CODE
+    expression:
+      sql: PRODUCT_CODE
+    label: collateral product
+    description: Product
+    datatype: String
+  - name: COLLATERAL_SUB_TYPE_DESCRIPTION
+    expression:
+      sql: COLLATERAL_SUB_TYPE_DESCRIPTION
+    label: Collateral sub type  description
+    description: Collateral Sub Type
+    datatype: String
+  - name: COLLATERAL_CURRENCY
+    expression:
+      sql: COLLATERAL_CURRENCY
+    label: Collateral currency
+    description: Currency
+    datatype: String
+  - name: COLLATERAL_VALUE
+    expression:
+      sql: COLLATERAL_VALUE
+    label: Collateral value
+    description: Collateral value
+    datatype: Decimal
+  - name: COLLATERAL_VALUE_LCY
+    expression:
+      sql: COLLATERAL_VALUE_LCY
+    label: collateral value in LCY
+    description: Collateral value in Bank
+    datatype: Decimal
+  - name: COLLATERAL_OWNER_BRANCH_NUMBER
+    expression:
+      sql: COLLATERAL_OWNER_BRANCH_NUMBER
+    label: Collateral owner branch number
+    description: CIF GDU
+    datatype: String
+  - name: COLLATERAL_OWNER_PARTY_ID
+    expression:
+      sql: COLLATERAL_OWNER_PARTY_ID
+    label: Customer number of the owner of the collateral
+    description: CIF ID of Guarantee Cltrl
+    datatype: Integer
+  - name: BANK_NAME_ISSUED_GUARANTEE_CLTRL
+    expression:
+      sql: BANK_NAME_ISSUED_GUARANTEE_CLTRL
+    label: Collateral Owner Name
+    description: Bank Name of the Guarantee Cltrl
+    datatype: String
+  - name: BANK_RATING_ISSUED_GUARANTEE_CLTRL
+    expression:
+      sql: BANK_RATING_ISSUED_GUARANTEE_CLTRL
+    label: Collateral Owner Rating
+    description: Rating of Guarantee Cltrl bank
+    datatype: String
+  - name: COLLATERAL_VALUATION_DATE
+    expression:
+      sql: COLLATERAL_VALUATION_DATE
+    label: Collateral valuation date
+    description: Date of collateral evaluation
+    datatype: DateTime
+  - name: EXPOSURE_STATUS
+    expression:
+      sql: EXPOSURE_STATUS
+    label: EXPIRY_STATUS
+    description: Exp. Status (To be displayed as “COL” concatenated with 'Mod' column value)
+    datatype: String
+  - name: CUSTOMER_BUSINESS_AREA
+    expression:
+      sql: CUSTOMER_BUSINESS_AREA
+    label: Customer Business area
+    description: BU Area
+    datatype: String
+  - name: ELIGIBLE_COLLATERAL_CLASSIFICATION_TOTAL
+    expression:
+      sql: ELIGIBLE_COLLATERAL_CLASSIFICATION_TOTAL
+    label: total eligible collateral classification
+    description: Total eligible Cltrl classification
+    datatype: String
+  - name: ELIGIBLE_COLLATERAL_CLASSIFICATION_TOTAL_LCY
+    expression:
+      sql: ELIGIBLE_COLLATERAL_CLASSIFICATION_TOTAL_LCY
+    label: total eligible collateral classification in LCY
+    description: Total elig Cltrl in Bank
+    datatype: Decimal
+  - name: CLTRL_CLASSIFICATION_CODE
+    expression:
+      sql: CLTRL_CLASSIFICATION_CODE
+    label: CSF
+    description: CSF
+    datatype: String
+  - name: CLTRL_VALUE_AFTER_HAIR_CUT
+    expression:
+      sql: CLTRL_VALUE_AFTER_HAIR_CUT
+    label: CVAHC
+    description: CVAHC
+    datatype: String
+  - name: COLLATERAL_OWNER_SECTOR_CODE
+    expression:
+      sql: COLLATERAL_OWNER_SECTOR_CODE
+    label: collateral owner sector code
+    description: CLTRL_OWNR_SCTR_CD
+    datatype: String
+- name: PROVISION_FACILITY_DATA_VIEW
+  source: edl.provision_facility_data_view
+  fields:
+  - name: PROVISION_DATE
+    expression:
+      sql: PROVISION_DATE
+    description: Provision Date
+    datatype: DateTime
+  - name: ACCOUNT_NUMBER
+    expression:
+      sql: ACCOUNT_NUMBER
+    description: Account Number
+    datatype: String
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    description: Acount pos type val
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    description: account pos id
+    datatype: Integer
+  - name: MODULE_VAL
+    expression:
+      sql: MODULE_VAL
+    datatype: String
+  - name: MODULE_CODE
+    expression:
+      sql: MODULE_CODE
+    label: Module code
+    description: module code values like
+    datatype: Decimal
+  - name: CUSTOMER_CATEGORY
+    expression:
+      sql: CUSTOMER_CATEGORY
+    description: values like non-bank, bank, etc
+    datatype: String
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Branch code
+    description: branch number to which the customer account belongs
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: CIF NUMBER
+    description: Unique customer number in the bank
+    datatype: Integer
+  - name: SCRT_CODE
+    expression:
+      sql: SCRT_CODE
+    label: CBK Secret code of the customer
+    description: CBK Secret code of the customer
+    datatype: String
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Customer Name
+    description: customer Name
+    datatype: String
+  - name: ACCOUNT_NAME
+    expression:
+      sql: ACCOUNT_NAME
+    label: account Name
+    description: Name of the account
+    datatype: String
+  - name: CUST_RATING
+    expression:
+      sql: CUST_RATING
+    label: Customer Rating
+    description: Customer Internal Rating
+    datatype: String
+  - name: CUST_BUSINESS_SECTOR_CODE
+    expression:
+      sql: CUST_BUSINESS_SECTOR_CODE
+    label: Customer business sector core
+    description: Customer Business Sector
+    datatype: String
+  - name: BUSINESS_SECTOR_LIMIT
+    expression:
+      sql: BUSINESS_SECTOR_LIMIT
+    label: BUSINESS SECTOR LIMIT LEVEL
+    description: Limit Level Business Sector
+    datatype: String
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: Satart date
+    description: Start Date
+    datatype: DateTime
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    label: Product name
+    description: product name
+    datatype: String
+  - name: INSTRUMENT_TYPE_DESCRIPTION
+    expression:
+      sql: INSTRUMENT_TYPE_DESCRIPTION
+    label: Instrument type
+    description: Instrument Type
+    datatype: String
+  - name: CUSTOMER_SEGMENT
+    expression:
+      sql: CUSTOMER_SEGMENT
+    label: Customer segment
+    description: Customer segment like Commercial or Consumer
+    datatype: String
+  - name: ACCOUNT_CURRENCY
+    expression:
+      sql: ACCOUNT_CURRENCY
+    label: Account currency
+    description: account currency
+    datatype: String
+  - name: ACCOUNT_BALANCE
+    expression:
+      sql: ACCOUNT_BALANCE
+    label: Account balance
+    description: Account balance in actual currency of the account
+    datatype: Decimal
+  - name: ACCOUNT_BALANCE_LCY
+    expression:
+      sql: ACCOUNT_BALANCE_LCY
+    label: Account balance in LCY
+    description: Account Balance in Bank
+    datatype: Decimal
+  - name: INTEREST_RATE
+    expression:
+      sql: INTEREST_RATE
+    label: Interest rate
+    description: Interest Rate
+    datatype: Decimal
+  - name: CUSTOMER_BRANCH_NUMBER
+    expression:
+      sql: CUSTOMER_BRANCH_NUMBER
+    label: Customer Branch Number
+    description: Profit Center
+    datatype: String
+  - name: BSPL_CODE
+    expression:
+      sql: BSPL_CODE
+    label: BSPL CODE
+    description: GL Code Linked to the account
+    datatype: String
+  - name: PARTY_GDU
+    expression:
+      sql: PARTY_GDU
+    label: Customer GDU
+    description: CIF GDU
+    datatype: String
+  - name: OVERDUE_DATE
+    expression:
+      sql: OVERDUE_DATE
+    label: overdue date
+    description: Delinquency Date
+    datatype: DateTime
+  - name: PAST_DUE_DAYS
+    expression:
+      sql: PAST_DUE_DAYS
+    label: Past due days
+    description: Delq Days as of Date
+    datatype: Integer
+  - name: PAST_DUE_DAYS_QUARTER
+    expression:
+      sql: PAST_DUE_DAYS_QUARTER
+    label: Past due days for upcoming quarter
+    description: Delq days as of upcoming Qrtr
+    datatype: Integer
+  - name: LIMIT_AMOUNT_BASE
+    expression:
+      sql: LIMIT_AMOUNT_BASE
+    label: Limit amount in base currency
+    description: OD Limit
+    datatype: Decimal
+  - name: LIMIT_AMOUNT_LCY
+    expression:
+      sql: LIMIT_AMOUNT_LCY
+    label: Limit amount in LCY
+    description: OD Limit in Bank
+    datatype: Decimal
+  - name: LIMIT_EXPIRY_DATE
+    expression:
+      sql: LIMIT_EXPIRY_DATE
+    label: Limit expiry date
+    description: OD Expiry Date
+    datatype: DateTime
+  - name: OVERDUE_AMOUNT
+    expression:
+      sql: OVERDUE_AMOUNT
+    label: over due amount
+    description: Past Due Amount
+    datatype: Decimal
+  - name: INSTALLMENT_AMOUNT
+    expression:
+      sql: INSTALLMENT_AMOUNT
+    label: Installment amount
+    description: Instalment Amount
+    datatype: Decimal
+  - name: LEGAL_FLAG
+    expression:
+      sql: LEGAL_FLAG
+    label: legal flag
+    description: Legal Flag
+    datatype: Integer
+  - name: WRITE_OFF_FLAG
+    expression:
+      sql: WRITE_OFF_FLAG
+    label: written off flag
+    description: Written Off Flag
+    datatype: Integer
+  - name: WRITE_OFF_AMOUNT
+    expression:
+      sql: WRITE_OFF_AMOUNT
+    label: Written off amount
+    description: Written Off Amount
+    datatype: Decimal
+  - name: CUSTOMER_COUNTRY_CODE
+    expression:
+      sql: CUSTOMER_COUNTRY_CODE
+    label: customer country
+    description: Country
+    datatype: String
+  - name: CUSTOMER_NATIONALITY_CODE
+    expression:
+      sql: CUSTOMER_NATIONALITY_CODE
+    label: Customer Nationality
+    description: Nationality
+    datatype: String
+  - name: CUSTOMER_SUB_TYPE
+    expression:
+      sql: CUSTOMER_SUB_TYPE
+    label: Customer sub type
+    description: Client Type
+    datatype: String
+  - name: CUSTOMER_SUB_TYPE_DESCRIPTION
+    expression:
+      sql: CUSTOMER_SUB_TYPE_DESCRIPTION
+    label: Customer sub type description
+    description: Client Type description
+    datatype: String
+  - name: OLD_PARTY_ID
+    expression:
+      sql: OLD_PARTY_ID
+    label: Old customer number
+    description: Old Customer ID
+    datatype: String
+  - name: IIS_INDICATOR
+    expression:
+      sql: IIS_INDICATOR
+    label: IIS indicator
+    description: IIS Indicator
+    datatype: String
+  - name: NET_INTEREST_IN_SUSPENSE_AMOUNT
+    expression:
+      sql: NET_INTEREST_IN_SUSPENSE_AMOUNT
+    label: Total IIS
+    description: Total IIS
+    datatype: Decimal
+  - name: IIS_CAPITALIZED
+    expression:
+      sql: IIS_CAPITALIZED
+    label: Capitalized interest in suspense
+    description: Capitalised IIS
+    datatype: Decimal
+  - name: IIS_ACCRUED
+    expression:
+      sql: IIS_ACCRUED
+    label: Acrued Interest in suspense
+    description: Uncapitalised IIS
+    datatype: Decimal
+  - name: NET_OUTSTANDING_LCY
+    expression:
+      sql: NET_OUTSTANDING_LCY
+    label: NET outstanding balance in Local currency
+    description: Net Outstanding in Bank
+    datatype: Decimal
+  - name: CUSTOMER_BUSINESS_AREA
+    expression:
+      sql: CUSTOMER_BUSINESS_AREA
+    label: Customer Business area
+    description: Customer business area like Corporate, retail, private etc.
+    datatype: String
+  - name: ACCOUNT_STATUS_VAL
+    expression:
+      sql: ACCOUNT_STATUS_VAL
+    label: Account status value
+    description: Deal status
+    datatype: Integer
+  - name: PRODUCT_TYPE_CODE
+    expression:
+      sql: PRODUCT_TYPE_CODE
+    datatype: Decimal
+  - name: PRODUCT_TYPE_VAL
+    expression:
+      sql: PRODUCT_TYPE_VAL
+    label: Product type value
+    description: Product Type
+    datatype: Integer
+- name: PROVISION_FACILITY_TXN_DATA_VIEW
+  source: edl.provision_facility_txn_data_view
+  fields:
+  - name: CUSTOMER_CLTRL_FULL_VALUE
+    expression:
+      sql: CUSTOMER_CLTRL_FULL_VALUE
+    label: Customer collateral full value
+    description: Total Collateral value
+    datatype: Decimal
+  - name: CUSTOMER_CASH_CLTRL_VALUE
+    expression:
+      sql: CUSTOMER_CASH_CLTRL_VALUE
+    label: Customer cash collateral value
+    description: Cash Collateral value
+    datatype: Decimal
+  - name: CUSTOMER_OTHER_CLTRL_VALUE
+    expression:
+      sql: CUSTOMER_OTHER_CLTRL_VALUE
+    label: customer other collateral value
+    description: Other Collateral value
+    datatype: Decimal
+  - name: A_RATED_CLTRL_VALUE
+    expression:
+      sql: A_RATED_CLTRL_VALUE
+    label: a rated collateral value
+    description: A-rated Collateral value
+    datatype: Decimal
+  - name: NOS_RATIO
+    expression:
+      sql: NOS_RATIO
+    label: Nos RATION
+    description: NOS Ratio
+    datatype: Decimal
+  - name: DISTRIBUTED_CLTRL_VALUE
+    expression:
+      sql: DISTRIBUTED_CLTRL_VALUE
+    label: Distributed collateral value
+    description: Distributed collateral value
+    datatype: Decimal
+  - name: DISTRIBUTED_CASH_CLTRL_VALUE
+    expression:
+      sql: DISTRIBUTED_CASH_CLTRL_VALUE
+    label: distributed cash collateral value
+    description: Distributed cash collateral value
+    datatype: Decimal
+  - name: DISTRIBUTED_OTHER_CLTRL_VALUE
+    expression:
+      sql: DISTRIBUTED_OTHER_CLTRL_VALUE
+    label: distributed other collateral value
+    description: Distributed other collateral value
+    datatype: Decimal
+  - name: ELIGIBLE_CLTRL_VALUE_LCY
+    expression:
+      sql: ELIGIBLE_CLTRL_VALUE_LCY
+    label: eligible collateral value in LCY
+    description: Eligible Collateral value in Bank
+    datatype: Decimal
+  - name: ELIGIBLE_CASH_CLTRL_VALUE_LCY
+    expression:
+      sql: ELIGIBLE_CASH_CLTRL_VALUE_LCY
+    label: Eligible cash collateral value in LCY
+    description: Eligible Cash Collateral value in Bank
+    datatype: Decimal
+  - name: ELIGIBLE_NON_CASH_CLTRL_VALUE_LCY
+    expression:
+      sql: ELIGIBLE_NON_CASH_CLTRL_VALUE_LCY
+    label: Eligible non cash collateral value in LCY
+    description: Eligible Non-Cash Collateral value in Bank
+    datatype: Decimal
+  - name: CASH_FACILITY_OUTSTANDING_BALANCE
+    expression:
+      sql: CASH_FACILITY_OUTSTANDING_BALANCE
+    label: NET outstanding balance in cash facility
+    description: Net O/s value of Cash facility
+    datatype: Decimal
+  - name: NON_CASH_FACILITY_OUTSTANDING_BALANCE
+    expression:
+      sql: NON_CASH_FACILITY_OUTSTANDING_BALANCE
+    label: NET outstanding balance in non cash facility
+    description: Net O/s value of Non-Cash facility
+    datatype: Decimal
+  - name: CUSTOMER_CASH_FACILITIES_OUTSTANDING_BALANCE
+    expression:
+      sql: CUSTOMER_CASH_FACILITIES_OUTSTANDING_BALANCE
+    label: customer level cash facilities total
+    description: Sum of Cash Facilities of CIF
+    datatype: Decimal
+  - name: CUSTOMER_NON_CASH_FACILITIES_OUTSTANDING_BALANCE
+    expression:
+      sql: CUSTOMER_NON_CASH_FACILITIES_OUTSTANDING_BALANCE
+    label: customer level non cash facilities total
+    description: Sum of Non-Cash Facilities of CIF
+    datatype: Decimal
+  - name: CUSTOMER_FACILITIES_OUTSTANDING_BALANCE
+    expression:
+      sql: CUSTOMER_FACILITIES_OUTSTANDING_BALANCE
+    label: total of customer level facilities total
+    description: Sum of All Facilities of CIF
+    datatype: Decimal
+  - name: PROVISION_PERCENTAGE
+    expression:
+      sql: PROVISION_PERCENTAGE
+    label: provision percentage
+    description: Provision Percent
+    datatype: Decimal
+  - name: PROVISION_CATEGORY_VAL
+    expression:
+      sql: PROVISION_CATEGORY_VAL
+    label: provision category
+    description: Provision Category
+    datatype: String
+  - name: PROVISION_CATEGORY_CODE
+    expression:
+      sql: PROVISION_CATEGORY_CODE
+    datatype: Decimal
+  - name: NPL_STATUS_VAL
+    expression:
+      sql: NPL_STATUS_VAL
+    label: NPL status
+    description: NPL Status
+    datatype: String
+  - name: NPL_STATUS_CODE
+    expression:
+      sql: NPL_STATUS_CODE
+    datatype: Decimal
+  - name: NPL_RANK_PARTY_LEVEL
+    expression:
+      sql: NPL_RANK_PARTY_LEVEL
+    label: customer level NPL rank
+    description: NPL Rank at CIF level
+    datatype: String
+  - name: NPL_RANK_APL_VAL
+    expression:
+      sql: NPL_RANK_APL_VAL
+    label: NPL rank
+    description: NPL Rank
+    datatype: String
+  - name: NPL_RANK_APL_CODE
+    expression:
+      sql: NPL_RANK_APL_CODE
+    datatype: Decimal
+  - name: NET_PROVISION_AMOUNT
+    expression:
+      sql: NET_PROVISION_AMOUNT
+    label: Provision Net balance
+    description: Provision Net balance
+    datatype: Decimal
+  - name: PROVISION_AMOUNT
+    expression:
+      sql: PROVISION_AMOUNT
+    label: Provision Amount
+    description: Provision amount
+    datatype: Decimal
+  - name: PROVISION_AMOUNT_PRE_QUARTER
+    expression:
+      sql: PROVISION_AMOUNT_PRE_QUARTER
+    label: Previous quarter Provision Amount
+    description: Prev qrtr Provision amount
+    datatype: Decimal
+  - name: PROVISION_AMOUNT_CASH_FACILITY
+    expression:
+      sql: PROVISION_AMOUNT_CASH_FACILITY
+    label: provision amount on cash facility
+    description: Provision amount on the Cash facility
+    datatype: Decimal
+  - name: PROVISION_AMOUNT_NON_CASH_FACILITY
+    expression:
+      sql: PROVISION_AMOUNT_NON_CASH_FACILITY
+    label: provision amount on non cash facilities
+    description: Provision amount on the Non-Cash facility
+    datatype: Decimal
+  - name: GENERAL_PROVISION_AMOUNT_CASH_FACILITIES
+    expression:
+      sql: GENERAL_PROVISION_AMOUNT_CASH_FACILITIES
+    label: general provision amount on the cash facilities
+    description: General Provision amount on the Cash facility
+    datatype: Decimal
+  - name: GENERAL_PROVISION_AMOUNT_NON_CASH_FACILITIES
+    expression:
+      sql: GENERAL_PROVISION_AMOUNT_NON_CASH_FACILITIES
+    label: General Provision amount on the Non-Cash facility
+    description: General Provision amount on the Non-Cash facility
+    datatype: Decimal
+  - name: SPECIFIC_PROVISION_AMOUNT_CASH_FACILITY
+    expression:
+      sql: SPECIFIC_PROVISION_AMOUNT_CASH_FACILITY
+    label: Specific Provision amount on the Cash facility
+    description: Specific Provision amount on the Cash facility
+    datatype: Decimal
+  - name: SPECIFIC_PROVISION_AMOUNT_NON_CASH_FACILITY
+    expression:
+      sql: SPECIFIC_PROVISION_AMOUNT_NON_CASH_FACILITY
+    label: Specific Provision amount on the Non-Cash facility
+    description: Specific Provision amount on the Non-Cash facility
+    datatype: Decimal
+  - name: UNIQUE_PARTY_COUNT
+    expression:
+      sql: UNIQUE_PARTY_COUNT
+    label: Unique CIF Count
+    description: Unique CIF Count
+    datatype: String
+  - name: ADJUSTMENT_FLAG
+    expression:
+      sql: ADJUSTMENT_FLAG
+    label: Adjustment flag
+    description: Adjustment flag
+    datatype: String
+  - name: ADJUSTMENT_REASON
+    expression:
+      sql: ADJUSTMENT_REASON
+    label: Adjustment reason
+    description: Adjustment reason
+    datatype: String
+description: Provisioning data
+relationships:
+- name: provision_cltrl_data_view__collateral_type__codes
+  from: PROVISION_CLTRL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COLLATERAL_TYPE_CODE
+  - COLLATERAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_cltrl_data_view__module__codes
+  from: PROVISION_CLTRL_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODULE_CODE
+  - MODULE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_facility_data_view__module__codes
+  from: PROVISION_FACILITY_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODULE_CODE
+  - MODULE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_facility_data_view__product_type__codes
+  from: PROVISION_FACILITY_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PRODUCT_TYPE_CODE
+  - PRODUCT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_facility_txn_data_view__npl_rank_apl__codes
+  from: PROVISION_FACILITY_TXN_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NPL_RANK_APL_CODE
+  - NPL_RANK_APL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_facility_txn_data_view__npl_status__codes
+  from: PROVISION_FACILITY_TXN_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NPL_STATUS_CODE
+  - NPL_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: provision_facility_txn_data_view__provision_category__codes
+  from: PROVISION_FACILITY_TXN_DATA_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PROVISION_CATEGORY_CODE
+  - PROVISION_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

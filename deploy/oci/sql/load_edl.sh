@@ -5,6 +5,11 @@
 #
 #   bash deploy/oci/sql/load_edl.sh edl    load the EDL rows and use the EDL semantic store
 #   bash deploy/oci/sql/load_edl.sh demo   go back to the sample schema's semantic store
+#   bash deploy/oci/sql/load_edl.sh drafts bring the EDL store's draft files up to the repository's
+#
+# "drafts" adds a draft file that this machine does not have, and replaces one that is an older
+# version from the repository. A draft file that was edited on this machine (it matches no version
+# in the repository's history) is kept, unless FORCE=1. It publishes nothing.
 #
 # "edl" restores sql_data/edl/edl_api_dump.sql into the schema "edl" of the SQL agent's database,
 # beside the sample schema, in one transaction. The read-only user gets SELECT on it and nothing
@@ -15,7 +20,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl or demo}
+MODE=${1:?say edl, demo or drafts}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -61,7 +66,43 @@ edl)
 demo)
   if [ "$(in_use)" = edl ]; then swap edl demo; else echo "semantic store: the sample store is already in use"; fi
   ;;
-*) echo "say edl or demo"; exit 1 ;;
+drafts)
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  added=0; same=0; replaced=0; kept=0
+  for file in "$STORE"/draft/*.yaml; do
+    name=$(basename "$file")
+    there="/data/semantics/draft/$name"
+    if ! app test -f "$there"; then
+      action=add
+    else
+      on_machine=$(app sha256sum "$there" | cut -d' ' -f1)
+      if [ "$on_machine" = "$(sha256sum < "$file" | cut -d' ' -f1)" ]; then
+        same=$((same + 1)); continue
+      fi
+      # Is the file on this machine an older version from the repository? Then no edit is lost.
+      action=keep
+      for commit in $(git log --format=%H -- "$file"); do
+        if [ "$on_machine" = "$(git show "$commit:$file" | sha256sum | cut -d' ' -f1)" ]; then action=replace; break; fi
+      done
+      [ "${FORCE:-0}" = 1 ] && action=replace
+    fi
+    if [ "$action" = keep ]; then
+      echo "kept, it was edited on this machine: $name"; kept=$((kept + 1)); continue
+    fi
+    $DOCKER cp "$file" "cookbook-sql-app:$there"
+    app chown app "$there"
+    if [ "$action" = add ]; then added=$((added + 1)); else replaced=$((replaced + 1)); fi
+  done
+  echo "draft files: $added added, $replaced replaced by a newer version, $same the same, $kept kept"
+  $DOCKER exec cookbook-sql-app python -c "
+from backend import sql_routes
+store = sql_routes.store()
+views = [d['name'] for m in store.models().values() for d in m['datasets']]
+held = store.held_back()
+published = set(store.index().views)
+print('drafts:', len(views), 'views in', len(store.models()), 'families | held back at a publish:', len(held), '| published views with a rule error:', len(held & published))"
+  ;;
+*) echo "say edl, demo or drafts"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "

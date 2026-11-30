@@ -5326,6 +5326,99 @@ datasets:
     - statement subscription
     - e-statement
     - report delivery
+- name: CASA_INTEREST_SUSPENSE_DETAILS_VIEW
+  source: edl.casa_interest_suspense_details_view
+  fields:
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: ACCOUNT NUMBER
+    description: Account Number   (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: No together with ACNT_POS_TYPE_VAL to join with other related tables
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: account pos type
+    description: Number together with ACNT_POS_ID to join with other related tables
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: account sub id
+    description: sub account id
+    datatype: Integer
+  - name: FROM_DATE
+    expression:
+      sql: FROM_DATE
+    label: from date
+    description: From date
+    datatype: DateTime
+  - name: TO_DATE
+    expression:
+      sql: TO_DATE
+    label: End date
+    description: to date
+    datatype: DateTime
+  - name: TOTAL_INTEREST_IN_SUSPENSE
+    expression:
+      sql: TOTAL_INTEREST_IN_SUSPENSE
+    label: Total Interest In suspense
+    description: Total Interest in Suspense
+    datatype: Decimal
+  - name: CAPITALIZED_INTEREST_IN_SUSPENSE
+    expression:
+      sql: CAPITALIZED_INTEREST_IN_SUSPENSE
+    label: Capitalized interest in suspense
+    description: Capitalized Interest In Suspense
+    datatype: Decimal
+  - name: ACCRUED_INTEREST_IN_SUSPENSE
+    expression:
+      sql: ACCRUED_INTEREST_IN_SUSPENSE
+    label: accured interest in suspense
+    description: Un-capitalized Interest In Suspense
+    datatype: Decimal
+  - name: TOTAL_CREDIT_RECEIVED
+    expression:
+      sql: TOTAL_CREDIT_RECEIVED
+    label: total credit received
+    description: Total Credit Received after the first interest post date
+    datatype: Decimal
+  - name: NET_CAPITALISED_INTEREST_IN_SUSPENSE
+    expression:
+      sql: NET_CAPITALISED_INTEREST_IN_SUSPENSE
+    label: Net Capitalized Interest in suspense after credit
+    description: Net Capitalized Interest In Suspense after considering Credits
+    datatype: Decimal
+  - name: CREDIT_OUTSTANDING
+    expression:
+      sql: CREDIT_OUTSTANDING
+    label: credit outstanding
+    description: Credit Outstanding
+    datatype: Decimal
+  - name: TOTAL_INTEREST_IN_SUSPENSE_MOVED
+    expression:
+      sql: TOTAL_INTEREST_IN_SUSPENSE_MOVED
+    label: total interest in suspense moved
+    description: Total Interest In Suspense moved
+    datatype: Decimal
+  - name: INTEREST_CAPITALIZED_TILL_DATE
+    expression:
+      sql: INTEREST_CAPITALIZED_TILL_DATE
+    label: interest capitalized till date
+    description: Interest Capitalized till date
+    datatype: DateTime
+  - name: DM_LAST_UPDATED_DATE
+    expression:
+      sql: DM_LAST_UPDATED_DATE
+    label: dm lastupdated date
+    description: dm last updated date
+    datatype: DateTime
 description: Current and savings accounts, balances, mandates, sweeps, blocks
 relationships:
 - name: account_address_view__party_view

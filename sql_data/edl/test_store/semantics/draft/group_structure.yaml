@@ -1,0 +1,131 @@
+version: 0.2.0.dev0
+name: group_structure
+datasets:
+- name: GROUPS_STRUCTURE_VIEW
+  source: edl.groups_structure_view
+  primary_key:
+  - NODE_ID
+  - OPERATIONAL_UNIT_ID
+  fields:
+  - name: GROUP_INDICATOR
+    expression:
+      sql: GROUP_INDICATOR
+    label: group indicator as
+    description: group indicator as 0, 1 or 2
+    datatype: Integer
+  - name: NODE_ID
+    expression:
+      sql: NODE_ID
+    label: BP id of the respective level of the group
+    datatype: String
+  - name: PARENT_NODE_ID
+    expression:
+      sql: PARENT_NODE_ID
+    label: parent node id
+    datatype: String
+  - name: LINKED_PARTY_ID
+    expression:
+      sql: LINKED_PARTY_ID
+    label: linked party id
+    datatype: Integer
+  - name: OPERATIONAL_UNIT_ID
+    expression:
+      sql: OPERATIONAL_UNIT_ID
+    label: operational unit id
+    datatype: String
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: start date
+    datatype: DateTime
+  - name: END_DATE
+    expression:
+      sql: END_DATE
+    label: end date
+    datatype: DateTime
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    datatype: Decimal
+  - name: MEMBER_TYPE
+    expression:
+      sql: MEMBER_TYPE
+    label: member type
+    datatype: Integer
+  - name: MEMBER_TYPE_CODE
+    expression:
+      sql: MEMBER_TYPE_CODE
+    label: member type code
+    datatype: Decimal
+  - name: GROUP_NAME
+    expression:
+      sql: GROUP_NAME
+    datatype: String
+- name: GROUPS_VIEW
+  source: edl.groups_view
+  primary_key:
+  - GROUP_NAME
+  fields:
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: main group level cif number
+    description: cif number
+    datatype: Integer
+  - name: GROUP_DESCRIPTION
+    expression:
+      sql: GROUP_DESCRIPTION
+    label: group description
+    datatype: String
+  - name: GROUP_NAME
+    expression:
+      sql: GROUP_NAME
+    label: group Name (primary key
+    datatype: String
+  - name: GROUP_TYPE
+    expression:
+      sql: GROUP_TYPE
+    label: group type value
+    datatype: Integer
+  - name: GROUP_TYPE_CODE
+    expression:
+      sql: GROUP_TYPE_CODE
+    label: group type code
+    datatype: Decimal
+  - name: GROUP_STATUS
+    expression:
+      sql: GROUP_STATUS
+    label: group status
+    datatype: Integer
+  - name: GROUP_STATUS_CODE
+    expression:
+      sql: GROUP_STATUS_CODE
+    label: group status code
+    datatype: Decimal
+  - name: GROUP_PURPOSE
+    expression:
+      sql: GROUP_PURPOSE
+    label: group purpose value
+    datatype: Integer
+  - name: GROUP_PURPOSE_CODE
+    expression:
+      sql: GROUP_PURPOSE_CODE
+    label: group purpose code
+    datatype: Decimal
+  - name: PRIMARY_PARTY_ID
+    expression:
+      sql: PRIMARY_PARTY_ID
+    label: primary bp id
+    datatype: Integer
+  - name: EXTERNAL_GROUP_REFERENCE
+    expression:
+      sql: EXTERNAL_GROUP_REFERENCE
+    label: external group reference
+    datatype: String
+description: Customer group structure

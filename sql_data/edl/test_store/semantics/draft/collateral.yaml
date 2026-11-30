@@ -1,0 +1,3269 @@
+version: 0.2.0.dev0
+name: collateral
+datasets:
+- name: CLTRL_ADDITIONAL_DETAILS_VIEW
+  source: edl.cltrl_additional_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - SEQ_ID
+  fields:
+  - name: PROJECT_NUMBER
+    expression:
+      sql: PROJECT_NUMBER
+    label: Project Number
+    description: Project No of the Propety
+    datatype: String
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    label: sequence id
+    description: sequence id
+    datatype: Integer
+  - name: NUMBER_OF_UNITS
+    expression:
+      sql: NUMBER_OF_UNITS
+    label: Number of Units
+    description: No of salable units like no fo Villas or No of Plots etc
+    datatype: Integer
+  - name: CONSTRUCTION_TYPE
+    expression:
+      sql: CONSTRUCTION_TYPE
+    label: Construction type
+    description: type of construction
+    datatype: String
+  - name: COMPLETION_DATE
+    expression:
+      sql: COMPLETION_DATE
+    label: Completion Date
+    description: Project Completion date
+    datatype: DateTime
+  - name: PROPERTY_NUMBER
+    expression:
+      sql: PROPERTY_NUMBER
+    label: Property Number
+    description: Property Number
+    datatype: String
+  - name: NUMBER_OF_FLOORS
+    expression:
+      sql: NUMBER_OF_FLOORS
+    label: Number of Floors
+    description: Number of floors in each towers
+    datatype: Integer
+  - name: PLOT_NUMBER
+    expression:
+      sql: PLOT_NUMBER
+    label: Plot Number
+    description: Plot no on which the project was constructed
+    datatype: String
+  - name: PLAN_APPROVED_BY
+    expression:
+      sql: PLAN_APPROVED_BY
+    label: Plan Approved by
+    description: Construction Plan approved by
+    datatype: String
+  - name: LAND_NUMBER
+    expression:
+      sql: LAND_NUMBER
+    label: Land number
+    description: Land No like survey no
+    datatype: String
+  - name: HOUSING_READINESS
+    expression:
+      sql: HOUSING_READINESS
+    label: Housing readiness
+    description: Status of the construction of the project
+    datatype: String
+  - name: CONSTRUCTION_LICENCE_ISSUE_DATE
+    expression:
+      sql: CONSTRUCTION_LICENCE_ISSUE_DATE
+    label: Construction Licence Issue Date
+    description: Construction Licence Issue date
+    datatype: DateTime
+  - name: APARTMENT_NUMBER
+    expression:
+      sql: APARTMENT_NUMBER
+    label: Apartment number
+    description: Apartment no
+    datatype: String
+  - name: PLAN_NUMBER
+    expression:
+      sql: PLAN_NUMBER
+    label: Plan Number
+    description: Plan no of the project / Apartment
+    datatype: String
+  - name: LAND_MARK
+    expression:
+      sql: LAND_MARK
+    label: Land Mark
+    description: Land Mark for postal address
+    datatype: String
+  - name: PROJECT_MANAGEMENT
+    expression:
+      sql: PROJECT_MANAGEMENT
+    label: Project Management
+    description: Project Management
+    datatype: String
+  - name: LAND_PLANNED_NUMBER
+    expression:
+      sql: LAND_PLANNED_NUMBER
+    label: Land Planned Number
+    description: Land Planned Number
+    datatype: String
+  - name: CONSTRUCTION_LICENCE_NUMBER
+    expression:
+      sql: CONSTRUCTION_LICENCE_NUMBER
+    label: Construction Licence Number
+    description: Construction Licence Nunber
+    datatype: String
+  - name: NORTH
+    expression:
+      sql: NORTH
+    label: North
+    description: Location details what is there on north of the plot
+    datatype: String
+  - name: NORTH_LENGTH
+    expression:
+      sql: NORTH_LENGTH
+    label: North length
+    description: length of the noth
+    datatype: String
+  - name: SOUTH
+    expression:
+      sql: SOUTH
+    label: South
+    description: what is there on the south of the plot
+    datatype: String
+  - name: SOUTH_LENGTH
+    expression:
+      sql: SOUTH_LENGTH
+    label: South Length
+    description: sourth length
+    datatype: String
+  - name: EAST
+    expression:
+      sql: EAST
+    label: East
+    description: what is there on the east of the plot
+    datatype: String
+  - name: EAST_LENGTH
+    expression:
+      sql: EAST_LENGTH
+    label: East Length
+    description: east length
+    datatype: String
+  - name: WEST
+    expression:
+      sql: WEST
+    label: West
+    description: what is there on the west side of the plot
+    datatype: String
+  - name: WEST_LENGTH
+    expression:
+      sql: WEST_LENGTH
+    label: west Length
+    description: west length
+    datatype: String
+  - name: GPS_COORDINATES
+    expression:
+      sql: GPS_COORDINATES
+    label: GPS coordinates
+    description: GPS coordinates
+    datatype: String
+  - name: BORDER_SOUTH
+    expression:
+      sql: BORDER_SOUTH
+    label: south border
+    description: south border
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_APPRAISAL_DETAILS_VIEW
+  source: edl.cltrl_appraisal_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_APRSL_NUMBER
+  fields:
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: COLLATERAL_APRSL_NUMBER
+    expression:
+      sql: COLLATERAL_APRSL_NUMBER
+    label: collateral appraisal number
+    description: collateral appraisal number
+    datatype: Integer
+  - name: DATE_OF_VALUATION
+    expression:
+      sql: DATE_OF_VALUATION
+    label: Date of Valuation
+    description: date of valuation of the propert
+    datatype: DateTime
+  - name: NEXT_APPRAISAL_DATE
+    expression:
+      sql: NEXT_APPRAISAL_DATE
+    label: Next Appraisal Date
+    description: Next Appraisal Date
+    datatype: DateTime
+  - name: APPRAISER_VALUATION
+    expression:
+      sql: APPRAISER_VALUATION
+    label: Appraiser Valuation
+    description: Appraiser Valuation
+    datatype: Decimal
+  - name: LEGAL_ADVISOR_VAL
+    expression:
+      sql: LEGAL_ADVISOR_VAL
+    label: Legal advisor value
+    description: Legal advisor value
+    datatype: Integer
+  - name: LEGAL_ADVISOR_CODE
+    expression:
+      sql: LEGAL_ADVISOR_CODE
+    label: Legal advisor code
+    description: Legal advisor code
+    datatype: Decimal
+  - name: UPDATE_COLLATERAL_VAL
+    expression:
+      sql: UPDATE_COLLATERAL_VAL
+    label: Update collateral value
+    description: Update collateral value
+    datatype: Integer
+  - name: UPDATE_COLLATERAL_CODE
+    expression:
+      sql: UPDATE_COLLATERAL_CODE
+    label: update collateral code
+    description: update collateral code
+    datatype: Decimal
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: REALISABLE_VALUE
+    expression:
+      sql: REALISABLE_VALUE
+    label: Realizable value
+    description: Realizable value
+    datatype: Decimal
+  - name: DISTRESS_VALUATION
+    expression:
+      sql: DISTRESS_VALUATION
+    label: Distres Valuation
+    description: Distres Valuation
+    datatype: Decimal
+  - name: GOVT_VALUATION
+    expression:
+      sql: GOVT_VALUATION
+    label: Govt. Valuation
+    description: Govt. Valuation
+    datatype: Decimal
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: BANK VALUATION
+    description: BANK VALUATION
+    datatype: Decimal
+  - name: SAFE_LENDING_MARGIN
+    expression:
+      sql: SAFE_LENDING_MARGIN
+    label: Safe Lending Margin
+    description: Safe Lending Margin
+    datatype: Decimal
+  - name: APPRAISER_NAME_VAL
+    expression:
+      sql: APPRAISER_NAME_VAL
+    label: appraiser name value
+    description: appraiser name value
+    datatype: Integer
+  - name: APPRAISER_NAME_CODE
+    expression:
+      sql: APPRAISER_NAME_CODE
+    label: appraiser name code
+    description: appraiser name code
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_ASSIGNMENT_PROCEEDS_VIEW
+  source: edl.cltrl_assignment_proceeds_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - VERSION
+  fields:
+  - name: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    expression:
+      sql: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    label: Market Value of Total Collateral
+    description: Market value of total collateral of proceeds like Rentals, TDR, Toll receivables
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: VERSION
+    expression:
+      sql: VERSION
+    label: version
+    description: version
+    datatype: Integer
+  - name: CONTRACT_DATE
+    expression:
+      sql: CONTRACT_DATE
+    label: Contract date
+    description: date of the contract that assigns the proceeds
+    datatype: DateTime
+  - name: CONTRACT_EXPIRY_DATE
+    expression:
+      sql: CONTRACT_EXPIRY_DATE
+    label: Contract expiry date
+    description: expiry date of the proceeds
+    datatype: DateTime
+  - name: ASSIGNMENT_PERCENT
+    expression:
+      sql: ASSIGNMENT_PERCENT
+    label: Assignment %
+    description: percentage of proceeds assigned as collateral to the bank
+    datatype: Decimal
+  - name: ASSIGNED_VALUE
+    expression:
+      sql: ASSIGNED_VALUE
+    label: assigned value
+    description: assigned value
+    datatype: Decimal
+  - name: ACCOUNT_NUMBER
+    expression:
+      sql: ACCOUNT_NUMBER
+    datatype: String
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_BASIC_DETAILS_VIEW
+  source: edl.cltrl_basic_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  fields:
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: Collateral Number
+    description: Collateral Number
+    datatype: Integer
+  - name: COLLATERAL_TYPE_VAL
+    expression:
+      sql: COLLATERAL_TYPE_VAL
+    label: collateral Type Value
+    description: collateral type value
+    datatype: Integer
+  - name: COLLATERAL_TYPE_CODE
+    expression:
+      sql: COLLATERAL_TYPE_CODE
+    label: collateral type code
+    description: collateral Type code
+    datatype: Decimal
+  - name: COLLATERAL_GROUP_VAL
+    expression:
+      sql: COLLATERAL_GROUP_VAL
+    label: Collateral Group Value
+    description: Collateral Group value
+    datatype: Integer
+  - name: COLLATERAL_GROUP_CODE
+    expression:
+      sql: COLLATERAL_GROUP_CODE
+    label: Collateral Group Code
+    description: Collateral Group code
+    datatype: Decimal
+  - name: COLLATERAL_SUB_GROUP_VAL
+    expression:
+      sql: COLLATERAL_SUB_GROUP_VAL
+    label: Collateral Sub Group value
+    description: Collateral Sub Group value
+    datatype: Integer
+  - name: COLLATERAL_SUB_GROUP_CODE
+    expression:
+      sql: COLLATERAL_SUB_GROUP_CODE
+    label: Collateral Sub Group code
+    description: Collateral Sub Group code
+    datatype: Decimal
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: Start date
+    description: The date when the collateral was set up in BaNCS system
+    datatype: DateTime
+  - name: REVIEW_DATE
+    expression:
+      sql: REVIEW_DATE
+    label: Review date
+    description: the date when the collateral value is reviewed
+    datatype: DateTime
+  - name: SHORT_DESCRIPTION
+    expression:
+      sql: SHORT_DESCRIPTION
+    label: Short description
+    description: Short description of the collateral group and sub-group combination
+    datatype: String
+  - name: RISK_COUNTRY
+    expression:
+      sql: RISK_COUNTRY
+    label: Risk country
+    description: country where the security is located
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    label: description
+    description: detailed descripton of the collateral asset
+    datatype: String
+  - name: PRIORITY_VAL
+    expression:
+      sql: PRIORITY_VAL
+    label: priority value
+    description: priority value
+    datatype: Integer
+  - name: PRIORITY_CODE
+    expression:
+      sql: PRIORITY_CODE
+    label: priority code
+    description: priority code
+    datatype: Integer
+  - name: EXPIRY_DATE
+    expression:
+      sql: EXPIRY_DATE
+    label: expiry date
+    description: Expiry date of the collateral
+    datatype: DateTime
+  - name: DEFERRED_TILL_DATE
+    expression:
+      sql: DEFERRED_TILL_DATE
+    label: Deferred Till date
+    description: Charge deferred till date
+    datatype: DateTime
+  - name: OPENING_DATE
+    expression:
+      sql: OPENING_DATE
+    label: Opening Date
+    description: Opening Date
+    datatype: DateTime
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: last modified date
+    description: last modified date
+    datatype: DateTime
+  - name: BUSINESS_STATUS_VAL
+    expression:
+      sql: BUSINESS_STATUS_VAL
+    label: business status value
+    description: business status value
+    datatype: Integer
+  - name: BUSINESS_STATUS_CODE
+    expression:
+      sql: BUSINESS_STATUS_CODE
+    label: business status code
+    description: business status code
+    datatype: Decimal
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Integer
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
+  source: edl.cltrl_deed_registration_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - SEQUENCE_ID
+  fields:
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: DOCUMENT_TYPE_VAL
+    expression:
+      sql: DOCUMENT_TYPE_VAL
+    label: document type value
+    description: document type value
+    datatype: Integer
+  - name: DOCUMENT_TYPE_CODE
+    expression:
+      sql: DOCUMENT_TYPE_CODE
+    label: documet type code
+    description: documet type code
+    datatype: Decimal
+  - name: REGISTRATION_ID
+    expression:
+      sql: REGISTRATION_ID
+    label: registration id
+    description: registration id
+    datatype: String
+  - name: REGISTRATION_OFFICE
+    expression:
+      sql: REGISTRATION_OFFICE
+    label: registration office
+    description: registration office
+    datatype: String
+  - name: PROPERTY_SIZE
+    expression:
+      sql: PROPERTY_SIZE
+    label: property size
+    description: property size
+    datatype: Decimal
+  - name: DEED_OWNER_NUMBER
+    expression:
+      sql: DEED_OWNER_NUMBER
+    label: deed owner number
+    description: deed owner number
+    datatype: String
+  - name: LEASE_AGREEMNT_DATE
+    expression:
+      sql: LEASE_AGREEMNT_DATE
+    label: lease agreement date
+    description: lease agreement date
+    datatype: DateTime
+  - name: REGISTRATION_DATE
+    expression:
+      sql: REGISTRATION_DATE
+    label: registration date
+    description: registration date
+    datatype: DateTime
+  - name: AGREEMNT_VALIDITY_DATE
+    expression:
+      sql: AGREEMNT_VALIDITY_DATE
+    label: agrement validity date
+    description: agrement validity date
+    datatype: DateTime
+  - name: ASSET_REGISTRATION_PLACE_VAL
+    expression:
+      sql: ASSET_REGISTRATION_PLACE_VAL
+    label: asset registration place value
+    description: asset registration place value
+    datatype: Integer
+  - name: ASSET_REGISTRATION_PLACE_CODE
+    expression:
+      sql: ASSET_REGISTRATION_PLACE_CODE
+    label: asset registration place code
+    description: asset registration place code
+    datatype: Decimal
+  - name: REGISTRATION_VALUE
+    expression:
+      sql: REGISTRATION_VALUE
+    label: registration value
+    description: registration value
+    datatype: Decimal
+  - name: DEED_OWNER_ID
+    expression:
+      sql: DEED_OWNER_ID
+    label: deed owner id
+    description: deed owner id
+    datatype: String
+  - name: SEQUENCE_ID
+    expression:
+      sql: SEQUENCE_ID
+    label: sequence id
+    description: sequence id
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_DEPOSITS_VIEW
+  source: edl.cltrl_deposits_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - CLTRL_DEP_ID
+  fields:
+  - name: TYPE_VAL
+    expression:
+      sql: TYPE_VAL
+    label: Deposit type value
+    description: Deposit type value
+    datatype: Integer
+  - name: TYPE_CODE
+    expression:
+      sql: TYPE_CODE
+    label: Deposit type code
+    description: Deposit type code
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: Collateral Number
+    description: Collateral Number
+    datatype: Integer
+  - name: CLTRL_DEP_ID
+    expression:
+      sql: CLTRL_DEP_ID
+    label: Collateral Deposit id
+    description: Collateral Deposit id
+    datatype: Integer
+  - name: TERM_DEPOSIT_REFERENCE
+    expression:
+      sql: TERM_DEPOSIT_REFERENCE
+    label: Term Deposit Reference
+    description: term deposit account no
+    datatype: String
+  - name: DEAL_ID
+    expression:
+      sql: DEAL_ID
+    label: Deposit deal id
+    description: Deposit deal id
+    datatype: Integer
+  - name: MATURITY_DATE
+    expression:
+      sql: MATURITY_DATE
+    label: Maturity date
+    description: maturity date of the term deposit
+    datatype: DateTime
+  - name: HOLD_AMOUNT
+    expression:
+      sql: HOLD_AMOUNT
+    label: Hold Amount
+    description: amount for which hold is created on the deposit account
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: percent of margin applied on the deposit
+    datatype: Decimal
+  - name: LIEN
+    expression:
+      sql: LIEN
+    label: Lien
+    description: kind of charge noted on the deposit
+    datatype: String
+  - name: BANK_VALUE
+    expression:
+      sql: BANK_VALUE
+    label: Bank value
+    description: bank value of the deposit account
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: Status value
+    description: Status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: Deposit status code
+    description: Deposit status code
+    datatype: Integer
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: Bank Valuation
+    description: bank valuation of the deposit account
+    datatype: Decimal
+  - name: HOLD_CURRENCY
+    expression:
+      sql: HOLD_CURRENCY
+    label: hold currency
+    description: hold currency
+    datatype: String
+  - name: BANK_CURRENCY
+    expression:
+      sql: BANK_CURRENCY
+    label: bank currency
+    description: bank currency
+    datatype: String
+  - name: EXTERNAL_INTERNAL_FLAG_VAL
+    expression:
+      sql: EXTERNAL_INTERNAL_FLAG_VAL
+    label: external internal flag value
+    description: external internal flag value
+    datatype: Integer
+  - name: EXTERNAL_INTERNAL_FLAG_CODE
+    expression:
+      sql: EXTERNAL_INTERNAL_FLAG_CODE
+    label: external internal flag code
+    description: external internal flag code
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_ENTITY_LINKAGE_VIEW
+  source: edl.cltrl_entity_linkage_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_LINK_ID
+  fields:
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: Start date
+    description: Start date of the collateral linkage to the borrower account
+    datatype: DateTime
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral Number
+    description: collateral Number
+    datatype: Integer
+  - name: COLLATERAL_LINK_ID
+    expression:
+      sql: COLLATERAL_LINK_ID
+    label: collateral link id
+    description: collateral link id
+    datatype: Integer
+  - name: END_DATE
+    expression:
+      sql: END_DATE
+    label: End Date
+    description: end date of the collateral linkage to the borrower account
+    datatype: DateTime
+  - name: MORTGAGE_TYPE_VAL
+    expression:
+      sql: MORTGAGE_TYPE_VAL
+    label: mortgage type value
+    description: mortgage type value
+    datatype: Integer
+  - name: MORTGAGE_TYPE_CODE
+    expression:
+      sql: MORTGAGE_TYPE_CODE
+    label: mortgage type code
+    description: mortgage type code
+    datatype: Decimal
+  - name: ASSET_ID
+    expression:
+      sql: ASSET_ID
+    label: Asset ID
+    description: collateral asset ID
+    datatype: String
+  - name: ENTITY_TYPE_VAL
+    expression:
+      sql: ENTITY_TYPE_VAL
+    label: entity type value
+    description: entity type value
+    datatype: Integer
+  - name: ENTITY_TYPE_CODE
+    expression:
+      sql: ENTITY_TYPE_CODE
+    label: entity type code
+    description: entity type code
+    datatype: Decimal
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: Account Reference
+    description: loan account number
+    datatype: Integer
+  - name: PERCENT_ALLOCATION
+    expression:
+      sql: PERCENT_ALLOCATION
+    label: '%Allocation'
+    description: percent of the collateral value assigned to the loan account
+    datatype: Decimal
+  - name: PRIMARY_FALG
+    expression:
+      sql: PRIMARY_FALG
+    label: Primary Flag
+    description: collateral is primary or secondary
+    datatype: String
+  - name: RELATIONSHIP_TYPE_VAL
+    expression:
+      sql: RELATIONSHIP_TYPE_VAL
+    label: Relationship type value
+    description: Relationship type value
+    datatype: Integer
+  - name: RELATIONSHIP_TYPE_CODE
+    expression:
+      sql: RELATIONSHIP_TYPE_CODE
+    label: Relationship type code
+    description: Relationship type code
+    datatype: Decimal
+  - name: EXTERNAL_ORG_NAME
+    expression:
+      sql: EXTERNAL_ORG_NAME
+    label: External Org. Name
+    description: External organization name
+    datatype: String
+  - name: BORROWER_NAME
+    expression:
+      sql: BORROWER_NAME
+    label: Borrower Name
+    description: Borrower name
+    datatype: String
+  - name: CURRENT_LINKED_VALUE
+    expression:
+      sql: CURRENT_LINKED_VALUE
+    label: current linked value
+    description: current linked value
+    datatype: Decimal
+  - name: INITIAL_LINKED_VALUE
+    expression:
+      sql: INITIAL_LINKED_VALUE
+    label: initial linked value
+    description: initial linked value
+    datatype: Decimal
+  - name: COLLATERAL_VALUE
+    expression:
+      sql: COLLATERAL_VALUE
+    label: collateral value
+    description: collateral value
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: ACNT_POS_NUM
+    expression:
+      sql: ACNT_POS_NUM
+    datatype: Integer
+  - name: ACNT_POS_TYP
+    expression:
+      sql: ACNT_POS_TYP
+    datatype: Integer
+  - name: AVAILABLE_VALUE
+    expression:
+      sql: AVAILABLE_VALUE
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_GUARANTEE_VIEW
+  source: edl.cltrl_guarantee_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  fields:
+  - name: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    expression:
+      sql: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    label: Market Value of Total Collateral
+    description: Market value of guarantee taken as collateral
+    datatype: Decimal
+  - name: LENDABLE_VALUE
+    expression:
+      sql: LENDABLE_VALUE
+    label: Lendable Value
+    description: Lendable value of the guarantee
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: GUARANTEE_TYPE_VAL
+    expression:
+      sql: GUARANTEE_TYPE_VAL
+    label: Guarant type value
+    datatype: Integer
+  - name: GUARANTEE_TYPE_CODE
+    expression:
+      sql: GUARANTEE_TYPE_CODE
+    label: Guarant type code
+    datatype: Decimal
+  - name: GUARANTEE_NUMBER
+    expression:
+      sql: GUARANTEE_NUMBER
+    label: Guarantee Number
+    description: Guarantee number
+    datatype: String
+  - name: GUARANTEE_DOCUMENT_ISSUED_DATE
+    expression:
+      sql: GUARANTEE_DOCUMENT_ISSUED_DATE
+    label: Document Issue Date
+    description: gurantee document issued date
+    datatype: DateTime
+  - name: GUARANTEE_VALID_UPTO
+    expression:
+      sql: GUARANTEE_VALID_UPTO
+    label: Valid upto
+    description: guarantee valid upto
+    datatype: DateTime
+  - name: GROSS_NOTIONAL_VALUE
+    expression:
+      sql: GROSS_NOTIONAL_VALUE
+    label: Gross Notional Value
+    description: Gross Notional Value
+    datatype: Decimal
+  - name: GUARANTEE_MARGIN
+    expression:
+      sql: GUARANTEE_MARGIN
+    label: Guarantee Margin
+    description: guarantee margin
+    datatype: Decimal
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: Bank Valuation
+    description: Bank valuation
+    datatype: Decimal
+  - name: GUARANTEE_ISSUER
+    expression:
+      sql: GUARANTEE_ISSUER
+    label: Guarantee Issuer
+    description: Guarantee issuer
+    datatype: String
+  - name: GUARANTOR_CONTRIBUTION_PERCENTAGE
+    expression:
+      sql: GUARANTOR_CONTRIBUTION_PERCENTAGE
+    label: Gurantor Contribution (ownership %)
+    description: Guarantor contribution percentage
+    datatype: Decimal
+  - name: OVERRIDE_VALUE_OF_GUARANTOR
+    expression:
+      sql: OVERRIDE_VALUE_OF_GUARANTOR
+    label: Override value of Guarantor
+    description: Override value of Guarantor
+    datatype: Decimal
+  - name: GUARANTOR_ID
+    expression:
+      sql: GUARANTOR_ID
+    label: Guarantor ID
+    description: Guarantor ID
+    datatype: Integer
+  - name: GUARANTOR_NAME
+    expression:
+      sql: GUARANTOR_NAME
+    label: Gurantor Name
+    description: Gurantor Name
+    datatype: String
+  - name: IDENTIFICATION_TYPE_VAL
+    expression:
+      sql: IDENTIFICATION_TYPE_VAL
+    label: Identification type value
+    description: Identification type value
+    datatype: Integer
+  - name: IDENTIFICATION_TYPE_CODE
+    expression:
+      sql: IDENTIFICATION_TYPE_CODE
+    label: identification type code
+    description: identification type code
+    datatype: Decimal
+  - name: IDENTIFICATION_REFERENCE
+    expression:
+      sql: IDENTIFICATION_REFERENCE
+    label: Identification Reference
+    description: Identification Reference
+    datatype: String
+  - name: CUSTOMER_TYPE_VAL
+    expression:
+      sql: CUSTOMER_TYPE_VAL
+    label: customer type value
+    description: customer type value
+    datatype: Integer
+  - name: CUSTOMER_TYPE_CODE
+    expression:
+      sql: CUSTOMER_TYPE_CODE
+    label: customer type code
+    description: customer type code
+    datatype: Decimal
+  - name: LEGAL_STATUS
+    expression:
+      sql: LEGAL_STATUS
+    label: Legal status
+    description: Legal status
+    datatype: Integer
+  - name: NATIONALITY
+    expression:
+      sql: NATIONALITY
+    label: Nationality
+    description: Nationality
+    datatype: String
+  - name: IN_FAVOUR_OF
+    expression:
+      sql: IN_FAVOUR_OF
+    label: In favour of
+    description: In favour of
+    datatype: String
+  - name: LOCATION
+    expression:
+      sql: LOCATION
+    label: Location
+    description: Location
+    datatype: String
+  - name: WEALTH_LOCATION
+    expression:
+      sql: WEALTH_LOCATION
+    label: Wealth Location
+    description: Wealth Location
+    datatype: String
+  - name: WEALTH_JURISDICTION
+    expression:
+      sql: WEALTH_JURISDICTION
+    label: Wealth Jurisdiction
+    description: Wealth Jurisdiction
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: COUNTRY_OF_ISSUANCE
+    expression:
+      sql: COUNTRY_OF_ISSUANCE
+    label: Country of Issuance
+    description: Country of Issuance
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_INSURANCE_SECURITIES_VIEW
+  source: edl.cltrl_insurance_securities_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - CLTRL_INSRNC_VAL_ID
+  fields:
+  - name: DOCUMENT_TYPE_VAL
+    expression:
+      sql: DOCUMENT_TYPE_VAL
+    label: document type value
+    description: document type value
+    datatype: Integer
+  - name: DOCUMENT_TYPE_CODE
+    expression:
+      sql: DOCUMENT_TYPE_CODE
+    label: document type code
+    description: document type code
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: CLTRL_INSRNC_VAL_ID
+    expression:
+      sql: CLTRL_INSRNC_VAL_ID
+    label: collateral insurance value id
+    description: collateral insurance value id
+    datatype: Integer
+  - name: ISSUER
+    expression:
+      sql: ISSUER
+    label: Issuer
+    description: issuer who issued the insurance policy or security document
+    datatype: String
+  - name: DOC_NUMBER
+    expression:
+      sql: DOC_NUMBER
+    label: Doc. Number
+    description: insurance policy document or governament security document number
+    datatype: String
+  - name: UNITS
+    expression:
+      sql: UNITS
+    label: Units
+    description: number of units
+    datatype: Integer
+  - name: SURRENDER_VALUE
+    expression:
+      sql: SURRENDER_VALUE
+    label: Surrender Value
+    description: surrender value of the insurance policy
+    datatype: Decimal
+  - name: COLLATERAL_VALUE
+    expression:
+      sql: COLLATERAL_VALUE
+    label: Collateral Value
+    description: collateral Value of the document offered as security
+    datatype: Decimal
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: Bank Valuation
+    description: bank valuation of the insurance policy or government security
+    datatype: Decimal
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: remarks captured
+    datatype: String
+  - name: PREMIUM_AMT
+    expression:
+      sql: PREMIUM_AMT
+    label: premium amount
+    description: premium amount
+    datatype: Decimal
+  - name: INSURANCE_PERIOD
+    expression:
+      sql: INSURANCE_PERIOD
+    label: insurance period
+    description: insurance period
+    datatype: Integer
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    label: start date
+    description: start date
+    datatype: DateTime
+  - name: EXPIRY_DATE
+    expression:
+      sql: EXPIRY_DATE
+    label: expiry date
+    description: expiry date
+    datatype: DateTime
+  - name: DATE_OF_BIRTH
+    expression:
+      sql: DATE_OF_BIRTH
+    label: date of birth
+    description: date of birth
+    datatype: DateTime
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: margin
+    description: margin
+    datatype: Decimal
+  - name: MARITAL_STATUS_VAL
+    expression:
+      sql: MARITAL_STATUS_VAL
+    label: marital status value
+    description: marital status value
+    datatype: Integer
+  - name: MARITAL_STATUS_CODE
+    expression:
+      sql: MARITAL_STATUS_CODE
+    label: marital status code
+    description: marital status code
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_INSURANCE_VIEW
+  source: edl.cltrl_insurance_view
+  primary_key:
+  - COLLATERAL_INSRNC_NUMBER
+  - COLLATERAL_NUMBER
+  fields:
+  - name: COLLATERAL_INSRNC_NUMBER
+    expression:
+      sql: COLLATERAL_INSRNC_NUMBER
+    label: Collateral Insurance number
+    description: Collateral Insurance number
+    datatype: Integer
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: COLLATERAL_TYPE_VAL
+    expression:
+      sql: COLLATERAL_TYPE_VAL
+    label: collateral type value
+    description: collateral type value
+    datatype: Integer
+  - name: COLLATERAL_TYPE_CODE
+    expression:
+      sql: COLLATERAL_TYPE_CODE
+    label: collateral type code
+    description: collateral type code
+    datatype: Decimal
+  - name: INSURNCE_POLICY_NUMBER
+    expression:
+      sql: INSURNCE_POLICY_NUMBER
+    label: Insurance Policy Number
+    description: Insurance policy Number
+    datatype: String
+  - name: FREQUENCY_OF_PREMIUM_PAYMENT_VAL
+    expression:
+      sql: FREQUENCY_OF_PREMIUM_PAYMENT_VAL
+    label: frequency of premium payment value
+    description: frequency of premium payment value
+    datatype: Integer
+  - name: FREQUENCY_OF_PREMIUM_PAYMENT_CODE
+    expression:
+      sql: FREQUENCY_OF_PREMIUM_PAYMENT_CODE
+    label: frequency of premium payment code
+    description: frequency of premium payment code
+    datatype: Decimal
+  - name: POLICY_PREMIUM_AMOUNT
+    expression:
+      sql: POLICY_PREMIUM_AMOUNT
+    label: Policy Premium Amount
+    description: Premium amount
+    datatype: Decimal
+  - name: INSURED_AMOUNT
+    expression:
+      sql: INSURED_AMOUNT
+    label: Insured Amount
+    description: Sum assured
+    datatype: Decimal
+  - name: INSURANCE_COVER_START_DATE
+    expression:
+      sql: INSURANCE_COVER_START_DATE
+    label: Insurance Cover Start date
+    description: Insurance Policy start date
+    datatype: DateTime
+  - name: INSURANCE_COVER_END_DATE
+    expression:
+      sql: INSURANCE_COVER_END_DATE
+    label: Insurance Cover End date
+    description: Insureance Policy end date
+    datatype: DateTime
+  - name: TYPE_OF_INSURANCE_VAL
+    expression:
+      sql: TYPE_OF_INSURANCE_VAL
+    label: Type of Insurance Cover value
+    description: Type of Insurance Cover value
+    datatype: Integer
+  - name: TYPE_OF_INSURANCE_CODE
+    expression:
+      sql: TYPE_OF_INSURANCE_CODE
+    label: Type of Insurance Cover code
+    description: Type of Insurance Cover code
+    datatype: Decimal
+  - name: POLICY_ISSUE_DT
+    expression:
+      sql: POLICY_ISSUE_DT
+    label: policy issue date
+    description: policy issue date
+    datatype: DateTime
+  - name: NAME_OF_INSRED
+    expression:
+      sql: NAME_OF_INSRED
+    label: name of insured
+    description: name of insured
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: remarks
+    description: remarks
+    datatype: String
+  - name: TYPE_OF_COVER_CODE
+    expression:
+      sql: TYPE_OF_COVER_CODE
+    label: type of cover code
+    description: type of cover code
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: INSRNC_CVRGE_VAL
+    expression:
+      sql: INSRNC_CVRGE_VAL
+    label: insurance coverage value
+    description: insurance coverage value
+    datatype: Integer
+  - name: INSRNC_CVRGE_CODE
+    expression:
+      sql: INSRNC_CVRGE_CODE
+    label: insurance coverage code
+    description: insurance coverage code
+    datatype: Decimal
+  - name: INSURANCE_COMPANY_NAME_VAL
+    expression:
+      sql: INSURANCE_COMPANY_NAME_VAL
+    label: insurance company name value
+    description: insurance company name value
+    datatype: Integer
+  - name: INSURANCE_COMPANY_NAME_CODE
+    expression:
+      sql: INSURANCE_COMPANY_NAME_CODE
+    label: insurance company name code
+    description: insurance company name code
+    datatype: Decimal
+  - name: TYPE_OF_COVER_VAL
+    expression:
+      sql: TYPE_OF_COVER_VAL
+    datatype: Integer
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_INVOICES_VIEW
+  source: edl.cltrl_invoices_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_INVC_NUMBER
+  fields:
+  - name: DOC_DATE
+    expression:
+      sql: DOC_DATE
+    label: Doc. Date
+    description: Invoice document date
+    datatype: DateTime
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: COLLATERAL_INVC_NUMBER
+    expression:
+      sql: COLLATERAL_INVC_NUMBER
+    label: collateral invoice number
+    description: collateral invoice number
+    datatype: Integer
+  - name: BILL_PERIOD
+    expression:
+      sql: BILL_PERIOD
+    label: Bill Period
+    description: Bill period
+    datatype: Integer
+  - name: DUE_DATE
+    expression:
+      sql: DUE_DATE
+    label: Due date
+    description: due date as per Invoice or bill submitted as collateral
+    datatype: DateTime
+  - name: UNITS
+    expression:
+      sql: UNITS
+    label: Units
+    description: no of units mentioned in the bill / Invoice
+    datatype: Integer
+  - name: AMOUNT
+    expression:
+      sql: AMOUNT
+    label: Amount
+    description: amount of the value of the bill or invoice
+    datatype: Decimal
+  - name: NET_AMOUNT
+    expression:
+      sql: NET_AMOUNT
+    label: Net Amount
+    description: Net amount of the invoice or bill
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: Applicable margin on the invoice amount
+    datatype: Decimal
+  - name: LIQUIDATION_AMOUNT
+    expression:
+      sql: LIQUIDATION_AMOUNT
+    label: Liquidation Amount
+    description: Liquidation amount
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: INVOICE_DEDUCTION
+    expression:
+      sql: INVOICE_DEDUCTION
+    label: invoice deduction
+    description: invoice deduction
+    datatype: String
+  - name: BUSINESS_STATUS_VAL
+    expression:
+      sql: BUSINESS_STATUS_VAL
+    label: business status value
+    description: business status value
+    datatype: Integer
+  - name: BUSINESS_STATUS_CODE
+    expression:
+      sql: BUSINESS_STATUS_CODE
+    label: business status code
+    description: business status code
+    datatype: Decimal
+  - name: INVOICE_NUMBER_BILL_NO
+    expression:
+      sql: INVOICE_NUMBER_BILL_NO
+    label: Invoice Number / Bill No
+    description: Invoice Number / Bill No
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_OWNER_DETAILS_VIEW
+  source: edl.cltrl_owner_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - CLTRL_OWNR_SEQ
+  fields:
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    label: customer reference
+    description: CIF no of the customer to whom the collateral belongs to
+    datatype: Integer
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: CLTRL_OWNR_SEQ
+    expression:
+      sql: CLTRL_OWNR_SEQ
+    label: collateral owner sequence
+    description: collateral owner sequence
+    datatype: Integer
+  - name: CUSTOMER_NAME
+    expression:
+      sql: CUSTOMER_NAME
+    label: Customer Name
+    description: name of the customer who owns the collateral
+    datatype: String
+  - name: IDENTIFICATION_REFERENCE
+    expression:
+      sql: IDENTIFICATION_REFERENCE
+    label: Identification Reference
+    description: owner identification no
+    datatype: String
+  - name: CUSTOMER_NAME_LOCAL_LANGUAGE
+    expression:
+      sql: CUSTOMER_NAME_LOCAL_LANGUAGE
+    label: Customer Name in Local Language
+    description: Customer Name in Local Language
+    datatype: String
+- name: CLTRL_PRECIOUS_METALS_VIEW
+  source: edl.cltrl_precious_metals_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_INVOICE_NUMBER
+  fields:
+  - name: PRICE_BASIS
+    expression:
+      sql: PRICE_BASIS
+    label: Price Basis
+    description: Price Basis
+    datatype: String
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: COLLATERAL_INVOICE_NUMBER
+    expression:
+      sql: COLLATERAL_INVOICE_NUMBER
+    label: collateral invoice number
+    description: collateral invoice number
+    datatype: Integer
+  - name: UNITS
+    expression:
+      sql: UNITS
+    label: Units
+    description: Units
+    datatype: Integer
+  - name: GROSS_WT
+    expression:
+      sql: GROSS_WT
+    label: Gross wt.
+    description: Gross wt.
+    datatype: Decimal
+  - name: MEASURING_UNIT_VAL
+    expression:
+      sql: MEASURING_UNIT_VAL
+    label: Measuring unit value
+    description: Measuring unit value
+    datatype: Integer
+  - name: MEASURING_UNIT_CODE
+    expression:
+      sql: MEASURING_UNIT_CODE
+    label: Measuring unit code
+    description: Measuring unit code
+    datatype: Decimal
+  - name: NET_WT
+    expression:
+      sql: NET_WT
+    label: Net Wt.
+    description: Net Wt.
+    datatype: Decimal
+  - name: PRICE_UNIT
+    expression:
+      sql: PRICE_UNIT
+    label: Price / Unit
+    description: Price / Unit
+    datatype: Decimal
+  - name: COLLATERAL_VALUE
+    expression:
+      sql: COLLATERAL_VALUE
+    label: Collateral Value
+    description: Collateral Value
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: Margin
+    datatype: Decimal
+  - name: LIQUIDATION_AMOUNT
+    expression:
+      sql: LIQUIDATION_AMOUNT
+    label: Liquidation Amount
+    description: Liquidation Amount
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: ITEM_DESCRIPTION
+    expression:
+      sql: ITEM_DESCRIPTION
+    label: item description
+    description: item description
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_PROPETY_DETAILS_VIEW
+  source: edl.cltrl_propety_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  fields:
+  - name: OWNER_NAME
+    expression:
+      sql: OWNER_NAME
+    label: Owner Name
+    description: name of the customer who owns the collateral
+    datatype: String
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral Number
+    description: collateral Number
+    datatype: Integer
+  - name: COLLATERAL_PROPERTY_NUMBER
+    expression:
+      sql: COLLATERAL_PROPERTY_NUMBER
+    label: collateral Property Number
+    description: collateral Property Number
+    datatype: Integer
+  - name: IDENTIFICATION_REFERENCE
+    expression:
+      sql: IDENTIFICATION_REFERENCE
+    label: Identification Reference
+    description: owner identification no
+    datatype: Integer
+  - name: CO_OWNER
+    expression:
+      sql: CO_OWNER
+    label: Co-owner
+    description: joint owner name of the collateral
+    datatype: String
+  - name: PROPERTY_NAME
+    expression:
+      sql: PROPERTY_NAME
+    label: Propety / Land Name
+    description: Name of the propety or land
+    datatype: String
+  - name: PROPERTY_USE_VAL
+    expression:
+      sql: PROPERTY_USE_VAL
+    label: property use value
+    description: property use value
+    datatype: Integer
+  - name: PROPERTY_USE_CODE
+    expression:
+      sql: PROPERTY_USE_CODE
+    label: property use code
+    description: property use code
+    datatype: Decimal
+  - name: PROPERTY_TYPE_VAL
+    expression:
+      sql: PROPERTY_TYPE_VAL
+    label: property type value
+    description: property type value
+    datatype: Integer
+  - name: PROPERTY_TYPE_CODE
+    expression:
+      sql: PROPERTY_TYPE_CODE
+    label: property type code
+    description: property type code
+    datatype: Decimal
+  - name: DEED_NUMBER
+    expression:
+      sql: DEED_NUMBER
+    label: Deed Number
+    description: Property Deed Number
+    datatype: Decimal
+  - name: MORTGAGE_TYPE_VAL
+    expression:
+      sql: MORTGAGE_TYPE_VAL
+    label: Mortgage type value
+    description: Mortgage type value
+    datatype: Integer
+  - name: MORTGAGE_TYPE_CODE
+    expression:
+      sql: MORTGAGE_TYPE_CODE
+    label: Mortgage type code
+    description: Mortgage type code
+    datatype: Decimal
+  - name: MORTGAGE_SUB_TYPE_VAL
+    expression:
+      sql: MORTGAGE_SUB_TYPE_VAL
+    label: Mortgage sub type value
+    description: Mortgage sub type value
+    datatype: Integer
+  - name: MORTGAGE_SUB_TYPE_CODE
+    expression:
+      sql: MORTGAGE_SUB_TYPE_CODE
+    label: mortgage sub type code
+    description: mortgage sub type code
+    datatype: Decimal
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: country where the property located
+    datatype: String
+  - name: ZIP_CODE
+    expression:
+      sql: ZIP_CODE
+    label: zip code
+    description: postal zip code of the place where the property located
+    datatype: String
+  - name: MAIL_BOX
+    expression:
+      sql: MAIL_BOX
+    label: Mail Box
+    description: mail box id.no of the customer with address of the property
+    datatype: String
+  - name: CITY
+    expression:
+      sql: CITY
+    label: City
+    description: city name in which the property located
+    datatype: String
+  - name: HOUSE_NUMBER
+    expression:
+      sql: HOUSE_NUMBER
+    label: House Number
+    description: no of the house that indicates the address of the property
+    datatype: String
+  - name: STREET_NAME
+    expression:
+      sql: STREET_NAME
+    label: Street
+    description: street name of the place where the property located
+    datatype: String
+  - name: TIME_AT_THIS_RESIDENCE
+    expression:
+      sql: TIME_AT_THIS_RESIDENCE
+    label: Time at this residence
+    description: time since the owner of the property residing at the address mentioned
+    datatype: Decimal
+  - name: STATE
+    expression:
+      sql: STATE
+    label: state
+    description: state name of the place where the property located / owner customer residing
+    datatype: String
+  - name: BLOCK_NUMBER
+    expression:
+      sql: BLOCK_NUMBER
+    label: Block Number
+    description: Block number as part of property address
+    datatype: Integer
+  - name: SQUARE_METER_AREA
+    expression:
+      sql: SQUARE_METER_AREA
+    label: Square Meter Area
+    description: are of the proprty in square meters
+    datatype: Decimal
+  - name: OWNERSHIP_TYPE_VAL
+    expression:
+      sql: OWNERSHIP_TYPE_VAL
+    label: Onwership type value
+    description: Onwership type value
+    datatype: Integer
+  - name: OWNERSHIP_TYPE_CODE
+    expression:
+      sql: OWNERSHIP_TYPE_CODE
+    label: Onwership type code
+    description: Onwership type code
+    datatype: Decimal
+  - name: LEASE_AGREEMENT_DATE
+    expression:
+      sql: LEASE_AGREEMENT_DATE
+    label: Lease Agrement Date
+    description: Lease Agrement Date
+    datatype: DateTime
+  - name: AGREMENT_VALIDITY_PERIOD
+    expression:
+      sql: AGREMENT_VALIDITY_PERIOD
+    label: Agrement Validity Period
+    description: Agrement Validity Period
+    datatype: DateTime
+  - name: ASSET_REGISTRATION_PLACE_VAL
+    expression:
+      sql: ASSET_REGISTRATION_PLACE_VAL
+    label: asset registration place value
+    description: asset registration place value
+    datatype: Integer
+  - name: ASSET_REGISTRATION_PLACE_CODE
+    expression:
+      sql: ASSET_REGISTRATION_PLACE_CODE
+    label: asset registration place code
+    description: asset registration place code
+    datatype: Decimal
+  - name: HOUSING_COMPANY
+    expression:
+      sql: HOUSING_COMPANY
+    label: Housing company
+    description: company that developed the property and sold
+    datatype: String
+  - name: PURCHASE_DATE
+    expression:
+      sql: PURCHASE_DATE
+    label: Purchase Date
+    description: date of purchase of the property
+    datatype: DateTime
+  - name: LAST_APPROVAL_DATE
+    expression:
+      sql: LAST_APPROVAL_DATE
+    label: Last approval date
+    description: Last apprvoal date of the collateral
+    datatype: DateTime
+  - name: LAND_COST
+    expression:
+      sql: LAND_COST
+    label: Land Cost
+    description: Cost of the landed property
+    datatype: Decimal
+  - name: DEED_COST
+    expression:
+      sql: DEED_COST
+    label: Deed Cost
+    description: Cost of the property as per the sale deed
+    datatype: Decimal
+  - name: MAINTENANCE_COST
+    expression:
+      sql: MAINTENANCE_COST
+    label: Maintenance Cost
+    description: Maintenance cost of the property if any
+    datatype: Decimal
+  - name: OTHER_MISC_COST
+    expression:
+      sql: OTHER_MISC_COST
+    label: Other Misc. cost
+    description: other misc cost of the property
+    datatype: Decimal
+  - name: GROSS_VALUE
+    expression:
+      sql: GROSS_VALUE
+    label: Gross Value
+    description: Gross value fo the property
+    datatype: Decimal
+  - name: NET_VALUE
+    expression:
+      sql: NET_VALUE
+    label: Net value
+    description: net value of the property after adjusting the applicable fringes
+    datatype: Decimal
+  - name: REVALUED_NET_AMOUNT
+    expression:
+      sql: REVALUED_NET_AMOUNT
+    label: Revalued Net Amount
+    description: Value of the property after revaluaation
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: Applicatble margin to derive at the drawing power
+    datatype: Decimal
+  - name: REGISTRATION_ID
+    expression:
+      sql: REGISTRATION_ID
+    label: Registration ID
+    description: Registration no of the deed of the property
+    datatype: String
+  - name: DISTRICT
+    expression:
+      sql: DISTRICT
+    label: District
+    description: District
+    datatype: String
+  - name: NUMBER_OF_ROOMS
+    expression:
+      sql: NUMBER_OF_ROOMS
+    label: Number of Rooms
+    description: No of rooms in the property offered as collateral
+    datatype: Integer
+  - name: AGE_OF_PROPERTY
+    expression:
+      sql: AGE_OF_PROPERTY
+    label: age of property
+    description: age of property
+    datatype: String
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    label: customer number
+    description: customer number
+    datatype: Integer
+  - name: COLLATERAL_OWNER_SEQ
+    expression:
+      sql: COLLATERAL_OWNER_SEQ
+    datatype: Integer
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_SHARES_BONDS_VIEW
+  source: edl.cltrl_shares_bonds_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - SHARE_BOND_ID
+  fields:
+  - name: DOCUMENT_TYPE_VAL
+    expression:
+      sql: DOCUMENT_TYPE_VAL
+    label: Documet type value
+    description: Documet type value
+    datatype: Integer
+  - name: DOCUMENT_TYPE_CODE
+    expression:
+      sql: DOCUMENT_TYPE_CODE
+    label: document type code
+    description: document type code
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral Number
+    description: collateral Number
+    datatype: Integer
+  - name: SHARE_BOND_ID
+    expression:
+      sql: SHARE_BOND_ID
+    label: Shares_ share bond id
+    description: Shares_ share bond id
+    datatype: Integer
+  - name: ACCOUNT_NUMBER
+    expression:
+      sql: ACCOUNT_NUMBER
+    label: Account Number
+    description: Account Number
+    datatype: String
+  - name: DEPOSITORY_BANK_NAME
+    expression:
+      sql: DEPOSITORY_BANK_NAME
+    label: Depository Bank Name
+    description: Depository Bank Name
+    datatype: String
+  - name: COLLATERAL_TO_VALUE
+    expression:
+      sql: COLLATERAL_TO_VALUE
+    label: Collateral To Value
+    description: collateral to value ratio
+    datatype: Decimal
+  - name: SCRIPT_DESCRIPTION
+    expression:
+      sql: SCRIPT_DESCRIPTION
+    label: description
+    description: Description of the bonds or shares offered as collateral
+    datatype: String
+  - name: UNITS
+    expression:
+      sql: UNITS
+    label: Units
+    description: No of units of the shares taken as collateral
+    datatype: Integer
+  - name: UNIT_FACE_VALUE
+    expression:
+      sql: UNIT_FACE_VALUE
+    label: Unit Face Value
+    description: face value of individual unit of the script
+    datatype: Decimal
+  - name: UNIT_MARKET_VALUE
+    expression:
+      sql: UNIT_MARKET_VALUE
+    label: Unit Market Value
+    description: Market value of the individual unit of the share
+    datatype: Decimal
+  - name: MARKET_VALUE
+    expression:
+      sql: MARKET_VALUE
+    label: Market Value
+    description: Market value of the shares taken as collateral
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: Margin Applied
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: DESCRIPTION_SHARE_NAME_MUTUAL_NAME
+    expression:
+      sql: DESCRIPTION_SHARE_NAME_MUTUAL_NAME
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_STOCK_VIEW
+  source: edl.cltrl_stock_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - VERSION
+  - COLLATERAL_INVOICE_NUMBER
+  fields:
+  - name: CAPTURE_DATE
+    expression:
+      sql: CAPTURE_DATE
+    label: Date of Capture
+    description: Date of capturing the stock statement details
+    datatype: DateTime
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: VERSION
+    expression:
+      sql: VERSION
+    label: version
+    description: version
+    datatype: Integer
+  - name: COLLATERAL_INVOICE_NUMBER
+    expression:
+      sql: COLLATERAL_INVOICE_NUMBER
+    label: collateral invoice number
+    description: collateral invoice number
+    datatype: Integer
+  - name: MARKET_VALUE_OF_STOCK
+    expression:
+      sql: MARKET_VALUE_OF_STOCK
+    label: Market value of the stock
+    description: Market value of he stock as per the stock statement
+    datatype: Decimal
+  - name: COLLATERAL_TO_VALUE
+    expression:
+      sql: COLLATERAL_TO_VALUE
+    label: Collateral To value
+    description: collateral to value ratio
+    datatype: Decimal
+  - name: TYPE_VAL
+    expression:
+      sql: TYPE_VAL
+    label: type value
+    description: type value
+    datatype: Integer
+  - name: TYPE_CODE
+    expression:
+      sql: TYPE_CODE
+    label: type code
+    description: type code
+    datatype: Decimal
+  - name: DATE
+    expression:
+      sql: DATE
+    label: Date of stock statement
+    description: date of stock statement
+    datatype: DateTime
+  - name: DESCRIPTION_OR_BILL_NO
+    expression:
+      sql: DESCRIPTION_OR_BILL_NO
+    label: Description/Bill no
+    description: description or bill no related to the type of current assets declared in the stocke statement
+    datatype: String
+  - name: DAYS_PAST
+    expression:
+      sql: DAYS_PAST
+    label: Days Past
+    description: no of days past from the acquiring of the current asset
+    datatype: Integer
+  - name: NET_AMOUNT
+    expression:
+      sql: NET_AMOUNT
+    label: Net amount
+    description: net amount
+    datatype: Decimal
+  - name: LIQUIDATION_AMOUNT
+    expression:
+      sql: LIQUIDATION_AMOUNT
+    label: Liquidation Amount
+    description: Liquidation amount
+    datatype: Decimal
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: margin applied on respective current asset category
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+  - name: ASSETS_LIABILITY
+    expression:
+      sql: ASSETS_LIABILITY
+    label: asset lieability
+    description: asset lieability
+    datatype: String
+  - name: CR_DR_FLAG
+    expression:
+      sql: CR_DR_FLAG
+    datatype: Integer
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_SUB_REGISTRAR_VIEW
+  source: edl.cltrl_sub_registrar_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_SUB_REGISTRAR_NUMBER
+  fields:
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral number
+    description: collateral number
+    datatype: Integer
+  - name: COLLATERAL_SUB_REGISTRAR_NUMBER
+    expression:
+      sql: COLLATERAL_SUB_REGISTRAR_NUMBER
+    label: collateral sub registrar number
+    description: collateral sub registrar number
+    datatype: Integer
+  - name: DOCUMENT_TYPE_VAL
+    expression:
+      sql: DOCUMENT_TYPE_VAL
+    label: Document type value
+    description: Document type value
+    datatype: Integer
+  - name: DOCUMENT_TYPE_CODE
+    expression:
+      sql: DOCUMENT_TYPE_CODE
+    label: document type code
+    description: document type code
+    datatype: Decimal
+  - name: TITLE_DOCUMENT_NUMBER
+    expression:
+      sql: TITLE_DOCUMENT_NUMBER
+    label: Title / Document number
+    description: title deed or document number
+    datatype: String
+  - name: SUB_REGISTRAR
+    expression:
+      sql: SUB_REGISTRAR
+    label: Sub-registrar
+    description: name of the sub-registrar office where the property got registered
+    datatype: String
+  - name: PIN_CODE
+    expression:
+      sql: PIN_CODE
+    label: Pin code
+    description: pin code of the sub-registrar office where the property got registered
+    datatype: String
+  - name: REGISTRATION_DATE
+    expression:
+      sql: REGISTRATION_DATE
+    label: Registration Date
+    description: date of registration of the property
+    datatype: DateTime
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_VALUATION_DETAILS_VIEW
+  source: edl.cltrl_valuation_details_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  - COLLATERAL_VALUATION_NUMBER
+  - COLLATERAL_INVOICE_NUMBER
+  fields:
+  - name: VALUATION_AMOUNT
+    expression:
+      sql: VALUATION_AMOUNT
+    label: Valuation Amount
+    description: Amount of valueation of the property
+    datatype: Decimal
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral Number
+    description: collateral Number
+    datatype: Integer
+  - name: COLLATERAL_VALUATION_NUMBER
+    expression:
+      sql: COLLATERAL_VALUATION_NUMBER
+    label: collateral valuation number
+    description: collateral valuation number
+    datatype: Integer
+  - name: COLLATERAL_INVOICE_NUMBER
+    expression:
+      sql: COLLATERAL_INVOICE_NUMBER
+    label: collateral invoice number
+    description: collateral invoice number
+    datatype: Integer
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: Bank Valuation
+    description: Amount of the value of the property as per banks own valuation
+    datatype: Decimal
+  - name: BANK_VALUATION_DATE
+    expression:
+      sql: BANK_VALUATION_DATE
+    label: bank valuation date
+    description: bank valuation date
+    datatype: DateTime
+  - name: MRKT_VAL_DATE
+    expression:
+      sql: MRKT_VAL_DATE
+    label: market value date
+    description: market value date
+    datatype: DateTime
+  - name: MARGIN
+    expression:
+      sql: MARGIN
+    label: Margin
+    description: Applicable margin stipulated in terms of percentage
+    datatype: Decimal
+  - name: VALUATION_TYPE_VAL
+    expression:
+      sql: VALUATION_TYPE_VAL
+    label: Valuation type value
+    description: Valuation type value
+    datatype: Integer
+  - name: VALUATION_TYPE_CODE
+    expression:
+      sql: VALUATION_TYPE_CODE
+    label: Valuation type code
+    description: Valuation type code
+    datatype: Decimal
+  - name: REALIZABLE_VALUE
+    expression:
+      sql: REALIZABLE_VALUE
+    label: Realizable value
+    description: Value of the property that can be realized in cased of appropriation
+    datatype: Decimal
+  - name: DISTRES_VALUATION
+    expression:
+      sql: DISTRES_VALUATION
+    label: Distres Valuation
+    description: value fo the property that can be realized in case of distress sale
+    datatype: Decimal
+  - name: GOVT_VALUATION
+    expression:
+      sql: GOVT_VALUATION
+    label: Govt. Valuation
+    description: value of the proerty as per governament guidelines
+    datatype: Decimal
+  - name: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    expression:
+      sql: MARKET_VALUE_OF_TOTAL_COLLATERAL
+    label: Market Value of Total Collateral
+    description: Market Value of Total Collateral of invoices
+    datatype: Decimal
+  - name: COLLATERAL_TO_VALUE
+    expression:
+      sql: COLLATERAL_TO_VALUE
+    label: Collateral To Value
+    description: collateral to value ratio
+    datatype: Decimal
+  - name: ADDRESS
+    expression:
+      sql: ADDRESS
+    label: Address
+    description: address of the invoices kept
+    datatype: String
+  - name: TYPE_VAL
+    expression:
+      sql: TYPE_VAL
+    label: type value
+    description: type value
+    datatype: Integer
+  - name: TYPE_CODE
+    expression:
+      sql: TYPE_CODE
+    label: type code
+    description: type code
+    datatype: Decimal
+  - name: DATE_OF_APPRSAL_VALUATION
+    expression:
+      sql: DATE_OF_APPRSAL_VALUATION
+    label: date of appraisal or valuation
+    description: date of appraisal or valuation
+    datatype: DateTime
+  - name: APPRAISER_NAME_VAL
+    expression:
+      sql: APPRAISER_NAME_VAL
+    label: appraiser name value
+    description: appraiser name value
+    datatype: Integer
+  - name: APPRAISER_NAME_CODE
+    expression:
+      sql: APPRAISER_NAME_CODE
+    label: appraiser name code
+    description: appraiser name code
+    datatype: Decimal
+  - name: APPRSAL_VALUE
+    expression:
+      sql: APPRSAL_VALUE
+    label: appraisal value
+    description: appraisal value
+    datatype: Decimal
+  - name: CLTRL_APRSL_ID
+    expression:
+      sql: CLTRL_APRSL_ID
+    label: collateral appraisal id
+    description: collateral appraisal id
+    datatype: Integer
+  - name: APPRAISAL_STATUS_VAL
+    expression:
+      sql: APPRAISAL_STATUS_VAL
+    label: appraisal status value
+    description: appraisal status value
+    datatype: Integer
+  - name: APPRAISAL_STATUS_CODE
+    expression:
+      sql: APPRAISAL_STATUS_CODE
+    label: appraisal status code
+    description: appraisal status code
+    datatype: Decimal
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+- name: CLTRL_VEHICLE_MACHINERY_VIEW
+  source: edl.cltrl_vehicle_machinery_view
+  primary_key:
+  - COLLATERAL_NUMBER
+  fields:
+  - name: MANUFACTURER
+    expression:
+      sql: MANUFACTURER
+    label: Manufacturer
+    description: Manufacturer of the vehicle machinery
+    datatype: String
+  - name: COLLATERAL_NUMBER
+    expression:
+      sql: COLLATERAL_NUMBER
+    label: collateral Number
+    description: collateral Number
+    datatype: Integer
+  - name: MAKE
+    expression:
+      sql: MAKE
+    label: Make
+    description: Make of the vehicle
+    datatype: String
+  - name: MODEL
+    expression:
+      sql: MODEL
+    label: Model
+    description: model of the vehicle
+    datatype: String
+  - name: ENGINE_NO
+    expression:
+      sql: ENGINE_NO
+    label: engine No
+    description: engine no
+    datatype: String
+  - name: CHASSIS_NUMBER
+    expression:
+      sql: CHASSIS_NUMBER
+    label: Chassis Number
+    description: chassis number
+    datatype: String
+  - name: REGISTRATION_NUMBER
+    expression:
+      sql: REGISTRATION_NUMBER
+    label: Registration number
+    description: registration no of the vehicle
+    datatype: String
+  - name: REGISTRATION_DATE
+    expression:
+      sql: REGISTRATION_DATE
+    label: Registration Date
+    description: registration date
+    datatype: DateTime
+  - name: REGISTERED_CITY
+    expression:
+      sql: REGISTERED_CITY
+    label: Registered City
+    description: registered city
+    datatype: String
+  - name: REGISTRATION_COUNTRY
+    expression:
+      sql: REGISTRATION_COUNTRY
+    label: Registration Country
+    description: country of vehicle registration
+    datatype: String
+  - name: VALUATION_DATE
+    expression:
+      sql: VALUATION_DATE
+    label: Valuation date
+    description: valuation date of the vehicle or machinery
+    datatype: DateTime
+  - name: MARKET_VALUE
+    expression:
+      sql: MARKET_VALUE
+    label: Market Value
+    description: market value of the vehicle or machinery
+    datatype: Decimal
+  - name: INVOICE_NUMBER
+    expression:
+      sql: INVOICE_NUMBER
+    label: Invoice Number
+    description: Invoice number
+    datatype: String
+  - name: YEAR_OF_MANUFACTURE
+    expression:
+      sql: YEAR_OF_MANUFACTURE
+    label: Year of Manufacture
+    description: Year of manufacture
+    datatype: Integer
+  - name: INVOICE_DATE
+    expression:
+      sql: INVOICE_DATE
+    label: Invoice date
+    description: Invoice date
+    datatype: DateTime
+  - name: TOTAL_PURCHASE_COST
+    expression:
+      sql: TOTAL_PURCHASE_COST
+    label: Total Purchase Cost
+    description: Total Purchase cost
+    datatype: Decimal
+  - name: SAFE_LENDING_MARGIN
+    expression:
+      sql: SAFE_LENDING_MARGIN
+    label: Safe Lending Margin
+    description: Safe Lending Margin
+    datatype: Decimal
+  - name: BANK_VALUATION
+    expression:
+      sql: BANK_VALUATION
+    label: Bank Valuation
+    description: Bank valuation of the vehicle or machinery
+    datatype: Decimal
+  - name: REGISTRATION_ID
+    expression:
+      sql: REGISTRATION_ID
+    label: Registration ID
+    description: registration ID
+    datatype: String
+  - name: EXTERNAL_COLLATERAL_NUMBER
+    expression:
+      sql: EXTERNAL_COLLATERAL_NUMBER
+    datatype: String
+description: Collateral master, valuation, linkage
+relationships:
+- name: cltrl_additional_details_view__cltrl_basic_details_view
+  from: CLTRL_ADDITIONAL_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_appraisal_details_view__cltrl_basic_details_view
+  from: CLTRL_APPRAISAL_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_assignment_proceeds_view__cltrl_basic_details_view
+  from: CLTRL_ASSIGNMENT_PROCEEDS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_deed_registration_details_view__cltrl_basic_details_view
+  from: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_deposits_view__cltrl_basic_details_view
+  from: CLTRL_DEPOSITS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_entity_linkage_view__cltrl_basic_details_view
+  from: CLTRL_ENTITY_LINKAGE_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_guarantee_view__cltrl_basic_details_view
+  from: CLTRL_GUARANTEE_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_insurance_securities_view__cltrl_basic_details_view
+  from: CLTRL_INSURANCE_SECURITIES_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_insurance_view__cltrl_basic_details_view
+  from: CLTRL_INSURANCE_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_invoices_view__cltrl_basic_details_view
+  from: CLTRL_INVOICES_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_owner_details_view__cltrl_basic_details_view
+  from: CLTRL_OWNER_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_precious_metals_view__cltrl_basic_details_view
+  from: CLTRL_PRECIOUS_METALS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_propety_details_view__cltrl_basic_details_view
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_shares_bonds_view__cltrl_basic_details_view
+  from: CLTRL_SHARES_BONDS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_stock_view__cltrl_basic_details_view
+  from: CLTRL_STOCK_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_sub_registrar_view__cltrl_basic_details_view
+  from: CLTRL_SUB_REGISTRAR_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_valuation_details_view__cltrl_basic_details_view
+  from: CLTRL_VALUATION_DETAILS_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_vehicle_machinery_view__cltrl_basic_details_view
+  from: CLTRL_VEHICLE_MACHINERY_VIEW
+  to: CLTRL_BASIC_DETAILS_VIEW
+  from_columns:
+  - COLLATERAL_NUMBER
+  to_columns:
+  - COLLATERAL_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: cltrl_appraisal_details_view__appraiser_name__codes
+  from: CLTRL_APPRAISAL_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - APPRAISER_NAME_CODE
+  - APPRAISER_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_appraisal_details_view__legal_advisor__codes
+  from: CLTRL_APPRAISAL_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LEGAL_ADVISOR_CODE
+  - LEGAL_ADVISOR_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_appraisal_details_view__update_collateral__codes
+  from: CLTRL_APPRAISAL_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - UPDATE_COLLATERAL_CODE
+  - UPDATE_COLLATERAL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_assignment_proceeds_view__status__codes
+  from: CLTRL_ASSIGNMENT_PROCEEDS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__business_status__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BUSINESS_STATUS_CODE
+  - BUSINESS_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__collateral_group__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COLLATERAL_GROUP_CODE
+  - COLLATERAL_GROUP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__collateral_sub_group__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COLLATERAL_SUB_GROUP_CODE
+  - COLLATERAL_SUB_GROUP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__collateral_type__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COLLATERAL_TYPE_CODE
+  - COLLATERAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__priority__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PRIORITY_CODE
+  - PRIORITY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_basic_details_view__status__codes
+  from: CLTRL_BASIC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deed_registration_details_view__asset_registration_place__codes
+  from: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ASSET_REGISTRATION_PLACE_CODE
+  - ASSET_REGISTRATION_PLACE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deed_registration_details_view__document_type__codes
+  from: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOCUMENT_TYPE_CODE
+  - DOCUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deed_registration_details_view__status__codes
+  from: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deposits_view__external_internal_flag__codes
+  from: CLTRL_DEPOSITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EXTERNAL_INTERNAL_FLAG_CODE
+  - EXTERNAL_INTERNAL_FLAG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deposits_view__status__codes
+  from: CLTRL_DEPOSITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_deposits_view__type__codes
+  from: CLTRL_DEPOSITS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_CODE
+  - TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_entity_linkage_view__entity_type__codes
+  from: CLTRL_ENTITY_LINKAGE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ENTITY_TYPE_CODE
+  - ENTITY_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_entity_linkage_view__mortgage_type__codes
+  from: CLTRL_ENTITY_LINKAGE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MORTGAGE_TYPE_CODE
+  - MORTGAGE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_entity_linkage_view__relationship_type__codes
+  from: CLTRL_ENTITY_LINKAGE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RELATIONSHIP_TYPE_CODE
+  - RELATIONSHIP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_entity_linkage_view__status__codes
+  from: CLTRL_ENTITY_LINKAGE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_guarantee_view__customer_type__codes
+  from: CLTRL_GUARANTEE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CUSTOMER_TYPE_CODE
+  - CUSTOMER_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_guarantee_view__guarantee_type__codes
+  from: CLTRL_GUARANTEE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - GUARANTEE_TYPE_CODE
+  - GUARANTEE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_guarantee_view__identification_type__codes
+  from: CLTRL_GUARANTEE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - IDENTIFICATION_TYPE_CODE
+  - IDENTIFICATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_securities_view__document_type__codes
+  from: CLTRL_INSURANCE_SECURITIES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOCUMENT_TYPE_CODE
+  - DOCUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_securities_view__marital_status__codes
+  from: CLTRL_INSURANCE_SECURITIES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MARITAL_STATUS_CODE
+  - MARITAL_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_securities_view__status__codes
+  from: CLTRL_INSURANCE_SECURITIES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__collateral_type__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COLLATERAL_TYPE_CODE
+  - COLLATERAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__frequency_of_premium_payment__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FREQUENCY_OF_PREMIUM_PAYMENT_CODE
+  - FREQUENCY_OF_PREMIUM_PAYMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__insrnc_cvrge__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSRNC_CVRGE_CODE
+  - INSRNC_CVRGE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__insurance_company_name__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSURANCE_COMPANY_NAME_CODE
+  - INSURANCE_COMPANY_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__status__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__type_of_cover__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_OF_COVER_CODE
+  - TYPE_OF_COVER_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_insurance_view__type_of_insurance__codes
+  from: CLTRL_INSURANCE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_OF_INSURANCE_CODE
+  - TYPE_OF_INSURANCE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_invoices_view__business_status__codes
+  from: CLTRL_INVOICES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BUSINESS_STATUS_CODE
+  - BUSINESS_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_invoices_view__status__codes
+  from: CLTRL_INVOICES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_precious_metals_view__measuring_unit__codes
+  from: CLTRL_PRECIOUS_METALS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MEASURING_UNIT_CODE
+  - MEASURING_UNIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_precious_metals_view__status__codes
+  from: CLTRL_PRECIOUS_METALS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__asset_registration_place__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ASSET_REGISTRATION_PLACE_CODE
+  - ASSET_REGISTRATION_PLACE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__mortgage_sub_type__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MORTGAGE_SUB_TYPE_CODE
+  - MORTGAGE_SUB_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__mortgage_type__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MORTGAGE_TYPE_CODE
+  - MORTGAGE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__ownership_type__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - OWNERSHIP_TYPE_CODE
+  - OWNERSHIP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__property_type__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PROPERTY_TYPE_CODE
+  - PROPERTY_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_propety_details_view__property_use__codes
+  from: CLTRL_PROPETY_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PROPERTY_USE_CODE
+  - PROPERTY_USE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_shares_bonds_view__document_type__codes
+  from: CLTRL_SHARES_BONDS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOCUMENT_TYPE_CODE
+  - DOCUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_shares_bonds_view__status__codes
+  from: CLTRL_SHARES_BONDS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_stock_view__status__codes
+  from: CLTRL_STOCK_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_stock_view__type__codes
+  from: CLTRL_STOCK_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_CODE
+  - TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_sub_registrar_view__document_type__codes
+  from: CLTRL_SUB_REGISTRAR_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOCUMENT_TYPE_CODE
+  - DOCUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_valuation_details_view__appraisal_status__codes
+  from: CLTRL_VALUATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - APPRAISAL_STATUS_CODE
+  - APPRAISAL_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_valuation_details_view__appraiser_name__codes
+  from: CLTRL_VALUATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - APPRAISER_NAME_CODE
+  - APPRAISER_NAME_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_valuation_details_view__type__codes
+  from: CLTRL_VALUATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_CODE
+  - TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cltrl_valuation_details_view__valuation_type__codes
+  from: CLTRL_VALUATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VALUATION_TYPE_CODE
+  - VALUATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

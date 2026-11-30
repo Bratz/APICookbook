@@ -1,0 +1,915 @@
+version: 0.2.0.dev0
+name: bank_structure_and_it
+datasets:
+- name: BANK_MASTER_VIEW
+  source: edl.bank_master_view
+  primary_key:
+  - PARTY_ID
+  - ENTITY_ID
+  fields:
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Bank CIF no
+    description: Bank CIF no
+    datatype: Integer
+  - name: BANK_NAME
+    expression:
+      sql: BANK_NAME
+    label: Bank Name
+    description: Name of the Bank  (OU name)
+    datatype: String
+  - name: BANK_CODE
+    expression:
+      sql: BANK_CODE
+    label: Bank_Code
+    description: Bank Code (External Code given to the Bank- or Bank Short anme)
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity Reference (Internal)
+    description: Entity id of the Bank (Internal field)
+    datatype: String
+  - name: COUNTRY_OF_OPERATION
+    expression:
+      sql: COUNTRY_OF_OPERATION
+    label: Country Of Opeation
+    description: Country in which the Bank operats (OU Country)
+    datatype: String
+  - name: TIME_ZONE_OF_BANK
+    expression:
+      sql: TIME_ZONE_OF_BANK
+    label: Time Zone
+    description: Time Zone of the Bank
+    datatype: Integer
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last Modified date
+    description: Last modified date
+    datatype: DateTime
+- name: BRANCH_MASTER_VIEW
+  source: edl.branch_master_view
+  primary_key:
+  - BRANCH_CODE
+  - ENTITY_ID
+  fields:
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: Branch Code
+    description: Branch code
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch Name
+    description: Name of the Branch
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Bank Code
+    description: Bank reference under which this Branch reports to
+    datatype: String
+  - name: BRANCH_TYPE_VAL
+    expression:
+      sql: BRANCH_TYPE_VAL
+    label: Branch Type Value
+    description: Branch Type Value
+    datatype: Integer
+  - name: BRANCH_TYPE_CODE
+    expression:
+      sql: BRANCH_TYPE_CODE
+    label: Branch Type Code
+    description: Branch Type Code
+    datatype: Decimal
+  - name: BRANCH_SUBTYPE
+    expression:
+      sql: BRANCH_SUBTYPE
+    label: Branch Subtype
+    description: Sub_type of Branch
+    datatype: Integer
+  - name: BRANCH_CATEGORY_VAL
+    expression:
+      sql: BRANCH_CATEGORY_VAL
+    label: Branch Category Value
+    description: Branch Category Value
+    datatype: Integer
+  - name: BRANCH_CATEGORY_CODE
+    expression:
+      sql: BRANCH_CATEGORY_CODE
+    label: Branch Category Code
+    description: Branch Category Code
+    datatype: Decimal
+  - name: BRANCH_TIME_ZONE
+    expression:
+      sql: BRANCH_TIME_ZONE
+    label: Branch Time Zone
+    description: Branch Time Zone
+    datatype: Integer
+  - name: BRANCH_OPENED_DATE
+    expression:
+      sql: BRANCH_OPENED_DATE
+    label: Date of Opening of Branch
+    description: Opening date of Branch
+    datatype: DateTime
+  - name: BRANCH_CLOSED_DATE
+    expression:
+      sql: BRANCH_CLOSED_DATE
+    label: Date_of_closing
+    description: Closing date of Branch (Applicable only if Branch is closed)
+    datatype: DateTime
+  - name: BRANCH_REFERENE
+    expression:
+      sql: BRANCH_REFERENE
+    label: Internal Referene of the Branch
+    description: Internal reference of the Branch (Entitry reference)
+    datatype: String
+  - name: TAX_NUMBER_OF_BRANCH
+    expression:
+      sql: TAX_NUMBER_OF_BRANCH
+    label: Tax Number of the Branch
+    description: Tax number assigned to the branch
+    datatype: String
+  - name: LOCAL_CLEARING_CODE_FOR_BRANCH
+    expression:
+      sql: LOCAL_CLEARING_CODE_FOR_BRANCH
+    label: Local Clearing Code
+    description: Local clearing code provided for this Branch
+    datatype: String
+  - name: SWIFT_ADDRESS_OF_BRANCH
+    expression:
+      sql: SWIFT_ADDRESS_OF_BRANCH
+    label: Swift address of the Bank
+    description: Switt address of the Branch
+    datatype: String
+  - name: BRANCH_ADDRESS_LINE1
+    expression:
+      sql: BRANCH_ADDRESS_LINE1
+    label: Branch addressline 1
+    description: Branch addressline 1
+    datatype: String
+  - name: BRANCH_ADDRESS_LINE2
+    expression:
+      sql: BRANCH_ADDRESS_LINE2
+    label: branch addressline 2
+    description: branch addressline 2
+    datatype: String
+  - name: BRANCH_ADDRESS_LINE3
+    expression:
+      sql: BRANCH_ADDRESS_LINE3
+    label: Branch addressline3
+    description: Branch addressline3
+    datatype: String
+  - name: CITY_NAME
+    expression:
+      sql: CITY_NAME
+    label: City Name of the Branch
+    description: City Name of the Branch
+    datatype: String
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: PHONE_NUMBER
+    expression:
+      sql: PHONE_NUMBER
+    label: Phone number
+    description: Phone number
+    datatype: String
+  - name: MICR_CODE
+    expression:
+      sql: MICR_CODE
+    label: MICR code
+    description: MICR code
+    datatype: Integer
+  - name: IFSC_CODE
+    expression:
+      sql: IFSC_CODE
+    label: IFSC code
+    description: IFSC code
+    datatype: String
+  - name: BRANCH_REGION
+    expression:
+      sql: BRANCH_REGION
+    label: Linked Branch Region
+    description: Linked Branch Region
+    datatype: Integer
+  - name: BRANCH_BSR_CODE
+    expression:
+      sql: BRANCH_BSR_CODE
+    label: Branch BSR code
+    description: Branch BSR code
+    datatype: Integer
+  - name: BRANCH_BP_REFERENCE
+    expression:
+      sql: BRANCH_BP_REFERENCE
+    label: Branch BP reference
+    description: Branch BP reference
+    datatype: Integer
+  - name: UNIT_LEVEL
+    expression:
+      sql: UNIT_LEVEL
+    label: Unit Level
+    description: Unit Level
+    datatype: Integer
+  - name: AD_BRANCH_CODE1
+    expression:
+      sql: AD_BRANCH_CODE1
+    label: Authorised Dealer Branch Code 1
+    description: Authorised Dealer Branch Code 1
+    datatype: Integer
+  - name: AD_BRANCH_CODE2
+    expression:
+      sql: AD_BRANCH_CODE2
+    label: Authorised Dealer Branch Code 2
+    description: Authorised Dealer Branch Code 2
+    datatype: Integer
+  - name: AD_CATEGORY
+    expression:
+      sql: AD_CATEGORY
+    label: Authorised Dealer Category
+    description: Authorised Dealer Category
+    datatype: String
+  - name: DESCRIPTION
+    expression:
+      sql: DESCRIPTION
+    label: Description
+    description: Description
+    datatype: String
+  - name: BRANCH_MANAGER_BP
+    expression:
+      sql: BRANCH_MANAGER_BP
+    label: Branch Manager Party id
+    description: Branch Manager Party id
+    datatype: Integer
+  - name: TOLLFREENUMBER
+    expression:
+      sql: TOLLFREENUMBER
+    label: Toll Free Number of the branch
+    description: Toll Free Number of the branch
+    datatype: String
+  - name: FAX_NUMBER
+    expression:
+      sql: FAX_NUMBER
+    label: FAX number of the branch
+    description: FAX number of the branch
+    datatype: String
+  - name: MOBILE_NUMBER
+    expression:
+      sql: MOBILE_NUMBER
+    label: Mobile Number of the Branch
+    description: Mobile Number of the Branch
+    datatype: String
+  - name: BRANCH_TIMING_1
+    expression:
+      sql: BRANCH_TIMING_1
+    label: Branch timing 1
+    description: Branch timing 1
+    datatype: String
+  - name: BRANCH_TIMING_2
+    expression:
+      sql: BRANCH_TIMING_2
+    label: Branch Timing 2
+    description: Branch Timing 2
+    datatype: String
+  - name: TAX_EXEMPTION
+    expression:
+      sql: TAX_EXEMPTION
+    label: Tax exemption
+    description: Tax exemption
+    datatype: Integer
+  - name: TIN
+    expression:
+      sql: TIN
+    label: TIN NO of the Branch
+    description: TIN NO of the Branch
+    datatype: Integer
+  - name: ACCOUNTING_BOOK_ID
+    expression:
+      sql: ACCOUNTING_BOOK_ID
+    label: Accounting Book Id
+    description: Accounting Book Id
+    datatype: Integer
+  - name: EMAIL_ID
+    expression:
+      sql: EMAIL_ID
+    label: Email id of the Branch
+    description: Email id of the Branch
+    datatype: String
+  - name: GST_CODE
+    expression:
+      sql: GST_CODE
+    label: gst code
+    description: gst code
+    datatype: String
+- name: EXCHANGE_RATE_VIEW
+  source: edl.exchange_rate_view
+  fields:
+  - name: AMT_FROM
+    expression:
+      sql: AMT_FROM
+    datatype: Decimal
+  - name: AMT_TO
+    expression:
+      sql: AMT_TO
+    datatype: Decimal
+  - name: ASK_RATE
+    expression:
+      sql: ASK_RATE
+    datatype: Decimal
+  - name: BID_RATE
+    expression:
+      sql: BID_RATE
+    datatype: Decimal
+  - name: CNSLDTD_FLAG
+    expression:
+      sql: CNSLDTD_FLAG
+    datatype: Integer
+  - name: CNTR_CRNCY_ID
+    expression:
+      sql: CNTR_CRNCY_ID
+    datatype: String
+  - name: DM_BTID
+    expression:
+      sql: DM_BTID
+    datatype: Integer
+  - name: DM_BTNUMBER
+    expression:
+      sql: DM_BTNUMBER
+    datatype: Integer
+  - name: DM_LSTUPDDT
+    expression:
+      sql: DM_LSTUPDDT
+    datatype: DateTime
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    datatype: Integer
+  - name: DM_WSID
+    expression:
+      sql: DM_WSID
+    datatype: Integer
+  - name: ENTITY_CODE
+    expression:
+      sql: ENTITY_CODE
+    datatype: String
+  - name: EXCHANGE_RATE_VER
+    expression:
+      sql: EXCHANGE_RATE_VER
+    datatype: Integer
+  - name: MID_RATE1
+    expression:
+      sql: MID_RATE1
+    datatype: Decimal
+  - name: PRC_DT
+    expression:
+      sql: PRC_DT
+    datatype: DateTime
+  - name: PRC_TIME
+    expression:
+      sql: PRC_TIME
+    datatype: Integer
+  - name: RATE_PRPS_CODE
+    expression:
+      sql: RATE_PRPS_CODE
+    datatype: Integer
+  - name: RATE_PRPS_VAL
+    expression:
+      sql: RATE_PRPS_VAL
+    datatype: Integer
+  - name: RATE_SRC_CODE
+    expression:
+      sql: RATE_SRC_CODE
+    datatype: Integer
+  - name: RATE_SRC_VAL
+    expression:
+      sql: RATE_SRC_VAL
+    datatype: Integer
+  - name: RATE_STAT_CODE
+    expression:
+      sql: RATE_STAT_CODE
+    datatype: Integer
+  - name: RATE_STAT_VAL
+    expression:
+      sql: RATE_STAT_VAL
+    datatype: Integer
+  - name: RATE_USED_FLAG
+    expression:
+      sql: RATE_USED_FLAG
+    datatype: Integer
+  - name: REF_CURNCY
+    expression:
+      sql: REF_CURNCY
+    datatype: Integer
+  - name: TXN_DTL
+    expression:
+      sql: TXN_DTL
+    datatype: String
+- name: INTEREST_TRANSACTION_HISTORY_VIEW
+  source: edl.interest_transaction_history_view
+  primary_key:
+  - INTERNAL_REFERNCE_FOR_BANK
+  fields:
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: Account Number
+    description: Account Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: ACCOUNT_BBAN
+    expression:
+      sql: ACCOUNT_BBAN
+    label: BBAN number
+    description: IBAN number
+    datatype: String
+  - name: ACCOUNT_IBAN
+    expression:
+      sql: ACCOUNT_IBAN
+    label: IBAN NUMBER
+    description: BBAN NUMBER
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Customer CIF number
+    datatype: Integer
+  - name: ACNT_POS_TYP_VAL
+    expression:
+      sql: ACNT_POS_TYP_VAL
+    label: Account Pos Type Value
+    description: Account reference internal Value
+    datatype: Integer
+  - name: ACNT_POS_TYP_CODE
+    expression:
+      sql: ACNT_POS_TYP_CODE
+    label: Account Pos Type Code
+    description: Account reference internal Code
+    datatype: Decimal
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: Account Pos id
+    description: Account Pos id
+    datatype: Integer
+  - name: SUB_ACNT_ID
+    expression:
+      sql: SUB_ACNT_ID
+    label: Account sub id
+    description: Account sub reference Internal
+    datatype: Integer
+  - name: TYPE_OF_RECORD_VAL
+    expression:
+      sql: TYPE_OF_RECORD_VAL
+    label: Type of Record Value
+    description: Type of Record Value
+    datatype: Integer
+  - name: TYPE_OF_RECORD_CODE
+    expression:
+      sql: TYPE_OF_RECORD_CODE
+    label: Type of Record Code
+    description: Type of Record Code
+    datatype: Decimal
+  - name: PERIOD_STARTE_DATE
+    expression:
+      sql: PERIOD_STARTE_DATE
+    label: Period Start Date
+    description: Interest period start date
+    datatype: DateTime
+  - name: PERIOD_END_DATE
+    expression:
+      sql: PERIOD_END_DATE
+    label: Period End Date
+    description: Interest period end date
+    datatype: DateTime
+  - name: INTEREST_CATEGORY_VAL
+    expression:
+      sql: INTEREST_CATEGORY_VAL
+    label: Interest Category Value
+    description: Interest Category Value
+    datatype: Integer
+  - name: INTEREST_CATEGORY_CODE
+    expression:
+      sql: INTEREST_CATEGORY_CODE
+    label: Interest Category Code
+    description: Interest Category Code
+    datatype: Decimal
+  - name: CALCULATION_BASE_AMOUNT
+    expression:
+      sql: CALCULATION_BASE_AMOUNT
+    label: Calculation Base Amount
+    description: Basis amount on which interest is calculated
+    datatype: Decimal
+  - name: CALCULATION_BASE_CURRENCY
+    expression:
+      sql: CALCULATION_BASE_CURRENCY
+    label: Calculation Base currency
+    description: Currency on which interest has been calculated
+    datatype: String
+  - name: INTEREST_PRACTICE_USED_VAL
+    expression:
+      sql: INTEREST_PRACTICE_USED_VAL
+    label: Interest Practice Used Value
+    description: Interest Practice Used Value
+    datatype: Integer
+  - name: INTEREST_PRACTICE_USED_CODE
+    expression:
+      sql: INTEREST_PRACTICE_USED_CODE
+    label: Interest Practice Used Code
+    description: Interest Practice Used Code
+    datatype: Decimal
+  - name: NUMBER_OF_DAYS_CONSIDERED
+    expression:
+      sql: NUMBER_OF_DAYS_CONSIDERED
+    label: Number of Days Considered
+    description: Number of days on which interest is been calculated
+    datatype: Integer
+  - name: DATE_OF_APPLICATION
+    expression:
+      sql: DATE_OF_APPLICATION
+    label: Date of Application
+    description: Interest application date
+    datatype: DateTime
+  - name: INTEREST_RATE_USED_FOR_CALCULATION
+    expression:
+      sql: INTEREST_RATE_USED_FOR_CALCULATION
+    label: Interest Rate Used for Calculation
+    description: Interest rate
+    datatype: Decimal
+  - name: WITH_HOLIDING_TAX_RATE
+    expression:
+      sql: WITH_HOLIDING_TAX_RATE
+    label: With Holiding Tax Rate
+    description: Rate at which with holding tax is applied
+    datatype: Decimal
+  - name: INTEREST_CALCULATED_AMOUNT
+    expression:
+      sql: INTEREST_CALCULATED_AMOUNT
+    label: Interest Calculated Amount
+    description: Calculated amount with interest rate
+    datatype: Decimal
+  - name: WITH_HOLIDING_TAX_CALCULATED
+    expression:
+      sql: WITH_HOLIDING_TAX_CALCULATED
+    label: With Holiding Tax Calculated
+    description: Amount calculated for with holding tax rate
+    datatype: Decimal
+  - name: ADDITIONA_TAX_RATE_USED
+    expression:
+      sql: ADDITIONA_TAX_RATE_USED
+    label: Additiona Tax Rate used
+    description: Additiona Tax Rate used
+    datatype: Decimal
+  - name: ADDITIONAL_TAX_CALCULATED
+    expression:
+      sql: ADDITIONAL_TAX_CALCULATED
+    label: Additional tax Calculated
+    description: Additional tax Calculated
+    datatype: Decimal
+  - name: INTERNAL_REFERNCE_FOR_BANK
+    expression:
+      sql: INTERNAL_REFERNCE_FOR_BANK
+    label: Internal Refernce for Bank
+    description: Internal Refernce for Bank
+    datatype: Integer
+  - name: POOL_REFERENCE
+    expression:
+      sql: POOL_REFERENCE
+    label: Pool Reference
+    description: If the account is part of pool then pool identifier can be used
+    datatype: Integer
+  - name: POOL_NAME
+    expression:
+      sql: POOL_NAME
+    label: Pool Name
+    description: IT's pool name
+    datatype: String
+  - name: INSTRMNT_TYPE_VAL
+    expression:
+      sql: INSTRMNT_TYPE_VAL
+    label: Instrumment Type Value
+    description: Instrumment Type Value
+    datatype: Integer
+  - name: INSTRMNT_TYPE_CODE
+    expression:
+      sql: INSTRMNT_TYPE_CODE
+    label: Instrumment Type Code
+    description: Instrumment Type Code
+    datatype: Decimal
+  - name: ACCOUNT_TYPE_VAL
+    expression:
+      sql: ACCOUNT_TYPE_VAL
+    label: Account Type Value
+    description: Account Type Value
+    datatype: String
+  - name: ACCOUNT_TYPE_CODE
+    expression:
+      sql: ACCOUNT_TYPE_CODE
+    label: Account Type Code
+    description: Account Type Code
+    datatype: Decimal
+  - name: PENAL_INTEREST_AMOUNT
+    expression:
+      sql: PENAL_INTEREST_AMOUNT
+    label: Penal Interest Amount
+    description: Penal Interest Amount
+    datatype: Decimal
+  - name: PENAL_INTEREST_RATE
+    expression:
+      sql: PENAL_INTEREST_RATE
+    label: Penal Interest Rate
+    description: Penal Interest Rate
+    datatype: Decimal
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: Branch Number
+    description: Branch Number
+    datatype: String
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: INTEREST_TXN_HISTORY_VER
+    expression:
+      sql: INTEREST_TXN_HISTORY_VER
+    datatype: Integer
+- name: SUBSIDIARY_DTLS_VIEW
+  source: edl.subsidiary_dtls_view
+  primary_key:
+  - PARTY_ID
+  - SUBSIDIARY_ID
+  fields:
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Party id
+    datatype: Integer
+  - name: SUBSIDIARY_ID
+    expression:
+      sql: SUBSIDIARY_ID
+    label: Subsidiary_id
+    description: Subsidiary_id
+    datatype: Integer
+  - name: PARTY_CATEGORY
+    expression:
+      sql: PARTY_CATEGORY
+    label: Party Category
+    description: Party Category
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Party Name
+    description: Party Name
+    datatype: String
+  - name: ENTTY_NAME
+    expression:
+      sql: ENTTY_NAME
+    label: Entity name
+    description: Entity name
+    datatype: String
+  - name: ENTTY_ACTIVITY
+    expression:
+      sql: ENTTY_ACTIVITY
+    label: Entity Activity
+    description: Entity Activity
+    datatype: String
+  - name: ENTTY_TYPE
+    expression:
+      sql: ENTTY_TYPE
+    label: Entity Type
+    description: Entity Type
+    datatype: Integer
+  - name: ENTTY_TYPE_CD
+    expression:
+      sql: ENTTY_TYPE_CD
+    label: Entity Type code
+    description: Entity Type code
+    datatype: Integer
+  - name: LOCATION
+    expression:
+      sql: LOCATION
+    label: Location
+    description: Location
+    datatype: String
+  - name: OWNR_TYPE
+    expression:
+      sql: OWNR_TYPE
+    label: Owner Type
+    description: Owner Type
+    datatype: Integer
+  - name: OWNR_TYPE_CD
+    expression:
+      sql: OWNR_TYPE_CD
+    label: Owner Type code
+    description: Owner Type code
+    datatype: Integer
+  - name: OWNRSHIP_PERCENTAGE
+    expression:
+      sql: OWNRSHIP_PERCENTAGE
+    label: Ownership Percentage
+    description: Ownership Percentage
+    datatype: Decimal
+  - name: DT_OF_ORGN
+    expression:
+      sql: DT_OF_ORGN
+    label: Date of Origin
+    description: Date of Origin
+    datatype: DateTime
+  - name: IS_SUBSIDIARY
+    expression:
+      sql: IS_SUBSIDIARY
+    label: Is Subsidiary
+    description: Is Subsidiary
+    datatype: Integer
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status
+    description: status
+    datatype: Integer
+  - name: CREATION_DATE
+    expression:
+      sql: CREATION_DATE
+    label: creation Date
+    description: creation Date
+    datatype: DateTime
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Dm last updated date
+    description: Dm last updated date
+    datatype: DateTime
+description: Bank structure, branches, BSPL codes
+relationships:
+- name: bank_master_view__party_view
+  from: BANK_MASTER_VIEW
+  to: PARTY_VIEW
+  from_columns:
+  - PARTY_ID
+  to_columns:
+  - PARTY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: interest_transaction_history_view__account_view
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYP_VAL
+  - SUB_ACNT_ID
+  to_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE
+  - ACCOUNT_SUB_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: branch_master_view__branch_category__codes
+  from: BRANCH_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BRANCH_CATEGORY_CODE
+  - BRANCH_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: branch_master_view__branch_type__codes
+  from: BRANCH_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BRANCH_TYPE_CODE
+  - BRANCH_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: exchange_rate_view__rate_prps__codes
+  from: EXCHANGE_RATE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RATE_PRPS_CODE
+  - RATE_PRPS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: exchange_rate_view__rate_src__codes
+  from: EXCHANGE_RATE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RATE_SRC_CODE
+  - RATE_SRC_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: exchange_rate_view__rate_stat__codes
+  from: EXCHANGE_RATE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RATE_STAT_CODE
+  - RATE_STAT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__account_type__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACCOUNT_TYPE_CODE
+  - ACCOUNT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__acnt_pos_typ__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACNT_POS_TYP_CODE
+  - ACNT_POS_TYP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__instrmnt_type__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTRMNT_TYPE_CODE
+  - INSTRMNT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__interest_category__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_CATEGORY_CODE
+  - INTEREST_CATEGORY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__interest_practice_used__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PRACTICE_USED_CODE
+  - INTEREST_PRACTICE_USED_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: interest_transaction_history_view__type_of_record__codes
+  from: INTEREST_TRANSACTION_HISTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TYPE_OF_RECORD_CODE
+  - TYPE_OF_RECORD_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

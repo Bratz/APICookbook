@@ -509,6 +509,117 @@ datasets:
     - account movements
     - statement lines
     - debits and credits
+- name: GLIF_FEED_VIEW
+  source: edl.glif_feed_view
+  fields:
+  - name: SEQUENCE_NUMBER
+    expression:
+      sql: SEQUENCE_NUMBER
+    datatype: Integer
+  - name: GLIF_TYPE_VAL
+    expression:
+      sql: GLIF_TYPE_VAL
+    datatype: Integer
+  - name: GLIF_TYPE_CODE
+    expression:
+      sql: GLIF_TYPE_CODE
+    datatype: Decimal
+  - name: BOOKING_DATE
+    expression:
+      sql: BOOKING_DATE
+    datatype: DateTime
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    datatype: Integer
+  - name: EXTERNAL_BUSINESS_EVENT_ID
+    expression:
+      sql: EXTERNAL_BUSINESS_EVENT_ID
+    datatype: Integer
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    datatype: DateTime
+  - name: TXN_CURRENCY
+    expression:
+      sql: TXN_CURRENCY
+    datatype: String
+  - name: DR_CR_CODE
+    expression:
+      sql: DR_CR_CODE
+    datatype: Integer
+  - name: PARTY_SUB_CTGRY_VAL
+    expression:
+      sql: PARTY_SUB_CTGRY_VAL
+    datatype: String
+  - name: PARTY_SUB_CTGRY_CODE
+    expression:
+      sql: PARTY_SUB_CTGRY_CODE
+    datatype: Decimal
+  - name: DEPARTMENT_ID
+    expression:
+      sql: DEPARTMENT_ID
+    datatype: String
+  - name: BSPL_CODE_REF
+    expression:
+      sql: BSPL_CODE_REF
+    datatype: String
+  - name: PRODUCT_DESCRIPTION
+    expression:
+      sql: PRODUCT_DESCRIPTION
+    datatype: String
+  - name: TXN_NARRATION
+    expression:
+      sql: TXN_NARRATION
+    datatype: String
+  - name: DM_LASTUPDATED_DATE
+    expression:
+      sql: DM_LASTUPDATED_DATE
+    datatype: DateTime
+  - name: ORDERING_SYSTEM_ID
+    expression:
+      sql: ORDERING_SYSTEM_ID
+    datatype: Integer
+  - name: PRODUCT_NAME
+    expression:
+      sql: PRODUCT_NAME
+    datatype: String
+  - name: BUSINESS_EVENT_ID
+    expression:
+      sql: BUSINESS_EVENT_ID
+    datatype: String
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    datatype: String
+  - name: DM_BTID
+    expression:
+      sql: DM_BTID
+    datatype: Integer
+  - name: DM_BTNUMBER
+    expression:
+      sql: DM_BTNUMBER
+    datatype: Integer
+  - name: TXN_DATE
+    expression:
+      sql: TXN_DATE
+    datatype: DateTime
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    datatype: String
+  - name: TRANSACTION_AMOUNT
+    expression:
+      sql: TRANSACTION_AMOUNT
+    datatype: Decimal
+  - name: BASE_CURRENCY_EQVLNT_AMOUNT
+    expression:
+      sql: BASE_CURRENCY_EQVLNT_AMOUNT
+    datatype: Decimal
+  - name: MOVEMENT_ID
+    expression:
+      sql: MOVEMENT_ID
+    datatype: String
 description: Accounting movements and GL interface feed
 relationships:
 - name: movement_view__account_view
@@ -597,3 +708,27 @@ relationships:
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
     data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: glif_feed_view__glif_type__codes
+  from: GLIF_FEED_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - GLIF_TYPE_CODE
+  - GLIF_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: glif_feed_view__party_sub_ctgry__codes
+  from: GLIF_FEED_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PARTY_SUB_CTGRY_CODE
+  - PARTY_SUB_CTGRY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
