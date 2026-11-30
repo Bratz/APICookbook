@@ -679,6 +679,55 @@ async def ask(request: Request, user: User = Depends(current_user)) -> Streaming
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+@app.post("/sql/evaluate")
+async def evaluate(request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """The evaluator alone, on one question and one statement: its verdict. Nothing is run and no row
+    is read. It is for the gate's test of the deployed evaluator; it costs model money, so it counts
+    for the user's day like a question. Whatever goes wrong, the verdict is "unsure"."""
+    data = await _json(request)
+    question, sql = str(data.get("question", "")).strip(), str(data.get("sql", "")).strip()
+    if not question or len(question) > MAX_QUESTION_CHARS or not sql or len(sql) > 8000:
+        raise HTTPException(status_code=400, detail="A question and a statement are needed, of a fair length.")
+    try:
+        index = store().index()
+    except StoreError:
+        raise HTTPException(status_code=503, detail="No semantic version is published yet.") from None
+    _reserve_spend(user.name)
+    run = sql_proxy.new_run(user.name, user.role, index, question=question, visitor=False)
+    verdict: dict[str, Any] = {"verdict": "unsure", "reason": NOT_AVAILABLE}
+    cost, runner_id, started_at = None, "", time.time()
+    try:
+        task = json.dumps({"mode": "evaluate", "question": question, "sql": sql,
+                           "dropped_filters": [str(v) for v in (data.get("dropped_filters") or [])][:20]})
+        proxy_url = f"{os.environ.get('SQL_PROXY_URL_FOR_RUNS', 'http://127.0.0.1:7801').rstrip('/')}/r/{run.token}"
+        started = await _runner("POST", "/runs", {"task": task, "proxy_url": proxy_url, **({"model": m} if (m := os.environ.get("SQL_MODEL")) else {})})
+        if started.status_code != 202:
+            raise RuntimeError(f"the runner answered {started.status_code}")
+        runner_id = started.json()["id"]
+        while time.time() - started_at < RUN_MAX_S:
+            if (await _runner("GET", f"/runs/{runner_id}/events?after=0")).json().get("status") != "running":
+                final = (await _runner("GET", f"/runs/{runner_id}")).json()
+                cost = (final.get("summary") or {}).get("cost_usd")
+                text = str(final.get("answer") or "").strip()
+                parsed = json.loads(text[text.index("{"):]) if "{" in text else None
+                if isinstance(parsed, dict) and final.get("exit_code") == 0 and isinstance(parsed.get("verdict"), dict):
+                    verdict = parsed["verdict"]
+                break
+            await asyncio.sleep(POLL_S)
+        else:
+            with contextlib.suppress(Exception):
+                await _runner("DELETE", f"/runs/{runner_id}")
+    except Exception:
+        logger.warning("the evaluation for %s failed; the verdict is unsure", user.name, exc_info=True)
+    finally:
+        sql_proxy.end_run(run.token)
+        try:  # as for a question: the real cost replaces the held amount
+            _add_spend(user.name, (float(cost) if cost is not None else RESERVED_USD if runner_id else 0.0) - RESERVED_USD)
+        except Exception:
+            logger.warning("could not record the spend of an evaluation; the held amount stays", exc_info=True)
+    return {"verdict": verdict.get("verdict", "unsure"), "reason": str(verdict.get("reason", ""))[:600], "cost_usd": cost}
+
+
 def _turn_of(run_id: str, user: User) -> Turn:
     turn = _TURNS.get(run_id)
     if turn is None or turn.user != user.name:

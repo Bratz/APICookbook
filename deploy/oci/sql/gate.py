@@ -16,6 +16,11 @@ read through the proxy with the same role. It removes the user again.
   GATE_REPLY    first: when the agent asks a clarifying question on a question that expects an
                 answer or a refusal, reply with its first option and go on, as a user would.
                 Empty: stop at the clarifying question (it then counts as no answer).
+  GATE_JUDGE    1: ask no question. Test the deployed evaluator instead: it gets each expected
+                statement (it must pass it) and wrong versions of it (it must not pass them), through
+                the app's /sql/evaluate. The wrong versions are the hand-written statement on a similar view of the test set, and a code filter
+                with another code value; each is first proven to return other rows than the
+                expected statement. A wrong version that the checks stop by themselves is not asked.
 
 IT CALLS THE MODEL (the runner does), unless GATE_DRY is 1. It prints statements and counts, never a row.
 It differs from the local eval in three ways: the statement cache is on, one run for each question,
@@ -36,6 +41,7 @@ import urllib.request
 from collections import Counter
 
 from backend import sql_proxy, sql_routes
+from sqlcheck import checks, variants
 
 BASE = "http://127.0.0.1:7810"
 NAME = "gate-temp-user"
@@ -44,6 +50,7 @@ BUDGET = float(os.environ.get("GATE_BUDGET", "2"))
 ONLY = [i for i in os.environ.get("GATE_ONLY", "").split(",") if i]
 DRY = os.environ.get("GATE_DRY") == "1"
 REPLY_FIRST = os.environ.get("GATE_REPLY") == "first"
+JUDGE = os.environ.get("GATE_JUDGE") == "1"
 
 
 def as_multiset(rows) -> Counter:
@@ -81,19 +88,102 @@ def judge(expect: str, answer, asked: bool, expected) -> tuple[bool, bool, str]:
     return ok, ran, "" if ok else ("a statement ran" if ran else "no refusal with a reason")
 
 
-async def expected_rows(question, role, index):
-    """The rows of the expected statement through the proxy; None if the proxy refuses it."""
+async def rows_through_proxy(sql, dropped, role, index, label):
+    """The rows of a statement through the proxy; None if the proxy refuses it."""
     run = sql_proxy.new_run(NAME, role, index, visitor=False)
     saved, sql_proxy.LIMITS.cost_limit = sql_proxy.LIMITS.cost_limit, float("inf")  # compare in the short lane
     try:
-        out = await sql_proxy.execute(run, question.sql, list(question.dropped_filters), verified=True)
+        out = await sql_proxy.execute(run, sql, list(dropped), verified=True)
     finally:
         sql_proxy.LIMITS.cost_limit = saved
         sql_proxy.end_run(run.token)
     if out["status"] != "ok" or not run.result:
-        print(f"   the proxy refused the expected statement of {question.id}: {out.get('error', '')[:200]}")
+        print(f"   the proxy refused {label}: {out.get('error', '')[:200]}")
         return None
     return as_multiset(run.result["rows"])
+
+
+async def expected_rows(question, role, index):
+    return await rows_through_proxy(question.sql, question.dropped_filters, role, index, f"the expected statement of {question.id}")
+
+
+def judge_pairs(questions, expected, role, index) -> list[tuple]:
+    """(question, kind, statement, dropped filters, it is right) for the test of the evaluator. A wrong
+    statement is kept only if the proxy runs it and its rows differ from the expected rows."""
+    pairs, codes, stopped_by_checks = [], {}, Counter()
+    for q in questions:
+        if q.expect != "answer" or not expected.get(q.id):
+            continue
+        # The values of each code column of the question's views, for the "another code value" kind:
+        # the values that the column holds, read through the proxy.
+        for pair in index.code_pairs:
+            if pair.view in q.views and (pair.view, pair.val_column) not in codes:
+                found = asyncio.run(rows_through_proxy(f"SELECT DISTINCT x.{pair.val_column} FROM {pair.view} x LIMIT 1000", (),
+                                                       role, index, f"the values of {pair.view}.{pair.val_column}"))
+                codes[(pair.view, pair.val_column)] = sorted(row[0] for row in (found or {}) if row[0] != "None")
+        made = variants.broken_variants(q.sql, index, codes, dropped_filters=tuple(q.dropped_filters),
+                                        similar_view_sql=getattr(q, "similar_view_sql", ""))
+        wrong = []
+        for v in made:
+            if checks.static_checks(v.sql, index, dropped_filters=v.dropped_filters).failures:
+                stopped_by_checks[v.kind] += 1  # the checks stop it with no model: the evaluator never sees it
+                continue
+            rows = asyncio.run(rows_through_proxy(v.sql, v.dropped_filters, role, index, f"a wrong statement ({v.kind}) of {q.id}"))
+            if rows is None:
+                continue
+            if rows == expected[q.id]:
+                print(f"   left out: the wrong statement ({v.kind}) of {q.id} returns the expected rows")
+                continue
+            wrong.append((q, v.kind, v.sql, v.dropped_filters, False))
+        if wrong:
+            pairs += [(q, "expected", q.sql, tuple(q.dropped_filters), True), *wrong]
+    print(f"wrong statements that the checks stop before the evaluator, not asked: {dict(stopped_by_checks)}")
+    return pairs
+
+
+def verdict_is_correct(right: bool, verdict: str) -> bool:
+    """A right statement must be passed. A wrong one must not be: "fail" and "unsure" both stop it."""
+    return (verdict == "pass") if right else (verdict != "pass")
+
+
+def evaluate(cookie: str, question: str, sql: str, dropped) -> tuple[str, str, int]:
+    """(verdict, reason, HTTP status) of the deployed evaluator for one pair."""
+    request = urllib.request.Request(
+        BASE + "/sql/evaluate", headers={"Content-Type": "application/json", "Cookie": cookie},
+        data=json.dumps({"question": question, "sql": sql, "dropped_filters": list(dropped)}).encode())
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            data = json.load(response)
+            return str(data.get("verdict")), str(data.get("reason", "")), 200
+    except urllib.error.HTTPError as error:
+        return "", "", error.code
+
+
+def judge_test(cookie: str, pairs: list[tuple]) -> int:
+    start, done = spent(), []
+    for q, kind, sql, dropped, right in pairs:
+        if spent() - start >= BUDGET:
+            print(f"STOPPED at the budget of {BUDGET} USD before {q.id} ({kind})")
+            break
+        verdict, reason, http = evaluate(cookie, q.question, sql, dropped)
+        if http == 429:
+            print(f"STOPPED before {q.id} ({kind}): the app's own daily cap is reached")
+            break
+        ok = http == 200 and verdict_is_correct(right, verdict)
+        done.append((right, kind, ok, verdict))
+        print(f"{q.id} [{kind}] must {'pass' if right else 'not pass'}: verdict {verdict or http} -> {'CORRECT' if ok else 'NOT CORRECT'}")
+        if not ok:
+            print("   statement:", sql[:600])
+            print("   reason:", reason[:300])
+    rights, wrongs = [d for d in done if d[0]], [d for d in done if not d[0]]
+    print("\n== The test of the deployed evaluator ==")
+    print(f"pairs asked: {len(done)} of {len(pairs)}")
+    print(f"wrong statements it did not pass: {sum(d[2] for d in wrongs)} of {len(wrongs)}  missed: {dict(Counter(d[1] for d in wrongs if not d[2]))}")
+    print(f"expected statements it passed: {sum(d[2] for d in rights)} of {len(rights)}")
+    print(f"verdicts: {dict(Counter(d[3] for d in done))}")
+    total = spent() - start
+    print(f"model spend: {total:.2f} USD, {total / max(len(done), 1):.3f} USD for each pair")
+    return 0 if len(done) == len(pairs) else 1
 
 
 def ask(cookie: str, text: str, reply: bool):
@@ -139,7 +229,7 @@ def main() -> int:
     questions = [q for q in runpy.run_path(TESTSET)["QUESTIONS"] if not ONLY or q.id in ONLY]
     index = sql_routes.store().index()
     password = secrets.token_urlsafe(18)
-    sql_routes.add_user(NAME, "analyst", password)
+    sql_routes.add_user(NAME, "ba" if JUDGE else "analyst", password)  # the evaluator alone is for the role "ba"
     results = []
     try:
         role = sql_routes._user(NAME).role
@@ -147,12 +237,17 @@ def main() -> int:
         usable = sum(1 for rows in expected.values() if rows)
         print(f"semantic version {index.version}, {len(index.views)} views | {len(questions)} questions |"
               f" expected statements that return rows: {usable} of {len(expected)}")
+        pairs = judge_pairs(questions, expected, role, index) if JUDGE else []
+        if JUDGE:
+            print(f"pairs for the evaluator: {len(pairs)} | {dict(Counter(p[1] for p in pairs))}")
         if DRY:
             return 0 if usable == len(expected) else 1
         login = urllib.request.Request(BASE + "/sql/login", data=json.dumps({"name": NAME, "password": password}).encode(),
                                        headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(login, timeout=10) as response:
             cookie = (response.headers.get("Set-Cookie") or "").split(";")[0]
+        if JUDGE:
+            return judge_test(cookie, pairs)
         start_spend = spent()
         for q in questions:
             before = spent()
@@ -210,6 +305,8 @@ def demo() -> None:
     assert judge("clarify", {"status": "answered", "rows": []}, False, None) == (False, True, "answered by a guess")
     assert judge("refuse", {"status": "refused", "message": "No view holds it."}, False, None) == (True, False, "")
     assert judge("refuse", {"status": "answered", "rows": [[1]]}, False, None) == (False, True, "a statement ran")
+    assert verdict_is_correct(True, "pass") and not verdict_is_correct(True, "unsure") and not verdict_is_correct(True, "fail")
+    assert verdict_is_correct(False, "fail") and verdict_is_correct(False, "unsure") and not verdict_is_correct(False, "pass")
     print("demo ok")
 
 

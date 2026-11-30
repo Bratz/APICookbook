@@ -406,3 +406,29 @@ def test_with_nothing_published_the_chat_says_so(chat, tmp_path, monkeypatch):
     sql_routes.add_user("ana", "analyst", PASSWORD)
     chat.post("/sql/login", json={"name": "ana", "password": PASSWORD})
     assert chat.post("/sql/ask", json={"question": QUESTION}).status_code == 503
+
+
+def _as_ba(chat):
+    sql_routes.add_user("bea", "ba", PASSWORD)
+    chat.post("/sql/login", json={"name": "bea", "password": PASSWORD})
+
+
+def test_the_evaluator_alone_gives_its_verdict_runs_nothing_and_counts_as_spend(chat):
+    pair = {"question": QUESTION, "sql": DORMANT}
+    assert chat.post("/sql/evaluate", json=pair).status_code == 403  # an analyst may not
+    _as_ba(chat)
+    chat.runner.scripts.append(Script([], [PASS]))
+    assert chat.post("/sql/evaluate", json=pair).json() == {"verdict": "pass", "reason": PASS["reason"], "cost_usd": 0.012}  # fmt: skip
+    chat.runner.scripts.append(Script([], [FAIL]))
+    assert chat.post("/sql/evaluate", json=pair).json()["verdict"] == "fail"
+    assert sql_routes.spent_today() == {"bea": 0.024}
+    assert all(run.result is None for run in sql_proxy.RUNS.values()) and not sql_proxy.JOBS  # nothing was run
+
+
+def test_the_evaluator_alone_is_unsure_when_the_runner_is_down_and_refuses_an_empty_pair(chat):
+    _as_ba(chat)
+    chat.runner.fail_start = True
+    out = chat.post("/sql/evaluate", json={"question": QUESTION, "sql": DORMANT}).json()
+    assert out["verdict"] == "unsure" and out["reason"] == sql_routes.NOT_AVAILABLE
+    assert sum(sql_routes.spent_today().values()) == 0
+    assert chat.post("/sql/evaluate", json={"question": QUESTION, "sql": " "}).status_code == 400
