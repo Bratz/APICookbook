@@ -75,6 +75,31 @@ jobs:
           # A second run of the init must change nothing: it finds everything in place.
           (cd deploy/oci/sql && docker compose run --rm sql-init) | tee init2.log
           grep -q "sample schema: already there" init2.log && grep -q "semantic store: already there" init2.log
+      - name: Switch to the EDL model and back (stage B)
+        env:
+          DOCKER: docker
+        run: |
+          set -e
+          bash deploy/oci/sql/load_edl.sh edl > edl.log || { cat edl.log; exit 1; }
+          cat edl.log
+          grep -q "in use: the edl store, version 6 with 55 views" edl.log
+          # The app, with its read-only user, reads a view of the EDL through the store's own name for it.
+          docker exec cookbook-sql-app python -c "
+          import psycopg
+          from backend import sql_proxy, sql_routes
+          view = next(iter(sql_routes.store().index().views.values()))
+          with psycopg.connect(sql_proxy.DATABASE_URL) as c:
+              print('the app reads', c.execute(f'SELECT count(*) FROM {view.source}').fetchone()[0], 'rows of one EDL view')
+          "
+          bash deploy/oci/sql/load_edl.sh edl > again.log    # a second run changes no store
+          grep -q "already in use" again.log
+          bash deploy/oci/sql/load_edl.sh demo > demo.log
+          grep -q "in use: the demo store" demo.log
+          bash deploy/oci/sql/load_edl.sh edl > back.log     # and back, from the kept store
+          grep -q "kept on this machine" back.log && grep -q "in use: the edl store" back.log
+          bash deploy/oci/sql/load_edl.sh demo >/dev/null
+          # The init still finds the sample store in place after all the swaps.
+          (cd deploy/oci/sql && docker compose run --rm sql-init) | grep -q "semantic store: already there"
       - name: Logs if it failed
         if: failure()
         run: |

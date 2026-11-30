@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# ============================================================================
+# Switch the SQL agent between the made-up sample schema and the EDL model (stage B of E4 in
+# docs/edl-sandbox-plan.md). Run it from the repo root, on the VM or on a CI runner:
+#
+#   bash deploy/oci/sql/load_edl.sh edl    load the EDL rows and use the EDL semantic store
+#   bash deploy/oci/sql/load_edl.sh demo   go back to the sample schema's semantic store
+#
+# "edl" restores sql_data/edl/edl_api_dump.sql into the schema "edl" of the SQL agent's database,
+# beside the sample schema, in one transaction. The read-only user gets SELECT on it and nothing
+# more. Then the semantic store in the app's data volume is swapped; the other store is kept beside
+# it, so going back loses nothing. Users, the spend ledger and the logs are not touched.
+# The app reads the store at each question, so no restart is needed.
+# Safe to run again: "edl" loads the rows again and leaves an EDL store that is in use as it is.
+# It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
+# ============================================================================
+set -euo pipefail
+MODE=${1:?say edl or demo}
+DOCKER=${DOCKER:-sudo docker}
+DUMP=sql_data/edl/edl_api_dump.sql
+STORE=sql_data/edl/test_store/semantics
+
+app() { $DOCKER exec -u 0 cookbook-sql-app "$@"; }
+db() { $DOCKER exec -i cookbook-sql-db psql -U "${2:-postgres}" -d postgres -v ON_ERROR_STOP=1 -qAt -c "$1"; }
+in_use() { app sh -c 'cat /data/semantics/STORE_NAME 2>/dev/null || echo demo'; }
+swap() {  # swap <name in use> <name wanted>
+  app sh -c "mv /data/semantics /data/semantics.$1 && mv /data/semantics.$2 /data/semantics"
+}
+
+case "$MODE" in
+edl)
+  [ -f "$DUMP" ] && [ -f "$STORE/published/current" ] || { echo "run this from the repo root: $DUMP or $STORE is missing"; exit 1; }
+  # 1. The rows. One transaction: a failed load leaves the old rows in place.
+  { echo "SET client_min_messages = warning; BEGIN; DROP SCHEMA IF EXISTS edl CASCADE;"
+    cat "$DUMP"
+    echo "GRANT USAGE ON SCHEMA edl TO edl_reader; GRANT SELECT ON ALL TABLES IN SCHEMA edl TO edl_reader; COMMIT;"
+  } | $DOCKER exec -i cookbook-sql-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q >/dev/null
+  # 2. The database must hold exactly the rows of the dump.
+  in_dump=$(awk '/^COPY /{c=1;next} /^\\\.$/{c=0} c{n++} END{print n+0}' "$DUMP")
+  tables=$(db "SELECT count(*) FROM pg_tables WHERE schemaname = 'edl'")
+  in_db=$(db "SELECT coalesce(sum((xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM edl.%I', tablename), false, true, '')))[1]::text::bigint), 0) FROM pg_tables WHERE schemaname = 'edl'")
+  echo "rows: $in_db in $tables tables (the dump holds $in_dump)"
+  [ "$in_db" = "$in_dump" ] && [ "$in_db" -gt 0 ] || { echo "the database does not hold the rows of the dump"; exit 1; }
+  # 3. The read-only user can read the schema and cannot write to it.
+  db "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'edl'" edl_reader >/dev/null
+  if db "CREATE TABLE edl.load_check ()" edl_reader >/dev/null 2>&1; then echo "the read-only user can write"; exit 1; fi
+  echo "the read-only user can read the schema and cannot write"
+  # 4. The semantic store.
+  if [ "$(in_use)" = edl ]; then
+    echo "semantic store: the EDL store is already in use, left as it is"
+  else
+    if app test -d /data/semantics.edl; then
+      echo "semantic store: using the EDL store that was kept on this machine"
+    else
+      $DOCKER cp "$STORE" cookbook-sql-app:/data/semantics.edl
+      app sh -c 'rm -f /data/semantics.edl/locks.json && echo edl > /data/semantics.edl/STORE_NAME && chown -R app /data/semantics.edl'
+    fi
+    swap demo edl
+  fi
+  ;;
+demo)
+  if [ "$(in_use)" = edl ]; then swap edl demo; else echo "semantic store: the sample store is already in use"; fi
+  ;;
+*) echo "say edl or demo"; exit 1 ;;
+esac
+
+$DOCKER exec cookbook-sql-app python -c "
+from backend import sql_routes
+index = sql_routes.store().index()
+print('in use: the $(in_use) store, version', index.version, 'with', len(index.views), 'views')"

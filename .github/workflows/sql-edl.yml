@@ -1,0 +1,49 @@
+# ============================================================================
+# The SQL agent's data model on the OCI VM, switched by hand (docs/edl-sandbox-plan.md, E4, stage B).
+#   mode = edl    load the EDL rows (sql_data/edl/edl_api_dump.sql) beside the sample schema and
+#                 use the EDL semantic store. Safe to run again: it loads the rows again.
+#   mode = demo   go back to the sample schema's semantic store. The EDL rows and store stay.
+# It runs deploy/oci/sql/load_edl.sh, which the image test of sql-deploy.yml also runs on a GitHub
+# runner. Users, the spend ledger and the logs are not touched, and no container restarts.
+# It prints counts only.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY.
+# ============================================================================
+name: "SQL agent: data model"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Which data model the SQL agent answers on"
+        type: choice
+        options: [edl, demo]
+        required: true
+
+concurrency:
+  group: deploy-oci  # the same checkout as the deploys: never both at once
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: appleboy/ssh-action@v1
+        env:
+          MODE: ${{ inputs.mode }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: MODE
+          command_timeout: 15m
+          script: |
+            set -e
+            cd ~/APICookbook
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            sudo docker ps --format '{{.Names}}' | grep -q cookbook-sql-app || { echo "cookbook-sql-app is not running: deploy the SQL agent first"; exit 1; }
+            bash deploy/oci/sql/load_edl.sh "$MODE"
+            sudo docker exec cookbook-sql-app python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7810/sql/', timeout=5)"
+            echo "cookbook-sql-app serves its page"
+            sudo docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' cookbook-sql-app cookbook-sql-db
