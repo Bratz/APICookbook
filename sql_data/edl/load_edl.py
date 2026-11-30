@@ -1,0 +1,311 @@
+"""Local only. E1 load job: fills the core EDL tables from the BaNCS demo bank, by the field map.
+
+    python sql_data/edl/load_edl.py               # system codes + about 50 customers
+    python sql_data/edl/load_edl.py --customers 5 --no-codes
+    python sql_data/edl/load_edl.py --refresh     # call the bank again instead of reading the cache
+
+- GET calls only. Every answer is kept in api_cache/, so a second run makes no call and
+  writes the same rows. --max-calls stops the run before the demo bank is loaded too much.
+- The rows go to a database of their own (edl_api) in the local test cluster on port 54330. The
+  invented rows of the first test stay in the database "postgres", untouched.
+- Only columns that the field map marks "sure" or "likely" are filled.
+- The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
+  row's number in the account, oldest first.
+"""
+import argparse
+import hashlib
+import json
+import re
+import time
+from collections import Counter, defaultdict
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+import httpx
+import psycopg
+
+HERE = Path(__file__).parent
+CACHE = HERE / "api_cache"
+BASE = "https://demoapps.tcsbancs.com/Core"
+HEADERS = {"entity": "GPRDTTSTOU", "userId": "1", "languageCode": "1", "Accept": "application/json"}
+ADMIN = "postgresql://postgres@127.0.0.1:54330/"
+DB = "edl_api"
+KNOWN_CUSTOMER = 146020  # the demo customer of the field map: it has accounts and movements
+PAGE = 500  # the largest page size that was tried on the demo bank
+STATEMENT = {"balanceType": "1", "fromDate": "20000101", "toDate": "20991231"}  # bank dates: the demo rows are in 2030-2031
+
+# operationId -> (cache name, path, query); {c} = customer id, {a} = account reference
+PER_CUSTOMER = {
+    "CBPET0106GetBPDetailsUsingGET": ("cust_{c}", "/customerManagement/customer/details", {"CustomerID": "{c}"}),
+}
+PER_ACCOUNT = {
+    "AMET2020GetAcntDetails_wrapperUsingGET": ("wrap_{a}", "/accountManagement/account/accountDetailsWithAddress/{a}", {}),
+    "AMET0316GetAcntDtlsW_POSTUsingGET": ("rel_{a}", "/accountManagement/accountManagement/account/accountRelations/{a}", {}),
+}
+# ponytail: three per-account operations of the map are not called (view, enterprise details, details):
+# they give 4 columns and cost 3 calls for each account. Add them here when those columns matter.
+ACCOUNT_LIST, BALANCE_LIST = "AMET0319FetchAcntLstUsingGET", "AMET0395GetAcntUsrBlncsUsingGET"
+STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
+
+
+class Bank:
+    def __init__(self, refresh: bool, max_calls: int) -> None:
+        self.refresh, self.max_calls, self.calls, self.failed = refresh, max_calls, 0, []
+        self.client = httpx.Client(timeout=60.0, headers=HEADERS)
+        CACHE.mkdir(exist_ok=True)
+
+    def get(self, name: str, path: str, params: dict) -> dict | None:
+        """The JSON answer, from the cache if it is there. None when the bank refused the call."""
+        file = CACHE / f"{name}.json"
+        if file.exists() and not self.refresh:
+            data = json.loads(file.read_text(encoding="utf-8"))
+            if data.get("_failed"):
+                self.failed.append(name)
+            return data
+        if self.calls >= self.max_calls:
+            raise SystemExit(f"Stopped: the limit of {self.max_calls} calls is reached. Run again to continue from the cache.")
+        self.calls += 1
+        time.sleep(0.2)  # be gentle with a shared demo bank
+        try:
+            response = self.client.get(BASE + path, params=params)
+            data = response.json() if response.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            data = None
+        if not isinstance(data, dict):
+            self.failed.append(name)
+            data = {"_failed": True}
+        file.write_text(json.dumps(data), encoding="utf-8")  # a refusal is cached too: no retry storm
+        return data
+
+    def pages(self, name: str, path: str, params: dict, key: str) -> list:
+        rows, page = [], 1
+        while True:
+            data = self.get(f"{name}_p{page}", path, {**params, "pageNum": str(page), "pageSize": str(PAGE)})
+            rows += data.get(key) or []
+            if data.get("hasNext") != "Y":
+                return rows
+            page += 1
+
+
+def pick(source: str, ctx: dict):
+    """The value of one map source, "<operationId>.<json path>", in the context of one row."""
+    op, _, path = source.partition(".")
+    node = ctx.get(op)
+    for part in path.split("."):
+        if node is None:
+            return None
+        if part.endswith("[]"):  # the row's own item of that list was chosen by the caller
+            node = ctx.get((op, part))
+        elif part.endswith("[0]"):
+            node = (node.get(part[:-3]) or [None])[0]
+        elif isinstance(node, dict):
+            node = node.get(part)
+        else:
+            return None
+    return node
+
+
+def convert(value, data_type: str, column: str):
+    """A value of the API as the column's type. Raises ValueError when it does not fit."""
+    if value is None or value == "":
+        return None
+    text = str(value).strip()
+    if data_type in ("integer", "bigint"):
+        if column.endswith("_TM") and len(text) == 14:  # a time column fed by a date-time: keep HHMMSS
+            text = text[8:]
+        number = Decimal(text)
+        if number != number.to_integral_value():
+            raise ValueError(text)
+        if abs(number) >= 2 ** (31 if data_type == "integer" else 63):
+            raise ValueError(text)  # too large for the column: reported, not loaded
+        return int(number)
+    if data_type == "numeric":
+        return Decimal(text)
+    if data_type.startswith("timestamp"):
+        digits = re.sub(r"\D", "", text)
+        if len(digits) == 14 and column.endswith("_TM"):
+            return datetime.strptime(digits, "%Y%m%d%H%M%S")
+        return datetime.strptime(digits[:8], "%Y%m%d")
+    return text
+
+
+class View:
+    def __init__(self, name: str, spec: dict, conn: psycopg.Connection, code_ids: dict) -> None:
+        self.name, self.rows, self.skipped, self.bad = name, {}, Counter(), Counter()
+        self.sources = {c["column"]: c["source"] for c in spec["columns"] if c["confidence"] in ("sure", "likely")}
+        self.code_of = {p["code_column"]: (p["value_column"], code_ids.get(p["system_code_name"])) for p in spec["code_pairs"]}
+        found = conn.execute(
+            "select upper(column_name), data_type, character_maximum_length, is_nullable from information_schema.columns"
+            " where table_schema='edl' and table_name=%s", (name.lower(),)).fetchall()
+        self.types = {c: (t, n) for c, t, n, _ in found}
+        self.required = [c for c, _, _, nullable in found if nullable == "NO"]
+        self.key = [c["column"] for c in spec["primary_key"]]
+
+    def add(self, ctx: dict, extra: dict | None = None) -> None:
+        row = {}
+        for column, source in self.sources.items():
+            if column not in self.types:
+                continue
+            if source.startswith(CODES_OP) and column in self.code_of:
+                value_column, code_id = self.code_of[column]  # the code id of the pair, when the row has a value
+                value = code_id if row.get(value_column) is not None or pick(self.sources.get(value_column, "x.x"), ctx) is not None else None
+            elif "$request.path.accountReference" in source:
+                value = ctx.get("account_ref")
+            else:
+                value = pick(source, ctx)
+            data_type, size = self.types[column]
+            try:
+                value = convert(value, data_type, column)
+            except (ValueError, InvalidOperation):
+                self.bad[column] += 1
+                value = None
+            if isinstance(value, str) and size and len(value) > size:
+                self.bad[column] += 1
+                value = None
+            row[column] = value
+        row.update(extra or {})
+        missing = [c for c in self.required if row.get(c) is None]
+        if missing:
+            self.skipped["no value for " + ", ".join(missing)] += 1
+            return
+        key = tuple(row.get(c) for c in self.key)
+        if key in self.rows:
+            self.skipped["key seen twice"] += 1
+            return
+        self.rows[key] = row
+
+    def write(self, conn: psycopg.Connection) -> str:
+        table = f"edl.{self.name.lower()}"
+        conn.execute(f"truncate {table}")
+        columns = sorted({c for row in self.rows.values() for c in row})
+        if self.rows:
+            sql = f"insert into {table} ({', '.join(columns)}) values ({', '.join(['%s'] * len(columns))})"
+            with conn.cursor() as cursor:
+                cursor.executemany(sql, [[row.get(c) for c in columns] for row in self.rows.values()])
+        digest = hashlib.md5()
+        for line in conn.execute(f"select t::text from {table} t order by 1"):
+            digest.update(line[0].encode())
+        return digest.hexdigest()[:12]
+
+
+def prepare_database() -> psycopg.Connection:
+    with psycopg.connect(ADMIN + "postgres", autocommit=True) as admin:
+        if not admin.execute("select 1 from pg_database where datname=%s", (DB,)).fetchone():
+            admin.execute(f"create database {DB}")
+    conn = psycopg.connect(ADMIN + DB)
+    if not conn.execute("select 1 from information_schema.schemata where schema_name='edl'").fetchone():
+        conn.execute((HERE / "edl_schema.local.sql").read_text(encoding="utf-8"))
+        conn.execute("grant usage on schema edl to edl_reader")
+        conn.execute("grant select on all tables in schema edl to edl_reader")
+        conn.commit()
+    return conn
+
+
+def choose_customers(bank: Bank, count: int) -> list[int]:
+    """The demo customer, then individuals and companies spread over the END of the bank's lists.
+
+    The first hundreds of the list are internal users (branch managers, tellers): the bank refuses
+    the details call for most of them. Two list calls for each category.
+    """
+    def tail(category: int) -> list[int]:
+        path = f"/customerManagement/customer/list/{category}"
+        first = bank.get(f"custlist{category}_p1", path, {"pageNum": "1", "pageSize": str(PAGE)})
+        last = int(first.get("noOfPages") or 1)
+        page = first if last == 1 else bank.get(f"custlist{category}_p{last}", path, {"pageNum": str(last), "pageSize": str(PAGE)})
+        rows = (first.get("customer") or [])[len(first.get("customer") or []) // 2:] if last == 1 else page.get("customer") or []
+        return [c["customerId"] for c in rows]
+
+    def spread(ids: list[int], wanted: int) -> list[int]:
+        return ids[:: max(len(ids) // max(wanted, 1), 1)][:wanted]
+
+    firms = spread(tail(2), count // 5)
+    people = spread(tail(1), max(count - 1 - len(firms), 0))
+    return list(dict.fromkeys([KNOWN_CUSTOMER] + people + firms))[:count]
+
+
+def by_reference(items: list, field: str = "accountReference") -> dict:
+    return {str(i.get(field)): i for i in items}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--customers", type=int, default=50)
+    parser.add_argument("--max-calls", type=int, default=800)
+    parser.add_argument("--no-codes", action="store_true")
+    parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
+    parser.add_argument("--refresh", action="store_true")
+    args = parser.parse_args()
+
+    spec = json.loads((HERE / "field_map.json").read_text(encoding="utf-8"))["views"]
+    bank = Bank(args.refresh, args.max_calls)
+    conn = prepare_database()
+
+    codes = [] if args.no_codes else bank.pages("codes", "/referenceData/systemcodes/list", {}, "data")
+    code_ids = {}
+    for row in codes:
+        code_ids.setdefault(row.get("codeName"), row.get("codeId"))
+    views = {name: View(name, spec[name], conn, code_ids) for name in spec}
+    for row in codes:
+        views["SYSTEM_CODES_VIEW"].add({CODES_OP: {}, (CODES_OP, "data[]"): row})
+
+    ids_file = HERE / "customer_ids.txt"  # one id on each line; kept so that a rerun loads the same customers
+    known = ids_file.read_text(encoding="utf-8").split() if ids_file.exists() else []
+    given = list(dict.fromkeys(known + [i for i in re.split(r"[\s,]+", args.ids) if i]))
+    if any(not i.isdigit() for i in given):
+        raise SystemExit("A customer id must be a number.")
+    if given:
+        ids_file.write_text(" ".join(given), encoding="utf-8")
+    customers = list(dict.fromkeys([KNOWN_CUSTOMER] + [int(i) for i in given])) if given else choose_customers(bank, args.customers)
+    for customer in customers:
+        def fill(template: tuple, **names) -> tuple:
+            name, path, query = template
+            return name.format(**names), path.format(**names), {k: v.format(**names) for k, v in query.items()}
+
+        ctx = {op: bank.get(*fill(t, c=customer)) for op, t in PER_CUSTOMER.items()}
+        if not ctx["CBPET0106GetBPDetailsUsingGET"].get("_failed"):
+            views["PARTY_VIEW"].add(ctx)
+        accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
+        if not accounts:
+            continue  # no account: no balance call
+        balances = by_reference(bank.pages(f"bals_{customer}", "/accountManagement/account/balanceList", {"CustomerID": str(customer)}, "accountBalanceList"))
+        for account in accounts:
+            ref = str(account["accountReference"])
+            actx = {ACCOUNT_LIST: {}, (ACCOUNT_LIST, "customerAccountList[]"): account, "account_ref": ref}
+            for op, template in PER_ACCOUNT.items():
+                actx[op] = bank.get(*fill(template, a=ref))
+            mandate = (actx["AMET0316GetAcntDtlsW_POSTUsingGET"].get("mandateHistoryMultirow") or [None])[0]
+            actx[("AMET0316GetAcntDtlsW_POSTUsingGET", "mandateHistoryMultirow[]")] = mandate
+            actx[BALANCE_LIST] = {}
+            actx[(BALANCE_LIST, "accountBalanceList[]")] = balances.get(ref)
+            views["ACCOUNT_VIEW"].add(actx)
+            if ref in balances:
+                views["ACCOUNT_BALANCES_VIEW"].add(actx)
+            if mandate is None:
+                continue  # no account key: its movements cannot be keyed either
+            statement = bank.pages(f"stmt_{ref}", f"/accountManagement/account/CASATransactions/{ref}", STATEMENT, "casaBalanceStatement")
+            history = defaultdict(list)
+            if statement:
+                for item in bank.pages(f"hist_{ref}", f"/accountManagement/account/transactionHistory/{ref}", {}, "transactionHistory"):
+                    history[(item.get("transactionRef"), item.get("debitCreditFlag"), str(item.get("movementAmount")))].append(item)
+            # Oldest first, so that a movement keeps its number when newer rows arrive. The statement is newest first.
+            ordered = sorted(reversed(statement), key=lambda r: str(r.get("transactionDate")))
+            for number, line in enumerate(ordered, start=1):
+                same = history[(line.get("transactionRef"), line.get("debitCreditFlag"), str(line.get("amount")))]
+                mctx = {**actx, STATEMENT_OP: {}, (STATEMENT_OP, "casaBalanceStatement[]"): line,
+                        HISTORY_OP: {}, (HISTORY_OP, "transactionHistory[]"): same.pop() if same else {"entityCode": HEADERS["entity"]}}
+                views["MOVEMENT_VIEW"].add(mctx, {"MOVEMENT_ID": int(mandate["posNum"]) * 1_000_000 + number})
+
+    print(f"calls made: {bank.calls} | calls the bank refused: {len(bank.failed)} {bank.failed[:8]}")
+    for name, view in views.items():
+        if name == "SYSTEM_CODES_VIEW" and args.no_codes:
+            continue
+        filled = sorted({c for row in view.rows.values() for c, v in row.items() if v is not None})
+        print(f"{name}: {len(view.rows)} rows, {len(filled)} columns with a value, checksum {view.write(conn)}"
+              f" | rows left out: {dict(view.skipped)} | values that did not fit: {dict(view.bad)}")
+    conn.commit()
+    conn.close()
+
+
+if __name__ == "__main__":
+    main()

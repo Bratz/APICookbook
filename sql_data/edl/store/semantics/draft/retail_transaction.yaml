@@ -1,0 +1,1847 @@
+version: 0.2.0.dev0
+name: retail_transaction
+datasets:
+- name: BANKER_CHEQUE_VIEW
+  source: edl.banker_cheque_view
+  primary_key:
+  - INTERNAL_TXN_REFERENCE_ID
+  - INTERNAL_TXN_REFERENCE_ID_VAL
+  - PARTY_ID
+  fields:
+  - name: INSTRUMENT_REFERENCE
+    expression:
+      sql: INSTRUMENT_REFERENCE
+    label: Transaction Reference
+    description: Transaction Reference
+    datatype: String
+  - name: INTERNAL_TXN_REFERENCE_ID
+    expression:
+      sql: INTERNAL_TXN_REFERENCE_ID
+    label: Transaction_Pos_id
+    description: Transaction_Pos_id
+    datatype: Integer
+  - name: INTERNAL_TXN_REFERENCE_ID_VAL
+    expression:
+      sql: INTERNAL_TXN_REFERENCE_ID_VAL
+    label: Transaction pos id value
+    description: Transaction pos id value
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    label: Sequence Id
+    description: Sequence Id
+    datatype: Integer
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Transaction Branch Code
+    description: Transaction Branch Code
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Transaction Branch Name
+    description: Transaction Branch Name
+    datatype: String
+  - name: BANKER_CHEQUE_REFERENCE
+    expression:
+      sql: BANKER_CHEQUE_REFERENCE
+    label: Banker Cheque Reference
+    description: Banker Cheque Reference
+    datatype: Integer
+  - name: BANKER_CHEQUE_AMOUNT
+    expression:
+      sql: BANKER_CHEQUE_AMOUNT
+    label: Banker Cheque Amount
+    description: Banker Cheque Amount
+    datatype: Decimal
+  - name: BANKER_CHEQUE_CURRENCY
+    expression:
+      sql: BANKER_CHEQUE_CURRENCY
+    label: Banker Cheque Currency
+    description: Banker Cheque Currency
+    datatype: String
+  - name: BENEFICIARY_NAME
+    expression:
+      sql: BENEFICIARY_NAME
+    label: Beneficiary Name
+    description: Beneficiary Name
+    datatype: String
+  - name: BANKER_CHEQUE_STATUS_VAL
+    expression:
+      sql: BANKER_CHEQUE_STATUS_VAL
+    label: banker cheque status Value
+    description: banker cheque status Value
+    datatype: Integer
+  - name: BANKER_CHEQUE_STATUS_CODE
+    expression:
+      sql: BANKER_CHEQUE_STATUS_CODE
+    label: banker cheque status Code
+    description: banker cheque status Code
+    datatype: Decimal
+  - name: BANKER_CHEQUE_ISSUE_DATE
+    expression:
+      sql: BANKER_CHEQUE_ISSUE_DATE
+    label: Banker Cheque issue Date
+    description: Banker Cheque issue Date
+    datatype: DateTime
+  - name: PURCHASER_NAME
+    expression:
+      sql: PURCHASER_NAME
+    label: Purchaser Name
+    description: Purchaser Name
+    datatype: String
+  - name: MODE_OF_PURCHASE_VAL
+    expression:
+      sql: MODE_OF_PURCHASE_VAL
+    label: Mode of Purchase Value
+    description: Mode of Purchase Value
+    datatype: Integer
+  - name: MODE_OF_PURCHASE_CODE
+    expression:
+      sql: MODE_OF_PURCHASE_CODE
+    label: Mode of Purchase Code
+    description: Mode of Purchase Code
+    datatype: Decimal
+  - name: ACCOUNT_REFERENCE_FOR_DEBIT
+    expression:
+      sql: ACCOUNT_REFERENCE_FOR_DEBIT
+    label: Account_Reference_for_Debit
+    description: Account_Reference_for_Debit
+    datatype: String
+  - name: ACNT_POS_TYP_VAL
+    expression:
+      sql: ACNT_POS_TYP_VAL
+    label: account pos type value
+    description: account pos type value
+    datatype: Integer
+  - name: ACNT_POS_TYP_CODE
+    expression:
+      sql: ACNT_POS_TYP_CODE
+    label: account pos type code
+    description: account pos type code
+    datatype: Decimal
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: account pos id
+    datatype: Integer
+  - name: PAID_DATE
+    expression:
+      sql: PAID_DATE
+    label: Paid date
+    description: Paid date
+    datatype: DateTime
+  - name: CANCELLED_DATE
+    expression:
+      sql: CANCELLED_DATE
+    label: cancelled date
+    description: cancelled date
+    datatype: DateTime
+  - name: REVALIDATED_DATE
+    expression:
+      sql: REVALIDATED_DATE
+    label: Revalidated Date
+    description: Revalidated Date
+    datatype: DateTime
+  - name: ISSUE_CHARGES
+    expression:
+      sql: ISSUE_CHARGES
+    label: Issue charges
+    description: Issue charges
+    datatype: Decimal
+  - name: CANCEL_CHARGES
+    expression:
+      sql: CANCEL_CHARGES
+    label: Cancel charges
+    description: Cancel charges
+    datatype: Decimal
+  - name: REVALIDATION_CHARGES
+    expression:
+      sql: REVALIDATION_CHARGES
+    label: Revalidation Charges
+    description: Revalidation Charges
+    datatype: Decimal
+  - name: MODE_OF_PAYMENT_VAL
+    expression:
+      sql: MODE_OF_PAYMENT_VAL
+    label: Mode of Payment Value
+    description: Mode of Payment Value
+    datatype: Integer
+  - name: MODE_OF_PAYMENT_CODE
+    expression:
+      sql: MODE_OF_PAYMENT_CODE
+    label: Mode of Payment Code
+    description: Mode of Payment Code
+    datatype: Decimal
+  - name: KYC_REFERENCE
+    expression:
+      sql: KYC_REFERENCE
+    label: KYC reference
+    description: KYC reference
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: party id
+    description: party id
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Party Name
+    description: Party Name
+    datatype: String
+  - name: BANKER_CHEUE_PRINTED_REFERENCE
+    expression:
+      sql: BANKER_CHEUE_PRINTED_REFERENCE
+    label: Banker cheque printed reference
+    description: Banker cheque printed reference
+    datatype: Integer
+  - name: INPUT_USER_REFERECE
+    expression:
+      sql: INPUT_USER_REFERECE
+    label: input user reference
+    description: input user reference
+    datatype: Integer
+  - name: INSTRUMENT_TYPE_VAL
+    expression:
+      sql: INSTRUMENT_TYPE_VAL
+    label: Instrument type value
+    description: Instrument type value
+    datatype: Integer
+  - name: INSTRUMENT_TYPE_CODE
+    expression:
+      sql: INSTRUMENT_TYPE_CODE
+    label: Instrument Type code
+    description: Instrument Type code
+    datatype: Decimal
+  - name: AUTHORIZER_REFERENCE
+    expression:
+      sql: AUTHORIZER_REFERENCE
+    label: Authorizer Reference
+    description: Authorizer Reference
+    datatype: Integer
+  - name: TRANSACTION_PURPOSE
+    expression:
+      sql: TRANSACTION_PURPOSE
+    label: Transaction purpose
+    description: Transaction purpose
+    datatype: Integer
+  - name: BANK_TYPE_CODE
+    expression:
+      sql: BANK_TYPE_CODE
+    label: Bank Type Code
+    description: Bank Type Code
+    datatype: Decimal
+  - name: ON_ACCOUNT_OF_CODE
+    expression:
+      sql: ON_ACCOUNT_OF_CODE
+    label: On account of Code
+    description: On account of Code
+    datatype: Decimal
+  - name: TRADAING_RESTRICTION_VAL
+    expression:
+      sql: TRADAING_RESTRICTION_VAL
+    label: Trading Restriction Value
+    description: Trading Restriction Value
+    datatype: Integer
+  - name: TRADAING_RESTRICTION_CODE
+    expression:
+      sql: TRADAING_RESTRICTION_CODE
+    label: Trading Restriction Code
+    description: Trading Restriction Code
+    datatype: Decimal
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: REMIT_REFERENCE
+    expression:
+      sql: REMIT_REFERENCE
+    label: Remit reference
+    description: Remit reference
+    datatype: String
+  - name: PAYMENT_ACCOUNT_REFERENCE
+    expression:
+      sql: PAYMENT_ACCOUNT_REFERENCE
+    label: Payment account Reference
+    description: Payment account Reference
+    datatype: String
+  - name: ISSUED_BY
+    expression:
+      sql: ISSUED_BY
+    label: issued by
+    description: issued by
+    datatype: String
+  - name: LEAF_STAT_VAL
+    expression:
+      sql: LEAF_STAT_VAL
+    label: leaf status value
+    description: leaf status value
+    datatype: Integer
+  - name: LEAF_STAT_CODE
+    expression:
+      sql: LEAF_STAT_CODE
+    label: leaf status code
+    description: leaf status code
+    datatype: Decimal
+  - name: EXPIRY_DATE
+    expression:
+      sql: EXPIRY_DATE
+    label: expiry date
+    description: expiry date
+    datatype: DateTime
+  - name: DATE_OF_DEAF_TRANSFER
+    expression:
+      sql: DATE_OF_DEAF_TRANSFER
+    datatype: DateTime
+  - name: REVERSAL_REASON
+    expression:
+      sql: REVERSAL_REASON
+    datatype: String
+- name: CARD_PAYMENTS_VIEW
+  source: edl.card_payments_view
+  primary_key:
+  - TXN_POS_ID
+  - TXN_POS_TYPE
+  fields:
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: Account_number
+    description: Account_number
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: customer CIF number
+    description: customer CIF number
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: account pos id
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: account pos type
+    description: account pos type
+    datatype: Integer
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: transaction pos id
+    description: transaction pos id
+    datatype: Integer
+  - name: TXN_POS_TYPE
+    expression:
+      sql: TXN_POS_TYPE
+    label: transaction pos type
+    description: transaction pos type
+    datatype: Integer
+  - name: SUB_ACNT_ID
+    expression:
+      sql: SUB_ACNT_ID
+    label: sub account id
+    description: sub account id
+    datatype: Integer
+  - name: CARD_TYPE
+    expression:
+      sql: CARD_TYPE
+    label: card type
+    description: card type
+    datatype: Integer
+  - name: CARD_NUMBER
+    expression:
+      sql: CARD_NUMBER
+    label: Card Number
+    description: Card Number
+    datatype: String
+  - name: CARD_REF_NUMBER
+    expression:
+      sql: CARD_REF_NUMBER
+    label: Card reference Number
+    description: Card reference Number
+    datatype: String
+  - name: PAYMENT_MODE
+    expression:
+      sql: PAYMENT_MODE
+    label: Payment Mode
+    description: Payment Mode
+    datatype: Integer
+  - name: PAYMENT_AMOUNT
+    expression:
+      sql: PAYMENT_AMOUNT
+    label: Payment amount
+    description: Payment amount
+    datatype: Decimal
+  - name: PAYMENT_CURRENCY
+    expression:
+      sql: PAYMENT_CURRENCY
+    label: Payment currency
+    description: Payment currency
+    datatype: String
+  - name: PAYMENT_DATE
+    expression:
+      sql: PAYMENT_DATE
+    label: Payment date
+    description: Payment date
+    datatype: DateTime
+  - name: NARRATIVE
+    expression:
+      sql: NARRATIVE
+    label: Descripton
+    description: Descripton
+    datatype: String
+  - name: SOURCE_OF_FUNDS
+    expression:
+      sql: SOURCE_OF_FUNDS
+    label: source of funds
+    description: source of funds
+    datatype: Integer
+  - name: SERVICE_MODE
+    expression:
+      sql: SERVICE_MODE
+    label: Service Mode
+    description: Service Mode
+    datatype: Integer
+  - name: ID_TYPE
+    expression:
+      sql: ID_TYPE
+    label: Identification Type
+    description: Identification Type
+    datatype: Integer
+  - name: ID_REFERENCE
+    expression:
+      sql: ID_REFERENCE
+    label: ID reference number
+    description: ID reference number
+    datatype: String
+  - name: CUSTOMER_NAME
+    expression:
+      sql: CUSTOMER_NAME
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: RELATIONSHIP_TYPE
+    expression:
+      sql: RELATIONSHIP_TYPE
+    label: Relationship Type
+    description: Relationship Type of the transactor with account
+    datatype: Integer
+  - name: TXN_DTL
+    expression:
+      sql: TXN_DTL
+    label: Transaction details
+    description: Transaction details
+    datatype: String
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status
+    description: status
+    datatype: Integer
+  - name: MOBILE_NUMBER
+    expression:
+      sql: MOBILE_NUMBER
+    label: Mobile Number
+    description: Mobile Number
+    datatype: String
+  - name: EXCHNG_RATE
+    expression:
+      sql: EXCHNG_RATE
+    label: Exchange Rate
+    description: Exchange Rate
+    datatype: Decimal
+  - name: TRGT_AMT
+    expression:
+      sql: TRGT_AMT
+    label: Target amount
+    description: Target amount
+    datatype: Decimal
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Dm Last updated date
+    description: Dm Last updated date
+    datatype: DateTime
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+- name: CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW
+  source: edl.cash_transactions_denomination_details_view
+  primary_key:
+  - INTERNAL_TXN_REREFERENCE
+  - INTERNAL_TXN_REFERENCE_ID
+  fields:
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: Account Number
+    description: account number
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: customer CIF number
+    datatype: Integer
+  - name: CASH_TRANSACTION_AMOUNT
+    expression:
+      sql: CASH_TRANSACTION_AMOUNT
+    label: Cash transaction amount
+    description: Cash transaction amount
+    datatype: Decimal
+  - name: TRANSACTION_NET_AMOUNT
+    expression:
+      sql: TRANSACTION_NET_AMOUNT
+    label: transaction net amount
+    description: transaction net amount
+    datatype: Decimal
+  - name: TRANSACTON_VALUE_DATE
+    expression:
+      sql: TRANSACTON_VALUE_DATE
+    label: transaction value date
+    description: transaction value date
+    datatype: DateTime
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: transaction date
+    description: transaction date
+    datatype: DateTime
+  - name: TRANSACTION_TIME
+    expression:
+      sql: TRANSACTION_TIME
+    label: transaction time
+    description: transaction time
+    datatype: Integer
+  - name: TRANSACTION_CREATED_BY
+    expression:
+      sql: TRANSACTION_CREATED_BY
+    label: transaction created by
+    description: transaction created by
+    datatype: Integer
+  - name: TRANSACTION_AUTHORISED_BY
+    expression:
+      sql: TRANSACTION_AUTHORISED_BY
+    label: trasaction authorised by
+    description: trasaction authorised by
+    datatype: Integer
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    label: transaction reference
+    description: transaction reference
+    datatype: String
+  - name: INTERNAL_TXN_REREFERENCE
+    expression:
+      sql: INTERNAL_TXN_REREFERENCE
+    label: internal transaction reference
+    description: internal transaction reference
+    datatype: Integer
+  - name: INTERNAL_TXN_REFERENCE_ID
+    expression:
+      sql: INTERNAL_TXN_REFERENCE_ID
+    label: internal transaction reference id
+    description: internal transaction reference id
+    datatype: Integer
+  - name: TRANSACTION_CURRENCY
+    expression:
+      sql: TRANSACTION_CURRENCY
+    label: Transaction currency
+    description: Transaction currency
+    datatype: String
+  - name: CASH_DENOMINATION
+    expression:
+      sql: CASH_DENOMINATION
+    label: cash denomination
+    description: cash denomination
+    datatype: Decimal
+  - name: DENOMINATION_UNITS
+    expression:
+      sql: DENOMINATION_UNITS
+    label: denomination units
+    description: denomination units
+    datatype: Integer
+  - name: DENOMINATION_AMOUNT
+    expression:
+      sql: DENOMINATION_AMOUNT
+    label: Denomination Amount
+    description: Denomination Amount
+    datatype: Decimal
+  - name: CASH_DENOMINATION_TYPE_CODE
+    expression:
+      sql: CASH_DENOMINATION_TYPE_CODE
+    label: cash denomination type code
+    description: cash denomination type code
+    datatype: Integer
+  - name: CASH_DENOMINATION_TYPE_VAL
+    expression:
+      sql: CASH_DENOMINATION_TYPE_VAL
+    label: cash denomination type cvalue
+    description: cash denomination type cvalue
+    datatype: Integer
+  - name: TELLER_NUMBER
+    expression:
+      sql: TELLER_NUMBER
+    label: teller number
+    description: teller number
+    datatype: Integer
+  - name: TELLER_NAME
+    expression:
+      sql: TELLER_NAME
+    label: teller name
+    description: teller name
+    datatype: String
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last modified date
+    description: Last modified date
+    datatype: DateTime
+  - name: CHARGE_AMOUNT
+    expression:
+      sql: CHARGE_AMOUNT
+    label: charge amount
+    description: charge amount
+    datatype: Decimal
+- name: CAS_CARD_TRANSACTIONS_VIEW
+  source: edl.cas_card_transactions_view
+  primary_key:
+  - SEQ_ID
+  fields:
+  - name: ACCOUNT_NUMBER
+    expression:
+      sql: ACCOUNT_NUMBER
+    datatype: String
+  - name: CHANNEL_TYPE
+    expression:
+      sql: CHANNEL_TYPE
+    datatype: String
+  - name: CR_DR_FLG
+    expression:
+      sql: CR_DR_FLG
+    datatype: Integer
+  - name: CR_DR_FLG_VAL
+    expression:
+      sql: CR_DR_FLG_VAL
+    datatype: Integer
+  - name: PARTICULARS
+    expression:
+      sql: PARTICULARS
+    datatype: String
+  - name: CBS_AMOUNT
+    expression:
+      sql: CBS_AMOUNT
+    datatype: Decimal
+  - name: RRN
+    expression:
+      sql: RRN
+    datatype: String
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    datatype: DateTime
+  - name: POST_DATE
+    expression:
+      sql: POST_DATE
+    datatype: DateTime
+  - name: ENTRY_DATE
+    expression:
+      sql: ENTRY_DATE
+    datatype: DateTime
+  - name: GL_ACNT
+    expression:
+      sql: GL_ACNT
+    datatype: Integer
+  - name: GL_ACNT_NAME
+    expression:
+      sql: GL_ACNT_NAME
+    datatype: String
+  - name: TXN_DT
+    expression:
+      sql: TXN_DT
+    datatype: DateTime
+  - name: ATM_ID
+    expression:
+      sql: ATM_ID
+    datatype: String
+  - name: TXN_TIME
+    expression:
+      sql: TXN_TIME
+    datatype: String
+  - name: STAN
+    expression:
+      sql: STAN
+    datatype: String
+  - name: AUTH_CD
+    expression:
+      sql: AUTH_CD
+    datatype: String
+  - name: CARD_NO
+    expression:
+      sql: CARD_NO
+    datatype: String
+  - name: TXN_AMT
+    expression:
+      sql: TXN_AMT
+    datatype: Decimal
+  - name: GL_ACNT_BLNC
+    expression:
+      sql: GL_ACNT_BLNC
+    datatype: Decimal
+  - name: EXCEPTION_REMARKS
+    expression:
+      sql: EXCEPTION_REMARKS
+    datatype: String
+  - name: CRNCY_CD
+    expression:
+      sql: CRNCY_CD
+    datatype: String
+  - name: CBS_UNIQUE_NO
+    expression:
+      sql: CBS_UNIQUE_NO
+    datatype: String
+  - name: AUTO_REVERSAL_FLAG
+    expression:
+      sql: AUTO_REVERSAL_FLAG
+    datatype: Decimal
+  - name: AUTO_REVERSAL_AMOUNT
+    expression:
+      sql: AUTO_REVERSAL_AMOUNT
+    datatype: Decimal
+  - name: GL_BRANCH_CODE
+    expression:
+      sql: GL_BRANCH_CODE
+    datatype: Decimal
+  - name: BR_CODE
+    expression:
+      sql: BR_CODE
+    datatype: Decimal
+  - name: CHARGE_REF
+    expression:
+      sql: CHARGE_REF
+    datatype: Integer
+  - name: TID
+    expression:
+      sql: TID
+    datatype: String
+  - name: DM_LSTUPDDT
+    expression:
+      sql: DM_LSTUPDDT
+    datatype: DateTime
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    datatype: Integer
+  - name: GL_PRODUCT_ID
+    expression:
+      sql: GL_PRODUCT_ID
+    datatype: Integer
+  - name: GL_ACNT_1
+    expression:
+      sql: GL_ACNT_1
+    datatype: String
+  - name: MCC
+    expression:
+      sql: MCC
+    datatype: String
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    datatype: Integer
+- name: EXCEPTION_TRANSACTIONS_VIEW
+  source: edl.exception_transactions_view
+  primary_key:
+  - CHNL_TRANSACTION_ID
+  fields:
+  - name: ACCOUNT
+    expression:
+      sql: ACCOUNT
+    label: Account
+    description: Account
+    datatype: String
+  - name: ACCOUNT_NAME
+    expression:
+      sql: ACCOUNT_NAME
+    label: Account name
+    description: Account name
+    datatype: String
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: Account Number
+    description: Account Number
+    datatype: String
+  - name: AUTHORIZER_NAME
+    expression:
+      sql: AUTHORIZER_NAME
+    label: Authorizer Name
+    description: Authorizer Name
+    datatype: String
+  - name: CHNL_TRANSACTION_ID
+    expression:
+      sql: CHNL_TRANSACTION_ID
+    label: channel transaction id
+    description: channel transaction id
+    datatype: Integer
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    label: created by
+    description: created by
+    datatype: Decimal
+  - name: CREATED_DATE
+    expression:
+      sql: CREATED_DATE
+    label: created date
+    description: created date
+    datatype: DateTime
+  - name: CREATED_NAME
+    expression:
+      sql: CREATED_NAME
+    label: created name
+    description: created name
+    datatype: String
+  - name: CREATE_DATE
+    expression:
+      sql: CREATE_DATE
+    label: create date
+    description: create date
+    datatype: String
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    label: customer reference
+    description: customer reference
+    datatype: String
+  - name: CUST_NAME
+    expression:
+      sql: CUST_NAME
+    label: customer name
+    description: customer name
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: Decimal
+  - name: EXCEPTION_DESCRIPTION
+    expression:
+      sql: EXCEPTION_DESCRIPTION
+    label: EXCEPTION DESCRIPTION
+    description: EXCEPTION DESCRIPTION
+    datatype: String
+  - name: EXCEPTION_ID
+    expression:
+      sql: EXCEPTION_ID
+    label: EXCEPTION ID
+    description: EXCEPTION ID
+    datatype: String
+  - name: EXCEPTION_TYPE
+    expression:
+      sql: EXCEPTION_TYPE
+    label: EXCEPTION TYPE
+    description: EXCEPTION TYPE
+    datatype: Integer
+  - name: HOST_ID
+    expression:
+      sql: HOST_ID
+    label: HOST ID
+    description: HOST ID
+    datatype: Integer
+  - name: HOST_TRANSACTION_ID
+    expression:
+      sql: HOST_TRANSACTION_ID
+    label: HOST TRANSACTION ID
+    description: HOST TRANSACTION ID
+    datatype: String
+  - name: HOST_TRANSACTION_REF_NO
+    expression:
+      sql: HOST_TRANSACTION_REF_NO
+    label: HOST TRANSACTION REF NO
+    description: HOST TRANSACTION REF NO
+    datatype: String
+  - name: INITIATED_PARTY_ID
+    expression:
+      sql: INITIATED_PARTY_ID
+    label: INITIATED PARTY ID
+    description: INITIATED PARTY ID
+    datatype: String
+  - name: INITIATED_PARTY_NAME
+    expression:
+      sql: INITIATED_PARTY_NAME
+    label: INITIATED PARTY NAME
+    description: INITIATED PARTY NAME
+    datatype: String
+  - name: INITIATING_CHANNEL
+    expression:
+      sql: INITIATING_CHANNEL
+    label: INITIATING CHANNEL
+    description: INITIATING CHANNEL
+    datatype: Integer
+  - name: INITIATING_IP_ADDRESS
+    expression:
+      sql: INITIATING_IP_ADDRESS
+    label: INITIATING IP ADDRESS
+    description: INITIATING IP ADDRESS
+    datatype: String
+  - name: INITIATING_MODE_ID
+    expression:
+      sql: INITIATING_MODE_ID
+    label: INITIATING MODE ID
+    description: INITIATING MODE ID
+    datatype: Integer
+  - name: INITIATING_MODE_VAL
+    expression:
+      sql: INITIATING_MODE_VAL
+    label: INITIATING MODE VAL
+    description: INITIATING MODE VAL
+    datatype: Integer
+  - name: MODIFIED_BY
+    expression:
+      sql: MODIFIED_BY
+    label: MODIFIED BY
+    description: MODIFIED BY
+    datatype: Decimal
+  - name: MODIFIED_DATE
+    expression:
+      sql: MODIFIED_DATE
+    label: MODIFIED DATE
+    description: MODIFIED DATE
+    datatype: DateTime
+  - name: MODIFIED_NAME
+    expression:
+      sql: MODIFIED_NAME
+    label: MODIFIED NAME
+    description: MODIFIED NAME
+    datatype: String
+  - name: PORTFOLIO_REFERENCE
+    expression:
+      sql: PORTFOLIO_REFERENCE
+    label: PORTFOLIO REFERENCE
+    description: PORTFOLIO REFERENCE
+    datatype: String
+  - name: PRIORITY_TXN_NUMBER
+    expression:
+      sql: PRIORITY_TXN_NUMBER
+    label: PRIORITY TXN NUMBER
+    description: PRIORITY TXN NUMBER
+    datatype: Integer
+  - name: PRODUCT
+    expression:
+      sql: PRODUCT
+    label: PRODUCT
+    description: PRODUCT
+    datatype: String
+  - name: QUEUE_ID
+    expression:
+      sql: QUEUE_ID
+    label: QUEUE ID
+    description: QUEUE ID
+    datatype: Integer
+  - name: REASSIGNED_BY
+    expression:
+      sql: REASSIGNED_BY
+    label: REASSIGNED BY
+    description: REASSIGNED BY
+    datatype: Decimal
+  - name: REASSIGNED_BY_NAME
+    expression:
+      sql: REASSIGNED_BY_NAME
+    label: REASSIGNED BY NAME
+    description: REASSIGNED BY NAME
+    datatype: String
+  - name: REASSIGNED_DATE
+    expression:
+      sql: REASSIGNED_DATE
+    label: REASSIGNED DATE
+    description: REASSIGNED DATE
+    datatype: DateTime
+  - name: REASSIGNED_TO
+    expression:
+      sql: REASSIGNED_TO
+    label: REASSIGNED TO
+    description: REASSIGNED TO
+    datatype: Decimal
+  - name: REASSIGNED_TO_NAME
+    expression:
+      sql: REASSIGNED_TO_NAME
+    label: REASSIGNED TO NAME
+    description: REASSIGNED TO NAME
+    datatype: String
+  - name: REASSIGN_REMARKS
+    expression:
+      sql: REASSIGN_REMARKS
+    label: REASSIGN REMARKS
+    description: REASSIGN REMARKS
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: REMARKS
+    description: REMARKS
+    datatype: String
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: STATUS CODE
+    description: STATUS CODE
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: STATUS VAL
+    description: STATUS VAL
+    datatype: Integer
+  - name: TRANSACTION_CODE
+    expression:
+      sql: TRANSACTION_CODE
+    label: TRANSACTION CODE
+    description: TRANSACTION CODE
+    datatype: Integer
+  - name: TXN_AMT
+    expression:
+      sql: TXN_AMT
+    label: TXN AMT
+    description: TXN AMT
+    datatype: Decimal
+  - name: TXN_AMT_IN_BASE
+    expression:
+      sql: TXN_AMT_IN_BASE
+    label: TXN AMT IN BASE
+    description: TXN AMT IN BASE
+    datatype: Decimal
+  - name: TXN_CURR
+    expression:
+      sql: TXN_CURR
+    label: TXN CURR
+    description: TXN CURR
+    datatype: String
+  - name: TXN_CURR_IN_BASE
+    expression:
+      sql: TXN_CURR_IN_BASE
+    label: TXN CURR IN BASE
+    description: TXN CURR IN BASE
+    datatype: String
+  - name: TXN_DESCRIPTION
+    expression:
+      sql: TXN_DESCRIPTION
+    label: TXN DESCRIPTION
+    description: TXN DESCRIPTION
+    datatype: String
+  - name: VERSION_NO
+    expression:
+      sql: VERSION_NO
+    label: VERSION NO
+    description: VERSION NO
+    datatype: Integer
+- name: TRANSACTOR_DETAILS_VIEW
+  source: edl.transactor_details_view
+  primary_key:
+  - TRANSACTOR_ID
+  fields:
+  - name: TRANSACTOR_ID
+    expression:
+      sql: TRANSACTOR_ID
+    label: Transactor id
+    description: Transactor id
+    datatype: Integer
+  - name: TRANSACTION_ID
+    expression:
+      sql: TRANSACTION_ID
+    label: Transaction id Internal
+    description: Transaction id Internal
+    datatype: String
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: txn pos id
+    description: txn pos id
+    datatype: Integer
+  - name: TXN_POS_TYP
+    expression:
+      sql: TXN_POS_TYP
+    label: txn poa rypw
+    description: txn poa rypw
+    datatype: Integer
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: Account number
+    description: Account number
+    datatype: String
+  - name: TXN_POS_TYP_CODE
+    expression:
+      sql: TXN_POS_TYP_CODE
+    label: Txn pos type code
+    description: Txn pos type code
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Party id
+    datatype: Integer
+  - name: SERVICE_MODE_VAL
+    expression:
+      sql: SERVICE_MODE_VAL
+    label: service mode value
+    description: service mode value
+    datatype: Integer
+  - name: SERVICE_MODE_CODE
+    expression:
+      sql: SERVICE_MODE_CODE
+    label: service mode code
+    description: service mode code
+    datatype: Integer
+  - name: IDENTIFICATION_TYPE
+    expression:
+      sql: IDENTIFICATION_TYPE
+    label: identification type
+    description: identification type
+    datatype: Integer
+  - name: IDENTIFICATION_TYPE_NUMBER
+    expression:
+      sql: IDENTIFICATION_TYPE_NUMBER
+    label: identification type number
+    description: identification type number
+    datatype: String
+  - name: TRANSACTION_PURPOSE_VAL
+    expression:
+      sql: TRANSACTION_PURPOSE_VAL
+    label: transaction puprose value
+    description: transaction puprose value
+    datatype: Integer
+  - name: TRANSACTION_PURPOSE_CODE
+    expression:
+      sql: TRANSACTION_PURPOSE_CODE
+    label: transaction purpose code
+    description: transaction purpose code
+    datatype: Integer
+  - name: IDENTIFICATION_TYPE_CODE
+    expression:
+      sql: IDENTIFICATION_TYPE_CODE
+    label: Identification type code
+    description: Identification type code
+    datatype: Integer
+  - name: RELATIONSHIP_TYPE_VAL
+    expression:
+      sql: RELATIONSHIP_TYPE_VAL
+    label: Relationship type value
+    description: Relationship type value
+    datatype: Integer
+  - name: RELATIONSHIP_TYPE_CODE
+    expression:
+      sql: RELATIONSHIP_TYPE_CODE
+    label: Relationship type code
+    description: Relationship type code
+    datatype: Integer
+  - name: TRANSACTOR_NAME
+    expression:
+      sql: TRANSACTOR_NAME
+    label: Transactor Name
+    description: Transactor Name
+    datatype: String
+  - name: NATIONALITY_NUMBER
+    expression:
+      sql: NATIONALITY_NUMBER
+    label: Nationality Number
+    description: Nationality Number
+    datatype: String
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+  - name: FEE_PACKAGE_NAME
+    expression:
+      sql: FEE_PACKAGE_NAME
+    label: Fee package name
+    description: Fee package name
+    datatype: String
+  - name: STATEMENT_NARATIVE
+    expression:
+      sql: STATEMENT_NARATIVE
+    label: Statement Narrative
+    description: Statement Narrative
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Dm Last updated date
+    description: Dm Last updated date
+    datatype: DateTime
+  - name: NATIONALITY
+    expression:
+      sql: NATIONALITY
+    label: Nationality
+    description: Nationality
+    datatype: String
+  - name: NATIONALITY_CODE
+    expression:
+      sql: NATIONALITY_CODE
+    label: Nationality Code
+    description: Nationality Code
+    datatype: Integer
+- name: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  source: edl.transfer_transactions_details_view
+  primary_key:
+  - TRANSACTION_TYPE_INTERNAL_VAL
+  - TRANSATION_ID_INTERNAL
+  fields:
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    label: Transaction Reference
+    description: Transaction Reference (Main Transaction Reference)
+    datatype: String
+  - name: TRANSACTION_TYPE_INTERNAL_VAL
+    expression:
+      sql: TRANSACTION_TYPE_INTERNAL_VAL
+    label: Transaction type Internal Value
+    description: Transaction type Internal Value
+    datatype: Integer
+  - name: TRANSACTION_TYPE_INTERNAL_CODE
+    expression:
+      sql: TRANSACTION_TYPE_INTERNAL_CODE
+    label: Transaction type Internal Code
+    description: Transaction type Internal Code
+    datatype: Decimal
+  - name: TRANSATION_ID_INTERNAL
+    expression:
+      sql: TRANSATION_ID_INTERNAL
+    label: Transaction id Internal
+    description: Transaction id Internal
+    datatype: Integer
+  - name: ENTRY_ID
+    expression:
+      sql: ENTRY_ID
+    label: Entry id
+    description: entry id
+    datatype: Integer
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: Account Number
+    description: Account Number
+    datatype: String
+  - name: ACCOUNT_NAME
+    expression:
+      sql: ACCOUNT_NAME
+    label: Account Name
+    description: Account Name
+    datatype: String
+  - name: ACCOUNT_TYPE_INTERNAL_VAL
+    expression:
+      sql: ACCOUNT_TYPE_INTERNAL_VAL
+    label: Account Type Internal Value
+    description: Account Type Internal Value
+    datatype: Integer
+  - name: ACCOUNT_TYPE_INTERNAL_CODE
+    expression:
+      sql: ACCOUNT_TYPE_INTERNAL_CODE
+    label: Account Type Internal Code
+    description: Account Type Internal Code
+    datatype: Decimal
+  - name: ACCOUNT_REFERENCE_INTERNAL
+    expression:
+      sql: ACCOUNT_REFERENCE_INTERNAL
+    label: Account Reference Internal
+    description: Account Reference Internal
+    datatype: Integer
+  - name: DEBIT_CREDIT_FLAG_VAL
+    expression:
+      sql: DEBIT_CREDIT_FLAG_VAL
+    label: Debit credit flag value
+    description: Debit credit flag value
+    datatype: Integer
+  - name: DEBIT_CREDIT_FLAG_CODE
+    expression:
+      sql: DEBIT_CREDIT_FLAG_CODE
+    label: Debit credit flag code
+    description: Debit credit flag code
+    datatype: Decimal
+  - name: ACCOUNT_CURRENCY
+    expression:
+      sql: ACCOUNT_CURRENCY
+    label: Account Currency
+    description: Account Currency
+    datatype: String
+  - name: TRANSACTION_CURRENCY
+    expression:
+      sql: TRANSACTION_CURRENCY
+    label: Transaction currency
+    description: Transaction Currency
+    datatype: String
+  - name: TRANSACTION_AMOUNT
+    expression:
+      sql: TRANSACTION_AMOUNT
+    label: Transaction Amount
+    description: Transaction Amount
+    datatype: Decimal
+  - name: EXCHANGE_RATE
+    expression:
+      sql: EXCHANGE_RATE
+    label: Exchange Rate
+    description: Exchange Rate used for Conversion
+    datatype: Decimal
+  - name: POSTED_AMOUNT
+    expression:
+      sql: POSTED_AMOUNT
+    label: Posted amount
+    description: Transaction Amount in Account Currency
+    datatype: Decimal
+  - name: CHEQUE_NUMBER
+    expression:
+      sql: CHEQUE_NUMBER
+    label: cheque number
+    description: Cheque Numebr used for Debit (Applicable only for Debits)
+    datatype: String
+  - name: CHEQUE_DATE
+    expression:
+      sql: CHEQUE_DATE
+    label: Cheque date
+    description: Cheque Date
+    datatype: DateTime
+  - name: STATEMENT_NARRATIVE_INPUTBY_USER
+    expression:
+      sql: STATEMENT_NARRATIVE_INPUTBY_USER
+    label: Statement Narrative Input by User
+    description: Statement Narratvie provided by Customer for the Transaction
+    datatype: String
+  - name: TRANACTION_DATE
+    expression:
+      sql: TRANACTION_DATE
+    label: Transaction date
+    description: Transaction date
+    datatype: DateTime
+  - name: EVENT_STATUS_VAL
+    expression:
+      sql: EVENT_STATUS_VAL
+    label: event status value
+    description: event status value
+    datatype: Integer
+  - name: EVENT_STATUS_CODE
+    expression:
+      sql: EVENT_STATUS_CODE
+    label: event status code
+    description: event status code
+    datatype: Decimal
+  - name: COMPONENT_TYPE_VAL
+    expression:
+      sql: COMPONENT_TYPE_VAL
+    label: Component type Value
+    description: Component type Value
+    datatype: Integer
+  - name: COMPONENT_TYPE_CODE
+    expression:
+      sql: COMPONENT_TYPE_CODE
+    label: Component type code
+    description: Component Code - Internal
+    datatype: Decimal
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: Account pos id
+    description: Account pos id
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: account pos type
+    description: account pos type
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: account sub id
+    description: account sub id
+    datatype: Integer
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Branch Number
+    description: Branch Number
+    datatype: String
+  - name: ORIGINATING_BRANCH_ID
+    expression:
+      sql: ORIGINATING_BRANCH_ID
+    label: originating Branch Number
+    description: originating Branch Number
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: REFERENCE_NUMBER
+    expression:
+      sql: REFERENCE_NUMBER
+    label: Reference Number
+    description: Reference Number
+    datatype: String
+  - name: TRANSACTION_STATUS_VAL
+    expression:
+      sql: TRANSACTION_STATUS_VAL
+    label: Transaction Status Value
+    description: Transaction Status Value
+    datatype: Integer
+  - name: TRANSACTION_STATUS_CODE
+    expression:
+      sql: TRANSACTION_STATUS_CODE
+    label: Transaction Status Code
+    description: Transaction Status Code
+    datatype: Integer
+  - name: RLTD_TXN_REF
+    expression:
+      sql: RLTD_TXN_REF
+    label: related transaction reference
+    description: related transaction reference
+    datatype: String
+  - name: RESPONDED_DATE
+    expression:
+      sql: RESPONDED_DATE
+    label: responded date
+    description: responded date
+    datatype: DateTime
+- name: TRANSFER_TRANSACTIONS_MASTER_VIEW
+  source: edl.transfer_transactions_master_view
+  primary_key:
+  - TRANSACTION_TYPE_INTERNAL_VAL
+  - TRANSATION_ID_INTERNAL
+  fields:
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    label: Transaction Reference
+    description: Extenal Reference generated for the Transaction (PosType_Posid concatinated)
+    datatype: String
+  - name: TRANSACTION_TYPE_INTERNAL_VAL
+    expression:
+      sql: TRANSACTION_TYPE_INTERNAL_VAL
+    label: Transaction type internal Value
+    description: Transaction type internal Value
+    datatype: Integer
+  - name: TRANSACTION_TYPE_INTERNAL_CODE
+    expression:
+      sql: TRANSACTION_TYPE_INTERNAL_CODE
+    label: Transaction type internal Code
+    description: Transaction type internal Code
+    datatype: Decimal
+  - name: TRANSATION_ID_INTERNAL
+    expression:
+      sql: TRANSATION_ID_INTERNAL
+    label: Transaction id Internal
+    description: Transaction_Reference_Generated Interna use (Txn_Pos_id)
+    datatype: Integer
+  - name: PARTY_REFERENCE_OF_SENDER
+    expression:
+      sql: PARTY_REFERENCE_OF_SENDER
+    label: Party reference of sender
+    description: Party Reference for the Order
+    datatype: String
+  - name: FILE_REFERENCE
+    expression:
+      sql: FILE_REFERENCE
+    label: file reference
+    description: File Reference - Applicable for the Bulk Transfers uploaded through File
+    datatype: String
+  - name: EXTERNAL_REFERENCE
+    expression:
+      sql: EXTERNAL_REFERENCE
+    label: external reference
+    description: External Referecne recived from the Customer
+    datatype: String
+  - name: TRANACTION_DATE
+    expression:
+      sql: TRANACTION_DATE
+    label: transaction date
+    description: Tranasction Date
+    datatype: DateTime
+  - name: TRANSACTION_TIME
+    expression:
+      sql: TRANSACTION_TIME
+    label: transaction time
+    description: Time of the Transaction
+    datatype: Integer
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: Value date
+    description: Value Date of the Transaction
+    datatype: DateTime
+  - name: TRANSACTION_CHANNEL_VAL
+    expression:
+      sql: TRANSACTION_CHANNEL_VAL
+    label: Transaction channel value
+    description: Transaction channel value
+    datatype: Integer
+  - name: TRANSACTION_CHANNEL_CODE
+    expression:
+      sql: TRANSACTION_CHANNEL_CODE
+    label: Transaction channel code
+    description: Transaction channel code
+    datatype: Decimal
+  - name: TRANSACTION_STATUS_VAL
+    expression:
+      sql: TRANSACTION_STATUS_VAL
+    label: transaction status value
+    description: transaction status value
+    datatype: Integer
+  - name: TRANSACTION_STATUS_CODE
+    expression:
+      sql: TRANSACTION_STATUS_CODE
+    label: transaction status code
+    description: transaction status code
+    datatype: Decimal
+  - name: INPUT_USER_REFERECE
+    expression:
+      sql: INPUT_USER_REFERECE
+    label: Input user reference
+    description: Input User reference
+    datatype: Integer
+  - name: AUTHORIZER_REFERENCE
+    expression:
+      sql: AUTHORIZER_REFERENCE
+    label: Authorizer Reference
+    description: Authorized User  Reference
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Branch Number
+    description: Branch Number
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+description: Retail and transfer transactions
+relationships:
+- name: transfer_transactions_details_view__account_view
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - ACCOUNT_SUB_ID
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE
+  to_columns:
+  - ACCOUNT_SUB_ID
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: transfer_transactions_master_view__branch_master_view
+  from: TRANSFER_TRANSACTIONS_MASTER_VIEW
+  to: BRANCH_MASTER_VIEW
+  from_columns:
+  - BRANCH_NUMBER
+  - ENTITY_ID
+  to_columns:
+  - BRANCH_NUMBER
+  - ENTITY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: banker_cheque_view__acnt_pos_typ__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACNT_POS_TYP_CODE
+  - ACNT_POS_TYP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__banker_cheque_status__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BANKER_CHEQUE_STATUS_CODE
+  - BANKER_CHEQUE_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__instrument_type__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTRUMENT_TYPE_CODE
+  - INSTRUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__leaf_stat__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - LEAF_STAT_CODE
+  - LEAF_STAT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__mode_of_payment__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_PAYMENT_CODE
+  - MODE_OF_PAYMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__mode_of_purchase__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_PURCHASE_CODE
+  - MODE_OF_PURCHASE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: banker_cheque_view__tradaing_restriction__codes
+  from: BANKER_CHEQUE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRADAING_RESTRICTION_CODE
+  - TRADAING_RESTRICTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: cash_transactions_denomination_details_view__cash_denomination_type__codes
+  from: CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CASH_DENOMINATION_TYPE_CODE
+  - CASH_DENOMINATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: exception_transactions_view__status__codes
+  from: EXCEPTION_TRANSACTIONS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transactor_details_view__relationship_type__codes
+  from: TRANSACTOR_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RELATIONSHIP_TYPE_CODE
+  - RELATIONSHIP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transactor_details_view__service_mode__codes
+  from: TRANSACTOR_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SERVICE_MODE_CODE
+  - SERVICE_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transactor_details_view__transaction_purpose__codes
+  from: TRANSACTOR_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_PURPOSE_CODE
+  - TRANSACTION_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__account_type_internal__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACCOUNT_TYPE_INTERNAL_CODE
+  - ACCOUNT_TYPE_INTERNAL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__component_type__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - COMPONENT_TYPE_CODE
+  - COMPONENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__debit_credit_flag__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEBIT_CREDIT_FLAG_CODE
+  - DEBIT_CREDIT_FLAG_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__event_status__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EVENT_STATUS_CODE
+  - EVENT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__transaction_status__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_STATUS_CODE
+  - TRANSACTION_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_details_view__transaction_type_internal__codes
+  from: TRANSFER_TRANSACTIONS_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_TYPE_INTERNAL_CODE
+  - TRANSACTION_TYPE_INTERNAL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_master_view__transaction_channel__codes
+  from: TRANSFER_TRANSACTIONS_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_CHANNEL_CODE
+  - TRANSACTION_CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_master_view__transaction_status__codes
+  from: TRANSFER_TRANSACTIONS_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_STATUS_CODE
+  - TRANSACTION_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: transfer_transactions_master_view__transaction_type_internal__codes
+  from: TRANSFER_TRANSACTIONS_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TRANSACTION_TYPE_INTERNAL_CODE
+  - TRANSACTION_TYPE_INTERNAL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

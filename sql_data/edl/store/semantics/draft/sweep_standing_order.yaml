@@ -1,0 +1,542 @@
+version: 0.2.0.dev0
+name: sweep_standing_order
+datasets:
+- name: ACCOUNT_SWEEP_DETAILS_VIEW
+  source: edl.account_sweep_details_view
+  primary_key:
+  - POS_ID
+  - POS_TYPE
+  - SUB_ACNT_ID
+  - LINK_SEQ_NUMBER
+  - CHANNEL_TYPE
+  fields:
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: customer number
+    description: Unique number of the customer for the bank generated while onboarding the customer.
+    datatype: Integer
+  - name: SWEEP_ACCOUNT_NUMBER
+    expression:
+      sql: SWEEP_ACCOUNT_NUMBER
+    label: Sweep account number
+    description: used linked to this account for sweep in functionality
+    datatype: String
+  - name: POS_ID
+    expression:
+      sql: POS_ID
+    description: No together with ACNT_POS_TYPE_VAL to join with other related tables
+    datatype: Integer
+  - name: POS_TYPE
+    expression:
+      sql: POS_TYPE
+    description: Number together with ACNT_POS_ID to join with other related tables
+    datatype: Integer
+  - name: SUB_ACNT_ID
+    expression:
+      sql: SUB_ACNT_ID
+    datatype: Integer
+  - name: TXN_POS_TYPE
+    expression:
+      sql: TXN_POS_TYPE
+    label: transaction pos type
+    description: Internal code to be used as key to join other tables to get the actual account no
+    datatype: Integer
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: Transacton pos id
+    description: Internal code to be used as key to join other tables to get the actual account no
+    datatype: Integer
+  - name: SWEEP_OUT_THRESHOLD_AMOUNT
+    expression:
+      sql: SWEEP_OUT_THRESHOLD_AMOUNT
+    datatype: Decimal
+  - name: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
+    expression:
+      sql: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
+    datatype: String
+  - name: SWEEP_IN_THRESHOLD_AMOUNT
+    expression:
+      sql: SWEEP_IN_THRESHOLD_AMOUNT
+    datatype: Decimal
+  - name: SWEEP_IN_THRESHOLD_AMOUNT_CURRENCY
+    expression:
+      sql: SWEEP_IN_THRESHOLD_AMOUNT_CURRENCY
+    datatype: String
+  - name: LINKED_ACCOUNT_NUMBER
+    expression:
+      sql: LINKED_ACCOUNT_NUMBER
+    datatype: String
+  - name: LINKED_POS_ID
+    expression:
+      sql: LINKED_POS_ID
+    datatype: Integer
+  - name: LINKED_POS_TYPE
+    expression:
+      sql: LINKED_POS_TYPE
+    datatype: Integer
+  - name: LINKED_SUB_ACCOUNT_ID
+    expression:
+      sql: LINKED_SUB_ACCOUNT_ID
+    datatype: Integer
+  - name: LINK_SEQ_NUMBER
+    expression:
+      sql: LINK_SEQ_NUMBER
+    datatype: Integer
+  - name: SWEEP_TYPE_VAL
+    expression:
+      sql: SWEEP_TYPE_VAL
+    datatype: Integer
+  - name: SWEEP_TYPE_CODE
+    expression:
+      sql: SWEEP_TYPE_CODE
+    datatype: Decimal
+  - name: SWEEP_OPTION_VAL
+    expression:
+      sql: SWEEP_OPTION_VAL
+    datatype: Integer
+  - name: SWEEP_OPTION_CODE
+    expression:
+      sql: SWEEP_OPTION_CODE
+    datatype: Decimal
+  - name: CHANNEL_TYPE
+    expression:
+      sql: CHANNEL_TYPE
+    datatype: Integer
+  - name: CHANNEL_TYPE_CD
+    expression:
+      sql: CHANNEL_TYPE_CD
+    datatype: Decimal
+  - name: MONTH_START_DATE
+    expression:
+      sql: MONTH_START_DATE
+    datatype: DateTime
+  - name: MONTH_END_DATE
+    expression:
+      sql: MONTH_END_DATE
+    datatype: DateTime
+  - name: OU_ID
+    expression:
+      sql: OU_ID
+    datatype: String
+  - name: FULL_SWEEP_FLG
+    expression:
+      sql: FULL_SWEEP_FLG
+    datatype: Integer
+  - name: FULL_SWEEP_FLG_CODE
+    expression:
+      sql: FULL_SWEEP_FLG_CODE
+    datatype: Decimal
+  - name: SWEEP_IN_OUT_PRIORITY
+    expression:
+      sql: SWEEP_IN_OUT_PRIORITY
+    datatype: Integer
+  - name: LNK_STAT
+    expression:
+      sql: LNK_STAT
+    datatype: Integer
+  - name: LNK_STAT_CD
+    expression:
+      sql: LNK_STAT_CD
+    datatype: Decimal
+  - name: UTILIZE_LIMIT_VAL
+    expression:
+      sql: UTILIZE_LIMIT_VAL
+    datatype: Decimal
+  - name: UTILIZE_LIMIT_CODE
+    expression:
+      sql: UTILIZE_LIMIT_CODE
+    datatype: Decimal
+  - name: RMRKS_OF_SWEEP
+    expression:
+      sql: RMRKS_OF_SWEEP
+    datatype: String
+  - name: SWEEP_STAT_DESC
+    expression:
+      sql: SWEEP_STAT_DESC
+    datatype: String
+- name: AME_STANDING_ORDER_VIEW
+  source: edl.ame_standing_order_view
+  primary_key:
+  - SO_POS_NUMBER
+  - SO_POS_TYPE_VAL
+  fields:
+  - name: SO_REF_NUMBER
+    expression:
+      sql: SO_REF_NUMBER
+    label: Standing order reference number
+    datatype: Integer
+  - name: SO_TYPE_VAL
+    expression:
+      sql: SO_TYPE_VAL
+    label: standing order type value
+    datatype: Integer
+  - name: SO_TYPE_CODE
+    expression:
+      sql: SO_TYPE_CODE
+    label: standing order type code
+    datatype: Decimal
+  - name: SO_POS_TYPE_CODE
+    expression:
+      sql: SO_POS_TYPE_CODE
+    label: standing order pos type code
+    datatype: Decimal
+  - name: SO_POS_NUMBER
+    expression:
+      sql: SO_POS_NUMBER
+    label: standing order pos number
+    datatype: Integer
+  - name: SO_POS_TYPE_VAL
+    expression:
+      sql: SO_POS_TYPE_VAL
+    label: standing order pos type value
+    datatype: Integer
+  - name: SO_AMOUNT
+    expression:
+      sql: SO_AMOUNT
+    label: standing order amount
+    datatype: Decimal
+  - name: CURRENCY_CODE
+    expression:
+      sql: CURRENCY_CODE
+    label: currency code
+    datatype: String
+  - name: CREATION_DATE
+    expression:
+      sql: CREATION_DATE
+    label: standing order creation date
+    datatype: DateTime
+  - name: EXPIRY_DATE
+    expression:
+      sql: EXPIRY_DATE
+    label: standing order expiry date
+    datatype: DateTime
+  - name: ACTIVATION_DATE
+    expression:
+      sql: ACTIVATION_DATE
+    label: standing order activation date
+    datatype: DateTime
+  - name: NEXT_PAYMENT_DATE
+    expression:
+      sql: NEXT_PAYMENT_DATE
+    label: Next Payment Date
+    datatype: DateTime
+  - name: SO_DATE
+    expression:
+      sql: SO_DATE
+    label: standing order date
+    datatype: DateTime
+  - name: SO_FREQUENCY_CODE
+    expression:
+      sql: SO_FREQUENCY_CODE
+    label: standing order frequency code
+    datatype: Decimal
+  - name: SO_FREQUENCY_VAL
+    expression:
+      sql: SO_FREQUENCY_VAL
+    label: standing order freqncy value
+    datatype: Integer
+  - name: SO_FREQUENCY_NUM
+    expression:
+      sql: SO_FREQUENCY_NUM
+    label: standing order frequency number
+    datatype: Integer
+  - name: FROM_ACCOUNT_NUMBER
+    expression:
+      sql: FROM_ACCOUNT_NUMBER
+    label: from account number
+    datatype: String
+  - name: FROM_ACCOUNT_POS_NUMBER
+    expression:
+      sql: FROM_ACCOUNT_POS_NUMBER
+    label: from account pos number
+    datatype: Integer
+  - name: FROM _ACCOUNT_POS_TYPE
+    expression:
+      sql: FROM _ACCOUNT_POS_TYPE
+    label: from account pos type
+    datatype: Integer
+  - name: TO_ACCOUNT_NUMBER
+    expression:
+      sql: TO_ACCOUNT_NUMBER
+    label: to account number
+    datatype: String
+  - name: TO_ACCOUNT_POS_NUMBER
+    expression:
+      sql: TO_ACCOUNT_POS_NUMBER
+    label: to account pos number
+    datatype: Integer
+  - name: TO_ACCOUNT_POS_TYPE
+    expression:
+      sql: TO_ACCOUNT_POS_TYPE
+    label: to account pos type
+    datatype: Integer
+  - name: REF_ACCOUNT_NUMBER
+    expression:
+      sql: REF_ACCOUNT_NUMBER
+    label: reference account number (deposit account)
+    datatype: String
+  - name: REF_POS_NUMBER
+    expression:
+      sql: REF_POS_NUMBER
+    label: reference account pos number
+    datatype: Integer
+  - name: REF_POS_TYPE
+    expression:
+      sql: REF_POS_TYPE
+    label: reference account pos type
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    datatype: Decimal
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    datatype: Integer
+  - name: TXN_DETAILS
+    expression:
+      sql: TXN_DETAILS
+    label: transaciton details
+    datatype: String
+- name: DEPOSIT_SWEEP_INSTRUCTION_VIEW
+  source: edl.deposit_sweep_instruction_view
+  primary_key:
+  - SWEEP_OUT_POS_ID
+  - SWEEP_OUT_POS_TYPE
+  - SWEEP_OUT_SUB_ACNT_ID
+  fields:
+  - name: SWEEP_OUT_ACCOUNT_NUMBER
+    expression:
+      sql: SWEEP_OUT_ACCOUNT_NUMBER
+    label: sweep out account number
+    datatype: String
+  - name: SWEEP_OUT_POS_ID
+    expression:
+      sql: SWEEP_OUT_POS_ID
+    label: sweep out account pos id
+    datatype: Integer
+  - name: SWEEP_OUT_POS_TYPE
+    expression:
+      sql: SWEEP_OUT_POS_TYPE
+    label: sweep out account pos type
+    datatype: Integer
+  - name: SWEEP_OUT_SUB_ACNT_ID
+    expression:
+      sql: SWEEP_OUT_SUB_ACNT_ID
+    label: sweep out sub account id
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: sweep out instruction record status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: sweep out instruction record status code
+    datatype: Decimal
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: valid from
+    datatype: DateTime
+  - name: VALID_TILL
+    expression:
+      sql: VALID_TILL
+    label: valid till
+    datatype: DateTime
+  - name: MODIFIED_DT
+    expression:
+      sql: MODIFIED_DT
+    label: modified date
+    datatype: DateTime
+  - name: TD_PRODUCT_ID
+    expression:
+      sql: TD_PRODUCT_ID
+    label: term deposit product number
+    datatype: Integer
+  - name: TD_PRODUCT_NAME
+    expression:
+      sql: TD_PRODUCT_NAME
+    label: term deposit product name
+    datatype: String
+  - name: SWEEP_OUT_THRESHOLD_AMOUNT
+    expression:
+      sql: SWEEP_OUT_THRESHOLD_AMOUNT
+    label: sweep out threshhold amount
+    datatype: Decimal
+  - name: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
+    expression:
+      sql: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
+    label: sweep out threshhold amount currency
+    datatype: String
+  - name: TD_AMOUNT
+    expression:
+      sql: TD_AMOUNT
+    label: term deposit amount
+    datatype: Decimal
+  - name: TD_AMOUNT_CURRENCY
+    expression:
+      sql: TD_AMOUNT_CURRENCY
+    label: term deposit amount currency
+    datatype: String
+  - name: TD_PERIOD
+    expression:
+      sql: TD_PERIOD
+    label: term deposit period
+    datatype: Integer
+  - name: TD_PERIOD_CODE
+    expression:
+      sql: TD_PERIOD_CODE
+    label: term deposit period code
+    datatype: Decimal
+  - name: TD_PERIOD_UNIT
+    expression:
+      sql: TD_PERIOD_UNIT
+    label: term deposit period unit
+    datatype: Integer
+  - name: SHORT_NAME
+    expression:
+      sql: SHORT_NAME
+    label: short name
+    datatype: String
+  - name: DEPOSIT_TYPE
+    expression:
+      sql: DEPOSIT_TYPE
+    label: Deposit type
+    datatype: String
+  - name: TXN_DTL
+    expression:
+      sql: TXN_DTL
+    label: txn dtl
+    datatype: String
+description: Sweeps and standing orders
+relationships:
+- name: account_sweep_details_view__account_view
+  from: ACCOUNT_SWEEP_DETAILS_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - POS_ID
+  - POS_TYPE
+  - SUB_ACNT_ID
+  to_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  - ACNT_SUB_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_sweep_instruction_view__account_view
+  from: DEPOSIT_SWEEP_INSTRUCTION_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - SWEEP_OUT_POS_ID
+  - SWEEP_OUT_POS_TYPE
+  - SWEEP_OUT_SUB_ACNT_ID
+  to_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  - ACNT_SUB_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: account_sweep_details_view__sweep_option__codes
+  from: ACCOUNT_SWEEP_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SWEEP_OPTION_CODE
+  - SWEEP_OPTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: account_sweep_details_view__sweep_type__codes
+  from: ACCOUNT_SWEEP_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SWEEP_TYPE_CODE
+  - SWEEP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: account_sweep_details_view__utilize_limit__codes
+  from: ACCOUNT_SWEEP_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - UTILIZE_LIMIT_CODE
+  - UTILIZE_LIMIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ame_standing_order_view__so_frequency__codes
+  from: AME_STANDING_ORDER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SO_FREQUENCY_CODE
+  - SO_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ame_standing_order_view__so_pos_type__codes
+  from: AME_STANDING_ORDER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SO_POS_TYPE_CODE
+  - SO_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ame_standing_order_view__so_type__codes
+  from: AME_STANDING_ORDER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SO_TYPE_CODE
+  - SO_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: ame_standing_order_view__status__codes
+  from: AME_STANDING_ORDER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_sweep_instruction_view__status__codes
+  from: DEPOSIT_SWEEP_INSTRUCTION_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

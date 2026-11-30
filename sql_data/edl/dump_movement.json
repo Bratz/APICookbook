@@ -1,0 +1,494 @@
+{
+ "family": "MOVEMENT",
+ "views": [
+  {
+   "name": "MOVEMENT_NARRATION_ENRICH_DETAILS_VIEW",
+   "primary_key": [
+    "NARRT_ENRICH_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "NARRATN_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "ORG_REF_NUMBER",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "MOVEMENT_ID",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "ACNT_POS_TYP_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRT_ENRICH_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRATN_TYPE_CD",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRATN_TYPE",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRATN_TEXT",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "SHRT_NARRATIVE",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "TXN_DATE",
+     "type": "DateTime",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "PRTN_DATE",
+     "type": "DateTime",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "PRTN_GRP",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRATV_ENRICH_STAT_CD",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "NARRATV_ENRICH_STAT",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "MOVEMENT_VIEW",
+   "primary_key": [
+    "MOVEMENT_ID",
+    "ENTITY_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "ACCOUNT NUMBER",
+     "description": "account number"
+    },
+    {
+     "name": "ACCOUNT_INSTRUMENT_ID",
+     "type": "Integer",
+     "business_name": "ACCOUNT INSTRUMENT ID",
+     "description": "account instrument id"
+    },
+    {
+     "name": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "ACCOUNT INSTRUMENT TYPE",
+     "description": "account instrument type"
+    },
+    {
+     "name": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "ACCOUNT INSTRUMENT TYPE CODE",
+     "description": "account instrument type code"
+    },
+    {
+     "name": "MOVEMENT_ID",
+     "type": "Integer",
+     "business_name": "Auto Increament Number - Movement Id",
+     "description": "auto increament umber - movement id"
+    },
+    {
+     "name": "TXN_POS_ID",
+     "type": "Integer",
+     "business_name": "Originating Transaction Type",
+     "description": "originating transaction type"
+    },
+    {
+     "name": "TXN_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "transaction pos type value",
+     "description": "transaction pos type value"
+    },
+    {
+     "name": "TXN_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Originating Transaction type code",
+     "description": "Originating Transaction type code"
+    },
+    {
+     "name": "BUSINESS_EVENT_ID",
+     "type": "Integer",
+     "business_name": "Business Event Id",
+     "description": "Business Event Id"
+    },
+    {
+     "name": "ACCOUNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "account sub id"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "account pos id"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type value",
+     "description": "account pos type value"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "account pos type code"
+    },
+    {
+     "name": "MOVEMENT_DESCRIPTION",
+     "type": "String",
+     "business_name": "Movement Description",
+     "description": "Movement Description"
+    },
+    {
+     "name": "ACNTG_ENTRY_ID",
+     "type": "Integer",
+     "business_name": "Accounting Entry Id",
+     "description": "Accounting Entry Id"
+    },
+    {
+     "name": "DEBIT_CREDIT_FLAG",
+     "type": "String",
+     "business_name": "Debit credit flag",
+     "description": "Debit credit flag"
+    },
+    {
+     "name": "MOVEMENT_AMT",
+     "type": "Decimal",
+     "business_name": "Movement Amount in Movement Currency",
+     "description": "Movement Amount in Movement Currency"
+    },
+    {
+     "name": "MOVEMENT_CRNCY",
+     "type": "String",
+     "business_name": "Movement Currency",
+     "description": "Movement Currency"
+    },
+    {
+     "name": "BASE_CRNCY_EQVLNT_AMT",
+     "type": "Decimal",
+     "business_name": "Base Currency Equivalent Amount",
+     "description": "Base Currency Equivalent Amount"
+    },
+    {
+     "name": "BASE_CRNCY_RATE",
+     "type": "Decimal",
+     "business_name": "Base currency rate",
+     "description": "Base currency rate"
+    },
+    {
+     "name": "TRANSACTION_DT",
+     "type": "DateTime",
+     "business_name": "Transaction Date",
+     "description": "Transaction Date"
+    },
+    {
+     "name": "TRADE_DT",
+     "type": "DateTime",
+     "business_name": "Trade Date",
+     "description": "Trade Date"
+    },
+    {
+     "name": "VALUE_DT",
+     "type": "DateTime",
+     "business_name": "Value Date",
+     "description": "Value Date"
+    },
+    {
+     "name": "ACCOUNTING_DT",
+     "type": "DateTime",
+     "business_name": "Accounting Date",
+     "description": "Accounting Date"
+    },
+    {
+     "name": "MOVEMENT_GEN_DT",
+     "type": "DateTime",
+     "business_name": "Movement Generation Date",
+     "description": "Movement Generation Date"
+    },
+    {
+     "name": "MOVEMENT_GEN_TM",
+     "type": "Integer",
+     "business_name": "Movement Generation Time",
+     "description": "Movement Generation Time"
+    },
+    {
+     "name": "FUNDING_DT",
+     "type": "DateTime",
+     "business_name": "Fundting Date",
+     "description": "Fundting Date"
+    },
+    {
+     "name": "CUSTOMER_REFERENE",
+     "type": "String",
+     "business_name": "Customer reference",
+     "description": "Customer reference"
+    },
+    {
+     "name": "REVERSAL_TXN_POS_TYPE",
+     "type": "Integer",
+     "business_name": "Reversal Transaction Pos Type",
+     "description": "Reversal Transaction Pos Type"
+    },
+    {
+     "name": "REVERSAL_TXN_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Reversal Transaction Pos Type Code",
+     "description": "Reversal Transaction Pos Type Code"
+    },
+    {
+     "name": "REVERSAL_TXN_POS_NUM",
+     "type": "Integer",
+     "business_name": "Reversal Transaction Pos Id",
+     "description": "Reversal Transaction Pos Id"
+    },
+    {
+     "name": "TXN_COMPONENT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Transaction component type value",
+     "description": "Transaction component type value"
+    },
+    {
+     "name": "TXN_COMPONENT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Transaction component type code",
+     "description": "Transaction component type code"
+    },
+    {
+     "name": "TXN_NARRATION",
+     "type": "Integer",
+     "business_name": "Narrative",
+     "description": "narration"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Entity Code",
+     "description": "Entity Code"
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "Instrument Id",
+     "description": "Instrument Id"
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "Branch Code",
+     "description": "Branch Code"
+    },
+    {
+     "name": "BRANCH_NAME",
+     "type": "String",
+     "business_name": "Branch Name",
+     "description": "Branch Name"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Updated Date",
+     "description": "Last Updated Date"
+    },
+    {
+     "name": "USER_ID",
+     "type": "Integer",
+     "business_name": "USER ID",
+     "description": "USER ID"
+    },
+    {
+     "name": "PRODUCT_CODE",
+     "type": "Integer",
+     "business_name": "PRODUCT CODE",
+     "description": "PRODUCT CODE"
+    },
+    {
+     "name": "PRODUCT_CODE_CD",
+     "type": "Integer",
+     "business_name": "PRODUCT CODE CD",
+     "description": "PRODUCT CODE CD"
+    },
+    {
+     "name": "TXN_AUTH_USER_ID",
+     "type": "Integer",
+     "business_name": "Ttransaction authrosed user ID",
+     "description": "Ttransaction authrosed user ID"
+    },
+    {
+     "name": "REVERSAL_INDICATOR_VAL",
+     "type": "Integer",
+     "business_name": "reversal indicator value",
+     "description": "reversal indicator value"
+    },
+    {
+     "name": "REVERSAL_INDICATOR_CODE",
+     "type": "Integer",
+     "business_name": "reversal indicator code",
+     "description": "reversal indicator code"
+    },
+    {
+     "name": "REVERSAL_MOVEMENT_ID",
+     "type": "Integer",
+     "business_name": "reversal movement id",
+     "description": "reversal movement id"
+    },
+    {
+     "name": "REVERSAL_REASON",
+     "type": "String",
+     "business_name": "reversal reason",
+     "description": "reversal reason"
+    },
+    {
+     "name": "CUST_EXCHANGE_RATE",
+     "type": "Decimal",
+     "business_name": "customer exchange rate",
+     "description": "customer exchange rate"
+    },
+    {
+     "name": "ORDERING_SYSTEM_VAL",
+     "type": "Integer",
+     "business_name": "ordering system value",
+     "description": "ordering system value"
+    },
+    {
+     "name": "ORDER_SYSTEM_CODE",
+     "type": "Decimal",
+     "business_name": "ordering system code",
+     "description": "ordering system code"
+    },
+    {
+     "name": "RECONCELIATION_REF",
+     "type": "String",
+     "business_name": "reconcellation reference",
+     "description": "reconcellation reference"
+    },
+    {
+     "name": "WITHDRAW_EXCEMPTION_FLAG",
+     "type": "String",
+     "business_name": "withdraw exception flag",
+     "description": "withdraw exception flag"
+    },
+    {
+     "name": "CASH_INDICATOR",
+     "type": "String",
+     "business_name": "cash indicator",
+     "description": "cash indicator"
+    },
+    {
+     "name": "SOURCE_CHANNEL",
+     "type": "String",
+     "business_name": "source channel",
+     "description": "source channel"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm user id",
+     "description": "dm user id"
+    },
+    {
+     "name": "PRTN_DT",
+     "type": "DateTime",
+     "business_name": "print date",
+     "description": "print date"
+    },
+    {
+     "name": "CLASSIFICATION",
+     "type": "String",
+     "business_name": "classification",
+     "description": "classification"
+    },
+    {
+     "name": "DEBIT_CREDIT_FLAG_VAL",
+     "type": "Integer",
+     "business_name": "debit credit flag value",
+     "description": "debit credit flag value"
+    },
+    {
+     "name": "TRANSACTION_ID",
+     "type": "String",
+     "business_name": "transaction id",
+     "description": "transaction id"
+    },
+    {
+     "name": "BUSINESS_EVENT_DESCRIPTION",
+     "type": "String",
+     "business_name": "business event description",
+     "description": "business event description"
+    },
+    {
+     "name": "INITIATE_BRANCH_ID",
+     "type": "String",
+     "business_name": "initiate branch id",
+     "description": "initiate branch id"
+    },
+    {
+     "name": "CHANNEL_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "channel type code",
+     "description": "channel type code"
+    },
+    {
+     "name": "CHANNEL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "channel type val",
+     "description": "channel type val"
+    }
+   ]
+  }
+ ]
+}

@@ -115,7 +115,7 @@ Also needed: one new Caddy site for the SQL app, and one firewall rule so that t
 
 ### Rules for the interim
 
-1. **This repository is public.** No real view or column name, no semantic file, no workbook and no test set on real names is committed. They live on the VM's volume and under `sql_data/`, which git ignores.
+1. **This repository is public, and since 2026-11-30 the EDL work is in it.** The owner decided this because the EDL rows are demo data. Committed under `sql_data/edl/`: the workbook, the field map, the semantic store, the test sets, the scripts and one dump of the demo-bank rows. Still never committed: secrets, password hashes, logs, raw API answers, and anything from a real bank's data. Before this date the rule was that no real view or column name was committed.
 2. **The stand-in is not the EDL.** Every report says which data option was used. A number measured on invented rows is not an accuracy figure for the bank.
 3. **The load job only reads the bank.** It makes GET calls through the proxy and no write.
 4. **Build & run does not change.** The SQL agent has its own runner, proxy, sign-in and site.

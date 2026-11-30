@@ -1,0 +1,1367 @@
+{
+ "ACCOUNT_BENEFICIARY_DTLS_VIEW": {
+  "use_when": "Use this view for the beneficiaries of a customer: the name, nationality, identification document and relationship of each beneficiary, and whether the beneficiary is a politically exposed person (PEP). One row for each customer and beneficiary record (sequence number). It is not for the PEP details of the customer; for those use PEP_DETAILS_VIEW. It is not for related parties who are customers; for those use RELATIONS_VIEW.",
+  "synonyms": [
+   "beneficiary",
+   "account beneficiary",
+   "beneficial owner",
+   "nominee"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "BNFCR_NAME": {
+    "pii": true,
+    "synonyms": [
+     "beneficiary name"
+    ]
+   },
+   "BNFCR_ID_REF": {
+    "pii": true,
+    "synonyms": [
+     "beneficiary id number"
+    ]
+   },
+   "PEP_NAME": {
+    "pii": true
+   },
+   "IS_PEP": {
+    "synonyms": [
+     "politically exposed"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "BNFCR_FLAG is described as '1 or 2 values indicating Yes OR no'. The input does not say which value means yes. The same doubt holds for IS_PEP.",
+   "CUSTOMER_ADDITIONAL_DETAILS_VIEW has attributes with the same names (BNFCR_*, PEP_*). This view is the one with one row for each beneficiary.",
+   "RELATIONSHIP_TYPE and RELATIONSHIP are text; their link to BNFCR_RLTNSHP is not clear."
+  ]
+ },
+ "ADDRESS_CONTACT_DETAILS_VIEW": {
+  "use_when": "Use this view for how to reach a customer: mobile number, primary and secondary e-mail, website, and the flags for e-mail, push and SMS notification. One row for each customer, contact type and contact details number, so a filter on the contact type is needed to get one kind of contact. It is not for the postal address; for that use ADDRESS_DETAILS_VIEW. It is not for the contact persons of a corporate customer; for those use CORPORATE_CONTACT_DETAILS_VIEW.",
+  "synonyms": [
+   "contact details",
+   "phone",
+   "mobile",
+   "e-mail",
+   "notification settings"
+  ],
+  "fields": {
+   "BP_ID": {
+    "synonyms": [
+     "customer number",
+     "party id"
+    ]
+   },
+   "MOBILE_NUM": {
+    "pii": true,
+    "synonyms": [
+     "cell phone",
+     "phone number"
+    ]
+   },
+   "PRIMARY_EMAIL": {
+    "pii": true,
+    "synonyms": [
+     "e-mail address"
+    ]
+   },
+   "SECONDARY_EMAIL": {
+    "pii": true
+   },
+   "DONOT_DISTURB_SMS": {
+    "synonyms": [
+     "do not disturb"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The customer number is named BP_ID here, not PARTY_ID, and the input lists no join to PARTY_VIEW. The description says it is the customer number.",
+   "SECONDARY_EMAIL has the business name and description of the primary e-mail in the input. This is likely a copy error.",
+   "CONTACT_DETAILS_NUMBER has no real description. It can be a sequence number or the contact number itself. If it holds a phone number it must be marked as pii.",
+   "The values of CONTACT_TYPE_VAL are not in the input; a default filter on the contact type is an analyst decision."
+  ]
+ },
+ "ADDRESS_DETAILS_VIEW": {
+  "use_when": "Use this view for the postal address of a customer: address lines, street, building, city, district, zip code, region, country and the validity dates of the address. One row for each customer, address type and valid-from date, so a filter on the address type (and on the validity dates for the current address) is needed. It is not for mobile numbers and notification flags; for those use ADDRESS_CONTACT_DETAILS_VIEW.",
+  "synonyms": [
+   "address",
+   "postal address",
+   "mailing address",
+   "residence address"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "FRST_NAME": {
+    "pii": true
+   },
+   "MDLE_NAME": {
+    "pii": true
+   },
+   "THRD_NAME": {
+    "pii": true
+   },
+   "FAMILY_NM": {
+    "pii": true,
+    "synonyms": [
+     "last name",
+     "surname"
+    ]
+   },
+   "ADDRS_SHRTCODE": {
+    "pii": true
+   },
+   "FRST_LN_OF_ADRS": {
+    "pii": true
+   },
+   "SCND_LN_OF_ADRS": {
+    "pii": true
+   },
+   "THRD_LN_OF_ADRS": {
+    "pii": true
+   },
+   "PIN_CODE": {
+    "pii": true,
+    "synonyms": [
+     "zip code",
+     "postal code"
+    ]
+   },
+   "ADDRESS_LINE_5": {
+    "pii": true
+   },
+   "MAILBOX_NAME": {
+    "pii": true
+   },
+   "EMAIL_ID": {
+    "pii": true,
+    "synonyms": [
+     "e-mail address"
+    ]
+   },
+   "FAX_NUM": {
+    "pii": true
+   },
+   "CITY": {
+    "pii": true,
+    "synonyms": [
+     "town"
+    ]
+   },
+   "VILLAGE": {
+    "pii": true
+   },
+   "TALUKA": {
+    "pii": true
+   },
+   "STREET_NAME": {
+    "pii": true
+   },
+   "BUILD_NUM": {
+    "pii": true
+   },
+   "BUILD_NAME": {
+    "pii": true
+   },
+   "FLOOR_NAME": {
+    "pii": true
+   },
+   "TOWN_LOC_NAME": {
+    "pii": true
+   },
+   "POST_BOX": {
+    "pii": true,
+    "synonyms": [
+     "po box"
+    ]
+   },
+   "ROOM_NUM": {
+    "pii": true
+   },
+   "DISTRICT": {
+    "pii": true
+   },
+   "FIRST_LINE_OF_ADDRESS_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "SECOND_LINE_OF_ADDRESS_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "THIRD_LINE_OF_ADDRESS_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "FOURTH_LINE_OF_ADDRESS_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "MAILBOX_NAME_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "AREA_CODE_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "COUNTRY": {
+    "synonyms": [
+     "country of address"
+    ]
+   },
+   "TERRITORY_AREA_PROVINCE_STATE": {
+    "synonyms": [
+     "state",
+     "province"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: the address that is valid today (VLD_FRM and VLD_TILL) and one address type. The values of ADRS_TYPE_VAL are not in the input.",
+   "REGION_CODE, TERRITORY_AREA_PROVINCE_STATE and COUNTRY are not marked as pii because they are coarse. Please decide.",
+   "CORRESPONDANCE says if the address is for correspondence; the values (yes or no text) are not given.",
+   "EXT_BNK_REF is described as an external customer CIF number; its place in an address view is not clear.",
+   "ELECTRONIC_ADDR is described as a swift address, not an e-mail."
+  ]
+ },
+ "AUTO_ACNT_DTLS_VIEW": {
+  "use_when": "This view holds, for a customer, records with an auto flag, account usage, account sub type, instrument id, currency, opening date, and a card flag, card type and the name on the card. One row for each customer and auto account sequence number. It is not the master record of the customer; for that use PARTY_VIEW.",
+  "synonyms": [
+   "auto account",
+   "automatic account",
+   "account and card request"
+  ],
+  "fields": {
+   "FRST_NM_CARD": {
+    "pii": true,
+    "synonyms": [
+     "name on card"
+    ]
+   },
+   "LST_NM_CARD": {
+    "pii": true
+   },
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "OPNG_DT": {
+    "synonyms": [
+     "opening date"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "Purpose not clear: the descriptions only repeat the attribute names. It looks like accounts (and cards) that are opened automatically for a customer, but the input does not say so.",
+   "The input lists no join to PARTY_VIEW, but PARTY_ID is described as the customer number.",
+   "The meaning and the values of AUTO_FLG, EXTRA_FLAG, CARD_FLAG and ADRS_FLG are not given."
+  ]
+ },
+ "BP_EMPLOYMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the job of a customer: occupation, industry, source of income, employer name, designation, date of joining, retirement age and retirement date. One row for each customer and date of joining. It is not for monthly income, the customer's own business or the employer number; for those use CUSTOMER_EMPLOYMENT_DETAILS_VIEW. It is not for income types and income ranges; for those use BP_INCOME_DETAILS_VIEW.",
+  "synonyms": [
+   "employment",
+   "job",
+   "occupation",
+   "designation",
+   "retirement"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "EMPLOYER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "company",
+     "workplace"
+    ]
+   },
+   "DESIGNATION": {
+    "synonyms": [
+     "job title",
+     "position"
+    ]
+   },
+   "DT_OF_JOIN": {
+    "synonyms": [
+     "joining date"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "DT_OF_JOIN (in the key) and DATE_OF_JOINING look like the same thing. Please say which to use.",
+   "This view and CUSTOMER_EMPLOYMENT_DETAILS_VIEW overlap (occupation, employer name, industry). The input does not say which one is the main source.",
+   "BUSINESS_TYPE has no code attribute next to it.",
+   "EMPLOYEE_NUMBER is not marked as pii; please decide."
+  ]
+ },
+ "BP_INCOME_DETAILS_VIEW": {
+  "use_when": "Use this view for the income of a customer: income type, proof of income, income frequency, payment mode, income range, other monthly income and average annual income. One row for each customer and income record (sequence number). It is not for the employer or the occupation; for those use BP_EMPLOYMENT_DETAILS_VIEW. It is not for the monthly income of an employment record; for that use CUSTOMER_EMPLOYMENT_DETAILS_VIEW.",
+  "synonyms": [
+   "income",
+   "earnings",
+   "salary details",
+   "income range"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "AVG_ANUL_INCM": {
+    "synonyms": [
+     "annual income",
+     "yearly income"
+    ]
+   },
+   "OTHR_INCOME_AMT": {
+    "synonyms": [
+     "other monthly income"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "INCOME_RANGE_VAL has a wrong description in the input (it names RATING_AGENCY_VAL). It is the income range value.",
+   "CUSTOMER_ADDITIONAL_DETAILS_VIEW also has OTHR_INCOME_AMT and AVG_ANUL_INCM, with one row for each customer. The input does not say which is the main source.",
+   "The currency of the amounts is not in this view."
+  ]
+ },
+ "BP_RISK_PROFILE_VIEW": {
+  "use_when": "Use this view for the risk rating of a customer over time: the rating agency, the rating and the dates from which and until which the rating is valid. One row for each customer, rating agency and valid-from date, so a filter on the rating agency and on the validity dates is needed to get one current rating. It is not for the first, second and third rating that sit on the customer record; for those use PARTY_VIEW.",
+  "synonyms": [
+   "risk rating",
+   "risk profile",
+   "customer rating",
+   "rating history"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "RATING_VAL": {
+    "synonyms": [
+     "rating",
+     "risk grade"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: the rating that is valid today. There are two date pairs (VALID_FROM_DATE and VALID_TO_DATE; RISK_RATING_VALID_FROM and RISK_RATING_VALID_TILL). The input does not say how they differ.",
+   "CUSTOMER_REF has the same description as PARTY_ID.",
+   "QZ_DATE is only described as 'Date'; its meaning is not clear.",
+   "RATING_CODE is only described as 'rating code'; it is likely the code id for RATING_VAL."
+  ]
+ },
+ "CORPORATE_CONTACT_DETAILS_VIEW": {
+  "use_when": "Use this view for the contact persons of a corporate customer: the person's name, designation, department, e-mails, phone number and whether the person is the primary contact. One row for each corporate address, customer, contact type and contact details number, so a filter on the contact type is needed to get one kind of contact. It is not for the mobile number and e-mail of the customer itself; for those use ADDRESS_CONTACT_DETAILS_VIEW.",
+  "synonyms": [
+   "corporate contact",
+   "contact person",
+   "company contact",
+   "key contact"
+  ],
+  "fields": {
+   "NAME": {
+    "pii": true,
+    "synonyms": [
+     "contact person name"
+    ]
+   },
+   "PRIMARY_EMAIL_ID": {
+    "pii": true,
+    "synonyms": [
+     "e-mail address"
+    ]
+   },
+   "SECONDARY_EMAIL_ID": {
+    "pii": true
+   },
+   "NUMBER": {
+    "pii": true,
+    "synonyms": [
+     "phone number",
+     "telephone"
+    ]
+   },
+   "CORPORATE_ADDRESS": {
+    "pii": true
+   },
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "DESIGNATION_VAL": {
+    "synonyms": [
+     "job title"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The input lists no join to PARTY_VIEW, but PARTY_ID is described as the customer number.",
+   "A possible default filter: PRIMARY_CONTACT, to keep the primary contact only. The values are not clear ('y or no', stored as a number).",
+   "CORPORATE_ADDRESS is a text attribute in the key. This is unusual; please check.",
+   "CONTACT_DETAILS_NUMBER has no real description; it looks like a sequence number."
+  ]
+ },
+ "CUSTOMER_ADDITIONAL_DETAILS_VIEW": {
+  "use_when": "Use this view for extra onboarding (KYC) details of a customer that are not on the customer record: account purpose, nature and expected volume and value of transactions, wealth, income sources, business turnover and capital, industry type, number of spouses and children. One row for each customer. It is not the master record; for name, status, segment and branch use PARTY_VIEW. For all identification documents use IDENTIFICATION_DETAILS_VIEW, and for one row for each beneficiary use ACCOUNT_BENEFICIARY_DTLS_VIEW.",
+  "synonyms": [
+   "additional details",
+   "kyc details",
+   "onboarding details",
+   "customer profile"
+  ],
+  "fields": {
+   "ID_NUMBER": {
+    "pii": true
+   },
+   "CUSTOMER_NAME": {
+    "pii": true
+   },
+   "TELEPHONE_NUMBER": {
+    "pii": true,
+    "synonyms": [
+     "phone number"
+    ]
+   },
+   "BNFCR_NAME": {
+    "pii": true
+   },
+   "BNFCR_ID_REF": {
+    "pii": true
+   },
+   "PEP_NAME": {
+    "pii": true
+   },
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "CSTMR_WEALTH": {
+    "synonyms": [
+     "wealth",
+     "net worth"
+    ]
+   },
+   "BUSINESS_ANNUAL_TURNOVER": {
+    "synonyms": [
+     "turnover",
+     "annual sales"
+    ]
+   },
+   "ACNT_PRPS": {
+    "synonyms": [
+     "purpose of account"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key is PARTY_ID only, but the view also has SEQ_ID and beneficiary attributes (BNFCR_*), which can repeat for one customer. Please check that there is really one row for each customer.",
+   "Four attribute names contain a space in the input: 'DATE_OF ISSUE', 'CURRENCY 1', 'CURRENCY 2' and 'RELATIONSHIP _CODE'. They need quotes in SQL, or they are errors.",
+   "INCM_SRC_2 to INCM_SRC_5 all have the description 'Income Source 1' in the input. This is likely a copy error.",
+   "CBK_SUB_INDUSTRY_TYPE_VAL and CBK_SUB_INDUSTRY_CODE_VAL look like the same thing; only the second has a code attribute. The input does not say what CBK stands for.",
+   "SCRT_CODE is a secret code. It is not in the pii list, but it is sensitive; consider hiding it.",
+   "The currency of the amounts is not clear ('currency 1' and 'currency 2' have no meaning given).",
+   "TXN_POS_ID and TXN_POS_TYPE are internal codes to get the account number; the view to join is not in this file."
+  ]
+ },
+ "CUSTOMER_EMPLOYMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the employment record of a customer with profession (employment status), occupation, employer name and employer number, industry, monthly income, employment date, and the name, address and number of employees of the customer's own business. One row for each customer and employee id. It is not for designation, retirement age or source of income; for those use BP_EMPLOYMENT_DETAILS_VIEW. For the details of the employer itself use EMPLOYER_MASTER_VIEW.",
+  "synonyms": [
+   "employment",
+   "profession",
+   "monthly income",
+   "employment status",
+   "self employed"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "CUSTOMER_NAME": {
+    "pii": true
+   },
+   "EMPLOYR_NAME": {
+    "pii": true,
+    "synonyms": [
+     "employer",
+     "company"
+    ]
+   },
+   "BUSINESS_ADDRESS": {
+    "pii": true,
+    "synonyms": [
+     "work address"
+    ]
+   },
+   "BUSINESS_NAME": {
+    "pii": true
+   },
+   "MONTHLY_INCM": {
+    "synonyms": [
+     "monthly income",
+     "salary"
+    ]
+   },
+   "EMPLMNT_DT": {
+    "synonyms": [
+     "employment date"
+    ]
+   },
+   "OU_ID": {
+    "synonyms": [
+     "bank code"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "This view and BP_EMPLOYMENT_DETAILS_VIEW overlap. The input does not say which one is the main source.",
+   "EMPLOYER_ID looks like the link to EMPLOYER_MASTER_VIEW, but the types differ (Integer here, String there) and the input lists no such join.",
+   "EMPLOYEE_ID is in the key; it is only described as 'Employee id'.",
+   "A possible default filter on STATUS; the values are not given.",
+   "The code attributes here (PROFESSION_CODE, OCCUPATION_CODE, INDSTRY_TYP_CD and so on) are not described as links to the system codes view, but they look like such pairs."
+  ]
+ },
+ "CUSTOMER_FAMILY_MEMBER_DTLS_VIEW": {
+  "use_when": "Use this view for the family members of a customer: member type, member name, member nationality and status. The key in the input is the customer only, but the view has a member id, so there can be one row for each customer and family member. It is not for related parties who are customers themselves or for ownership; for those use RELATIONS_VIEW. It is not for beneficiaries; for those use ACCOUNT_BENEFICIARY_DTLS_VIEW.",
+  "synonyms": [
+   "family member",
+   "family",
+   "spouse and children",
+   "dependant"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "MEMBER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "family member name"
+    ]
+   },
+   "MEMBER_TYP": {
+    "synonyms": [
+     "type of family member"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "Likely error in the input: the key is PARTY_ID only, but MEMBER_ID suggests one row for each customer and family member. Please confirm the key.",
+   "A possible default filter on STATUS; the values are not given."
+  ]
+ },
+ "CUSTOMER_PRICE_EXEMPTION_VIEW": {
+  "use_when": "Use this view for the price exemptions of a customer: the fee package, the charge item and charge type that is exempt, the special charge amount or percentage, the amount slabs, the channel and the validity dates. One row for each customer and price exemption reference. It is not for the pricing contract itself (contract dates and contract status); for that use CUSTOMER_PRICING_CONTRACT_VIEW.",
+  "synonyms": [
+   "price exemption",
+   "fee waiver",
+   "special charge",
+   "charge exemption"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "CUSTOMER_NAME": {
+    "pii": true
+   },
+   "FEE_PACKAGE_NAME": {
+    "synonyms": [
+     "fee package",
+     "tariff"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The input lists no join to PARTY_VIEW, but PARTY_ID is described as the customer number. PRICING_CONTRACT_ID looks like the link to CUSTOMER_PRICING_CONTRACT_VIEW.",
+   "The view has slab attributes (FROM_AMOUNT, TO_AMOUNT, CHARGE_AMOUNT_SLAB). If one exemption has more than one slab, the key (customer and exemption reference) cannot be unique. Please check.",
+   "A possible default filter: exemptions that are valid today (VALID_FROM, VALID_TILL) and an active STATUS; the status values are not given.",
+   "LEVEL_ID is described as 'Customer BP ID / Account number' and LEVEL_TYPE as 'Customer Type / Account Type': an exemption can be at customer level or at account level.",
+   "CHARGE_ITEM, CHARGE_TYPE and CHANNEL_TYPE are numbers with no code attribute."
+  ]
+ },
+ "CUSTOMER_PRICING_CONTRACT_VIEW": {
+  "use_when": "Use this view for the pricing contracts of a customer: contract date, start date and end date, pricing condition, fee package id, contract status and status date. One row for each customer and pricing contract. It is not for the exempt charge items, amounts and slabs; for those use CUSTOMER_PRICE_EXEMPTION_VIEW.",
+  "synonyms": [
+   "pricing contract",
+   "fee contract",
+   "price agreement"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "CONTRACT_STATUS_VAL": {
+    "synonyms": [
+     "contract status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter on CONTRACT_STATUS_VAL (for example active contracts only); the values are not given.",
+   "LEVEL, LEVEL_ID and LEVEL_CODE are not clear. LEVEL_CODE is said to be the code id for LEVEL_ID ('values like 1,2,3').",
+   "The meaning of BUNDLE_INDICATOR is not given."
+  ]
+ },
+ "DOCUMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the documents that a customer has given or must give to the bank: document type, purpose, status, and the demand, received, signed, issue, expiry and next review dates. One row for each customer, submitted document, level type and level reference, so a filter on the level type is needed when only one level is wanted. It is not for the number of an identification document; for that use IDENTIFICATION_DETAILS_VIEW.",
+  "synonyms": [
+   "document",
+   "submitted document",
+   "kyc document",
+   "paperwork"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "EXPRY_DT": {
+    "synonyms": [
+     "expiry date"
+    ]
+   },
+   "RCVD_DT": {
+    "synonyms": [
+     "received date"
+    ]
+   },
+   "ACCOUNT_REF": {
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "DCMNT_STAT_VAL": {
+    "synonyms": [
+     "document status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The level (LVL_TYPE_VAL with LEVEL_REFERENCE) seems to say if the document belongs to the customer or to an account (ACCOUNT_REF holds an account number). The values are not given.",
+   "BANK_REFERENCE has the business name 'Bank reference' but the description 'Branch Number'.",
+   "PRPS_CODE and DCMNT_PRPS_VAL both hold a purpose; the difference is not clear.",
+   "REQ_BY_BANK_FLAG and REQ_BY_LAW_FLAG are text flags; the values are not given."
+  ]
+ },
+ "EMPLOYER_MASTER_VIEW": {
+  "use_when": "Use this view for the list of employers known to the bank: registered name, date and country of incorporation, industry sector, legal form, retirement ages, employer category and type, address, approval status and salary credit date. One row for each employer. It is not for the job of a customer; for that use BP_EMPLOYMENT_DETAILS_VIEW or CUSTOMER_EMPLOYMENT_DETAILS_VIEW.",
+  "synonyms": [
+   "employer",
+   "employer list",
+   "company",
+   "approved employer"
+  ],
+  "fields": {
+   "REGISTERED_NAME": {
+    "pii": true,
+    "synonyms": [
+     "employer name",
+     "company name"
+    ]
+   },
+   "REGISTERED_NAME_LOCAL_LANGUAGE": {
+    "pii": true
+   },
+   "FORMER_NAME": {
+    "pii": true
+   },
+   "ADDRESS": {
+    "pii": true
+   },
+   "POSTAL_CODE": {
+    "pii": true,
+    "synonyms": [
+     "zip code"
+    ]
+   },
+   "CITY": {
+    "pii": true
+   },
+   "POST_BOX": {
+    "pii": true
+   },
+   "CUST_REFERENCE": {
+    "synonyms": [
+     "customer number"
+    ]
+   },
+   "SALARY_CREDIT_DATE": {
+    "synonyms": [
+     "salary date",
+     "pay day"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The employer can be a customer too: EXI_CUSTOMER is the flag and CUST_REFERENCE holds the customer number. The input lists no join to PARTY_VIEW.",
+   "Name and address are marked as pii because an employer can be a party (customer) of the bank. If the bank sees employer data as not personal, remove the marks.",
+   "A possible default filter on STATUS or APPROVED_EMPLOYER; the values are not given.",
+   "BANKAN_SISTER_COMPANY ('Bankan Syster Company') is not clear; it may say if the employer is a sister company of the bank.",
+   "INDUSTRY_SECTOR, LEGAL_FORM, EMPLOYER_CATEGORY, EMPLOYER_TYPE and CITY are numbers with no code attribute."
+  ]
+ },
+ "EXTRNL_BANK_DTLS_VIEW": {
+  "use_when": "Use this view for the accounts that a customer holds at other banks: bank name, bank country, account number and status. One row for each customer and bank id. It is not for accounts in this bank.",
+  "synonyms": [
+   "external bank",
+   "other bank account",
+   "account at another bank"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "BANK_ACCOUNT_NUMBER": {
+    "synonyms": [
+     "external account number"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "BANK_ACCOUNT_NUMBER is not in the pii list of the task, so it is not marked. It is sensitive; please decide.",
+   "A possible default filter on STATUS; the values are not given.",
+   "The meaning of EXTERNAL_BANK_FLAG is not given.",
+   "CUSTOMER_ADDITIONAL_DETAILS_VIEW has a flag OTHER_BANK_ACCOUNT; this view has the details."
+  ]
+ },
+ "FATCA_DETAILS_VIEW": {
+  "use_when": "Use this view for the tax residency (FATCA and CRS) details of a customer: countries of tax residency, tax identification numbers, reasons why a number is not available, FATCA status, self certification, entity type and classification. One row for each customer. It is not for other identification documents such as a passport; for those use IDENTIFICATION_DETAILS_VIEW.",
+  "synonyms": [
+   "fatca",
+   "crs",
+   "tax residency",
+   "tax identification",
+   "tin"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "FIRST_NAME": {
+    "pii": true
+   },
+   "FIRST_NAME_ENG": {
+    "pii": true
+   },
+   "SUR_NAME": {
+    "pii": true,
+    "synonyms": [
+     "last name",
+     "family name"
+    ]
+   },
+   "SUR_NAME_ENG": {
+    "pii": true
+   },
+   "MIDDLE_NAME": {
+    "pii": true
+   },
+   "THRD_NAME": {
+    "pii": true
+   },
+   "US_TIN_COUNTRY_1": {
+    "pii": true,
+    "synonyms": [
+     "tin 1"
+    ]
+   },
+   "US_TIN_COUNTRY_2": {
+    "pii": true,
+    "synonyms": [
+     "tin 2"
+    ]
+   },
+   "US_TIN_NUMBER_3": {
+    "pii": true,
+    "synonyms": [
+     "tin 3"
+    ]
+   },
+   "US_TIN": {
+    "pii": true
+   },
+   "TAX_IDENT_NO_1": {
+    "pii": true
+   },
+   "TAX_IDENT_NO_2": {
+    "pii": true
+   },
+   "TAX_IDENT_NO_3": {
+    "pii": true
+   },
+   "GIIN": {
+    "pii": true
+   },
+   "REG_NAME": {
+    "pii": true,
+    "synonyms": [
+     "registered name"
+    ]
+   },
+   "REG_NAME_LOCAL_LANGAUAGE": {
+    "pii": true
+   },
+   "FATCA_STATUS_VAL": {
+    "synonyms": [
+     "fatca status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "There are two sets of tax numbers: US_TIN_COUNTRY_1, US_TIN_COUNTRY_2, US_TIN_NUMBER_3 and TAX_IDENT_NO_1 to TAX_IDENT_NO_3. The names and the business names do not agree (US_TIN_COUNTRY_2 is called 'Tax Identification Number(TIN)2'). Please say which set to use.",
+   "ARE_YOU_TX_RES_OUTSIDE_OU (text) and TAX_RES_OUTSIDE_OU_COUNTRY (number) hold the same question.",
+   "PARTY_CTGRY_CODE has a description that names FATCA_CTGRY_VAL; it should name PARTY_CTGRY_VAL.",
+   "The view mixes attributes for persons (names, country of birth) and for companies (registered name, country of incorporation, entity type).",
+   "GIIN is marked as pii as a tax number; LEI_NUMBER is not marked. LAST_AMENDED_EMP_NAME is a staff name, not customer data, and is not marked. Please review.",
+   "ENTITY_ID is the bank code, not the FATCA entity; ENTITY_TYPE is the FATCA entity type."
+  ]
+ },
+ "FOLLOWUP_DETAILS_VIEW": {
+  "use_when": "Use this view for the follow-ups that are open or closed on a customer or on an account of the customer: source (internal or external), follow-up reason, follow-up status, validity dates and remarks. One row for each customer, follow-up sequence id and entity (bank). It is not for documents that are due; for those use DOCUMENT_DETAILS_VIEW.",
+  "synonyms": [
+   "follow-up",
+   "follow up",
+   "pending action",
+   "customer follow-up"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "ACC_REF": {
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "ENTITY_ID": {
+    "synonyms": [
+     "bank code"
+    ]
+   },
+   "FOLLOWUP_REASON_VAL": {
+    "synonyms": [
+     "reason for follow-up"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "There are two status pairs: FOLLOWUP_STATUS_VAL ('follow-up status flag') and STATUS_VAL ('follow-up status'). The difference is not given. A default filter on one of them is an analyst decision.",
+   "The input gives SOURCE_VAL values: 1 = Internal, 2 = External.",
+   "The level (LVL_TYPE_VAL with LEVEL_REFERENCE) seems to say if the follow-up is on the customer or on an account; the values are not given.",
+   "EXT_REF_ID has the business name 'Eternal Reference id'; likely 'External'."
+  ]
+ },
+ "GDU_MASTER_VIEW": {
+  "use_when": "Use this view for the list of GDUs (Group Division Unit, a kind of profit center): GDU name, group, division, unit, branch number, status and the relationship manager of the GDU. One row for each GDU id and record sequence id. It is not for customers; the GDU of a customer is on PARTY_VIEW (GDU_ID).",
+  "synonyms": [
+   "gdu",
+   "group division unit",
+   "profit center",
+   "business unit"
+  ],
+  "fields": {
+   "RM_NAME": {
+    "synonyms": [
+     "relationship manager"
+    ]
+   },
+   "RMID": {
+    "synonyms": [
+     "relationship manager id"
+    ]
+   },
+   "BRANCH_ID": {
+    "synonyms": [
+     "branch number"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: STATUS = 1 (the input says 1 = Active, 2 = Inactive).",
+   "The key has SEQ_ID next to GDU_ID, so one GDU can have more than one row. Check before a join from PARTY_VIEW on GDU_ID, or rows can double.",
+   "The input lists no join between PARTY_VIEW and this view; GDU_ID is in both.",
+   "Not in use, as the input says: DATE1 to DATE3, INT1 to INT4, STR1 to STR4, RM_USRID. BRANCH_NM is null at present. DM_* attributes are technical.",
+   "RM_NAME and RM_EMAIL are staff data, not customer data, so they are not marked as pii. Please decide.",
+   "Spelling errors in attribute names of the input: GDU_DIVISION_NUMBWE, GDU_CROUP_CODE, CUSTOMER_RELTED_GDU.",
+   "CUSTOMER_RELTED_GDU: 1 = the GDU can be tagged to customers; 2 or null = no."
+  ]
+ },
+ "IDENTIFICATION_DETAILS_VIEW": {
+  "use_when": "Use this view for the identification documents of a customer: document type (for example passport number or commercial registration id), document number, issue date, valid-till date, issue authority, country and place, and the primary id flag. One row for each customer and identification record. It is not for other documents given to the bank; for those use DOCUMENT_DETAILS_VIEW. It is not for tax identification numbers; for those use FATCA_DETAILS_VIEW.",
+  "synonyms": [
+   "identification",
+   "id document",
+   "passport",
+   "national id",
+   "id number"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "IDENTIFIER_VALUE": {
+    "pii": true,
+    "synonyms": [
+     "id number",
+     "document number"
+    ]
+   },
+   "VALID_TILL": {
+    "synonyms": [
+     "expiry date"
+    ]
+   },
+   "IDENTIFIER_TYP_VAL": {
+    "synonyms": [
+     "id type"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: PRIMARY_FLAG, to keep the primary identification only. The values (yes or no text) are not given.",
+   "The input gives IDENTIFIER_TYP_VAL examples: 75 = Commercial Registration ID, 21 = Passport Number. CUSTOMER_ADDITIONAL_DETAILS_VIEW gives 76 = National ID Number for its ID_TYPE_VAL.",
+   "CUSTOMER_ADDITIONAL_DETAILS_VIEW holds one id (ID_NUMBER) for each customer; this view holds all of them."
+  ]
+ },
+ "PARTY_CONSENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the consents of a customer: the purpose of the consent (for example marketing, verification or legal compliance), whether it was given, the date it was given, the date it was withdrawn and who gave it. One row for each customer and consent number. It is not for the notification flags (e-mail, push, SMS); for those use ADDRESS_CONTACT_DETAILS_VIEW.",
+  "synonyms": [
+   "consent",
+   "permission",
+   "marketing consent",
+   "opt in"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "CONSENT_WTHDRWL_DATE": {
+    "synonyms": [
+     "withdrawal date",
+     "opt out date"
+    ]
+   },
+   "CONSENT_PURPOSE_VAL": {
+    "synonyms": [
+     "purpose of consent"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: consents that are given and not withdrawn (CONSENT_PROVIDED, WITHDRAWN_STATUS). The values of these text flags are not given.",
+   "The input gives CONSENT_PURPOSE_VAL examples: 1 = Marketing, 4 = Verification, 6 = Legal Compliance.",
+   "EXT_REF_ID ('external ref id') has the description of the customer number in the input. This is likely a copy error.",
+   "PARTY_ID has the business name 'Parrty Reference' (spelling)."
+  ]
+ },
+ "PARTY_REPORTS_VIEW": {
+  "use_when": "Use this view for the reports that a customer is subscribed to: report name, account number, frequency, language, e-mail, validity dates and status. One row for each customer, report group and subscription. It is not for consents or notification flags; for those use PARTY_CONSENT_DETAILS_VIEW or ADDRESS_CONTACT_DETAILS_VIEW.",
+  "synonyms": [
+   "report subscription",
+   "customer report",
+   "statement subscription",
+   "scheduled report"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "EMAIL_ID": {
+    "pii": true,
+    "synonyms": [
+     "e-mail address"
+    ]
+   },
+   "ACC_NUMBER": {
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "FREQ_VALUE": {
+    "synonyms": [
+     "frequency"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "CUSTOMER_REF has the same description as PARTY_ID.",
+   "START_TIME has the description 'short name' in the input. This is likely an error; it should be the report start time.",
+   "E_ID ('eid') is not clear. If it is an identification number of a person it must be marked as pii.",
+   "A possible default filter: subscriptions that are valid today (VALID_FROM, VALID_TILL) and an active STATUS_VAL; the values are not given.",
+   "ADD_REF_VAL and ADD_REF_CODE ('address reference') are not clear."
+  ]
+ },
+ "PARTY_VIEW": {
+  "use_when": "Use this view for the master record of a customer (party): name, category, type, status, segment, home branch, relationship manager, date of birth or date of incorporation, nationality, opening and closing date, black list and rating attributes. One row for each customer. Start here for a count or a list of customers. It is not for addresses, phone numbers, identification documents, employment or income; for those use ADDRESS_DETAILS_VIEW, ADDRESS_CONTACT_DETAILS_VIEW, IDENTIFICATION_DETAILS_VIEW, BP_EMPLOYMENT_DETAILS_VIEW or BP_INCOME_DETAILS_VIEW.",
+  "synonyms": [
+   "customer",
+   "party",
+   "client",
+   "customer master",
+   "cif"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id",
+     "cif"
+    ]
+   },
+   "OLD_PARTY_ID": {
+    "description": "The old customer number of the party."
+   },
+   "FAMILY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "last name",
+     "surname"
+    ]
+   },
+   "FRST_NAME": {
+    "pii": true,
+    "synonyms": [
+     "first name",
+     "given name"
+    ]
+   },
+   "FRST_NAME_L01": {
+    "pii": true
+   },
+   "DT_OF_BIRTH": {
+    "pii": true,
+    "synonyms": [
+     "date of birth",
+     "birthday",
+     "dob"
+    ]
+   },
+   "MDLE_NM": {
+    "pii": true
+   },
+   "MDLE_NM_L01": {
+    "pii": true
+   },
+   "MTHR_NM": {
+    "pii": true
+   },
+   "FRST_LINE_OF_PRFRD_NAME": {
+    "pii": true,
+    "synonyms": [
+     "preferred name"
+    ]
+   },
+   "SCND_LINE_OF_PRFRD_NAME": {
+    "pii": true
+   },
+   "PARTY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "customer name",
+     "full name"
+    ]
+   },
+   "SHRT_ADRS2": {
+    "pii": true,
+    "synonyms": [
+     "customer name in english"
+    ]
+   },
+   "REGISTERED_ID": {
+    "pii": true
+   },
+   "DATE_OF_DOBORDOI": {
+    "pii": true,
+    "synonyms": [
+     "date of incorporation"
+    ]
+   },
+   "VAT_NUM": {
+    "pii": true,
+    "synonyms": [
+     "vat number",
+     "tax number"
+    ]
+   },
+   "THIRD_NAME_ENGLISH": {
+    "pii": true
+   },
+   "FATHER_NAME": {
+    "pii": true
+   },
+   "PRE_FAMILY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "former last name"
+    ]
+   },
+   "NIC_NAME_ENGLISH": {
+    "pii": true,
+    "synonyms": [
+     "nickname"
+    ]
+   },
+   "ALIAS_NAME": {
+    "pii": true
+   },
+   "MOTHERS_MAIDEN_NAME": {
+    "pii": true
+   },
+   "SPOUSE_NAME": {
+    "pii": true,
+    "synonyms": [
+     "husband or wife name"
+    ]
+   },
+   "THIRD_NAME_LOCAL": {
+    "pii": true
+   },
+   "LAST_NAME_LOCAL": {
+    "pii": true
+   },
+   "BUSINESS_NAME": {
+    "pii": true
+   },
+   "PARTY_CTGRY_VAL": {
+    "synonyms": [
+     "customer category"
+    ]
+   },
+   "PARTY_TYPE_VAL": {
+    "synonyms": [
+     "customer type"
+    ]
+   },
+   "CUST_SEGMENT_VAL": {
+    "synonyms": [
+     "segment",
+     "customer segment"
+    ]
+   },
+   "CUST_HOME_BRANCH_ID": {
+    "synonyms": [
+     "home branch",
+     "branch"
+    ]
+   },
+   "STATUS_VAL": {
+    "synonyms": [
+     "customer status"
+    ]
+   },
+   "STAT_CHG_DT": {
+    "owner_decided": true,
+    "label": "Record date in the customer table",
+    "description": "A date of the record in the customer table. It is NOT the opening date of the customer: for that use OPENING_DATE."
+   },
+   "CUST_CLOSING_DATE": {
+    "synonyms": [
+     "closing date"
+    ]
+   },
+   "REL_MGR": {
+    "synonyms": [
+     "relationship manager",
+     "rm"
+    ]
+   },
+   "RM_NAME": {
+    "synonyms": [
+     "relationship manager name"
+    ]
+   },
+   "SEX_IND_VAL": {
+    "synonyms": [
+     "gender",
+     "sex"
+    ]
+   },
+   "MRTL_STAT_VAL": {
+    "synonyms": [
+     "marital status"
+    ]
+   },
+   "NTNLTY1": {
+    "synonyms": [
+     "nationality"
+    ]
+   },
+   "SALES_TURN_OVER": {
+    "synonyms": [
+     "annual turnover",
+     "annual sales"
+    ]
+   },
+   "BLACK_LIST_INDICATOR": {
+    "synonyms": [
+     "blacklisted",
+     "black list"
+    ]
+   },
+   "DATE_OF_DEATH": {
+    "synonyms": [
+     "deceased date"
+    ]
+   },
+   "ENTITY_ID": {
+    "synonyms": [
+     "bank code"
+    ]
+   },
+   "OPENING_DATE": {
+    "owner_decided": true,
+    "label": "Customer opening date",
+    "description": "The date the customer was opened (onboarded) at the bank.",
+    "synonyms": [
+     "opening date",
+     "onboarding date",
+     "customer since"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "A possible default filter: STATUS_VAL (for example active customers only) or CUST_CLOSING_DATE is empty. The status values are not in the input; this is an analyst decision.",
+   "PARTY_CTGRY_VAL separates categories such as 'Individual' (the word is used in the input) from others. Many attributes hold a value only for one category (DT_OF_BIRTH for an individual; DATE_OF_DOBORDOI, legal form and turnover for a company). The category values are not given.",
+   "OLD_PARTY_ID has an empty business name and description in the input; the description here comes from the name only.",
+   "PARTY_NAME has the business name 'Short Address 1 (Name)' and SHRT_ADRS2 'Short Address 2 (Name) (English)'. Both hold the name of the party, not an address.",
+   "DATE_OF_DOBORDOI is described as the date of incorporation, but the name suggests 'date of birth or date of incorporation'. It is marked as pii for that reason.",
+   "Two segment pairs: CUST_SEGMENT_VAL and CUS_SEGMENT_VAL (plus MARKET_SEGMENT_VAL and BUSINESS_SEGMENT_VAL). The input does not say which is the main customer segment.",
+   "Opening date: STAT_CHG_DT has the business name 'Opening Date', and there is also OPENING_DATE. Last change: LAST_MODIFIED_DATE and MODIFIED_DATE. Birth place: BRTH_PLC and BIRTH_PLACE. Relationship manager: REL_MGR, RM_ID, RM_NAME and ACCOUNT_MNGR. Please say which to use.",
+   "Some descriptions hold the broken word 'MANDATORY' in place of 'no' (for example 'aMANDATORYther language', 'turMANDATORYver'). CUSTOMER_FLAG is described as 'OPTIONAL or MANDATORY', which may come from the same error.",
+   "FRST_NAME_L01 is described as the first name in another language; MDLE_NM_L01 as the middle name in English.",
+   "THRD_RTNG_AGNCY, THRD_RTNG_VAL and THRD_RTNG_CODE have descriptions that do not match their names. For the rating history use BP_RISK_PROFILE_VIEW.",
+   "SEX_IND_CODE, PARTY_TL_CODE and CORR_LNG_CODE are described as a 'Domain Id'; this is likely the code id for the system codes view.",
+   "Not marked as pii but sensitive: RELIGION_VAL, CASTE_VAL, disability attributes, BRTH_PLC, BIRTH_PLACE, DATE_OF_DEATH, CKYC_NUMBER, SALARY_AMOUNT_CREDITED. Please decide.",
+   "NO_OF_EMPLS, NO_OF_BRANCHES_IN_COUNTRY and SALARY_AMOUNT_CREDITED are of type String; a cast is needed before a sum.",
+   "Owner's decision, 2026-11-30: the opening date of a customer is OPENING_DATE, not STAT_CHG_DT. The workbook gives STAT_CHG_DT the business name 'Opening Date'; its label and description are replaced in this store. Please correct the workbook."
+  ]
+ },
+ "PEP_DETAILS_VIEW": {
+  "use_when": "Use this view to see if a customer is a politically exposed person (PEP) or is related to one: the PEP flag, PEP category, PEP position, PEP relationship and the position in the company. One row for each customer. It is not for the PEP flag of a beneficiary; for that use ACCOUNT_BENEFICIARY_DTLS_VIEW.",
+  "synonyms": [
+   "pep",
+   "politically exposed person",
+   "political exposure"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "PEP_FLAG": {
+    "synonyms": [
+     "is pep",
+     "politically exposed"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The values of PEP_FLAG (which number means yes) are not given.",
+   "The key is PARTY_ID only, but the view has a PEP_ID. If one customer can have more than one PEP record, the key is wrong. Please check.",
+   "A possible default filter on STATUS; the values are not given.",
+   "PEP_RELATIONSHIP has no code attribute; PEP_CATEGORY and PEP_POSITION have one (PEP_CATEGORY_CODE, PEP_POSITION_CODE)."
+  ]
+ },
+ "RELATIONS_VIEW": {
+  "use_when": "Use this view for the relations between a customer and another party: relation type, related party, relation status, start and end date, percentage of ownership, authorized signatory flag and position. One row for each customer and relation reference number. It is not for family members who are only named; for those use CUSTOMER_FAMILY_MEMBER_DTLS_VIEW. It is not for beneficiaries; for those use ACCOUNT_BENEFICIARY_DTLS_VIEW.",
+  "synonyms": [
+   "relation",
+   "related party",
+   "ownership",
+   "authorized signatory",
+   "shareholder"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "customer number",
+     "customer id"
+    ]
+   },
+   "RLTD_PARTY_ID": {
+    "synonyms": [
+     "related customer",
+     "related party"
+    ]
+   },
+   "PERCENTAGE_OF_OWNERSHIP": {
+    "synonyms": [
+     "ownership share",
+     "shareholding"
+    ]
+   },
+   "RLTN_START_DT": {
+    "synonyms": [
+     "valid from"
+    ]
+   },
+   "RLTN_END_DT": {
+    "synonyms": [
+     "valid till"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "RLTD_PARTY_ID looks like a second link to PARTY_VIEW (the related party), but the input lists only the join on PARTY_ID.",
+   "A possible default filter: relations that are valid today (RLTN_START_DT, RLTN_END_DT) and an active RELN_STAT_VAL; the values are not given.",
+   "PERCENTAGE_OF_OWNERSHIP is described as 'ownership/tax percentage'; the tax part is not clear.",
+   "The level (LVL_TYPE_VAL with LEVEL_REFERENCE) seems to say if the relation is at customer level or at account level; the values are not given.",
+   "The values of AUTHORIZED_SIGNATORY and OWNERSHIP (numbers) are not given."
+  ]
+ }
+}

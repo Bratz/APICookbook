@@ -16,8 +16,20 @@ models/
 # The agent's usage ledger and (later) session logs
 data/
 
-# The SQL agent's storage root: users, semantic files, eval outputs, logs, job results. Never committed.
-sql_data/
+# The SQL agent's storage root: users, eval outputs, logs, job results. Not committed, except sql_data/edl/.
+sql_data/*
+# The EDL work is public by the owner's decision of 2026-11-30 (the rows are demo data):
+# the workbook, the field map, the semantic store, the test sets, the scripts and one dump of the rows.
+!sql_data/edl/
+# These stay out: secrets and password hashes, this machine's database files, raw API answers, logs.
+sql_data/edl/local_secrets.json
+sql_data/edl/pg/
+sql_data/edl/api_cache/
+sql_data/edl/runs/
+sql_data/edl/*.log
+sql_data/edl/**/data/
+sql_data/edl/**/logs/
+sql_data/edl/**/locks.json
 
 # Local scratch
 try.py

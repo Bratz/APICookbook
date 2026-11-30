@@ -1,0 +1,630 @@
+version: 0.2.0.dev0
+name: static_reference_data
+datasets:
+- name: BSPL_CODE_VIEW
+  source: edl.bspl_code_view
+  primary_key:
+  - BSPL_ID
+  - ENTITY_ID
+  fields:
+  - name: BSPL_ID
+    expression:
+      sql: BSPL_ID
+    label: BSPL ID
+    description: BSPL ID
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+    ai_context:
+      synonyms:
+      - bank code
+  - name: INST_TYPE
+    expression:
+      sql: INST_TYPE
+    label: instrument type
+    description: instrument type
+    datatype: Integer
+  - name: INST_TYPE_CODE
+    expression:
+      sql: INST_TYPE_CODE
+    label: Instrument Type code
+    description: Instrument Type code
+    datatype: Integer
+  - name: BSPL_CODE_REF
+    expression:
+      sql: BSPL_CODE_REF
+    label: BSP code Reference
+    description: BSP code Reference
+    datatype: String
+  - name: BSPL_CODE_NAME
+    expression:
+      sql: BSPL_CODE_NAME
+    label: BSPL code Name
+    description: BSPL code Name
+    datatype: String
+  - name: FA_CLASSIFICATION_VAL
+    expression:
+      sql: FA_CLASSIFICATION_VAL
+    label: FA classificaiton Value
+    description: FA classificaiton Value
+    datatype: Integer
+  - name: FA_CLASSIFICATION_CODE
+    expression:
+      sql: FA_CLASSIFICATION_CODE
+    label: FA classification code
+    description: FA classification code
+    datatype: Decimal
+  - name: FA_INST_CLASSIFICATION_VAL
+    expression:
+      sql: FA_INST_CLASSIFICATION_VAL
+    label: FA instrument classification Value
+    description: FA instrument classification Value
+    datatype: Integer
+  - name: FA_INST_CLASSIFICATION_CODE
+    expression:
+      sql: FA_INST_CLASSIFICATION_CODE
+    label: FA instrument classification Code
+    description: FA instrument classification Code
+    datatype: Decimal
+  - name: BSPL_CODE_SHORT_NAME
+    expression:
+      sql: BSPL_CODE_SHORT_NAME
+    label: BSPL code Short Name
+    description: BSPL code Short Name
+    datatype: String
+  - name: INSTRUMENT_REF
+    expression:
+      sql: INSTRUMENT_REF
+    label: Instrument Reference
+    description: Instrument Reference
+    datatype: Integer
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: currency
+    description: currency
+    datatype: String
+  - name: NEGATIVE_BALANCE_GL_CODE
+    expression:
+      sql: NEGATIVE_BALANCE_GL_CODE
+    label: Negative Balance GL code
+    description: Negative Balance GL code
+    datatype: String
+  - name: POSITIVE_BALANCE_GL_CODE
+    expression:
+      sql: POSITIVE_BALANCE_GL_CODE
+    label: Possitive Balance GL code
+    description: Possitive Balance GL code
+    datatype: String
+  - name: EXTERNLA_BSPL_REFERENCE
+    expression:
+      sql: EXTERNLA_BSPL_REFERENCE
+    label: External BSPL reference
+    description: External BSPL reference
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: remarks
+    description: remarks
+    datatype: String
+  - name: NEGATIVE_BALANCE_BSPL_CODE
+    expression:
+      sql: NEGATIVE_BALANCE_BSPL_CODE
+    datatype: String
+    description: The BSPL code used when the balance is negative.
+  description: 'Use this view to look up a BSPL code: its name, short name, instrument type, currency
+    and the GL codes for a positive and a negative balance. One row for each BSPL id and entity (bank).
+    It is not for transactions; for those use ORIGINATION_TXN_VIEW.'
+  ai_context:
+    synonyms:
+    - bspl code
+    - bspl code list
+    - gl code mapping
+- name: COUNTRY_DIRECTORY_VIEW
+  source: edl.country_directory_view
+  primary_key:
+  - COUNTRY_CODE
+  fields:
+  - name: COUNTRY_CODE
+    expression:
+      sql: COUNTRY_CODE
+    label: country code
+    description: country code
+    datatype: String
+  - name: COUNTRY_THREE_CODE
+    expression:
+      sql: COUNTRY_THREE_CODE
+    label: country three code
+    description: country three code
+    datatype: String
+    ai_context:
+      synonyms:
+      - three letter country code
+  - name: COUNTRY_ISO_CODE
+    expression:
+      sql: COUNTRY_ISO_CODE
+    label: country iso code
+    description: country iso code
+    datatype: Integer
+  - name: COUNTRY_NAME
+    expression:
+      sql: COUNTRY_NAME
+    label: country name
+    description: country name
+    datatype: String
+  - name: COUNTRY_LOCAL_CURRENCY
+    expression:
+      sql: COUNTRY_LOCAL_CURRENCY
+    label: country local currency
+    description: country local currency
+    datatype: String
+  description: 'Use this view to look up a country: its name, its three letter code, its ISO number and
+    its local currency. One row for each country code. It is not for currencies as such; for the name
+    or rounding of a currency use CURRENCY_DIRECTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - country
+    - country list
+    - countries
+    - nation
+- name: CURRENCY_DIRECTORY_VIEW
+  source: edl.currency_directory_view
+  primary_key:
+  - CURRENCY_CODE
+  fields:
+  - name: CURRENCY_CODE
+    expression:
+      sql: CURRENCY_CODE
+    label: currency code
+    description: currency code
+    datatype: String
+  - name: CURRENCY_ISO_CODE
+    expression:
+      sql: CURRENCY_ISO_CODE
+    label: currency ISO code
+    description: currency ISO code
+    datatype: Integer
+  - name: CURRENCY_NAME
+    expression:
+      sql: CURRENCY_NAME
+    label: currency name
+    description: currency name
+    datatype: String
+  - name: CURRENCY_ROUNDING_CODE
+    expression:
+      sql: CURRENCY_ROUNDING_CODE
+    label: currency rounding rule
+    description: currency rounding rule
+    datatype: Decimal
+  - name: CURRENCY_ROUNDING_VAL
+    expression:
+      sql: CURRENCY_ROUNDING_VAL
+    label: currency rounding value
+    description: currency rounding value
+    datatype: Decimal
+  description: 'Use this view to look up a currency: its name, its ISO number and its rounding rule. One
+    row for each currency code. It is not for countries; for a country and its local currency use COUNTRY_DIRECTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - currency
+    - currency list
+    - currencies
+- name: ORIGINATION_TXN_VIEW
+  source: edl.origination_txn_view
+  primary_key:
+  - TXN_POS_ID
+  fields:
+  - name: BRANCH_ID
+    expression:
+      sql: BRANCH_ID
+    datatype: String
+    description: The id of the branch of the transaction.
+  - name: BUSINESS_STATUS_CODE
+    expression:
+      sql: BUSINESS_STATUS_CODE
+    datatype: Decimal
+    description: The code id to use with BUSINESS_STATUS_VAL to get the description of the business status.
+  - name: BUSINESS_STATUS_VAL
+    expression:
+      sql: BUSINESS_STATUS_VAL
+    datatype: Integer
+    description: The value of the business status of the transaction.
+  - name: DM_LSTUPDDT
+    expression:
+      sql: DM_LSTUPDDT
+    datatype: DateTime
+    description: The date and time of the last update of the record.
+  - name: INSTRUMENT_DESCRIPTION
+    expression:
+      sql: INSTRUMENT_DESCRIPTION
+    datatype: String
+    description: The description of the instrument.
+  - name: INSTRUMENT_ID
+    expression:
+      sql: INSTRUMENT_ID
+    datatype: Integer
+    description: The id of the instrument.
+  - name: ORIGINATION_DATE
+    expression:
+      sql: ORIGINATION_DATE
+    datatype: DateTime
+    description: The date of the origination.
+  - name: ORIGINATION_TXN_REF
+    expression:
+      sql: ORIGINATION_TXN_REF
+    datatype: String
+    description: The reference of the origination transaction.
+  - name: ORIGINATION_TYPE_CODE
+    expression:
+      sql: ORIGINATION_TYPE_CODE
+    datatype: Decimal
+    description: The code id to use with ORIGINATION_TYPE_VAL to get the description of the origination
+      type.
+  - name: ORIGINATION_TYPE_VAL
+    expression:
+      sql: ORIGINATION_TYPE_VAL
+    datatype: Integer
+    description: The value of the origination type.
+  - name: PAYMENT_MODE_CODE
+    expression:
+      sql: PAYMENT_MODE_CODE
+    datatype: Decimal
+    description: The code id to use with PAYMENT_MODE_VAL to get the description of the payment mode.
+  - name: PAYMENT_MODE_VAL
+    expression:
+      sql: PAYMENT_MODE_VAL
+    datatype: Integer
+    description: The value of the payment mode.
+  - name: RECONCILIATION_AMOUNT
+    expression:
+      sql: RECONCILIATION_AMOUNT
+    datatype: Decimal
+    description: The amount that is reconciled.
+  - name: RECONCILIATION_DATE
+    expression:
+      sql: RECONCILIATION_DATE
+    datatype: DateTime
+    description: The date of the reconciliation.
+  - name: REFERENCE_NUMBER
+    expression:
+      sql: REFERENCE_NUMBER
+    datatype: String
+    description: The reference number of the transaction.
+  - name: STLMNT_POS_ID
+    expression:
+      sql: STLMNT_POS_ID
+    datatype: Integer
+    description: The id of the settlement position.
+  - name: STLMNT_POS_TYPE
+    expression:
+      sql: STLMNT_POS_TYPE
+    datatype: Integer
+    description: The type of the settlement position.
+  - name: STLMNT_POS_TYPE_CODE
+    expression:
+      sql: STLMNT_POS_TYPE_CODE
+    datatype: Integer
+    description: The code of the type of the settlement position.
+  - name: STLMNT_SUB_ACNT_ID
+    expression:
+      sql: STLMNT_SUB_ACNT_ID
+    datatype: Integer
+    description: The id of the settlement sub account.
+  - name: TRANSACTION_AMOUNT
+    expression:
+      sql: TRANSACTION_AMOUNT
+    datatype: Decimal
+    description: The amount of the transaction.
+    ai_context:
+      synonyms:
+      - transaction value
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    datatype: DateTime
+    description: The date of the transaction.
+  - name: TRANSACTION_NARRATION
+    expression:
+      sql: TRANSACTION_NARRATION
+    datatype: String
+    description: The narration text of the transaction.
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    datatype: String
+    description: The reference of the transaction.
+  - name: TXN_CURRENCY
+    expression:
+      sql: TXN_CURRENCY
+    datatype: String
+    description: The currency of the transaction.
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    datatype: Integer
+    description: The id of the transaction position; the key of this view.
+  - name: TXN_POS_TYPE_CD
+    expression:
+      sql: TXN_POS_TYPE_CD
+    datatype: Integer
+    description: The code of the type of the transaction position.
+  - name: UNRECONCILED_AMOUNT
+    expression:
+      sql: UNRECONCILED_AMOUNT
+    datatype: Decimal
+    description: The amount that is not yet reconciled.
+    ai_context:
+      synonyms:
+      - open amount
+  - name: SETTLEMENT_ACCOUNT_REF
+    expression:
+      sql: SETTLEMENT_ACCOUNT_REF
+    datatype: String
+    description: The reference of the settlement account.
+  - name: SETTLEMENT_ACCOUNT_REF_NAME
+    expression:
+      sql: SETTLEMENT_ACCOUNT_REF_NAME
+    datatype: String
+    description: The name that belongs to the settlement account reference.
+  - name: ENTRY_ID
+    expression:
+      sql: ENTRY_ID
+    datatype: Integer
+    description: The id of the entry.
+  - name: REF_POS_TYPE_VAL
+    expression:
+      sql: REF_POS_TYPE_VAL
+    datatype: Integer
+    description: The value of the type of the reference position.
+  - name: REF_POS_TYPE_CD
+    expression:
+      sql: REF_POS_TYPE_CD
+    datatype: Decimal
+    description: The code of the type of the reference position.
+  - name: RES_STATUS_VAL
+    expression:
+      sql: RES_STATUS_VAL
+    datatype: Integer
+    description: The value of the RES status; the input does not say what RES stands for.
+  - name: RES_STATUS_CODE
+    expression:
+      sql: RES_STATUS_CODE
+    datatype: Decimal
+    description: The code id to use with RES_STATUS_VAL to get the description of the RES status.
+  - name: TXN_POS_TYPE_VAL
+    expression:
+      sql: TXN_POS_TYPE_VAL
+    datatype: Integer
+    description: The value of the type of the transaction position.
+  - name: SETTLEMENT_ACCOUNT_NUMBER
+    expression:
+      sql: SETTLEMENT_ACCOUNT_NUMBER
+    datatype: String
+    description: The number of the settlement account.
+  - name: SETTLEMENT_ACCOUNT_NAME
+    expression:
+      sql: SETTLEMENT_ACCOUNT_NAME
+    datatype: String
+    description: The name of the settlement account.
+  - name: TXN_NARRATION
+    expression:
+      sql: TXN_NARRATION
+    datatype: String
+    description: The narration text of the transaction.
+  description: 'Use this view for origination transactions: the transaction date, amount, currency and
+    narration, the reconciliation amount and date, the unreconciled amount and the settlement account.
+    One row for each transaction position (TXN_POS_ID). It is not a list of codes; for a BSPL code use
+    BSPL_CODE_VIEW.'
+  ai_context:
+    synonyms:
+    - origination transaction
+    - transaction
+    - reconciliation
+    - settlement
+- name: QZ_DATES_VIEW
+  source: edl.qz_dates_view
+  primary_key:
+  - OU_ID
+  fields:
+  - name: DM_BTID
+    expression:
+      sql: DM_BTID
+    datatype: Integer
+    description: A technical id of the system (dm btid); not a business column.
+  - name: DM_BTNUMBER
+    expression:
+      sql: DM_BTNUMBER
+    datatype: Integer
+    description: A technical number of the system (dm btnumber); not a business column.
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    datatype: DateTime
+    description: The date and time of the last change of the record.
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    datatype: Integer
+    description: The id of the user who last changed the record.
+  - name: DM_WSID
+    expression:
+      sql: DM_WSID
+    datatype: Integer
+    description: A technical id of the system (dm wsid); not a business column.
+  - name: OU_ID
+    expression:
+      sql: OU_ID
+    datatype: String
+    description: The id of the organisation unit; the key of this view.
+  - name: QZ_DATES_VER
+    expression:
+      sql: QZ_DATES_VER
+    datatype: Integer
+    description: The version number of the record.
+  - name: QZ_DT
+    expression:
+      sql: QZ_DT
+    datatype: DateTime
+    description: The QZ date of the organisation unit.
+  description: This view holds one date (QZ_DT) for each organisation unit, with technical record columns.
+    One row for each organisation unit (OU_ID). Use it only when the QZ date of an organisation unit is
+    needed. It is not for transactions or codes; for those use ORIGINATION_TXN_VIEW or SYSTEM_CODES_VIEW.
+  ai_context:
+    synonyms:
+    - qz date
+    - system date
+- name: SYSTEM_CODES_VIEW
+  source: edl.system_codes_view
+  primary_key:
+  - CODE_ID
+  - CODE_VAL
+  - LNG_CODE
+  fields:
+  - name: CODE_ID
+    expression:
+      sql: CODE_ID
+    label: code id
+    description: code id
+    datatype: Integer
+  - name: CODE_VAL
+    expression:
+      sql: CODE_VAL
+    label: code value
+    description: code value
+    datatype: Integer
+  - name: LNG_CODE
+    expression:
+      sql: LNG_CODE
+    label: long code
+    description: long code
+    datatype: Integer
+    ai_context:
+      synonyms:
+      - language
+  - name: DSCRPTN
+    expression:
+      sql: DSCRPTN
+    label: description
+    description: description
+    datatype: String
+    ai_context:
+      synonyms:
+      - code description
+      - meaning
+  - name: MNMNC
+    expression:
+      sql: MNMNC
+    label: MNMNC
+    description: MNMNC
+    datatype: String
+    ai_context:
+      synonyms:
+      - mnemonic
+      - short code
+  description: Use this view only to show the readable description of a code value. Join it through a
+    _VAL and _CODE pair of another view (the _CODE attribute to CODE_ID, the _VAL attribute to CODE_VAL)
+    and with one language (LNG_CODE). One row for each code id, code value and language, so a filter on
+    one language is needed. Never use it alone to answer a business question.
+  ai_context:
+    synonyms:
+    - code description
+    - lookup
+    - code list
+    - decode
+description: System codes and reference data
+relationships:
+- name: bspl_code_view__fa_classification__codes
+  from: BSPL_CODE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FA_CLASSIFICATION_CODE
+  - FA_CLASSIFICATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: bspl_code_view__fa_inst_classification__codes
+  from: BSPL_CODE_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FA_INST_CLASSIFICATION_CODE
+  - FA_INST_CLASSIFICATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: currency_directory_view__currency_rounding__codes
+  from: CURRENCY_DIRECTORY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CURRENCY_ROUNDING_CODE
+  - CURRENCY_ROUNDING_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: origination_txn_view__business_status__codes
+  from: ORIGINATION_TXN_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BUSINESS_STATUS_CODE
+  - BUSINESS_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: origination_txn_view__origination_type__codes
+  from: ORIGINATION_TXN_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ORIGINATION_TYPE_CODE
+  - ORIGINATION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: origination_txn_view__payment_mode__codes
+  from: ORIGINATION_TXN_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MODE_CODE
+  - PAYMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: origination_txn_view__res_status__codes
+  from: ORIGINATION_TXN_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RES_STATUS_CODE
+  - RES_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'

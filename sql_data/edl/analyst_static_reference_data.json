@@ -1,0 +1,114 @@
+{
+  "BSPL_CODE_VIEW": {
+    "use_when": "Use this view to look up a BSPL code: its name, short name, instrument type, currency and the GL codes for a positive and a negative balance. One row for each BSPL id and entity (bank). It is not for transactions; for those use ORIGINATION_TXN_VIEW.",
+    "synonyms": ["bspl code", "bspl code list", "gl code mapping"],
+    "fields": {
+      "NEGATIVE_BALANCE_BSPL_CODE": {
+        "description": "The BSPL code used when the balance is negative."
+      },
+      "ENTITY_ID": {"synonyms": ["bank code"]}
+    },
+    "notes_for_analyst": [
+      "The input does not say what BSPL stands for. Please confirm the meaning and the purpose of this view.",
+      "POSITIVE_BALANCE_GL_CODE has the business name 'Possitive Balance GL code' and EXTERNLA_BSPL_REFERENCE looks like a spelling error for EXTERNAL in the input.",
+      "INST_TYPE with INST_TYPE_CODE, and the two FA classification pairs, look like value and code pairs for SYSTEM_CODES_VIEW, but the input does not say so."
+    ]
+  },
+  "COUNTRY_DIRECTORY_VIEW": {
+    "use_when": "Use this view to look up a country: its name, its three letter code, its ISO number and its local currency. One row for each country code. It is not for currencies as such; for the name or rounding of a currency use CURRENCY_DIRECTORY_VIEW.",
+    "synonyms": ["country", "country list", "countries", "nation"],
+    "fields": {
+      "COUNTRY_THREE_CODE": {"synonyms": ["three letter country code"]}
+    }
+  },
+  "CURRENCY_DIRECTORY_VIEW": {
+    "use_when": "Use this view to look up a currency: its name, its ISO number and its rounding rule. One row for each currency code. It is not for countries; for a country and its local currency use COUNTRY_DIRECTORY_VIEW.",
+    "synonyms": ["currency", "currency list", "currencies"],
+    "notes_for_analyst": [
+      "CURRENCY_ROUNDING_VAL and CURRENCY_ROUNDING_CODE look like a value and code pair for SYSTEM_CODES_VIEW, but the input does not say so."
+    ]
+  },
+  "ORIGINATION_TXN_VIEW": {
+    "use_when": "Use this view for origination transactions: the transaction date, amount, currency and narration, the reconciliation amount and date, the unreconciled amount and the settlement account. One row for each transaction position (TXN_POS_ID). It is not a list of codes; for a BSPL code use BSPL_CODE_VIEW.",
+    "synonyms": ["origination transaction", "transaction", "reconciliation", "settlement"],
+    "fields": {
+      "BRANCH_ID": {"description": "The id of the branch of the transaction."},
+      "BUSINESS_STATUS_CODE": {"description": "The code id to use with BUSINESS_STATUS_VAL to get the description of the business status."},
+      "BUSINESS_STATUS_VAL": {"description": "The value of the business status of the transaction."},
+      "DM_LSTUPDDT": {"description": "The date and time of the last update of the record."},
+      "INSTRUMENT_DESCRIPTION": {"description": "The description of the instrument."},
+      "INSTRUMENT_ID": {"description": "The id of the instrument."},
+      "ORIGINATION_DATE": {"description": "The date of the origination."},
+      "ORIGINATION_TXN_REF": {"description": "The reference of the origination transaction."},
+      "ORIGINATION_TYPE_CODE": {"description": "The code id to use with ORIGINATION_TYPE_VAL to get the description of the origination type."},
+      "ORIGINATION_TYPE_VAL": {"description": "The value of the origination type."},
+      "PAYMENT_MODE_CODE": {"description": "The code id to use with PAYMENT_MODE_VAL to get the description of the payment mode."},
+      "PAYMENT_MODE_VAL": {"description": "The value of the payment mode."},
+      "RECONCILIATION_AMOUNT": {"description": "The amount that is reconciled."},
+      "RECONCILIATION_DATE": {"description": "The date of the reconciliation."},
+      "REFERENCE_NUMBER": {"description": "The reference number of the transaction."},
+      "STLMNT_POS_ID": {"description": "The id of the settlement position."},
+      "STLMNT_POS_TYPE": {"description": "The type of the settlement position."},
+      "STLMNT_POS_TYPE_CODE": {"description": "The code of the type of the settlement position."},
+      "STLMNT_SUB_ACNT_ID": {"description": "The id of the settlement sub account."},
+      "TRANSACTION_AMOUNT": {"description": "The amount of the transaction.", "synonyms": ["transaction value"]},
+      "TRANSACTION_DATE": {"description": "The date of the transaction."},
+      "TRANSACTION_NARRATION": {"description": "The narration text of the transaction."},
+      "TRANSACTION_REFERENCE": {"description": "The reference of the transaction."},
+      "TXN_CURRENCY": {"description": "The currency of the transaction."},
+      "TXN_POS_ID": {"description": "The id of the transaction position; the key of this view."},
+      "TXN_POS_TYPE_CD": {"description": "The code of the type of the transaction position."},
+      "UNRECONCILED_AMOUNT": {"description": "The amount that is not yet reconciled.", "synonyms": ["open amount"]},
+      "SETTLEMENT_ACCOUNT_REF": {"description": "The reference of the settlement account."},
+      "SETTLEMENT_ACCOUNT_REF_NAME": {"description": "The name that belongs to the settlement account reference."},
+      "ENTRY_ID": {"description": "The id of the entry."},
+      "REF_POS_TYPE_VAL": {"description": "The value of the type of the reference position."},
+      "REF_POS_TYPE_CD": {"description": "The code of the type of the reference position."},
+      "RES_STATUS_VAL": {"description": "The value of the RES status; the input does not say what RES stands for."},
+      "RES_STATUS_CODE": {"description": "The code id to use with RES_STATUS_VAL to get the description of the RES status."},
+      "TXN_POS_TYPE_VAL": {"description": "The value of the type of the transaction position."},
+      "SETTLEMENT_ACCOUNT_NUMBER": {"description": "The number of the settlement account."},
+      "SETTLEMENT_ACCOUNT_NAME": {"description": "The name of the settlement account."},
+      "TXN_NARRATION": {"description": "The narration text of the transaction."}
+    },
+    "notes_for_analyst": [
+      "Purpose not clear: every attribute of this view has an empty business name and an empty description in the input. All descriptions here come from the attribute names only. Please review them.",
+      "The view is in the static reference data family, but its attributes look like transaction data.",
+      "TRANSACTION_NARRATION and TXN_NARRATION look like the same thing. So do SETTLEMENT_ACCOUNT_REF_NAME and SETTLEMENT_ACCOUNT_NAME. Please say which to use.",
+      "SETTLEMENT_ACCOUNT_NAME and SETTLEMENT_ACCOUNT_REF_NAME can hold the name of a customer. They are not marked as pii because the input does not say. Please decide.",
+      "The meaning of RES in RES_STATUS_VAL and of the reference position (REF_POS_TYPE) is not known.",
+      "A default filter on BUSINESS_STATUS_VAL is possible, but the input gives no values."
+    ]
+  },
+  "QZ_DATES_VIEW": {
+    "use_when": "This view holds one date (QZ_DT) for each organisation unit, with technical record columns. One row for each organisation unit (OU_ID). Use it only when the QZ date of an organisation unit is needed. It is not for transactions or codes; for those use ORIGINATION_TXN_VIEW or SYSTEM_CODES_VIEW.",
+    "synonyms": ["qz date", "system date"],
+    "fields": {
+      "DM_BTID": {"description": "A technical id of the system (dm btid); not a business column."},
+      "DM_BTNUMBER": {"description": "A technical number of the system (dm btnumber); not a business column."},
+      "LAST_MODIFIED_DATE": {"description": "The date and time of the last change of the record."},
+      "DM_USERID": {"description": "The id of the user who last changed the record."},
+      "DM_WSID": {"description": "A technical id of the system (dm wsid); not a business column."},
+      "OU_ID": {"description": "The id of the organisation unit; the key of this view."},
+      "QZ_DATES_VER": {"description": "The version number of the record."},
+      "QZ_DT": {"description": "The QZ date of the organisation unit."}
+    },
+    "notes_for_analyst": [
+      "Purpose not clear: every attribute has an empty business name and an empty description in the input. The input does not say what QZ stands for. Please confirm the meaning of QZ_DT (it could be the current business date of the bank).",
+      "In the other family the attribute OU_ID is described as 'Bank code'; OU_ID here may be the same."
+    ]
+  },
+  "SYSTEM_CODES_VIEW": {
+    "use_when": "Use this view only to show the readable description of a code value. Join it through a _VAL and _CODE pair of another view (the _CODE attribute to CODE_ID, the _VAL attribute to CODE_VAL) and with one language (LNG_CODE). One row for each code id, code value and language, so a filter on one language is needed. Never use it alone to answer a business question.",
+    "synonyms": ["code description", "lookup", "code list", "decode"],
+    "fields": {
+      "DSCRPTN": {"synonyms": ["code description", "meaning"]},
+      "MNMNC": {"synonyms": ["mnemonic", "short code"]},
+      "LNG_CODE": {"synonyms": ["language"]}
+    },
+    "notes_for_analyst": [
+      "LNG_CODE has the business name 'long code' in the input. This is likely an error for 'language code'. Please confirm, and give the value to use for English.",
+      "Some pairs in other views do not end in _VAL and _CODE (for example _TYP with _TYP_CD, or STATUS with STATUS_CD). They join in the same way."
+    ]
+  }
+}

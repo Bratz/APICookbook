@@ -1,0 +1,4606 @@
+{
+ "family": "ACCOUNT",
+ "views": [
+  {
+   "name": "ACCOUNT_ADDRESS_VIEW",
+   "primary_key": [
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_SUB_ID",
+    "PARTY_ID",
+    "ADDRESS_TYPE_VAL",
+    "EFFECTIVE_FROM"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "account number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account type value",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "customer Number that uniquely identifies a customer in the bank."
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "account type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "ADDRESS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "address type value",
+     "description": "Account Address type. values are in numeric 1= Office, 2=Permanent, 7=Mailing Address, 101 = Residence etc."
+    },
+    {
+     "name": "ADDRESS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "address type code",
+     "description": "code id used to get descriptions from system codes view for thenumbers under column ADDRESS TYPE VAL"
+    },
+    {
+     "name": "EFFECTIVE_FROM",
+     "type": "DateTime",
+     "business_name": "effetive from",
+     "description": "Date from wich the address is effective"
+    },
+    {
+     "name": "PIN_CODE",
+     "type": "String",
+     "business_name": "Pincode",
+     "description": "Pincode/zipcode for Account address"
+    },
+    {
+     "name": "COUNTRY",
+     "type": "String",
+     "business_name": "Country",
+     "description": "Country for Account Address"
+    },
+    {
+     "name": "STATE",
+     "type": "String",
+     "business_name": "State",
+     "description": "State for Account Address"
+    },
+    {
+     "name": "CITY",
+     "type": "String",
+     "business_name": "City",
+     "description": "City for Account Address"
+    },
+    {
+     "name": "ADDRESS_LINE_1",
+     "type": "String",
+     "business_name": "Address Line 1",
+     "description": "Address Line 1 for Account Address"
+    },
+    {
+     "name": "ADDRESS_LINE_2",
+     "type": "String",
+     "business_name": "Address Line 2",
+     "description": "Address Line 2 for Account Address"
+    },
+    {
+     "name": "ADDRESS_LINE_3",
+     "type": "String",
+     "business_name": "Address Line 3",
+     "description": "Address Line 3 for Account Address"
+    },
+    {
+     "name": "VILLAGE",
+     "type": "String",
+     "business_name": "Village",
+     "description": "Village for Account Address"
+    },
+    {
+     "name": "TALUKA",
+     "type": "String",
+     "business_name": "Taluka",
+     "description": "Taluka for Account Address"
+    },
+    {
+     "name": "DISTRICT",
+     "type": "String",
+     "business_name": "Distict",
+     "description": "Distict"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "Address Valid From Date"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "Address Valid Till Date"
+    },
+    {
+     "name": "CORRESPONDENCE_ADDRESS",
+     "type": "String",
+     "business_name": "Correspondence Address",
+     "description": "Whether selected address is correspondence address (yes/no)"
+    },
+    {
+     "name": "HOME",
+     "type": "String",
+     "business_name": "Phone - Home",
+     "description": "Home phone number for account"
+    },
+    {
+     "name": "WORK",
+     "type": "String",
+     "business_name": "Phone - Work",
+     "description": "Work phone number for account"
+    },
+    {
+     "name": "MOBILE",
+     "type": "String",
+     "business_name": "Mobile",
+     "description": "Primary Mobile number for account"
+    },
+    {
+     "name": "MOBILE_ALTERNATE",
+     "type": "String",
+     "business_name": "Mobile - Alternate",
+     "description": "Alternate Mobile number for account"
+    },
+    {
+     "name": "FAX",
+     "type": "String",
+     "business_name": "Fax",
+     "description": "Fax number for account"
+    },
+    {
+     "name": "EMAIL_PRIMARY",
+     "type": "String",
+     "business_name": "E-Mail (Primary)",
+     "description": "Primary Email Id for account"
+    },
+    {
+     "name": "EMAIL_SECONDARY",
+     "type": "String",
+     "business_name": "E-Mail (Secondary)",
+     "description": "Secondary Email Id for account"
+    },
+    {
+     "name": "EMAIL_OTHER",
+     "type": "String",
+     "business_name": "E-Mail (Other)",
+     "description": "Other Email Id for account"
+    },
+    {
+     "name": "ADDRESS_LVL_IND",
+     "type": "String",
+     "business_name": "address level indicator",
+     "description": "address level indicator if value is 1=Yes 2=NO"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_BALANCES_VIEW",
+   "primary_key": [
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ACCOUNT_SUB_ID",
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW",
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "Account Pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACCOUNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "Is applicable for Internal accounts where more than one account for same gl with different currency and branches"
+    },
+    {
+     "name": "LIMIT_REF",
+     "type": "Integer",
+     "business_name": "limit reference",
+     "description": "limit reference"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Entity code",
+     "description": "BANK ID value is GBRGNKWTOU"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "PARTY_NAME",
+     "type": "String",
+     "business_name": "Party Name",
+     "description": "Customer Name"
+    },
+    {
+     "name": "TOTAL_BALANCE",
+     "type": "Decimal",
+     "business_name": "Total Balance",
+     "description": "Outstanding balance in the account"
+    },
+    {
+     "name": "BLOCKED_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Blocked Amount",
+     "description": "amount blocked on the balance of the account"
+    },
+    {
+     "name": "SANCTIONED_LIMIT",
+     "type": "Decimal",
+     "business_name": "Sanctioned limit",
+     "description": "Limit amount sanctioned to the customer"
+    },
+    {
+     "name": "UTILIZED_LIMIT",
+     "type": "Decimal",
+     "business_name": "Utilized Limit",
+     "description": "utilized amount of the limit granted for the customer"
+    },
+    {
+     "name": "AVAILABLE_BALANCE",
+     "type": "Decimal",
+     "business_name": "Avialable Balance",
+     "description": "Unavailed portion of the limit or the available balance to be drawn by the customer"
+    },
+    {
+     "name": "CURRENT_DR_BALANCE",
+     "type": "Decimal",
+     "business_name": "Current Balance(Dr)",
+     "description": "current debit balance of the account"
+    },
+    {
+     "name": "AVAILABLE_LIMIT",
+     "type": "Decimal",
+     "business_name": "Available Limit",
+     "description": "Available Limit amount"
+    },
+    {
+     "name": "ACCRUED_INTEREST",
+     "type": "Decimal",
+     "business_name": "Accrued Interest",
+     "description": "Accrued Interest amount"
+    },
+    {
+     "name": "BALANCE_DATE",
+     "type": "DateTime",
+     "business_name": "balance date",
+     "description": "balance date"
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "branch number",
+     "description": "Branch number with which the account or customer belongs"
+    },
+    {
+     "name": "CURRENCY",
+     "type": "String",
+     "business_name": "currency",
+     "description": "account currency"
+    },
+    {
+     "name": "CAPITALIZED_DR_INTRST",
+     "type": "Decimal",
+     "business_name": "capitalized Dr interest",
+     "description": "Capitalized debit interest on the account"
+    },
+    {
+     "name": "CAPITALIZED_CR_INTRST",
+     "type": "Decimal",
+     "business_name": "capitalized Cr Interest",
+     "description": "Capitalized credit interest on the account"
+    },
+    {
+     "name": "LIMIT_CURRENCY",
+     "type": "String",
+     "business_name": "limit currency",
+     "description": "currency of the limit granted"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_BRANCH_TRANSFER_VIEW",
+   "primary_key": [
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ORDER_ID",
+    "BT_POS_TYPE"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "account number",
+     "description": "account Number generated by the system"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type val",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "OLD_BRANCH_ID",
+     "type": "String",
+     "business_name": "Old branch number",
+     "description": "Old branch number of the account"
+    },
+    {
+     "name": "NEW_BRANCH_ID",
+     "type": "String",
+     "business_name": "New branch number",
+     "description": "New branch number of the account"
+    },
+    {
+     "name": "ACCOUNT_TRANSFER_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "account transfer status val",
+     "description": "account transfer status val in numeric value"
+    },
+    {
+     "name": "ACCOUNT_TRANSFER_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "account transfer status code",
+     "description": "Code id used as key to join with System codes view along with ACCOUNT_TRANSFER_STATUS_VAL to get the descriptions for the values under column ACCOUNT_TRANSFER_STATUS_VAL"
+    },
+    {
+     "name": "ACCOUNT_TRANSFER_REMARKS",
+     "type": "String",
+     "business_name": "account transfer remarks",
+     "description": "account transfer remarks"
+    },
+    {
+     "name": "ORDER_ID",
+     "type": "Integer",
+     "business_name": "order id",
+     "description": "order id for the account ransfer from one branch to another"
+    },
+    {
+     "name": "TRANSFERED_DATE",
+     "type": "DateTime",
+     "business_name": "transfered date",
+     "description": "Branch transfer date"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "Applicable for General Ledger accounts where same account number having different currency and branches"
+    },
+    {
+     "name": "BT_POS_TYPE",
+     "type": "Integer",
+     "business_name": "bt pos type",
+     "description": "Internal code for the branch transfer type"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_CLOSURE_ADJUSTMENT_VIEW",
+   "primary_key": [
+    "TXN_POS_ID",
+    "TXN_POS_TYPE"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "SETTLEMENT_ACCOUNT_NUMBER",
+     "type": "String",
+     "business_name": "settlement account number",
+     "description": "account linked for settlement of the account"
+    },
+    {
+     "name": "ACCOUNT_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "Account status value",
+     "description": "status of the account expressed in numbers"
+    },
+    {
+     "name": "ACCOUNT_STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "Account status code",
+     "description": "code id used to along with ACCOUNT STATUS VAL as key to join with System codes view for getting the description of account status"
+    },
+    {
+     "name": "TXN_POS_ID",
+     "type": "Integer",
+     "business_name": "Transacton pos id",
+     "description": "Internal code to be used as key to join other tables to get the actual account no"
+    },
+    {
+     "name": "TXN_POS_TYPE",
+     "type": "Integer",
+     "business_name": "transaction pos type",
+     "description": "Internal code to be used as key to join other tables to get the actual account no"
+    },
+    {
+     "name": "TXN_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Transaction Amount",
+     "description": "Transaction amount"
+    },
+    {
+     "name": "TXN_DATE",
+     "type": "DateTime",
+     "business_name": "transacton date",
+     "description": "date on which transaction is posted"
+    },
+    {
+     "name": "TXN_CURRENCY",
+     "type": "String",
+     "business_name": "transaction currency",
+     "description": "actual currency in which transaction is happened"
+    },
+    {
+     "name": "TXN_VALUE_DATE",
+     "type": "DateTime",
+     "business_name": "Transaction Value Date",
+     "description": "Value date of the transaction"
+    },
+    {
+     "name": "TXN_ACCOUNTING_DATE",
+     "type": "DateTime",
+     "business_name": "transaction Accounting date",
+     "description": "accounting date of the transaction"
+    },
+    {
+     "name": "APPLICANT_BP_ID",
+     "type": "Integer",
+     "business_name": "Applicant Party id",
+     "description": "applicant who requested to account closure adjustment trsanction customer no or CIF number"
+    },
+    {
+     "name": "MODE_OF_PAYEMENT_VAL",
+     "type": "String",
+     "business_name": "Mode of Payment value",
+     "description": "number that indicate the mode of payment"
+    },
+    {
+     "name": "MODE_OF_PAYEMENT_CODE",
+     "type": "Decimal",
+     "business_name": "Mode of Payment code",
+     "description": "code id used to along with ACCOUNT STATUS VAL as key to join with System codes view for getting the description of ACCOUNT STATUS VAL"
+    },
+    {
+     "name": "CLOSURE_REASON_VAL",
+     "type": "Integer",
+     "business_name": "closure reason value",
+     "description": "closure reason expressed in numbers"
+    },
+    {
+     "name": "CLOSURE_REASON_CODE",
+     "type": "Decimal",
+     "business_name": "closure reason code",
+     "description": "code id used to along with CLOSURE_REASON_VAL as key to join with System codes view for getting the description of CLOSURE_REASON_VAL"
+    },
+    {
+     "name": "WITHDRAWAL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "withdrawal type val",
+     "description": "withdrawal type value expressed in numbers"
+    },
+    {
+     "name": "WITHDRAWAL_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "withdrawal type code",
+     "description": "code id used to along with WITHDRAWAL_TYPE_VAL as key to join with System codes view for getting the description of WITHDRAWAL_TYPE_VAL"
+    },
+    {
+     "name": "TRANSFER_ACCOUNT_NUMBER",
+     "type": "String",
+     "business_name": "Transfer Account Number",
+     "description": "transfer account numbr"
+    },
+    {
+     "name": "BALANCE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Balance Amount",
+     "description": "balance amount being transfered while closing the account"
+    },
+    {
+     "name": "CREDIT_INTEREST",
+     "type": "Decimal",
+     "business_name": "Credit Interest",
+     "description": "Credit Interest"
+    },
+    {
+     "name": "WHT",
+     "type": "Decimal",
+     "business_name": "With Holding Tax",
+     "description": "WIth Holding tax amount"
+    },
+    {
+     "name": "DEBIT_INTEREST",
+     "type": "Decimal",
+     "business_name": "Debit Interest amount",
+     "description": "Debit Interest Amount"
+    },
+    {
+     "name": "UNCOLLECTED_CHARGES",
+     "type": "Decimal",
+     "business_name": "Uncollected charges amount",
+     "description": "Uncollected charges amount"
+    },
+    {
+     "name": "WAIVE_OF_UNCOLLECTED_CHARGES",
+     "type": "Decimal",
+     "business_name": "waiver of uncollected charges",
+     "description": "waiver of uncollected charges"
+    },
+    {
+     "name": "BASE_CHARGE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Base charge amount",
+     "description": "actual charge amount"
+    },
+    {
+     "name": "NET_CHARGE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Net charge amount",
+     "description": "net chrages amount to be collected for waiver amounts"
+    },
+    {
+     "name": "TAX_ON_CHARGES",
+     "type": "Decimal",
+     "business_name": "Tax on charges",
+     "description": "applicable tac on charges amount being collected"
+    },
+    {
+     "name": "VAT",
+     "type": "Decimal",
+     "business_name": "Value added tax",
+     "description": "value added tax amount"
+    },
+    {
+     "name": "NET_SETTLEMENT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Net settlement amount",
+     "description": "net settlement amount to treat the account as closed"
+    },
+    {
+     "name": "SETTLEMENT_ACCOUNT_POS_ID",
+     "type": "Integer",
+     "business_name": "Settlement account Pos id",
+     "description": "Internal code to be used as key to join other tables to get the settlement account no"
+    },
+    {
+     "name": "SETTLEMENT_ACCOUNT_POS_TYPE",
+     "type": "Integer",
+     "business_name": "Settlement Account Pos type",
+     "description": "Internal code to be used as key to join other tables to get the settlement account no"
+    },
+    {
+     "name": "SETTLEMENT_ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Settlement Account currency",
+     "description": "settlement Account currency code"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last modified date",
+     "description": "last modified date in the table record"
+    },
+    {
+     "name": "NEXT_INTEREST_DATE",
+     "type": "DateTime",
+     "business_name": "Net interest date",
+     "description": "next interest date"
+    },
+    {
+     "name": "LAST_INTEREST_DATE",
+     "type": "DateTime",
+     "business_name": "Last interest date",
+     "description": "last interest date"
+    },
+    {
+     "name": "REVERSAL_REASON",
+     "type": "String",
+     "business_name": "reversal reason",
+     "description": "reversal reason for the transaction is reversed"
+    },
+    {
+     "name": "ROLL_BACK_FLG",
+     "type": "String",
+     "business_name": "roll back flag",
+     "description": "Yes or no flag for roll back of the transaction"
+    },
+    {
+     "name": "REVERSED_CHARGES_FLAG",
+     "type": "String",
+     "business_name": "revesal charges flag",
+     "description": "flag indicating reversal of charges collected"
+    },
+    {
+     "name": "CREDIT_INTEREST_WAIVER_FLAG",
+     "type": "String",
+     "business_name": "credit interest waiver flag",
+     "description": "flag indicating credit interest is waived"
+    },
+    {
+     "name": "TELLER_ID",
+     "type": "String",
+     "business_name": "teller id",
+     "description": "teller who made the changes"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_INTEREST_CONDITION_VIEW",
+   "primary_key": [
+    "INTR_COND_NUM",
+    "AMOUNT_FROM",
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "INTRST_CNDTN_NMBR"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "INTR_COND_NUM",
+     "type": "Integer",
+     "business_name": "Interest condition number",
+     "description": "Interest condition number"
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account_Name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "OVERRIDE_TYPE_VAL",
+     "type": "Decimal",
+     "business_name": "override type value",
+     "description": "override type value in number"
+    },
+    {
+     "name": "OVERRIDE_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "override type code",
+     "description": "code id used along with OVERRIDE_TYPE_VAL to get the descrition from system codes view fot he value in OVERRIDE_TYPE_VAL column"
+    },
+    {
+     "name": "DEBIT_OVERDRAFT",
+     "type": "String",
+     "business_name": "Debit Overdraft",
+     "description": "Debit Overdraft is allowed for Account (Yes/No)"
+    },
+    {
+     "name": "PRODUCT_ADD_ON",
+     "type": "Decimal",
+     "business_name": "Product Add On",
+     "description": "Product Add on Rate"
+    },
+    {
+     "name": "REFERENCE_INTEREST_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Reference Interest Type Value",
+     "description": "Reference Interest Type Value"
+    },
+    {
+     "name": "REFERENCE_INTEREST_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Reference Interest Type code",
+     "description": "Code id used to get the description from system code view"
+    },
+    {
+     "name": "INTEREST_FIXING_FREQUENCY_VAL",
+     "type": "Integer",
+     "business_name": "Interest Fixing Frequency value",
+     "description": "Interest Fixing Frequency value"
+    },
+    {
+     "name": "INTEREST_FIXING_FREQUENCY_CODE",
+     "type": "Decimal",
+     "business_name": "Interest Fixing Frequency Code",
+     "description": "Code id used to join system codes view to get the description for INTEREST FIXING FREQUENCY VAL"
+    },
+    {
+     "name": "RATE_DATE",
+     "type": "DateTime",
+     "business_name": "Rate Fixing Date",
+     "description": "Rate Fixing date for Absolute intererest"
+    },
+    {
+     "name": "INTEREST_PRACTICE_VAL",
+     "type": "Integer",
+     "business_name": "Interest Practice Value",
+     "description": "Interest Practice Value"
+    },
+    {
+     "name": "INTEREST_PRACTICE_CODE",
+     "type": "Decimal",
+     "business_name": "Interest Practice Code",
+     "description": "Code id use to join system codes view to get the description for interest practice value"
+    },
+    {
+     "name": "APPLICATION_FREQUENCY_VAL",
+     "type": "Integer",
+     "business_name": "Application Frequency\u00a0Value",
+     "description": "Application Frequency\u00a0Value"
+    },
+    {
+     "name": "APPLICATION_FREQUENCY_CODE",
+     "type": "Decimal",
+     "business_name": "Application Frequency\u00a0Code",
+     "description": "Code id use to join system codes view to get the description for APPLICATION_FREQUENCY_VAL"
+    },
+    {
+     "name": "RATE_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Rate Type value",
+     "description": "Interest rate type expressed in numbers"
+    },
+    {
+     "name": "RATE_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Rate type code",
+     "description": "Code id to get the description from system codes view for the values under colun RATE_TYPE_VAL"
+    },
+    {
+     "name": "THRESHOLD_FLAG",
+     "type": "String",
+     "business_name": "Threshold flag",
+     "description": "Threshold flag"
+    },
+    {
+     "name": "NET_INTEREST_RATE",
+     "type": "Decimal",
+     "business_name": "Net Interest Rate",
+     "description": "FInal Interest rate after mapping added to be applied on the account"
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Account Currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Legal entity",
+     "description": "Bank code unique to each bank"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Valid from date",
+     "description": "Interest detailed record is effective from date"
+    },
+    {
+     "name": "INTEREST_CATEGORY_VAL",
+     "type": "Integer",
+     "business_name": "Interest category value",
+     "description": "Interest category value"
+    },
+    {
+     "name": "INTEREST_CATEGORY_CODE",
+     "type": "Decimal",
+     "business_name": "Interest category code",
+     "description": "Code id use to get the description from system codes view for the numbers in INTEREST_CATEGORY_VAL"
+    },
+    {
+     "name": "MIN_RATE",
+     "type": "Decimal",
+     "business_name": "Min rate",
+     "description": "Minimum rate below wich the interest set for the account should fall"
+    },
+    {
+     "name": "MAX_RATE",
+     "type": "Decimal",
+     "business_name": "max rate",
+     "description": "Maximumn rate applciable for the account"
+    },
+    {
+     "name": "REF_INTRST_BASIS",
+     "type": "Decimal",
+     "business_name": "reference interest basis",
+     "description": "Reference in terest rate applicable"
+    },
+    {
+     "name": "NET_RATE",
+     "type": "Decimal",
+     "business_name": "net rate",
+     "description": "Final Interest rate applied to the account"
+    },
+    {
+     "name": "REF_INTRST_BASIS_PRD",
+     "type": "Integer",
+     "business_name": "reference interest basis period",
+     "description": "Period Basis for the reference interest being used"
+    },
+    {
+     "name": "REF_INTRST_BASIS_UNIT",
+     "type": "Integer",
+     "business_name": "reference interest basis unit",
+     "description": "Reference interest basis unit"
+    },
+    {
+     "name": "ACCOUNT_SPREAD",
+     "type": "Decimal",
+     "business_name": "account spread",
+     "description": "Account interest spread or margin applied for the account. used to derive the net interest"
+    },
+    {
+     "name": "INTEREST_CALCULATION_BASED_ON",
+     "type": "String",
+     "business_name": "interest calculation based on",
+     "description": "Interest calculation basis"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "AMOUNT_FROM",
+     "type": "Decimal",
+     "business_name": "amount from",
+     "description": "Specific Interest base applicable amount from"
+    },
+    {
+     "name": "AMOUNT_TO",
+     "type": "Decimal",
+     "business_name": "amount to",
+     "description": "Specific Interest base applicable amount to"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "INTRST_CNDTN_NMBR",
+     "type": "Integer",
+     "business_name": "Interest condition number",
+     "description": "Interest condition number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_INT_ADJUSTMENT_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "INTRST_ADJSTMNT_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "Account BBAN",
+     "description": "Account BBAN selected for Account Interest Adjustment"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "INTRST_ADJSTMNT_ID",
+     "type": "Integer",
+     "business_name": "interest adjustment id",
+     "description": "interest adjustment id"
+    },
+    {
+     "name": "TRANSACTION_DATE",
+     "type": "DateTime",
+     "business_name": "Transaction Date",
+     "description": "Transaction date for Account Interest Adjustment"
+    },
+    {
+     "name": "TRANSACTION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Transaction Type val",
+     "description": "Transaction Type val in numbers"
+    },
+    {
+     "name": "TRANSACTION_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "transaction type code",
+     "description": "Code id along with transaction type val to get the description of TRANSACTION TYPE VAL from system codes view"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "INTEREST_END",
+     "type": "DateTime",
+     "business_name": "Interest Adjusted Period End",
+     "description": "Period End Date for Interest Adjustment"
+    },
+    {
+     "name": "CREDIT_CURRENCY",
+     "type": "String",
+     "business_name": "Credit Interest Amount Currency",
+     "description": "Currency of Credit Interest component of Interest Adjustment"
+    },
+    {
+     "name": "CREDIT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Credit Interest Amount",
+     "description": "Amount of Credit Interest component of Interest Adjustment"
+    },
+    {
+     "name": "DEBIT_CURRENCY",
+     "type": "String",
+     "business_name": "Debit Interest Amount Currency",
+     "description": "Currency of Debit Interest component of Interest Adjustment"
+    },
+    {
+     "name": "DEBIT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Debit Interest Amount",
+     "description": "Amount of Debit Interest component of Interest Adjustment"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "Remarks for Account Interest Adjustment"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_MANDATE_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "SEQ_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "SEQ_ID",
+     "type": "Integer",
+     "business_name": "sequence id",
+     "description": "sequence id"
+    },
+    {
+     "name": "TRANSACTION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Transaction Type val",
+     "description": "Transaction type value expressed in number"
+    },
+    {
+     "name": "TRANSACTION_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "transaction type code",
+     "description": "Code id to use as a key to link system codes view to get the descriptions for the number in column TRANSACTION TYPE VAL"
+    },
+    {
+     "name": "ABOVE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Threshold amount",
+     "description": "Mandate Amount above which Mandate Matrix should be applicable"
+    },
+    {
+     "name": "NUMBER_SIGNATORIES",
+     "type": "Integer",
+     "business_name": "Number Of Signatories",
+     "description": "No. of Signatories required for  Mandate Transaction Type"
+    },
+    {
+     "name": "SG_SG_1_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 1 Value",
+     "description": "Signatory capability mandate 1 Value"
+    },
+    {
+     "name": "SG_SG_1_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 1 code",
+     "description": "Signatory capability mandate 1 code"
+    },
+    {
+     "name": "SG_SG_2_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 2 Value",
+     "description": "Signatory capability mandate 2 Value"
+    },
+    {
+     "name": "SG_SG_2_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 2 code",
+     "description": "Signatory capability mandate 2 code"
+    },
+    {
+     "name": "SG_SG_3_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 3 Value",
+     "description": "Signatory capability mandate 3 Value"
+    },
+    {
+     "name": "SG_SG_3_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 3 code",
+     "description": "Signatory capability mandate 3 code"
+    },
+    {
+     "name": "SG_SG_4_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 4 Value",
+     "description": "Signatory capability mandate 4 Value"
+    },
+    {
+     "name": "SG_SG_4_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 4 code",
+     "description": "Signatory capability mandate 4 code"
+    },
+    {
+     "name": "SG_SG_5_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 5 Value",
+     "description": "Signatory capability mandate 5 Value"
+    },
+    {
+     "name": "SG_SG_5_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 5 code",
+     "description": "Signatory capability mandate 5 code"
+    },
+    {
+     "name": "SG_SG_6_VAL",
+     "type": "Integer",
+     "business_name": "Signatory capability mandate 6 Value",
+     "description": "Signatory capability mandate 6 Value"
+    },
+    {
+     "name": "SG_SG_6_CODE",
+     "type": "Decimal",
+     "business_name": "Signatory capability mandate 6 code",
+     "description": "Signatory capability mandate 6 code"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "MANDATE_DETAILS",
+     "type": "String",
+     "business_name": "Mandate Details",
+     "description": "Details of Mandate"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_OPERATIONS_MANDATE_VIEW",
+   "primary_key": [
+    "MANDATE_HISTORY_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "ACCOUNT NUMBER",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "MANDATE_VAL",
+     "type": "String",
+     "business_name": "Mandate value",
+     "description": "Mandate value"
+    },
+    {
+     "name": "MANDATE_CODE",
+     "type": "Decimal",
+     "business_name": "Mandate code",
+     "description": "Code id to link system codes view to get the descriptions for the value under column MANDATE_VAL"
+    },
+    {
+     "name": "MANDATE_HISTORY_ID",
+     "type": "Integer",
+     "business_name": "Mandate history id",
+     "description": "Mandate history id"
+    },
+    {
+     "name": "MANDATE_VALID_FROM",
+     "type": "DateTime",
+     "business_name": "mandate valid from",
+     "description": "mandate valid from"
+    },
+    {
+     "name": "MANDATE_VALID_TILL",
+     "type": "DateTime",
+     "business_name": "mandate valid till",
+     "description": "mandate valid till"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "lAST MODIFIED DATE",
+     "description": "last modified date of the record"
+    },
+    {
+     "name": "MANDATE_REMARKS",
+     "type": "String",
+     "business_name": "mandate remarks",
+     "description": "mandate remarks free text to input by the users"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_POSITION_VIEW",
+   "primary_key": [
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_SUB_ID",
+    "BALANCE_DATE",
+    "BSPL_ID",
+    "ENTITY_ID",
+    "PARTY_ID",
+    "PRODUCT_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW",
+    "BSPL_CODE_VIEW",
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_COA_CLASIFICATION",
+     "type": "Integer",
+     "business_name": "Classification",
+     "description": "Cost of account/Genenel leader head clasification like Asset,Liability etc.,"
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Account Currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account Name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "ACCOUNT_PRODUCT",
+     "type": "String",
+     "business_name": "Account Product",
+     "description": "Product name under which the Account opened"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "Account Status code",
+     "description": "Internal field to store the Status code used to get description from system codes view along with account status val"
+    },
+    {
+     "name": "ACCOUNT_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "Account Status codeval",
+     "description": "Account Status value in Numbers whose value like 1 = Onhold, 2= Active, 7= Inactive etc"
+    },
+    {
+     "name": "ACCOUNT_USAGE_CODE",
+     "type": "Integer",
+     "business_name": "Account usage code",
+     "description": "Code id to use along with ACCOUNT_USAGE_VAL to get description from SYSTEM_CODES_VEW"
+    },
+    {
+     "name": "ACCOUNT_USAGE_VAL",
+     "type": "Integer",
+     "business_name": "Account usage code val",
+     "description": "Account Usage number that indicates Normal, nostro, Vostro, current etc."
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type value",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "BALANCE_DATE",
+     "type": "DateTime",
+     "business_name": "balance amount date",
+     "description": "balance amount date"
+    },
+    {
+     "name": "BASE_CURRENCY",
+     "type": "String",
+     "business_name": "base currency",
+     "description": "account currency"
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "branch number",
+     "description": "Branch number with which the account or customer belongs"
+    },
+    {
+     "name": "BRANCH_NAME",
+     "type": "String",
+     "business_name": "branch name",
+     "description": "branch name"
+    },
+    {
+     "name": "BSPL_CODE_REF",
+     "type": "String",
+     "business_name": "Chart of Account reference",
+     "description": "Chart of Account (GL code) reference of the Account"
+    },
+    {
+     "name": "BSPL_DESCRIPTION",
+     "type": "String",
+     "business_name": "bspl description",
+     "description": "Genaral leger account no description or name"
+    },
+    {
+     "name": "BSPL_ID",
+     "type": "String",
+     "business_name": "BSPL ID",
+     "description": "General Leger account id number linked at the instrument under which the account is opened"
+    },
+    {
+     "name": "BSPL_NAME",
+     "type": "String",
+     "business_name": "bspl name",
+     "description": "General Legdger account Name"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Entity code",
+     "description": "Bank Code"
+    },
+    {
+     "name": "FA_CLASSIFICATION_CODE",
+     "type": "Decimal",
+     "business_name": "fa classification code",
+     "description": "Classification code of the GL account as asset, liability or expense or income GL"
+    },
+    {
+     "name": "FA_CLASSIFICATION_VAL",
+     "type": "Integer",
+     "business_name": "fa classification value",
+     "description": "Number indicating the General ledge account classification as asset or liability, income or expense account"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    },
+    {
+     "name": "MOVEMENT_BALANCE",
+     "type": "Decimal",
+     "business_name": "movement balance amount",
+     "description": "movement balance amount in actual transactin currency"
+    },
+    {
+     "name": "NEGATIVE_BALANCE_BSPL_CODE",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "PARTY_NAME",
+     "type": "String",
+     "business_name": "party name",
+     "description": "Primary owner name for the account"
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "product id",
+     "description": "Product or instrument id"
+    },
+    {
+     "name": "PRODUCT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "instrument type code",
+     "description": "Code id ised to get the product description from system code view for the values under column PRODUCT TYPE VAL"
+    },
+    {
+     "name": "PRODUCT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "instrument type value",
+     "description": "instrument type value"
+    },
+    {
+     "name": "REF_BOOK_ID",
+     "type": "Integer",
+     "business_name": "reference book id",
+     "description": "Contra Book id is the id applicable to GL accounts to identify the correct GL account in respect of interbranch transactions together iwth BOOK ID"
+    },
+    {
+     "name": "TOTAL_BALANCE",
+     "type": "Decimal",
+     "business_name": "total balance amount",
+     "description": "total balance amount in base currency of the bank"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_PRICING_VIEW",
+   "primary_key": [
+    "CHRG_TXN_ID",
+    "CHRG_ACNT_POS_TYP_VAL",
+    "CHRG_ACNT_POS_ID",
+    "INVOICE_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account_name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "CHRG_TXN_ID",
+     "type": "Integer",
+     "business_name": "Transaction Reference for the Charge",
+     "description": "Transaction Reference for the Charge"
+    },
+    {
+     "name": "CHRG_ACNT_POS_TYP_VAL",
+     "type": "Integer",
+     "business_name": "charge account pos type value",
+     "description": "charge account pos type value"
+    },
+    {
+     "name": "CHRG_ACNT_POS_TYP_CODE",
+     "type": "Decimal",
+     "business_name": "charge account pos type code",
+     "description": "charge account pos type code"
+    },
+    {
+     "name": "CHRG_ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "Account reference of Charge Account _Internal",
+     "description": "Account reference of Charge Account _Internal"
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Account Currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Bank code",
+     "description": "Code id specific to each bank"
+    },
+    {
+     "name": "TRANSACTION_REFERENCE",
+     "type": "String",
+     "business_name": "Referenced Transaction",
+     "description": "transaction reference number"
+    },
+    {
+     "name": "TRANSACTION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Transaction Type code val",
+     "description": "Transaction Type code val"
+    },
+    {
+     "name": "TRANSACTION_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "transaction type code",
+     "description": "Code id use to link system codes view to get the description for the value under TRANSACTION TYPE VAL"
+    },
+    {
+     "name": "TRANSACTION_REF_INTERNAL",
+     "type": "Integer",
+     "business_name": "Internal Txn Reference number",
+     "description": "Internal Txn Reference number"
+    },
+    {
+     "name": "PRICE_CONTRACT_REFERENCE",
+     "type": "Integer",
+     "business_name": "Price_Contract_Reference",
+     "description": "Price_Contract_Reference"
+    },
+    {
+     "name": "FEE_PCKG_ID",
+     "type": "Integer",
+     "business_name": "Fee Package/Price contract reference (internal)",
+     "description": "Fee Package/Price contract reference (internal)"
+    },
+    {
+     "name": "FEE_SCHD_ID",
+     "type": "Integer",
+     "business_name": "Fee schedule reference (internal)",
+     "description": "Fee schedule reference (internal)"
+    },
+    {
+     "name": "CHRG_ITEM_VAL",
+     "type": "Integer",
+     "business_name": "charge item value",
+     "description": "charge item value"
+    },
+    {
+     "name": "CHRG_ITEM_CODE",
+     "type": "Decimal",
+     "business_name": "charge item code",
+     "description": "Code id to link system codes view to get the descriptions for the values under colun CHRG_ITEM_VAL"
+    },
+    {
+     "name": "TMPLT_ID",
+     "type": "Integer",
+     "business_name": "Charge Templet reference (Internal)",
+     "description": "Charge Templet reference (Internal)"
+    },
+    {
+     "name": "CHRG_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "charge type value",
+     "description": "charge type value"
+    },
+    {
+     "name": "CHRG_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "charge type code",
+     "description": "Code id to link system codes view to get the descriptions for the values under colun CHRG_TYPE_VAL"
+    },
+    {
+     "name": "CHRG_AMT_CRNCY",
+     "type": "String",
+     "business_name": "Charge Amount Currency",
+     "description": "Charge Amount Currency"
+    },
+    {
+     "name": "EXCHG_RATE",
+     "type": "Decimal",
+     "business_name": "Exchange Rate used for convertion",
+     "description": "Exchange Rate used for convertion"
+    },
+    {
+     "name": "DISCOUNT_AMT",
+     "type": "Decimal",
+     "business_name": "Discount Amount",
+     "description": "Discount Amount any thing permitted by the user on charge amount"
+    },
+    {
+     "name": "TAX_AMT",
+     "type": "Decimal",
+     "business_name": "Total Tax on Charge",
+     "description": "Total Tax on Charge"
+    },
+    {
+     "name": "CHRG_AMT",
+     "type": "Decimal",
+     "business_name": "Total Charge",
+     "description": "Total Charge amount"
+    },
+    {
+     "name": "NET_CHRG_AMT",
+     "type": "Decimal",
+     "business_name": "Net Charge Amount",
+     "description": "Net Charge Amount after discount"
+    },
+    {
+     "name": "APLCTN_DT",
+     "type": "DateTime",
+     "business_name": "Date of Charge application",
+     "description": "Date of Charge application"
+    },
+    {
+     "name": "STAT_VAL",
+     "type": "Integer",
+     "business_name": "status value",
+     "description": "status value"
+    },
+    {
+     "name": "STAT_CODE",
+     "type": "Decimal",
+     "business_name": "status code",
+     "description": "Code id to link system codes view to get the descriptions for the values under column STAT_VAL"
+    },
+    {
+     "name": "DFRD_FLG",
+     "type": "String",
+     "business_name": "Flag to indicate Charge is deferred",
+     "description": "Flag to indicate Charge is deferred"
+    },
+    {
+     "name": "INVOICE_DT",
+     "type": "DateTime",
+     "business_name": "Invoice Date",
+     "description": "Invoice Date"
+    },
+    {
+     "name": "INVOICE_ID",
+     "type": "Integer",
+     "business_name": "Invoice Reference",
+     "description": "Invoice Reference"
+    },
+    {
+     "name": "INSTRMNT_ID",
+     "type": "Integer",
+     "business_name": "Account Instrument Reference",
+     "description": "Account Instrument Reference"
+    },
+    {
+     "name": "INSTRMNT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "instrument type value",
+     "description": "instrument type value"
+    },
+    {
+     "name": "INSTRMNT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "instrument type code",
+     "description": "Code id to link system codes view to get the descriptions for the values under column INSTRMNT_TYPE_VALL"
+    },
+    {
+     "name": "GENERATION_DATE",
+     "type": "DateTime",
+     "business_name": "generation date",
+     "description": "generation date"
+    },
+    {
+     "name": "CHARGEABLE_TXN_VAL",
+     "type": "Integer",
+     "business_name": "chargeable transaction value",
+     "description": "chargeable transaction value"
+    },
+    {
+     "name": "CHARGEABLE_TXN_CODE",
+     "type": "Decimal",
+     "business_name": "chargeable transaction code",
+     "description": "chargeable transaction code"
+    },
+    {
+     "name": "LEVEL_REF",
+     "type": "String",
+     "business_name": "level reference",
+     "description": "level reference"
+    },
+    {
+     "name": "LEVEL",
+     "type": "Integer",
+     "business_name": "level",
+     "description": "level"
+    },
+    {
+     "name": "LEVEL_ID",
+     "type": "Integer",
+     "business_name": "level id",
+     "description": "level id"
+    },
+    {
+     "name": "LEVEL_CODE",
+     "type": "Integer",
+     "business_name": "level code",
+     "description": "level code"
+    },
+    {
+     "name": "BASE_CHARGE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "base charge amount",
+     "description": "base charge amount"
+    },
+    {
+     "name": "REFUND_INDICATOR",
+     "type": "String",
+     "business_name": "refund indicator",
+     "description": "refund indicator"
+    },
+    {
+     "name": "TRANSACATION_SOURCE_VAL",
+     "type": "String",
+     "business_name": "transaction source value",
+     "description": "transaction source value"
+    },
+    {
+     "name": "TRANSACATION_SOURCE_CODE",
+     "type": "Decimal",
+     "business_name": "transaction source code",
+     "description": "Code id to link system codes view to get the descriptions for the values under column TRANSACATION_SOURCE_VAL"
+    },
+    {
+     "name": "REVERSAL_INDICATOR",
+     "type": "String",
+     "business_name": "reversal indicator",
+     "description": "reversal indicator as 1 or 2"
+    },
+    {
+     "name": "REVERSAL_REASON",
+     "type": "String",
+     "business_name": "reversal reason",
+     "description": "reversal reason"
+    },
+    {
+     "name": "PENDING_CHARGE",
+     "type": "Decimal",
+     "business_name": "pending charge",
+     "description": "pending charge"
+    },
+    {
+     "name": "PENDING_TAX",
+     "type": "Decimal",
+     "business_name": "pending tax",
+     "description": "pending tax"
+    },
+    {
+     "name": "PARTIAL_TAX_AMOUNT",
+     "type": "Decimal",
+     "business_name": "partial tax amount",
+     "description": "partial tax amount"
+    },
+    {
+     "name": "BASE_REF",
+     "type": "String",
+     "business_name": "base reference",
+     "description": "this indicate the ultimate transaction reference number or actual account to which the fee or charge is collected"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_PRODUCT_SWITCH_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "PRODUCT_ID",
+    "SEQ_NO"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "product id",
+     "description": "product id or instrument number"
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account Name",
+     "description": "Account Name of Account selected for Product Switch"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "CURRENCY_CURRENCY",
+     "type": "String",
+     "business_name": "Currency",
+     "description": "Currency of Account selected for Product Switch"
+    },
+    {
+     "name": "OLD_PRODUCT_NAME",
+     "type": "String",
+     "business_name": "old Product Name",
+     "description": "Product Name of existing product selected for Product Switch"
+    },
+    {
+     "name": "OLD_PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "old product id",
+     "description": "old product id"
+    },
+    {
+     "name": "EFFECTIVE_DATE",
+     "type": "DateTime",
+     "business_name": "Effective Date",
+     "description": "Effective date of Product Switch"
+    },
+    {
+     "name": "NEW_PRODUCT_NAME",
+     "type": "String",
+     "business_name": "New Product Name",
+     "description": "New Product selected for Product Switch"
+    },
+    {
+     "name": "NEW_PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "new product id",
+     "description": "new product id"
+    },
+    {
+     "name": "FORCE_CAPITALIZATION",
+     "type": "String",
+     "business_name": "Force Capitalization",
+     "description": "Flag whether Force Captilization has been seleced during Product Switch"
+    },
+    {
+     "name": "SEQ_NO",
+     "type": "Integer",
+     "business_name": "sequence no",
+     "description": "sequence no"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "account bban",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "EFFECTIVE_TILL",
+     "type": "DateTime",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "HOME_BRANCH",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "REQUEST_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "REQUEST_STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "BALANCE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "CURRENCY",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_RELATIONS_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW",
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "RELATION_REF",
+     "type": "Integer",
+     "business_name": "Unique Relation Reference",
+     "description": "Unique Relation Reference"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "RELATION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Relation Type Code",
+     "description": "Relation Type Code"
+    },
+    {
+     "name": "RELATION_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Relation Type Code value",
+     "description": "Cod id to link system codes view for getting description for the values under column RLEATION_TYPE VAL"
+    },
+    {
+     "name": "RELATION_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "relation status code",
+     "description": "relation status code"
+    },
+    {
+     "name": "RELATION_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "relation status code value",
+     "description": "Cod id to link system codes view for getting description for the values under column  RELATION_STATUS_VAL"
+    },
+    {
+     "name": "OWNERSHIP_PERCENTAGE",
+     "type": "Decimal",
+     "business_name": "Ownership Percentage",
+     "description": "Ownership Percentage of the related customere in the mail account"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Valid from date",
+     "description": "Valid from date"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "Valid to date",
+     "description": "Valid to date"
+    },
+    {
+     "name": "AMT_FROM",
+     "type": "Decimal",
+     "business_name": "Amount From",
+     "description": "Amount From"
+    },
+    {
+     "name": "AMT_TO",
+     "type": "Decimal",
+     "business_name": "Amount To",
+     "description": "Amount To"
+    },
+    {
+     "name": "DOB",
+     "type": "DateTime",
+     "business_name": "Date of Birth of the related party",
+     "description": "Date of Birth of the related party"
+    },
+    {
+     "name": "NAME",
+     "type": "String",
+     "business_name": "Related party name",
+     "description": "Related party name"
+    },
+    {
+     "name": "POS_ID",
+     "type": "String",
+     "business_name": "pos id",
+     "description": "Owner acount id together with pos_type_val to get the owner account number"
+    },
+    {
+     "name": "POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "pos type value",
+     "description": "Owner account type used to get the account number by joining the account table using POS TYPE CODE"
+    },
+    {
+     "name": "POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "pos type code",
+     "description": "Code id to be used along with post type val to get the description from system codes view"
+    },
+    {
+     "name": "CUSTOMER_ID",
+     "type": "Integer",
+     "business_name": "owner customer id",
+     "description": "Customer number unique to the bank"
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account Name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "OWNERSHIP",
+     "type": "String",
+     "business_name": "Ownership",
+     "description": "Whether Ownership in Account Yes/No"
+    },
+    {
+     "name": "GROUP_LEVEL_VAL",
+     "type": "Integer",
+     "business_name": "Group Level val",
+     "description": "Group Level val"
+    },
+    {
+     "name": "GROUP_LEVEL_CODE",
+     "type": "Decimal",
+     "business_name": "group level code",
+     "description": "group level code"
+    },
+    {
+     "name": "AUTHORITY_TO_VAL",
+     "type": "Integer",
+     "business_name": "Authority To value",
+     "description": "Authority To value"
+    },
+    {
+     "name": "AUTHORITY_TO_CODE",
+     "type": "Decimal",
+     "business_name": "authority to code",
+     "description": "Code id to be used to get the descriptions of AUTHORITY TYPE VAL from system codes view"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "SUB_ACNT_ID",
+     "type": "Integer",
+     "business_name": "sub account id",
+     "description": "User in General Ledger account to differenciate on account of Currency and Branch Number"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_SETTLEMENT_INSTRUCTIONS_VIEW",
+   "primary_key": [
+    "OWNR_BP",
+    "ENTITY",
+    "PURPOSE_VAL",
+    "SUB_PURPOSE_VAL",
+    "CURRENCY",
+    "VALID_FROM",
+    "SETTLEMENT_TYPE_VAL",
+    "LEVEL_REF",
+    "LEVEL_AT_VAL"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "OWNR_BP",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Account owner cif number"
+    },
+    {
+     "name": "ENTITY",
+     "type": "String",
+     "business_name": "Entity code",
+     "description": "The entity at which the settlement instructions are applicable"
+    },
+    {
+     "name": "PURPOSE_VAL",
+     "type": "Integer",
+     "business_name": "puprose value",
+     "description": "puprose value in numbers"
+    },
+    {
+     "name": "PURPOSE_CODE",
+     "type": "Integer",
+     "business_name": "purpose code",
+     "description": "Code Id to like system codes view to get the descriptions for PURPOSE VAL"
+    },
+    {
+     "name": "SUB_PURPOSE_VAL",
+     "type": "Integer",
+     "business_name": "sub purpose value",
+     "description": "sub purpose value"
+    },
+    {
+     "name": "SUB_PURPOSE_CODE",
+     "type": "Integer",
+     "business_name": "sub purpose code",
+     "description": "Code Id to like system codes view to get the descriptions for SUB PURPOSE VAL"
+    },
+    {
+     "name": "CURRENCY",
+     "type": "String",
+     "business_name": "Currency",
+     "description": "The transaction currency for which this settlement instruction is applicable"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "Settlement Instructions Validity From Date"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "The remarks on the default settlement instruction."
+    },
+    {
+     "name": "PAYMENT_BY_CHEQUE",
+     "type": "String",
+     "business_name": "Payment By Cheque",
+     "description": "Selection of this option indicates whether Payment is by Cheque"
+    },
+    {
+     "name": "SETTLEMENT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "settlement type value",
+     "description": "settlement type value"
+    },
+    {
+     "name": "SETTLEMENT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "settlement type code",
+     "description": "Code Id to like system codes view to get the descriptions for SETTLEMENT TYPE VAL"
+    },
+    {
+     "name": "SETTLEMENT_MODE_VAL",
+     "type": "Integer",
+     "business_name": "settlement mode value",
+     "description": "settlement mode value"
+    },
+    {
+     "name": "SETTLEMENT_MODE_CODE",
+     "type": "Decimal",
+     "business_name": "settlement mode code",
+     "description": "Code Id to like system codes view to get the descriptions for SETTLEMENT MODE VAL"
+    },
+    {
+     "name": "SETTLEMENT_ACCOUNT",
+     "type": "Integer",
+     "business_name": "Settlement Account",
+     "description": "Settlement Account Reference where instructions are for within bank"
+    },
+    {
+     "name": "OPTIONS_AWI_COR_VAL",
+     "type": "Integer",
+     "business_name": "corresponnce account isntruction option value",
+     "description": "corresponnce account isntruction option value"
+    },
+    {
+     "name": "OPTIONS_AWI_COR_CODE",
+     "type": "Decimal",
+     "business_name": "corresponnce account isntruction option code",
+     "description": "Code Id to like system codes view to get the descriptions for OPTIONS_AWI_COR_VAL"
+    },
+    {
+     "name": "NAME_AWI_COR",
+     "type": "String",
+     "business_name": "Name",
+     "description": "The name of the AWI or the correspondent bank"
+    },
+    {
+     "name": "ACCOUNT_NUMBER_AWI_COR",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "The account number of the Bank with the AWI or the correspondent."
+    },
+    {
+     "name": "MIRRORACCOUNT_AWI_COR",
+     "type": "String",
+     "business_name": "MirrorAccount",
+     "description": "The mirror account of the AWI or the correspondent bank that is maintained with the Bank"
+    },
+    {
+     "name": "ADDRESS_AWI_COR",
+     "type": "String",
+     "business_name": "Address",
+     "description": "The address of the  AWI / Correspondent"
+    },
+    {
+     "name": "CURRENCY_AWI_COR",
+     "type": "String",
+     "business_name": "Currency",
+     "description": "The settlement account currency."
+    },
+    {
+     "name": "COUNTRY_AWI_COR",
+     "type": "String",
+     "business_name": "Country",
+     "description": "The country of the  AWI / Correspondent"
+    },
+    {
+     "name": "SWIFT_AWI_COR",
+     "type": "String",
+     "business_name": "Swift",
+     "description": "SWIFT ID if you have specified the option as SWIFT."
+    },
+    {
+     "name": "OPTIONS_INTRMDRY_VAL",
+     "type": "Integer",
+     "business_name": "Intermediary bank Options value",
+     "description": "Intermediary bank Options value"
+    },
+    {
+     "name": "OPTIONS_INTRMDRY_CODE",
+     "type": "Decimal",
+     "business_name": "Intermediary bank Options code",
+     "description": "Code Id to like system codes view to get the descriptions for OPTIONS_INTRMDRY_VAL"
+    },
+    {
+     "name": "NAME_INTRMDRY",
+     "type": "String",
+     "business_name": "Intermediary bank Name",
+     "description": "The name of the intermediary bank"
+    },
+    {
+     "name": "ADDRESS_INTRMDRY",
+     "type": "String",
+     "business_name": "intermediary bank Address",
+     "description": "The address of the intermediary bank"
+    },
+    {
+     "name": "ACCOUNT_NUMBER_INTRMDRY",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "The settlement account number"
+    },
+    {
+     "name": "MIRRORACCOUNT_INTRMDRY",
+     "type": "String",
+     "business_name": "MirrorAccount",
+     "description": "The mirror account of the intermediary bank that is maintained with the Bank."
+    },
+    {
+     "name": "SWIFT_INTRMDRY",
+     "type": "String",
+     "business_name": "Swift",
+     "description": "SWIFT ID if you have specified the option as SWIFT."
+    },
+    {
+     "name": "LEVEL_REF",
+     "type": "Integer",
+     "business_name": "Level Ref",
+     "description": "Level Ref"
+    },
+    {
+     "name": "LEVEL_AT_VAL",
+     "type": "Integer",
+     "business_name": "Level at value",
+     "description": "Level at value"
+    },
+    {
+     "name": "LEVEL_AT_CODE",
+     "type": "Integer",
+     "business_name": "level at code",
+     "description": "Code Id to like system codes view to get the descriptions for LEVEL_AT_VAL"
+    },
+    {
+     "name": "STATUS_VAL",
+     "type": "Integer",
+     "business_name": "status value",
+     "description": "Status"
+    },
+    {
+     "name": "STATUS_CODE",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "Code Id to like system codes view to get the descriptions for STATUS VAL"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_STATISTICS_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "SUB_ACNT_ID",
+    "BAL_DT"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account_name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type value",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "SUB_ACNT_ID",
+     "type": "Integer",
+     "business_name": "sub account id",
+     "description": "Applicable for General Ledger accounts on account of Different currencies and branch no"
+    },
+    {
+     "name": "BAL_DT",
+     "type": "DateTime",
+     "business_name": "Balance Date",
+     "description": "Balance Date"
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Account Currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "MTD_BOOKING_DT_AVG_DR_BAL",
+     "type": "Decimal",
+     "business_name": "MTD_BOOKING_DT_AVG_DR_BAL",
+     "description": "Montho to Booking date average debit balance amount"
+    },
+    {
+     "name": "MTD_BOOKING_DT_AVG_CR_BAL",
+     "type": "Decimal",
+     "business_name": "MTD_BOOKING_DT_AVG_CR_BAL",
+     "description": "Montho to Booking date average Credit balance amount"
+    },
+    {
+     "name": "MTD_BOOKING_DT_AVG_BAL",
+     "type": "Decimal",
+     "business_name": "MTD_BOOKING_DT_AVG_BAL",
+     "description": "Montho to Booking date average balance amount"
+    },
+    {
+     "name": "YTD_BOOKING_DT_AVG_CR_BAL",
+     "type": "Decimal",
+     "business_name": "YTD_BOOKING_DT_AVG_CR_BAL",
+     "description": "Year to Booking date Credit Balance amount"
+    },
+    {
+     "name": "YTD_BOOKING_DT_AVG_DR_BAL",
+     "type": "Decimal",
+     "business_name": "YTD_BOOKING_DT_AVG_DR_BAL",
+     "description": "Year to Booking date Debit Balance amount"
+    },
+    {
+     "name": "YTD_BOOKING_DT_AVG_BAL",
+     "type": "Decimal",
+     "business_name": "YTD_BOOKING_DT_AVG_BAL",
+     "description": "Year to Booking date average Balance amount"
+    },
+    {
+     "name": "MTD_CR_MVMNTS",
+     "type": "Integer",
+     "business_name": "MTD_CR_MVMNTS",
+     "description": "Month to date credit movement Amount"
+    },
+    {
+     "name": "MTD_DR_MVMNTS",
+     "type": "Integer",
+     "business_name": "MTD_DR_MVMNTS",
+     "description": "Month to date Debit Movement amount"
+    },
+    {
+     "name": "MTD_CR_TRNVR",
+     "type": "Decimal",
+     "business_name": "MTD_CR_TRNVR",
+     "description": "Moth to date Credit turnovor"
+    },
+    {
+     "name": "MTD_DR_TRNVR",
+     "type": "Decimal",
+     "business_name": "MTD_DR_TRNVR",
+     "description": "Month to date Debit trunovor"
+    },
+    {
+     "name": "CR_INTRST_CPTLD_CURR_YEAR",
+     "type": "Decimal",
+     "business_name": "CR_INTRST_CPTLD_CURR_YEAR",
+     "description": "Credit Interest capitalized during the current year"
+    },
+    {
+     "name": "DR_INTRST_CPTLD_CURR_YEAR",
+     "type": "Decimal",
+     "business_name": "DR_INTRST_CPTLD_CURR_YEAR",
+     "description": "Debit Interest Capitalized during the current year"
+    },
+    {
+     "name": "PNL_INTRST_CPTLD_CURR_YEAR",
+     "type": "Decimal",
+     "business_name": "PNL_INTRST_CPTLD_CURR_YEAR",
+     "description": "Penal Interest capitalized during the current year"
+    },
+    {
+     "name": "YTD_WHT",
+     "type": "Decimal",
+     "business_name": "YTD_WHT",
+     "description": "Year to date withholding tax amount"
+    },
+    {
+     "name": "PERIOD_MTD_STATISTICS",
+     "type": "DateTime",
+     "business_name": "Period",
+     "description": "Period of MTD Statistics"
+    },
+    {
+     "name": "MTD_AVERAGE_VALUE_DATED_BALANCE",
+     "type": "Decimal",
+     "business_name": "Average Value Dated Balance",
+     "description": "MTD AverageValue Dated Balance"
+    },
+    {
+     "name": "MTD_AVERAGE_VALUE_DATED_CR_BALANCE",
+     "type": "Decimal",
+     "business_name": "Average Value Dated Credit Balance",
+     "description": "MTD Average Value Dated Credit Balance"
+    },
+    {
+     "name": "MTD_AVERAGE_VALUE_DATED_DR_BALANCE",
+     "type": "Decimal",
+     "business_name": "Average Value Dated Debit Balance",
+     "description": "MTD Average Value Dated Debit Balance"
+    },
+    {
+     "name": "PERIOD_YTD_STATISTICS",
+     "type": "DateTime",
+     "business_name": "Period",
+     "description": "Period of YTD Statistics"
+    },
+    {
+     "name": "YTD_TOTAL_DR_INTEREST_PAID",
+     "type": "Decimal",
+     "business_name": "Total Debit Interest Paid",
+     "description": "YTD Total Debit Interest Paid"
+    },
+    {
+     "name": "YTD_TOTAL_CR_INTEREST_PAID",
+     "type": "Decimal",
+     "business_name": "Total Credit Interest Paid",
+     "description": "YTD Total Credit Interest Paid"
+    },
+    {
+     "name": "PERIOD_QTD_STATISTICS",
+     "type": "DateTime",
+     "business_name": "Period",
+     "description": "Period of QTD Statistics"
+    },
+    {
+     "name": "QTD_AVERAGE_CR_BALANCE",
+     "type": "Decimal",
+     "business_name": "Average Credit Balance",
+     "description": "QTD Average Credit Balance"
+    },
+    {
+     "name": "QTD_AVERAGE_DR_BALANCE",
+     "type": "Decimal",
+     "business_name": "Average Debit Balance",
+     "description": "QTD Average Debit Balance"
+    },
+    {
+     "name": "QTD_TOTAL_DR_PAID",
+     "type": "Decimal",
+     "business_name": "Total Debit Interest Paid",
+     "description": "QTD Total Debit Interest Paid"
+    },
+    {
+     "name": "QTD_TOTAL_CR_PAID",
+     "type": "Decimal",
+     "business_name": "Total Credit Interest Paid",
+     "description": "QTD Total Credit Interest Paid"
+    },
+    {
+     "name": "QTD_WITHHOLDING_TAX",
+     "type": "Decimal",
+     "business_name": "WithHolding Tax",
+     "description": "QTD Withholding Tax"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_SWEEP_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "CHANNEL_TYPE",
+    "LNK_SEQ_NUM"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "CHANNEL_TYPE",
+     "type": "Integer",
+     "business_name": "channel type",
+     "description": "channel type"
+    },
+    {
+     "name": "LNK_SEQ_NUM",
+     "type": "Integer",
+     "business_name": "link sequence number",
+     "description": "link sequence number"
+    },
+    {
+     "name": "SWEEP_CURRENCY_IN",
+     "type": "String",
+     "business_name": "Sweep-in Threshold Amount Currency",
+     "description": "Sweep-in Threshold Amount Currency"
+    },
+    {
+     "name": "SWEEP_AMOUNT_IN",
+     "type": "Decimal",
+     "business_name": "Sweep-in Threshold Amount",
+     "description": "Sweep-in Threshold Amount"
+    },
+    {
+     "name": "SWEEP_CURRENCY_THRSHLD",
+     "type": "String",
+     "business_name": "Sweep-out Threshold Amount Currency",
+     "description": "Sweep-out Threshold Amount Currency"
+    },
+    {
+     "name": "SWEEP_AMOUNT_THRSHLD",
+     "type": "Decimal",
+     "business_name": "Sweep-out Threshold Amount",
+     "description": "Sweep-out Threshold Amount"
+    },
+    {
+     "name": "SWEEP_OPTION",
+     "type": "String",
+     "business_name": "Sweep In Option",
+     "description": "Option for Sweep In (Partial,Full etc)"
+    },
+    {
+     "name": "SWEEP_PRIORITY",
+     "type": "Integer",
+     "business_name": "Sweep In Out Priority",
+     "description": "Sweep Priority to Account (1,2,3,4 etc)"
+    },
+    {
+     "name": "UTILIZE_LIMIT",
+     "type": "String",
+     "business_name": "Utilize Limit",
+     "description": "Utilize Limit"
+    },
+    {
+     "name": "SWEEP_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Sweep Type val",
+     "description": "Sweep Type val"
+    },
+    {
+     "name": "SWEEP_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "sweep type code",
+     "description": "sweep type code"
+    },
+    {
+     "name": "PRODUCT",
+     "type": "Integer",
+     "business_name": "Product",
+     "description": "Deposit Product selected for Sweep"
+    },
+    {
+     "name": "SWEEP_CURRENCY",
+     "type": "String",
+     "business_name": "Sweep-out Threshold Amount Currency",
+     "description": "Sweep-out Threshold Amount Currency"
+    },
+    {
+     "name": "SWEEP_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Sweep-out Threshold Amount",
+     "description": "Sweep-out Threshold Amount"
+    },
+    {
+     "name": "DEPOSIT_TYPE",
+     "type": "String",
+     "business_name": "Deposit Type",
+     "description": "Deposit Type for Sweep (Term Deposit)"
+    },
+    {
+     "name": "PERIOD_UNIT",
+     "type": "Integer",
+     "business_name": "Period Unit",
+     "description": "Period Unit for Sweep deposit (Month(s),Year(s) etc)"
+    },
+    {
+     "name": "DEPOSIT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Deposit Amount",
+     "description": "Amount of Sweep Deposit"
+    },
+    {
+     "name": "PERIOD",
+     "type": "Integer",
+     "business_name": "Period",
+     "description": "Period"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_TRANSACTION_COUNTER_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "TRANSACTION_TYPE_VAL",
+    "FREQUENCY_UNIT_VAL",
+    "VALID_FROM",
+    "LEVEL_TYPE_VAL",
+    "LEVEL_ID"
+   ],
+   "joins_to": [
+    "ACCOUNT_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "Account_name",
+     "description": "Account Name - Customer preferred name for that account"
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "Account Currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "TRANSACTION_GROUP",
+     "type": "String",
+     "business_name": "Transaction_Group",
+     "description": "Transaction_Group"
+    },
+    {
+     "name": "TRANSACTION_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Transaction_type code",
+     "description": "code id to link system codes view to get the descriptions for TRANSACTION TYPE VAL"
+    },
+    {
+     "name": "TRANSACTION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Transaction Type values",
+     "description": "Transaction Limit type"
+    },
+    {
+     "name": "FREQUENCY_UNIT_CODE",
+     "type": "Integer",
+     "business_name": "Frequency Code",
+     "description": "Code id to link system codes view to get the descriptions for values under FREQUENCY UNIT VAL"
+    },
+    {
+     "name": "FREQUENCY_UNIT_VAL",
+     "type": "Integer",
+     "business_name": "Frequency code value",
+     "description": "Transaction Limit frequency unit val"
+    },
+    {
+     "name": "FREQUANCY_VALUE",
+     "type": "Integer",
+     "business_name": "Frequency Value",
+     "description": "Transaction Limit frequency unit"
+    },
+    {
+     "name": "LIMIT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Maximum Limit Amount Allowed",
+     "description": "Maximum Limit Amount Allowed"
+    },
+    {
+     "name": "LIMIT_COUNT",
+     "type": "Decimal",
+     "business_name": "Maximum Number of Transactions allowed",
+     "description": "Maximum Number of Transactions allowed"
+    },
+    {
+     "name": "UTILIZED_LIMIT_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Limit_Amount_Utilized",
+     "description": "Limit_Amount_Utilized"
+    },
+    {
+     "name": "UTILIZED_LIMIT_COUNTER",
+     "type": "Decimal",
+     "business_name": "Number_of_Transactions done",
+     "description": "Number_of_Transactions done"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Transation Limit Valid from",
+     "description": "Transation Limit Valid from"
+    },
+    {
+     "name": "VALID_TO",
+     "type": "DateTime",
+     "business_name": "Transaction Limit Valid To",
+     "description": "Transaction Limit Valid To"
+    },
+    {
+     "name": "AUTH_TYP",
+     "type": "Integer",
+     "business_name": "Override type (Error / Warning)",
+     "description": "Override type (Error / Warning)"
+    },
+    {
+     "name": "DFLT_LIMIT_AMT",
+     "type": "Decimal",
+     "business_name": "Default limit Amount",
+     "description": "Default limit Amount"
+    },
+    {
+     "name": "LEVEL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "level type value",
+     "description": "level type value"
+    },
+    {
+     "name": "LEVEL_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "level type codeue",
+     "description": "Code id to link system codes view to get the descriptions for values under LEVEL TYPE VAL column"
+    },
+    {
+     "name": "LEVEL_ID",
+     "type": "Integer",
+     "business_name": "Counter Level type reference",
+     "description": "Counter Level type reference"
+    },
+    {
+     "name": "STAT_VAL",
+     "type": "Integer",
+     "business_name": "value",
+     "description": "Status of the record"
+    },
+    {
+     "name": "STAT_CODE",
+     "type": "Decimal",
+     "business_name": "codeue",
+     "description": "code id to link system codes view to get the descriptions for STATUS_VAL"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "BBAN number",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "IBAN NUMBER",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "Integer",
+     "business_name": "PRODUCT ID",
+     "description": "Product Number instrument numer, saving account product, loans products"
+    },
+    {
+     "name": "BSPL_ID",
+     "type": "String",
+     "business_name": "bspl id",
+     "description": "General Ledger Account ID OR Internal Account Id"
+    },
+    {
+     "name": "ACCOUNT_TYPE_VAL",
+     "type": "String",
+     "business_name": "account type code",
+     "description": "Account type is the number each indicate what type of the account it is like saving account, cash account, Internal Account etc."
+    },
+    {
+     "name": "ACCOUNT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account type code val",
+     "description": "CODE ID a numeric value is used to get the descripion for ACCOUNT_TYPE_VAL from system codes view"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "account reference",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_NAME",
+     "type": "String",
+     "business_name": "account name",
+     "description": "Account Name mostly name of the customer who opened the account"
+    },
+    {
+     "name": "ACCOUNT_USAGE_VAL",
+     "type": "Integer",
+     "business_name": "account usage code val",
+     "description": "Account Usage number that indicates Normal, nostro, Vostro, current etc."
+    },
+    {
+     "name": "ACCOUNT_USAGE_CODE",
+     "type": "Integer",
+     "business_name": "account usage code",
+     "description": "Code id to use along with ACCOUNT_USAGE_VAL to get description from SYSTEM_CODES_VEW"
+    },
+    {
+     "name": "ACCOUNT_PRODUCT",
+     "type": "String",
+     "business_name": "account product",
+     "description": "Instrument or Product name like Savings Account IND, Savings Account Staff, Housing loans-Equal Instalment etc."
+    },
+    {
+     "name": "ACCOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "account currency",
+     "description": "Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc"
+    },
+    {
+     "name": "ACCOUNT_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "account status codeval",
+     "description": "Account Status value in Numbers whose value like 1 = Onhold, 2= Active, 7= Inactive etc"
+    },
+    {
+     "name": "ACCOUNT_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "account status code",
+     "description": "Code in number together with ACCOUNT_STATUS_VAL is used to get the descriptions from SYSTEM CODES VIEW"
+    },
+    {
+     "name": "PRODUCT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "acnt instrmnt type val",
+     "description": "Product type val is the number used to categories the each product as 34=cash accounts, 37 = Internal Accounts, 221 = Term deposit account etc."
+    },
+    {
+     "name": "PRODUCT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account instrument type code",
+     "description": "This is the code together with PRODUCT TYPE VAL used establish relation with System Codes view to get description for the values under column PRODUCT TYPE VAL"
+    },
+    {
+     "name": "BSPL_CODE_REF",
+     "type": "String",
+     "business_name": "chart of account reference",
+     "description": "Interanl or General Ledger account no to which the respective accounts are linked to"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique Customer reference number for the entire bank. one customer will have one customer number for entire bank"
+    },
+    {
+     "name": "PARTY_NAME",
+     "type": "String",
+     "business_name": "primary owner name",
+     "description": "Customer Name in whose name the account is opened"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "account bank",
+     "description": "BANK ID value is GBRGNKWTOU"
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "branch id",
+     "description": "Branch number with which the account or customer belongs"
+    },
+    {
+     "name": "BRANCH_NAME",
+     "type": "String",
+     "business_name": "branch name",
+     "description": "Name of the branch to which the account is attached"
+    },
+    {
+     "name": "USER_BRANCH_ID",
+     "type": "String",
+     "business_name": "user baranch id",
+     "description": "User Branch number to whcih the user or teller belongs"
+    },
+    {
+     "name": "USER_BRANCH_NAME",
+     "type": "String",
+     "business_name": "user baranch name",
+     "description": "User or teller Branch name"
+    },
+    {
+     "name": "BUSINESS_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "business status value",
+     "description": "Business Status of the account values are in numbers each number indicates a business status of the account as 11=Active, 8=Inactive, 6=Dormant etc."
+    },
+    {
+     "name": "BUSINESS_STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "business status code",
+     "description": "code value together with BUSINESS STATUS VALUE used as key to join system codes view to get description for the number under column BUSINESS STATUS VAL"
+    },
+    {
+     "name": "TAX_APPLICABILITY",
+     "type": "String",
+     "business_name": "with holding tax applicability",
+     "description": "With holding Tax applicability value Yes OR No"
+    },
+    {
+     "name": "NEGATIVE_CREDT_APPL",
+     "type": "String",
+     "business_name": "negative credit interest applicability",
+     "description": "Negative Credit Interest applicability value Yes or No"
+    },
+    {
+     "name": "NETTING_FLAG",
+     "type": "String",
+     "business_name": "neting flag for limits",
+     "description": "Neting flag for Limits values Yes or NO"
+    },
+    {
+     "name": "SUSPEND_INT_APLCTN_FLG",
+     "type": "String",
+     "business_name": "intrest stopped flag",
+     "description": "Intrest stopped flag values Yes or No"
+    },
+    {
+     "name": "OD_ALLOWED",
+     "type": "String",
+     "business_name": "od allowed flag",
+     "description": "Overdraft is permitted on this account values as YES or No"
+    },
+    {
+     "name": "POOLING_PARTICIPANT",
+     "type": "String",
+     "business_name": "pooling participant flag",
+     "description": "Flag indicating the account is in Pooling of the balances with values like YES or NO"
+    },
+    {
+     "name": "SALARTY_ACCOUNT_FLAG",
+     "type": "String",
+     "business_name": "salary account flag",
+     "description": "Flag as Yer or No the account is a Salary account of the customer"
+    },
+    {
+     "name": "CARD_LINKED_FLAG",
+     "type": "String",
+     "business_name": "debit card flag",
+     "description": "Flag as Yes or No if the Debit card is linked to this account"
+    },
+    {
+     "name": "CHEQUEBOOK_ALLOWED",
+     "type": "String",
+     "business_name": "cheque book allowed",
+     "description": "Cheque Book Allowed flag as Yes or No"
+    },
+    {
+     "name": "OFFSET_IND",
+     "type": "String",
+     "business_name": "interest offset indicator flag",
+     "description": "Interest Offset indicator flag as yes or no"
+    },
+    {
+     "name": "STATUS_CHANGE_DATE",
+     "type": "DateTime",
+     "business_name": "account status changed date",
+     "description": "Account status changed date in date formate"
+    },
+    {
+     "name": "ACCOUNT_OPEN_DATE",
+     "type": "DateTime",
+     "business_name": "account opened date",
+     "description": "Date on which account is opened"
+    },
+    {
+     "name": "ACCOUNT_CLOSE_DATE",
+     "type": "DateTime",
+     "business_name": "account closed date",
+     "description": "Date of account closed in the books"
+    },
+    {
+     "name": "LAST_CREDIT_INT_DATE",
+     "type": "DateTime",
+     "business_name": "last credit interest date",
+     "description": "Latest date on which interest is credited to the account"
+    },
+    {
+     "name": "NEXT_CREDIT_INT_DATE",
+     "type": "DateTime",
+     "business_name": "next credit interest date",
+     "description": "Next date on which Interest will be credited to the account"
+    },
+    {
+     "name": "LAST_DEBIT_INT_DATE",
+     "type": "DateTime",
+     "business_name": "last debit interest date",
+     "description": "Latest date on which interest is debited to the account"
+    },
+    {
+     "name": "NEXT_DEBIT_INT_DATE",
+     "type": "DateTime",
+     "business_name": "next debit interest date",
+     "description": "Next date on which Interest will be debited to the account"
+    },
+    {
+     "name": "LAST_PENAL_INT_DATE",
+     "type": "DateTime",
+     "business_name": "last penal interest application date",
+     "description": "Last Penal Interest application date"
+    },
+    {
+     "name": "NEXT_PENAL_INT_DATE",
+     "type": "DateTime",
+     "business_name": "next penal interest application date",
+     "description": "Next Penal Interest application date"
+    },
+    {
+     "name": "DORMANT_STATUS_CHANGED_ON",
+     "type": "DateTime",
+     "business_name": "dormancy status changed date",
+     "description": "Dormancy Status changed date"
+    },
+    {
+     "name": "STATUS_CHANGED_ON",
+     "type": "DateTime",
+     "business_name": "status changed date",
+     "description": "date on which status is changed"
+    },
+    {
+     "name": "ACCOUNT_OPEND_USERID",
+     "type": "String",
+     "business_name": "account opened bank user",
+     "description": "bank user who opened the Account"
+    },
+    {
+     "name": "ACCOUNT_OPENED_CHANNEL_VAL",
+     "type": "Integer",
+     "business_name": "channel code val",
+     "description": "Cannel number through wich the account is opened"
+    },
+    {
+     "name": "ACCOUNT_OPENED_CHANNEL_CODE",
+     "type": "Integer",
+     "business_name": "channel code",
+     "description": "Code id to be used along with value under ACCOUNT OPENED CHANNEL VAL to join with system codes view for getting description for the channel value"
+    },
+    {
+     "name": "ACCOUNT_PORTFOLIONUMBER",
+     "type": "Integer",
+     "business_name": "portfolio number",
+     "description": "Account Portfolio Number"
+    },
+    {
+     "name": "OLD_ACCOUNT_NUMBER",
+     "type": "String",
+     "business_name": "old account number",
+     "description": "Old account number migrated from legacy system"
+    },
+    {
+     "name": "ACCOUNT_MANAGER",
+     "type": "Integer",
+     "business_name": "account manager",
+     "description": "Account Manager linked to the account"
+    },
+    {
+     "name": "ACCOUNT_BOOK_REF",
+     "type": "Integer",
+     "business_name": "accounting book_ref",
+     "description": "Book id used in respect of more than one book id is used for same branch."
+    },
+    {
+     "name": "INTEREST_APPLICABLE",
+     "type": "String",
+     "business_name": "interest applicable flag",
+     "description": "Interest Applicable for the account flag values are yes or no"
+    },
+    {
+     "name": "INTEREST_COMPUTATION_METHOD_VAL",
+     "type": "Integer",
+     "business_name": "Interest Computation Method value",
+     "description": "Interest Computation Method value like 1 = Daily Value Balance, 9=Cr Minimum Monthly Balance and Dr Daily Value Balance and Cr and Dr Minimum Monthly Balance = Cr and Dr Minimum Monthly Balance"
+    },
+    {
+     "name": "INTEREST_COMPUTATION_METHOD_CODE",
+     "type": "Decimal",
+     "business_name": "Interest computation method code",
+     "description": "code id to be used along with value under interest computation method val to link system codes view for getting the description"
+    },
+    {
+     "name": "TAX_CNTRY",
+     "type": "String",
+     "business_name": "tax country",
+     "description": "country of risk and tax applicable country code"
+    },
+    {
+     "name": "FEE_PCKG_ID",
+     "type": "Integer",
+     "business_name": "fee package/price contract reference (internal)",
+     "description": "Fee Package/Price contract reference (internal) applicable to the account"
+    },
+    {
+     "name": "CREDIT_RISK_RATING",
+     "type": "Integer",
+     "business_name": "credit risk rating of the account",
+     "description": "Credit Risk Rating of the account"
+    },
+    {
+     "name": "LAST_STATEMENT_DATE",
+     "type": "DateTime",
+     "business_name": "last statement date",
+     "description": "date on which account statement last generated"
+    },
+    {
+     "name": "STMNT_FREQENCY",
+     "type": "Integer",
+     "business_name": "statement frequency",
+     "description": "Account Statement generation Frequency"
+    },
+    {
+     "name": "STMNT_FREQENCY_VAL",
+     "type": "Integer",
+     "business_name": "statement frequency value",
+     "description": "Account Statement Frequency Value in number"
+    },
+    {
+     "name": "STMNT_FREQENCY_CODE",
+     "type": "Integer",
+     "business_name": "statement frequency code",
+     "description": "Statement Frequency code used to get the description from system codes view for the value under STMNT_FREQENCY_VAL column"
+    },
+    {
+     "name": "NPA_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "npa status value",
+     "description": "asset classification code value recorded as number 1=standard, 30 = sub-standard, 9= doubtful etc."
+    },
+    {
+     "name": "NPA_STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "npa status code",
+     "description": "Code id to be used along with nap_status val to link system codes view for getting description of status val"
+    },
+    {
+     "name": "GROUP_ID",
+     "type": "String",
+     "business_name": "group id",
+     "description": "Group ID of the customer if the customer is part of any defined group"
+    },
+    {
+     "name": "SOURCE_OF_ACCOUNT_VAL",
+     "type": "Integer",
+     "business_name": "Source of account value",
+     "description": "this number indicate the source through wich account is sourced values like 1= Employee, 2=Business correspondent, 4 =Call center etc."
+    },
+    {
+     "name": "SOURCE_OF_ACCOUNT_CODE",
+     "type": "Decimal",
+     "business_name": "source of account code",
+     "description": "Code id to be used along with source of account val as key to link with system codes vaue to get the descriptions"
+    },
+    {
+     "name": "EXTERNAL_REFERENCE_1",
+     "type": "String",
+     "business_name": "external ref 1",
+     "description": "Account number for customer accounts"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "account pos type",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "Applicable for Internal accounts if more than one account is present for same account on account of currency and branch"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "Last modified date of the account record"
+    },
+    {
+     "name": "FA_CLASSIFICATION_VAL",
+     "type": "Integer",
+     "business_name": "FA classfification value",
+     "description": "Classification of the general ledger account as 1 = Assets, 2 = Liabilities, 3= income, 4=expenditure etc."
+    },
+    {
+     "name": "FA_CLASSIFICATION_CODE",
+     "type": "Decimal",
+     "business_name": "FA classification code",
+     "description": "FA classification code together with FA_CLASSIFIATION_VAL as key to join system codes view to get the description"
+    },
+    {
+     "name": "LAST_CSTMR_INTD_TXN_DT",
+     "type": "DateTime",
+     "business_name": "last customer induced transaction date",
+     "description": "last customer Induced transaction date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "DM USER ID",
+     "description": "user id created or updated the record"
+    },
+    {
+     "name": "REF_POS_ID",
+     "type": "Integer",
+     "business_name": "REF pos id",
+     "description": "No together with REF_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "REF_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "ref post type value",
+     "description": "Number together with REF_POS_ID to join with other related tables"
+    },
+    {
+     "name": "REF_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "ref post type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "BSPL_DESCRIPTION",
+     "type": "String",
+     "business_name": "BSPL Description",
+     "description": "BSPL Description"
+    },
+    {
+     "name": "CNTR_BOOK_ID",
+     "type": "Integer",
+     "business_name": "Cntr book id",
+     "description": "Contra Book id is the id applicable to GL accounts to identify the correct GL account in respect of interbranch transactions together iwth BOOK ID"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "account pos type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "REASON_REQUIRED_VAL",
+     "type": "Integer",
+     "business_name": "Reason required value",
+     "description": "Reason required value"
+    },
+    {
+     "name": "REASON_REQUIRED_CODE",
+     "type": "Decimal",
+     "business_name": "reason required code",
+     "description": "reason required code"
+    },
+    {
+     "name": "GST_NUMBER",
+     "type": "String",
+     "business_name": "gst number",
+     "description": "GST Number"
+    },
+    {
+     "name": "ACCOUNT_NICK_NAME",
+     "type": "String",
+     "business_name": "Account nick name",
+     "description": "Account nick name"
+    },
+    {
+     "name": "ADD_ON_CARD",
+     "type": "Integer",
+     "business_name": "add on card",
+     "description": "add on card issued 1= YES 2 = NO"
+    },
+    {
+     "name": "FIRST_NAME_ON_ADDON_CARD",
+     "type": "String",
+     "business_name": "first name on add on card",
+     "description": "first name on add on card"
+    },
+    {
+     "name": "LAST_NAME_ON_ADDON_CARD",
+     "type": "String",
+     "business_name": "last name on add on card",
+     "description": "last name on add on card"
+    },
+    {
+     "name": "SELLER_ID",
+     "type": "String",
+     "business_name": "seller id",
+     "description": "seller id"
+    },
+    {
+     "name": "RESTRICTED_ACCESS_VAL",
+     "type": "Integer",
+     "business_name": "Restricted access val",
+     "description": "access to the account is restrictired value can be 1 = Yes 2 = No"
+    },
+    {
+     "name": "RESTRICTED_ACCESS_CODE",
+     "type": "Decimal",
+     "business_name": "restricted access code",
+     "description": "Code id to be used to get descriptions from SYSTEM CODES VIEW"
+    },
+    {
+     "name": "NEGATIVE_BALANCE_BSPL_CODE",
+     "type": "String",
+     "business_name": "negative balance BSPL code",
+     "description": "General Ledger account id for negative balance in the account"
+    },
+    {
+     "name": "BRANCH_NUMBER",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "SOURCE_OF_REFERRED_BY",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "ADDRESS_LVL_IND",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "CUSTOMER_ADDRESS_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "CUSTOMER_ADDRESS_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "RELATIONSHIP_MANAGER",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "ACCOUNT_WAVIER_CHARGES_VIEW",
+   "primary_key": [
+    "ACCOUNT_REF",
+    "LVL_ID",
+    "APCBLTY_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "CHARGE_ITEM_VAL",
+     "type": "Integer",
+     "business_name": "charge item value",
+     "description": "Charge Item value in numbers"
+    },
+    {
+     "name": "CHARGE_ITEM_CODE",
+     "type": "Decimal",
+     "business_name": "charge item code",
+     "description": "Code id to link system codes view to get descriptions for the values under the column CHARGE_ITEM_VAL"
+    },
+    {
+     "name": "APPLICABILITY",
+     "type": "String",
+     "business_name": "applicability",
+     "description": "Applicability of charges values as Yes or No"
+    },
+    {
+     "name": "LVL_ID",
+     "type": "Integer",
+     "business_name": "level id",
+     "description": "LEVEL id"
+    },
+    {
+     "name": "APCBLTY_ID",
+     "type": "Integer",
+     "business_name": "applicability id",
+     "description": "applicability id"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "CASH_BLOCKS_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE_VAL",
+    "ACNT_SUB_ID",
+    "BLOCK_REFERENCE",
+    "ACNT_POS_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "AUTO_RELEASE",
+     "type": "String",
+     "business_name": "AUTO RELEASE",
+     "description": "Auto release of cash block values as Yes or No"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "ACCOUNT POS TYPE",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "ACCOUNT SUB ID",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "TRANSACTION_SOURCE_VAL",
+     "type": "String",
+     "business_name": "TRANSACTION SOURCE VALUE",
+     "description": "TRANSACTION SOURCE VALUE"
+    },
+    {
+     "name": "TRANSACTION_SOURCE_CODE",
+     "type": "Decimal",
+     "business_name": "transaction source code",
+     "description": "Code id to link system codes view to get the descriptions for values under the column TRANSACTION SOURCE VAL"
+    },
+    {
+     "name": "ORDERING_SYSTEM_VAL",
+     "type": "Integer",
+     "business_name": "ordering system value",
+     "description": "ordering system value"
+    },
+    {
+     "name": "ORDERING_SYSTEM_CODE",
+     "type": "Decimal",
+     "business_name": "ordering system code",
+     "description": "Code id to link system codes view to get the descriptions for values under the column ODERING SYSTEM VAL"
+    },
+    {
+     "name": "UMN_NO",
+     "type": "String",
+     "business_name": "cash block referenfe no",
+     "description": "cash block reference number"
+    },
+    {
+     "name": "EXTERNAL_ID",
+     "type": "String",
+     "business_name": "eternal transaction id",
+     "description": "External Transaction Id"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Customer no generated for a customer while onboarding. this will be unique for a customer for the entire bank"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "account reference",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACCOUNT_BBAN",
+     "type": "String",
+     "business_name": "account BBAN",
+     "description": "Basic Bank Account Number specific to country"
+    },
+    {
+     "name": "ACCOUNT_IBAN",
+     "type": "String",
+     "business_name": "ACCOUNT IBAN",
+     "description": "International Bank Account Number"
+    },
+    {
+     "name": "BLOCK_REFERENCE",
+     "type": "Integer",
+     "business_name": "BLOCK reference",
+     "description": "Block Reference"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "account pos type code",
+     "description": "account pos type code"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "BLOCKED_AMOUNT",
+     "type": "Decimal",
+     "business_name": "blocked amount",
+     "description": "Block Amount"
+    },
+    {
+     "name": "BLOCK_AMOUNT_CURRENCY",
+     "type": "String",
+     "business_name": "block amount currency",
+     "description": "Block Amount Currency"
+    },
+    {
+     "name": "BLOCK_VALID_FROM",
+     "type": "DateTime",
+     "business_name": "block valid from",
+     "description": "Block valid from date"
+    },
+    {
+     "name": "BLOCK_VALID_TILL",
+     "type": "DateTime",
+     "business_name": "block valid till",
+     "description": "Bock Valid Till date"
+    },
+    {
+     "name": "BLOCK_PURPOSE_VAL",
+     "type": "Integer",
+     "business_name": "block purpose value",
+     "description": "Purpose code value"
+    },
+    {
+     "name": "BLOCK_PURPOSE_CODE",
+     "type": "Decimal",
+     "business_name": "block purpose code",
+     "description": "Purpose code"
+    },
+    {
+     "name": "BLOCK_REASON",
+     "type": "String",
+     "business_name": "block reason",
+     "description": "Reason of Block"
+    },
+    {
+     "name": "BLOCK_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "block status value",
+     "description": "Block Status code value"
+    },
+    {
+     "name": "BLOCK_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "block status code",
+     "description": "Block Status code"
+    },
+    {
+     "name": "BLOCK_RELEASED_REASON",
+     "type": "String",
+     "business_name": "block released reason",
+     "description": "Block Released reason"
+    },
+    {
+     "name": "REF_TRANS_NUM_ID",
+     "type": "Integer",
+     "business_name": "reference transaction number",
+     "description": "Reference Transaction id"
+    },
+    {
+     "name": "REF_TRANSACTION_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "reference transaction type value",
+     "description": "Transaction code value"
+    },
+    {
+     "name": "REF_TRANSACTION_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "reference transaction type code",
+     "description": "Transaction_code"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm use id",
+     "description": "dm use id"
+    },
+    {
+     "name": "SUB_ACNT_ID",
+     "type": "Integer",
+     "business_name": "sub account id",
+     "description": "sub account id"
+    },
+    {
+     "name": "DM_LSTUPDDT",
+     "type": "DateTime",
+     "business_name": "",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "name": "NOMINEE_VIEW",
+   "primary_key": [
+    "RLTN_ID",
+    "ACNT_POS_ID",
+    "ACNT_SUB_ID",
+    "NMN_GRDN_ID",
+    "ACCOUNT_TYPE_VAL"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "PURPOSE",
+     "type": "String",
+     "business_name": "Purpose",
+     "description": "Purpose of nominee record"
+    },
+    {
+     "name": "DATE_OF_BIRTH",
+     "type": "DateTime",
+     "business_name": "date of birth",
+     "description": "Date of Birth of the nominee"
+    },
+    {
+     "name": "PERCENT",
+     "type": "Decimal",
+     "business_name": "percent",
+     "description": "Percentage of the balance assigned to the nominee"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "valid till",
+     "description": "Nominee record valid till"
+    },
+    {
+     "name": "NOMINEE_PIN_CODE",
+     "type": "String",
+     "business_name": "nominee pin code",
+     "description": "Nominee Address - PIN CODE"
+    },
+    {
+     "name": "NOMINEE_ADDRESS_LINE1",
+     "type": "String",
+     "business_name": "nominee address line 1",
+     "description": "Nominee Address Line1"
+    },
+    {
+     "name": "NOMINEE_ADDRESS_LINE2",
+     "type": "String",
+     "business_name": "nominee addres line 2",
+     "description": "Nominee Address Line2"
+    },
+    {
+     "name": "NOMINEE_ADDRESS_LINE3",
+     "type": "String",
+     "business_name": "nominee address line 3",
+     "description": "Nominee Address Line3"
+    },
+    {
+     "name": "NOMINEE_STATE",
+     "type": "String",
+     "business_name": "nominee state",
+     "description": "Nominee Address - State"
+    },
+    {
+     "name": "NOMINEE_COUNTRY",
+     "type": "String",
+     "business_name": "nominee country",
+     "description": "Nominee address - Country"
+    },
+    {
+     "name": "NOMINEE_CONTACT_NUMBER",
+     "type": "String",
+     "business_name": "nominee contact number",
+     "description": "Nominee - Contact Number"
+    },
+    {
+     "name": "CUSTOMER_NAME",
+     "type": "String",
+     "business_name": "customer name",
+     "description": "Customer name"
+    },
+    {
+     "name": "NOMINEE_REFERENCE",
+     "type": "Integer",
+     "business_name": "nominee referrence",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "IS_GUARDIAN_CUSTOMER",
+     "type": "String",
+     "business_name": "is guardian customer",
+     "description": "Is Guardian an Existing Customer"
+    },
+    {
+     "name": "GUARDIAN_NAME",
+     "type": "String",
+     "business_name": "guardian Name",
+     "description": "Guardian name"
+    },
+    {
+     "name": "GUARDIAN_ADDRESS_LINE1",
+     "type": "String",
+     "business_name": "guardian address line 1",
+     "description": "Guardian Address Line1"
+    },
+    {
+     "name": "GUARDIAN_ADDRESS_LINE2",
+     "type": "String",
+     "business_name": "guardian address line 2",
+     "description": "Guardian Address Line2"
+    },
+    {
+     "name": "GUARDIAN_ADDRESS_LINE3",
+     "type": "String",
+     "business_name": "guardian address line 3",
+     "description": "Guardian Address Line3"
+    },
+    {
+     "name": "GUARDIAN_STATE",
+     "type": "String",
+     "business_name": "guardian state",
+     "description": "Guardian State"
+    },
+    {
+     "name": "GUARDIAN_COUNTRY",
+     "type": "String",
+     "business_name": "guardian country",
+     "description": "Guardian Country"
+    },
+    {
+     "name": "GUARDIAN_PIN_CODE",
+     "type": "String",
+     "business_name": "guardian address pin code",
+     "description": "Guardian Address Pin code"
+    },
+    {
+     "name": "GUARDIAN_CONTACT_NUMBER",
+     "type": "String",
+     "business_name": "guardian contact number",
+     "description": "Guardian Contact Number"
+    },
+    {
+     "name": "GUARDIAN_REFERENCE",
+     "type": "Integer",
+     "business_name": "guardian reference",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "GUARDIAN_CITY",
+     "type": "String",
+     "business_name": "guardian city",
+     "description": "guardian city"
+    },
+    {
+     "name": "RLTN_ID",
+     "type": "Integer",
+     "business_name": "relationship id",
+     "description": "relationship id"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "account reference",
+     "description": "Account Number   (Provided to Customer based on Account Number Scheme)"
+    },
+    {
+     "name": "ACNT_POS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "accoun type value",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "account type code",
+     "description": "Internal code id used to get the descriptions from system codes view"
+    },
+    {
+     "name": "NOMINEE_NAME",
+     "type": "String",
+     "business_name": "nominee name",
+     "description": "nominee name"
+    },
+    {
+     "name": "NOMINEE_RELATIONSHIP_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "nominee relationship type value",
+     "description": "nominee relationship type value"
+    },
+    {
+     "name": "NOMINEE_RELATIONSHIP_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "nominee relationship type code",
+     "description": "nominee relationship type code"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "account pos id",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "account sub id",
+     "description": "is applicable for Internal accounts to differencicate accounts with different currencies and branches"
+    },
+    {
+     "name": "NMN_GRDN_ID",
+     "type": "Integer",
+     "business_name": "nminee guardian id",
+     "description": "nminee guardian id"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "ACCOUNT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "accoun type value",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACCOUNT_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "account type code",
+     "description": "account type code"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "NOTES_EXCHANGE_VIEW",
+   "primary_key": [
+    "TXN_ID",
+    "TXN_REFRENCE"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "CURR_MVMNT_ID",
+     "type": "Integer",
+     "business_name": "Current movement id",
+     "description": "Current movement id"
+    },
+    {
+     "name": "DNMNTN_TYP",
+     "type": "Integer",
+     "business_name": "denomination type",
+     "description": "denomination type"
+    },
+    {
+     "name": "EXCH_REF",
+     "type": "Integer",
+     "business_name": "exchange reference",
+     "description": "exchange reference"
+    },
+    {
+     "name": "EXCH_REF_TYPE",
+     "type": "Integer",
+     "business_name": "exchange reference type",
+     "description": "exchange reference type"
+    },
+    {
+     "name": "TXN_ID",
+     "type": "Integer",
+     "business_name": "transaction id",
+     "description": "transaction id"
+    },
+    {
+     "name": "TXN_REFRENCE",
+     "type": "Integer",
+     "business_name": "transaction reference",
+     "description": "transaction reference"
+    },
+    {
+     "name": "EXCHANGE_DAMAGED_VAL",
+     "type": "Integer",
+     "business_name": "exchange damaged value",
+     "description": "exchange damaged value"
+    },
+    {
+     "name": "EXCHANGE_DAMAGED_CODE",
+     "type": "Decimal",
+     "business_name": "exchange damaged code",
+     "description": "exchange damaged code"
+    },
+    {
+     "name": "REQUEST_CURRENCY",
+     "type": "String",
+     "business_name": "request currency",
+     "description": "Request Amount Currency"
+    },
+    {
+     "name": "REQUEST_AMOUNT",
+     "type": "Decimal",
+     "business_name": "request amount",
+     "description": "Request Amount"
+    },
+    {
+     "name": "REQUESTED_DATE",
+     "type": "DateTime",
+     "business_name": "requested date",
+     "description": "Requested Date"
+    },
+    {
+     "name": "DENOMINATION",
+     "type": "Decimal",
+     "business_name": "denomination",
+     "description": "Denomination"
+    },
+    {
+     "name": "DENOM_IN",
+     "type": "Integer",
+     "business_name": "denominations in",
+     "description": "Denom In"
+    },
+    {
+     "name": "DENOM_OUT",
+     "type": "Decimal",
+     "business_name": "denomincations out",
+     "description": "Denom Out"
+    },
+    {
+     "name": "INSTRUCTION_SOURCE_VAL",
+     "type": "Integer",
+     "business_name": "instruction source value",
+     "description": "instruction source value"
+    },
+    {
+     "name": "INSTRUCTION_SOURCE_CODE",
+     "type": "Decimal",
+     "business_name": "instructions source code",
+     "description": "instructions source code"
+    },
+    {
+     "name": "INSTRUCTING_PARTY",
+     "type": "Integer",
+     "business_name": "instructing party",
+     "description": "Instructing Party"
+    },
+    {
+     "name": "APPLICANT_NAME",
+     "type": "String",
+     "business_name": "applicant name",
+     "description": "Applicant Name"
+    },
+    {
+     "name": "ID_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "id type value",
+     "description": "id type value"
+    },
+    {
+     "name": "ID_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "id type code",
+     "description": "id type code"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "remarks",
+     "description": "Remarks"
+    },
+    {
+     "name": "KYC_REFERENCE",
+     "type": "Integer",
+     "business_name": "kyc reference",
+     "description": "kyc reference"
+    },
+    {
+     "name": "ID_REF",
+     "type": "String",
+     "business_name": "ID reference",
+     "description": "ID reference"
+    },
+    {
+     "name": "ISSUE_DATE",
+     "type": "DateTime",
+     "business_name": "ID issue date",
+     "description": "ID issue date"
+    },
+    {
+     "name": "ID_EXPIRY_DATE",
+     "type": "DateTime",
+     "business_name": "id expiry date",
+     "description": "id expiry date"
+    },
+    {
+     "name": "ISS_CNTRY",
+     "type": "String",
+     "business_name": "id issue country",
+     "description": "id issue country"
+    },
+    {
+     "name": "GENDER",
+     "type": "Integer",
+     "business_name": "gender",
+     "description": "gender"
+    },
+    {
+     "name": "NAME_IN_ENGLISH",
+     "type": "String",
+     "business_name": "name in english",
+     "description": "name in english"
+    },
+    {
+     "name": "MOBILE_NUMBER",
+     "type": "String",
+     "business_name": "mobile number",
+     "description": "mobile number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "account last modified date"
+    }
+   ]
+  },
+  {
+   "name": "REPORT_SUBSCRIPTION_VIEW",
+   "primary_key": [
+    "ACNT_POS_TYPE",
+    "ACNT_POS_ID",
+    "ACCOUNT_SUB_ID",
+    "SUBSCRIPTION_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "ACNT_POS_TYPE",
+     "type": "Integer",
+     "business_name": "",
+     "description": "Number together with ACNT_POS_ID to join with other related tables"
+    },
+    {
+     "name": "ACNT_POS_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": "No together with ACNT_POS_TYPE_VAL to join with other related tables"
+    },
+    {
+     "name": "ACCOUNT_SUB_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "SUBSCRIPTION_ID",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "REPORT_NAME",
+     "type": "Integer",
+     "business_name": "",
+     "description": "Report Name"
+    },
+    {
+     "name": "APPLICABILITY_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": "Applicability val"
+    },
+    {
+     "name": "APPLICABILITY_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "",
+     "description": "Valid From"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "",
+     "description": "Valid Till"
+    },
+    {
+     "name": "FREQUENCY_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "FREQUENCY_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "FREQUENCY_VALUE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": "Frequency Value"
+    },
+    {
+     "name": "ADDRESS_REFERENCE_VAL",
+     "type": "String",
+     "business_name": "",
+     "description": "Address Reference val"
+    },
+    {
+     "name": "ADDRESS_REFERENCE_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "LANGUAGE_VAL",
+     "type": "Integer",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "LANGUAGE_CODE",
+     "type": "Decimal",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "ACCOUNT_REFERENCE",
+     "type": "String",
+     "business_name": "",
+     "description": "Account Reference"
+    },
+    {
+     "name": "E_MAIL",
+     "type": "String",
+     "business_name": "",
+     "description": "E-Mail"
+    },
+    {
+     "name": "E_ID",
+     "type": "String",
+     "business_name": "",
+     "description": "E-Mail Id"
+    },
+    {
+     "name": "START_TIME",
+     "type": "Integer",
+     "business_name": "",
+     "description": "Start Time"
+    },
+    {
+     "name": "END_TIME",
+     "type": "Integer",
+     "business_name": "",
+     "description": "End Time"
+    }
+   ]
+  }
+ ]
+}

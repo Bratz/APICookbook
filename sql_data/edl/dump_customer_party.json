@@ -1,0 +1,5112 @@
+{
+ "family": "CUSTOMER_PARTY",
+ "views": [
+  {
+   "name": "ACCOUNT_BENEFICIARY_DTLS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "SEQ_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "customer number",
+     "description": "Unique number of the customer for the bank generated while onboarding the customer."
+    },
+    {
+     "name": "SEQ_ID",
+     "type": "Integer",
+     "business_name": "Secquence number of the record",
+     "description": "system generated sequence no of the beneficiary record"
+    },
+    {
+     "name": "BNFCR_FLAG",
+     "type": "Integer",
+     "business_name": "Beneficiary Flag",
+     "description": "beneficiary flag as 1 or 2 values indicating Yes OR no"
+    },
+    {
+     "name": "BNFCR_NAME",
+     "type": "String",
+     "business_name": "beneficiary Name",
+     "description": "name of the beneficiary"
+    },
+    {
+     "name": "BNFCR_NTNTLY",
+     "type": "String",
+     "business_name": "Beneficiary Nationality",
+     "description": "Nationality of the beneficiary of the account"
+    },
+    {
+     "name": "BNFCR_ID_TYP",
+     "type": "Integer",
+     "business_name": "Beneficiary ID Type",
+     "description": "beneficiary identification document type"
+    },
+    {
+     "name": "BNFCR_ID_TYP_CD",
+     "type": "Integer",
+     "business_name": "Beneficiary Id Type code",
+     "description": "Beneficiary Identification document type code use dto get the description for the values recorded under colun BNFCR_ID_TYP by joining SYSTEM CODES VIEW"
+    },
+    {
+     "name": "BNFCR_ID_REF",
+     "type": "String",
+     "business_name": "Beneficiary ID Number",
+     "description": "Beneficiary identification document number"
+    },
+    {
+     "name": "BNFCR_RLTNSHP",
+     "type": "Integer",
+     "business_name": "Beneficiary relationship",
+     "description": "beneficiary relationship with the customer of the account"
+    },
+    {
+     "name": "BNFCR_RLTNSHP_CD",
+     "type": "Integer",
+     "business_name": "Beneficiary Relationship code",
+     "description": "Code use to join with System codes view along with BNFCR_RLTNSHP value to get the descriptions for the values recorded under BNFCR_RLTNSHP column"
+    },
+    {
+     "name": "IS_PEP",
+     "type": "Integer",
+     "business_name": "is Politically exposed person",
+     "description": "beneficiary is Politically exposed person Yes or no"
+    },
+    {
+     "name": "CRTN_DT",
+     "type": "DateTime",
+     "business_name": "Creation Date",
+     "description": "date of beneficiary created date"
+    },
+    {
+     "name": "PEP_NAME",
+     "type": "String",
+     "business_name": "Politically Exposed person Name",
+     "description": "Name of the Politically exposed person"
+    },
+    {
+     "name": "PEP_RLTN",
+     "type": "Integer",
+     "business_name": "PEP relation value",
+     "description": "PEP relation value in numbers"
+    },
+    {
+     "name": "PEP_RLTN_CD",
+     "type": "Integer",
+     "business_name": "PEP relation code",
+     "description": "Code use to join with System codes view along with PEP_RLTNvalue to get the descriptions for the values recorded under PEP_RLTNcolumn"
+    },
+    {
+     "name": "RELATIONSHIP_TYPE",
+     "type": "String",
+     "business_name": "Relationship type value",
+     "description": "relationship type value in number"
+    },
+    {
+     "name": "RELATIONSHIP",
+     "type": "String",
+     "business_name": "relationship",
+     "description": "Relationship"
+    },
+    {
+     "name": "PEP_POSTN",
+     "type": "Integer",
+     "business_name": "PEP position",
+     "description": "PEP position in number"
+    },
+    {
+     "name": "PEP_POSTN_CD",
+     "type": "Decimal",
+     "business_name": "PEP Position code",
+     "description": "Code use to join with System codes view along with PEP_POSTN value to get the descriptions for the values recorded under PEP_POSTN column"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last modified date",
+     "description": "last modified date of the record"
+    }
+   ]
+  },
+  {
+   "name": "ADDRESS_CONTACT_DETAILS_VIEW",
+   "primary_key": [
+    "BP_ID",
+    "CONTACT_TYPE_VAL",
+    "CONTACT_DETAILS_NUMBER"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "BP_ID",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "MOBILE_NUM",
+     "type": "String",
+     "business_name": "Mobile Number",
+     "description": "mobile no"
+    },
+    {
+     "name": "SITE_ADDS",
+     "type": "String",
+     "business_name": "Website",
+     "description": "website of the customer if applicable"
+    },
+    {
+     "name": "PRIMARY_EMAIL",
+     "type": "String",
+     "business_name": "e-mail primary",
+     "description": "primary e-mail"
+    },
+    {
+     "name": "SECONDARY_EMAIL",
+     "type": "String",
+     "business_name": "e-mail primary",
+     "description": "primary e-mail"
+    },
+    {
+     "name": "PHONE_COUNTRY_CODE",
+     "type": "Integer",
+     "business_name": "country code for the phone no",
+     "description": "country code for the phone"
+    },
+    {
+     "name": "EMAIL_NOTIFICATION_REQUIRED",
+     "type": "Integer",
+     "business_name": "E-mail Notification Required flag",
+     "description": "E-mail Notification Required flag"
+    },
+    {
+     "name": "PUSH_NOTIFICATION_REQUIRED",
+     "type": "Integer",
+     "business_name": "Push Notification Required flag",
+     "description": "Push Notification Required flag"
+    },
+    {
+     "name": "DONOT_DISTURB_SMS",
+     "type": "Integer",
+     "business_name": "Do not disturn SMS",
+     "description": "Do not disturn SMS"
+    },
+    {
+     "name": "CONTACT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "contact_type_val",
+     "description": "contact_type_val"
+    },
+    {
+     "name": "CONTACT_DETAILS_NUMBER",
+     "type": "Decimal",
+     "business_name": "contact_details_number",
+     "description": "contact_details_number"
+    },
+    {
+     "name": "CONTACT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "contact_type_code",
+     "description": "contact_type_code"
+    },
+    {
+     "name": "EXTENSION",
+     "type": "Decimal",
+     "business_name": "extension",
+     "description": "extension"
+    },
+    {
+     "name": "SMS_REQUIRED",
+     "type": "String",
+     "business_name": "sms_required",
+     "description": "sms_required"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "ADDRESS_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "VLD_FRM",
+    "ADRS_TYPE_VAL"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "VLD_FRM",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "Address record valid from"
+    },
+    {
+     "name": "ADRS_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Address Type Value",
+     "description": "address type value"
+    },
+    {
+     "name": "ADRS_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Address Type Code",
+     "description": "code id to link system codes view to get the description for the values under the column ADRS_TYPE_VAL"
+    },
+    {
+     "name": "VLD_TILL",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "Address record valid till"
+    },
+    {
+     "name": "FRST_NAME",
+     "type": "String",
+     "business_name": "First Name",
+     "description": "First Name of the customer"
+    },
+    {
+     "name": "MDLE_NAME",
+     "type": "String",
+     "business_name": "Middle Name",
+     "description": "middle name of the customer"
+    },
+    {
+     "name": "THRD_NAME",
+     "type": "String",
+     "business_name": "third name",
+     "description": "third name third name of the customer"
+    },
+    {
+     "name": "FAMILY_NM",
+     "type": "String",
+     "business_name": "Family Name",
+     "description": "family name"
+    },
+    {
+     "name": "ADDRS_SHRTCODE",
+     "type": "String",
+     "business_name": "Short Address",
+     "description": "short address"
+    },
+    {
+     "name": "FRST_LN_OF_ADRS",
+     "type": "String",
+     "business_name": "Address line 1",
+     "description": "address line 1"
+    },
+    {
+     "name": "SCND_LN_OF_ADRS",
+     "type": "String",
+     "business_name": "Address line 2",
+     "description": "address line 2"
+    },
+    {
+     "name": "THRD_LN_OF_ADRS",
+     "type": "String",
+     "business_name": "Address line 3",
+     "description": "address line 3"
+    },
+    {
+     "name": "REGION_CODE",
+     "type": "String",
+     "business_name": "Region",
+     "description": "region"
+    },
+    {
+     "name": "PIN_CODE",
+     "type": "String",
+     "business_name": "Area/Zip Code",
+     "description": "area/zip code"
+    },
+    {
+     "name": "ADDRESS_LINE_5",
+     "type": "String",
+     "business_name": "Address Line 5",
+     "description": "Address Line 5"
+    },
+    {
+     "name": "TERRITORY_AREA_PROVINCE_STATE",
+     "type": "String",
+     "business_name": "Territory/Area/Province/State",
+     "description": "Territory/Area/Province/State"
+    },
+    {
+     "name": "COUNTRY",
+     "type": "String",
+     "business_name": "Country",
+     "description": "country"
+    },
+    {
+     "name": "LOCATION",
+     "type": "Integer",
+     "business_name": "location",
+     "description": "location"
+    },
+    {
+     "name": "MAILBOX_NAME",
+     "type": "String",
+     "business_name": "Mail Box Name",
+     "description": "mail box name"
+    },
+    {
+     "name": "ELECTRONIC_ADDR",
+     "type": "String",
+     "business_name": "Swift address",
+     "description": "swift address"
+    },
+    {
+     "name": "RDRCT_TO_TMPRY_ADRS",
+     "type": "String",
+     "business_name": "Redirect to Temporary",
+     "description": "redirect to temporary address"
+    },
+    {
+     "name": "EMAIL_ID",
+     "type": "String",
+     "business_name": "Email id",
+     "description": "email id"
+    },
+    {
+     "name": "FAX_NUM",
+     "type": "String",
+     "business_name": "Fax Number",
+     "description": "fax number"
+    },
+    {
+     "name": "ADRS_LVL_IND",
+     "type": "String",
+     "business_name": "Address Level Indicator",
+     "description": "address level Indicator as YES or NO"
+    },
+    {
+     "name": "CITY",
+     "type": "String",
+     "business_name": "City",
+     "description": "City"
+    },
+    {
+     "name": "VILLAGE",
+     "type": "String",
+     "business_name": "Village",
+     "description": "village"
+    },
+    {
+     "name": "TALUKA",
+     "type": "String",
+     "business_name": "Taluka",
+     "description": "taluka"
+    },
+    {
+     "name": "CORRESPONDANCE",
+     "type": "String",
+     "business_name": "Correspondance",
+     "description": "Address record is for correspondance yes or not"
+    },
+    {
+     "name": "EXT_BNK_REF",
+     "type": "String",
+     "business_name": "external bank number",
+     "description": "external customer CIF number"
+    },
+    {
+     "name": "DEPRTMNT",
+     "type": "String",
+     "business_name": "Department",
+     "description": "Department"
+    },
+    {
+     "name": "SUB_DEPRTMNT",
+     "type": "String",
+     "business_name": "sub Department",
+     "description": "sub Department"
+    },
+    {
+     "name": "STREET_NAME",
+     "type": "String",
+     "business_name": "street Name",
+     "description": "street Name"
+    },
+    {
+     "name": "BUILD_NUM",
+     "type": "String",
+     "business_name": "building number",
+     "description": "building number"
+    },
+    {
+     "name": "BUILD_NAME",
+     "type": "String",
+     "business_name": "building Name",
+     "description": "building Name"
+    },
+    {
+     "name": "FLOOR_NAME",
+     "type": "String",
+     "business_name": "floor name",
+     "description": "floor name"
+    },
+    {
+     "name": "TOWN_LOC_NAME",
+     "type": "String",
+     "business_name": "Town LOC Name",
+     "description": "Town LOC Name"
+    },
+    {
+     "name": "POST_BOX",
+     "type": "String",
+     "business_name": "post box",
+     "description": "post box"
+    },
+    {
+     "name": "ROOM_NUM",
+     "type": "String",
+     "business_name": "room number",
+     "description": "room number"
+    },
+    {
+     "name": "DISTRICT",
+     "type": "String",
+     "business_name": "district",
+     "description": "district"
+    },
+    {
+     "name": "FIRST_LINE_OF_ADDRESS_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "First Line of Address in local language",
+     "description": "First Line of Address in local language"
+    },
+    {
+     "name": "SECOND_LINE_OF_ADDRESS_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Second Line of Address in local language",
+     "description": "Second Line of Address in local language"
+    },
+    {
+     "name": "THIRD_LINE_OF_ADDRESS_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Third Line of Address in local language",
+     "description": "Third Line of Address in local language"
+    },
+    {
+     "name": "FOURTH_LINE_OF_ADDRESS_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Fourth Line of Address in local language",
+     "description": "Fourth Line of Address in local language"
+    },
+    {
+     "name": "MAILBOX_NAME_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Mail Box Name in Local Language",
+     "description": "Mail Box Name in Local Language"
+    },
+    {
+     "name": "REGION_CODE_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Region code in Local Language",
+     "description": "Region code in Local Language"
+    },
+    {
+     "name": "CNTRY_CODE_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Country code in Local Language",
+     "description": "Country code in Local Language"
+    },
+    {
+     "name": "AREA_CODE_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Area code in Local Language",
+     "description": "Area code in Local Language"
+    },
+    {
+     "name": "ADRS_PURPOSE_LOCAL_LANGUAGE",
+     "type": "Integer",
+     "business_name": "Address Purpose in Local Language",
+     "description": "Address Purpose in Local Language"
+    },
+    {
+     "name": "VLD_FRM_LOCAL_LANGUAGE",
+     "type": "DateTime",
+     "business_name": "Valid from in Local Language",
+     "description": "Valid from in Local Language"
+    },
+    {
+     "name": "VLD_TL_LOCAL_LANGUAGE",
+     "type": "DateTime",
+     "business_name": "Valid till in Local Language",
+     "description": "Valid till in Local Language"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "AUTO_ACNT_DTLS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "AUTO_ACNT_SEQ"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "AUTO_FLG",
+     "type": "Integer",
+     "business_name": "Auto Flag",
+     "description": "Auto Flag"
+    },
+    {
+     "name": "ACNT_USG",
+     "type": "Integer",
+     "business_name": "Account Usage",
+     "description": "Account Usage"
+    },
+    {
+     "name": "ACNT_SUB_TYPE",
+     "type": "Integer",
+     "business_name": "Account sub type",
+     "description": "Account sub type"
+    },
+    {
+     "name": "EXTRA_FLAG",
+     "type": "String",
+     "business_name": "extra flag",
+     "description": "extra flag"
+    },
+    {
+     "name": "INSTRMNT_ID",
+     "type": "Integer",
+     "business_name": "instrument id",
+     "description": "instrument id"
+    },
+    {
+     "name": "CURRENCY",
+     "type": "String",
+     "business_name": "currency",
+     "description": "currency"
+    },
+    {
+     "name": "OPNG_DT",
+     "type": "DateTime",
+     "business_name": "opening dagte",
+     "description": "opening dagte"
+    },
+    {
+     "name": "CARD_FLAG",
+     "type": "Integer",
+     "business_name": "Card Flag",
+     "description": "Card Flag"
+    },
+    {
+     "name": "CARD_TYPE",
+     "type": "Integer",
+     "business_name": "Card Type",
+     "description": "Card Type"
+    },
+    {
+     "name": "FRST_NM_CARD",
+     "type": "String",
+     "business_name": "First name on card",
+     "description": "First name on card"
+    },
+    {
+     "name": "LST_NM_CARD",
+     "type": "String",
+     "business_name": "last name on the card",
+     "description": "last name on the card"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "ADRS_FLG",
+     "type": "Integer",
+     "business_name": "ADDRESS FLAG",
+     "description": "ADDRESS FLAG"
+    },
+    {
+     "name": "AUTO_ACNT_SEQ",
+     "type": "Integer",
+     "business_name": "Auto Account Sequency",
+     "description": "Auto Account Sequency"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm user id",
+     "description": "dm user id"
+    }
+   ]
+  },
+  {
+   "name": "BP_EMPLOYMENT_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "DT_OF_JOIN"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "OCCUPATION_VAL",
+     "type": "Integer",
+     "business_name": "Occupation value",
+     "description": "Customer Occupation value"
+    },
+    {
+     "name": "OCCUPATION_CODE",
+     "type": "Decimal",
+     "business_name": "occupation code",
+     "description": "Code id to link System codes view to get description for the values under column OCCUPATION_VAL"
+    },
+    {
+     "name": "DT_OF_JOIN",
+     "type": "DateTime",
+     "business_name": "Date of Joining",
+     "description": "Customer Date of joining"
+    },
+    {
+     "name": "INDUSTRY_VAL",
+     "type": "Integer",
+     "business_name": "Industry value",
+     "description": "Customer Industry value"
+    },
+    {
+     "name": "INDUSTRY_CODE",
+     "type": "Decimal",
+     "business_name": "industry code",
+     "description": "Code id to link System codes view to get description for the values under column INDUSTRY_VAL"
+    },
+    {
+     "name": "BUSINESS_TYPE",
+     "type": "Integer",
+     "business_name": "Business type",
+     "description": "Customer Business type"
+    },
+    {
+     "name": "INCOME_SOURCE_VAL",
+     "type": "Integer",
+     "business_name": "income source value",
+     "description": "Customer income source value"
+    },
+    {
+     "name": "INCOME_SOURCE_CODE",
+     "type": "Decimal",
+     "business_name": "income source code",
+     "description": "Code id to link System codes view to get description for the values under column INCOME SOURCE VALUE"
+    },
+    {
+     "name": "EMPLOYER_NAME",
+     "type": "String",
+     "business_name": "employer_name",
+     "description": "employer_name"
+    },
+    {
+     "name": "DESIGNATION",
+     "type": "String",
+     "business_name": "designation",
+     "description": "designation"
+    },
+    {
+     "name": "DATE_OF_JOINING",
+     "type": "DateTime",
+     "business_name": "date_of_joining",
+     "description": "date_of_joining"
+    },
+    {
+     "name": "RETIREMENT_AGE",
+     "type": "Integer",
+     "business_name": "retirement_age",
+     "description": "retirement_age"
+    },
+    {
+     "name": "RETIREMENT_DATE",
+     "type": "DateTime",
+     "business_name": "retirement_date",
+     "description": "retirement_date"
+    },
+    {
+     "name": "EMPLOYEE_NUMBER",
+     "type": "String",
+     "business_name": "employee_number",
+     "description": "employee_number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "BP_INCOME_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "SEQ_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "PARTY ID",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "SEQ_ID",
+     "type": "Integer",
+     "business_name": "SEQ ID",
+     "description": "Income Record sequency number"
+    },
+    {
+     "name": "INCOME_TYP_VAL",
+     "type": "Integer",
+     "business_name": "Income Type val",
+     "description": "Customer income type value"
+    },
+    {
+     "name": "INCOME_TYP_CODE",
+     "type": "String",
+     "business_name": "income typ code",
+     "description": "Code id to link System codes view to get description for the values under column INCOME TYPE VALUE"
+    },
+    {
+     "name": "PROOF_OF_INCOME_VAL",
+     "type": "Integer",
+     "business_name": "Proof of Income val",
+     "description": "proof of income value"
+    },
+    {
+     "name": "PROOF_OF_INCOME_CODE",
+     "type": "Decimal",
+     "business_name": "proof_of_income code",
+     "description": "Code id to link System codes view to get description for the values under column PROOF_OF_INCOME_VAL"
+    },
+    {
+     "name": "INCOME_FREQUENCY_VAL",
+     "type": "Integer",
+     "business_name": "Frequency val",
+     "description": "Income frequency value"
+    },
+    {
+     "name": "INCOME_FREQUENCY_CODE",
+     "type": "Decimal",
+     "business_name": "income frequency code",
+     "description": "Code id to link System codes view to get description for the values under columnINCOME_FREQUENCY_VAL"
+    },
+    {
+     "name": "PAYMENT_MODE_VAL",
+     "type": "Integer",
+     "business_name": "Payment Mode val",
+     "description": "payment mode value"
+    },
+    {
+     "name": "PAYMENT_MODE_CODE",
+     "type": "String",
+     "business_name": "payment mode code",
+     "description": "Code id to link System codes view to get description for the values under column PAYMENT_MODE_VAL"
+    },
+    {
+     "name": "INCOME_RANGE_VAL",
+     "type": "Integer",
+     "business_name": "Income Range val",
+     "description": "Code id to link System codes view to get description for the values under column RATING_AGENCY_VAL"
+    },
+    {
+     "name": "INCOME_RANGE_CODE",
+     "type": "Decimal",
+     "business_name": "income range code",
+     "description": "Code id to link System codes view to get description for the values under column INCOME_RANGE_VAL"
+    },
+    {
+     "name": "OTHR_INCOME_FLG",
+     "type": "Integer",
+     "business_name": "Other Income Flag",
+     "description": "Do you have other sources of income"
+    },
+    {
+     "name": "OTHR_INCOME_AMT",
+     "type": "Decimal",
+     "business_name": "Other Income Amount",
+     "description": "Other Monthly Income"
+    },
+    {
+     "name": "AVG_ANUL_INCM",
+     "type": "Decimal",
+     "business_name": "Average Annual Income",
+     "description": "Average annual income"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "BP_RISK_PROFILE_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "RATING_AGENCY_VAL",
+    "VALID_FROM_DATE"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "PARTY_ID",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "RATING_AGENCY_VAL",
+     "type": "Integer",
+     "business_name": "RATING_AGENCY_CODE_VAL",
+     "description": "rating agency code value"
+    },
+    {
+     "name": "RATING_AGENCY_CODE",
+     "type": "Decimal",
+     "business_name": "rating agency code",
+     "description": "Code id to link System codes view to get description for the values under column RATING_AGENCY_VAL"
+    },
+    {
+     "name": "RATING_VAL",
+     "type": "Integer",
+     "business_name": "RATING_CODE_VAL",
+     "description": "rating_code value"
+    },
+    {
+     "name": "RATING_CODE",
+     "type": "Decimal",
+     "business_name": "rating code",
+     "description": "rating code"
+    },
+    {
+     "name": "VALID_FROM_DATE",
+     "type": "DateTime",
+     "business_name": "Valid from date",
+     "description": "customer rating valid from date"
+    },
+    {
+     "name": "VALID_TO_DATE",
+     "type": "DateTime",
+     "business_name": "Valid To Date",
+     "description": "customer rating valid to date"
+    },
+    {
+     "name": "RISK_RATING_VALID_TILL",
+     "type": "DateTime",
+     "business_name": "risk_rating_valid_till",
+     "description": "Risk rating valid till"
+    },
+    {
+     "name": "RISK_RATING_VALID_FROM",
+     "type": "DateTime",
+     "business_name": "risk_rating_valid_from",
+     "description": "Risk rating valid from"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    },
+    {
+     "name": "CUSTOMER_REF",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "QZ_DATE",
+     "type": "DateTime",
+     "business_name": "Date",
+     "description": "Date"
+    }
+   ]
+  },
+  {
+   "name": "CORPORATE_CONTACT_DETAILS_VIEW",
+   "primary_key": [
+    "CORPORATE_ADDRESS",
+    "PARTY_ID",
+    "CONTACT_TYPE_VAL",
+    "CONTACT_DETAILS_NUMBER"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "NAME",
+     "type": "String",
+     "business_name": "Corporate contact person name",
+     "description": "corporate contact person name"
+    },
+    {
+     "name": "DESIGNATION_VAL",
+     "type": "Integer",
+     "business_name": "Designation val",
+     "description": "desigation value"
+    },
+    {
+     "name": "DESIGNATION_CODE",
+     "type": "Decimal",
+     "business_name": "DESIGNATION CD",
+     "description": "Code id to link System codes view to get description for the values under column DESIGNATION_VAL"
+    },
+    {
+     "name": "DEPARTMENT",
+     "type": "String",
+     "business_name": "Department",
+     "description": "Department"
+    },
+    {
+     "name": "PRIMARY_CONTACT",
+     "type": "Decimal",
+     "business_name": "Primary Contact (Y/N)",
+     "description": "primary contact (y or no"
+    },
+    {
+     "name": "CONTACT_BY_VAL",
+     "type": "Integer",
+     "business_name": "contact by value",
+     "description": "contact by value"
+    },
+    {
+     "name": "CONTACT_BY_CODE",
+     "type": "Decimal",
+     "business_name": "Contact by cd",
+     "description": "Code id to link System codes view to get description for the values under column CONTACT_BY_VAL"
+    },
+    {
+     "name": "CORPORATE_ADDRESS",
+     "type": "String",
+     "business_name": "Corporate address",
+     "description": "Corporate address"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "PRIMARY_EMAIL_ID",
+     "type": "String",
+     "business_name": "primary email id",
+     "description": "primary e-mail id"
+    },
+    {
+     "name": "SECONDARY_EMAIL_ID",
+     "type": "String",
+     "business_name": "secondary email id",
+     "description": "secondary e-mail id"
+    },
+    {
+     "name": "WEBSITE_ADDRES",
+     "type": "String",
+     "business_name": "Website address",
+     "description": "website address"
+    },
+    {
+     "name": "CONTACT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "contact type value",
+     "description": "contact type value"
+    },
+    {
+     "name": "CONTACT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "contact type code",
+     "description": "Code id to link System codes view to get description for the values under column CONTACT_TYPE_VAL"
+    },
+    {
+     "name": "COUNTRY_CODE",
+     "type": "Integer",
+     "business_name": "Country code",
+     "description": "country code"
+    },
+    {
+     "name": "NUMBER",
+     "type": "String",
+     "business_name": "Phone No",
+     "description": "Phone number"
+    },
+    {
+     "name": "EXTENSION",
+     "type": "Decimal",
+     "business_name": "Extension Number",
+     "description": "Phone extension number"
+    },
+    {
+     "name": "SMS_REQUIRED",
+     "type": "String",
+     "business_name": "sms required",
+     "description": "sms required YES OR NO"
+    },
+    {
+     "name": "CONTACT_DETAILS_NUMBER",
+     "type": "Integer",
+     "business_name": "contact_details_number",
+     "description": "contact_details_number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "CUSTOMER_ADDITIONAL_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "KYC_REFERENCE",
+     "type": "Integer",
+     "business_name": "KYC Reference number",
+     "description": "KYC Reference number"
+    },
+    {
+     "name": "ID_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "ID type value",
+     "description": "ID type value like 76 = National ID Number"
+    },
+    {
+     "name": "ID_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "ID type code",
+     "description": "code id to link system codes view to get the description of the values under colum ID_TYPE_VAL"
+    },
+    {
+     "name": "ID_NUMBER",
+     "type": "String",
+     "business_name": "ID Number",
+     "description": "ID Number"
+    },
+    {
+     "name": "DATE_OF ISSUE",
+     "type": "DateTime",
+     "business_name": "DATE of of issue",
+     "description": "DATE of of issue"
+    },
+    {
+     "name": "ISSUE_COUNTRY",
+     "type": "String",
+     "business_name": "ISSUE Country",
+     "description": "ISSUE Country"
+    },
+    {
+     "name": "GENDER_CODE",
+     "type": "Integer",
+     "business_name": "GENDER Code",
+     "description": "GENDER Code"
+    },
+    {
+     "name": "GENDER",
+     "type": "Integer",
+     "business_name": "GENDER",
+     "description": "GENDER"
+    },
+    {
+     "name": "CUSTOMER_NAME",
+     "type": "String",
+     "business_name": "Customer name",
+     "description": "Customer name"
+    },
+    {
+     "name": "TELEPHONE_NUMBER",
+     "type": "String",
+     "business_name": "Telephone Number",
+     "description": "Telephone Number"
+    },
+    {
+     "name": "TXN_POS_ID",
+     "type": "Integer",
+     "business_name": "TXN pos id",
+     "description": "Internal cod to get the actual account number"
+    },
+    {
+     "name": "TXN_POS_TYPE",
+     "type": "Integer",
+     "business_name": "TXN pos number",
+     "description": "Internal cod to get the actual account number"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "ENTITY Id",
+     "description": "Bank code"
+    },
+    {
+     "name": "BRANCH_NUMBER",
+     "type": "String",
+     "business_name": "BRANCH Number",
+     "description": "BRANCH Number"
+    },
+    {
+     "name": "ID_EXPIRY_DATE",
+     "type": "DateTime",
+     "business_name": "ID expiry date",
+     "description": "ID expiry date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "DM user id",
+     "description": "DM user id"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "status",
+     "description": "status"
+    },
+    {
+     "name": "DT_OF_ORGN",
+     "type": "DateTime",
+     "business_name": "date of origin",
+     "description": "date of origin"
+    },
+    {
+     "name": "OTHR_INCOME_FLG",
+     "type": "Integer",
+     "business_name": "other income flag",
+     "description": "other income flag"
+    },
+    {
+     "name": "OTHR_INCOME_AMT",
+     "type": "Decimal",
+     "business_name": "Other Income Amount",
+     "description": "Other Income Amount"
+    },
+    {
+     "name": "EMPLMNT_INCM",
+     "type": "Decimal",
+     "business_name": "Employment Income",
+     "description": "Employment Income"
+    },
+    {
+     "name": "AVG_ANUL_INCM",
+     "type": "Decimal",
+     "business_name": "Average Annual Income",
+     "description": "Average Annual Income"
+    },
+    {
+     "name": "CURRENCY 1",
+     "type": "String",
+     "business_name": "currency 1",
+     "description": "currency 1"
+    },
+    {
+     "name": "CURRENCY 2",
+     "type": "String",
+     "business_name": "currency 2",
+     "description": "currency 2"
+    },
+    {
+     "name": "ACNT_PRPS",
+     "type": "Integer",
+     "business_name": "account purpose",
+     "description": "account purpose"
+    },
+    {
+     "name": "CSTMR_WEALTH",
+     "type": "Decimal",
+     "business_name": "customer wealth",
+     "description": "customer wealth"
+    },
+    {
+     "name": "NTNTLY_1",
+     "type": "String",
+     "business_name": "Nationality 1",
+     "description": "Nationality 1"
+    },
+    {
+     "name": "NTNTLY_2",
+     "type": "String",
+     "business_name": "Nationality 2",
+     "description": "Nationality 2"
+    },
+    {
+     "name": "CRTN_DT",
+     "type": "DateTime",
+     "business_name": "Creation Date",
+     "description": "Creation Date"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    },
+    {
+     "name": "OTHER_BANK_ACCOUNT",
+     "type": "Integer",
+     "business_name": "Other Bank Account",
+     "description": "Other Bank Account"
+    },
+    {
+     "name": "NATURE_OF_TXNS",
+     "type": "Integer",
+     "business_name": "Nature of Transactions",
+     "description": "Nature of Transactions"
+    },
+    {
+     "name": "EXP_VOLUME_TXN",
+     "type": "Integer",
+     "business_name": "Expected Volume of Transactions",
+     "description": "Expected Volume of Transactions"
+    },
+    {
+     "name": "EXP_VALUE_TXN",
+     "type": "Integer",
+     "business_name": "Expected value of Transactions",
+     "description": "Expected value of Transactions"
+    },
+    {
+     "name": "AGGRGTR_FLG",
+     "type": "Integer",
+     "business_name": "Aggregoator Flag",
+     "description": "Aggregoator Flag"
+    },
+    {
+     "name": "INCM_SRC_1",
+     "type": "Integer",
+     "business_name": "Income Source 1",
+     "description": "Income Source 1"
+    },
+    {
+     "name": "INCM_SRC_2",
+     "type": "Integer",
+     "business_name": "Income Source 2",
+     "description": "Income Source 1"
+    },
+    {
+     "name": "INCM_SRC_3",
+     "type": "Integer",
+     "business_name": "Income Source 3",
+     "description": "Income Source 1"
+    },
+    {
+     "name": "INCM_SRC_4",
+     "type": "Integer",
+     "business_name": "Income Source 4",
+     "description": "Income Source 1"
+    },
+    {
+     "name": "INCM_SRC_5",
+     "type": "Integer",
+     "business_name": "Income Source 5",
+     "description": "Income Source 1"
+    },
+    {
+     "name": "SEQ_ID",
+     "type": "Integer",
+     "business_name": "sequence id",
+     "description": "sequence id"
+    },
+    {
+     "name": "BNFCR_FLAG",
+     "type": "Integer",
+     "business_name": "Beneficiary Flag",
+     "description": "Beneficiary Flag"
+    },
+    {
+     "name": "BNFCR_NAME",
+     "type": "String",
+     "business_name": "Beneficiary Name",
+     "description": "Beneficiary Name"
+    },
+    {
+     "name": "BNFCR_NTNTLY",
+     "type": "String",
+     "business_name": "Benefeciary nationality",
+     "description": "Benefeciary nationality"
+    },
+    {
+     "name": "BNFCR_ID_TYP",
+     "type": "Integer",
+     "business_name": "Benefeciary ID type",
+     "description": "Benefeciary ID type"
+    },
+    {
+     "name": "BNFCR_ID_TYP_CD",
+     "type": "Integer",
+     "business_name": "benefeciary id type code",
+     "description": "benefeciary id type code"
+    },
+    {
+     "name": "BNFCR_ID_REF",
+     "type": "String",
+     "business_name": "benefeciary id number",
+     "description": "benefeciary id number"
+    },
+    {
+     "name": "BNFCR_RLTNSHP",
+     "type": "Integer",
+     "business_name": "benefeciary relationship",
+     "description": "benefeciary relationship"
+    },
+    {
+     "name": "BNFCR_RLTNSHP_CD",
+     "type": "Integer",
+     "business_name": "benefeciary relationship code",
+     "description": "benefeciary relationship code"
+    },
+    {
+     "name": "IS_PEP",
+     "type": "Integer",
+     "business_name": "is PEP",
+     "description": "is Politically exposed person"
+    },
+    {
+     "name": "PEP_NAME",
+     "type": "String",
+     "business_name": "PEP Name",
+     "description": "PEP Name"
+    },
+    {
+     "name": "PEP_RLTN",
+     "type": "Integer",
+     "business_name": "PEP relation",
+     "description": "PEP relation"
+    },
+    {
+     "name": "RELATIONSHIP _CODE",
+     "type": "Integer",
+     "business_name": "PEP Relationship code",
+     "description": "PEP Relationship code"
+    },
+    {
+     "name": "RELATIONSHIP_TYPE",
+     "type": "String",
+     "business_name": "Relationship type",
+     "description": "Relationship type"
+    },
+    {
+     "name": "RELATIONSHIP",
+     "type": "String",
+     "business_name": "Relationship",
+     "description": "Relationship"
+    },
+    {
+     "name": "PEP_POSTN",
+     "type": "Integer",
+     "business_name": "PEP Position",
+     "description": "PEP Position"
+    },
+    {
+     "name": "PEP_POSTN_CD",
+     "type": "Integer",
+     "business_name": "PEP Position Code",
+     "description": "PEP Position Code"
+    },
+    {
+     "name": "RELATED_CUSTOMER",
+     "type": "Integer",
+     "business_name": "Related customer",
+     "description": "Related customer"
+    },
+    {
+     "name": "NUMBER_OF_SPOUSES",
+     "type": "Integer",
+     "business_name": "Number of spouses",
+     "description": "Number of spouses"
+    },
+    {
+     "name": "NUMBER_OF_CHILDREN",
+     "type": "Integer",
+     "business_name": "Number of Children",
+     "description": "Number of Children"
+    },
+    {
+     "name": "FMLY_BANKING",
+     "type": "Integer",
+     "business_name": "Family Banking",
+     "description": "Family Banking"
+    },
+    {
+     "name": "STATUS_CD",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "status code"
+    },
+    {
+     "name": "NATURE_ASCTN",
+     "type": "Integer",
+     "business_name": "Nature of Association",
+     "description": "Nature of Association"
+    },
+    {
+     "name": "ACTVTY_DTLS",
+     "type": "String",
+     "business_name": "activitiy details",
+     "description": "Details of Activity"
+    },
+    {
+     "name": "LISTED_STOCK",
+     "type": "Integer",
+     "business_name": "Listed stock",
+     "description": "Listed Company in Stock Exchange?"
+    },
+    {
+     "name": "STOCK_NAME",
+     "type": "String",
+     "business_name": "stock name",
+     "description": "Corporate Name in Stock Exchange"
+    },
+    {
+     "name": "ACNT_OPNDBY",
+     "type": "Integer",
+     "business_name": "account opened by",
+     "description": "Account Opened by"
+    },
+    {
+     "name": "CRDT_FCLTY",
+     "type": "Integer",
+     "business_name": "Does the customer expect to apply for any credit facilities",
+     "description": "Does the customer expect to apply for any credit facilities"
+    },
+    {
+     "name": "SUBSIDIARY_ASSOCIATE_BANCK_FLAG",
+     "type": "Integer",
+     "business_name": "Do You have Any Subsidiary, Associate or Branch",
+     "description": "Do You have Any Subsidiary, Associate or Branch"
+    },
+    {
+     "name": "SCRT_CODE",
+     "type": "String",
+     "business_name": "Secret code",
+     "description": "Secret code"
+    },
+    {
+     "name": "BUSINESS_ANNUAL_TURNOVER",
+     "type": "Decimal",
+     "business_name": "Business Annual Turnover",
+     "description": "Business Annual Turnover"
+    },
+    {
+     "name": "COMPANY_CAPITAL",
+     "type": "String",
+     "business_name": "Company capital amount",
+     "description": "Capital Amount of the company"
+    },
+    {
+     "name": "WORKING_CAPITAL",
+     "type": "String",
+     "business_name": "Working Capital",
+     "description": "Working Capital"
+    },
+    {
+     "name": "INDUSTRY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Industry type value",
+     "description": "Industry type values like 29=Construction Sector, 30 = Consultancy & Advisory Sector etc"
+    },
+    {
+     "name": "INDUSTRY_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Industry type code",
+     "description": "code id to link system codes view to get the descriptions of values under column INDUSTRY_TYPE_VAL"
+    },
+    {
+     "name": "SUB_INDUSTRY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Sub industry type value",
+     "description": "Sub industry type value"
+    },
+    {
+     "name": "SUB_INDUSTRY_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "sub Industry type code",
+     "description": "code id to link system codes view to get the descriptions of values under column SUB_INDUSTRY_TYPE_VAL"
+    },
+    {
+     "name": "CBK_INDUSTRY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "CBK INDUSTRY TYPE VALUE",
+     "description": "CBK INDUSTRY TYPE VALUE"
+    },
+    {
+     "name": "CBK_INDUSTRY_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Cbk industry type code",
+     "description": "code id to link system codes view to get the descriptions of values under column CBK_INDUSTRY_TYPE_VAL"
+    },
+    {
+     "name": "CBK_SUB_INDUSTRY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "CBK SUB INDUSTRY TYPE VALUE",
+     "description": "CBK SUB INDUSTRY TYPE VALUE"
+    },
+    {
+     "name": "CBK_SUB_INDUSTRY_CODE_VAL",
+     "type": "Integer",
+     "business_name": "Cbk Sub industry type code VALUE",
+     "description": "Cbk Sub industry type code VALUE"
+    },
+    {
+     "name": "CBK_SUB_INDUSTRY_TYPE_CODE_CODE",
+     "type": "Decimal",
+     "business_name": "CBU sub industry type code code",
+     "description": "code id to link system codes view to get the descriptions of values under column CBK_SUB_INDUSTRY_CODE_VAL"
+    },
+    {
+     "name": "ACNT_PRPS_CODE",
+     "type": "Decimal",
+     "business_name": "Account Purpose Code",
+     "description": "Account Purpose code"
+    },
+    {
+     "name": "NATURE_OF_TXNS_CODE",
+     "type": "Decimal",
+     "business_name": "Nature of transaction code",
+     "description": "Nature of transaction code"
+    },
+    {
+     "name": "TYPE_OF_COMMERCIAL_ACTIVITY",
+     "type": "String",
+     "business_name": "TYpe of Commercial Activity",
+     "description": "Type of Commerical Activity"
+    }
+   ]
+  },
+  {
+   "name": "CUSTOMER_EMPLOYMENT_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "EMPLOYEE_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "EMPLOYEE_ID",
+     "type": "Integer",
+     "business_name": "Employee id",
+     "description": "Employee id"
+    },
+    {
+     "name": "PARTY_CTGRY_VAL",
+     "type": "Integer",
+     "business_name": "party category value",
+     "description": "party category value"
+    },
+    {
+     "name": "PARTY_CTGRY_CODE",
+     "type": "Integer",
+     "business_name": "party category code",
+     "description": "party category code"
+    },
+    {
+     "name": "CUSTOMER_NAME",
+     "type": "String",
+     "business_name": "customer Name",
+     "description": "customer Name"
+    },
+    {
+     "name": "DT_OF_ORGN",
+     "type": "DateTime",
+     "business_name": "date of origin",
+     "description": "date of origin"
+    },
+    {
+     "name": "PROFESSION_VAL",
+     "type": "Integer",
+     "business_name": "Profession ( Employment Status)",
+     "description": "Profession ( Employment Status)"
+    },
+    {
+     "name": "PROFESSION_CODE",
+     "type": "Integer",
+     "business_name": "Profession Code( Employment Status)",
+     "description": "Profession Code( Employment Status)"
+    },
+    {
+     "name": "OCCUPATION_VAL",
+     "type": "Integer",
+     "business_name": "occupation value",
+     "description": "occupation value"
+    },
+    {
+     "name": "OCCUPATION_CODE",
+     "type": "Integer",
+     "business_name": "occupation code",
+     "description": "occupation code"
+    },
+    {
+     "name": "EMPLOYR_NAME",
+     "type": "String",
+     "business_name": "employer Name",
+     "description": "employer Name"
+    },
+    {
+     "name": "INDSTRY_TYP",
+     "type": "Integer",
+     "business_name": "Industry",
+     "description": "Industry"
+    },
+    {
+     "name": "INDSTRY_TYP_CD",
+     "type": "Integer",
+     "business_name": "instry type code",
+     "description": "instry type code"
+    },
+    {
+     "name": "INDSTRY_SUBTYP",
+     "type": "Integer",
+     "business_name": "industry sub type",
+     "description": "industry sub type"
+    },
+    {
+     "name": "INDSTRY_SUBTYP_CD",
+     "type": "Integer",
+     "business_name": "industry sub type code",
+     "description": "industry sub type code"
+    },
+    {
+     "name": "MONTHLY_INCM",
+     "type": "Decimal",
+     "business_name": "monthly income",
+     "description": "monthly income"
+    },
+    {
+     "name": "CURRENCY",
+     "type": "String",
+     "business_name": "currency",
+     "description": "currency"
+    },
+    {
+     "name": "BUSINESS_ADDRESS",
+     "type": "String",
+     "business_name": "business address",
+     "description": "Work/ Business Address"
+    },
+    {
+     "name": "BUSINESS_NAME",
+     "type": "String",
+     "business_name": "business name",
+     "description": "Name of the Business"
+    },
+    {
+     "name": "NO_OF_EMPLS",
+     "type": "Decimal",
+     "business_name": "no of employees",
+     "description": "no of employees"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "status",
+     "description": "status"
+    },
+    {
+     "name": "STATUS_CD",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "status code"
+    },
+    {
+     "name": "CRTN_DT",
+     "type": "DateTime",
+     "business_name": "creation date",
+     "description": "creation date"
+    },
+    {
+     "name": "OU_ID",
+     "type": "String",
+     "business_name": "Entity id",
+     "description": "Bank code"
+    },
+    {
+     "name": "EMPLMNT_DT",
+     "type": "DateTime",
+     "business_name": "employment date",
+     "description": "employment date"
+    },
+    {
+     "name": "NTNLTY",
+     "type": "String",
+     "business_name": "nationality",
+     "description": "nationality"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    },
+    {
+     "name": "EMPLOYER_ID",
+     "type": "Integer",
+     "business_name": "Employer Number",
+     "description": "Employer Number"
+    }
+   ]
+  },
+  {
+   "name": "CUSTOMER_FAMILY_MEMBER_DTLS_VIEW",
+   "primary_key": [
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "MEMBER_ID",
+     "type": "Integer",
+     "business_name": "Family Member id",
+     "description": "Family Member id"
+    },
+    {
+     "name": "MEMBER_TYP",
+     "type": "Integer",
+     "business_name": "Family member type",
+     "description": "Family member type"
+    },
+    {
+     "name": "MEMBER_TYP_CD",
+     "type": "Integer",
+     "business_name": "family member type code",
+     "description": "family member type code"
+    },
+    {
+     "name": "MEMBER_NAME",
+     "type": "String",
+     "business_name": "Family Member Name",
+     "description": "Family Member Name"
+    },
+    {
+     "name": "MEMBER_NTNLTY",
+     "type": "String",
+     "business_name": "Family Member Nationality",
+     "description": "Family Member Nationality"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "status",
+     "description": "status"
+    },
+    {
+     "name": "STATUS_CD",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "code id to link system codes view to get the description for the values under colun STATUS"
+    },
+    {
+     "name": "DT_OF_ORGN",
+     "type": "DateTime",
+     "business_name": "date of origin",
+     "description": "date of origin"
+    },
+    {
+     "name": "CRTN_DT",
+     "type": "DateTime",
+     "business_name": "creation date",
+     "description": "creation date"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    }
+   ]
+  },
+  {
+   "name": "CUSTOMER_PRICE_EXEMPTION_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "PRICE_EXEMPTION_REF"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "CUSTOMER_NAME",
+     "type": "String",
+     "business_name": "Customer Name",
+     "description": "Customer Name"
+    },
+    {
+     "name": "FEE_PACKAGE",
+     "type": "Integer",
+     "business_name": "Fee Package",
+     "description": "Fee package associated with the customer"
+    },
+    {
+     "name": "FEE_PACKAGE_NAME",
+     "type": "String",
+     "business_name": "Fee Package Name",
+     "description": "Fee package name associated with the customer"
+    },
+    {
+     "name": "CHARGE_ITEM",
+     "type": "Integer",
+     "business_name": "Charge item",
+     "description": "Charge Item chosen for exemption"
+    },
+    {
+     "name": "CHARGE_TYPE",
+     "type": "Integer",
+     "business_name": "charge type",
+     "description": "Charge Type for the selected charge item"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "valid from",
+     "description": "Valid from date"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "valid till",
+     "description": "Valid Till date"
+    },
+    {
+     "name": "CHARGE_CURRENCY",
+     "type": "String",
+     "business_name": "charge currency",
+     "description": "Charge currency"
+    },
+    {
+     "name": "CHANNEL_TYPE",
+     "type": "Integer",
+     "business_name": "Channel type",
+     "description": "Channel from which the exemption to be applicable"
+    },
+    {
+     "name": "CHARGE_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Charge Amount",
+     "description": "Exception charge amount"
+    },
+    {
+     "name": "CHARGE_PERCENTAGE",
+     "type": "Decimal",
+     "business_name": "charge percentage",
+     "description": "Exception charge percentage"
+    },
+    {
+     "name": "LEVEL_ID",
+     "type": "Integer",
+     "business_name": "Level Id",
+     "description": "Customer BP ID / Account number"
+    },
+    {
+     "name": "LEVEL_TYPE",
+     "type": "Integer",
+     "business_name": "Level Type",
+     "description": "Customer Type / Account Type"
+    },
+    {
+     "name": "PRICE_EXEMPTION_REF",
+     "type": "Integer",
+     "business_name": "Price Exemption Reference no",
+     "description": "Unique key between price exemption and price exemption slabs table"
+    },
+    {
+     "name": "FROM_AMOUNT",
+     "type": "Decimal",
+     "business_name": "From amount",
+     "description": "Slab of Amount from"
+    },
+    {
+     "name": "TO_AMOUNT",
+     "type": "Decimal",
+     "business_name": "To amount",
+     "description": "Slab of Amount to"
+    },
+    {
+     "name": "CHARGE_AMOUNT_SLAB",
+     "type": "Decimal",
+     "business_name": "charge amount slab",
+     "description": "Exception charge amount"
+    },
+    {
+     "name": "CHARGE_PERCENTAGE_SLAB",
+     "type": "Decimal",
+     "business_name": "charge percentage slab",
+     "description": "Exception charge percentage"
+    },
+    {
+     "name": "CHARGE_ACCOUNT_NUMBER",
+     "type": "Integer",
+     "business_name": "charge account number",
+     "description": "Default Charge account Number"
+    },
+    {
+     "name": "PRICING_CONTRACT_ID",
+     "type": "Integer",
+     "business_name": "Pricing Contract id",
+     "description": "Pricing Contract id"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "record status",
+     "description": "record status"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    }
+   ]
+  },
+  {
+   "name": "CUSTOMER_PRICING_CONTRACT_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "PRICING_CONTRACT_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "PRICING_CONTRACT_ID",
+     "type": "Integer",
+     "business_name": "Pricing Contract Id",
+     "description": "Pricing Contract Id"
+    },
+    {
+     "name": "CUST_CONTRACT_ID",
+     "type": "Decimal",
+     "business_name": "Customer contract id",
+     "description": "Customer contract id"
+    },
+    {
+     "name": "CONTRACT_DATE",
+     "type": "DateTime",
+     "business_name": "contract date",
+     "description": "contract date"
+    },
+    {
+     "name": "CONTRACT_START_DATE",
+     "type": "DateTime",
+     "business_name": "contract start date",
+     "description": "contract start date"
+    },
+    {
+     "name": "CONTRACT_END_DATE",
+     "type": "DateTime",
+     "business_name": "contract end date",
+     "description": "contract end date"
+    },
+    {
+     "name": "PRICING_CONDITION_VAL",
+     "type": "Integer",
+     "business_name": "pricing condition value",
+     "description": "pricing condition value"
+    },
+    {
+     "name": "PRICING_CONDITION_CODE",
+     "type": "Integer",
+     "business_name": "pricing condition code",
+     "description": "pricing condition code"
+    },
+    {
+     "name": "FEE_PACKAGE_ID",
+     "type": "Integer",
+     "business_name": "fee package id",
+     "description": "fee package id"
+    },
+    {
+     "name": "CONTRACT_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "contract status value",
+     "description": "contract status value"
+    },
+    {
+     "name": "CONTRACT_STATUS_CD",
+     "type": "Integer",
+     "business_name": "contract status code",
+     "description": "code id to link system codes view to get the descriptions for values under column CONTRACT_STATUS_VAL"
+    },
+    {
+     "name": "CONTRACT_STATUS_DATE",
+     "type": "DateTime",
+     "business_name": "contract status date",
+     "description": "contract status date"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    },
+    {
+     "name": "DM_USER_ID",
+     "type": "Integer",
+     "business_name": "DM user id",
+     "description": "DM user id"
+    },
+    {
+     "name": "LEVEL",
+     "type": "Integer",
+     "business_name": "level",
+     "description": "level"
+    },
+    {
+     "name": "LEVEL_ID",
+     "type": "String",
+     "business_name": "level id",
+     "description": "level id values like 1,2,3,"
+    },
+    {
+     "name": "LEVEL_CODE",
+     "type": "Integer",
+     "business_name": "level code",
+     "description": "code id to link system codes view to get the descriptions for values under column level id"
+    },
+    {
+     "name": "BUNDLE_INDICATOR",
+     "type": "Integer",
+     "business_name": "bundle indicator",
+     "description": "bundle indicator"
+    }
+   ]
+  },
+  {
+   "name": "DOCUMENT_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "DCMNT_SBMTD_ID",
+    "LVL_TYPE_VAL",
+    "LEVEL_REFERENCE"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "DOC_TXN_NUM",
+     "type": "Integer",
+     "business_name": "Document transaction number",
+     "description": "Document transaction number"
+    },
+    {
+     "name": "BANK_REFERENCE",
+     "type": "String",
+     "business_name": "Bank reference",
+     "description": "Branch Number"
+    },
+    {
+     "name": "PRPS_CODE",
+     "type": "Integer",
+     "business_name": "purpose code",
+     "description": "purpose code"
+    },
+    {
+     "name": "DCMNT_SBMTD_ID",
+     "type": "Integer",
+     "business_name": "Document Submitted Id",
+     "description": "document submitted id"
+    },
+    {
+     "name": "DCMNT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Document type code value",
+     "description": "document type code value"
+    },
+    {
+     "name": "DCMNT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Document Type code",
+     "description": "Code id to link System codes view to get description for the values under column DCMNT_TYPE_VAL"
+    },
+    {
+     "name": "DCMNT_PRPS_VAL",
+     "type": "Integer",
+     "business_name": "Purpose code value",
+     "description": "purpose code value"
+    },
+    {
+     "name": "DCMNT_PRPS_CODE",
+     "type": "Decimal",
+     "business_name": "document Purpose code",
+     "description": "Code id to link System codes view to get description for the values under column DCMNT_PRPS_VAL"
+    },
+    {
+     "name": "DOC_VER_NUM",
+     "type": "Integer",
+     "business_name": "Document Version Number",
+     "description": "document version number"
+    },
+    {
+     "name": "DESCR",
+     "type": "String",
+     "business_name": "Document Description",
+     "description": "document description"
+    },
+    {
+     "name": "REQ_BY_BANK_FLAG",
+     "type": "String",
+     "business_name": "Required By Bank Flag",
+     "description": "required by bank flag"
+    },
+    {
+     "name": "REQ_BY_LAW_FLAG",
+     "type": "String",
+     "business_name": "Required By Law Flag",
+     "description": "required by law flag"
+    },
+    {
+     "name": "DCMNT_STAT_VAL",
+     "type": "Integer",
+     "business_name": "Status Value",
+     "description": "status value"
+    },
+    {
+     "name": "DCMNT_STAT_CODE",
+     "type": "Integer",
+     "business_name": "Status Code",
+     "description": "Code id to link System codes view to get description for the values under column DCMNT_STAT_VAL"
+    },
+    {
+     "name": "DMND_DT",
+     "type": "DateTime",
+     "business_name": "Demand Date",
+     "description": "demand date"
+    },
+    {
+     "name": "SIGNED_DATE",
+     "type": "DateTime",
+     "business_name": "Signed Date",
+     "description": "signed date"
+    },
+    {
+     "name": "EXPRY_DT",
+     "type": "DateTime",
+     "business_name": "Expiry Date",
+     "description": "Document expiry date"
+    },
+    {
+     "name": "ISSUE_DATE",
+     "type": "DateTime",
+     "business_name": "Issue Date",
+     "description": "Document issue date"
+    },
+    {
+     "name": "NEXT_RVW_DT",
+     "type": "DateTime",
+     "business_name": "Next Review Date",
+     "description": "next review date"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Enitity id (Bank)",
+     "description": "Bank code"
+    },
+    {
+     "name": "RCVD_DT",
+     "type": "DateTime",
+     "business_name": "Received Date",
+     "description": "Document received date"
+    },
+    {
+     "name": "RMRKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "remarks"
+    },
+    {
+     "name": "LVL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Level Type Value",
+     "description": "level type value"
+    },
+    {
+     "name": "LVL_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Level Type Code",
+     "description": "Code id to link System codes view to get description for the values under column LVL_TYPE_VAL"
+    },
+    {
+     "name": "LEVEL_REFERENCE",
+     "type": "Integer",
+     "business_name": "Level Reference",
+     "description": "level reference"
+    },
+    {
+     "name": "ACCOUNT_REF",
+     "type": "String",
+     "business_name": "Account Reference",
+     "description": "account number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "EMPLOYER_MASTER_VIEW",
+   "primary_key": [
+    "EMPLOYER_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "EMPLOYER_ID",
+     "type": "String",
+     "business_name": "Employer ID",
+     "description": "employer id"
+    },
+    {
+     "name": "EXI_CUSTOMER",
+     "type": "Integer",
+     "business_name": "Existing Customer",
+     "description": "Customer Existing yes or no flag"
+    },
+    {
+     "name": "CUST_REFERENCE",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "REGISTERED_NAME_LOCAL_LANGUAGE",
+     "type": "String",
+     "business_name": "Registered Name(Local Language)",
+     "description": "registered name(local language)"
+    },
+    {
+     "name": "FORMER_NAME",
+     "type": "String",
+     "business_name": "Former Name",
+     "description": "former name"
+    },
+    {
+     "name": "REGISTERED_NAME",
+     "type": "String",
+     "business_name": "Registered Name",
+     "description": "registered name"
+    },
+    {
+     "name": "DATE_OF_INCORPORATION",
+     "type": "DateTime",
+     "business_name": "Date of Incorporation",
+     "description": "date of incorporation"
+    },
+    {
+     "name": "COUNTRY_OF_INCORPORATION",
+     "type": "String",
+     "business_name": "Country of Incorporation",
+     "description": "country of incorporation"
+    },
+    {
+     "name": "INDUSTRY_SECTOR",
+     "type": "Integer",
+     "business_name": "Industry Sector",
+     "description": "industry sector"
+    },
+    {
+     "name": "LEGAL_FORM",
+     "type": "Integer",
+     "business_name": "Legal Form",
+     "description": "legal form of the empoyer"
+    },
+    {
+     "name": "RETIREMENT_AGE_MALE",
+     "type": "Integer",
+     "business_name": "Retirement Age(Male)",
+     "description": "retirement age(male)"
+    },
+    {
+     "name": "RETIREMENT_AGE_FEMALE",
+     "type": "Integer",
+     "business_name": "Retirement Age(Female)",
+     "description": "retirement age(female)"
+    },
+    {
+     "name": "ANNUAL_TURNOVER_AMOUNT",
+     "type": "Decimal",
+     "business_name": "Annual Turnover Amount",
+     "description": "annual turnover amount of the employer"
+    },
+    {
+     "name": "COUNTRY_OF_ACTIVITY",
+     "type": "String",
+     "business_name": "Country Of Activity",
+     "description": "Employer country of activity"
+    },
+    {
+     "name": "EMPLOYER_CATEGORY",
+     "type": "Integer",
+     "business_name": "Employer Category",
+     "description": "employer category"
+    },
+    {
+     "name": "EMPLOYER_TYPE",
+     "type": "Integer",
+     "business_name": "Employer Type",
+     "description": "employer type"
+    },
+    {
+     "name": "ADDRESS",
+     "type": "String",
+     "business_name": "Address",
+     "description": "address"
+    },
+    {
+     "name": "POSTAL_CODE",
+     "type": "Integer",
+     "business_name": "Postal Code",
+     "description": "postal code"
+    },
+    {
+     "name": "CITY",
+     "type": "Integer",
+     "business_name": "City",
+     "description": "city"
+    },
+    {
+     "name": "POST_BOX",
+     "type": "Integer",
+     "business_name": "PO Box",
+     "description": "po box"
+    },
+    {
+     "name": "COUNTRY",
+     "type": "String",
+     "business_name": "Country",
+     "description": "country"
+    },
+    {
+     "name": "DOCUMENT_SUBMITTED",
+     "type": "String",
+     "business_name": "Document Submitted",
+     "description": "document submitted"
+    },
+    {
+     "name": "REC_DATE",
+     "type": "DateTime",
+     "business_name": "Recieved Date",
+     "description": "recieved date"
+    },
+    {
+     "name": "DOC_LOCATION",
+     "type": "String",
+     "business_name": "Document Location",
+     "description": "document location"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "remarks"
+    },
+    {
+     "name": "EMPLOYER_OFFER",
+     "type": "String",
+     "business_name": "Employer Offer",
+     "description": "Employer Offer"
+    },
+    {
+     "name": "APPROVED_EMPLOYER",
+     "type": "String",
+     "business_name": "Approved Employer",
+     "description": "Approved Employer"
+    },
+    {
+     "name": "STATUS",
+     "type": "String",
+     "business_name": "Status",
+     "description": "Status"
+    },
+    {
+     "name": "BANKAN_SISTER_COMPANY",
+     "type": "String",
+     "business_name": "Bankan Syster Company",
+     "description": "Bankan Syster Company"
+    },
+    {
+     "name": "SALARY_CREDIT_DATE",
+     "type": "DateTime",
+     "business_name": "Salary Credit Date",
+     "description": "Salary Credit Date"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "EXTRNL_BANK_DTLS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "BANK_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "BANK_ID",
+     "type": "Integer",
+     "business_name": "BANK ID",
+     "description": "BANK ID"
+    },
+    {
+     "name": "EXTERNAL_BANK_FLAG",
+     "type": "Integer",
+     "business_name": "EXTERNAL BANK FLAG",
+     "description": "EXTERNAL BANK FLAG"
+    },
+    {
+     "name": "BANK_NAME",
+     "type": "String",
+     "business_name": "Bank Name",
+     "description": "Bank Name"
+    },
+    {
+     "name": "BANK_COUNTRY",
+     "type": "String",
+     "business_name": "Bank Country",
+     "description": "Bank Country"
+    },
+    {
+     "name": "BANK_ACCOUNT_NUMBER",
+     "type": "String",
+     "business_name": "Bank account number",
+     "description": "Bank account number"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "status",
+     "description": "status"
+    },
+    {
+     "name": "STATUS_CD",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "code id to link system codes view to get the description for the values under colun STATUS"
+    },
+    {
+     "name": "DT_OF_ORGN",
+     "type": "DateTime",
+     "business_name": "date of origin",
+     "description": "date of origin"
+    },
+    {
+     "name": "CRTN_DT",
+     "type": "DateTime",
+     "business_name": "creation date",
+     "description": "creation date"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    }
+   ]
+  },
+  {
+   "name": "FATCA_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "ARE_YOU_TX_RES_OUTSIDE_OU",
+     "type": "String",
+     "business_name": "Are You Tax Resident Outside OU Country?",
+     "description": "are you tax resident outside ou country?"
+    },
+    {
+     "name": "FIRST_NAME",
+     "type": "String",
+     "business_name": "First Name",
+     "description": "first name"
+    },
+    {
+     "name": "FIRST_NAME_ENG",
+     "type": "String",
+     "business_name": "First Name in English",
+     "description": "first name in english"
+    },
+    {
+     "name": "SUR_NAME",
+     "type": "String",
+     "business_name": "Sur Name",
+     "description": "sir name"
+    },
+    {
+     "name": "SUR_NAME_ENG",
+     "type": "String",
+     "business_name": "Sur Name in English",
+     "description": "Sir Name in English"
+    },
+    {
+     "name": "COUNTRY_OF_BIRTH",
+     "type": "String",
+     "business_name": "Country of Birth",
+     "description": "country of birth"
+    },
+    {
+     "name": "USA_CLN_FLAG",
+     "type": "String",
+     "business_name": "usa cln flag",
+     "description": "USA cln flag"
+    },
+    {
+     "name": "RENNOUNCING_DATE_OF_US_NATIONALITY",
+     "type": "DateTime",
+     "business_name": "Rennouncing_Date_Of_Us nationality",
+     "description": "rennouncing date of nationality"
+    },
+    {
+     "name": "NATIONALITY",
+     "type": "String",
+     "business_name": "Nationality",
+     "description": "nationality"
+    },
+    {
+     "name": "HOME_COUNTRY",
+     "type": "String",
+     "business_name": "Home/Telephone Country",
+     "description": "home/telephone country"
+    },
+    {
+     "name": "COUNTRY_OF_TX_RESIDENCY_1",
+     "type": "String",
+     "business_name": "Country of Tax Residency 1",
+     "description": "country of tax residency 1"
+    },
+    {
+     "name": "US_TIN_COUNTRY_1",
+     "type": "String",
+     "business_name": "US TIN for Country 1",
+     "description": "US TIN for country 1"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_1_VAL",
+     "type": "Decimal",
+     "business_name": "If TIN is Unavailable for country 1, Select Reason",
+     "description": "reason for not having TIN for country one"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_EXPLANATION_1",
+     "type": "String",
+     "business_name": "TIN Unavailable Country 1 Explanation",
+     "description": "TIN Unavailable Country 1 Explanation"
+    },
+    {
+     "name": "COUNTRY_OF_TX_RESIDENCY_2",
+     "type": "String",
+     "business_name": "Country of Tax Residency 2",
+     "description": "Country of Tax Residency 2"
+    },
+    {
+     "name": "US_TIN_COUNTRY_2",
+     "type": "String",
+     "business_name": "Tax Identification Number(TIN)2",
+     "description": "Tax Identification Number(TIN)2"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_2_VAL",
+     "type": "Decimal",
+     "business_name": "If TIN is Unavailable for country 2, Select Reason",
+     "description": "If TIN is Unavailable for country 2, Select Reason"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_EXPLANATION_2",
+     "type": "String",
+     "business_name": "TIN Unavailable Country 2 Explanation",
+     "description": "TIN Unavailable Country 2 Explanation"
+    },
+    {
+     "name": "COUNTRY_OF_TX_RESIDENCY_3",
+     "type": "String",
+     "business_name": "Country of Tax Residency 3",
+     "description": "Country of Tax Residency 3"
+    },
+    {
+     "name": "US_TIN_NUMBER_3",
+     "type": "String",
+     "business_name": "Tax Identification Number(TIN)3",
+     "description": "Tax Identification Number(TIN)3"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_3_VAL",
+     "type": "Decimal",
+     "business_name": "If TIN is Unavailable for country 3, Select Reason",
+     "description": "If TIN is Unavailable for country 3, Select Reason"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_EXPLANATION_3",
+     "type": "String",
+     "business_name": "TIN Unavailable Country 3 Explanation",
+     "description": "TIN Unavailable Country 3 Explanation"
+    },
+    {
+     "name": "USA_CERT_LOS_OF_NATIONALITY_REQ",
+     "type": "String",
+     "business_name": "USA Certificate of Loss of Nationality(CLN) Required?",
+     "description": "USA Certificate of Loss of Nationality(CLN) Required?"
+    },
+    {
+     "name": "DATE_OF_USA_CLN",
+     "type": "DateTime",
+     "business_name": "Date of USA CLN",
+     "description": "Date of USA CLN"
+    },
+    {
+     "name": "FATCA_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "fatca status value",
+     "description": "fatca status value"
+    },
+    {
+     "name": "FATCA_STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "fatca status code",
+     "description": "Code id to link system codes view to get the description for the value under column FATCA_STATUS_VAL"
+    },
+    {
+     "name": "FATCA_SELF_CERT_DATE",
+     "type": "DateTime",
+     "business_name": "FATCA/CRS Self Certification Calendar Date",
+     "description": "FATCA/CRS Self Certification Calendar Date"
+    },
+    {
+     "name": "PARTY_CTGRY_VAL",
+     "type": "Integer",
+     "business_name": "party gategory value",
+     "description": "party gategory value"
+    },
+    {
+     "name": "PARTY_CTGRY_CODE",
+     "type": "Integer",
+     "business_name": "Party category code",
+     "description": "Code id to link system codes view to get the description for the value under column FATCA_CTGRY_VAL"
+    },
+    {
+     "name": "FATCA_SELF_CERT_AVAILABLE",
+     "type": "String",
+     "business_name": "FATCA/CRS Self Certification Available",
+     "description": "FATCA/CRS Self Certification Available"
+    },
+    {
+     "name": "CAPACITY_OF_SIGNATORY_VAL",
+     "type": "Integer",
+     "business_name": "Capacity_Of_Signatory value",
+     "description": "Capacity_Of_Signatory value"
+    },
+    {
+     "name": "CAPACITY_OF_SIGNATORY_CODE",
+     "type": "Decimal",
+     "business_name": "capacity_of_signatory code",
+     "description": "capacity_of_signatory code"
+    },
+    {
+     "name": "REG_NAME_LOCAL_LANGAUAGE",
+     "type": "String",
+     "business_name": "Registered Name(Local Language)",
+     "description": "Registered Name(Local Language)"
+    },
+    {
+     "name": "COUNTRY_OF_INCORPORATION",
+     "type": "String",
+     "business_name": "Country of Incorporation",
+     "description": "country of incorporation"
+    },
+    {
+     "name": "COUNTRY_OF_ACTIVITY",
+     "type": "String",
+     "business_name": "Country of Activity",
+     "description": "country of activity"
+    },
+    {
+     "name": "REAL_ESTAGE_BUSINESS",
+     "type": "Integer",
+     "business_name": "Real estate business",
+     "description": "does customer's business activities include real estate investment, or purchasing, owning, managing, renting real estate? y/n"
+    },
+    {
+     "name": "STOCK_MARKET_BUSINESS",
+     "type": "Integer",
+     "business_name": "stock market business",
+     "description": "does customer's business activities include investing in stock market or buying/selling stocks of other entities? y/n"
+    },
+    {
+     "name": "ENTITY_TYPE",
+     "type": "String",
+     "business_name": "FATCA Entity Type",
+     "description": "fatca entity type"
+    },
+    {
+     "name": "ENTITY_SUB_TYPE",
+     "type": "String",
+     "business_name": "FATCA Entity Sub Type",
+     "description": "fatca entity sub type"
+    },
+    {
+     "name": "ENTITY_DTL_SUB_TYPE",
+     "type": "String",
+     "business_name": "FATCA Detail Entity Sub Type",
+     "description": "fatca detail entity sub type"
+    },
+    {
+     "name": "CLASS",
+     "type": "String",
+     "business_name": "Fatca Class",
+     "description": "fatca class"
+    },
+    {
+     "name": "CRS_ENTITY_TYPE",
+     "type": "String",
+     "business_name": "CRS Entity Type",
+     "description": "crs entity type"
+    },
+    {
+     "name": "TAX_IDENT_TYPE",
+     "type": "Decimal",
+     "business_name": "Tax Identification Type",
+     "description": "tax identification type"
+    },
+    {
+     "name": "TAX_RES_OUTSIDE_OU_COUNTRY",
+     "type": "Integer",
+     "business_name": "Are You Tax Resident Outside OU Country?\u00a0Y/N",
+     "description": "are you tax resident outside ou country?\u00a0y/n"
+    },
+    {
+     "name": "GIIN",
+     "type": "String",
+     "business_name": "GIIN",
+     "description": "GIIN"
+    },
+    {
+     "name": "US_TIN",
+     "type": "String",
+     "business_name": "US TIN",
+     "description": "US TIN"
+    },
+    {
+     "name": "TAX_IDENT_NO_1",
+     "type": "String",
+     "business_name": "Tax Identification Number(TIN)1",
+     "description": "Tax Identification Number(TIN)1"
+    },
+    {
+     "name": "TAX_IDENT_NO_2",
+     "type": "String",
+     "business_name": "Tax Identification Number(TIN)2",
+     "description": "Tax Identification Number(TIN)2"
+    },
+    {
+     "name": "TAX_IDENT_NO_3",
+     "type": "String",
+     "business_name": "Tax Identification Number(TIN)3",
+     "description": "Tax Identification Number(TIN)3"
+    },
+    {
+     "name": "CRS_CLASSIFICATION",
+     "type": "Integer",
+     "business_name": "CRS Classification",
+     "description": "crs classification"
+    },
+    {
+     "name": "CRS_SUB_CLASSIFICATION",
+     "type": "Integer",
+     "business_name": "CRS Sub Classification",
+     "description": "crs sub classification"
+    },
+    {
+     "name": "LAST_AMENDED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Amended Date",
+     "description": "last amended date"
+    },
+    {
+     "name": "LAST_AMENDED_USER_ID",
+     "type": "String",
+     "business_name": "Last Amended User ID",
+     "description": "last amended user id"
+    },
+    {
+     "name": "LAST_AMENDED_EMP_NAME",
+     "type": "String",
+     "business_name": "Last Amended Emp Name",
+     "description": "last amended emp name"
+    },
+    {
+     "name": "CORPORATE_TYPE",
+     "type": "Integer",
+     "business_name": "Corporate Type",
+     "description": "corporate type"
+    },
+    {
+     "name": "PARTY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "PARTY_TYPE_VAL",
+     "description": "party_type_val"
+    },
+    {
+     "name": "PARTY_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "BP_CTGRY_CD",
+     "description": "bp_ctgry_cd"
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "Branch_code",
+     "description": "branch_code"
+    },
+    {
+     "name": "PARTY_SUB_CTGRY_VAL",
+     "type": "Integer",
+     "business_name": "PARTY_SUB_CTGRY_VAL",
+     "description": "Party sub category value"
+    },
+    {
+     "name": "PARTY_SUB_CTGRY_CODE",
+     "type": "Decimal",
+     "business_name": "PARTY_SUB_CTGRY_CD",
+     "description": "code id to link system codes view to get the description of the value under column PARTY_SUB_CTGRY_VAL"
+    },
+    {
+     "name": "LEI_NUMBER",
+     "type": "String",
+     "business_name": "LEI Number",
+     "description": "lei number"
+    },
+    {
+     "name": "REG_NAME",
+     "type": "String",
+     "business_name": "reg_name",
+     "description": "reg_name"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "entity_id",
+     "description": "Bank code"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    },
+    {
+     "name": "MIDDLE_NAME",
+     "type": "String",
+     "business_name": "Middle Name",
+     "description": "middle name"
+    },
+    {
+     "name": "THRD_NAME",
+     "type": "String",
+     "business_name": "Third Name",
+     "description": "Third Name"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_1_CODE",
+     "type": "Decimal",
+     "business_name": "REASON_US_TIN_NOT_AVAILABLE_1_CODE",
+     "description": "code id to link system codes view to get the description for value under column REASON_US_TIN_NOT_AVAILABLE_1_VAL"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_2_CODE",
+     "type": "Decimal",
+     "business_name": "REASON_US_TIN_NOT_AVAILABLE_2_CODE",
+     "description": "code id to link system codes view to get the description for value under column REASON_US_TIN_NOT_AVAILABLE_2_VAL"
+    },
+    {
+     "name": "REASON_US_TIN_NOT_AVAILABLE_3_CODE",
+     "type": "Decimal",
+     "business_name": "REASON_US_TIN_NOT_AVAILABLE_3_CODE",
+     "description": "code id to link system codes view to get the description for value under column REASON_US_TIN_NOT_AVAILABLE_3_VAL"
+    }
+   ]
+  },
+  {
+   "name": "FOLLOWUP_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "FOLLOWUP_SEQ_ID",
+    "ENTITY_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "FOLLOWUP_SEQ_ID",
+     "type": "Integer",
+     "business_name": "Follow-up Sequence Id",
+     "description": "follow-up sequence id"
+    },
+    {
+     "name": "SOURCE_VAL",
+     "type": "Integer",
+     "business_name": "Source Value",
+     "description": "source value like 1 = Internal, 2 = External"
+    },
+    {
+     "name": "SOURCE_CODE",
+     "type": "Integer",
+     "business_name": "Source Code",
+     "description": "Code id to link system codes view to get the description of the value under column SOURCE_VAL"
+    },
+    {
+     "name": "FOLLOWUP_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "Follow-up Status Flag Value",
+     "description": "follow-up status flag value"
+    },
+    {
+     "name": "FOLLOWUP_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "Follow-up Status Flag Code",
+     "description": "Code id to link system codes view to get the description of the value under column FOLLOWUP_STATUS_VAL"
+    },
+    {
+     "name": "STATUS_VAL",
+     "type": "Integer",
+     "business_name": "Follow-up Status Value",
+     "description": "follow-up status value"
+    },
+    {
+     "name": "STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "Follow-up Status Code",
+     "description": "Code id to link system codes view to get the description of the value under column STATUS_VAL"
+    },
+    {
+     "name": "VALID_FROM_DT",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "valid from"
+    },
+    {
+     "name": "VALID_TILL_DT",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "valid till"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "remarks"
+    },
+    {
+     "name": "LVL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Level Type Value",
+     "description": "level type value"
+    },
+    {
+     "name": "LVL_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Level Type Code",
+     "description": "Code id to link system codes view to get the description of the value under column LVL_TYPE_VAL"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Entity id",
+     "description": "Bank code"
+    },
+    {
+     "name": "EXT_REF_ID",
+     "type": "String",
+     "business_name": "Eternal Reference id",
+     "description": "Eternal Reference id"
+    },
+    {
+     "name": "ACNT_POS_TYP_VAL",
+     "type": "Integer",
+     "business_name": "Acnt_Pos_Typ value",
+     "description": "Internal Code used to get the account no"
+    },
+    {
+     "name": "ACNT_POS_TYP_CODE",
+     "type": "Decimal",
+     "business_name": "acnt_pos_typ code",
+     "description": "Internal Code used to get the account no"
+    },
+    {
+     "name": "LEVEL_REFERENCE",
+     "type": "Integer",
+     "business_name": "Level_Reference",
+     "description": "level_reference"
+    },
+    {
+     "name": "FOLLOWUP_REASON_VAL",
+     "type": "Integer",
+     "business_name": "followup reason value",
+     "description": "Follow up reason value"
+    },
+    {
+     "name": "FOLLOWUP_REASON_CODE",
+     "type": "Decimal",
+     "business_name": "followup reason code",
+     "description": "Code id to link system codes view to get the description of the value under column FOLLOWUP_REASON_VAL"
+    },
+    {
+     "name": "ACC_REF",
+     "type": "String",
+     "business_name": "Account Reference",
+     "description": "account number"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "GDU_MASTER_VIEW",
+   "primary_key": [
+    "GDU_ID",
+    "SEQ_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "BRANCH_ID",
+     "type": "Integer",
+     "business_name": "Branch Number",
+     "description": "GDU Branch Number GDU stands for Group Division Unit a kind of profit center"
+    },
+    {
+     "name": "BRANCH_NM",
+     "type": "String",
+     "business_name": "Branch Name",
+     "description": "Branch Name currently null values"
+    },
+    {
+     "name": "CUSTOMER_RELTED_GDU",
+     "type": "Integer",
+     "business_name": "Customer related flag",
+     "description": "Is this GDU Can be tagged to Customers 1-Yes , 2/Null-No"
+    },
+    {
+     "name": "DATE1",
+     "type": "DateTime",
+     "business_name": "Date 1",
+     "description": "date 1 currently not in use"
+    },
+    {
+     "name": "DATE2",
+     "type": "DateTime",
+     "business_name": "Date 2",
+     "description": "date 2 currently not in use"
+    },
+    {
+     "name": "DATE3",
+     "type": "DateTime",
+     "business_name": "Date 3",
+     "description": "date 3 currently not in use"
+    },
+    {
+     "name": "GDU_DIVISION_NUMBWE",
+     "type": "Integer",
+     "business_name": "GDU divison Number",
+     "description": "Division of GDU number"
+    },
+    {
+     "name": "GDU_DIVISION_VAL",
+     "type": "Integer",
+     "business_name": "GDU Division value",
+     "description": "gdu division code value in number"
+    },
+    {
+     "name": "GDU_DIVISION_CODE",
+     "type": "Integer",
+     "business_name": "GDU division code",
+     "description": "gdu division code to linke along with GDU DIVISION VAL to get the description from SYSTEM CODES VIEW"
+    },
+    {
+     "name": "DM_BTID",
+     "type": "Integer",
+     "business_name": "dm btid",
+     "description": "dm btid internal to gbp not a business column"
+    },
+    {
+     "name": "DM_BTNUMBER",
+     "type": "Integer",
+     "business_name": "dm btnumber",
+     "description": "dm btnumber\u00a0 internal to gbp not a business column"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "last modified date",
+     "description": "last modified date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm user id",
+     "description": "dm user id\u00a0 internal to gbp not a business column"
+    },
+    {
+     "name": "DM_WSID",
+     "type": "Integer",
+     "business_name": "dm wsid",
+     "description": "dm wsid\u00a0 internal to gbp not a business column"
+    },
+    {
+     "name": "ERROR_ID",
+     "type": "Integer",
+     "business_name": "error id",
+     "description": "error id"
+    },
+    {
+     "name": "ERROR_MSG",
+     "type": "String",
+     "business_name": "Error message",
+     "description": "Error message"
+    },
+    {
+     "name": "GDU_ID",
+     "type": "String",
+     "business_name": "GDU ID",
+     "description": "GDU ID"
+    },
+    {
+     "name": "GDU_MASTER_VER",
+     "type": "Integer",
+     "business_name": "GDU MSTER VERSION",
+     "description": "GDU MSTER VERSION"
+    },
+    {
+     "name": "GDU_NAME",
+     "type": "String",
+     "business_name": "GDU Name",
+     "description": "name of the GDU"
+    },
+    {
+     "name": "GDU_GROUP_VAL",
+     "type": "Integer",
+     "business_name": "GDU Group value",
+     "description": "group of GDU NUMBER"
+    },
+    {
+     "name": "GDU_CROUP_CODE",
+     "type": "String",
+     "business_name": "GDU group code",
+     "description": "GDU group code to link with system codes view along with GDU_GROUP_VAL to get the description"
+    },
+    {
+     "name": "INT1",
+     "type": "Integer",
+     "business_name": "INT1",
+     "description": "INT1 not in use"
+    },
+    {
+     "name": "INT2",
+     "type": "Integer",
+     "business_name": "INT2",
+     "description": "INT2 not in use"
+    },
+    {
+     "name": "INT3",
+     "type": "Integer",
+     "business_name": "INT3",
+     "description": "INT3 not in use"
+    },
+    {
+     "name": "INT4",
+     "type": "Integer",
+     "business_name": "INT4",
+     "description": "INT4 not in use"
+    },
+    {
+     "name": "MOD_DT",
+     "type": "DateTime",
+     "business_name": "Modification date",
+     "description": "Record Modification date"
+    },
+    {
+     "name": "MOD_FLAG",
+     "type": "Integer",
+     "business_name": "modification flag",
+     "description": "Record Modification flag 1 means yes 2 means no"
+    },
+    {
+     "name": "RMID",
+     "type": "String",
+     "business_name": "RM ID",
+     "description": "Relationship Manager id"
+    },
+    {
+     "name": "RM_EMAIL",
+     "type": "String",
+     "business_name": "rm email id",
+     "description": "Relationship Manager email id"
+    },
+    {
+     "name": "RM_NAME",
+     "type": "String",
+     "business_name": "rm name",
+     "description": "Relationship Manager Name"
+    },
+    {
+     "name": "RM_USRID",
+     "type": "Integer",
+     "business_name": "rm user id",
+     "description": "rm user id not in use"
+    },
+    {
+     "name": "SEQ_ID",
+     "type": "Integer",
+     "business_name": "GDU Record seq id",
+     "description": "System generated gdu table record sequence id"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "GDR Record status",
+     "description": "GDR Record status 1= Active, 2= Inactive"
+    },
+    {
+     "name": "STR1",
+     "type": "String",
+     "business_name": "STR1",
+     "description": "STR1 not in current use"
+    },
+    {
+     "name": "STR2",
+     "type": "String",
+     "business_name": "STR2",
+     "description": "STR2 not in current use"
+    },
+    {
+     "name": "STR3",
+     "type": "String",
+     "business_name": "STR3",
+     "description": "STR3 not in current use"
+    },
+    {
+     "name": "STR4",
+     "type": "String",
+     "business_name": "STR4",
+     "description": "STR4 not in current use"
+    },
+    {
+     "name": "UNIT_OF_GDU_VAL",
+     "type": "Integer",
+     "business_name": "unit of GDU VALUE",
+     "description": "UNIT of GDU"
+    },
+    {
+     "name": "UNIT_OF_GDU_CODE",
+     "type": "Integer",
+     "business_name": "Unit of GDU CODE",
+     "description": "Unit of GDU code id along UNIT_OF_GDU_VAL as key to join System codes view to get the description for the value under the column UNIT_OF_GDU_VAL"
+    }
+   ]
+  },
+  {
+   "name": "IDENTIFICATION_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "PARTY_IDEN_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "PARTY_IDEN_ID",
+     "type": "Integer",
+     "business_name": "Identification",
+     "description": "Customer identification id"
+    },
+    {
+     "name": "IDENTIFIER_TYP_VAL",
+     "type": "Integer",
+     "business_name": "ID Type Value",
+     "description": "id type value like 75 = Commercial Registration ID, 21=Passport Number, etc"
+    },
+    {
+     "name": "IDENTIFIER_TYP_CODE",
+     "type": "Integer",
+     "business_name": "ID Type Code",
+     "description": "Code id to link system codes view to get the description of the value under column IDENTIFIER_TYPE_VAL"
+    },
+    {
+     "name": "IDENTIFIER_VALUE",
+     "type": "String",
+     "business_name": "ID Reference",
+     "description": "Customer Identification document number"
+    },
+    {
+     "name": "ISSUE_DATE",
+     "type": "DateTime",
+     "business_name": "Issue Date",
+     "description": "Identification document issue date"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "Identification document valid till"
+    },
+    {
+     "name": "ISS_ATHRTY",
+     "type": "String",
+     "business_name": "Issue Authority",
+     "description": "issue authority"
+    },
+    {
+     "name": "ISSUE_CNTRY",
+     "type": "String",
+     "business_name": "Issue Country",
+     "description": "issue country"
+    },
+    {
+     "name": "PLC_OF_ISSUE",
+     "type": "String",
+     "business_name": "Issue Place",
+     "description": "issue place"
+    },
+    {
+     "name": "PRIMARY_FLAG",
+     "type": "String",
+     "business_name": "Primary Id Flag",
+     "description": "is the document primary identification Yes or No"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "PARTY_CONSENT_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "CONSENT_NUM"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Parrty Reference",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "CONSENT_NUM",
+     "type": "Integer",
+     "business_name": "Consent Number",
+     "description": "consent number"
+    },
+    {
+     "name": "CONSENT_PROVIDED",
+     "type": "String",
+     "business_name": "Consent Provided",
+     "description": "consent provided yes or no flag"
+    },
+    {
+     "name": "CONSENT_PURPOSE_VAL",
+     "type": "Integer",
+     "business_name": "consent purpose value",
+     "description": "consent purpose value like 1=Marketing, 4=Verification, 6=Legal Compliance etc"
+    },
+    {
+     "name": "CONSENT_PURPOSE_CODE",
+     "type": "Decimal",
+     "business_name": "consent purpose code",
+     "description": "Code id to link system codes view to get the description of the value under column CONSENT_PURPOSE_VAL"
+    },
+    {
+     "name": "PURPOSE_STATUS",
+     "type": "String",
+     "business_name": "Consent Purpose Status",
+     "description": "consent purpose status"
+    },
+    {
+     "name": "CONSENT_PROV_DATE",
+     "type": "DateTime",
+     "business_name": "Consent Provided Date",
+     "description": "consent provided date"
+    },
+    {
+     "name": "CONSENT_WTHDRWL_DATE",
+     "type": "DateTime",
+     "business_name": "Consent Withdrawal Date",
+     "description": "consent withdrawal date"
+    },
+    {
+     "name": "WITHDRAWN_STATUS",
+     "type": "String",
+     "business_name": "Withdrawn Status",
+     "description": "withdrawn status"
+    },
+    {
+     "name": "EXT_REF_ID",
+     "type": "String",
+     "business_name": "external ref id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "PROVIDED_BY_VAL",
+     "type": "Integer",
+     "business_name": "provided by value",
+     "description": "Provided by value"
+    },
+    {
+     "name": "PROVIDED_BY_CODE",
+     "type": "Decimal",
+     "business_name": "provided by code",
+     "description": "Code id to link system codes view to get the description of the value under column PROVIDED_BY_VAL"
+    },
+    {
+     "name": "REMARKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "remarks"
+    },
+    {
+     "name": "UNI_CONSENTDOC_REFERENCE",
+     "type": "String",
+     "business_name": "Unique Document Reference",
+     "description": "Unique Document Reference"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  },
+  {
+   "name": "PARTY_REPORTS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "REPORTGRPID",
+    "SUBSCRIPTION_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "CUSTOMER_REF",
+     "type": "Integer",
+     "business_name": "party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "REPORTGRPID",
+     "type": "Integer",
+     "business_name": "Report group id",
+     "description": "report group id"
+    },
+    {
+     "name": "REPORT_NAME",
+     "type": "String",
+     "business_name": "Report Name",
+     "description": "Repart Name"
+    },
+    {
+     "name": "SUBSCRIPTION_ID",
+     "type": "Integer",
+     "business_name": "SUBSCRIPTION_ID",
+     "description": "Report subsription id"
+    },
+    {
+     "name": "ACC_NUMBER",
+     "type": "String",
+     "business_name": "Account Number",
+     "description": "Account Number"
+    },
+    {
+     "name": "STATUS_VAL",
+     "type": "Integer",
+     "business_name": "STATUS_CODE_VAL",
+     "description": "Status code value"
+    },
+    {
+     "name": "STATUS_CODE",
+     "type": "Decimal",
+     "business_name": "STATUS_CODE",
+     "description": "Status code"
+    },
+    {
+     "name": "HOME_BRANCH",
+     "type": "String",
+     "business_name": "Home Branch",
+     "description": "Home Branch"
+    },
+    {
+     "name": "APPLICABILITY_VAL",
+     "type": "Integer",
+     "business_name": "APPLICABILITY_CODE_VAL",
+     "description": "Applicability Code Value"
+    },
+    {
+     "name": "APPLICABILITY_CODE",
+     "type": "Decimal",
+     "business_name": "APPLICABILITY_CODE",
+     "description": "code id to link system codes view to get the description for value under column APPLICABILITY_VAL"
+    },
+    {
+     "name": "VALID_FROM",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "Record Valid from"
+    },
+    {
+     "name": "VALID_TILL",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "Record Valid to"
+    },
+    {
+     "name": "FREQUENCY_UNIT_VAL",
+     "type": "Integer",
+     "business_name": "FREQUENCY_UNIT_CODE_VAL",
+     "description": "Report frequency unit code value"
+    },
+    {
+     "name": "FREQUENCY_UNIT_CODE",
+     "type": "Integer",
+     "business_name": "FREQUENCY_UNIT_CODE",
+     "description": "code id to link system codes view to get the description for value under column FREQUENCY_UNIT_VAL"
+    },
+    {
+     "name": "FREQ_VALUE",
+     "type": "Decimal",
+     "business_name": "Frequency Value",
+     "description": "Report frequency value"
+    },
+    {
+     "name": "ADD_REF_VAL",
+     "type": "String",
+     "business_name": "Address reference value",
+     "description": "Address reference value"
+    },
+    {
+     "name": "ADD_REF_CODE",
+     "type": "Decimal",
+     "business_name": "Address Reference code",
+     "description": "Address Reference code"
+    },
+    {
+     "name": "LANGUAGE_VAL",
+     "type": "Integer",
+     "business_name": "LANGUAGE_CODE_VAL",
+     "description": "report language code value"
+    },
+    {
+     "name": "LANGUAGE_CODE",
+     "type": "Decimal",
+     "business_name": "LANGUAGE_CODE",
+     "description": "code id to link system codes view to get the description for value under column LANGUAGE_VAL"
+    },
+    {
+     "name": "EMAIL_ID",
+     "type": "String",
+     "business_name": "E-Mail",
+     "description": "email id"
+    },
+    {
+     "name": "E_ID",
+     "type": "String",
+     "business_name": "e-id",
+     "description": "eid"
+    },
+    {
+     "name": "START_TIME",
+     "type": "Integer",
+     "business_name": "Start Time",
+     "description": "short name"
+    },
+    {
+     "name": "END_TIME",
+     "type": "Integer",
+     "business_name": "End Time",
+     "description": "report end time"
+    }
+   ]
+  },
+  {
+   "name": "PARTY_VIEW",
+   "primary_key": [
+    "PARTY_ID"
+   ],
+   "joins_to": [],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party Reference",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "OLD_PARTY_ID",
+     "type": "String",
+     "business_name": "",
+     "description": ""
+    },
+    {
+     "name": "BRANCH_CODE",
+     "type": "String",
+     "business_name": "Branch_code",
+     "description": "branch number"
+    },
+    {
+     "name": "PARTY_CTGRY_VAL",
+     "type": "Integer",
+     "business_name": "PARTY Category Value",
+     "description": "Code value for Category of party"
+    },
+    {
+     "name": "PARTY_CTGRY_CODE",
+     "type": "Integer",
+     "business_name": "PARTY Category Code",
+     "description": "code id to link system codes view to get the description for values under column PARTY_CTGRY_VAL"
+    },
+    {
+     "name": "PARTY_SUB_CTGRY_VAL",
+     "type": "Integer",
+     "business_name": "PARTY  SubCategory Value",
+     "description": "Code value for Subcategory"
+    },
+    {
+     "name": "PARTY_SUB_CTGRY_CODE",
+     "type": "Decimal",
+     "business_name": "PARTY  SubCategory Code",
+     "description": "code id to link system codes view to get the description for values under column PARTY_SUB_CTGRY_VAL"
+    },
+    {
+     "name": "PARTY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "PARTY Type Value",
+     "description": "Code value for party type"
+    },
+    {
+     "name": "PARTY_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "PARTY Type Code",
+     "description": "code id to link system codes view to get the description for values under column PARTY_TYPE_VAL"
+    },
+    {
+     "name": "FAMILY_NAME",
+     "type": "String",
+     "business_name": "Family Name (Last Name)",
+     "description": "Family Name for Party of Category \"Individual\""
+    },
+    {
+     "name": "FRST_NAME",
+     "type": "String",
+     "business_name": "First Name",
+     "description": "First Name"
+    },
+    {
+     "name": "FRST_NAME_L01",
+     "type": "String",
+     "business_name": "First Name (Language 1)",
+     "description": "First Name in aMANDATORYther language"
+    },
+    {
+     "name": "MRTL_STAT_VAL",
+     "type": "Decimal",
+     "business_name": "Marital Status Value",
+     "description": "Code value for Marital Status"
+    },
+    {
+     "name": "MRTL_STAT_CODE",
+     "type": "Decimal",
+     "business_name": "Marital Status Code",
+     "description": "code id to link system codes view to get the description for values under column MRTL_STAT_VAL"
+    },
+    {
+     "name": "SEX_IND_VAL",
+     "type": "Decimal",
+     "business_name": "Gender/Sex Value",
+     "description": "Code value for Gender Sex"
+    },
+    {
+     "name": "SEX_IND_CODE",
+     "type": "Decimal",
+     "business_name": "Gender/Sex Code",
+     "description": "Domain Id for Gender/Sex"
+    },
+    {
+     "name": "DT_OF_BIRTH",
+     "type": "DateTime",
+     "business_name": "Date of Birth",
+     "description": "Date of Birth of Party of category \"Individual\""
+    },
+    {
+     "name": "PARTY_TL_VAL",
+     "type": "Decimal",
+     "business_name": "Title Value",
+     "description": "Code value for Title"
+    },
+    {
+     "name": "PARTY_TL_CODE",
+     "type": "Decimal",
+     "business_name": "Title Code",
+     "description": "Domain Id for Title"
+    },
+    {
+     "name": "NUM_OF_DPNDNT",
+     "type": "Decimal",
+     "business_name": "Number of Dependents",
+     "description": "Number of dependendts of Party of category \"Individual\""
+    },
+    {
+     "name": "MDLE_NM",
+     "type": "String",
+     "business_name": "Middle Name",
+     "description": "Middle Name"
+    },
+    {
+     "name": "MDLE_NM_L01",
+     "type": "String",
+     "business_name": "Middle Name(English)",
+     "description": "Middle Name in English"
+    },
+    {
+     "name": "MTHR_NM",
+     "type": "String",
+     "business_name": "Mother's Name",
+     "description": "Mother' Name of party of category \"Individual\""
+    },
+    {
+     "name": "BRTH_PLC",
+     "type": "String",
+     "business_name": "Place of Birth (City of Birth)",
+     "description": "Place of Birth of individual"
+    },
+    {
+     "name": "PRFSN_VAL",
+     "type": "String",
+     "business_name": "profession code value",
+     "description": "profession code value"
+    },
+    {
+     "name": "PRFSN_CODE",
+     "type": "Decimal",
+     "business_name": "profession code",
+     "description": "profession code"
+    },
+    {
+     "name": "FRST_LINE_OF_PRFRD_NAME",
+     "type": "String",
+     "business_name": "Preferred Name 1",
+     "description": "Preferred Name for Party of category \"Individual\""
+    },
+    {
+     "name": "SCND_LINE_OF_PRFRD_NAME",
+     "type": "String",
+     "business_name": "Preferred Name in Local Language",
+     "description": "Preferred Name in local language"
+    },
+    {
+     "name": "PARTY_NAME",
+     "type": "String",
+     "business_name": "Short Address 1 (Name)",
+     "description": "Name of Party"
+    },
+    {
+     "name": "SHRT_ADRS2",
+     "type": "String",
+     "business_name": "Short Address 2 (Name) (English)",
+     "description": "Name of Party  in English"
+    },
+    {
+     "name": "NTNLTY1",
+     "type": "String",
+     "business_name": "Nationality1",
+     "description": "Nationality 1 of party"
+    },
+    {
+     "name": "NTNLTY2",
+     "type": "String",
+     "business_name": "Nationality2",
+     "description": "Nationality 2"
+    },
+    {
+     "name": "DMCL",
+     "type": "String",
+     "business_name": "Domicile",
+     "description": "Domicile of party"
+    },
+    {
+     "name": "CNTRY_OF_RISK",
+     "type": "String",
+     "business_name": "Risk Country",
+     "description": "Risk Country of party"
+    },
+    {
+     "name": "CORR_LNG_VAL",
+     "type": "Integer",
+     "business_name": "Correspondence Language Value",
+     "description": "Code value for Correspondence Language"
+    },
+    {
+     "name": "CORR_LNG_CODE",
+     "type": "Integer",
+     "business_name": "Correspondence Language Code",
+     "description": "Domain Id for Correspondence language"
+    },
+    {
+     "name": "EXT_REF_TYP_VAL",
+     "type": "Integer",
+     "business_name": "External Ref. Type Code",
+     "description": "External Ref. Type Code"
+    },
+    {
+     "name": "EXT_REF_TYP_CODE",
+     "type": "Integer",
+     "business_name": "External Ref. Type Desc",
+     "description": "code id to link system codes view to get the description for values under column EXT_REF_TYP_VAL"
+    },
+    {
+     "name": "EXT_REF_ID",
+     "type": "String",
+     "business_name": "External Ref. ID",
+     "description": "External Ref. ID"
+    },
+    {
+     "name": "MNEMONIC",
+     "type": "String",
+     "business_name": "Mnemonic",
+     "description": "Mnemonic"
+    },
+    {
+     "name": "REGISTERED_ID",
+     "type": "String",
+     "business_name": "Register Id",
+     "description": "Register Id"
+    },
+    {
+     "name": "DATE_OF_DOBORDOI",
+     "type": "DateTime",
+     "business_name": "Date of Incorporation",
+     "description": "Date of Incorporation"
+    },
+    {
+     "name": "LEGAL_FORM_VAL",
+     "type": "Decimal",
+     "business_name": "Legal Form Type CODE VAL",
+     "description": "Legal Form Type CODE VAL"
+    },
+    {
+     "name": "LEGAL_FORM_CODE",
+     "type": "Decimal",
+     "business_name": "Legal Form Type Code",
+     "description": "code id to link system codes view to get the description for values under column LEGAL_FORM_VAL"
+    },
+    {
+     "name": "VAT_NUM",
+     "type": "String",
+     "business_name": "VAT Number",
+     "description": "VAT Number"
+    },
+    {
+     "name": "FRST_RTNG_AGNCY_VAL",
+     "type": "Integer",
+     "business_name": "First Rating Agency Value",
+     "description": "first rating agency code value"
+    },
+    {
+     "name": "FRST_RTNG_AGNCY_CODE",
+     "type": "Integer",
+     "business_name": "First Rating Agency Code",
+     "description": "code id to link system codes view to get the description for values under column FRST_RTNG_AGNCY_VAL"
+    },
+    {
+     "name": "FRST_RTNG",
+     "type": "Integer",
+     "business_name": "First Rating",
+     "description": "rating of the customer as per first rating agency"
+    },
+    {
+     "name": "FRST_RTNG_DT",
+     "type": "DateTime",
+     "business_name": "First Rating Date",
+     "description": "first rating date"
+    },
+    {
+     "name": "SCND_RTNG_AGNCY_VAL",
+     "type": "Integer",
+     "business_name": "Second Rating Agency Value",
+     "description": "second rating agency code value"
+    },
+    {
+     "name": "SCND_RTNG_AGNCY_CODE",
+     "type": "Integer",
+     "business_name": "Second Rating Agency Code",
+     "description": "second rating agency code"
+    },
+    {
+     "name": "SCND_RTNG",
+     "type": "Integer",
+     "business_name": "Second Rating",
+     "description": "second rating"
+    },
+    {
+     "name": "SCND_RTNG_DT",
+     "type": "DateTime",
+     "business_name": "Second Rating Date",
+     "description": "second rating date"
+    },
+    {
+     "name": "THRD_RTNG_AGNCY",
+     "type": "Integer",
+     "business_name": "Third Rating Agency",
+     "description": "third rating agency name"
+    },
+    {
+     "name": "THRD_RTNG_VAL",
+     "type": "Integer",
+     "business_name": "Third Rating Value",
+     "description": "third rating agency code"
+    },
+    {
+     "name": "THRD_RTNG_CODE",
+     "type": "Integer",
+     "business_name": "Third Rating Code",
+     "description": "third rating"
+    },
+    {
+     "name": "THRD_RTNG_DT",
+     "type": "DateTime",
+     "business_name": "Third Rating Date",
+     "description": "third rating date"
+    },
+    {
+     "name": "CUSTOMER_FLAG",
+     "type": "String",
+     "business_name": "Customer Flag",
+     "description": "customer flag OPTIONAL or MANDATORY"
+    },
+    {
+     "name": "CUST_HOME_BRANCH_ID",
+     "type": "String",
+     "business_name": "Home Branch Id",
+     "description": "home branch number"
+    },
+    {
+     "name": "CUST_HOME_BRANCH_NAME",
+     "type": "String",
+     "business_name": "Home Branch Name",
+     "description": "home branch name"
+    },
+    {
+     "name": "CUST_SEGMENT_VAL",
+     "type": "Integer",
+     "business_name": "Customer Segment Value",
+     "description": "customer segment code value"
+    },
+    {
+     "name": "CUST_SEGMENT_CODE",
+     "type": "Decimal",
+     "business_name": "Customer Segment Code",
+     "description": "code id to link system codes view to get the description for values under column CUST_SEGMENT_VAL"
+    },
+    {
+     "name": "CUST_BASE_CRNCY",
+     "type": "String",
+     "business_name": "Customer Base Currency",
+     "description": "customer base currency"
+    },
+    {
+     "name": "ACCOUNT_MNGR",
+     "type": "String",
+     "business_name": "Account Manager",
+     "description": "account manager"
+    },
+    {
+     "name": "DPTY_ACCOUNT_MNGR",
+     "type": "Integer",
+     "business_name": "Account Deputy Manager",
+     "description": "account deputy manager"
+    },
+    {
+     "name": "STAT_CHG_DT",
+     "type": "DateTime",
+     "business_name": "Opening Date",
+     "description": "opening date of the record in customer table"
+    },
+    {
+     "name": "CUST_CLOSING_DATE",
+     "type": "DateTime",
+     "business_name": "Closing Date",
+     "description": "closing date of the record in customer table"
+    },
+    {
+     "name": "SOURCE_CHANNEL_VAL",
+     "type": "Decimal",
+     "business_name": "source channel code value",
+     "description": "source chnnel code value"
+    },
+    {
+     "name": "SOURCE_CHANNEL_CODE",
+     "type": "Decimal",
+     "business_name": "source channel code",
+     "description": "source channel code"
+    },
+    {
+     "name": "STATUS_VAL",
+     "type": "Integer",
+     "business_name": "Status code value",
+     "description": "status code value"
+    },
+    {
+     "name": "STATUS_CODE",
+     "type": "Integer",
+     "business_name": "Status code",
+     "description": "code id to link system codes view to get the description for values under column STATUS_VAL"
+    },
+    {
+     "name": "PORTFOLIO_REFERENCE",
+     "type": "String",
+     "business_name": "Portfolio",
+     "description": "portfo Portfolio"
+    },
+    {
+     "name": "FROZEN_DATE",
+     "type": "DateTime",
+     "business_name": "Forzen Date",
+     "description": "forzen date"
+    },
+    {
+     "name": "DATE_OF_DEATH",
+     "type": "DateTime",
+     "business_name": "Date of Deaesed",
+     "description": "date_of date of deaesed"
+    },
+    {
+     "name": "RELIGION_VAL",
+     "type": "Decimal",
+     "business_name": "Religion code value",
+     "description": "religion code value"
+    },
+    {
+     "name": "RELIGION_CODE",
+     "type": "Decimal",
+     "business_name": "Religion code",
+     "description": "religion code"
+    },
+    {
+     "name": "RESIDENTIAL_PROPERTY_VAL",
+     "type": "Decimal",
+     "business_name": "Residence Type code value",
+     "description": "residence type code value"
+    },
+    {
+     "name": "RESIDENTIAL_PROPERTY_CODE",
+     "type": "Decimal",
+     "business_name": "Residence Type code",
+     "description": "code id to link system codes view to get the description for values under column RESIDENTIAL_PROPERTY_VAL"
+    },
+    {
+     "name": "QUALIFICATION_VAL",
+     "type": "Decimal",
+     "business_name": "Qualification code value",
+     "description": "qualification code value"
+    },
+    {
+     "name": "QUALIFICATION_CODE",
+     "type": "Decimal",
+     "business_name": "Qualification code",
+     "description": "code id to link system codes view to get the description for values under column QUALIFICATION_VAL"
+    },
+    {
+     "name": "CORP_TYPE_VAL",
+     "type": "Decimal",
+     "business_name": "corporate type value",
+     "description": "corporate type code value"
+    },
+    {
+     "name": "CORP_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "corporate type code",
+     "description": "code id to link system codes view to get the description for values under column CORP_TYPE_VAL"
+    },
+    {
+     "name": "DT_OF_ORGN",
+     "type": "DateTime",
+     "business_name": "Establishment date",
+     "description": "date of origin or establishment date"
+    },
+    {
+     "name": "INDUSTRY_TYPE_VAL",
+     "type": "String",
+     "business_name": "industry type code value",
+     "description": "industry type code value"
+    },
+    {
+     "name": "INDUSTRY_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "industry type code",
+     "description": "code id to link system codes view to get the description for values under column INDUSTRY_TYPE_VAL"
+    },
+    {
+     "name": "NATURE_OF_BUSINESS",
+     "type": "String",
+     "business_name": "Nature of Business",
+     "description": "nature_of nature of business"
+    },
+    {
+     "name": "SALES_TURN_OVER",
+     "type": "Decimal",
+     "business_name": "Annual Sales TurMANDATORYver",
+     "description": "sales_turn annual sales turMANDATORYver"
+    },
+    {
+     "name": "BUSINESS_NAME",
+     "type": "String",
+     "business_name": "Business name",
+     "description": "business business name"
+    },
+    {
+     "name": "BUSINESS_START_DATE",
+     "type": "DateTime",
+     "business_name": "Business Start date",
+     "description": "business_start business start date"
+    },
+    {
+     "name": "COUNTRY_OF_INCORPORATION",
+     "type": "String",
+     "business_name": "Country of Incorporation",
+     "description": "country_of country of incorporation"
+    },
+    {
+     "name": "COUNTRY_OF_ACTIVITY",
+     "type": "String",
+     "business_name": "Country of Activity",
+     "description": "country_of country of activity"
+    },
+    {
+     "name": "BLACK_LIST_DATE",
+     "type": "DateTime",
+     "business_name": "Black Listed Date",
+     "description": "black_list black listed date"
+    },
+    {
+     "name": "BLACK_LIST_INDICATOR",
+     "type": "String",
+     "business_name": "Black Listed Indicator",
+     "description": "black_list black listed indicator"
+    },
+    {
+     "name": "MARKET_SEGMENT_VAL",
+     "type": "Integer",
+     "business_name": "market segment code value",
+     "description": "market segment code value"
+    },
+    {
+     "name": "MARKET_SEGMENT_CODE",
+     "type": "Decimal",
+     "business_name": "market segment code",
+     "description": "market segment code"
+    },
+    {
+     "name": "ENTITY_ID",
+     "type": "String",
+     "business_name": "Entity Code",
+     "description": "Bank Code"
+    },
+    {
+     "name": "EXT_CUST_REF1",
+     "type": "String",
+     "business_name": "External Customer Reference 1",
+     "description": "external customer number 1"
+    },
+    {
+     "name": "EXT_CUST_REF2",
+     "type": "String",
+     "business_name": "External Customer Reference 2",
+     "description": "external customer number 2"
+    },
+    {
+     "name": "THIRD_NAME_ENGLISH",
+     "type": "String",
+     "business_name": "Third Name",
+     "description": "third name"
+    },
+    {
+     "name": "CASTE_VAL",
+     "type": "String",
+     "business_name": "caste value",
+     "description": "caste value"
+    },
+    {
+     "name": "CASTE_CODE",
+     "type": "Decimal",
+     "business_name": "cast code",
+     "description": "code id to link system codes view to get the description for values under column CASTE_VAL"
+    },
+    {
+     "name": "FATHER_NAME",
+     "type": "String",
+     "business_name": "Father's Name",
+     "description": "father's name"
+    },
+    {
+     "name": "PRE_FAMILY_NAME",
+     "type": "String",
+     "business_name": "Previous Family Name",
+     "description": "previous family name"
+    },
+    {
+     "name": "TDS_ON_CASH_EXEMPT",
+     "type": "String",
+     "business_name": "TDS on Cash Exempt",
+     "description": "tds on cash exempt"
+    },
+    {
+     "name": "REASON_REQUIRED_VAL",
+     "type": "String",
+     "business_name": "reason required value",
+     "description": "reason required value"
+    },
+    {
+     "name": "REASON_REQUIRED_CODE",
+     "type": "Decimal",
+     "business_name": "reason required code",
+     "description": "code id to link system codes view to get the description for values under column REASON_REQUIRED_VAL"
+    },
+    {
+     "name": "REL_MGR",
+     "type": "String",
+     "business_name": "Relationship Manager",
+     "description": "relationship manager"
+    },
+    {
+     "name": "BLACK_LIST_REMARKS",
+     "type": "String",
+     "business_name": "Black List Remarks",
+     "description": "black_list black list remarks"
+    },
+    {
+     "name": "TRADE_FIN_CUST",
+     "type": "String",
+     "business_name": "Trade Finance Customer",
+     "description": "trade finance customer"
+    },
+    {
+     "name": "OTHER_INCOME",
+     "type": "Decimal",
+     "business_name": "Other Income",
+     "description": "other income"
+    },
+    {
+     "name": "PRIM_SECTOR_VAL",
+     "type": "String",
+     "business_name": "primary sector value",
+     "description": "primary sector value"
+    },
+    {
+     "name": "PRIM_SECTOR_CODE",
+     "type": "Decimal",
+     "business_name": "primary sector code",
+     "description": "code id to link system codes view to get the description for values under column PRIM_SECTOR_VAL"
+    },
+    {
+     "name": "SECONDRY_SECTOR_VAL",
+     "type": "Decimal",
+     "business_name": "secondary sector value",
+     "description": "secondary sector value"
+    },
+    {
+     "name": "SECONDRY_SECTOR_CODE",
+     "type": "Decimal",
+     "business_name": "secondary sector code",
+     "description": "code id to link system codes view to get the description for values under column SECONDRY_SECTOR_VAL"
+    },
+    {
+     "name": "BSR_ORG_CODE_VAL",
+     "type": "String",
+     "business_name": "BSR organization code value",
+     "description": "BSR organization code value"
+    },
+    {
+     "name": "BSR_ORG_CODE_CODE",
+     "type": "Decimal",
+     "business_name": "BSR organization code",
+     "description": "code id to link system codes view to get the description for values under column BSR_ORG_CODE_VAL"
+    },
+    {
+     "name": "INDUSTRY_SUB_TYPE_VAL",
+     "type": "Decimal",
+     "business_name": "industry sub type code value",
+     "description": "industry sub type code value"
+    },
+    {
+     "name": "INDUSTRY_SUB_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "industry sub type code",
+     "description": "code id to link system codes view to get the description for values under column INDUSTRY_SUB_TYPE_VAL"
+    },
+    {
+     "name": "GROUP_LEVEL",
+     "type": "String",
+     "business_name": "Group Level",
+     "description": "group group level"
+    },
+    {
+     "name": "ROLE_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "role type value",
+     "description": "role type value"
+    },
+    {
+     "name": "ROLE_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "role type code",
+     "description": "code id to link system codes view to get the description for values under column ROLE_TYPE_VAL"
+    },
+    {
+     "name": "ROLE_STATUS_VAL",
+     "type": "Integer",
+     "business_name": "role status value",
+     "description": "role status value"
+    },
+    {
+     "name": "ROLE_STATUS_CODE",
+     "type": "Integer",
+     "business_name": "role status code",
+     "description": "code id to link system codes view to get the description for values under column ROLE_STATUS_VAL"
+    },
+    {
+     "name": "BP_CODE_VAL",
+     "type": "Integer",
+     "business_name": "business partner code value",
+     "description": "business partner code value like 1=ResidentCorporateTax, 2=NonResidentCorporateTax etc."
+    },
+    {
+     "name": "BP_CODE_CODE",
+     "type": "Decimal",
+     "business_name": "business partner code",
+     "description": "code id to link system codes view to get the description for values under column BP_CODE_VAL"
+    },
+    {
+     "name": "MANAGEMENT_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "management type code value",
+     "description": "management type code value"
+    },
+    {
+     "name": "MANAGEMENT_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "management type code",
+     "description": "code id to link system codes view to get the description for values under column MANAGEMENT_TYPE_VAL"
+    },
+    {
+     "name": "CLOSURE_REMARKS",
+     "type": "String",
+     "business_name": "Closure Remark",
+     "description": "closure closure remark"
+    },
+    {
+     "name": "CLOSURE_REASON_VAL",
+     "type": "Integer",
+     "business_name": "closure reason value",
+     "description": "closure reason value"
+    },
+    {
+     "name": "CLOSURE_REASON_CODE",
+     "type": "Decimal",
+     "business_name": "closure reason code",
+     "description": "code id to link system codes view to get the description for values under column CLOSURE_REASON_VAL"
+    },
+    {
+     "name": "CUST_CLASSIFICATION_VAL",
+     "type": "Integer",
+     "business_name": "customer classification value",
+     "description": "customer classification value"
+    },
+    {
+     "name": "CUST_CLASSIFICATION_CODE",
+     "type": "Decimal",
+     "business_name": "customer classification code",
+     "description": "code id to link system codes view to get the description for values under column CUST_CLASSIFICATION_VAL"
+    },
+    {
+     "name": "REFERRED_BY_VAL",
+     "type": "Decimal",
+     "business_name": "referred by value",
+     "description": "referred by value"
+    },
+    {
+     "name": "REFERRED_BY_CODE",
+     "type": "Decimal",
+     "business_name": "referred by code",
+     "description": "code id to link system codes view to get the description for values under column REFERRED_BY_VAL"
+    },
+    {
+     "name": "RESIDENCY_VAL",
+     "type": "Decimal",
+     "business_name": "residency value",
+     "description": "residency value"
+    },
+    {
+     "name": "RESIDENCY_CODE",
+     "type": "Decimal",
+     "business_name": "residency code",
+     "description": "code id to link system codes view to get the description for values under column RESIDENCY_VAL"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    },
+    {
+     "name": "LANGUAGE_VAL",
+     "type": "Decimal",
+     "business_name": "language value",
+     "description": "language value"
+    },
+    {
+     "name": "LANGUAGE_CODE",
+     "type": "Decimal",
+     "business_name": "language code",
+     "description": "code id to link system codes view to get the description for values under column LANGUAGE_VAL"
+    },
+    {
+     "name": "NIC_NAME_ENGLISH",
+     "type": "String",
+     "business_name": "Nick Name in English",
+     "description": "nick name in english"
+    },
+    {
+     "name": "ALIAS_NAME",
+     "type": "String",
+     "business_name": "Alias Name",
+     "description": "alias name"
+    },
+    {
+     "name": "MOTHERS_MAIDEN_NAME",
+     "type": "String",
+     "business_name": "Mother's  Maiden Name",
+     "description": "mother's  maiden name"
+    },
+    {
+     "name": "SPOUSE_NAME",
+     "type": "String",
+     "business_name": "Spouse Name",
+     "description": "spouse name"
+    },
+    {
+     "name": "RESIDENT_COUNTRY",
+     "type": "String",
+     "business_name": "Resident country",
+     "description": "resident country"
+    },
+    {
+     "name": "SHARE_HOLDER_DECLARATION_VAL",
+     "type": "String",
+     "business_name": "Share holder declaration value",
+     "description": "Share holder declaration value 1= Controlling Shareholder Available or 2 = Controlling Shareholder Not Available"
+    },
+    {
+     "name": "SHARE_HOLDER_DECLARATION_CODE",
+     "type": "Decimal",
+     "business_name": "Share holder declaration code",
+     "description": "code id to link system codes view to get the description for values under column SHARE_HOLDER_DECLARATION_VAL"
+    },
+    {
+     "name": "SIZE_OF_FIR_VAL",
+     "type": "Decimal",
+     "business_name": "Size of firm value",
+     "description": "Size of firm value like 1 = Small business, 2=Medium business, 3=Large business etc."
+    },
+    {
+     "name": "SIZE_OF_FIR_CODE",
+     "type": "Decimal",
+     "business_name": "Size of firm code",
+     "description": "code id to link system codes view to get the description for values under column SIZE_OF_FIR_VAL"
+    },
+    {
+     "name": "LOAN_TO_SME_VAL",
+     "type": "Decimal",
+     "business_name": "Loan to sme value",
+     "description": "Loan to sme value like 1= small, 2=Medium, 3= Large"
+    },
+    {
+     "name": "LOAN_TO_SME_CODE",
+     "type": "Decimal",
+     "business_name": "Loan to sme code",
+     "description": "code id to link system codes view to get the description for values under column LOAN_TO_SME_VAL"
+    },
+    {
+     "name": "DATE_OF_COMMENCEMENT",
+     "type": "DateTime",
+     "business_name": "Date of Commencement",
+     "description": "date of commencement"
+    },
+    {
+     "name": "MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Modified date",
+     "description": "modified date"
+    },
+    {
+     "name": "OPENING_DATE",
+     "type": "DateTime",
+     "business_name": "Opening date",
+     "description": "opening date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm user id",
+     "description": "dm user id"
+    },
+    {
+     "name": "CKYC_NUMBER",
+     "type": "Decimal",
+     "business_name": "ckyc number",
+     "description": "ckyc number"
+    },
+    {
+     "name": "CKYC_DT",
+     "type": "DateTime",
+     "business_name": "ckyc dt",
+     "description": "ckyc dt"
+    },
+    {
+     "name": "NET_WRTH_VAL",
+     "type": "Decimal",
+     "business_name": "net wrth val",
+     "description": "net wrth val"
+    },
+    {
+     "name": "NET_WRTH_CODE",
+     "type": "Decimal",
+     "business_name": "net  wrth code",
+     "description": "code id to link system codes view to get the description for values under column NET_WRTH_VAL"
+    },
+    {
+     "name": "BUSINESS_SEGMENT_VAL",
+     "type": "Decimal",
+     "business_name": "business segment val",
+     "description": "business segment val"
+    },
+    {
+     "name": "BUSINESS_SEGMENT_CODE",
+     "type": "Decimal",
+     "business_name": "business segment code",
+     "description": "code id to link system codes view to get the description for values under column BUSINESS_SEGMENT_VAL"
+    },
+    {
+     "name": "DISABILITY_INTENSITY",
+     "type": "String",
+     "business_name": "Disability intensity",
+     "description": "Disability intensity"
+    },
+    {
+     "name": "DISABILITY_SPECIAL_NEED",
+     "type": "Integer",
+     "business_name": "Disability special Needs",
+     "description": "Disability special Needs"
+    },
+    {
+     "name": "GDU_ID",
+     "type": "String",
+     "business_name": "GDU_ID",
+     "description": "GDU_ID"
+    },
+    {
+     "name": "GDU_NAME",
+     "type": "String",
+     "business_name": "GDU Name",
+     "description": "GDU Name"
+    },
+    {
+     "name": "LAST_SALARY_CR_DATE",
+     "type": "DateTime",
+     "business_name": "Last Salary Credit Date",
+     "description": "Last Salary Credit Date"
+    },
+    {
+     "name": "NO_OF_BRANCHES",
+     "type": "Decimal",
+     "business_name": "Total Number of Branches",
+     "description": "no_of total number of branches"
+    },
+    {
+     "name": "NO_OF_BRANCHES_IN_COUNTRY",
+     "type": "String",
+     "business_name": "Number of Branches with in Country",
+     "description": "no_of_branches_in number of branches with in country"
+    },
+    {
+     "name": "NO_OF_BRANCHES_OTHERCOUNTRY",
+     "type": "Decimal",
+     "business_name": "Number of Branches outside Country",
+     "description": "no_of_branches number of branches outside country"
+    },
+    {
+     "name": "NO_OF_EMPLS",
+     "type": "String",
+     "business_name": "Number of Employees",
+     "description": "no_of number of employees"
+    },
+    {
+     "name": "RM_ID",
+     "type": "String",
+     "business_name": "Relationship Manager ID",
+     "description": "Relationship Manager ID"
+    },
+    {
+     "name": "RM_NAME",
+     "type": "String",
+     "business_name": "Relationship Manager Name",
+     "description": "Relationship Manager Name"
+    },
+    {
+     "name": "SALARY_AMOUNT_CREDITED",
+     "type": "String",
+     "business_name": "Salary Amount Credited",
+     "description": "Salary Amount Credited"
+    },
+    {
+     "name": "SALARY_CURRENCY",
+     "type": "String",
+     "business_name": "Salary Amount Currency",
+     "description": "Salary Amount Currency"
+    },
+    {
+     "name": "TYPE_OF_DISABILITY",
+     "type": "String",
+     "business_name": "Type of Disability",
+     "description": "Type of Disability"
+    },
+    {
+     "name": "CUS_SEGMENT_VAL",
+     "type": "Integer",
+     "business_name": "customer segment value",
+     "description": "Customer segment value"
+    },
+    {
+     "name": "CUS_SEGMENT_CODE",
+     "type": "Decimal",
+     "business_name": "customer segment code",
+     "description": "Code id to link system codes view to get the description of values under column CUS_SEGMENT_VAL"
+    },
+    {
+     "name": "TREASURY_CUST_FLAG",
+     "type": "Decimal",
+     "business_name": "Treasury customer flag",
+     "description": "Treasury customer flag as Yes Or no"
+    },
+    {
+     "name": "THIRD_NAME_LOCAL",
+     "type": "String",
+     "business_name": "Third Nme Local",
+     "description": "Customer third Name in local language"
+    },
+    {
+     "name": "LAST_NAME_LOCAL",
+     "type": "String",
+     "business_name": "Last name local",
+     "description": "Customer last Name in Local Language"
+    },
+    {
+     "name": "BIRTH_PLACE",
+     "type": "String",
+     "business_name": "Birth Place",
+     "description": "Customer Place of Birth"
+    },
+    {
+     "name": "SECRECY_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Secrecy type value",
+     "description": "Secrecy type value"
+    },
+    {
+     "name": "SECRECY_TYPE_CODE",
+     "type": "Decimal",
+     "business_name": "Secrecy type code",
+     "description": "code id to link system codes view to get the descriptions of values under column SECRECY_TYPE_VAL"
+    },
+    {
+     "name": "BORROWING_SINCE",
+     "type": "DateTime",
+     "business_name": "borrowing since",
+     "description": "borrowing since"
+    },
+    {
+     "name": "BORROWING_FLAG",
+     "type": "Integer",
+     "business_name": "borrowing flag",
+     "description": "Borrowing flag yes or no"
+    }
+   ]
+  },
+  {
+   "name": "PEP_DETAILS_VIEW",
+   "primary_key": [
+    "PARTY_ID"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PEP_FLAG",
+     "type": "Integer",
+     "business_name": "PEP flag",
+     "description": "Do you and/or are you and/or one of your First- or Second-degree relatives or one of your Close Associates (Partner / Consultant / Agent) Politically Exposed (Currently / Previously)?"
+    },
+    {
+     "name": "PEP_CATEGORY",
+     "type": "Integer",
+     "business_name": "PEP Category",
+     "description": "PEP Category"
+    },
+    {
+     "name": "PEP_POSITION",
+     "type": "Integer",
+     "business_name": "PEP Position",
+     "description": "Position"
+    },
+    {
+     "name": "POSITION_IN_COMPANY",
+     "type": "String",
+     "business_name": "Position in Company",
+     "description": "Position in Company"
+    },
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "PEP_CATEGORY_CODE",
+     "type": "Integer",
+     "business_name": "PEP category code",
+     "description": "PEP category code"
+    },
+    {
+     "name": "PEP_RELATIONSHIP",
+     "type": "Integer",
+     "business_name": "PEP relationship",
+     "description": "PEP relationship"
+    },
+    {
+     "name": "PEP_POSITION_CODE",
+     "type": "Integer",
+     "business_name": "PEP position code",
+     "description": "PEP position code"
+    },
+    {
+     "name": "CREATION_DATE",
+     "type": "DateTime",
+     "business_name": "creation date",
+     "description": "creation date"
+    },
+    {
+     "name": "STATUS",
+     "type": "Integer",
+     "business_name": "status",
+     "description": "status"
+    },
+    {
+     "name": "STATUS_CODE",
+     "type": "Integer",
+     "business_name": "status code",
+     "description": "code id to link system codes view to get the description for value under column STATUS"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "dm last updated date",
+     "description": "dm last updated date"
+    },
+    {
+     "name": "DM_USERID",
+     "type": "Integer",
+     "business_name": "dm user id",
+     "description": "dm user id"
+    },
+    {
+     "name": "PEP_ID",
+     "type": "Integer",
+     "business_name": "PEP ID",
+     "description": "PEP ID"
+    }
+   ]
+  },
+  {
+   "name": "RELATIONS_VIEW",
+   "primary_key": [
+    "PARTY_ID",
+    "RELTION_REF_NUM"
+   ],
+   "joins_to": [
+    "PARTY_VIEW"
+   ],
+   "attributes": [
+    {
+     "name": "PARTY_ID",
+     "type": "Integer",
+     "business_name": "Party id",
+     "description": "Customer Number Unique to each customer generated at the time of onboarding. one customer number for entire bank for one customer"
+    },
+    {
+     "name": "RELTION_REF_NUM",
+     "type": "Integer",
+     "business_name": "Relation Reference",
+     "description": "relation reference"
+    },
+    {
+     "name": "RLTN_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Relation Type Value",
+     "description": "relation type value"
+    },
+    {
+     "name": "RLTN_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Relation Type Code",
+     "description": "code id to link system codes view to get the description for values under column RLTN_TYPE_VAL"
+    },
+    {
+     "name": "LVL_TYPE_VAL",
+     "type": "Integer",
+     "business_name": "Level Type Value",
+     "description": "level type value"
+    },
+    {
+     "name": "LVL_TYPE_CODE",
+     "type": "Integer",
+     "business_name": "Level Type Code",
+     "description": "code id to link system codes view to get the description for values under column LVL_TYPE_VAL"
+    },
+    {
+     "name": "LEVEL_REFERENCE",
+     "type": "Integer",
+     "business_name": "Relation_Level_Reference",
+     "description": "relation_level_reference"
+    },
+    {
+     "name": "RLTD_PARTY_ID",
+     "type": "Integer",
+     "business_name": "Related Party Ref",
+     "description": "related party ref"
+    },
+    {
+     "name": "RELN_STAT_VAL",
+     "type": "Integer",
+     "business_name": "Relation Status Value",
+     "description": "relation status value"
+    },
+    {
+     "name": "RELN_STAT_CODE",
+     "type": "Decimal",
+     "business_name": "Relation Status Code",
+     "description": "code id to link system codes view to get the description for values under column RELN_STAT_VAL"
+    },
+    {
+     "name": "RLTN_START_DT",
+     "type": "DateTime",
+     "business_name": "Valid From",
+     "description": "valid from"
+    },
+    {
+     "name": "RLTN_END_DT",
+     "type": "DateTime",
+     "business_name": "Valid Till",
+     "description": "valid till"
+    },
+    {
+     "name": "RMRKS",
+     "type": "String",
+     "business_name": "Remarks",
+     "description": "Remark"
+    },
+    {
+     "name": "PERCENTAGE_OF_OWNERSHIP",
+     "type": "Decimal",
+     "business_name": "Ownership/Tax percentage",
+     "description": "ownership/tax percentage"
+    },
+    {
+     "name": "AMOUNT_FROM",
+     "type": "Decimal",
+     "business_name": "Amount from for Transctions",
+     "description": "Transctions from"
+    },
+    {
+     "name": "AMOUNT_TO",
+     "type": "Decimal",
+     "business_name": "Amount to for Transactions",
+     "description": "amount to for transactions"
+    },
+    {
+     "name": "AUTHORIZED_SIGNATORY",
+     "type": "Integer",
+     "business_name": "Authorized Signatory",
+     "description": "Authorized Signatory"
+    },
+    {
+     "name": "OWNERSHIP",
+     "type": "Integer",
+     "business_name": "Ownership",
+     "description": "Ownership"
+    },
+    {
+     "name": "POSITION",
+     "type": "String",
+     "business_name": "Position",
+     "description": "Position"
+    },
+    {
+     "name": "LAST_MODIFIED_DATE",
+     "type": "DateTime",
+     "business_name": "Last Modification Date",
+     "description": "last modification date"
+    }
+   ]
+  }
+ ]
+}

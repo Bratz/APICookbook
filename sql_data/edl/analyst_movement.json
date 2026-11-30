@@ -1,0 +1,47 @@
+{
+ "MOVEMENT_VIEW": {
+  "use_when": "Use this view for the movements (transactions) on an account: the amount, the currency, debit or credit, the description, and the transaction, value and accounting dates. One row for each movement (MOVEMENT_ID and ENTITY_ID). It is the view for lists, counts and sums of transactions of an account. It is not for the balance of an account (use ACCOUNT_BALANCES_VIEW) and not for the master data of an account (use ACCOUNT_VIEW).",
+  "synonyms": ["transactions", "account movements", "statement lines", "debits and credits"],
+  "fields": {
+   "MOVEMENT_DESCRIPTION": {"pii": true, "synonyms": ["narration", "transaction description"]},
+   "CUSTOMER_REFERENE": {"pii": true},
+   "MOVEMENT_AMT": {"synonyms": ["transaction amount"]},
+   "DEBIT_CREDIT_FLAG_VAL": {"synonyms": ["debit or credit"]},
+   "TRANSACTION_DT": {"synonyms": ["transaction date", "booking date"]}
+  },
+  "notes_for_analyst": [
+   "DEBIT_CREDIT_FLAG_VAL: the demo bank's data has 1 and 2. The input does not say which is debit and which is credit. Please confirm, and confirm that it pairs with a system code.",
+   "MOVEMENT_ID is filled by the local load job with an invented number; the bank's API gives no movement id.",
+   "MOVEMENT_DESCRIPTION and CUSTOMER_REFERENE are marked as personal data because free text can hold a name or an account number. Please confirm.",
+   "The dates in the demo bank are bank dates (2030 and 2031), not calendar dates.",
+   "No default filter is set. Reversed movements are not left out; please decide if they should be."
+  ]
+ },
+ "MOVEMENT_NARRATION_ENRICH_DETAILS_VIEW": {
+  "use_when": "Use this view for the enriched narration text of a movement: the narration type, the full text and the short text. One row for each enrichment (NARRT_ENRICH_ID). It is not for amounts or dates of a movement (use MOVEMENT_VIEW).",
+  "synonyms": ["narration details", "enriched narration"],
+  "fields": {
+   "NARRATN_ID": {"description": "The id of the narration."},
+   "ORG_REF_NUMBER": {"description": "The reference number of the originating transaction."},
+   "MOVEMENT_ID": {"description": "The id of the movement that the narration belongs to."},
+   "ACNT_POS_ID": {"description": "The position id of the account."},
+   "ACNT_POS_TYP_VAL": {"description": "The position type of the account."},
+   "NARRT_ENRICH_ID": {"description": "The id of the narration enrichment. It is the key of this view."},
+   "NARRATN_TYPE_CD": {"description": "The code id of the narration type."},
+   "NARRATN_TYPE": {"description": "The narration type, as a code value."},
+   "NARRATN_TEXT": {"description": "The full narration text.", "pii": true},
+   "SHRT_NARRATIVE": {"description": "The short narration text.", "pii": true},
+   "TXN_DATE": {"description": "The date of the transaction."},
+   "PRTN_DATE": {"description": "The partition date of the row."},
+   "PRTN_GRP": {"description": "The partition group of the row."},
+   "NARRATV_ENRICH_STAT_CD": {"description": "The code id of the enrichment status."},
+   "NARRATV_ENRICH_STAT": {"description": "The enrichment status, as a code value."}
+  },
+  "notes_for_analyst": [
+   "The input has no business name and no description for any attribute of this view. All 15 descriptions are drafted from the attribute names. Please check each one.",
+   "PRTN_DATE and PRTN_GRP are read as partition date and group; in MOVEMENT_VIEW the input calls PRTN_DT a print date. Please confirm.",
+   "MOVEMENT_ID is text here and a number in MOVEMENT_VIEW, and the input gives no join between the two views.",
+   "This view has no rows in the local test database."
+  ]
+ }
+}

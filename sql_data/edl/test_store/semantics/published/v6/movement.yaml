@@ -1,0 +1,599 @@
+version: 0.2.0.dev0
+name: movement
+datasets:
+- name: MOVEMENT_NARRATION_ENRICH_DETAILS_VIEW
+  source: edl.movement_narration_enrich_details_view
+  primary_key:
+  - NARRT_ENRICH_ID
+  fields:
+  - name: NARRATN_ID
+    expression:
+      sql: NARRATN_ID
+    datatype: Integer
+    description: The id of the narration.
+  - name: ORG_REF_NUMBER
+    expression:
+      sql: ORG_REF_NUMBER
+    datatype: String
+    description: The reference number of the originating transaction.
+  - name: MOVEMENT_ID
+    expression:
+      sql: MOVEMENT_ID
+    datatype: String
+    description: The id of the movement that the narration belongs to.
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    datatype: Integer
+    description: The position id of the account.
+  - name: ACNT_POS_TYP_VAL
+    expression:
+      sql: ACNT_POS_TYP_VAL
+    datatype: Integer
+    description: The position type of the account.
+  - name: NARRT_ENRICH_ID
+    expression:
+      sql: NARRT_ENRICH_ID
+    datatype: Integer
+    description: The id of the narration enrichment. It is the key of this view.
+  - name: NARRATN_TYPE_CD
+    expression:
+      sql: NARRATN_TYPE_CD
+    datatype: Decimal
+    description: The code id of the narration type.
+  - name: NARRATN_TYPE
+    expression:
+      sql: NARRATN_TYPE
+    datatype: Integer
+    description: The narration type, as a code value.
+  - name: NARRATN_TEXT
+    expression:
+      sql: NARRATN_TEXT
+    datatype: String
+    description: The full narration text.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: SHRT_NARRATIVE
+    expression:
+      sql: SHRT_NARRATIVE
+    datatype: String
+    description: The short narration text.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: TXN_DATE
+    expression:
+      sql: TXN_DATE
+    datatype: DateTime
+    description: The date of the transaction.
+  - name: PRTN_DATE
+    expression:
+      sql: PRTN_DATE
+    datatype: DateTime
+    description: The partition date of the row.
+  - name: PRTN_GRP
+    expression:
+      sql: PRTN_GRP
+    datatype: Integer
+    description: The partition group of the row.
+  - name: NARRATV_ENRICH_STAT_CD
+    expression:
+      sql: NARRATV_ENRICH_STAT_CD
+    datatype: Decimal
+    description: The code id of the enrichment status.
+  - name: NARRATV_ENRICH_STAT
+    expression:
+      sql: NARRATV_ENRICH_STAT
+    datatype: Integer
+    description: The enrichment status, as a code value.
+  description: 'Use this view for the enriched narration text of a movement: the narration type, the full
+    text and the short text. One row for each enrichment (NARRT_ENRICH_ID). It is not for amounts or dates
+    of a movement (use MOVEMENT_VIEW).'
+  ai_context:
+    synonyms:
+    - narration details
+    - enriched narration
+- name: MOVEMENT_VIEW
+  source: edl.movement_view
+  primary_key:
+  - MOVEMENT_ID
+  - ENTITY_ID
+  fields:
+  - name: ACCOUNT_REF
+    expression:
+      sql: ACCOUNT_REF
+    label: ACCOUNT NUMBER
+    description: account number
+    datatype: String
+  - name: ACCOUNT_INSTRUMENT_ID
+    expression:
+      sql: ACCOUNT_INSTRUMENT_ID
+    label: ACCOUNT INSTRUMENT ID
+    description: account instrument id
+    datatype: Integer
+  - name: ACCOUNT_INSTRUMENT_TYPE_VAL
+    expression:
+      sql: ACCOUNT_INSTRUMENT_TYPE_VAL
+    label: ACCOUNT INSTRUMENT TYPE
+    description: account instrument type
+    datatype: Integer
+  - name: ACCOUNT_INSTRUMENT_TYPE_CODE
+    expression:
+      sql: ACCOUNT_INSTRUMENT_TYPE_CODE
+    label: ACCOUNT INSTRUMENT TYPE CODE
+    description: account instrument type code
+    datatype: Integer
+  - name: MOVEMENT_ID
+    expression:
+      sql: MOVEMENT_ID
+    label: Auto Increament Number - Movement Id
+    description: auto increament umber - movement id
+    datatype: Integer
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: Originating Transaction Type
+    description: originating transaction type
+    datatype: Integer
+  - name: TXN_POS_TYPE_VAL
+    expression:
+      sql: TXN_POS_TYPE_VAL
+    label: transaction pos type value
+    description: transaction pos type value
+    datatype: Integer
+  - name: TXN_POS_TYPE_CODE
+    expression:
+      sql: TXN_POS_TYPE_CODE
+    label: Originating Transaction type code
+    description: Originating Transaction type code
+    datatype: Integer
+  - name: BUSINESS_EVENT_ID
+    expression:
+      sql: BUSINESS_EVENT_ID
+    label: Business Event Id
+    description: Business Event Id
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: account sub id
+    description: account sub id
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: account pos id
+    datatype: Integer
+  - name: ACNT_POS_TYPE_VAL
+    expression:
+      sql: ACNT_POS_TYPE_VAL
+    label: account pos type value
+    description: account pos type value
+    datatype: Integer
+  - name: ACNT_POS_TYPE_CODE
+    expression:
+      sql: ACNT_POS_TYPE_CODE
+    label: account pos type code
+    description: account pos type code
+    datatype: Integer
+  - name: MOVEMENT_DESCRIPTION
+    expression:
+      sql: MOVEMENT_DESCRIPTION
+    label: Movement Description
+    description: Movement Description
+    datatype: String
+    ai_context:
+      synonyms:
+      - narration
+      - transaction description
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: ACNTG_ENTRY_ID
+    expression:
+      sql: ACNTG_ENTRY_ID
+    label: Accounting Entry Id
+    description: Accounting Entry Id
+    datatype: Integer
+  - name: DEBIT_CREDIT_FLAG
+    expression:
+      sql: DEBIT_CREDIT_FLAG
+    label: Debit credit flag
+    description: Debit credit flag
+    datatype: String
+  - name: MOVEMENT_AMT
+    expression:
+      sql: MOVEMENT_AMT
+    label: Movement Amount in Movement Currency
+    description: Movement Amount in Movement Currency
+    datatype: Decimal
+    ai_context:
+      synonyms:
+      - transaction amount
+  - name: MOVEMENT_CRNCY
+    expression:
+      sql: MOVEMENT_CRNCY
+    label: Movement Currency
+    description: Movement Currency
+    datatype: String
+  - name: BASE_CRNCY_EQVLNT_AMT
+    expression:
+      sql: BASE_CRNCY_EQVLNT_AMT
+    label: Base Currency Equivalent Amount
+    description: Base Currency Equivalent Amount
+    datatype: Decimal
+  - name: BASE_CRNCY_RATE
+    expression:
+      sql: BASE_CRNCY_RATE
+    label: Base currency rate
+    description: Base currency rate
+    datatype: Decimal
+  - name: TRANSACTION_DT
+    expression:
+      sql: TRANSACTION_DT
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+    ai_context:
+      synonyms:
+      - transaction date
+      - booking date
+  - name: TRADE_DT
+    expression:
+      sql: TRADE_DT
+    label: Trade Date
+    description: Trade Date
+    datatype: DateTime
+  - name: VALUE_DT
+    expression:
+      sql: VALUE_DT
+    label: Value Date
+    description: Value Date
+    datatype: DateTime
+  - name: ACCOUNTING_DT
+    expression:
+      sql: ACCOUNTING_DT
+    label: Accounting Date
+    description: Accounting Date
+    datatype: DateTime
+  - name: MOVEMENT_GEN_DT
+    expression:
+      sql: MOVEMENT_GEN_DT
+    label: Movement Generation Date
+    description: Movement Generation Date
+    datatype: DateTime
+  - name: MOVEMENT_GEN_TM
+    expression:
+      sql: MOVEMENT_GEN_TM
+    label: Movement Generation Time
+    description: Movement Generation Time
+    datatype: Integer
+  - name: FUNDING_DT
+    expression:
+      sql: FUNDING_DT
+    label: Fundting Date
+    description: Fundting Date
+    datatype: DateTime
+  - name: CUSTOMER_REFERENE
+    expression:
+      sql: CUSTOMER_REFERENE
+    label: Customer reference
+    description: Customer reference
+    datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  - name: REVERSAL_TXN_POS_TYPE
+    expression:
+      sql: REVERSAL_TXN_POS_TYPE
+    label: Reversal Transaction Pos Type
+    description: Reversal Transaction Pos Type
+    datatype: Integer
+  - name: REVERSAL_TXN_POS_TYPE_CODE
+    expression:
+      sql: REVERSAL_TXN_POS_TYPE_CODE
+    label: Reversal Transaction Pos Type Code
+    description: Reversal Transaction Pos Type Code
+    datatype: Integer
+  - name: REVERSAL_TXN_POS_NUM
+    expression:
+      sql: REVERSAL_TXN_POS_NUM
+    label: Reversal Transaction Pos Id
+    description: Reversal Transaction Pos Id
+    datatype: Integer
+  - name: TXN_COMPONENT_TYPE_VAL
+    expression:
+      sql: TXN_COMPONENT_TYPE_VAL
+    label: Transaction component type value
+    description: Transaction component type value
+    datatype: Integer
+  - name: TXN_COMPONENT_TYPE_CODE
+    expression:
+      sql: TXN_COMPONENT_TYPE_CODE
+    label: Transaction component type code
+    description: Transaction component type code
+    datatype: Integer
+  - name: TXN_NARRATION
+    expression:
+      sql: TXN_NARRATION
+    label: Narrative
+    description: narration
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity Code
+    description: Entity Code
+    datatype: String
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: Instrument Id
+    description: Instrument Id
+    datatype: Integer
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: Branch Code
+    description: Branch Code
+    datatype: String
+  - name: BRANCH_NAME
+    expression:
+      sql: BRANCH_NAME
+    label: Branch Name
+    description: Branch Name
+    datatype: String
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last Updated Date
+    description: Last Updated Date
+    datatype: DateTime
+  - name: USER_ID
+    expression:
+      sql: USER_ID
+    label: USER ID
+    description: USER ID
+    datatype: Integer
+  - name: PRODUCT_CODE
+    expression:
+      sql: PRODUCT_CODE
+    label: PRODUCT CODE
+    description: PRODUCT CODE
+    datatype: Integer
+  - name: PRODUCT_CODE_CD
+    expression:
+      sql: PRODUCT_CODE_CD
+    label: PRODUCT CODE CD
+    description: PRODUCT CODE CD
+    datatype: Integer
+  - name: TXN_AUTH_USER_ID
+    expression:
+      sql: TXN_AUTH_USER_ID
+    label: Ttransaction authrosed user ID
+    description: Ttransaction authrosed user ID
+    datatype: Integer
+  - name: REVERSAL_INDICATOR_VAL
+    expression:
+      sql: REVERSAL_INDICATOR_VAL
+    label: reversal indicator value
+    description: reversal indicator value
+    datatype: Integer
+  - name: REVERSAL_INDICATOR_CODE
+    expression:
+      sql: REVERSAL_INDICATOR_CODE
+    label: reversal indicator code
+    description: reversal indicator code
+    datatype: Integer
+  - name: REVERSAL_MOVEMENT_ID
+    expression:
+      sql: REVERSAL_MOVEMENT_ID
+    label: reversal movement id
+    description: reversal movement id
+    datatype: Integer
+  - name: REVERSAL_REASON
+    expression:
+      sql: REVERSAL_REASON
+    label: reversal reason
+    description: reversal reason
+    datatype: String
+  - name: CUST_EXCHANGE_RATE
+    expression:
+      sql: CUST_EXCHANGE_RATE
+    label: customer exchange rate
+    description: customer exchange rate
+    datatype: Decimal
+  - name: ORDERING_SYSTEM_VAL
+    expression:
+      sql: ORDERING_SYSTEM_VAL
+    label: ordering system value
+    description: ordering system value
+    datatype: Integer
+  - name: ORDER_SYSTEM_CODE
+    expression:
+      sql: ORDER_SYSTEM_CODE
+    label: ordering system code
+    description: ordering system code
+    datatype: Decimal
+  - name: RECONCELIATION_REF
+    expression:
+      sql: RECONCELIATION_REF
+    label: reconcellation reference
+    description: reconcellation reference
+    datatype: String
+  - name: WITHDRAW_EXCEMPTION_FLAG
+    expression:
+      sql: WITHDRAW_EXCEMPTION_FLAG
+    label: withdraw exception flag
+    description: withdraw exception flag
+    datatype: String
+  - name: CASH_INDICATOR
+    expression:
+      sql: CASH_INDICATOR
+    label: cash indicator
+    description: cash indicator
+    datatype: String
+  - name: SOURCE_CHANNEL
+    expression:
+      sql: SOURCE_CHANNEL
+    label: source channel
+    description: source channel
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: PRTN_DT
+    expression:
+      sql: PRTN_DT
+    label: print date
+    description: print date
+    datatype: DateTime
+  - name: CLASSIFICATION
+    expression:
+      sql: CLASSIFICATION
+    label: classification
+    description: classification
+    datatype: String
+  - name: DEBIT_CREDIT_FLAG_VAL
+    expression:
+      sql: DEBIT_CREDIT_FLAG_VAL
+    label: debit credit flag value
+    description: debit credit flag value
+    datatype: Integer
+    ai_context:
+      synonyms:
+      - debit or credit
+  - name: TRANSACTION_ID
+    expression:
+      sql: TRANSACTION_ID
+    label: transaction id
+    description: transaction id
+    datatype: String
+  - name: BUSINESS_EVENT_DESCRIPTION
+    expression:
+      sql: BUSINESS_EVENT_DESCRIPTION
+    label: business event description
+    description: business event description
+    datatype: String
+  - name: INITIATE_BRANCH_ID
+    expression:
+      sql: INITIATE_BRANCH_ID
+    label: initiate branch id
+    description: initiate branch id
+    datatype: String
+  - name: CHANNEL_TYPE_CODE
+    expression:
+      sql: CHANNEL_TYPE_CODE
+    label: channel type code
+    description: channel type code
+    datatype: Decimal
+  - name: CHANNEL_TYPE_VAL
+    expression:
+      sql: CHANNEL_TYPE_VAL
+    label: channel type val
+    description: channel type val
+    datatype: Integer
+  description: 'Use this view for the movements (transactions) on an account: the amount, the currency,
+    debit or credit, the description, and the transaction, value and accounting dates. One row for each
+    movement (MOVEMENT_ID and ENTITY_ID). It is the view for lists, counts and sums of transactions of
+    an account. It is not for the balance of an account (use ACCOUNT_BALANCES_VIEW) and not for the master
+    data of an account (use ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - transactions
+    - account movements
+    - statement lines
+    - debits and credits
+description: Accounting movements and GL interface feed
+relationships:
+- name: movement_view__account_view
+  from: MOVEMENT_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - ACCOUNT_SUB_ID
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  to_columns:
+  - ACNT_SUB_ID
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true}'
+- name: movement_view__account_instrument_type__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACCOUNT_INSTRUMENT_TYPE_CODE
+  - ACCOUNT_INSTRUMENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: movement_view__acnt_pos_type__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ACNT_POS_TYPE_CODE
+  - ACNT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: movement_view__channel_type__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CHANNEL_TYPE_CODE
+  - CHANNEL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: movement_view__reversal_indicator__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - REVERSAL_INDICATOR_CODE
+  - REVERSAL_INDICATOR_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: movement_view__txn_component_type__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TXN_COMPONENT_TYPE_CODE
+  - TXN_COMPONENT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+- name: movement_view__txn_pos_type__codes
+  from: MOVEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TXN_POS_TYPE_CODE
+  - TXN_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'

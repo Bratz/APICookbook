@@ -1,0 +1,457 @@
+{
+  "ACCOUNT_ADDRESS_VIEW": {
+    "use_when": "Use this view for the postal address, phone numbers and e-mail ids kept for an account. One row for each account, customer, address type and effective-from date, so a filter on ADDRESS_TYPE_VAL is needed to get one address type. It is not for the account master data (use ACCOUNT_VIEW) and not for the address of a nominee or guardian (use NOMINEE_VIEW).",
+    "synonyms": ["account address", "mailing address", "contact details", "account phone", "account email"],
+    "fields": {
+      "ADDRESS_TYPE_VAL": {"synonyms": ["address type"]},
+      "PIN_CODE": {"pii": true, "synonyms": ["zip code", "postal code"]},
+      "COUNTRY": {"pii": true},
+      "STATE": {"pii": true},
+      "CITY": {"pii": true},
+      "ADDRESS_LINE_1": {"pii": true},
+      "ADDRESS_LINE_2": {"pii": true},
+      "ADDRESS_LINE_3": {"pii": true},
+      "VILLAGE": {"pii": true},
+      "TALUKA": {"pii": true},
+      "DISTRICT": {"pii": true},
+      "HOME": {"pii": true, "synonyms": ["home phone"]},
+      "WORK": {"pii": true, "synonyms": ["work phone", "office phone"]},
+      "MOBILE": {"pii": true, "synonyms": ["mobile number", "cell phone"]},
+      "MOBILE_ALTERNATE": {"pii": true, "synonyms": ["second mobile number"]},
+      "FAX": {"pii": true},
+      "EMAIL_PRIMARY": {"pii": true, "synonyms": ["email", "e-mail"]},
+      "EMAIL_SECONDARY": {"pii": true},
+      "EMAIL_OTHER": {"pii": true}
+    },
+    "notes_for_analyst": [
+      "An account can have many rows: one for each address type and each EFFECTIVE_FROM date. A default filter on ADDRESS_TYPE_VAL, on CORRESPONDENCE_ADDRESS or on VALID_FROM and VALID_TILL is possible; an analyst must decide.",
+      "The input gives the address type values 1 = Office, 2 = Permanent, 7 = Mailing Address, 101 = Residence and then 'etc.', so the list is not complete.",
+      "ADDRESS_LVL_IND is described only as an indicator with 1 = Yes and 2 = No; what it indicates is not said.",
+      "The sub id column is named ACNT_SUB_ID here but ACCOUNT_SUB_ID or SUB_ACNT_ID in some other views of this family."
+    ]
+  },
+  "ACCOUNT_BALANCES_VIEW": {
+    "use_when": "Use this view for the balance of an account: total balance, available balance, blocked amount, accrued interest and the limit amounts (sanctioned, utilized, available). One row for each account and customer. It is not for balances by date and general ledger account (use ACCOUNT_POSITION_VIEW), not for average balances and turnover (use ACCOUNT_STATISTICS_VIEW) and not for the list of single blocks (use CASH_BLOCKS_VIEW).",
+    "synonyms": ["account balance", "current balance", "available balance", "outstanding balance", "limit utilization"],
+    "fields": {
+      "PARTY_NAME": {"pii": true, "synonyms": ["customer name"]},
+      "TOTAL_BALANCE": {"synonyms": ["balance", "outstanding balance"]},
+      "BLOCKED_AMOUNT": {"synonyms": ["amount on hold", "lien amount"]},
+      "SANCTIONED_LIMIT": {"synonyms": ["approved limit", "credit limit"]},
+      "UTILIZED_LIMIT": {"synonyms": ["used limit"]},
+      "AVAILABLE_BALANCE": {"synonyms": ["available amount"]},
+      "CURRENT_DR_BALANCE": {"synonyms": ["debit balance"]},
+      "ACCRUED_INTEREST": {"synonyms": ["interest accrued"]},
+      "BRANCH_CODE": {"synonyms": ["branch"]}
+    },
+    "notes_for_analyst": [
+      "The key has no date, so this view probably holds one balance for each account as of BALANCE_DATE; an analyst must confirm that it is the latest balance.",
+      "AVAILABLE_BALANCE is described as the unavailed part of the limit or the balance that the customer can draw; an analyst must confirm which one applies to which kind of account.",
+      "The view has no account status column. To leave out closed accounts a join to ACCOUNT_VIEW is needed; an analyst must decide.",
+      "The description of ENTITY_ID gives one fixed bank id value.",
+      "The sub id column is named ACCOUNT_SUB_ID here but ACNT_SUB_ID in most other views of this family."
+    ]
+  },
+  "ACCOUNT_BRANCH_TRANSFER_VIEW": {
+    "use_when": "Use this view for the transfer of an account from one branch to another: old branch, new branch, transfer date, status and remarks. One row for each account, transfer order and branch transfer type. It is not for the present branch of an account (use ACCOUNT_VIEW).",
+    "synonyms": ["branch transfer", "account transfer between branches", "change of branch", "old branch and new branch"],
+    "fields": {
+      "OLD_BRANCH_ID": {"synonyms": ["old branch", "from branch"]},
+      "NEW_BRANCH_ID": {"synonyms": ["new branch", "to branch"]},
+      "TRANSFERED_DATE": {"synonyms": ["transfer date"]}
+    },
+    "notes_for_analyst": [
+      "The values of ACCOUNT_TRANSFER_STATUS_VAL and of BT_POS_TYPE are not given in the input. A default filter on the transfer status (for example only completed transfers) is possible; an analyst must decide.",
+      "ACNT_SUB_ID is in the view but not in the primary key."
+    ]
+  },
+  "ACCOUNT_CLOSURE_ADJUSTMENT_VIEW": {
+    "use_when": "Use this view for the settlement that is done when an account is closed: closure reason, balance transferred, interest, charges, taxes, net settlement amount and the settlement account. One row for each closure adjustment transaction (TXN_POS_ID and TXN_POS_TYPE). It is not for the list of closed accounts or the closing date (use ACCOUNT_VIEW) and not for charges on open accounts (use ACCOUNT_PRICING_VIEW).",
+    "synonyms": ["account closure", "closure settlement", "closing an account", "closure reason", "closure charges"],
+    "fields": {
+      "TXN_AMOUNT": {"synonyms": ["amount"]},
+      "CLOSURE_REASON_VAL": {"synonyms": ["reason for closure"]},
+      "WHT": {"synonyms": ["withholding tax"]},
+      "NET_SETTLEMENT_AMOUNT": {"synonyms": ["settlement amount", "payout amount"]},
+      "BALANCE_AMOUNT": {"synonyms": ["closing balance"]},
+      "TELLER_ID": {"synonyms": ["teller", "bank user"]}
+    },
+    "notes_for_analyst": [
+      "Reversed or rolled back transactions are probably marked by ROLL_BACK_FLG, REVERSAL_REASON and REVERSED_CHARGES_FLAG. A default filter to leave them out is possible; an analyst must decide.",
+      "The description of MODE_OF_PAYEMENT_CODE names ACCOUNT STATUS VAL; this is probably a copy error and MODE_OF_PAYEMENT_VAL is meant.",
+      "The business name of NEXT_INTEREST_DATE is 'Net interest date' but the description says next interest date.",
+      "The view has no ACNT_POS_ID. The link to other views of this family is ACCOUNT_REF; the input does not say which view TXN_POS_ID and TXN_POS_TYPE join to.",
+      "The view has both ACCOUNT_REF, SETTLEMENT_ACCOUNT_NUMBER and TRANSFER_ACCOUNT_NUMBER; the difference between the last two is not clear from the input."
+    ]
+  },
+  "ACCOUNT_INTEREST_CONDITION_VIEW": {
+    "use_when": "Use this view for the interest terms of an account: net interest rate, reference rate, spread, minimum and maximum rate, rate type and the amount band (AMOUNT_FROM to AMOUNT_TO) to which a rate applies. One row for each account, interest condition and amount band, so an account can have many rows. It is not for interest amounts posted as a correction (use ACCOUNT_INT_ADJUSTMENT_VIEW) and not for interest paid or accrued so far (use ACCOUNT_STATISTICS_VIEW or ACCOUNT_BALANCES_VIEW).",
+    "synonyms": ["interest rate", "interest terms", "interest conditions", "rate slab", "interest spread"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "NET_INTEREST_RATE": {"synonyms": ["interest rate", "final rate"]},
+      "NET_RATE": {"synonyms": ["interest rate", "applied rate"]},
+      "ACCOUNT_SPREAD": {"synonyms": ["spread", "margin"]},
+      "MIN_RATE": {"synonyms": ["floor rate"]},
+      "MAX_RATE": {"synonyms": ["cap rate", "ceiling rate"]},
+      "AMOUNT_FROM": {"synonyms": ["slab from"]},
+      "AMOUNT_TO": {"synonyms": ["slab to"]}
+    },
+    "notes_for_analyst": [
+      "The view has two columns with the business name 'Interest condition number': INTR_COND_NUM and INTRST_CNDTN_NMBR. Both are in the primary key and the input does not say how they differ.",
+      "NET_INTEREST_RATE and NET_RATE are both described as the final interest rate of the account; an analyst must say which one to use.",
+      "The view has VALID_FROM but no valid-till date, so old conditions are probably in the view too. A default filter to keep only the condition in force is possible; an analyst must decide.",
+      "The values of INTEREST_CATEGORY_VAL (probably credit, debit or penal interest) and of RATE_TYPE_VAL are not given in the input.",
+      "ACCOUNT_NAME is marked as personal data because ACCOUNT_VIEW says that the account name is mostly the name of the customer."
+    ]
+  },
+  "ACCOUNT_INT_ADJUSTMENT_VIEW": {
+    "use_when": "Use this view for interest adjustments posted on an account: transaction date, end of the adjusted period, credit interest amount, debit interest amount and remarks. One row for each account and interest adjustment id. It is not for the interest rate of an account (use ACCOUNT_INTEREST_CONDITION_VIEW).",
+    "synonyms": ["interest adjustment", "interest correction", "manual interest posting"],
+    "fields": {
+      "CREDIT_AMOUNT": {"synonyms": ["credit interest adjusted"]},
+      "DEBIT_AMOUNT": {"synonyms": ["debit interest adjusted"]},
+      "TRANSACTION_DATE": {"synonyms": ["adjustment date"]}
+    },
+    "notes_for_analyst": [
+      "The values of TRANSACTION_TYPE_VAL are not given in the input.",
+      "The view has no customer number (PARTY_ID); join to ACCOUNT_VIEW on the account key to get the customer."
+    ]
+  },
+  "ACCOUNT_MANDATE_VIEW": {
+    "use_when": "Use this view for the signing rules of an account: for a transaction type and an amount above a threshold, how many signatories are needed and which signatory groups (up to six) must sign. One row for each account and sequence id. It is not for the mandate value of an account with its validity dates and history (use ACCOUNT_OPERATIONS_MANDATE_VIEW) and not for the persons related to an account (use ACCOUNT_RELATIONS_VIEW).",
+    "synonyms": ["signing rules", "mandate matrix", "number of signatories", "signatory rules"],
+    "fields": {
+      "LAST_MODIFIED_DATE": {"description": "Date on which the mandate record was last modified."},
+      "ABOVE_AMOUNT": {"synonyms": ["threshold amount"]},
+      "NUMBER_SIGNATORIES": {"synonyms": ["signatories needed"]}
+    },
+    "notes_for_analyst": [
+      "The values of TRANSACTION_TYPE_VAL and of the six SG_SG_n_VAL columns are not given in the input.",
+      "The meaning of SEQ_ID is given only as 'sequence id'; it probably numbers the rules of one account.",
+      "The view has no validity dates and no status column, so it is not clear if old rules are in the view."
+    ]
+  },
+  "ACCOUNT_OPERATIONS_MANDATE_VIEW": {
+    "use_when": "Use this view for the mandate value that is set on an account, with its valid-from date, valid-till date and remarks, including past records. One row for each mandate history record (MANDATE_HISTORY_ID), so an account can have many rows. It is not for the signing rules by transaction type and amount (use ACCOUNT_MANDATE_VIEW).",
+    "synonyms": ["operating mandate", "mode of operation", "mandate history", "account operation instruction"],
+    "fields": {
+      "MANDATE_VAL": {"synonyms": ["mandate", "mode of operation"]}
+    },
+    "notes_for_analyst": [
+      "The purpose is partly a guess from the view name: the input describes MANDATE_VAL only as 'Mandate value' and gives no values.",
+      "To get the mandate in force, a filter on MANDATE_VALID_FROM and MANDATE_VALID_TILL is probably needed; an analyst must decide."
+    ]
+  },
+  "ACCOUNT_POSITION_VIEW": {
+    "use_when": "Use this view for the balance of an account on a balance date together with its general ledger (BSPL) account, product, branch and status, for example for totals by general ledger account or by product. One row for each account, balance date, general ledger account, bank entity, customer and product. It is not for the available balance, blocked amount or limits of an account (use ACCOUNT_BALANCES_VIEW), not for average balances (use ACCOUNT_STATISTICS_VIEW) and not for account master data alone (use ACCOUNT_VIEW).",
+    "synonyms": ["account position", "balance by gl", "balance by date", "gl balance", "movement balance"],
+    "fields": {
+      "NEGATIVE_BALANCE_BSPL_CODE": {"description": "General ledger (BSPL) code that is used when the account has a negative balance."},
+      "ACCOUNT_NAME": {"pii": true},
+      "PARTY_NAME": {"pii": true, "synonyms": ["customer name", "account owner"]},
+      "TOTAL_BALANCE": {"synonyms": ["balance", "balance in base currency"]},
+      "MOVEMENT_BALANCE": {"synonyms": ["movement", "balance in transaction currency"]},
+      "BSPL_CODE_REF": {"synonyms": ["gl code", "chart of account code"]},
+      "BSPL_NAME": {"synonyms": ["gl name"]},
+      "ACCOUNT_PRODUCT": {"synonyms": ["product name"]},
+      "BRANCH_CODE": {"synonyms": ["branch"]}
+    },
+    "notes_for_analyst": [
+      "BALANCE_DATE is part of the key, so the view probably holds one row for each date. A sum of TOTAL_BALANCE without a filter on BALANCE_DATE will probably count an account many times; an analyst must decide the default date filter.",
+      "TOTAL_BALANCE is described as the balance in the base currency of the bank and MOVEMENT_BALANCE as the amount in the transaction currency; an analyst must confirm which one a 'balance' question means.",
+      "Closed or inactive accounts are probably left out by ACCOUNT_STATUS_VAL (the input gives 1 = Onhold, 2 = Active, 7 = Inactive 'etc.'); an analyst must decide.",
+      "The description of BASE_CURRENCY says 'account currency', the same as ACCOUNT_CURRENCY; this is probably an error in the input.",
+      "The description of REF_BOOK_ID is the same text as CNTR_BOOK_ID of ACCOUNT_VIEW (contra book id)."
+    ]
+  },
+  "ACCOUNT_PRICING_VIEW": {
+    "use_when": "Use this view for charges and fees applied to an account: charge item, charge type, charge amount, discount, tax, net charge amount, application date, invoice and status. One row for each charge transaction, charge account and invoice. It is not for the settings that say if a charge item applies to an account (use ACCOUNT_WAVIER_CHARGES_VIEW) and not for charges taken when an account is closed (use ACCOUNT_CLOSURE_ADJUSTMENT_VIEW).",
+    "synonyms": ["account charges", "fees", "charges collected", "fee income", "service charges"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "CHRG_AMT": {"synonyms": ["charge amount", "fee amount"]},
+      "NET_CHRG_AMT": {"synonyms": ["net charge", "net fee"]},
+      "DISCOUNT_AMT": {"synonyms": ["discount", "waiver amount"]},
+      "TAX_AMT": {"synonyms": ["tax on charge"]},
+      "APLCTN_DT": {"synonyms": ["charge date"]},
+      "CHRG_ITEM_VAL": {"synonyms": ["charge item", "fee item"]},
+      "PENDING_CHARGE": {"synonyms": ["unpaid charge"]}
+    },
+    "notes_for_analyst": [
+      "Reversed and refunded charges are probably marked by REVERSAL_INDICATOR (described as 1 or 2) and REFUND_INDICATOR, and the state of a charge by STAT_VAL. A default filter is possible; an analyst must decide.",
+      "The key columns are CHRG_ACNT_POS_ID and CHRG_ACNT_POS_TYP_VAL (the charge account), not ACNT_POS_ID. The input does not say if the charge account is always the same account as ACCOUNT_REF.",
+      "The input does not say in which currency CHRG_AMT is (CHRG_AMT_CRNCY or ACCOUNT_CURRENCY) and how EXCHG_RATE is applied.",
+      "LEVEL, LEVEL_ID, LEVEL_CODE, LEVEL_REF, CHARGEABLE_TXN_VAL and GENERATION_DATE have descriptions that only repeat the name; their meaning is not clear.",
+      "The column names TRANSACATION_SOURCE_VAL and TRANSACATION_SOURCE_CODE are spelled this way in the input."
+    ]
+  },
+  "ACCOUNT_PRODUCT_SWITCH_VIEW": {
+    "use_when": "Use this view for the change of an account from one product to another product: old product, new product, effective date and request status. One row for each account, product and sequence number. It is not for the present product of an account (use ACCOUNT_VIEW).",
+    "synonyms": ["product switch", "product change", "account conversion", "old product and new product"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "EFFECTIVE_TILL": {"description": "Date till which the product switch record is effective."},
+      "HOME_BRANCH": {"description": "Home branch of the account selected for the product switch."},
+      "REQUEST_STATUS_VAL": {"description": "Status of the product switch request, expressed as a number."},
+      "REQUEST_STATUS_CODE": {"description": "Code id used with REQUEST_STATUS_VAL to get the description of the request status from the system codes view."},
+      "BALANCE": {"description": "Balance amount of the account selected for the product switch."},
+      "CURRENCY": {"description": "Currency of the account selected for the product switch."},
+      "OLD_PRODUCT_NAME": {"synonyms": ["previous product", "from product"]},
+      "NEW_PRODUCT_NAME": {"synonyms": ["to product"]},
+      "EFFECTIVE_DATE": {"synonyms": ["switch date"]}
+    },
+    "notes_for_analyst": [
+      "Six attributes have no business name and no description in the input (EFFECTIVE_TILL, HOME_BRANCH, REQUEST_STATUS_VAL, REQUEST_STATUS_CODE, BALANCE, CURRENCY). Their descriptions here are made from the column names only and must be checked.",
+      "The view has both CURRENCY_CURRENCY (described as the currency of the account) and CURRENCY (no description); it is not clear how they differ, for example if CURRENCY is the currency of BALANCE.",
+      "The input does not say if PRODUCT_ID is the old product or the new product.",
+      "The values of REQUEST_STATUS_VAL are not given. A default filter to keep only completed switches is possible; an analyst must decide."
+    ]
+  },
+  "ACCOUNT_RELATIONS_VIEW": {
+    "use_when": "Use this view for the customers who are related to an account, for example joint owners and persons with authority on the account: relation type, relation status, ownership percentage and validity dates. One row for each account and related customer. It is not for nominees and guardians (use NOMINEE_VIEW), not for signing rules (use ACCOUNT_MANDATE_VIEW) and not for the primary owner alone (use ACCOUNT_VIEW).",
+    "synonyms": ["account relations", "joint holders", "related parties", "account owners", "authorised persons"],
+    "fields": {
+      "NAME": {"pii": true, "synonyms": ["related party name"]},
+      "DOB": {"pii": true, "synonyms": ["date of birth"]},
+      "ACCOUNT_NAME": {"pii": true},
+      "RELATION_TYPE_VAL": {"synonyms": ["relation type", "relationship"]},
+      "OWNERSHIP_PERCENTAGE": {"synonyms": ["share", "ownership share"]},
+      "CUSTOMER_ID": {"synonyms": ["owner customer number"]}
+    },
+    "notes_for_analyst": [
+      "PARTY_ID is in the key and is probably the related customer, while CUSTOMER_ID is described as the owner customer; an analyst must confirm.",
+      "RELATION_REF is called a unique relation reference but is not in the primary key. If one customer can have two relation types on the same account, the key given in the input is not unique.",
+      "A default filter on RELATION_STATUS_VAL or on VALID_FROM and VALID_TILL (only relations in force) is possible; an analyst must decide. The values of RELATION_TYPE_VAL and RELATION_STATUS_VAL are not given.",
+      "The description of ACCOUNT_BBAN says 'International Bank Account Number'; this is probably a copy error from ACCOUNT_IBAN.",
+      "The view has both ACNT_SUB_ID and SUB_ACNT_ID, and POS_ID has the type String while ACNT_POS_ID is an Integer.",
+      "The meaning of AMT_FROM, AMT_TO, GROUP_LEVEL_VAL and AUTHORITY_TO_VAL is not clear from the input."
+    ]
+  },
+  "ACCOUNT_SETTLEMENT_INSTRUCTIONS_VIEW": {
+    "use_when": "Use this view for the standing settlement instructions of a customer: for a purpose, a currency and a settlement type, which settlement account, correspondent bank (AWI) and intermediary bank to use. One row for each account owner, entity, purpose, sub purpose, currency, valid-from date, settlement type and level, so filters on purpose and currency are needed. It is not for the settlement done when an account is closed (use ACCOUNT_CLOSURE_ADJUSTMENT_VIEW).",
+    "synonyms": ["settlement instructions", "standing settlement instructions", "ssi", "correspondent bank details", "intermediary bank"],
+    "fields": {
+      "OWNR_BP": {"synonyms": ["customer number", "account owner"]},
+      "SETTLEMENT_ACCOUNT": {"synonyms": ["settlement account number"]},
+      "NAME_AWI_COR": {"synonyms": ["correspondent bank name"]},
+      "SWIFT_AWI_COR": {"synonyms": ["correspondent swift code", "bic"]},
+      "NAME_INTRMDRY": {"synonyms": ["intermediary bank name"]},
+      "SWIFT_INTRMDRY": {"synonyms": ["intermediary swift code", "bic"]}
+    },
+    "notes_for_analyst": [
+      "The key is the owner customer (OWNR_BP), not the account key ACNT_POS_ID that the other views of this family use. ACCOUNT_REF is described only as 'Account Number'.",
+      "The names and addresses in this view are of correspondent and intermediary banks, so they are not marked as personal data; an analyst must confirm.",
+      "The input does not explain the short form AWI.",
+      "The values of PURPOSE_VAL, SUB_PURPOSE_VAL, SETTLEMENT_TYPE_VAL, SETTLEMENT_MODE_VAL, LEVEL_AT_VAL and STATUS_VAL are not given. A default filter on STATUS_VAL or VALID_FROM is possible; an analyst must decide.",
+      "The view has VALID_FROM but no valid-till date."
+    ]
+  },
+  "ACCOUNT_STATISTICS_VIEW": {
+    "use_when": "Use this view for period figures of an account: month-to-date, quarter-to-date and year-to-date average balances, credit and debit turnover, interest capitalized, interest paid and withholding tax. One row for each account and balance date. It is not for the balance of an account now (use ACCOUNT_BALANCES_VIEW) and not for the balance by general ledger account (use ACCOUNT_POSITION_VIEW).",
+    "synonyms": ["average balance", "account turnover", "mtd balance", "ytd interest", "account statistics"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "MTD_BOOKING_DT_AVG_BAL": {"synonyms": ["monthly average balance", "mab"]},
+      "YTD_BOOKING_DT_AVG_BAL": {"synonyms": ["yearly average balance"]},
+      "MTD_CR_TRNVR": {"synonyms": ["credit turnover"]},
+      "MTD_DR_TRNVR": {"synonyms": ["debit turnover"]},
+      "YTD_WHT": {"synonyms": ["withholding tax"]},
+      "YTD_TOTAL_CR_INTEREST_PAID": {"synonyms": ["interest paid to customer"]},
+      "BAL_DT": {"synonyms": ["balance date"]}
+    },
+    "notes_for_analyst": [
+      "BAL_DT is part of the key, so an account has one row for each balance date. The figures are already cumulative (MTD, QTD, YTD), so a sum over many dates is wrong; an analyst must decide the default date filter (for example the latest BAL_DT).",
+      "MTD_CR_MVMNTS and MTD_DR_MVMNTS are described as movement amounts but have the type Integer, so they are probably counts of movements; the turnover amounts are MTD_CR_TRNVR and MTD_DR_TRNVR. An analyst must confirm.",
+      "The descriptions of YTD_BOOKING_DT_AVG_CR_BAL and YTD_BOOKING_DT_AVG_DR_BAL do not say 'average', but the column names do.",
+      "The view has averages by booking date and averages by value date (MTD_AVERAGE_VALUE_DATED_*); an analyst must say which one 'average balance' means.",
+      "The sub id column is named SUB_ACNT_ID here but ACNT_SUB_ID in most other views of this family.",
+      "The view has no account status column."
+    ]
+  },
+  "ACCOUNT_SWEEP_VIEW": {
+    "use_when": "Use this view for the sweep set-up of an account: sweep-in and sweep-out threshold amounts, sweep type, sweep option, priority and the deposit (product, amount, period) that a sweep creates. One row for each account, channel type and link sequence number. It is not for sweep transactions that were posted and not for account balances (use ACCOUNT_BALANCES_VIEW).",
+    "synonyms": ["sweep", "auto sweep", "sweep in", "sweep out", "sweep deposit"],
+    "fields": {
+      "SWEEP_AMOUNT_IN": {"synonyms": ["sweep in threshold"]},
+      "SWEEP_AMOUNT_THRSHLD": {"synonyms": ["sweep out threshold"]},
+      "SWEEP_PRIORITY": {"synonyms": ["priority"]},
+      "DEPOSIT_AMOUNT": {"synonyms": ["sweep deposit amount"]}
+    },
+    "notes_for_analyst": [
+      "SWEEP_AMOUNT and SWEEP_AMOUNT_THRSHLD have the same business name and description ('Sweep-out Threshold Amount'), and so do SWEEP_CURRENCY and SWEEP_CURRENCY_THRSHLD. One pair is probably described wrongly in the input.",
+      "The meaning and values of CHANNEL_TYPE, LNK_SEQ_NUM and SWEEP_TYPE_VAL are not given in the input.",
+      "The description of PERIOD is only 'Period'; it is probably the length of the sweep deposit in PERIOD_UNIT.",
+      "The view has no status and no validity dates, so it is not clear if stopped sweeps are in the view."
+    ]
+  },
+  "ACCOUNT_TRANSACTION_COUNTER_VIEW": {
+    "use_when": "Use this view for transaction limits of an account and their use: for a transaction type and a frequency, the maximum amount and number of transactions allowed and the amount and number already used. One row for each account, transaction type, frequency unit, valid-from date and level, so a filter on TRANSACTION_TYPE_VAL is needed. It is not for the credit limit of an account (use ACCOUNT_BALANCES_VIEW) and not for the transactions themselves.",
+    "synonyms": ["transaction limit", "transaction counter", "daily limit", "limit usage", "number of transactions allowed"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "LIMIT_AMOUNT": {"synonyms": ["maximum amount", "transaction limit"]},
+      "LIMIT_COUNT": {"synonyms": ["maximum number of transactions"]},
+      "UTILIZED_LIMIT_AMOUNT": {"synonyms": ["amount used"]},
+      "UTILIZED_LIMIT_COUNTER": {"synonyms": ["transactions done"]},
+      "FREQUENCY_UNIT_VAL": {"synonyms": ["frequency", "period"]}
+    },
+    "notes_for_analyst": [
+      "The values of TRANSACTION_TYPE_VAL, FREQUENCY_UNIT_VAL, LEVEL_TYPE_VAL and STAT_VAL are not given in the input.",
+      "A default filter on STAT_VAL or on VALID_FROM and VALID_TO (only limits in force) is possible; an analyst must decide.",
+      "The limit can be set at more than one level (LEVEL_TYPE_VAL and LEVEL_ID), so one account can have rows for more than one level.",
+      "The column name FREQUANCY_VALUE is spelled this way in the input.",
+      "The description of STAT_CODE names STATUS_VAL; the column is STAT_VAL."
+    ]
+  },
+  "ACCOUNT_VIEW": {
+    "use_when": "Use this view for the master data of an account: account number, name, product, currency, branch, customer, status, open date, close date and flags such as overdraft allowed or salary account. One row for each account (ACNT_POS_TYPE_VAL, ACNT_POS_ID and ACNT_SUB_ID). It is the main view of this family for counts and lists of accounts. It is not for balance amounts (use ACCOUNT_BALANCES_VIEW or ACCOUNT_POSITION_VIEW) and not for addresses and phone numbers (use ACCOUNT_ADDRESS_VIEW).",
+    "synonyms": ["account", "account details", "account master", "customer account", "account list"],
+    "fields": {
+      "BRANCH_NUMBER": {"description": "Branch number of the account."},
+      "SOURCE_OF_REFERRED_BY": {"description": "Source that referred the account, taken from the column name."},
+      "ADDRESS_LVL_IND": {"description": "Address level indicator of the account."},
+      "CUSTOMER_ADDRESS_VAL": {"description": "Customer address value of the account, expressed as a number."},
+      "CUSTOMER_ADDRESS_CODE": {"description": "Code id used with CUSTOMER_ADDRESS_VAL to get the description from the system codes view."},
+      "RELATIONSHIP_MANAGER": {"description": "Relationship manager linked to the account, held as a number."},
+      "ACCOUNT_NAME": {"pii": true},
+      "PARTY_NAME": {"pii": true, "synonyms": ["customer name", "account owner"]},
+      "GST_NUMBER": {"pii": true, "synonyms": ["tax number"]},
+      "FIRST_NAME_ON_ADDON_CARD": {"pii": true},
+      "LAST_NAME_ON_ADDON_CARD": {"pii": true},
+      "ACCOUNT_REF": {"synonyms": ["account number"]},
+      "PARTY_ID": {"synonyms": ["customer number", "cif"]},
+      "ACCOUNT_PRODUCT": {"synonyms": ["product name", "product"]},
+      "ACCOUNT_STATUS_VAL": {"synonyms": ["account status"]},
+      "BUSINESS_STATUS_VAL": {"synonyms": ["business status", "dormant status"]},
+      "ACCOUNT_OPEN_DATE": {"synonyms": ["opening date", "opened on"]},
+      "ACCOUNT_CLOSE_DATE": {"synonyms": ["closing date", "closed on"]},
+      "BRANCH_CODE": {"synonyms": ["branch", "branch number"]},
+      "OD_ALLOWED": {"synonyms": ["overdraft allowed"]},
+      "NPA_STATUS_VAL": {"synonyms": ["npa status", "asset classification"]},
+      "LAST_CSTMR_INTD_TXN_DT": {"synonyms": ["last customer transaction date"]},
+      "ACCOUNT_MANAGER": {"synonyms": ["account officer"]}
+    },
+    "notes_for_analyst": [
+      "The view has two status columns. ACCOUNT_STATUS_VAL has 1 = Onhold, 2 = Active, 7 = Inactive 'etc.' and BUSINESS_STATUS_VAL has 11 = Active, 8 = Inactive, 6 = Dormant 'etc.'. Closed accounts are probably left out by one of them or by ACCOUNT_CLOSE_DATE; an analyst must decide the default filter and which column 'active account' means. The input gives no value for 'closed'.",
+      "The view holds customer accounts and internal (general ledger) accounts: PRODUCT_TYPE_VAL has 34 = cash accounts, 37 = Internal Accounts, 221 = Term deposit account 'etc.'. A default filter to leave out internal accounts is possible; an analyst must decide.",
+      "ACCOUNT_TYPE_VAL has the type String while the other *_VAL columns are Integer.",
+      "Six attributes have no business name and no description in the input (BRANCH_NUMBER, SOURCE_OF_REFERRED_BY, ADDRESS_LVL_IND, CUSTOMER_ADDRESS_VAL, CUSTOMER_ADDRESS_CODE, RELATIONSHIP_MANAGER). Their descriptions here are made from the column names only and must be checked.",
+      "Possible doubles: BRANCH_CODE and BRANCH_NUMBER; STATUS_CHANGE_DATE and STATUS_CHANGED_ON; ACCOUNT_MANAGER and RELATIONSHIP_MANAGER; STMNT_FREQENCY and STMNT_FREQENCY_VAL. The input does not say how they differ.",
+      "ACCOUNT_NAME is marked as personal data because its description says it is mostly the name of the customer. ACCOUNT_NICK_NAME is not marked; an analyst must decide.",
+      "The description of ENTITY_ID gives one fixed bank id value.",
+      "The description of INTEREST_COMPUTATION_METHOD_VAL gives 1 = Daily Value Balance and 9 = Cr Minimum Monthly Balance and Dr Daily Value Balance; the rest of that text is not clear.",
+      "The column names SALARTY_ACCOUNT_FLAG, ACCOUNT_OPEND_USERID and STMNT_FREQENCY are spelled this way in the input."
+    ]
+  },
+  "ACCOUNT_WAVIER_CHARGES_VIEW": {
+    "use_when": "Use this view to see if a charge item applies to an account or not (Yes or No), that is, which charges are waived for an account. One row for each account number, level id and applicability id. It is not for the charge amounts that were applied (use ACCOUNT_PRICING_VIEW).",
+    "synonyms": ["charge waiver", "waived charges", "fee waiver", "charge applicability"],
+    "fields": {
+      "CHARGE_ITEM_VAL": {"synonyms": ["charge item", "fee item"]},
+      "APPLICABILITY": {"synonyms": ["charge applies"]}
+    },
+    "notes_for_analyst": [
+      "The purpose is partly a guess from the view name ('WAVIER' is probably 'waiver'). The input does not say if APPLICABILITY = No means that the charge is waived; an analyst must confirm.",
+      "The key uses ACCOUNT_REF (the account number), not ACNT_POS_ID and ACNT_POS_TYPE_VAL as the other views do. Join to other views on ACCOUNT_REF.",
+      "The meaning of LVL_ID and APCBLTY_ID is not given in the input, and the values of CHARGE_ITEM_VAL are not given."
+    ]
+  },
+  "CASH_BLOCKS_VIEW": {
+    "use_when": "Use this view for the single blocks (holds) placed on the balance of an account: blocked amount, purpose, reason, status and valid-from and valid-till dates. One row for each account and block reference. It is not for the total blocked amount of an account (use BLOCKED_AMOUNT of ACCOUNT_BALANCES_VIEW).",
+    "synonyms": ["cash block", "amount block", "hold on account", "lien", "blocked funds"],
+    "fields": {
+      "DM_LSTUPDDT": {"description": "Date on which the cash block record was last updated."},
+      "BLOCKED_AMOUNT": {"synonyms": ["block amount", "hold amount", "lien amount"]},
+      "BLOCK_REASON": {"synonyms": ["reason for hold"]},
+      "BLOCK_STATUS_VAL": {"synonyms": ["block status"]},
+      "UMN_NO": {"synonyms": ["block reference number"]}
+    },
+    "notes_for_analyst": [
+      "Released and expired blocks are probably in the view too. A default filter on BLOCK_STATUS_VAL or on BLOCK_VALID_TILL (only blocks in force) is possible; an analyst must decide. The values of BLOCK_STATUS_VAL and BLOCK_PURPOSE_VAL are not given.",
+      "DM_LSTUPDDT has no business name and no description in the input; its description here is made from the column name and must be checked.",
+      "The view has both ACNT_SUB_ID and SUB_ACNT_ID, and both BLOCK_REFERENCE and UMN_NO (cash block reference number); the input does not say how they differ.",
+      "The input does not explain the short form UMN."
+    ]
+  },
+  "NOMINEE_VIEW": {
+    "use_when": "Use this view for the nominees of an account and their guardians: nominee name, date of birth, relationship, share in percent, address and contact number, and the same details of the guardian. One row for each account, relationship id and nominee or guardian id. It is not for joint owners and other customers related to an account (use ACCOUNT_RELATIONS_VIEW) and not for the address of the account itself (use ACCOUNT_ADDRESS_VIEW).",
+    "synonyms": ["nominee", "nomination", "beneficiary", "guardian"],
+    "fields": {
+      "NOMINEE_NAME": {"pii": true},
+      "DATE_OF_BIRTH": {"pii": true, "synonyms": ["nominee date of birth", "dob"]},
+      "NOMINEE_PIN_CODE": {"pii": true},
+      "NOMINEE_ADDRESS_LINE1": {"pii": true},
+      "NOMINEE_ADDRESS_LINE2": {"pii": true},
+      "NOMINEE_ADDRESS_LINE3": {"pii": true},
+      "NOMINEE_STATE": {"pii": true},
+      "NOMINEE_COUNTRY": {"pii": true},
+      "NOMINEE_CONTACT_NUMBER": {"pii": true, "synonyms": ["nominee phone"]},
+      "CUSTOMER_NAME": {"pii": true},
+      "GUARDIAN_NAME": {"pii": true},
+      "GUARDIAN_ADDRESS_LINE1": {"pii": true},
+      "GUARDIAN_ADDRESS_LINE2": {"pii": true},
+      "GUARDIAN_ADDRESS_LINE3": {"pii": true},
+      "GUARDIAN_CITY": {"pii": true},
+      "GUARDIAN_STATE": {"pii": true},
+      "GUARDIAN_COUNTRY": {"pii": true},
+      "GUARDIAN_PIN_CODE": {"pii": true},
+      "GUARDIAN_CONTACT_NUMBER": {"pii": true, "synonyms": ["guardian phone"]},
+      "PERCENT": {"synonyms": ["nominee share", "share percentage"]},
+      "NOMINEE_RELATIONSHIP_TYPE_VAL": {"synonyms": ["relationship with nominee"]}
+    },
+    "notes_for_analyst": [
+      "The descriptions of NOMINEE_REFERENCE and GUARDIAN_REFERENCE are the same text as PARTY_ID (customer number); they are probably the customer numbers of the nominee and of the guardian when these are customers. An analyst must confirm.",
+      "The description of ACCOUNT_TYPE_VAL is the same text as ACNT_POS_TYPE_VAL; this is probably a copy error. ACCOUNT_TYPE_VAL is in the primary key and ACNT_POS_TYPE_VAL is not.",
+      "The view has VALID_TILL but no valid-from date and no status. A default filter on VALID_TILL (only nominations in force) is possible; an analyst must decide.",
+      "The view has no nominee city column, but it has GUARDIAN_CITY.",
+      "The values of PURPOSE and NOMINEE_RELATIONSHIP_TYPE_VAL are not given in the input."
+    ]
+  },
+  "NOTES_EXCHANGE_VIEW": {
+    "use_when": "Use this view for requests to exchange bank notes: request amount and currency, requested date, denominations given in and out, and the name, identity document and mobile number of the applicant. One row for each exchange transaction (TXN_ID and TXN_REFRENCE). It holds no account number, so it is not for account data (use ACCOUNT_VIEW) and it does not join to the other views of this family by an account key.",
+    "synonyms": ["note exchange", "currency note exchange", "damaged notes", "denomination exchange"],
+    "fields": {
+      "APPLICANT_NAME": {"pii": true},
+      "NAME_IN_ENGLISH": {"pii": true},
+      "ID_REF": {"pii": true, "synonyms": ["id number", "identity document number"]},
+      "MOBILE_NUMBER": {"pii": true, "synonyms": ["mobile", "phone number"]},
+      "REQUEST_AMOUNT": {"synonyms": ["exchange amount"]},
+      "REQUESTED_DATE": {"synonyms": ["exchange date"]}
+    },
+    "notes_for_analyst": [
+      "The purpose of this view is not clear from the input. It is taken from the view name and from columns such as DENOMINATION, DENOM_IN, DENOM_OUT and EXCHANGE_DAMAGED_VAL; most descriptions only repeat the column name.",
+      "The view has no account columns; the only link to other views is PARTY_ID. It is not clear why the view is in the ACCOUNT family.",
+      "The key is TXN_ID and TXN_REFRENCE, but the view has a DENOMINATION column, so one exchange probably has one row for each denomination. If so, the key given in the input is not unique and a sum of REQUEST_AMOUNT will count an exchange many times. An analyst must check.",
+      "The description of LAST_MODIFIED_DATE says 'account last modified date', which is probably a copy error.",
+      "ISSUE_DATE, ID_EXPIRY_DATE, ISS_CNTRY, GENDER and KYC_REFERENCE describe the identity of the applicant; they are not marked as personal data here, and an analyst must decide.",
+      "The values of EXCHANGE_DAMAGED_VAL, ID_TYPE_VAL, INSTRUCTION_SOURCE_VAL, DNMNTN_TYP and GENDER are not given."
+    ]
+  },
+  "REPORT_SUBSCRIPTION_VIEW": {
+    "use_when": "Use this view for the reports that an account is subscribed to: report, frequency, language, validity dates and the e-mail id to which the report is sent. One row for each account and subscription id. It is not for the statement frequency and last statement date of an account (use ACCOUNT_VIEW) and not for the contact details of an account (use ACCOUNT_ADDRESS_VIEW).",
+    "synonyms": ["report subscription", "statement subscription", "e-statement", "report delivery"],
+    "fields": {
+      "ACCOUNT_SUB_ID": {"description": "Account sub id, which with ACNT_POS_TYPE and ACNT_POS_ID identifies the account."},
+      "SUBSCRIPTION_ID": {"description": "Id of the report subscription."},
+      "APPLICABILITY_CODE": {"description": "Code id used with APPLICABILITY_VAL to get the description from the system codes view."},
+      "FREQUENCY_VAL": {"description": "Frequency of the report, expressed as a number."},
+      "FREQUENCY_CODE": {"description": "Code id used with FREQUENCY_VAL to get the description from the system codes view."},
+      "ADDRESS_REFERENCE_CODE": {"description": "Code id used with ADDRESS_REFERENCE_VAL to get the description from the system codes view."},
+      "LANGUAGE_VAL": {"description": "Language of the report, expressed as a number."},
+      "LANGUAGE_CODE": {"description": "Code id used with LANGUAGE_VAL to get the description from the system codes view."},
+      "E_MAIL": {"pii": true, "synonyms": ["email"]},
+      "E_ID": {"pii": true, "synonyms": ["email id"]},
+      "REPORT_NAME": {"synonyms": ["report"]}
+    },
+    "notes_for_analyst": [
+      "The purpose of this view is not fully clear from the input: only ACCOUNT_REF has a business name, and eight attributes have no description. The descriptions added here are made from the column names only and must be checked.",
+      "REPORT_NAME has the type Integer, so it is probably a report id or code and not the name as text.",
+      "E_MAIL and E_ID are both described as an e-mail; the input does not say how they differ.",
+      "The view has ACCOUNT_REF and ACCOUNT_REFERENCE; the input does not say how they differ.",
+      "The key columns are named ACNT_POS_TYPE and ACCOUNT_SUB_ID here, but ACNT_POS_TYPE_VAL and ACNT_SUB_ID in most other views of this family.",
+      "START_TIME and END_TIME have the type Integer; their unit is not given.",
+      "A default filter on VALID_FROM and VALID_TILL (only subscriptions in force) is possible; an analyst must decide."
+    ]
+  }
+}

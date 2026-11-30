@@ -1,0 +1,3490 @@
+{
+ "generated": "2026-11-30",
+ "evidence": "spec response schemas, checked against real GET responses of the demo bank (customer 146020, account 101123400113666) saved in api_samples/. real_data per column: seen = a value was in the real response; null = the field is there but empty; missing = not in the real response; not checked = no sample",
+ "source_format": "<operationId>.<json path>; $request.path.x means a request parameter",
+ "views": {
+  "ACCOUNT_VIEW": {
+   "why_chosen": "Family ACCOUNT. One row for each account (key: pos type, pos id, sub id); 101 columns of master data.",
+   "operations": [
+    {
+     "operationId": "AMET0319FetchAcntLstUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/list",
+     "required_parameters": "CustomerID or IdentifierValue or AccountReference (the spec says optional; the real API answers HTTP 400 without one); pageNum, pageSize optional"
+    },
+    {
+     "operationId": "RSTETViewAcntActv_POSTUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/view",
+     "required_parameters": "accountReference (query, required). Real data: HTTP 400 NO_DATA_FOUND for the demo account, HTTP 200 for another account of the same customer"
+    },
+    {
+     "operationId": "AMET2020GetAcntDetails_wrapperUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    },
+    {
+     "operationId": "AMET0395GetAcntUsrBlncsUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/balanceList",
+     "required_parameters": "CustomerID (query, required); pageNum, pageSize, balanceOnDate optional"
+    },
+    {
+     "operationId": "AMETGetAccountDetails_POSTUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/enterpriseaccountdetails",
+     "required_parameters": "AccountReference (query, required)"
+    },
+    {
+     "operationId": "CBPETGetAccountDetailsUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/details/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    },
+    {
+     "operationId": "AMET0316GetAcntDtlsW_POSTUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/accountManagement/account/accountRelations/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    }
+   ],
+   "counts": {
+    "sure": 19,
+    "likely": 10,
+    "guess": 11,
+    "none": 61
+   },
+   "primary_key": [
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "confidence": "sure"
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posNum",
+     "confidence": "sure"
+    },
+    {
+     "column": "ACNT_SUB_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].subaccountId",
+     "confidence": "likely"
+    }
+   ],
+   "key_columns_without_sure_or_likely_source": [],
+   "code_pairs": [
+    {
+     "value_column": "ACCOUNT_TYPE_VAL",
+     "code_column": "ACCOUNT_TYPE_CODE",
+     "value_source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].accountEntityType",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "ACCOUNT_USAGE_VAL",
+     "code_column": "ACCOUNT_USAGE_CODE",
+     "value_source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].accountUsage",
+     "code_id_from_api": true,
+     "system_code_name": "d_AccUsage"
+    },
+    {
+     "value_column": "ACCOUNT_STATUS_VAL",
+     "code_column": "ACCOUNT_STATUS_CODE",
+     "value_source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].status",
+     "code_id_from_api": true,
+     "system_code_name": "d_AccStat"
+    },
+    {
+     "value_column": "PRODUCT_TYPE_VAL",
+     "code_column": "PRODUCT_TYPE_CODE",
+     "value_source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumnetType",
+     "code_id_from_api": true,
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "BUSINESS_STATUS_VAL",
+     "code_column": "BUSINESS_STATUS_CODE",
+     "value_source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].bussinessStatus",
+     "code_id_from_api": true,
+     "system_code_name": "d_BsnsStats"
+    },
+    {
+     "value_column": "ACCOUNT_OPENED_CHANNEL_VAL",
+     "code_column": "ACCOUNT_OPENED_CHANNEL_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "INTEREST_COMPUTATION_METHOD_VAL",
+     "code_column": "INTEREST_COMPUTATION_METHOD_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "STMNT_FREQENCY_VAL",
+     "code_column": "STMNT_FREQENCY_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "NPA_STATUS_VAL",
+     "code_column": "NPA_STATUS_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "SOURCE_OF_ACCOUNT_VAL",
+     "code_column": "SOURCE_OF_ACCOUNT_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "FA_CLASSIFICATION_VAL",
+     "code_column": "FA_CLASSIFICATION_CODE",
+     "value_source": "RSTETViewAcntActv_POSTUsingGET.account.faClassification",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "REF_POS_TYPE_VAL",
+     "code_column": "REF_POS_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "ACNT_POS_TYPE_VAL",
+     "code_column": "ACNT_POS_TYPE_CODE",
+     "value_source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "code_id_from_api": true,
+     "system_code_name": "d_PosTyp"
+    },
+    {
+     "value_column": "REASON_REQUIRED_VAL",
+     "code_column": "REASON_REQUIRED_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "RESTRICTED_ACCESS_VAL",
+     "code_column": "RESTRICTED_ACCESS_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CUSTOMER_ADDRESS_VAL",
+     "code_column": "CUSTOMER_ADDRESS_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    }
+   ],
+   "columns": [
+    {
+     "column": "ACCOUNT_BBAN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_IBAN",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].ibanNumber",
+     "confidence": "sure",
+     "note": "In the demo data it holds the same value as the account reference.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].instrumentId",
+     "confidence": "sure",
+     "note": "Real data: LIST.instrumentId (5237) = ADDR.instrumentId = VIEW.instrmntId = BAL.productId. LIST.productId is another number (1037). Which one the EDL wants is open. Owner confirmed 2026-11-30: PRODUCT_ID is the instrument id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BSPL_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].bsplcodeid",
+     "confidence": "likely",
+     "note": "Real value '100007'; null for some accounts.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_TYPE_VAL",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].accountEntityType",
+     "confidence": "likely",
+     "note": "Real values 40 (savings) and 48 (current); the same as ADDR.typeOfAccount and BAL.accountType.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for ACCOUNT_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_REF",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].accountReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_NAME",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.accountName",
+     "confidence": "sure",
+     "note": "BAL.accountName is null in the real data.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_USAGE_VAL",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].accountUsage",
+     "confidence": "sure",
+     "note": "Domain d_AccUsage. Returned as text ('1').",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_USAGE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACCOUNT_USAGE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_AccUsage. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_PRODUCT",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].instrumentShortName",
+     "confidence": "sure",
+     "note": "Real value 'A_Basic_Account'.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_CURRENCY",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_STATUS_VAL",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].status",
+     "confidence": "sure",
+     "note": "Domain d_AccStat. Real values 1, 2, 4, 16; LIST.statusDescription gives the text.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACCOUNT_STATUS_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_AccStat. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_TYPE_VAL",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumnetType",
+     "confidence": "sure",
+     "note": "Domain d_InstrTyp; real value 34. The field name is spelled instrumnetType. BAL.instrumentType returns 1 in real data, so it is not this value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for PRODUCT_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_InstrTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BSPL_CODE_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].customerReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].accountHolderName",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].entityCode",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "USER_BRANCH_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "USER_BRANCH_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_STATUS_VAL",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].bussinessStatus",
+     "confidence": "sure",
+     "note": "Domain d_BsnsStats. Real values 11 and 23. The field name is spelled bussinessStatus.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for BUSINESS_STATUS_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_BsnsStats. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TAX_APPLICABILITY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEGATIVE_CREDT_APPL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NETTING_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SUSPEND_INT_APLCTN_FLG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OD_ALLOWED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "POOLING_PARTICIPANT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SALARTY_ACCOUNT_FLAG",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.accountSubType",
+     "confidence": "guess",
+     "note": "Derived from the sub type, not a yes/no field. BASIC.accountSubType is text ('CurrentAccount') in real data, not a code as the spec says.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CARD_LINKED_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHEQUEBOOK_ALLOWED",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].chequeBookAllowed",
+     "confidence": "sure",
+     "note": "1 yes, 2 no.",
+     "real_data": "seen"
+    },
+    {
+     "column": "OFFSET_IND",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CHANGE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_OPEN_DATE",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].openingDate",
+     "confidence": "sure",
+     "note": "Format YYYYMMDD. The view account operation returns the same date with a time (YYYYMMDDHHMMSS).",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_CLOSE_DATE",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.closingDate",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "LAST_CREDIT_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_CREDIT_INT_DATE",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.nextInterestApplicationDate",
+     "confidence": "guess",
+     "note": "The API has one next interest date and does not say credit or debit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_DEBIT_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_DEBIT_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_PENAL_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_PENAL_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DORMANT_STATUS_CHANGED_ON",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CHANGED_ON",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_OPEND_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_OPENED_CHANNEL_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_OPENED_CHANNEL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for ACCOUNT_OPENED_CHANNEL_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_PORTFOLIONUMBER",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].portfolioId",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "OLD_ACCOUNT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_MANAGER",
+     "source": "AMETGetAccountDetails_POSTUsingGET.accountDetailsForEnterpriseChannel.rm",
+     "confidence": "guess",
+     "note": "rm is the relation manager; it is 0 for the demo account.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_BOOK_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_APPLICABLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_COMPUTATION_METHOD_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_COMPUTATION_METHOD_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for INTEREST_COMPUTATION_METHOD_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "TAX_CNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FEE_PCKG_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CREDIT_RISK_RATING",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_STATEMENT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STMNT_FREQENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STMNT_FREQENCY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STMNT_FREQENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for STMNT_FREQENCY_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "NPA_STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NPA_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for NPA_STATUS_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "GROUP_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].groupId",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SOURCE_OF_ACCOUNT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_OF_ACCOUNT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for SOURCE_OF_ACCOUNT_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNAL_REFERENCE_1",
+     "source": "RSTETViewAcntActv_POSTUsingGET.account.externalReferenceNum",
+     "confidence": "likely",
+     "note": "Real data: it holds the account number, as the EDL text says. The view account operation fails for some accounts; then use the account reference.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "confidence": "sure",
+     "note": "Real data: the mandate history row of the account relations operation gives posNum 101850, posType 1, subaccountId 1 for the demo account. The basic details operation gives the same pair as accountSchema.secondaryIdentification = '1-101850' (pos type, dash, pos id). The view account operation gives account.pos_Id, but it answered HTTP 400 for the demo account and 200 for another one. ADDR.accountType and LIST.accountType give the same value (1).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posNum",
+     "confidence": "sure",
+     "note": "Real data: the mandate history row of the account relations operation gives posNum 101850, posType 1, subaccountId 1 for the demo account. The basic details operation gives the same pair as accountSchema.secondaryIdentification = '1-101850' (pos type, dash, pos id). The view account operation gives account.pos_Id, but it answered HTTP 400 for the demo account and 200 for another one.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_SUB_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].subaccountId",
+     "confidence": "sure",
+     "note": "Real data: subaccountId = 1 in the mandate history row of the demo account. No other operation returns a sub account id, and it is not known if every account has a mandate history row. Ask whether 1 is right for all customer accounts. Owner confirmed 2026-11-30: always 1; every account has the mandate-history row.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].lastUpdateDate",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "FA_CLASSIFICATION_VAL",
+     "source": "RSTETViewAcntActv_POSTUsingGET.account.faClassification",
+     "confidence": "likely",
+     "note": "For general ledger and nostro accounts. Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "FA_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for FA_CLASSIFICATION_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "LAST_CSTMR_INTD_TXN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_POS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REF_POS_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "BSPL_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CNTR_BOOK_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACNT_POS_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_PosTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REASON_REQUIRED_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REASON_REQUIRED_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REASON_REQUIRED_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "GST_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_NICK_NAME",
+     "source": "CBPETGetAccountDetailsUsingGET.accountDetail.account.nickName",
+     "confidence": "sure",
+     "note": "LIST.shortName holds the same value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ADD_ON_CARD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FIRST_NAME_ON_ADDON_CARD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_NAME_ON_ADDON_CARD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SELLER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RESTRICTED_ACCESS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RESTRICTED_ACCESS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for RESTRICTED_ACCESS_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "NEGATIVE_BALANCE_BSPL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_NUMBER",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchId",
+     "confidence": "guess",
+     "note": "No description in the workbook; assumed the same as BRANCH_CODE.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SOURCE_OF_REFERRED_BY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LVL_IND",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.accountAddressDescription",
+     "confidence": "guess",
+     "note": "No description in the workbook. Real value 'Customer Level Address'.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUSTOMER_ADDRESS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUSTOMER_ADDRESS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CUSTOMER_ADDRESS_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "RELATIONSHIP_MANAGER",
+     "source": "AMETGetAccountDetails_POSTUsingGET.accountDetailsForEnterpriseChannel.rm",
+     "confidence": "likely",
+     "note": "0 for the demo account.",
+     "real_data": "seen"
+    }
+   ],
+   "counts_after_owner_answers": {
+    "none": 61,
+    "sure": 21,
+    "likely": 13,
+    "guess": 6
+   }
+  },
+  "ACCOUNT_BALANCES_VIEW": {
+   "why_chosen": "Family ACCOUNT. The only view with total, available and blocked balance for each account.",
+   "operations": [
+    {
+     "operationId": "AMET0395GetAcntUsrBlncsUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/balanceList",
+     "required_parameters": "CustomerID (query, required); pageNum, pageSize, balanceOnDate optional"
+    },
+    {
+     "operationId": "AMET2020GetAcntDetails_wrapperUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    },
+    {
+     "operationId": "AMET0316GetAcntDtlsW_POSTUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/accountManagement/account/accountRelations/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    },
+    {
+     "operationId": "AMET0319FetchAcntLstUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/list",
+     "required_parameters": "CustomerID or IdentifierValue or AccountReference (the spec says optional; the real API answers HTTP 400 without one); pageNum, pageSize optional"
+    },
+    {
+     "operationId": "CBPETGetAccountBalanceUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/balanceDetails/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    }
+   ],
+   "counts": {
+    "sure": 11,
+    "likely": 4,
+    "guess": 5,
+    "none": 6
+   },
+   "primary_key": [
+    {
+     "column": "ACNT_POS_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posNum",
+     "confidence": "sure"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "confidence": "sure"
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].subaccountId",
+     "confidence": "likely"
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].customerReference",
+     "confidence": "sure"
+    }
+   ],
+   "key_columns_without_sure_or_likely_source": [],
+   "code_pairs": [
+    {
+     "value_column": "ACNT_POS_TYPE_VAL",
+     "code_column": "ACNT_POS_TYPE_CODE",
+     "value_source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "code_id_from_api": true,
+     "system_code_name": "d_PosTyp"
+    }
+   ],
+   "columns": [
+    {
+     "column": "ACCOUNT_REF",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].accountReference",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_BBAN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_IBAN",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].iban",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posNum",
+     "confidence": "sure",
+     "note": "Real data: the mandate history row of the account relations operation gives posNum 101850, posType 1, subaccountId 1 for the demo account. The basic details operation gives the same pair as accountSchema.secondaryIdentification = '1-101850' (pos type, dash, pos id). The view account operation gives account.pos_Id, but it answered HTTP 400 for the demo account and 200 for another one. The balance operations do not return it; one extra call for each account.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "confidence": "sure",
+     "note": "ADDR.accountType gives the same value (1).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].subaccountId",
+     "confidence": "sure",
+     "note": "Real data: subaccountId = 1 in the mandate history row of the demo account. No other operation returns a sub account id, and it is not known if every account has a mandate history row. Ask whether 1 is right for all customer accounts. Owner confirmed 2026-11-30: always 1; every account has the mandate-history row.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LIMIT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "AMET0319FetchAcntLstUsingGET.customerAccountList[].entityCode",
+     "confidence": "sure",
+     "note": "Joined on the account reference; also the entity header of the request.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].customerReference",
+     "confidence": "sure",
+     "note": "Primary owner of the account.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].accountHolderName",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TOTAL_BALANCE",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].currentBalance",
+     "confidence": "likely",
+     "note": "Ledger balance. Real data: ENT.totalBalance is the available balance (ledger + limit - block), not the ledger balance.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BLOCKED_AMOUNT",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].blockAmount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SANCTIONED_LIMIT",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].limitAmount",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "UTILIZED_LIMIT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AVAILABLE_BALANCE",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].availableBalance",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CURRENT_DR_BALANCE",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].currentBalance",
+     "confidence": "guess",
+     "note": "Derived: the ledger balance when it is negative (seen: -6011.0).",
+     "real_data": "seen"
+    },
+    {
+     "column": "AVAILABLE_LIMIT",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.effectiveLimit",
+     "confidence": "guess",
+     "note": "Real data: equal to the available balance, so it may not be the unused limit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCRUED_INTEREST",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.accruedInterest",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "BALANCE_DATE",
+     "source": "CBPETGetAccountBalanceUsingGET.accountBalanceDetails.balance.dateTime",
+     "confidence": "guess",
+     "note": "BAL.creationDate is null in real data. The balance details operation returns dateTime ('20261130', the calendar date of the call); this field is not in the spec.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchId",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CURRENCY",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CAPITALIZED_DR_INTRST",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CAPITALIZED_CR_INTRST",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LIMIT_CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACNT_POS_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_PosTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": "AMET0395GetAcntUsrBlncsUsingGET.accountBalanceList[].lastUpdateDate",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    }
+   ],
+   "counts_after_owner_answers": {
+    "sure": 12,
+    "none": 6,
+    "likely": 4,
+    "guess": 4
+   }
+  },
+  "MOVEMENT_VIEW": {
+   "why_chosen": "Family MOVEMENT. One row for each posting on an account (amount, debit/credit flag, dates, narration). The RETAIL_TRANSACTION views hold one transaction type each (transfers, cards, banker cheques), so they are not the main view.",
+   "operations": [
+    {
+     "operationId": "AMET8290AcntBalStatmntUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/CASATransactions/{accountReference}",
+     "required_parameters": "accountReference (path), balanceType, fromDate, toDate (query, YYYYMMDD) required; pageNum, pageSize optional. The dates are bank dates: the demo rows are in 2030 and 2031"
+    },
+    {
+     "operationId": "CBCET2001CalcRNGBalUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/transactionHistory/{accountReference}",
+     "required_parameters": "accountReference (path, required); fromDate, toDate, pageNum, pageSize optional"
+    },
+    {
+     "operationId": "AMET2020GetAcntDetails_wrapperUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    },
+    {
+     "operationId": "AMET0316GetAcntDtlsW_POSTUsingGET",
+     "method": "GET",
+     "path": "/accountManagement/accountManagement/account/accountRelations/{accountReference}",
+     "required_parameters": "accountReference (path, required)"
+    }
+   ],
+   "counts": {
+    "sure": 13,
+    "likely": 7,
+    "guess": 10,
+    "none": 33
+   },
+   "primary_key": [
+    {
+     "column": "MOVEMENT_ID",
+     "source": null,
+     "confidence": "none"
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "CBCET2001CalcRNGBalUsingGET.transactionHistory[].entityCode",
+     "confidence": "sure"
+    }
+   ],
+   "key_columns_without_sure_or_likely_source": [
+    "MOVEMENT_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "code_column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "value_source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumnetType",
+     "code_id_from_api": true,
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "TXN_POS_TYPE_VAL",
+     "code_column": "TXN_POS_TYPE_CODE",
+     "value_source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionType",
+     "code_id_from_api": true,
+     "system_code_name": "d_PosTyp"
+    },
+    {
+     "value_column": "ACNT_POS_TYPE_VAL",
+     "code_column": "ACNT_POS_TYPE_CODE",
+     "value_source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "code_id_from_api": true,
+     "system_code_name": "d_PosTyp"
+    },
+    {
+     "value_column": "REVERSAL_TXN_POS_TYPE",
+     "code_column": "REVERSAL_TXN_POS_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "TXN_COMPONENT_TYPE_VAL",
+     "code_column": "TXN_COMPONENT_TYPE_CODE",
+     "value_source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].componentType",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "PRODUCT_CODE",
+     "code_column": "PRODUCT_CODE_CD",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "REVERSAL_INDICATOR_VAL",
+     "code_column": "REVERSAL_INDICATOR_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "ORDERING_SYSTEM_VAL",
+     "code_column": "ORDER_SYSTEM_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CHANNEL_TYPE_VAL",
+     "code_column": "CHANNEL_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    }
+   ],
+   "columns": [
+    {
+     "column": "ACCOUNT_REF",
+     "source": "AMET8290AcntBalStatmntUsingGET.$request.path.accountReference",
+     "confidence": "sure",
+     "note": "The account the statement was asked for.",
+     "real_data": "not checked"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_ID",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumentId",
+     "confidence": "sure",
+     "note": "From the account, joined on the account reference.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumnetType",
+     "confidence": "sure",
+     "note": "Domain d_InstrTyp; real value 34.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACCOUNT_INSTRUMENT_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_InstrTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "TXN_POS_ID",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionId",
+     "confidence": "sure",
+     "note": "Real data: transactionRef is '271-10167' = transaction type, dash, transaction id, the same pattern as the account pos type and pos id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionType",
+     "confidence": "sure",
+     "note": "Domain d_PosTyp; real value 271.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for TXN_POS_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_PosTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_EVENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].subaccountId",
+     "confidence": "sure",
+     "note": "Real data: subaccountId = 1 in the mandate history row of the demo account. No other operation returns a sub account id, and it is not known if every account has a mandate history row. Ask whether 1 is right for all customer accounts. Owner confirmed 2026-11-30: always 1; every account has the mandate-history row.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posNum",
+     "confidence": "sure",
+     "note": "Real data: the mandate history row of the account relations operation gives posNum 101850, posType 1, subaccountId 1 for the demo account. The basic details operation gives the same pair as accountSchema.secondaryIdentification = '1-101850' (pos type, dash, pos id). The view account operation gives account.pos_Id, but it answered HTTP 400 for the demo account and 200 for another one.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "AMET0316GetAcntDtlsW_POSTUsingGET.mandateHistoryMultirow[].posType",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for ACNT_POS_TYPE_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_PosTyp. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_DESCRIPTION",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].description",
+     "confidence": "likely",
+     "note": "Real value 'TREV 271-10167:Loan Repayment Reversal'.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNTG_ENTRY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].debitCreditFlag",
+     "confidence": "sure",
+     "note": "1 credit, 2 debit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_AMT",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].amount",
+     "confidence": "sure",
+     "note": "The history operation returns the same value as movementAmount.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_CRNCY",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].currency",
+     "confidence": "likely",
+     "note": "The history operation calls it accountCurrency.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BASE_CRNCY_EQVLNT_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASE_CRNCY_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRADE_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].valueDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNTING_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].accountingDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_GEN_DT",
+     "source": "CBCET2001CalcRNGBalUsingGET.transactionHistory[].transactionDateTime",
+     "confidence": "likely",
+     "note": "Real value '20240422110028': the calendar date and time of the posting (the bank date of the same row is 20310901).",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_GEN_TM",
+     "source": "CBCET2001CalcRNGBalUsingGET.transactionHistory[].transactionDateTime",
+     "confidence": "likely",
+     "note": "The time part. STM.bookingTime (called Movement Generation Time in the spec) is null in every real row.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FUNDING_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUSTOMER_REFERENE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REVERSAL_TXN_POS_TYPE. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].componentType",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for TXN_COMPONENT_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "TXN_NARRATION",
+     "source": "CBCET2001CalcRNGBalUsingGET.transactionHistory[].transactionDescription",
+     "confidence": "guess",
+     "note": "The API has one description (the same text as STM.description); the EDL has a description and a narration.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "CBCET2001CalcRNGBalUsingGET.transactionHistory[].entityCode",
+     "confidence": "sure",
+     "note": "Also the entity header sent with the request.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.instrumentId",
+     "confidence": "sure",
+     "note": "From the account. Owner confirmed 2026-11-30: PRODUCT_ID is the instrument id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchId",
+     "confidence": "guess",
+     "note": "The branch of the account, not of the movement.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchName",
+     "confidence": "guess",
+     "note": "The branch of the account, not of the movement.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE_CD",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for PRODUCT_CODE. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "TXN_AUTH_USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REVERSAL_INDICATOR_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_MOVEMENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_REASON",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUST_EXCHANGE_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDERING_SYSTEM_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDER_SYSTEM_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for ORDERING_SYSTEM_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "RECONCELIATION_REF",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].reconciliationReferenceId",
+     "confidence": "guess",
+     "note": "Real data: every row holds the account number here, so it is probably not a reconciliation reference.",
+     "real_data": "seen"
+    },
+    {
+     "column": "WITHDRAW_EXCEMPTION_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASH_INDICATOR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_CHANNEL",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionSource",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRTN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLASSIFICATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].debitCreditFlag",
+     "confidence": "likely",
+     "note": "Domain d_CrDrFlg.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_ID",
+     "source": "AMET8290AcntBalStatmntUsingGET.casaBalanceStatement[].transactionRef",
+     "confidence": "likely",
+     "note": "Real value '271-10167'.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_EVENT_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INITIATE_BRANCH_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CHANNEL_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ],
+   "counts_after_owner_answers": {
+    "sure": 15,
+    "likely": 9,
+    "none": 33,
+    "guess": 6
+   }
+  },
+  "PARTY_VIEW": {
+   "why_chosen": "Family CUSTOMER_PARTY. One row for each party (key: PARTY_ID); 184 columns of master data.",
+   "operations": [
+    {
+     "operationId": "CBPET0105BPQBEUsingGET",
+     "method": "GET",
+     "path": "/customerManagement/customer/list/{customerCategory}",
+     "required_parameters": "customerCategory (path, required: 1 individual, 2 company); pageNum, pageSize optional"
+    },
+    {
+     "operationId": "CBPET0106GetBPDetailsUsingGET",
+     "method": "GET",
+     "path": "/customerManagement/customer/details",
+     "required_parameters": "CustomerID (query; optional in the spec, needed in practice)"
+    }
+   ],
+   "counts": {
+    "sure": 32,
+    "likely": 14,
+    "guess": 28,
+    "none": 110
+   },
+   "primary_key": [
+    {
+     "column": "PARTY_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerId",
+     "confidence": "sure"
+    }
+   ],
+   "key_columns_without_sure_or_likely_source": [],
+   "code_pairs": [
+    {
+     "value_column": "PARTY_CTGRY_VAL",
+     "code_column": "PARTY_CTGRY_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerCategory",
+     "code_id_from_api": true,
+     "system_code_name": "d_BPCat"
+    },
+    {
+     "value_column": "PARTY_SUB_CTGRY_VAL",
+     "code_column": "PARTY_SUB_CTGRY_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.custSubLegalCtgry",
+     "code_id_from_api": true,
+     "system_code_name": "d_BPSubCtgry"
+    },
+    {
+     "value_column": "PARTY_TYPE_VAL",
+     "code_column": "PARTY_TYPE_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSubType",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "MRTL_STAT_VAL",
+     "code_column": "MRTL_STAT_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.maritalStatus",
+     "code_id_from_api": true,
+     "system_code_name": "d_MaritalStatus"
+    },
+    {
+     "value_column": "SEX_IND_VAL",
+     "code_column": "SEX_IND_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.gender",
+     "code_id_from_api": true,
+     "system_code_name": "d_SexFlg"
+    },
+    {
+     "value_column": "PARTY_TL_VAL",
+     "code_column": "PARTY_TL_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.salutation",
+     "code_id_from_api": true,
+     "system_code_name": "d_SalutationCode"
+    },
+    {
+     "value_column": "PRFSN_VAL",
+     "code_column": "PRFSN_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CORR_LNG_VAL",
+     "code_column": "CORR_LNG_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "EXT_REF_TYP_VAL",
+     "code_column": "EXT_REF_TYP_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "LEGAL_FORM_VAL",
+     "code_column": "LEGAL_FORM_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.legalForm",
+     "code_id_from_api": true,
+     "system_code_name": "d_LegalFormCode"
+    },
+    {
+     "value_column": "FRST_RTNG_AGNCY_VAL",
+     "code_column": "FRST_RTNG_AGNCY_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[0].rating_Agency",
+     "code_id_from_api": true,
+     "system_code_name": "d_RatingAgencyCode"
+    },
+    {
+     "value_column": "SCND_RTNG_AGNCY_VAL",
+     "code_column": "SCND_RTNG_AGNCY_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[1].rating_Agency",
+     "code_id_from_api": true,
+     "system_code_name": "d_RatingAgencyCode"
+    },
+    {
+     "value_column": "THRD_RTNG_VAL",
+     "code_column": "THRD_RTNG_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[2].rating",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CUST_SEGMENT_VAL",
+     "code_column": "CUST_SEGMENT_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSegment",
+     "code_id_from_api": true,
+     "system_code_name": "d_CustomerSegment"
+    },
+    {
+     "value_column": "SOURCE_CHANNEL_VAL",
+     "code_column": "SOURCE_CHANNEL_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "STATUS_VAL",
+     "code_column": "STATUS_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.status",
+     "code_id_from_api": true,
+     "system_code_name": "d_BPStat"
+    },
+    {
+     "value_column": "RELIGION_VAL",
+     "code_column": "RELIGION_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "RESIDENTIAL_PROPERTY_VAL",
+     "code_column": "RESIDENTIAL_PROPERTY_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "QUALIFICATION_VAL",
+     "code_column": "QUALIFICATION_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CORP_TYPE_VAL",
+     "code_column": "CORP_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "INDUSTRY_TYPE_VAL",
+     "code_column": "INDUSTRY_TYPE_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.cbbIndustryCode",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "MARKET_SEGMENT_VAL",
+     "code_column": "MARKET_SEGMENT_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CASTE_VAL",
+     "code_column": "CASTE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "REASON_REQUIRED_VAL",
+     "code_column": "REASON_REQUIRED_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "PRIM_SECTOR_VAL",
+     "code_column": "PRIM_SECTOR_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.primarySector",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "SECONDRY_SECTOR_VAL",
+     "code_column": "SECONDRY_SECTOR_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.secondarySector",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "BSR_ORG_CODE_VAL",
+     "code_column": "BSR_ORG_CODE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "INDUSTRY_SUB_TYPE_VAL",
+     "code_column": "INDUSTRY_SUB_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "ROLE_TYPE_VAL",
+     "code_column": "ROLE_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "ROLE_STATUS_VAL",
+     "code_column": "ROLE_STATUS_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "BP_CODE_VAL",
+     "code_column": "BP_CODE_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.taxDetails.taxCategory",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "MANAGEMENT_TYPE_VAL",
+     "code_column": "MANAGEMENT_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CLOSURE_REASON_VAL",
+     "code_column": "CLOSURE_REASON_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CUST_CLASSIFICATION_VAL",
+     "code_column": "CUST_CLASSIFICATION_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerClassification",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "REFERRED_BY_VAL",
+     "code_column": "REFERRED_BY_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "RESIDENCY_VAL",
+     "code_column": "RESIDENCY_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.individualDetails.residentType",
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "LANGUAGE_VAL",
+     "code_column": "LANGUAGE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "SHARE_HOLDER_DECLARATION_VAL",
+     "code_column": "SHARE_HOLDER_DECLARATION_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.shareHolderDeclaration",
+     "code_id_from_api": true,
+     "system_code_name": "d_cntrlngShrHldrDeclaration"
+    },
+    {
+     "value_column": "SIZE_OF_FIR_VAL",
+     "code_column": "SIZE_OF_FIR_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "LOAN_TO_SME_VAL",
+     "code_column": "LOAN_TO_SME_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "NET_WRTH_VAL",
+     "code_column": "NET_WRTH_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "BUSINESS_SEGMENT_VAL",
+     "code_column": "BUSINESS_SEGMENT_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    },
+    {
+     "value_column": "CUS_SEGMENT_VAL",
+     "code_column": "CUS_SEGMENT_CODE",
+     "value_source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSegment",
+     "code_id_from_api": true,
+     "system_code_name": "d_CustomerSegment"
+    },
+    {
+     "value_column": "SECRECY_TYPE_VAL",
+     "code_column": "SECRECY_TYPE_CODE",
+     "value_source": null,
+     "code_id_from_api": false,
+     "system_code_name": null
+    }
+   ],
+   "columns": [
+    {
+     "column": "PARTY_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerId",
+     "confidence": "sure",
+     "note": "The customer list operation gives the same id as customer[].customerId.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "OLD_PARTY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.branchCode",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_CTGRY_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerCategory",
+     "confidence": "sure",
+     "note": "1 individual, 2 company, 3 bank.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_CTGRY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for PARTY_CTGRY_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_BPCat. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_SUB_CTGRY_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.custSubLegalCtgry",
+     "confidence": "sure",
+     "note": "Spec description: BP_SUB_CTGRY.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_SUB_CTGRY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for PARTY_SUB_CTGRY_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_BPSubCtgry. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_TYPE_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSubType",
+     "confidence": "likely",
+     "note": "Spec description: BP_TYPE.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for PARTY_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "FAMILY_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.lastName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "FRST_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.firstName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "FRST_NAME_L01",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.firstNameLocalLang",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MRTL_STAT_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.maritalStatus",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MRTL_STAT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for MRTL_STAT_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_MaritalStatus. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SEX_IND_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.gender",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SEX_IND_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for SEX_IND_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_SexFlg. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DT_OF_BIRTH",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.dateOfOrigin",
+     "confidence": "likely",
+     "note": "One field for date of birth and date of incorporation.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_TL_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.salutation",
+     "confidence": "likely",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "PARTY_TL_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for PARTY_TL_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_SalutationCode. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NUM_OF_DPNDNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MDLE_NM",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.middleName",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "MDLE_NM_L01",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.middleNameLocalLang",
+     "confidence": "likely",
+     "note": "The EDL text says English, the name says language 1. Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "MTHR_NM",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.motherName",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "BRTH_PLC",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.birthPlace",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRFSN_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRFSN_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for PRFSN_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "FRST_LINE_OF_PRFRD_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SCND_LINE_OF_PRFRD_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SHRT_ADRS2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NTNLTY1",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.nationality",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "NTNLTY2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DMCL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.domicile",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CNTRY_OF_RISK",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.countryOfRisk",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CORR_LNG_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CORR_LNG_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CORR_LNG_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "EXT_REF_TYP_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXT_REF_TYP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for EXT_REF_TYP_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "EXT_REF_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.externalReference",
+     "confidence": "likely",
+     "note": "CRM id. Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "MNEMONIC",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REGISTERED_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.identificationDetails[].identifierValue",
+     "confidence": "guess",
+     "note": "Which identifier type is the register id is not known.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DATE_OF_DOBORDOI",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.dateOfOrigin",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "LEGAL_FORM_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.legalForm",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "LEGAL_FORM_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for LEGAL_FORM_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_LegalFormCode. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "VAT_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FRST_RTNG_AGNCY_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[0].rating_Agency",
+     "confidence": "likely",
+     "note": "The API gives a list of ratings with no order rule.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FRST_RTNG_AGNCY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for FRST_RTNG_AGNCY_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_RatingAgencyCode. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FRST_RTNG",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[0].rating",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "FRST_RTNG_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SCND_RTNG_AGNCY_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[1].rating_Agency",
+     "confidence": "guess",
+     "note": "NOT in the real demo response (missing, or the list was empty).",
+     "real_data": "missing"
+    },
+    {
+     "column": "SCND_RTNG_AGNCY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for SCND_RTNG_AGNCY_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_RatingAgencyCode. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SCND_RTNG",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[1].rating",
+     "confidence": "guess",
+     "note": "NOT in the real demo response (missing, or the list was empty).",
+     "real_data": "missing"
+    },
+    {
+     "column": "SCND_RTNG_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "THRD_RTNG_AGNCY",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[2].rating_Agency",
+     "confidence": "guess",
+     "note": "NOT in the real demo response (missing, or the list was empty).",
+     "real_data": "missing"
+    },
+    {
+     "column": "THRD_RTNG_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.custRiskRating[2].rating",
+     "confidence": "guess",
+     "note": "NOT in the real demo response (missing, or the list was empty).",
+     "real_data": "missing"
+    },
+    {
+     "column": "THRD_RTNG_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for THRD_RTNG_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "THRD_RTNG_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUSTOMER_FLAG",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerRole",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_HOME_BRANCH_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.branchCode",
+     "confidence": "sure",
+     "note": "Spec: customer's home branch.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_HOME_BRANCH_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.branchName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_SEGMENT_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSegment",
+     "confidence": "sure",
+     "note": "16 gold, 17 silver, 29 VIP.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_SEGMENT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for CUST_SEGMENT_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_CustomerSegment. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_BASE_CRNCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_MNGR",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.relationshipmgr",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "DPTY_ACCOUNT_MNGR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STAT_CHG_DT",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerOpendate",
+     "confidence": "guess",
+     "note": "The EDL business name is Opening Date, the column name says status change.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_CLOSING_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_CHANNEL_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_CHANNEL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for SOURCE_CHANNEL_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.status",
+     "confidence": "sure",
+     "note": "1 on hold, 4 active; the real data also has 13 and 14, which the spec does not explain.",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for STATUS_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_BPStat. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PORTFOLIO_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FROZEN_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DATE_OF_DEATH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELIGION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELIGION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for RELIGION_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "RESIDENTIAL_PROPERTY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RESIDENTIAL_PROPERTY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for RESIDENTIAL_PROPERTY_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "QUALIFICATION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "QUALIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for QUALIFICATION_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "CORP_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CORP_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CORP_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "DT_OF_ORGN",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.dateOfOrigin",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INDUSTRY_TYPE_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.cbbIndustryCode",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "INDUSTRY_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for INDUSTRY_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "NATURE_OF_BUSINESS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SALES_TURN_OVER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_START_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "COUNTRY_OF_INCORPORATION",
+     "source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.countryOfIncorp",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "COUNTRY_OF_ACTIVITY",
+     "source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.countryOfActivity",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "BLACK_LIST_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BLACK_LIST_INDICATOR",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.blackListedStatus",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MARKET_SEGMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MARKET_SEGMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for MARKET_SEGMENT_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.entityCode",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "EXT_CUST_REF1",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.externalReference",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "EXT_CUST_REF2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "THIRD_NAME_ENGLISH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASTE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASTE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CASTE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "FATHER_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.fatherName",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "PRE_FAMILY_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TDS_ON_CASH_EXEMPT",
+     "source": "CBPET0106GetBPDetailsUsingGET.taxDetails.tdsExcemption",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "REASON_REQUIRED_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REASON_REQUIRED_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REASON_REQUIRED_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "REL_MGR",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.relationshipmgr",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "BLACK_LIST_REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRADE_FIN_CUST",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OTHER_INCOME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRIM_SECTOR_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.primarySector",
+     "confidence": "likely",
+     "note": "For a company: corporateDetails.primarySector. Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "PRIM_SECTOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for PRIM_SECTOR_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "SECONDRY_SECTOR_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.secondarySector",
+     "confidence": "likely",
+     "note": "For a company: corporateDetails.secondarySector. Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "SECONDRY_SECTOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for SECONDRY_SECTOR_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "BSR_ORG_CODE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BSR_ORG_CODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for BSR_ORG_CODE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "INDUSTRY_SUB_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INDUSTRY_SUB_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for INDUSTRY_SUB_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "GROUP_LEVEL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLE_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for ROLE_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "ROLE_STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROLE_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for ROLE_STATUS_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "BP_CODE_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.taxDetails.taxCategory",
+     "confidence": "guess",
+     "note": "The EDL examples are tax categories, but the real value is 62, which does not fit the examples.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BP_CODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for BP_CODE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "MANAGEMENT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MANAGEMENT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for MANAGEMENT_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "CLOSURE_REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLOSURE_REASON_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLOSURE_REASON_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CLOSURE_REASON_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "CUST_CLASSIFICATION_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerClassification",
+     "confidence": "guess",
+     "note": "Spec description is only SCTR.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUST_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for CUST_CLASSIFICATION_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "REFERRED_BY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REFERRED_BY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for REFERRED_BY_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "RESIDENCY_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.residentType",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "RESIDENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for RESIDENCY_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id.",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LANGUAGE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LANGUAGE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for LANGUAGE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "NIC_NAME_ENGLISH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ALIAS_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOTHERS_MAIDEN_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SPOUSE_NAME",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.spouseName",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "RESIDENT_COUNTRY",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.domicile",
+     "confidence": "likely",
+     "note": "The customer search operation calls domicile the resident country.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SHARE_HOLDER_DECLARATION_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.corporateDetails.shareHolderDeclaration",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "SHARE_HOLDER_DECLARATION_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for SHARE_HOLDER_DECLARATION_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_cntrlngShrHldrDeclaration. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SIZE_OF_FIR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SIZE_OF_FIR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for SIZE_OF_FIR_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_TO_SME_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOAN_TO_SME_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for LOAN_TO_SME_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "DATE_OF_COMMENCEMENT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OPENING_DATE",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerOpendate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CKYC_NUMBER",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.ckycNumber",
+     "confidence": "sure",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "CKYC_DT",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.kycCompDate",
+     "confidence": "guess",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "NET_WRTH_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NET_WRTH_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for NET_WRTH_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_SEGMENT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_SEGMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for BUSINESS_SEGMENT_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "DISABILITY_INTENSITY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISABILITY_SPECIAL_NEED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GDU_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GDU_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_SALARY_CR_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NO_OF_BRANCHES",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NO_OF_BRANCHES_IN_COUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NO_OF_BRANCHES_OTHERCOUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NO_OF_EMPLS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RM_ID",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.relationshipmgr",
+     "confidence": "likely",
+     "note": "Present but null or empty in the real demo response.",
+     "real_data": "null"
+    },
+    {
+     "column": "RM_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SALARY_AMOUNT_CREDITED",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SALARY_CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TYPE_OF_DISABILITY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUS_SEGMENT_VAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.customerSegment",
+     "confidence": "guess",
+     "note": "The EDL has two segment columns; the API has one.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUS_SEGMENT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "Code id for CUS_SEGMENT_VAL. No operation returns it with the value. Look it up once: system code list with CodeName=d_CustomerSegment. The API code id is a number (90000 for d_AccStat). Not confirmed that the EDL CODE_ID uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TREASURY_CUST_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "THIRD_NAME_LOCAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_NAME_LOCAL",
+     "source": "CBPET0106GetBPDetailsUsingGET.customerDetails.familyNameLocalLang",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BIRTH_PLACE",
+     "source": "CBPET0106GetBPDetailsUsingGET.individualDetails.birthPlace",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SECRECY_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SECRECY_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "Code id for SECRECY_TYPE_VAL. No API gives it and the spec names no system code for the value: the load job needs an invented code id; the value itself also has no source.",
+     "real_data": null
+    },
+    {
+     "column": "BORROWING_SINCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BORROWING_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ],
+   "counts_after_owner_answers": {
+    "sure": 32,
+    "none": 110,
+    "likely": 26,
+    "guess": 16
+   }
+  },
+  "SYSTEM_CODES_VIEW": {
+   "why_chosen": "Family STATIC_REFERENCE_DATA. Key CODE_ID, CODE_VAL, LNG_CODE; all code pairs join to it.",
+   "operations": [
+    {
+     "operationId": "QZET0403FtchSysCodes_POSTUsingGET",
+     "method": "GET",
+     "path": "/referenceData/systemcodes/list",
+     "required_parameters": "none required; CodeName, pageNum, pageSize optional"
+    },
+    {
+     "operationId": "QZETGetSysCodeDefn_POSTUsingGET",
+     "method": "GET",
+     "path": "/referenceData/systemcodes/definitionList",
+     "required_parameters": "none required; pageNum, pageSize optional"
+    }
+   ],
+   "counts": {
+    "sure": 5,
+    "likely": 0,
+    "guess": 0,
+    "none": 0
+   },
+   "primary_key": [
+    {
+     "column": "CODE_ID",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "sure"
+    },
+    {
+     "column": "CODE_VAL",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeValue",
+     "confidence": "sure"
+    },
+    {
+     "column": "LNG_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].languageCode",
+     "confidence": "sure"
+    }
+   ],
+   "key_columns_without_sure_or_likely_source": [],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "CODE_ID",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "sure",
+     "note": "A number; 90000 for d_AccStat. Not confirmed that the EDL uses the same numbers. Owner confirmed 2026-11-30: the API code id is the EDL code id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "CODE_VAL",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeValue",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "LNG_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].languageCode",
+     "confidence": "sure",
+     "note": "The workbook calls this column 'long code'. Real data: a number (1 and 5 seen); the same code value has one row for each language, so this is the language part of the key.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DSCRPTN",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].description",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MNMNC",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].mnemonic",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    }
+   ],
+   "counts_after_owner_answers": {
+    "sure": 5
+   }
+  }
+ },
+ "owner_answers": {
+  "date": "2026-11-30",
+  "answers": {
+   "account_key": "Every account has a mandate-history row, and the sub account id is always 1.",
+   "code_id": "The API's code id is the same number as the EDL's code id.",
+   "product_id": "The EDL PRODUCT_ID is the instrument id (not the API's productId).",
+   "deposit_and_loan_movements": "Deposits and loans have their own domain APIs; the CASA statement is not their source.",
+   "movement_key": "The invented key goes into the movement id column: the load job numbers the rows itself.",
+   "view_account_failures": "Ignore the accounts for which the view-account call fails: the load job skips them and lists them."
+  },
+  "movement_operations_to_check": {
+   "deposits": [
+    "/deposits/deposit/statement/{depositAccountReference}"
+   ],
+   "loans": [
+    "/loans/enquiry/transactionList/{loanReference}",
+    "/loans/enquiry/loanMiniStatement/{loanReference}",
+    "/loans/repaymentHistory"
+   ]
+  },
+  "still_open": [
+   "Why do the customer and account counts disagree between operations?"
+  ]
+ }
+}

@@ -1,0 +1,3374 @@
+version: 0.2.0.dev0
+name: term_deposits
+datasets:
+- name: BULK_DEPOSIT_CHILD_VIEW
+  source: edl.bulk_deposit_child_view
+  primary_key:
+  - TXN_POS_ID
+  - TXN_POS_TYPE
+  - SEQUENCE_NUMBER
+  fields:
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: Transaction Pos id
+    description: Transaction Pos id
+    datatype: Integer
+  - name: TXN_POS_TYPE
+    expression:
+      sql: TXN_POS_TYPE
+    label: transaction pos type
+    description: transaction pos type
+    datatype: Integer
+  - name: SEQUENCE_NUMBER
+    expression:
+      sql: SEQUENCE_NUMBER
+    label: sequency number
+    description: sequency number
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: party id
+    description: party id
+    datatype: Integer
+  - name: DEPOSIT_AMOUNT
+    expression:
+      sql: DEPOSIT_AMOUNT
+    label: deposit amount
+    description: deposit amount
+    datatype: Decimal
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: product id
+    description: product id
+    datatype: Integer
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status
+    description: status
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: entity id
+    description: entity id
+    datatype: String
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: value date
+    description: value date
+    datatype: DateTime
+  - name: CURRENCY_CODE
+    expression:
+      sql: CURRENCY_CODE
+    label: currency code
+    description: currency code
+    datatype: String
+  - name: MATURITY_OR_NEXT_RENEWAL_DATAE
+    expression:
+      sql: MATURITY_OR_NEXT_RENEWAL_DATAE
+    label: maturity or next renewal date
+    description: maturity or next renewal date
+    datatype: DateTime
+  - name: PRODUCT_TYPE
+    expression:
+      sql: PRODUCT_TYPE
+    label: product type
+    description: product type
+    datatype: Integer
+  - name: CHANNEL_TYP
+    expression:
+      sql: CHANNEL_TYP
+    label: channel type
+    description: channel type
+    datatype: Integer
+  - name: NUM1
+    expression:
+      sql: NUM1
+    label: num1
+    description: num1
+    datatype: Integer
+  - name: NUM2
+    expression:
+      sql: NUM2
+    label: num2
+    description: num2
+    datatype: Integer
+  - name: TOTAL_NUMBER_OF_DEPOSITS
+    expression:
+      sql: TOTAL_NUMBER_OF_DEPOSITS
+    label: total number of deposits
+    description: total number of deposits
+    datatype: Integer
+  - name: NUM3
+    expression:
+      sql: NUM3
+    label: num3
+    description: num3
+    datatype: Integer
+  - name: INTEREST_RATE
+    expression:
+      sql: INTEREST_RATE
+    label: interest rate
+    description: interest rate
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_AMOUNT
+    label: indicative interest amount
+    description: indicative interest amount
+    datatype: Decimal
+  - name: TXN_DTL
+    expression:
+      sql: TXN_DTL
+    label: txn dtl
+    description: txn dtl
+    datatype: String
+  - name: AMT1
+    expression:
+      sql: AMT1
+    label: amt1
+    description: amt1
+    datatype: Decimal
+  - name: DATE_1
+    expression:
+      sql: DATE_1
+    label: date 1
+    description: date 1
+    datatype: DateTime
+  - name: INDICATIVE_MATURITY_AMOUNT
+    expression:
+      sql: INDICATIVE_MATURITY_AMOUNT
+    label: Indicative Maturity Amount
+    description: Indicative Maturity Amount
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    label: Indicative interest payout amount
+    description: Indicative interest payout amount
+    datatype: Decimal
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: dm last update date
+    description: dm last update date
+    datatype: DateTime
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: ROLLED_OVER_DEAL_ID
+    expression:
+      sql: ROLLED_OVER_DEAL_ID
+    label: Rolled Over deal id
+    description: Rolled Over deal id
+    datatype: Integer
+  - name: MODE_FLAG
+    expression:
+      sql: MODE_FLAG
+    label: mode flag
+    description: mode flag
+    datatype: Integer
+  - name: AMT2
+    expression:
+      sql: AMT2
+    label: amt2
+    description: amt2
+    datatype: Decimal
+  - name: DATE1
+    expression:
+      sql: DATE1
+    label: date1
+    description: date1
+    datatype: DateTime
+- name: BULK_DEPOSIT_MASTER_VIEW
+  source: edl.bulk_deposit_master_view
+  primary_key:
+  - TXN_POS_ID
+  - TXN_POS_TYPE
+  fields:
+  - name: TXN_POS_ID
+    expression:
+      sql: TXN_POS_ID
+    label: Transaction Pos id
+    description: Transaction Pos id
+    datatype: Integer
+  - name: TXN_POS_TYPE
+    expression:
+      sql: TXN_POS_TYPE
+    label: transaction pos type
+    description: transaction pos type
+    datatype: Integer
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    label: transaction reference
+    description: transaction reference
+    datatype: String
+  - name: NUMBER_OF_DEPOSITS
+    expression:
+      sql: NUMBER_OF_DEPOSITS
+    label: number of deposits
+    description: number of deposits
+    datatype: Integer
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: party id
+    description: party id
+    datatype: Integer
+  - name: DEPOSIT_AMOUNT
+    expression:
+      sql: DEPOSIT_AMOUNT
+    label: deposit amount
+    description: deposit amount
+    datatype: Decimal
+  - name: SOURCE_ACCOUNT_NUMBER
+    expression:
+      sql: SOURCE_ACCOUNT_NUMBER
+    label: source account number
+    description: source account number
+    datatype: String
+  - name: PRINCIPAL_SETTLEMENT_ACCOUNT
+    expression:
+      sql: PRINCIPAL_SETTLEMENT_ACCOUNT
+    label: pricipal settlement account number
+    description: pricipal settlement account number
+    datatype: String
+  - name: INTEREST_SETTLEMENT_ACCOUNT
+    expression:
+      sql: INTEREST_SETTLEMENT_ACCOUNT
+    label: Interest settlement account number
+    description: Interest settlement account number
+    datatype: String
+  - name: DEAL_DATE
+    expression:
+      sql: DEAL_DATE
+    label: deal date
+    description: deal date
+    datatype: DateTime
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: value date
+    description: value date
+    datatype: DateTime
+  - name: CURRENCY_CODE
+    expression:
+      sql: CURRENCY_CODE
+    label: currency code
+    description: currency code
+    datatype: String
+  - name: MATURITY_OR_NEXT_RENEWAL_DATAE
+    expression:
+      sql: MATURITY_OR_NEXT_RENEWAL_DATAE
+    label: maturity or next renewal date
+    description: maturity or next renewal date
+    datatype: DateTime
+  - name: INTEREST_PRACTICE
+    expression:
+      sql: INTEREST_PRACTICE
+    label: interest practice
+    description: interest practice
+    datatype: Integer
+  - name: INTEREST_PRACTICE_CODE
+    expression:
+      sql: INTEREST_PRACTICE_CODE
+    label: interest practive code
+    description: interest practive code
+    datatype: Integer
+  - name: INTEREST_SETTLEMENT_FREQUENCY
+    expression:
+      sql: INTEREST_SETTLEMENT_FREQUENCY
+    label: interest settlement frequency
+    description: interest settlement frequency
+    datatype: Integer
+  - name: INTEREST_PAYMENT_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_PAYMENT_FREQUENCY_CODE
+    label: interest payment frequency code
+    description: interest payment frequency code
+    datatype: Integer
+  - name: PRODUCT_TYPE
+    expression:
+      sql: PRODUCT_TYPE
+    label: product type
+    description: product type
+    datatype: Integer
+  - name: PRODUCT_ID
+    expression:
+      sql: PRODUCT_ID
+    label: product id
+    description: product id
+    datatype: Integer
+  - name: MODE_OF_OPERATION
+    expression:
+      sql: MODE_OF_OPERATION
+    label: mode of operation
+    description: mode of operation
+    datatype: Integer
+  - name: MODE_OF_HOLDING
+    expression:
+      sql: MODE_OF_HOLDING
+    label: mode of holding
+    description: mode of holding
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: CHANNEL_TYPE
+    expression:
+      sql: CHANNEL_TYPE
+    label: channel type
+    description: channel type
+    datatype: Integer
+  - name: INT1
+    expression:
+      sql: INT1
+    label: int1
+    description: int1
+    datatype: Integer
+  - name: ROLL_OVER_FLAG
+    expression:
+      sql: ROLL_OVER_FLAG
+    label: roll over flag
+    description: roll over flag
+    datatype: Integer
+  - name: ROLL_OVER_AMOUNT_FLAG
+    expression:
+      sql: ROLL_OVER_AMOUNT_FLAG
+    label: roll over amount flag
+    description: roll over amount flag
+    datatype: Integer
+  - name: SETTLEMENT_MODE
+    expression:
+      sql: SETTLEMENT_MODE
+    label: settlement mode
+    description: settlement mode
+    datatype: Integer
+  - name: FIXED_INTEREST_RATE_FLAG
+    expression:
+      sql: FIXED_INTEREST_RATE_FLAG
+    label: fixed interest rate flag
+    description: fixed interest rate flag
+    datatype: Integer
+  - name: OPERATION_TYPE
+    expression:
+      sql: OPERATION_TYPE
+    label: operation type
+    description: operation type
+    datatype: Integer
+  - name: MODE_OF_PYMNT_INTRST
+    expression:
+      sql: MODE_OF_PYMNT_INTRST
+    label: mode of payment of interest
+    description: mode of payment of interest
+    datatype: Integer
+  - name: RENEWAL_NUMBER
+    expression:
+      sql: RENEWAL_NUMBER
+    label: renewal Number
+    description: renewal Number
+    datatype: Integer
+  - name: DEAL_MODE
+    expression:
+      sql: DEAL_MODE
+    label: Deal Mode
+    description: Deal Mode
+    datatype: Integer
+  - name: PORTFOLIO
+    expression:
+      sql: PORTFOLIO
+    label: Portfolio
+    description: Portfolio
+    datatype: Integer
+  - name: ADVISORY_FLAG
+    expression:
+      sql: ADVISORY_FLAG
+    label: advisory flag
+    description: advisory flag
+    datatype: Integer
+  - name: INSTRUCTING_SOURCE
+    expression:
+      sql: INSTRUCTING_SOURCE
+    label: instructing source
+    description: instructing source
+    datatype: Integer
+  - name: NUM2
+    expression:
+      sql: NUM2
+    label: num2
+    description: num2
+    datatype: Integer
+  - name: RENEWAL_PRODUCT
+    expression:
+      sql: RENEWAL_PRODUCT
+    label: renewal product
+    description: renewal product
+    datatype: Integer
+  - name: DEAL_PURPOSE
+    expression:
+      sql: DEAL_PURPOSE
+    label: deal purpose
+    description: deal purpose
+    datatype: Integer
+  - name: PLEDGE_DEAL_FLAG
+    expression:
+      sql: PLEDGE_DEAL_FLAG
+    label: pledge deal flag
+    description: pledge deal flag
+    datatype: Integer
+  - name: VOUCHER_TYPE
+    expression:
+      sql: VOUCHER_TYPE
+    label: Voucher type
+    description: Voucher type
+    datatype: Integer
+  - name: INTEREST_FRACTION_FLAG
+    expression:
+      sql: INTEREST_FRACTION_FLAG
+    label: Interest Fraction Flag
+    description: Interest Fraction Flag
+    datatype: Integer
+  - name: MODE_OF_PAYMENT
+    expression:
+      sql: MODE_OF_PAYMENT
+    label: Mode of Payment
+    description: Mode of Payment
+    datatype: Integer
+  - name: EXTERNAL_MODE_OF_PYMENT
+    expression:
+      sql: EXTERNAL_MODE_OF_PYMENT
+    label: external mode of payment
+    description: external mode of payment
+    datatype: Integer
+  - name: BRANCH_NUMBER
+    expression:
+      sql: BRANCH_NUMBER
+    label: Branch Number
+    description: Branch Number
+    datatype: String
+  - name: CREATED_BY
+    expression:
+      sql: CREATED_BY
+    label: Created By
+    description: Created By
+    datatype: Integer
+  - name: OPENING_DATE
+    expression:
+      sql: OPENING_DATE
+    label: Opening Date
+    description: Opening Date
+    datatype: DateTime
+  - name: PERIOD_CODE
+    expression:
+      sql: PERIOD_CODE
+    label: period code
+    description: period code
+    datatype: Integer
+  - name: PERIOD_CODE_FREQUENCY_UNIT_RATE
+    expression:
+      sql: PERIOD_CODE_FREQUENCY_UNIT_RATE
+    label: period code frequency unit rate
+    description: period code frequency unit rate
+    datatype: Integer
+  - name: PERIOD_CODE_1
+    expression:
+      sql: PERIOD_CODE_1
+    label: period code 1
+    description: period code 1
+    datatype: Integer
+  - name: PERIOD_CODE_FREQUENCY_UNIT_RATE_1
+    expression:
+      sql: PERIOD_CODE_FREQUENCY_UNIT_RATE_1
+    label: period code frequency unit rate
+    description: period code frequency unit rate
+    datatype: Integer
+  - name: ROLL_OVER_PERIOD_1
+    expression:
+      sql: ROLL_OVER_PERIOD_1
+    label: Roll over period 1
+    description: Roll over period 1
+    datatype: Integer
+  - name: ROLL_OVER_FRQNCY_UNIT_RATE_1
+    expression:
+      sql: ROLL_OVER_FRQNCY_UNIT_RATE_1
+    label: Roll over frequency unit Rate_1
+    description: Roll over frequency unit Rate_1
+    datatype: Integer
+  - name: ROLL_OVER_PERIOD
+    expression:
+      sql: ROLL_OVER_PERIOD
+    label: roll over period
+    description: roll over period
+    datatype: Integer
+  - name: ROLL_OVER_FRQNCY_UNIT_RATE
+    expression:
+      sql: ROLL_OVER_FRQNCY_UNIT_RATE
+    label: roll over frequency unit rate
+    description: roll over frequency unit rate
+    datatype: Integer
+  - name: INT2
+    expression:
+      sql: INT2
+    label: INT2
+    description: INT2
+    datatype: Integer
+  - name: DATE1
+    expression:
+      sql: DATE1
+    label: date 1
+    description: date 1
+    datatype: DateTime
+  - name: DATE2
+    expression:
+      sql: DATE2
+    label: date 2
+    description: date 2
+    datatype: DateTime
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: status
+    description: status
+    datatype: Integer
+  - name: TXN_DTL
+    expression:
+      sql: TXN_DTL
+    label: transaction details
+    description: transaction details
+    datatype: String
+  - name: FUNDING_ACCOUNT_POS_NUMBER
+    expression:
+      sql: FUNDING_ACCOUNT_POS_NUMBER
+    label: funding account pos number
+    description: funding account pos number
+    datatype: String
+  - name: FUNDING_ACCOUNT_POS_TYPE
+    expression:
+      sql: FUNDING_ACCOUNT_POS_TYPE
+    label: funding account pos type
+    description: funding account pos type
+    datatype: Integer
+  - name: INTEREST_SETTLEMENT_ACCOUNT_POS_TYPE
+    expression:
+      sql: INTEREST_SETTLEMENT_ACCOUNT_POS_TYPE
+    label: interest settlement account pos type
+    description: interest settlement account pos type
+    datatype: String
+  - name: INTEREST_SETTLEMENT_ACCOUNT_POS_NUMBER
+    expression:
+      sql: INTEREST_SETTLEMENT_ACCOUNT_POS_NUMBER
+    label: interest settlement account pos number
+    description: interest settlement account pos number
+    datatype: Integer
+  - name: BULK_RECEIPT_REQUIRED
+    expression:
+      sql: BULK_RECEIPT_REQUIRED
+    label: bulk receipt required
+    description: bulk receipt required
+    datatype: Integer
+  - name: MODE_FLAG
+    expression:
+      sql: MODE_FLAG
+    label: mode flag
+    description: mode flag
+    datatype: Integer
+  - name: TAX_EXE_FLG
+    expression:
+      sql: TAX_EXE_FLG
+    label: transaction exe flag
+    description: transaction exe flag
+    datatype: Integer
+  - name: RELATIONSHIP_MANAGER
+    expression:
+      sql: RELATIONSHIP_MANAGER
+    label: Relationship Manager
+    description: Relationship Manager
+    datatype: Integer
+  - name: BUSINESS_SEGMENT
+    expression:
+      sql: BUSINESS_SEGMENT
+    label: business segment
+    description: business segment
+    datatype: Integer
+  - name: TOTAL_INDICATIVE_INTEREST
+    expression:
+      sql: TOTAL_INDICATIVE_INTEREST
+    label: Total Indicative Interest
+    description: Total Indicative Interest
+    datatype: Decimal
+  - name: SELLER_ID
+    expression:
+      sql: SELLER_ID
+    label: Seller id
+    description: Seller id
+    datatype: Integer
+  - name: SOURCE_ACCOUNT_TYPE
+    expression:
+      sql: SOURCE_ACCOUNT_TYPE
+    label: source account number
+    description: source account number
+    datatype: Integer
+  - name: INDICATIVE_MATURITY_AMOUNT
+    expression:
+      sql: INDICATIVE_MATURITY_AMOUNT
+    label: Indicative Maturity Amount
+    description: Indicative Maturity Amount
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_AMOUNT
+    label: Indicative Interest Amount
+    description: Indicative Interest Amount
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    label: Indicative interest payout amount
+    description: Indicative interest payout amount
+    datatype: Decimal
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: dm last update date
+    description: dm last update date
+    datatype: DateTime
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: PRODUCT
+    expression:
+      sql: PRODUCT
+    label: product
+    description: product
+    datatype: String
+- name: DEPOSIT_ACTIVITY_VIEW
+  source: edl.deposit_activity_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - EVENT_REFERENCE
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    description: Deposit Reference number provided to customer
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deal Id
+    description: Deal Id
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: Deposit internal type value
+    description: Deposit internal type value
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_CODE
+    expression:
+      sql: DEPOSIT_POS_TYPE_CODE
+    label: deposit internal type code
+    description: deposit internal type code
+    datatype: Decimal
+  - name: DEPOSIT_TYPE_VAL
+    expression:
+      sql: DEPOSIT_TYPE_VAL
+    label: Deposit type value
+    description: Deposit type value
+    datatype: Integer
+  - name: DEPOSIT_TYPE_CODE
+    expression:
+      sql: DEPOSIT_TYPE_CODE
+    label: Deposit type code
+    description: Deposit type code
+    datatype: Decimal
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Primary Owner of the Deposit
+    datatype: Integer
+  - name: PARTY_NAME
+    expression:
+      sql: PARTY_NAME
+    label: Party Name
+    description: Primary Owner Name
+    datatype: String
+  - name: EVENT_REFERENCE
+    expression:
+      sql: EVENT_REFERENCE
+    label: Event Reference
+    description: Event Reference
+    datatype: Integer
+  - name: EVENT_DATE
+    expression:
+      sql: EVENT_DATE
+    label: Date of Activity
+    description: Date of Activity
+    datatype: DateTime
+  - name: EVENT_AMOUNT
+    expression:
+      sql: EVENT_AMOUNT
+    label: Event Amount
+    description: Event Amount
+    datatype: Decimal
+  - name: EVENT_STATUS_VAL
+    expression:
+      sql: EVENT_STATUS_VAL
+    label: event status value
+    description: event status value
+    datatype: Integer
+  - name: EVENT_STATUS_CODE
+    expression:
+      sql: EVENT_STATUS_CODE
+    label: event status code
+    description: event status code
+    datatype: Decimal
+  - name: DEPOSIT_CURRENCY
+    expression:
+      sql: DEPOSIT_CURRENCY
+    label: Event Currency
+    description: Event Currency
+    datatype: String
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Event_Unit Name
+    description: Name of the unit
+    datatype: String
+  - name: EVENT_VALUE_DATE
+    expression:
+      sql: EVENT_VALUE_DATE
+    label: Event_Value Date
+    description: Value date of the deal event
+    datatype: DateTime
+  - name: EVENT_PURPOSE_VAL
+    expression:
+      sql: EVENT_PURPOSE_VAL
+    label: Event purpose value
+    description: Event purpose value
+    datatype: Integer
+  - name: EVENT_PURPOSE_CODE
+    expression:
+      sql: EVENT_PURPOSE_CODE
+    label: event Purpose code
+    description: event Purpose code
+    datatype: Decimal
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+  - name: TRANSACTION_REFERENCE
+    expression:
+      sql: TRANSACTION_REFERENCE
+    label: Transaction Reference
+    description: Transaction Reference
+    datatype: String
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: Value Date
+    description: Value Date
+    datatype: DateTime
+  - name: PAYMENT_MODE_VAL
+    expression:
+      sql: PAYMENT_MODE_VAL
+    label: Payment mode value
+    description: Payment mode value
+    datatype: Integer
+  - name: PAYMENT_MODE_CODE
+    expression:
+      sql: PAYMENT_MODE_CODE
+    label: payment mode code
+    description: payment mode code
+    datatype: Decimal
+  - name: INTEREST_RATE
+    expression:
+      sql: INTEREST_RATE
+    label: interest rate
+    description: interest rate
+    datatype: Decimal
+  - name: PENAL_RATE
+    expression:
+      sql: PENAL_RATE
+    label: penal rate
+    description: penal rate
+    datatype: Decimal
+  - name: FINAL_RATE
+    expression:
+      sql: FINAL_RATE
+    label: final rate
+    description: final rate
+    datatype: Decimal
+  - name: PENALITY_AMT
+    expression:
+      sql: PENALITY_AMT
+    label: penality amount
+    description: penality amount
+    datatype: Decimal
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: Deposit status
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: account pos type
+    description: Deposit status val
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: account sub id
+    description: deposit status code
+    datatype: Integer
+  - name: ORIGINAL_MATURITY_DATE
+    expression:
+      sql: ORIGINAL_MATURITY_DATE
+    label: original maturity date
+    description: original maturity date
+    datatype: DateTime
+  - name: DEPOSIT_INTERNAL_REFERENCE
+    expression:
+      sql: DEPOSIT_INTERNAL_REFERENCE
+    label: Deposit_Internal_Reference
+    description: Internal Reference for Deposit (Pos_id)
+    datatype: Integer
+- name: DEPOSIT_BALANCES_VIEW
+  source: edl.deposit_balances_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    description: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit internal reference
+    description: Deposit internal reference
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_CODE
+    expression:
+      sql: DEPOSIT_POS_TYPE_CODE
+    label: deposit internal type code
+    description: deposit internal type code
+    datatype: Decimal
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: Deposit internal type value
+    description: Deposit internal type value
+    datatype: Integer
+  - name: INDICATIVE_INTEREST_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_AMOUNT
+    label: Indicative Interest Amount
+    description: Amount fot indicative interest
+    datatype: Decimal
+  - name: NEW_PRODUCT_FOR_RENEWAL
+    expression:
+      sql: NEW_PRODUCT_FOR_RENEWAL
+    label: New Product for renewal
+    description: New Product code for Renewal
+    datatype: Decimal
+  - name: TOTAL_TAX_COLLECTED
+    expression:
+      sql: TOTAL_TAX_COLLECTED
+    label: Totat Tax Collected
+    description: Totat Tax Collected
+    datatype: Decimal
+  - name: INTEREST_AMOUNT
+    expression:
+      sql: INTEREST_AMOUNT
+    label: Interest Amount
+    description: Interest Amount
+    datatype: Decimal
+  - name: ACCRUED_INTEREST_REGULAR_DEPOSITS
+    expression:
+      sql: ACCRUED_INTEREST_REGULAR_DEPOSITS
+    label: Accrued interest regular deposits
+    description: Last_Modified date
+    datatype: Decimal
+  - name: INTRST_ACRL_DT
+    expression:
+      sql: INTRST_ACRL_DT
+    label: Intrst acrl dt
+    description: Renewal option
+    datatype: DateTime
+  - name: RD_PRINCIPAL_AMOUNT
+    expression:
+      sql: RD_PRINCIPAL_AMOUNT
+    label: Rd principal amount
+    description: interest practice
+    datatype: Decimal
+  - name: DEPOSIT_CURRENCY
+    expression:
+      sql: DEPOSIT_CURRENCY
+    label: deposit currency
+    description: deposit currency
+    datatype: String
+  - name: DEPOSIT_AMOUNT
+    expression:
+      sql: DEPOSIT_AMOUNT
+    label: deposit amount
+    description: deposit amount
+    datatype: Decimal
+  - name: PROJECTED_MATURITY_VALUE
+    expression:
+      sql: PROJECTED_MATURITY_VALUE
+    label: Projected maturity value
+    description: Projected maturity value
+    datatype: Decimal
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last modified date
+    description: Last modified date
+    datatype: DateTime
+  - name: OVERDUE_INTEREST_PAID
+    expression:
+      sql: OVERDUE_INTEREST_PAID
+    label: Overdue interest paid
+    description: Overdue interest paid
+    datatype: Decimal
+  - name: INTEREST_PAID_AMOUNT
+    expression:
+      sql: INTEREST_PAID_AMOUNT
+    label: Interest paid amount
+    description: Interest paid amount
+    datatype: Decimal
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: branch number
+    description: dm user id
+    datatype: String
+  - name: DEPOSIT_PRODUCT
+    expression:
+      sql: DEPOSIT_PRODUCT
+    label: deposit product
+    description: Entity id
+    datatype: Integer
+  - name: AVAILABLE_BALANCE
+    expression:
+      sql: AVAILABLE_BALANCE
+    label: Available balance
+    description: Available balance
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_PAYOUT_AMOUNT
+    label: Indicative Interest payout Amount
+    description: Entity id
+    datatype: Decimal
+  - name: BALANCE_DATE
+    expression:
+      sql: BALANCE_DATE
+    label: Balance date
+    description: Balance date
+    datatype: DateTime
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: Acnt pos id
+    description: Bas crncy
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    label: Acnt pos type
+    description: Bas crncy amt
+    datatype: Integer
+  - name: ACNT_SUB_ACC_ID
+    expression:
+      sql: ACNT_SUB_ACC_ID
+    label: account sub account id
+    description: account sub account id
+    datatype: Integer
+  - name: BAS_CRNCY
+    expression:
+      sql: BAS_CRNCY
+    label: Bas crncy
+    description: Deposit type val
+    datatype: String
+  - name: BAS_CRNCY_AMT
+    expression:
+      sql: BAS_CRNCY_AMT
+    label: Bas crncy amt
+    description: Deposit type code
+    datatype: Decimal
+  - name: DEPOSIT_STATUS_VAL
+    expression:
+      sql: DEPOSIT_STATUS_VAL
+    label: Deposit status val
+    description: Deposit status val
+    datatype: Integer
+  - name: DEPOSIT_STATUS_CODE
+    expression:
+      sql: DEPOSIT_STATUS_CODE
+    label: deposit status code
+    description: deposit status code
+    datatype: Decimal
+  - name: DEPOSIT_TYPE_VAL
+    expression:
+      sql: DEPOSIT_TYPE_VAL
+    label: Deposit type val
+    description: Deposit type val
+    datatype: Integer
+  - name: DEPOSIT_TYPE_CODE
+    expression:
+      sql: DEPOSIT_TYPE_CODE
+    label: Deposit type code
+    description: Deposit type code
+    datatype: Integer
+- name: DEPOSIT_VIEW
+  source: edl.deposit_view
+  primary_key:
+  - DEPOSIT_POS_TYPE_VAL
+  - DEPOSIT_POS_ID
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit account
+    description: Deposit account
+    datatype: String
+  - name: OLD_ACNT_NO
+    expression:
+      sql: OLD_ACNT_NO
+    label: old account no
+    description: old account no
+    datatype: String
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: deposit interenal type value
+    description: deposit interenal type value
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_CODE
+    expression:
+      sql: DEPOSIT_POS_TYPE_CODE
+    label: deposit internal type code
+    description: deposit internal type code
+    datatype: Decimal
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit_Internal_Reference
+    description: Internal Reference for Deposit (Pos_id)
+    datatype: Integer
+  - name: DEPOSIT_TYPE_VAL
+    expression:
+      sql: DEPOSIT_TYPE_VAL
+    label: Deposit type value
+    description: Deposit type value
+    datatype: Integer
+  - name: DEPOSIT_TYPE_CODE
+    expression:
+      sql: DEPOSIT_TYPE_CODE
+    label: Deposit type code
+    description: Deposit type code
+    datatype: Integer
+  - name: DEPOSIT_PRODUCT
+    expression:
+      sql: DEPOSIT_PRODUCT
+    label: deposit product
+    description: Product code under which the Deposit opened
+    datatype: Integer
+  - name: DEPOSIT_CURRENCY
+    expression:
+      sql: DEPOSIT_CURRENCY
+    label: Deposit Currency
+    description: Deposit Currency
+    datatype: String
+  - name: DEPOSIT_TERM_PERIOD
+    expression:
+      sql: DEPOSIT_TERM_PERIOD
+    label: deposit term period
+    description: deposit term period
+    datatype: Integer
+  - name: DEPOSIT_TERM_PERIOD_1
+    expression:
+      sql: DEPOSIT_TERM_PERIOD_1
+    label: deposit term period 1
+    description: deposit term period 1
+    datatype: Integer
+  - name: DEPOSIT_TERM_PERIOD_UNIT_VAL
+    expression:
+      sql: DEPOSIT_TERM_PERIOD_UNIT_VAL
+    label: deposit term period unit value
+    description: deposit term period unit value
+    datatype: Integer
+  - name: DEPOSIT_TERM_PERIOD_UNIT_CODE
+    expression:
+      sql: DEPOSIT_TERM_PERIOD_UNIT_CODE
+    label: deposit term period unit code
+    description: deposit term period unit code
+    datatype: Integer
+  - name: DEPOSIT_TERM_PERIOD_UNIT_1_VAL
+    expression:
+      sql: DEPOSIT_TERM_PERIOD_UNIT_1_VAL
+    label: deposit term period unit 1 value
+    description: deposit term period unit 1 value
+    datatype: Integer
+  - name: DEPOSIT_TERM_PERIOD_UNIT_1_CODE
+    expression:
+      sql: DEPOSIT_TERM_PERIOD_UNIT_1_CODE
+    label: deposit term period unit 1 code
+    description: deposit term period unit 1 code
+    datatype: Integer
+  - name: DEPOSIT_MATURITY_DATE
+    expression:
+      sql: DEPOSIT_MATURITY_DATE
+    label: Deposit Maturity Date as per Opening Terms
+    description: Deposit Maturity Date as per Opening Terms
+    datatype: DateTime
+  - name: BSPL_CODE_REF
+    expression:
+      sql: BSPL_CODE_REF
+    label: Chart of Account reference
+    description: Chart of Account reference
+    datatype: String
+  - name: ACCOUNT_COA_CLASIFICATION
+    expression:
+      sql: ACCOUNT_COA_CLASIFICATION
+    label: Deposit COA  Classification
+    description: Chart of Account Classification like Liability
+    datatype: Integer
+  - name: FA_CLASSIFICATION_VAL
+    expression:
+      sql: FA_CLASSIFICATION_VAL
+    label: fa classification val
+    description: fa classification val
+    datatype: Integer
+  - name: FA_CLASSIFICATION_CODE
+    expression:
+      sql: FA_CLASSIFICATION_CODE
+    label: FA classification code
+    description: FA classification code
+    datatype: Decimal
+  - name: DEPOSIT_OPEN_DATE
+    expression:
+      sql: DEPOSIT_OPEN_DATE
+    label: Deposit Opened Date
+    description: Date of Deposit Opening
+    datatype: DateTime
+  - name: DEPOSIT_PRE_CLOSED_DATE
+    expression:
+      sql: DEPOSIT_PRE_CLOSED_DATE
+    label: Deposit Pre closed date
+    description: Date of Pre-closure (applicable only for Pre-closed Deposits)
+    datatype: DateTime
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id of the primary owner of the deposit
+    description: Primary Owner of the Deposit
+    datatype: Integer
+  - name: DEPOSIT_STATUS_CODE
+    expression:
+      sql: DEPOSIT_STATUS_CODE
+    label: Deposit Status code
+    description: Deposit Status code
+    datatype: Integer
+  - name: DEPOSIT_STATUS_VAL
+    expression:
+      sql: DEPOSIT_STATUS_VAL
+    label: Deposit Status code val
+    description: Deposit Status code val
+    datatype: Integer
+  - name: DEPOSIT_OWNER_SHIP_TYPE
+    expression:
+      sql: DEPOSIT_OWNER_SHIP_TYPE
+    label: Deposit Ownership type
+    description: Deposit Ownership type like Sinle Joint etc.
+    datatype: Integer
+  - name: MODE_OF_OPERATION_CODE
+    expression:
+      sql: MODE_OF_OPERATION_CODE
+    label: Mode of operation code
+    description: Internal field for Mode of Operation
+    datatype: Decimal
+  - name: MODE_OF_OPERATION_VAL
+    expression:
+      sql: MODE_OF_OPERATION_VAL
+    label: mode of operations value
+    description: Mode of operation like Anyone Both Jontly either or Survivor etc..
+    datatype: Integer
+  - name: TAX_APPLICABILITY
+    expression:
+      sql: TAX_APPLICABILITY
+    label: withholding tax applicablity
+    description: Flag to indicate WHT applicable for this Deposit or not
+    datatype: String
+  - name: LAST_CREDIT_INT_DATE
+    expression:
+      sql: LAST_CREDIT_INT_DATE
+    label: Last credit Interest date
+    description: Date of Last Interest posted
+    datatype: DateTime
+  - name: NEXT_CREDIT_INT_DATE
+    expression:
+      sql: NEXT_CREDIT_INT_DATE
+    label: Next Credit Interest date
+    description: Next Interest application date
+    datatype: DateTime
+  - name: SUSPEND_INT_APLCTN_FLG
+    expression:
+      sql: SUSPEND_INT_APLCTN_FLG
+    label: Intrest stopped flag
+    description: Flag to indicate Interest suspended or not
+    datatype: String
+  - name: DEPOSIT_OPEND_USERID
+    expression:
+      sql: DEPOSIT_OPEND_USERID
+    label: Deposit Opened Bank user
+    description: User refrence who has created the deposit in the System
+    datatype: Integer
+  - name: DEPOSIT_OPENED_CHANNEL_VAL
+    expression:
+      sql: DEPOSIT_OPENED_CHANNEL_VAL
+    label: Deposit Opened Channel Value
+    description: Channel code for internal purpose
+    datatype: Integer
+  - name: DEPOSIT_OPENED_CHANNEL_CODE
+    expression:
+      sql: DEPOSIT_OPENED_CHANNEL_CODE
+    label: Deposit Opened Channel code
+    description: Source channel through which the Deposit is opened
+    datatype: Decimal
+  - name: DEPOSIT_PORTFOLIONUMBER
+    expression:
+      sql: DEPOSIT_PORTFOLIONUMBER
+    label: Deposit Portfolio number
+    description: Portfolio number
+    datatype: Integer
+  - name: DEPOSIT_MANAGER
+    expression:
+      sql: DEPOSIT_MANAGER
+    label: Deposit Manager
+    description: Deposit Manager
+    datatype: Integer
+  - name: DEPOSIT_BOOK_REF
+    expression:
+      sql: DEPOSIT_BOOK_REF
+    label: Depositing Book_Ref
+    description: Accounting Book Reference under which the Deposit is accounted
+    datatype: Integer
+  - name: ISLAMIC_DEPOSIT_FLAG
+    expression:
+      sql: ISLAMIC_DEPOSIT_FLAG
+    label: Islamic Deposit indicator
+    description: flag to indicate whether the deposit is of Islamic or not
+    datatype: Integer
+  - name: MONTHLY_INSTALLMENT_AMOUNT
+    expression:
+      sql: MONTHLY_INSTALLMENT_AMOUNT
+    label: Monthly_Installment_Amount
+    description: Monthly Installment Amount - Applicable only for RD
+    datatype: Decimal
+  - name: INSTALLMENT_FUNDING_SOURCE_VAL
+    expression:
+      sql: INSTALLMENT_FUNDING_SOURCE_VAL
+    label: Installment_Funding_Source value
+    description: Installment_Funding_Source value
+    datatype: Integer
+  - name: INSTALLMENT_FUNDING_SOURCE_CODE
+    expression:
+      sql: INSTALLMENT_FUNDING_SOURCE_CODE
+    label: Installment_Funding_Source Code
+    description: Installment_Funding_Source Code
+    datatype: Decimal
+  - name: NUMBER_OF_INSTALLMENTS
+    expression:
+      sql: NUMBER_OF_INSTALLMENTS
+    label: Number of Installments
+    description: Number of Installments
+    datatype: Integer
+  - name: WHT_APPLICABLE
+    expression:
+      sql: WHT_APPLICABLE
+    label: WHT applicable
+    description: WHT applicable
+    datatype: String
+  - name: INTEREST_SETTELMENT_FREQUENCY_VAL
+    expression:
+      sql: INTEREST_SETTELMENT_FREQUENCY_VAL
+    label: Interest Payment frequency value
+    description: Interest Payment frequency value
+    datatype: Integer
+  - name: INTEREST_SETTELMENT_FREQUENCY_CODE
+    expression:
+      sql: INTEREST_SETTELMENT_FREQUENCY_CODE
+    label: Interest Payment frequency code
+    description: Interest Payment frequency code
+    datatype: Decimal
+  - name: MATURITY_INSTRUCTION
+    expression:
+      sql: MATURITY_INSTRUCTION
+    label: Maturity instruction
+    description: Matuity_instruction_type like Close or Renew
+    datatype: String
+  - name: PROJECTED_MATURITY_VALUE
+    expression:
+      sql: PROJECTED_MATURITY_VALUE
+    label: Projected Maturity Amount
+    description: Projected Maturity Amount
+    datatype: Decimal
+  - name: PRE_CLOSURE_APPLICABLE
+    expression:
+      sql: PRE_CLOSURE_APPLICABLE
+    label: Pre closure applicable
+    description: Flag to indicate - Pre closure applicable
+    datatype: String
+  - name: PART_CLOSURE_APPLICABLE
+    expression:
+      sql: PART_CLOSURE_APPLICABLE
+    label: Part closure applicable
+    description: Flag to indicate - Part closure applicable
+    datatype: String
+  - name: LIEN_MARKED
+    expression:
+      sql: LIEN_MARKED
+    label: Lien Marked on Deposit
+    description: Lien Marked on Deposit
+    datatype: String
+  - name: TRAN_DATE_OF_OPENING
+    expression:
+      sql: TRAN_DATE_OF_OPENING
+    label: Acutal Deposit Opening Date
+    description: Acutal Deposit Opening Date (First Deposit opening date - for renewal cases)
+    datatype: DateTime
+  - name: NEW_TERM_FOR_DEPOSIT_RENEWAL
+    expression:
+      sql: NEW_TERM_FOR_DEPOSIT_RENEWAL
+    label: Roll over frequency unit Rate
+    description: Roll over frequency unit Rate
+    datatype: Integer
+  - name: NEW_TERM_FOR_RENEWAL_UNIT_VAL
+    expression:
+      sql: NEW_TERM_FOR_RENEWAL_UNIT_VAL
+    label: New term for renewal unit value
+    description: New term for renewal unit value
+    datatype: Integer
+  - name: NEW_TERM_FOR_RENEWAL_UNIT_CODE
+    expression:
+      sql: NEW_TERM_FOR_RENEWAL_UNIT_CODE
+    label: new term for renewal unit code
+    description: new term for renewal unit code
+    datatype: Integer
+  - name: NEW_TERM_FOR_DEPOSIT_RENEWAL_1
+    expression:
+      sql: NEW_TERM_FOR_DEPOSIT_RENEWAL_1
+    label: new term for deposit renewal 1
+    description: new term for deposit renewal 1
+    datatype: Integer
+  - name: NEW_TERM_FOR_RENEWAL_UNIT_1_VAL
+    expression:
+      sql: NEW_TERM_FOR_RENEWAL_UNIT_1_VAL
+    label: new term for renewat unit 1 value
+    description: new term for renewat unit 1 value
+    datatype: Integer
+  - name: NEW_TERM_FOR_RENEWAL_UNIT_1_CODE
+    expression:
+      sql: NEW_TERM_FOR_RENEWAL_UNIT_1_CODE
+    label: new term for renewal unit 1 code
+    description: new term for renewal unit 1 code
+    datatype: Integer
+  - name: NOMINEE_AVAILABLE
+    expression:
+      sql: NOMINEE_AVAILABLE
+    label: Nominee_Available
+    description: Nominee_applicable or not
+    datatype: String
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: Value Date
+    description: Value date of the term deposit account opened.
+    datatype: DateTime
+  - name: INSTRUCTION_SOURCE_VAL
+    expression:
+      sql: INSTRUCTION_SOURCE_VAL
+    label: Instruction Source value
+    description: Instruction Source value
+    datatype: Integer
+  - name: INSTRUCTION_SOURCE_CODE
+    expression:
+      sql: INSTRUCTION_SOURCE_CODE
+    label: Instruction Source code
+    description: Instruction Source code
+    datatype: String
+  - name: BUSINESS_SEGMENT_VAL
+    expression:
+      sql: BUSINESS_SEGMENT_VAL
+    label: business segment value
+    description: business segment value
+    datatype: Integer
+  - name: BUSINESS_SEGMENT_CODE
+    expression:
+      sql: BUSINESS_SEGMENT_CODE
+    label: business segment code
+    description: business segment code
+    datatype: String
+  - name: RELATIONSHIP_MANAGER
+    expression:
+      sql: RELATIONSHIP_MANAGER
+    label: Relationship Manager
+    description: Employee ID of Relationship Manager
+    datatype: Integer
+  - name: PAYMENT_MODE_VAL
+    expression:
+      sql: PAYMENT_MODE_VAL
+    label: Payment Mode value
+    description: Payment Mode value
+    datatype: Integer
+  - name: PAYMENT_MODE_CODE
+    expression:
+      sql: PAYMENT_MODE_CODE
+    label: payment mode code
+    description: payment mode code
+    datatype: Decimal
+  - name: VOUCHER_TYPE_VAL
+    expression:
+      sql: VOUCHER_TYPE_VAL
+    label: Voucher Type value
+    description: Voucher Type value
+    datatype: Integer
+  - name: VOUCHER_TYPE_CODE
+    expression:
+      sql: VOUCHER_TYPE_CODE
+    label: Voucher Type code
+    description: Voucher Type code
+    datatype: Decimal
+  - name: CHEQUE_REF
+    expression:
+      sql: CHEQUE_REF
+    label: Cheque Ref
+    description: Cheque reference number
+    datatype: String
+  - name: CHEQUE_DATE
+    expression:
+      sql: CHEQUE_DATE
+    label: Cheque Date
+    description: Date of cheque
+    datatype: DateTime
+  - name: MODE_OF_HOLDING_VAL
+    expression:
+      sql: MODE_OF_HOLDING_VAL
+    label: Mode of Holding value
+    description: Mode of Holding value
+    datatype: Integer
+  - name: MODE_OF_HOLDING_CODE
+    expression:
+      sql: MODE_OF_HOLDING_CODE
+    label: Mode of Holding code
+    description: Mode of Holding code
+    datatype: Decimal
+  - name: ORIGINAL_OPENING_DATE
+    expression:
+      sql: ORIGINAL_OPENING_DATE
+    label: Original Opening Date
+    description: Original Opening Date
+    datatype: DateTime
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: branch number
+    description: branch number
+    datatype: String
+  - name: NEXT_RENEWAL_MATURITY_DATE
+    expression:
+      sql: NEXT_RENEWAL_MATURITY_DATE
+    label: Next Renewal Maturity Date
+    description: Next Renewal Maturity Date
+    datatype: DateTime
+  - name: TAX_EXEMPT_FLAG
+    expression:
+      sql: TAX_EXEMPT_FLAG
+    label: Tax Exempt Flag
+    description: Accrued interest regular deposits
+    datatype: String
+  - name: DEAL_AMOUNT
+    expression:
+      sql: DEAL_AMOUNT
+    label: Deal Amount
+    description: Account Number
+    datatype: Decimal
+  - name: RLD_FROM_DEAL_ID
+    expression:
+      sql: RLD_FROM_DEAL_ID
+    label: Rolled From Deal id
+    description: Deal Amount
+    datatype: Integer
+  - name: RLD_OVER_DEAL_ID
+    expression:
+      sql: RLD_OVER_DEAL_ID
+    label: Rolled Over deal id
+    description: Rolled From Deal id
+    datatype: Integer
+  - name: OPENING_DATE
+    expression:
+      sql: OPENING_DATE
+    label: Opening date
+    description: Rolled Over deal id
+    datatype: DateTime
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: Opening date
+    datatype: Integer
+  - name: ACNT_POS_TYPE_VAL
+    expression:
+      sql: ACNT_POS_TYPE_VAL
+    label: account pos type
+    description: account pos id
+    datatype: Integer
+  - name: ACNT_SUB_ID
+    expression:
+      sql: ACNT_SUB_ID
+    label: account sub id
+    description: account pos type
+    datatype: Integer
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: Last_Modified date
+    description: account sub id
+    datatype: DateTime
+  - name: RENEWAL_OPTION_VAL
+    expression:
+      sql: RENEWAL_OPTION_VAL
+    label: Renewal option value
+    description: Renewal option value
+    datatype: Integer
+  - name: RENEWAL_OPTION_CODE
+    expression:
+      sql: RENEWAL_OPTION_CODE
+    label: Renewal_Option code
+    description: Renewal_Option code
+    datatype: Decimal
+  - name: SETTLEMENT_MODE_VAL
+    expression:
+      sql: SETTLEMENT_MODE_VAL
+    label: settlement mode value
+    description: settlement mode value
+    datatype: Integer
+  - name: SETTLEMENT_MODE_CODE
+    expression:
+      sql: SETTLEMENT_MODE_CODE
+    label: Settlement_Mode code
+    description: Settlement_Mode code
+    datatype: Decimal
+  - name: INDICATIVE_INTEREST_AMOUNT
+    expression:
+      sql: INDICATIVE_INTEREST_AMOUNT
+    label: Indicative Interest Amount
+    description: Indicative Interest Amount
+    datatype: Decimal
+  - name: FUNDING_PAYMENT_MODE_VAL
+    expression:
+      sql: FUNDING_PAYMENT_MODE_VAL
+    label: Funding_Payment_Mode value
+    description: Funding_Payment_Mode value
+    datatype: Integer
+  - name: FUNDING_PAYMENT_MODE_CODE
+    expression:
+      sql: FUNDING_PAYMENT_MODE_CODE
+    label: Funding_Payment_Mode code
+    description: Funding_Payment_Mode code
+    datatype: Decimal
+  - name: FUNDING_SETTLEMENT_ACCOUNT_VAL
+    expression:
+      sql: FUNDING_SETTLEMENT_ACCOUNT_VAL
+    label: Funding_Settlement_Account value
+    description: Funding_Settlement_Account value
+    datatype: Integer
+  - name: FUNDING_SETTLEMENT_ACCOUNT_CODE
+    expression:
+      sql: FUNDING_SETTLEMENT_ACCOUNT_CODE
+    label: Funding_Settlement_Account code
+    description: Funding_Settlement_Account code
+    datatype: Decimal
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: SELLER_ID
+    expression:
+      sql: SELLER_ID
+    label: Seller id
+    description: Seller id
+    datatype: Integer
+  - name: NEW_CERTIFICATE_NUMBER
+    expression:
+      sql: NEW_CERTIFICATE_NUMBER
+  - name: NEW_DATE_OF_PRINTING
+    expression:
+      sql: NEW_DATE_OF_PRINTING
+  - name: CERTIFICATE_NUMBER
+    expression:
+      sql: CERTIFICATE_NUMBER
+  - name: DATE_OF_PRINTING
+    expression:
+      sql: DATE_OF_PRINTING
+  - name: DUPLICATE_PRINT
+    expression:
+      sql: DUPLICATE_PRINT
+- name: DEPOST_DEAL_CASA_LINK_VIEW
+  source: edl.depost_deal_casa_link_view
+  primary_key:
+  - DEAL_ID
+  - DEAL_POS_TYPE
+  fields:
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    datatype: Integer
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    datatype: String
+  - name: DEAL_ID
+    expression:
+      sql: DEAL_ID
+    datatype: Integer
+  - name: DEAL_POS_TYPE
+    expression:
+      sql: DEAL_POS_TYPE
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    datatype: Integer
+  - name: ACNT_POS_TYPE
+    expression:
+      sql: ACNT_POS_TYPE
+    datatype: Integer
+  - name: LINKED_CASA_ACCOUNT_NUMBER
+    expression:
+      sql: LINKED_CASA_ACCOUNT_NUMBER
+    datatype: String
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    datatype: Decimal
+  - name: EVENT_DATE
+    expression:
+      sql: EVENT_DATE
+    datatype: DateTime
+  - name: START_DATE
+    expression:
+      sql: START_DATE
+    datatype: DateTime
+  - name: EXTERNAL_NUMBER
+    expression:
+      sql: EXTERNAL_NUMBER
+    datatype: Integer
+  - name: EVENT_PUPOSE_VAL
+    expression:
+      sql: EVENT_PUPOSE_VAL
+    datatype: Integer
+  - name: EVENT_PURPOSE_CODE
+    expression:
+      sql: EVENT_PURPOSE_CODE
+    datatype: Decimal
+  - name: OU_ID
+    expression:
+      sql: OU_ID
+    datatype: String
+  - name: DM_LAST_UPDATED_DATE
+    expression:
+      sql: DM_LAST_UPDATED_DATE
+    datatype: DateTime
+- name: DEP_ACC_ADDRESS_VIEW
+  source: edl.dep_acc_address_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  - ACCOUNT_SUB_ID
+  - VLD_FRM
+  - PARTY_ID
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit number
+    description: Deposit account number
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit internal reference
+    description: Deposit internal reference number used as PK along with DEPOSIT_POS_TYPE_VAL
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: deposit interenal type value
+    description: Deposit internal reference number used as PK along with DEPOSIT_POS_ID
+    datatype: Integer
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: Internal reference number used as PK
+    datatype: Integer
+  - name: ACNT_POS_TYPE_VAL
+    expression:
+      sql: ACNT_POS_TYPE_VAL
+    label: account pos type
+    description: Internal reference number used as PK
+    datatype: Integer
+  - name: ACCOUNT_SUB_ID
+    expression:
+      sql: ACCOUNT_SUB_ID
+    label: acctucount sub id
+    description: acctucount sub id
+    datatype: Integer
+  - name: VLD_FRM
+    expression:
+      sql: VLD_FRM
+    label: valid from
+    description: valid from
+    datatype: DateTime
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: party id
+    description: customer Number that uniquely identifies a customer in the bank.
+    datatype: Integer
+  - name: CUSTOMER_ADDRESS_FLAG
+    expression:
+      sql: CUSTOMER_ADDRESS_FLAG
+    label: Customer Address Flag
+    description: Customer Address Flag
+    datatype: String
+  - name: ADDRESS_TYPE_VAL
+    expression:
+      sql: ADDRESS_TYPE_VAL
+    label: accsudress type val
+    description: accsudress type val
+    datatype: Integer
+  - name: ADDRESS_TYPE_CODE
+    expression:
+      sql: ADDRESS_TYPE_CODE
+    label: accsudress type code
+    description: code id to link system codes view to get the description for the values under column
+      ADDRESS_TYPE_VAL
+    datatype: Decimal
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: PINCODE
+    expression:
+      sql: PINCODE
+    label: Pincode
+    description: Pincode
+    datatype: String
+  - name: STATE
+    expression:
+      sql: STATE
+    label: State
+    description: State
+    datatype: String
+  - name: DISTRICT
+    expression:
+      sql: DISTRICT
+    label: District
+    description: District
+    datatype: String
+  - name: ADDRESS_LINE_1
+    expression:
+      sql: ADDRESS_LINE_1
+    label: Address Line 1
+    description: Address Line 1
+    datatype: String
+  - name: ADDRESS_LINE_2
+    expression:
+      sql: ADDRESS_LINE_2
+    label: Address Line 2
+    description: Address Line 2
+    datatype: String
+  - name: ADDRESS_LINE_3
+    expression:
+      sql: ADDRESS_LINE_3
+    label: Address Line 3
+    description: Address Line 3
+    datatype: String
+  - name: VILLAGE
+    expression:
+      sql: VILLAGE
+    label: Village
+    description: Village
+    datatype: String
+  - name: TALUKA
+    expression:
+      sql: TALUKA
+    label: Taluka
+    description: Taluka
+    datatype: String
+  - name: CITY
+    expression:
+      sql: CITY
+    label: City
+    description: City
+    datatype: String
+  - name: HOME_CONTACT_NUMBER
+    expression:
+      sql: HOME_CONTACT_NUMBER
+    label: Home Contact Number
+    description: Home Contact Number
+    datatype: String
+  - name: WORK_CONTACT_NUMBER
+    expression:
+      sql: WORK_CONTACT_NUMBER
+    label: Work Contact Number
+    description: Work Contact Number
+    datatype: String
+  - name: MOBILE_CONTACT_NUMBER
+    expression:
+      sql: MOBILE_CONTACT_NUMBER
+    label: Mobile Contact Number
+    description: Mobile Contact Number
+    datatype: String
+  - name: ALTERNATE_MOBILE_NUMBER
+    expression:
+      sql: ALTERNATE_MOBILE_NUMBER
+    label: Alternate Mobile Number
+    description: Alternate Mobile Number
+    datatype: String
+  - name: FAX_NUMBER
+    expression:
+      sql: FAX_NUMBER
+    label: Fax Number
+    description: Fax Number
+    datatype: String
+  - name: EMAIL_PRIMARY
+    expression:
+      sql: EMAIL_PRIMARY
+    label: Email Primary
+    description: Email Primary
+    datatype: String
+  - name: EMAIL_SECONDARY
+    expression:
+      sql: EMAIL_SECONDARY
+    label: Email Secondary
+    description: Email Secondary
+    datatype: String
+  - name: EMAIL_OTHER
+    expression:
+      sql: EMAIL_OTHER
+    label: Email Other
+    description: Email Other
+    datatype: String
+- name: DEP_ACC_NOMINEE_DETAILS_VIEW
+  source: edl.dep_acc_nominee_details_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - RELATION_ID
+  - NMN_GRDN_ID
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    description: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit internal reference
+    description: Deposit internal reference
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: deposit internal type value
+    description: deposit internal type value
+    datatype: Integer
+  - name: NOMINEE_NAME
+    expression:
+      sql: NOMINEE_NAME
+    label: Nominee name
+    description: Nominee name for the deposit account
+    datatype: String
+  - name: NOMINEE_PERCENTAGE
+    expression:
+      sql: NOMINEE_PERCENTAGE
+    label: nominee percentage
+    description: Nomination percentage for the deposit
+    datatype: Decimal
+  - name: NOMINEE_CUST_REF
+    expression:
+      sql: NOMINEE_CUST_REF
+    label: nominee party id
+    description: Customer ref. of Nominee
+    datatype: Integer
+  - name: NOMINEE_RELATIONSHIP_VAL
+    expression:
+      sql: NOMINEE_RELATIONSHIP_VAL
+    label: nominee relationship value
+    description: nominee relationship value
+    datatype: Integer
+  - name: NOMINEE_RELATIONSHIP_CODE
+    expression:
+      sql: NOMINEE_RELATIONSHIP_CODE
+    label: nominee relationship code
+    description: nominee relationship code
+    datatype: Decimal
+  - name: EFFECTIVE_DATE
+    expression:
+      sql: EFFECTIVE_DATE
+    label: effective date
+    description: effective date
+    datatype: DateTime
+  - name: DATE_OF_BIRTH
+    expression:
+      sql: DATE_OF_BIRTH
+    label: Date of Birth
+    description: Date of Birth of Nominee
+    datatype: DateTime
+  - name: PIN_CODE
+    expression:
+      sql: PIN_CODE
+    label: Pincode
+    description: Pincode number
+    datatype: String
+  - name: RELATION_ID
+    expression:
+      sql: RELATION_ID
+    label: Relation id
+    description: Relation id
+    datatype: Integer
+  - name: ADDRESS_LINE_1
+    expression:
+      sql: ADDRESS_LINE_1
+    label: Address line 1
+    description: Address line 1
+    datatype: String
+  - name: ADDRESS_LINE_2
+    expression:
+      sql: ADDRESS_LINE_2
+    label: Address line 2
+    description: Address line 2
+    datatype: String
+  - name: ADDRESS_LINE_3
+    expression:
+      sql: ADDRESS_LINE_3
+    label: Address line 3
+    description: Address line 3
+    datatype: String
+  - name: DISTRICT
+    expression:
+      sql: DISTRICT
+    label: District
+    description: District
+    datatype: String
+  - name: STATE
+    expression:
+      sql: STATE
+    label: State
+    description: State
+    datatype: String
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: CONTACT_NUMBER
+    expression:
+      sql: CONTACT_NUMBER
+    label: Contact Number
+    description: Contact Number
+    datatype: String
+  - name: GUARDIAN_NAME
+    expression:
+      sql: GUARDIAN_NAME
+    label: Guardian Name
+    description: Guardian Name
+    datatype: String
+  - name: PURPOSE
+    expression:
+      sql: PURPOSE
+    label: Purpose
+    description: Purpose
+    datatype: String
+  - name: NMN_GRDN_ID
+    expression:
+      sql: NMN_GRDN_ID
+    label: Nominee guardian id
+    description: Nominee guardian id
+    datatype: Integer
+- name: DEP_ACC_RELATION_DETAILS_VIEW
+  source: edl.dep_acc_relation_details_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - RELATION_ID
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number
+    description: Deposit  Number  (Provided to Customer based on Account Number Scheme)Deposit  Number  (Provided
+      to Customer based on Account Number Scheme)Deposit  Number  (Provided to Customer based on Account
+      Number Scheme)Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit Internal Reference
+    description: Deposit Internal Reference
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: Deposit Internal Type value
+    description: Deposit Internal Type value
+    datatype: Integer
+  - name: CUSTOMER_NAME_OF_REFERENCE
+    expression:
+      sql: CUSTOMER_NAME_OF_REFERENCE
+    label: Customer Reference
+    description: Customer Reference
+    datatype: Integer
+  - name: CUSTOMER_NAME_OF_RELATED
+    expression:
+      sql: CUSTOMER_NAME_OF_RELATED
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: RELATION_ID
+    expression:
+      sql: RELATION_ID
+    label: Relation id
+    description: Relation id
+    datatype: Integer
+  - name: RELATIONSHIP_TYPE_VAL
+    expression:
+      sql: RELATIONSHIP_TYPE_VAL
+    label: relationship type value
+    description: relationship type value
+    datatype: Integer
+  - name: RELATIONSHIP_TYPE_CODE
+    expression:
+      sql: RELATIONSHIP_TYPE_CODE
+    label: relationship type code
+    description: Code id to link system codes view to get the description for the values under column
+      RELATIONSHIP_TYPE_VAL
+    datatype: Decimal
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Valid From
+    datatype: DateTime
+  - name: VALID_TILL
+    expression:
+      sql: VALID_TILL
+    label: Valid Till
+    description: Valid Till
+    datatype: DateTime
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status val
+    description: status val
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Decimal
+- name: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  source: edl.dep_acc_settlment_details_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - DEPOSIT_PRODUCT
+  - ENTITY_CODE
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number
+    description: Deposit  Number  (Provided to Customer based on Account Number Scheme)Deposit  Number  (Provided
+      to Customer based on Account Number Scheme)Deposit  Number  (Provided to Customer based on Account
+      Number Scheme)Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit internal reference
+    description: Deposit internal reference
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: Deposit Internal Type value
+    description: Deposit Internal Type value
+    datatype: Integer
+  - name: CLEARING_TYPE_VAL
+    expression:
+      sql: CLEARING_TYPE_VAL
+    label: clearing type value
+    description: clearing type value
+    datatype: Integer
+  - name: CLEARING_TYPE_CODE
+    expression:
+      sql: CLEARING_TYPE_CODE
+    label: clearing type code
+    description: Code id to link system codes view to get the description for the values under column
+      CLEARING_TYPE_VAL
+    datatype: Integer
+  - name: BENEFICIARY_TYPE_VAL
+    expression:
+      sql: BENEFICIARY_TYPE_VAL
+    label: Beneficiary Type Value
+    description: Beneficiary Type Value
+    datatype: Integer
+  - name: BENEFICIARY_TYPE_CODE
+    expression:
+      sql: BENEFICIARY_TYPE_CODE
+    label: Beneficiary Type code
+    description: Code id to link system codes view to get the description for the values under column
+      BENEFICIARY_TYPE_VALL
+    datatype: Decimal
+  - name: BENEFICIARY_NAME
+    expression:
+      sql: BENEFICIARY_NAME
+    label: Beneficiary Name
+    description: Beneficiary Name
+    datatype: String
+  - name: BENEFICIARY_ADDRESS_TYPE_VAL
+    expression:
+      sql: BENEFICIARY_ADDRESS_TYPE_VAL
+    label: Beneficiary Address Type Value
+    description: Beneficiary Address Type Value
+    datatype: Integer
+  - name: BENEFICIARY_ADDRESS_TYPE_CODE
+    expression:
+      sql: BENEFICIARY_ADDRESS_TYPE_CODE
+    label: Beneficiary Address Type Code
+    description: Code id to link system codes view to get the description for the values under column
+      BENEFICIARY_ADDRESS_TYPE_VAL
+    datatype: Decimal
+  - name: BENEFICIARY_ADDRESS_LINE_1
+    expression:
+      sql: BENEFICIARY_ADDRESS_LINE_1
+    label: Beneficiary Address Line 1
+    description: Beneficiary Address Line 1
+    datatype: String
+  - name: BENEFICIARY_ADDRESS_LINE_2
+    expression:
+      sql: BENEFICIARY_ADDRESS_LINE_2
+    label: Beneficiary Address Line 2
+    description: Beneficiary Address Line 2
+    datatype: String
+  - name: BENEFICIARY_ADDRESS_LINE_3
+    expression:
+      sql: BENEFICIARY_ADDRESS_LINE_3
+    label: Beneficiary Address Line 3
+    description: Beneficiary Address Line 3
+    datatype: String
+  - name: BENEFICIARY_ADDRESS_LINE_4
+    expression:
+      sql: BENEFICIARY_ADDRESS_LINE_4
+    label: Beneficiary Address Line 4
+    description: Beneficiary Address Line 4
+    datatype: String
+  - name: COUNTRY
+    expression:
+      sql: COUNTRY
+    label: Country
+    description: Country
+    datatype: String
+  - name: BENEFICIARY_BANK_ID
+    expression:
+      sql: BENEFICIARY_BANK_ID
+    label: Beneficiary Bank ID
+    description: Beneficiary Bank ID
+    datatype: String
+  - name: BENEFICIARY_BANK_NAME
+    expression:
+      sql: BENEFICIARY_BANK_NAME
+    label: Beneficiary Bank Name
+    description: Beneficiary Bank Name
+    datatype: String
+  - name: BENEFICIARY_BANK_ADDRESS_TYPE_VAL
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_TYPE_VAL
+    label: Beneficiary Bank Address Type Value
+    description: Beneficiary Bank Address Type Value
+    datatype: Integer
+  - name: BENEFICIARY_BANK_ADDRESS_TYPE_CODE
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_TYPE_CODE
+    label: Beneficiary Bank Address Type Value
+    description: Beneficiary Bank Address Type Value
+    datatype: Decimal
+  - name: BENEFICIARY_BANK_ACCOUNT_NUMBER
+    expression:
+      sql: BENEFICIARY_BANK_ACCOUNT_NUMBER
+    label: Beneficiary Bank Account Number
+    description: Beneficiary Bank Account Number
+    datatype: String
+  - name: BENEFICIARY_BANK_ADDRESS_LINE_1
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_LINE_1
+    label: Beneficiary Bank Address Line 1
+    description: Beneficiary Bank Address Line 1
+    datatype: String
+  - name: BENEFICIARY_BANK_ADDRESS_LINE_2
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_LINE_2
+    label: Beneficiary Bank Address Line 2
+    description: Beneficiary Bank Address Line 2
+    datatype: String
+  - name: BENEFICIARY_BANK_ADDRESS_LINE_3
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_LINE_3
+    label: Beneficiary Bank Address Line 3
+    description: Beneficiary Bank Address Line 3
+    datatype: String
+  - name: BENEFICIARY_BANK_ADDRESS_LINE_4
+    expression:
+      sql: BENEFICIARY_BANK_ADDRESS_LINE_4
+    label: Beneficiary Bank Address Line 4
+    description: Beneficiary Bank Address Line 4
+    datatype: String
+  - name: REMITANCE_REMARKS
+    expression:
+      sql: REMITANCE_REMARKS
+    label: Remitance Remarks
+    description: Remitance Remarks
+    datatype: String
+  - name: URGENT_PAYMENT
+    expression:
+      sql: URGENT_PAYMENT
+    label: Urgent Payment
+    description: Urgent Payment yes or no flag
+    datatype: String
+  - name: REFERENCE_NUMBER
+    expression:
+      sql: REFERENCE_NUMBER
+    label: Reference Number
+    description: Reference Number
+    datatype: String
+  - name: RELATED_REFERENCE_NUMBER
+    expression:
+      sql: RELATED_REFERENCE_NUMBER
+    label: Related Reference Number
+    description: Related Reference Number
+    datatype: String
+  - name: REMITANCE_INFORMATION_LINE_1
+    expression:
+      sql: REMITANCE_INFORMATION_LINE_1
+    label: Remitance Information Line 1
+    description: Remitance Information Line 1
+    datatype: String
+  - name: REMITANCE_INFORMATION_LINE_2
+    expression:
+      sql: REMITANCE_INFORMATION_LINE_2
+    label: Remitance Information Line 2
+    description: Remitance Information Line 2
+    datatype: String
+  - name: REMITANCE_INFORMATION_LINE_3
+    expression:
+      sql: REMITANCE_INFORMATION_LINE_3
+    label: Remitance Information Line 3
+    description: Remitance Information Line 3
+    datatype: String
+  - name: REMITANCE_INFORMATION_LINE_4
+    expression:
+      sql: REMITANCE_INFORMATION_LINE_4
+    label: Remitance Information Line 4
+    description: Remitance Information Line 4
+    datatype: String
+  - name: SENDER_TO_RECEIVER_INFORMATION_72
+    expression:
+      sql: SENDER_TO_RECEIVER_INFORMATION_72
+    label: Sender to receiver information _72
+    description: Sender to receiver information _72
+    datatype: String
+  - name: RENEWAL_OPTION_VAL
+    expression:
+      sql: RENEWAL_OPTION_VAL
+    label: Renewal Option value
+    description: Renewal Option value
+    datatype: Integer
+  - name: RENEWAL_OPTION_CODE
+    expression:
+      sql: RENEWAL_OPTION_CODE
+    label: Renewal Option code
+    description: Code id to link system codes view to get the description for the values under column
+      RENEWAL_OPTION_VAL
+    datatype: Decimal
+  - name: NUMBER_OF_RENEWALS
+    expression:
+      sql: NUMBER_OF_RENEWALS
+    label: Number of renewals
+    description: Number of renewals
+    datatype: Integer
+  - name: RENEWAL_TYPE_VAL
+    expression:
+      sql: RENEWAL_TYPE_VAL
+    label: Renewal Type Value
+    description: Renewal Type Value
+    datatype: Integer
+  - name: RENEWAL_TYPE_CODE
+    expression:
+      sql: RENEWAL_TYPE_CODE
+    label: Renewal Type Code
+    description: Code id to link system codes view to get the description for the values under column
+      RENEWAL_TYPE_VAL
+    datatype: Decimal
+  - name: SOURCE_ACCOUNT
+    expression:
+      sql: SOURCE_ACCOUNT
+    label: Debit Account
+    description: Debit Account
+    datatype: String
+  - name: PRINCIPAL_ACCOUNT
+    expression:
+      sql: PRINCIPAL_ACCOUNT
+    label: Credit Account
+    description: Credit Account
+    datatype: String
+  - name: INTEREST_ACCOUNT
+    expression:
+      sql: INTEREST_ACCOUNT
+    label: Interest Account
+    description: Interest Account
+    datatype: String
+  - name: CREDIT_AMOUNT
+    expression:
+      sql: CREDIT_AMOUNT
+    label: Credit Amount
+    description: Credit Amount
+    datatype: Decimal
+  - name: ORDER_DATE
+    expression:
+      sql: ORDER_DATE
+    label: Order Date
+    description: Order Date
+    datatype: DateTime
+  - name: VALUE_DATE
+    expression:
+      sql: VALUE_DATE
+    label: Value Date
+    description: Value Date
+    datatype: DateTime
+  - name: TRANSACTION_CURRENCY
+    expression:
+      sql: TRANSACTION_CURRENCY
+    label: Transaction Currency
+    description: Transaction Currency
+    datatype: String
+  - name: TRANSACTION_AMOUNT
+    expression:
+      sql: TRANSACTION_AMOUNT
+    label: Transaction Amount
+    description: Transaction Amount
+    datatype: Decimal
+  - name: SOURCE_ACCOUNT_TYPE_VAL
+    expression:
+      sql: SOURCE_ACCOUNT_TYPE_VAL
+    label: source account type value
+    description: Internal code number used as PK
+    datatype: Decimal
+  - name: SOURCE_ACCOUNT_TYPE_CODE
+    expression:
+      sql: SOURCE_ACCOUNT_TYPE_CODE
+    label: source account type code
+    description: source account type code
+    datatype: Decimal
+  - name: DEPOSIT_PRODUCT
+    expression:
+      sql: DEPOSIT_PRODUCT
+    label: Product id
+    description: Product id
+    datatype: Integer
+  - name: ENTITY_CODE
+    expression:
+      sql: ENTITY_CODE
+    label: entity code
+    description: entity code
+    datatype: String
+  - name: SEQ_ID
+    expression:
+      sql: SEQ_ID
+    label: seq id
+    description: seq id
+    datatype: String
+- name: DEP_FUND_HOLD_VIEW
+  source: edl.dep_fund_hold_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - FUND_HOLD_ID
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    description: Deposit  Number  (Provided to Customer based on Account Number Scheme)
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: Deposit internal Reference
+    description: source account type value
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: deposit internal type value
+    description: source account type code
+    datatype: Integer
+  - name: FUND_HOLD_ID
+    expression:
+      sql: FUND_HOLD_ID
+    label: Fund Hold Id
+    description: Product id
+    datatype: Integer
+  - name: FUND_HOLD_REFERENCE
+    expression:
+      sql: FUND_HOLD_REFERENCE
+    label: Find Hold Reference
+    description: entity code
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: status value
+    description: status value
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: status code
+    description: status code
+    datatype: Integer
+  - name: FUND_HOLD_DATE
+    expression:
+      sql: FUND_HOLD_DATE
+    label: fund hold date
+    description: fund hold date
+    datatype: DateTime
+  - name: FUND_HOLD_PURPOSE_VAL
+    expression:
+      sql: FUND_HOLD_PURPOSE_VAL
+    label: Fund Hold Purpose value
+    description: Fund Hold Purpose value
+    datatype: Integer
+  - name: FUND_HOLD_PURPOSE_CODE
+    expression:
+      sql: FUND_HOLD_PURPOSE_CODE
+    label: Fund hold purose code
+    description: Fund hold purose code
+    datatype: Integer
+  - name: RELEASE_DATE
+    expression:
+      sql: RELEASE_DATE
+    label: Release Date
+    description: Release Date
+    datatype: DateTime
+  - name: EXTERNAL_TRANSACTION_ID
+    expression:
+      sql: EXTERNAL_TRANSACTION_ID
+    label: External Transaction Id
+    description: External Transaction Id
+    datatype: String
+  - name: CASH_BLOCK_REFERENCE
+    expression:
+      sql: CASH_BLOCK_REFERENCE
+    label: Cash Block Reference
+    description: Cash Block Reference
+    datatype: String
+  - name: AMOUNT
+    expression:
+      sql: AMOUNT
+    label: Amount
+    description: Amount
+    datatype: Decimal
+  - name: ACCOUNT_REFERENCE
+    expression:
+      sql: ACCOUNT_REFERENCE
+    label: Account Reference
+    description: Account Reference
+    datatype: String
+  - name: CURRENCY
+    expression:
+      sql: CURRENCY
+    label: currency
+    description: currency
+    datatype: String
+- name: DEP_INTEREST_CONDITIONS_VIEW
+  source: edl.dep_interest_conditions_view
+  primary_key:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  - INTRST_CNDTN_NUM
+  - AMT_FRM
+  fields:
+  - name: DEPOSIT_REF
+    expression:
+      sql: DEPOSIT_REF
+    label: Depost account
+    description: Depost account
+    datatype: String
+  - name: DEPOSIT_POS_ID
+    expression:
+      sql: DEPOSIT_POS_ID
+    label: deposit internal reference
+    description: deposit internal reference
+    datatype: Integer
+  - name: DEPOSIT_POS_TYPE_VAL
+    expression:
+      sql: DEPOSIT_POS_TYPE_VAL
+    label: depostit internal type value
+    description: depostit internal type value
+    datatype: Integer
+  - name: INTRST_CNDTN_NUM
+    expression:
+      sql: INTRST_CNDTN_NUM
+    label: interest condition number
+    description: interest condition number
+    datatype: Integer
+  - name: AMT_FRM
+    expression:
+      sql: AMT_FRM
+    label: amount from
+    description: amount from
+    datatype: Decimal
+  - name: INTEREST_RATE_BASIS
+    expression:
+      sql: INTEREST_RATE_BASIS
+    label: Interest Rate Basis
+    description: Interest Rate Basis
+    datatype: Integer
+  - name: NET_INTEREST_RATE
+    expression:
+      sql: NET_INTEREST_RATE
+    label: Net Interest Rate
+    description: Net Interest Rate
+    datatype: Decimal
+  - name: OVERRIDE_TYPE_VAL
+    expression:
+      sql: OVERRIDE_TYPE_VAL
+    label: override type value
+    description: override type value
+    datatype: Integer
+  - name: OVERRIDE_TYPE_CODE
+    expression:
+      sql: OVERRIDE_TYPE_CODE
+    label: override type code
+    description: override type code
+    datatype: Integer
+  - name: VALID_FROM
+    expression:
+      sql: VALID_FROM
+    label: Valid From
+    description: Valid From
+    datatype: DateTime
+  - name: INTEREST_TYPE_VAL
+    expression:
+      sql: INTEREST_TYPE_VAL
+    label: interest type value
+    description: interest type value
+    datatype: Integer
+  - name: INTEREST_TYPE_CODE
+    expression:
+      sql: INTEREST_TYPE_CODE
+    label: interest type code
+    description: interest type code
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_VAL
+    expression:
+      sql: INTEREST_RATE_TYPE_VAL
+    label: Interest rate type value
+    description: Interest rate type value
+    datatype: Integer
+  - name: INTEREST_RATE_TYPE_CODE
+    expression:
+      sql: INTEREST_RATE_TYPE_CODE
+    label: Interest rate type code
+    description: Interest rate type code
+    datatype: Integer
+  - name: PRODUCT_SPREAD
+    expression:
+      sql: PRODUCT_SPREAD
+    label: Product Spread
+    description: Product Spread
+    datatype: Decimal
+  - name: ACCOUNT_SPREAD
+    expression:
+      sql: ACCOUNT_SPREAD
+    label: Account Spread
+    description: Account Spread
+    datatype: Decimal
+  - name: REF_INTEREST_RATE
+    expression:
+      sql: REF_INTEREST_RATE
+    label: Ref Interest Rate
+    description: Ref Interest Rate
+    datatype: Decimal
+  - name: INTRST_RATE_CHANGE_DATE
+    expression:
+      sql: INTRST_RATE_CHANGE_DATE
+    label: interest rate change date
+    description: interest rate change date
+    datatype: DateTime
+  - name: ACNT_POS_ID
+    expression:
+      sql: ACNT_POS_ID
+    label: account pos id
+    description: account pos id
+    datatype: Integer
+  - name: INTEREST_PRACTICE_VAL
+    expression:
+      sql: INTEREST_PRACTICE_VAL
+    label: interest practice value
+    description: interest practice value
+    datatype: Integer
+  - name: INTEREST_PRACTICE_CODE
+    expression:
+      sql: INTEREST_PRACTICE_CODE
+    label: interest practice code
+    description: interest practice code
+    datatype: Integer
+description: Term deposits, balances, interest conditions, holds
+relationships:
+- name: deposit_activity_view__deposit_view
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_balances_view__deposit_view
+  from: DEPOSIT_BALANCES_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_view__account_view
+  from: DEPOSIT_VIEW
+  to: ACCOUNT_VIEW
+  from_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  - ACNT_SUB_ID
+  to_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE
+  - ACCOUNT_SUB_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_view__branch_master_view
+  from: DEPOSIT_VIEW
+  to: BRANCH_MASTER_VIEW
+  from_columns:
+  - BRANCH_CODE
+  to_columns:
+  - BRANCH_NUMBER
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_acc_address_view__deposit_view
+  from: DEP_ACC_ADDRESS_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_acc_nominee_details_view__deposit_view
+  from: DEP_ACC_NOMINEE_DETAILS_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_acc_relation_details_view__deposit_view
+  from: DEP_ACC_RELATION_DETAILS_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_acc_settlment_details_view__deposit_view
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_fund_hold_view__deposit_view
+  from: DEP_FUND_HOLD_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: dep_interest_conditions_view__deposit_view
+  from: DEP_INTEREST_CONDITIONS_VIEW
+  to: DEPOSIT_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_INTERNAL_REFERENCE
+  - DEPOSIT_INTERNAL_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: deposit_activity_view__deposit_pos_type__codes
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_POS_TYPE_CODE
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_activity_view__deposit_type__codes
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_TYPE_CODE
+  - DEPOSIT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_activity_view__event_purpose__codes
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EVENT_PURPOSE_CODE
+  - EVENT_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_activity_view__event_status__codes
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - EVENT_STATUS_CODE
+  - EVENT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_activity_view__payment_mode__codes
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MODE_CODE
+  - PAYMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_balances_view__deposit_pos_type__codes
+  from: DEPOSIT_BALANCES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_POS_TYPE_CODE
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_balances_view__deposit_status__codes
+  from: DEPOSIT_BALANCES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_STATUS_CODE
+  - DEPOSIT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_balances_view__deposit_type__codes
+  from: DEPOSIT_BALANCES_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_TYPE_CODE
+  - DEPOSIT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__business_segment__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BUSINESS_SEGMENT_CODE
+  - BUSINESS_SEGMENT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_opened_channel__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_OPENED_CHANNEL_CODE
+  - DEPOSIT_OPENED_CHANNEL_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_pos_type__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_POS_TYPE_CODE
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_status__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_STATUS_CODE
+  - DEPOSIT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_term_period_unit_1__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_TERM_PERIOD_UNIT_1_CODE
+  - DEPOSIT_TERM_PERIOD_UNIT_1_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_term_period_unit__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_TERM_PERIOD_UNIT_CODE
+  - DEPOSIT_TERM_PERIOD_UNIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__deposit_type__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEPOSIT_TYPE_CODE
+  - DEPOSIT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__fa_classification__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FA_CLASSIFICATION_CODE
+  - FA_CLASSIFICATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__funding_payment_mode__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FUNDING_PAYMENT_MODE_CODE
+  - FUNDING_PAYMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__funding_settlement_account__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FUNDING_SETTLEMENT_ACCOUNT_CODE
+  - FUNDING_SETTLEMENT_ACCOUNT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__installment_funding_source__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTALLMENT_FUNDING_SOURCE_CODE
+  - INSTALLMENT_FUNDING_SOURCE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__instruction_source__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INSTRUCTION_SOURCE_CODE
+  - INSTRUCTION_SOURCE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__interest_settelment_frequency__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_SETTELMENT_FREQUENCY_CODE
+  - INTEREST_SETTELMENT_FREQUENCY_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__mode_of_holding__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_HOLDING_CODE
+  - MODE_OF_HOLDING_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__mode_of_operation__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - MODE_OF_OPERATION_CODE
+  - MODE_OF_OPERATION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__new_term_for_renewal_unit_1__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NEW_TERM_FOR_RENEWAL_UNIT_1_CODE
+  - NEW_TERM_FOR_RENEWAL_UNIT_1_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__new_term_for_renewal_unit__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NEW_TERM_FOR_RENEWAL_UNIT_CODE
+  - NEW_TERM_FOR_RENEWAL_UNIT_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__payment_mode__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MODE_CODE
+  - PAYMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__renewal_option__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RENEWAL_OPTION_CODE
+  - RENEWAL_OPTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__settlement_mode__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SETTLEMENT_MODE_CODE
+  - SETTLEMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_view__voucher_type__codes
+  from: DEPOSIT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - VOUCHER_TYPE_CODE
+  - VOUCHER_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: depost_deal_casa_link_view__status__codes
+  from: DEPOST_DEAL_CASA_LINK_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_address_view__address_type__codes
+  from: DEP_ACC_ADDRESS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - ADDRESS_TYPE_CODE
+  - ADDRESS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_nominee_details_view__nominee_relationship__codes
+  from: DEP_ACC_NOMINEE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - NOMINEE_RELATIONSHIP_CODE
+  - NOMINEE_RELATIONSHIP_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_relation_details_view__relationship_type__codes
+  from: DEP_ACC_RELATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RELATIONSHIP_TYPE_CODE
+  - RELATIONSHIP_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_relation_details_view__status__codes
+  from: DEP_ACC_RELATION_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__beneficiary_address_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BENEFICIARY_ADDRESS_TYPE_CODE
+  - BENEFICIARY_ADDRESS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__beneficiary_bank_address_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BENEFICIARY_BANK_ADDRESS_TYPE_CODE
+  - BENEFICIARY_BANK_ADDRESS_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__beneficiary_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BENEFICIARY_TYPE_CODE
+  - BENEFICIARY_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__clearing_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - CLEARING_TYPE_CODE
+  - CLEARING_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__renewal_option__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RENEWAL_OPTION_CODE
+  - RENEWAL_OPTION_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__renewal_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - RENEWAL_TYPE_CODE
+  - RENEWAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_acc_settlment_details_view__source_account_type__codes
+  from: DEP_ACC_SETTLMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SOURCE_ACCOUNT_TYPE_CODE
+  - SOURCE_ACCOUNT_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_fund_hold_view__fund_hold_purpose__codes
+  from: DEP_FUND_HOLD_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - FUND_HOLD_PURPOSE_CODE
+  - FUND_HOLD_PURPOSE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_fund_hold_view__status__codes
+  from: DEP_FUND_HOLD_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_interest_conditions_view__interest_practice__codes
+  from: DEP_INTEREST_CONDITIONS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_PRACTICE_CODE
+  - INTEREST_PRACTICE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_interest_conditions_view__interest_rate_type__codes
+  from: DEP_INTEREST_CONDITIONS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_RATE_TYPE_CODE
+  - INTEREST_RATE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_interest_conditions_view__interest_type__codes
+  from: DEP_INTEREST_CONDITIONS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - INTEREST_TYPE_CODE
+  - INTEREST_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: dep_interest_conditions_view__override_type__codes
+  from: DEP_INTEREST_CONDITIONS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - OVERRIDE_TYPE_CODE
+  - OVERRIDE_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'

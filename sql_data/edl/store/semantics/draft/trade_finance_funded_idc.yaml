@@ -1,0 +1,3351 @@
+version: 0.2.0.dev0
+name: trade_finance_funded_idc
+datasets:
+- name: IDC_AWB_ENDORSEMENT_VIEW
+  source: edl.idc_awb_endorsement_view
+  primary_key:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - SEQUENCE_ID
+  fields:
+  - name: DC_TRANSACTION_ID
+    expression:
+      sql: DC_TRANSACTION_ID
+    label: DC Transaction id
+    description: DC Transaction id
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_VAL
+    expression:
+      sql: DC_TRANSACTION_TYPE_VAL
+    label: DC Transaction Type Value
+    description: DC Transaction Type Value
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_CODE
+    expression:
+      sql: DC_TRANSACTION_TYPE_CODE
+    label: DC Transaction Type Code
+    description: DC Transaction Type Code
+    datatype: Decimal
+  - name: AWD_TRANSACTION_ID
+    expression:
+      sql: AWD_TRANSACTION_ID
+    label: Transaction ID
+    description: Transaction ID
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_VAL
+    expression:
+      sql: AWD_TRANSACTION_TYPE_VAL
+    label: AWD Transaction Type Value
+    description: AWD Transaction Type Value
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_CODE
+    expression:
+      sql: AWD_TRANSACTION_TYPE_CODE
+    label: AWD Transaction Type Code
+    description: AWD Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: SEQUENCE_ID
+    expression:
+      sql: SEQUENCE_ID
+    label: Sequece id
+    description: Sequece id
+    datatype: Integer
+  - name: AWB_NUMBENUMBER_NUMBER
+    expression:
+      sql: AWB_NUMBENUMBER_NUMBER
+    label: BL/AWB Number
+    description: BL/AWB Number
+    datatype: Integer
+  - name: AWB_DATDATE_DATE
+    expression:
+      sql: AWB_DATDATE_DATE
+    label: BL/AWB Date
+    description: BL/AWB Date
+    datatype: DateTime
+  - name: CARRIERR_ODE_CODE
+    expression:
+      sql: CARRIERR_ODE_CODE
+    label: Carrier/Vessel Code
+    description: Carrier/Vessel Code
+    datatype: String
+  - name: AWB_EXPORTER_NAME_ADERNAL
+    expression:
+      sql: AWB_EXPORTER_NAME_ADERNAL
+    label: Shipper/Exporter Name And Address
+    description: Shipper/Exporter Name And Address
+    datatype: String
+  - name: DESTINCATION_SEA_AIR_PORT
+    expression:
+      sql: DESTINCATION_SEA_AIR_PORT
+    label: Destination Sea Port/Airport
+    description: Destination Sea Port/Airport
+    datatype: String
+  - name: DEPARTURE_SEA_AIR_PORT
+    expression:
+      sql: DEPARTURE_SEA_AIR_PORT
+    label: Departure Sea Port/Airport
+    description: Departure Sea Port/Airport
+    datatype: String
+- name: IDC_AWB_INVOICE_DETAILS_VIEW
+  source: edl.idc_awb_invoice_details_view
+  primary_key:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - INVC_SEQUENCE_ID
+  fields:
+  - name: DC_TRANSACTION_ID
+    expression:
+      sql: DC_TRANSACTION_ID
+    label: DC Transaction id
+    description: DC Transaction id
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_VAL
+    expression:
+      sql: DC_TRANSACTION_TYPE_VAL
+    label: DC Transaction Type Value
+    description: DC Transaction Type Value
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_CODE
+    expression:
+      sql: DC_TRANSACTION_TYPE_CODE
+    label: DC Transaction Type Code
+    description: DC Transaction Type Code
+    datatype: Decimal
+  - name: AWD_TRANSACTION_ID
+    expression:
+      sql: AWD_TRANSACTION_ID
+    label: AWD Transaction ID
+    description: AWD Transaction ID
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_VAL
+    expression:
+      sql: AWD_TRANSACTION_TYPE_VAL
+    label: AWD Transaction Type Value
+    description: AWD Transaction Type Value
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_CODE
+    expression:
+      sql: AWD_TRANSACTION_TYPE_CODE
+    label: AWD Transaction Type Code
+    description: AWD Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY ID
+    description: ENTITY ID
+    datatype: String
+  - name: INVC_SEQUENCE_ID
+    expression:
+      sql: INVC_SEQUENCE_ID
+    label: Proforma Invoice Number
+    description: BL/AWB Endorsed List-Invoice Details
+    datatype: Integer
+  - name: SERVICE_FLG
+    expression:
+      sql: SERVICE_FLG
+    label: Service Flag
+    description: Service Flag
+    datatype: Integer
+  - name: INVCOICE_DATE
+    expression:
+      sql: INVCOICE_DATE
+    label: Proforma Invoice Date
+    description: Proforma Invoice Date
+    datatype: DateTime
+  - name: INVOICE_CURRENCY
+    expression:
+      sql: INVOICE_CURRENCY
+    label: Invoice Currency
+    description: Invoice Currency
+    datatype: String
+  - name: INVOICE_AMOUNT
+    expression:
+      sql: INVOICE_AMOUNT
+    label: Invoice Amount
+    description: Invoice Amount
+    datatype: Decimal
+  - name: INVOICE_NUMBER
+    expression:
+      sql: INVOICE_NUMBER
+    label: INVOICE NUMBER
+    description: INVOICE NUMBER
+    datatype: String
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction id
+    description: Bill Transaction id
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: BNFCRY_ID
+    expression:
+      sql: BNFCRY_ID
+    label: beneficiary id
+    description: beneficiary id
+    datatype: Integer
+  - name: STATUS
+    expression:
+      sql: STATUS
+    label: STATUS
+    description: STATUS
+    datatype: Integer
+  - name: STATUS_CD
+    expression:
+      sql: STATUS_CD
+    label: Status code
+    description: Status code
+    datatype: Integer
+- name: IDC_AWB_MASTER_VIEW
+  source: edl.idc_awb_master_view
+  primary_key:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  fields:
+  - name: AWD_TRANSACTION_ID
+    expression:
+      sql: AWD_TRANSACTION_ID
+    label: Transaction ID
+    description: BL/AWB Endorsed List
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_VAL
+    expression:
+      sql: AWD_TRANSACTION_TYPE_VAL
+    label: AWD Transaction Type Value
+    description: AWD Transaction Type Value
+    datatype: Integer
+  - name: AWD_TRANSACTION_TYPE_CODE
+    expression:
+      sql: AWD_TRANSACTION_TYPE_CODE
+    label: AWD Transaction Type Code
+    description: AWD Transaction Type Code
+    datatype: Decimal
+  - name: DC_TRANSACTION_ID
+    expression:
+      sql: DC_TRANSACTION_ID
+    label: DC Transaction id
+    description: DC Transaction id
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_VAL
+    expression:
+      sql: DC_TRANSACTION_TYPE_VAL
+    label: DC Transaction Type Value
+    description: DC Transaction Type Value
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_CODE
+    expression:
+      sql: DC_TRANSACTION_TYPE_CODE
+    label: DC Transaction Type Code
+    description: DC Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: CUSTOMER_NAME
+    expression:
+      sql: CUSTOMER_NAME
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: DC_REF_EXTRNL
+    expression:
+      sql: DC_REF_EXTRNL
+    label: DC Reference External
+    description: DC Reference External
+    datatype: String
+  - name: DC_CRNCY
+    expression:
+      sql: DC_CRNCY
+    label: DC Currency
+    description: DC Currency
+    datatype: String
+  - name: ISSUE_DT
+    expression:
+      sql: ISSUE_DT
+    label: Issue date
+    description: Issue date
+    datatype: DateTime
+  - name: EXPRY_DT
+    expression:
+      sql: EXPRY_DT
+    label: Expiry Date
+    description: Expiry Date
+    datatype: Integer
+  - name: TXN_ID
+    expression:
+      sql: TXN_ID
+    label: Transaction id
+    description: Transaction id
+    datatype: String
+  - name: DCENNDO_AMOUNT
+    expression:
+      sql: DCENNDO_AMOUNT
+    label: Total Endorsement Amount
+    description: Total Endorsement Amount
+    datatype: Decimal
+  - name: CUSTOMER_ID
+    expression:
+      sql: CUSTOMER_ID
+    label: Customer ID
+    description: Customer ID
+    datatype: Integer
+  - name: CUST_NAME
+    expression:
+      sql: CUST_NAME
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: CUST_ADRS1
+    expression:
+      sql: CUST_ADRS1
+    label: Customer Address 1
+    description: Customer Address 1
+    datatype: String
+  - name: CUST_ADRS2
+    expression:
+      sql: CUST_ADRS2
+    label: Customer Address 2
+    description: Customer Address 2
+    datatype: String
+  - name: AWB_TOTAL_AWB_BILLS_ENDORSED
+    expression:
+      sql: AWB_TOTAL_AWB_BILLS_ENDORSED
+    label: Total AWB Bills Endorsed
+    description: Total AWB Bills Endorsed
+    datatype: Integer
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: String
+  - name: AWB_STATUS
+    expression:
+      sql: AWB_STATUS
+    label: AWB Status
+    description: Status
+    datatype: Integer
+  - name: INSURANCE_COMPANY_NAME
+    expression:
+      sql: INSURANCE_COMPANY_NAME
+    label: Insurance company name
+    description: Insurance company name
+    datatype: Integer
+  - name: INS_COMPNCCE_TAGGING
+    expression:
+      sql: INS_COMPNCCE_TAGGING
+    label: Insurance Company Tagging
+    description: Insurance Company Tagging
+    datatype: Integer
+  - name: AVAILMENT_TYPE
+    expression:
+      sql: AVAILMENT_TYPE
+    label: Availment Type
+    description: Availment Type
+    datatype: Integer
+  - name: COVERAGE_TYPE
+    expression:
+      sql: COVERAGE_TYPE
+    label: Coverage Type
+    description: Coverage Type
+    datatype: Integer
+  - name: NAME_OF_INSURED
+    expression:
+      sql: NAME_OF_INSURED
+    label: Name of Insured
+    description: Name of Insured
+    datatype: String
+  - name: PREMIUM_RATE
+    expression:
+      sql: PREMIUM_RATE
+    label: Premium Rate
+    description: Premium Rate
+    datatype: String
+  - name: REPRICING_FREQUENCY
+    expression:
+      sql: REPRICING_FREQUENCY
+    label: Repricing Frequency
+    description: Repricing Frequency
+    datatype: String
+  - name: PLCYNCUCE_NUMBER
+    expression:
+      sql: PLCYNCUCE_NUMBER
+    label: Insurance Policy Number
+    description: Insurance Policy Number
+    datatype: String
+  - name: COVER_AMOUNT
+    expression:
+      sql: COVER_AMOUNT
+    label: Cover Amount
+    description: Cover Amount
+    datatype: Decimal
+  - name: PREMIUM_PMOUPRE_AMOUNT
+    expression:
+      sql: PREMIUM_PMOUPRE_AMOUNT
+    label: Policy Premium Amount
+    description: Policy Premium Amount
+    datatype: Decimal
+  - name: INS_STARTSTATTAR_DATE
+    expression:
+      sql: INS_STARTSTATTAR_DATE
+    label: Cover Start Date
+    description: Cover Start Date
+    datatype: DateTime
+  - name: INS_EXPRYENATND_DATE
+    expression:
+      sql: INS_EXPRYENATND_DATE
+    label: Cover End Date
+    description: Cover End Date
+    datatype: DateTime
+  - name: CHRG_ACNT_REFERENCE
+    expression:
+      sql: CHRG_ACNT_REFERENCE
+    label: Charges Account Reference
+    description: Charges Account Reference
+    datatype: String
+- name: IDC_BILL_ADDITIONAL_INFO_VIEW
+  source: edl.idc_bill_additional_info_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Transaction id
+    description: Transaction id
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: ADDITIONAL_INFO
+    expression:
+      sql: ADDITIONAL_INFO
+    label: Additional Info
+    description: Additional Info
+    datatype: String
+  - name: SDR_RCVR_RNFREC_INFO
+    expression:
+      sql: SDR_RCVR_RNFREC_INFO
+    label: Sender Receiver Info
+    description: Sender Receiver Info
+    datatype: String
+- name: IDC_BILL_DOC_DETAILS_VIEW
+  source: edl.idc_bill_doc_details_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - DOCUMNENT_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: TRANSACTION iD
+    description: Import DC Bill Lodgement-Bill Document Details
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity ID
+    description: Entity ID
+    datatype: String
+  - name: DOCUMNENT_ID
+    expression:
+      sql: DOCUMNENT_ID
+    label: Document id
+    description: Document id
+    datatype: Integer
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: DOCUMENT_SUBMITTED
+    expression:
+      sql: DOCUMENT_SUBMITTED
+    label: Document Submitted
+    description: Document Submitted
+    datatype: String
+  - name: DOCUMENT_DESCRIPTION
+    expression:
+      sql: DOCUMENT_DESCRIPTION
+    label: DOCUMENT DESCRIPTION
+    description: DOCUMENT DESCRIPTION
+    datatype: String
+  - name: NO_OF_ORIGINALS
+    expression:
+      sql: NO_OF_ORIGINALS
+    label: Number of Originals
+    description: Number of Originals
+    datatype: Integer
+  - name: NO_OF_COPIES
+    expression:
+      sql: NO_OF_COPIES
+    label: No. of copies
+    description: No. of copies
+    datatype: Integer
+- name: IDC_BILL_DRAFT_DETAILS_VIEW
+  source: edl.idc_bill_draft_details_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction ID
+    description: Bill Transaction ID
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: BILL_TYPE_VAL
+    expression:
+      sql: BILL_TYPE_VAL
+    label: Bill Type Value
+    description: Bill Type Value
+    datatype: Integer
+  - name: BILL_TYPE_CODE
+    expression:
+      sql: BILL_TYPE_CODE
+    label: Bill Type Code
+    description: Bill Type Code
+    datatype: Decimal
+  - name: DRAFT_NUM
+    expression:
+      sql: DRAFT_NUM
+    label: Draft Number
+    description: Draft Number
+    datatype: String
+  - name: DRAFT_DT
+    expression:
+      sql: DRAFT_DT
+    label: Draft Date
+    description: Draft Date
+    datatype: DateTime
+  - name: DRAFT_AMT
+    expression:
+      sql: DRAFT_AMT
+    label: Draft Amount
+    description: Draft Amount
+    datatype: Decimal
+  - name: TENOR_TYPE_VAL
+    expression:
+      sql: TENOR_TYPE_VAL
+    label: Tenor Type Value
+    description: Tenor Type Value
+    datatype: Integer
+  - name: TENOR_TYPE_CODE
+    expression:
+      sql: TENOR_TYPE_CODE
+    label: Tenor Type Code
+    description: Tenor Type Code
+    datatype: Decimal
+  - name: DRFT_TENOR
+    expression:
+      sql: DRFT_TENOR
+    label: Tenor
+    description: Tenor
+    datatype: Integer
+  - name: SIGHT_AMT
+    expression:
+      sql: SIGHT_AMT
+    label: Sight Amount
+    description: Sight Amount
+    datatype: Decimal
+  - name: USANCE_AMT
+    expression:
+      sql: USANCE_AMT
+    label: Usance Amount
+    description: Usance Amount
+    datatype: Decimal
+  - name: USANCE_FROM_VAL
+    expression:
+      sql: USANCE_FROM_VAL
+    label: Usance From Value
+    description: Usance From Value
+    datatype: Integer
+  - name: USANCE_FROM_CODE
+    expression:
+      sql: USANCE_FROM_CODE
+    label: Usance From Code
+    description: Usance From Code
+    datatype: Decimal
+  - name: DRFT_YMENT
+    expression:
+      sql: DRFT_YMENT
+    label: Period of Sight Payment
+    description: Period of Sight Payment
+    datatype: Integer
+  - name: DRFT_DT_SIG
+    expression:
+      sql: DRFT_DT_SIG
+    label: Due Date for Sight
+    description: Due Date for Sight
+    datatype: DateTime
+  - name: DRFT_DT_USAE
+    expression:
+      sql: DRFT_DT_USAE
+    label: Due Date for Usance
+    description: Due Date for Usance
+    datatype: DateTime
+  - name: DUE_DTTEIGHE_SIGHT
+    expression:
+      sql: DUE_DTTEIGHE_SIGHT
+    label: Due Date for Sight
+    description: Due Date for Sight
+    datatype: DateTime
+  - name: DUE_DTTESANCEE_USANCE
+    expression:
+      sql: DUE_DTTESANCEE_USANCE
+    label: Due Date for Usance
+    description: Due Date for Usance
+    datatype: DateTime
+  - name: DRFT_CURRENCY
+    expression:
+      sql: DRFT_CURRENCY
+    label: Draft Currency
+    description: Draft Currency
+    datatype: String
+- name: IDC_BILL_EVENTS_VIEW
+  source: edl.idc_bill_events_view
+  primary_key:
+  - DC_TRANSACTION_ID
+  - DC_TRANSACTION_TYPE_VAL
+  - SEQUENCE_ID
+  fields:
+  - name: DC_TRANSACTION_ID
+    expression:
+      sql: DC_TRANSACTION_ID
+    label: DC Transaction ID
+    description: DC Transaction ID
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_VAL
+    expression:
+      sql: DC_TRANSACTION_TYPE_VAL
+    label: DC Transaction Type Value
+    description: DC Transaction Type Value
+    datatype: Integer
+  - name: DC_TRANSACTION_TYPE_CODE
+    expression:
+      sql: DC_TRANSACTION_TYPE_CODE
+    label: DC Transaction Type Code
+    description: DC Transaction Type Code
+    datatype: Decimal
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+  - name: DC_REF_NUMBER
+    expression:
+      sql: DC_REF_NUMBER
+    label: Bill Refrence Number
+    description: Bill Refrence Number
+    datatype: String
+  - name: DC_INSTRUMENT_ID
+    expression:
+      sql: DC_INSTRUMENT_ID
+    label: BILL INSTRUMENT ID
+    description: BILL INSTRUMENT ID
+    datatype: Integer
+  - name: DC_INSTRUMENT_DESCRIPTION
+    expression:
+      sql: DC_INSTRUMENT_DESCRIPTION
+    label: Bill Instrument Description
+    description: Bill Instrument Description
+    datatype: String
+  - name: BENEFICIARY_ID
+    expression:
+      sql: BENEFICIARY_ID
+    label: Beneficiary ID
+    description: Beneficiary ID
+    datatype: Integer
+  - name: BENEFICIARY_NAME
+    expression:
+      sql: BENEFICIARY_NAME
+    label: Beneficiary
+    description: Beneficiary
+    datatype: String
+  - name: DC_CURRENCY
+    expression:
+      sql: DC_CURRENCY
+    label: CURRENCY
+    description: Currency
+    datatype: String
+  - name: DC_AMOUNT
+    expression:
+      sql: DC_AMOUNT
+    label: Amount
+    description: Amount
+    datatype: Decimal
+  - name: DC_EVENT_STATUS_VAL
+    expression:
+      sql: DC_EVENT_STATUS_VAL
+    label: Status Value
+    description: Status Value
+    datatype: Integer
+  - name: DC_EVENT_STATUS_CODE
+    expression:
+      sql: DC_EVENT_STATUS_CODE
+    label: Status Code
+    description: Status Code
+    datatype: Decimal
+  - name: MAKER_ID
+    expression:
+      sql: MAKER_ID
+    label: Maker id
+    description: Maker id
+    datatype: String
+  - name: MAKER_DATE
+    expression:
+      sql: MAKER_DATE
+    label: Maker date
+    description: Maker date
+    datatype: DateTime
+  - name: MAKER_TIME
+    expression:
+      sql: MAKER_TIME
+    label: Maker time
+    description: Maker time
+    datatype: Integer
+  - name: CHECKER_ID
+    expression:
+      sql: CHECKER_ID
+    label: Checker id
+    description: Checker id
+    datatype: String
+  - name: CHECKER_DATE
+    expression:
+      sql: CHECKER_DATE
+    label: checker date
+    description: checker date
+    datatype: DateTime
+  - name: CHECKER_TIME
+    expression:
+      sql: CHECKER_TIME
+    label: checker time
+    description: checker time
+    datatype: Integer
+  - name: SEQUENCE_ID
+    expression:
+      sql: SEQUENCE_ID
+    label: Sequence Id
+    description: Sequence Id
+    datatype: Integer
+- name: IDC_BILL_INVOICE_DETAILS_VIEW
+  source: edl.idc_bill_invoice_details_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  - INVOICE_SEQ_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction id
+    description: Bill Transaction id
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: INVCMAUA_NUMBER
+    expression:
+      sql: INVCMAUA_NUMBER
+    label: Invoice Number
+    description: Invoice Number
+    datatype: String
+  - name: INVCMAAA_DATE
+    expression:
+      sql: INVCMAAA_DATE
+    label: Invoice Date
+    description: Invoice Date
+    datatype: DateTime
+  - name: INVOICE_CURRENCY
+    expression:
+      sql: INVOICE_CURRENCY
+    label: Invoice Currency
+    description: Invoice Currency
+    datatype: String
+  - name: INVOICE_AMOUNT
+    expression:
+      sql: INVOICE_AMOUNT
+    label: Invoice Amount
+    description: Invoice Amount
+    datatype: Decimal
+  - name: INVOICE_SEQ_ID
+    expression:
+      sql: INVOICE_SEQ_ID
+    datatype: Integer
+- name: IDC_BILL_LODGMENT_DETAILS_VIEW
+  source: edl.idc_bill_lodgment_details_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction ID
+    description: Bill Transaction ID
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: OU_ID
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg Id
+    datatype: Integer
+  - name: BILL_REF_EXTERNAL
+    expression:
+      sql: BILL_REF_EXTERNAL
+    label: Bill Reference External
+    description: Bill Reference External
+    datatype: String
+  - name: BILL_AMEND_REF_INTERNAL
+    expression:
+      sql: BILL_AMEND_REF_INTERNAL
+    label: Bill Amend Reference Internal
+    description: Bill Amend Reference Internal
+    datatype: String
+  - name: BILL_AMEND_REF_EXTERNAL
+    expression:
+      sql: BILL_AMEND_REF_EXTERNAL
+    label: Bill Amend Reference External
+    description: Bill Amend Reference External
+    datatype: String
+  - name: BILL_STATUS_VAL
+    expression:
+      sql: BILL_STATUS_VAL
+    label: Bill Status Value
+    description: Bill Status Value
+    datatype: Integer
+  - name: BILL_STATUS_CODE
+    expression:
+      sql: BILL_STATUS_CODE
+    label: Bill Status code
+    description: Bill Status code
+    datatype: Decimal
+  - name: DC_INSTRUMENT_ID
+    expression:
+      sql: DC_INSTRUMENT_ID
+    label: Instrument ID
+    description: Instrument ID
+    datatype: Integer
+  - name: DC_INSTRUMENT_NAME
+    expression:
+      sql: DC_INSTRUMENT_NAME
+    label: Instrument Name
+    description: Instrument Name
+    datatype: String
+  - name: TRANSACTION_DATE
+    expression:
+      sql: TRANSACTION_DATE
+    label: Transaction Date
+    description: Transaction Date
+    datatype: DateTime
+  - name: PRESENTING_BANK_NEGO_DATE
+    expression:
+      sql: PRESENTING_BANK_NEGO_DATE
+    label: Presenting Bank Negotiation Date
+    description: Presenting Bank Date
+    datatype: DateTime
+  - name: AMENDMENT_NUMBER
+    expression:
+      sql: AMENDMENT_NUMBER
+    label: Amendment Number
+    description: Amendment Number
+    datatype: Integer
+  - name: CONTRACT_ORDER_NUMBER
+    expression:
+      sql: CONTRACT_ORDER_NUMBER
+    label: Contract/Order/Proforma Number
+    description: Contract/Order/Proforma Number
+    datatype: String
+  - name: BILL_TYPE_VAL
+    expression:
+      sql: BILL_TYPE_VAL
+    label: Bill Type Value
+    description: Bill Type Value
+    datatype: Integer
+  - name: BILL_TYPE_CODE
+    expression:
+      sql: BILL_TYPE_CODE
+    label: Bill Type Code
+    description: Bill Type Code
+    datatype: Decimal
+  - name: ORDER_DATE
+    expression:
+      sql: ORDER_DATE
+    label: Order Date
+    description: Order Date
+    datatype: DateTime
+  - name: ORIGINAL_DOCUMENTS_RECEIVED
+    expression:
+      sql: ORIGINAL_DOCUMENTS_RECEIVED
+    label: Original Documents Received
+    description: Original Documents Received
+    datatype: Integer
+  - name: SOURCE_OF_DOCUEMNTS_VAL
+    expression:
+      sql: SOURCE_OF_DOCUEMNTS_VAL
+    label: Source of Documents Value
+    description: Source of Documents Value
+    datatype: Integer
+  - name: SOURCE_OF_DOCUEMNTS_CODE
+    expression:
+      sql: SOURCE_OF_DOCUEMNTS_CODE
+    label: Source of Documents Code
+    description: Source of Documents Code
+    datatype: Decimal
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    label: Customer Reference
+    description: Customer Reference
+    datatype: Integer
+  - name: CUSTOMER_NAME
+    expression:
+      sql: CUSTOMER_NAME
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: CUST_ADDRESS_LINE1
+    expression:
+      sql: CUST_ADDRESS_LINE1
+    label: Customer Address Line1
+    description: Customer Address Line1
+    datatype: String
+  - name: CUST_ADDRESS_LINE2
+    expression:
+      sql: CUST_ADDRESS_LINE2
+    label: Customer Address Line2
+    description: Customer Address Line2
+    datatype: String
+  - name: CUST_ADDRESS_LINE3
+    expression:
+      sql: CUST_ADDRESS_LINE3
+    label: Customer Address Line3
+    description: Customer Address Line3
+    datatype: String
+  - name: EMAIL_ID
+    expression:
+      sql: EMAIL_ID
+    label: Email ID
+    description: Email ID
+    datatype: String
+  - name: DRAWEE_COUNTRY
+    expression:
+      sql: DRAWEE_COUNTRY
+    label: Drawee Country
+    description: Drawee Country
+    datatype: String
+  - name: DOC_RECIVED_FROM_VAL
+    expression:
+      sql: DOC_RECIVED_FROM_VAL
+    label: Document Received From Value
+    description: Document Received From Value
+    datatype: Integer
+  - name: BEN_BANK_WITHIN_OUTSIDE_VAL
+    expression:
+      sql: BEN_BANK_WITHIN_OUTSIDE_VAL
+    label: Beneficiary Bank Within outside Value
+    description: Beneficiary Bank Within outside Value
+    datatype: Integer
+  - name: BEN_BANK_WITHIN_OUTSIDE_CODE
+    expression:
+      sql: BEN_BANK_WITHIN_OUTSIDE_CODE
+    label: Beneficiary Bank Within outside Code
+    description: Beneficiary Bank Within outside Code
+    datatype: Decimal
+  - name: DOC_RECIVED_FROM_CODE
+    expression:
+      sql: DOC_RECIVED_FROM_CODE
+    label: Document Received From Code
+    description: Document Received From Code
+    datatype: Decimal
+  - name: BENEFICIARY_ID
+    expression:
+      sql: BENEFICIARY_ID
+    label: Beneficiary ID
+    description: Beneficiary ID
+    datatype: Integer
+  - name: BENEFICIARY_TYPE_VAL
+    expression:
+      sql: BENEFICIARY_TYPE_VAL
+    label: Beneficiary Type Value
+    description: Beneficiary Type Value
+    datatype: Integer
+  - name: BENEFICIARY_TYPE_CODE
+    expression:
+      sql: BENEFICIARY_TYPE_CODE
+    label: Beneficiary Type Code
+    description: Beneficiary Type Code
+    datatype: Decimal
+  - name: BENEFICIARY_NAME
+    expression:
+      sql: BENEFICIARY_NAME
+    label: Beneficiary Name
+    description: Beneficiary Name
+    datatype: String
+  - name: ADDRESS_LINE1
+    expression:
+      sql: ADDRESS_LINE1
+    label: Beneficiary Address Line1
+    description: Beneficiary Address Line1
+    datatype: String
+  - name: ADDRESS_LINE2
+    expression:
+      sql: ADDRESS_LINE2
+    label: Beneficiary Address Line2
+    description: Beneficiary Address Line2
+    datatype: String
+  - name: ADDRESS_LINE3
+    expression:
+      sql: ADDRESS_LINE3
+    label: Beneficiary Address Line3
+    description: Beneficiary Address Line3
+    datatype: String
+  - name: BEN_EMAIL_ID
+    expression:
+      sql: BEN_EMAIL_ID
+    label: Beneficiary Email ID
+    description: Beneficiary Email ID
+    datatype: String
+  - name: BEN_COUNTRY
+    expression:
+      sql: BEN_COUNTRY
+    label: Beneficiary Country
+    description: Beneficiary Country
+    datatype: String
+  - name: BEN_COUNTRY2
+    expression:
+      sql: BEN_COUNTRY2
+    label: Beneficiary Country 2
+    description: Beneficiary Country 2
+    datatype: String
+  - name: BILL_AMOUNT
+    expression:
+      sql: BILL_AMOUNT
+    label: Bill Amount
+    description: Bill Amount
+    datatype: Decimal
+  - name: BILL_DOMESTIC_AMOUNT
+    expression:
+      sql: BILL_DOMESTIC_AMOUNT
+    label: Domestic Bill Amount
+    description: Domestic Bill Amount
+    datatype: Decimal
+  - name: EXCHANGE_RATE
+    expression:
+      sql: EXCHANGE_RATE
+    label: Exchange Rate
+    description: Exchange Rate
+    datatype: Decimal
+  - name: ADVANCE_AMOUNT_RECEIVED
+    expression:
+      sql: ADVANCE_AMOUNT_RECEIVED
+    label: Advance Amount Paid
+    description: Advance Amount Paid
+    datatype: Decimal
+  - name: BENFECIARY_BANK_CHARGES
+    expression:
+      sql: BENFECIARY_BANK_CHARGES
+    label: Beneficiary Bank Charges
+    description: Beneficiary Bank Charges
+    datatype: Decimal
+  - name: TOTAL_AMOUNT_CLAIMED
+    expression:
+      sql: TOTAL_AMOUNT_CLAIMED
+    label: Total Amount Claimed
+    description: Total Amount Claimed
+    datatype: Decimal
+  - name: BENEFICIARY_ACCOUNT_REF
+    expression:
+      sql: BENEFICIARY_ACCOUNT_REF
+    label: Beneficiary Account Reference
+    description: Beneficiary Account Reference
+    datatype: String
+  - name: TXN_REF_NUMBER
+    expression:
+      sql: TXN_REF_NUMBER
+    label: Transaction Reference Number
+    description: Transaction Reference Number
+    datatype: String
+  - name: ADVANCE_PAYMENT_DATE
+    expression:
+      sql: ADVANCE_PAYMENT_DATE
+    label: Advance Payment Date
+    description: Advance Payment Date
+    datatype: DateTime
+  - name: ETA_GOODS
+    expression:
+      sql: ETA_GOODS
+    label: ETA Goods
+    description: ETA Goods
+    datatype: DateTime
+  - name: CHRG_ACCOUNT_REFERENCE_NUM
+    expression:
+      sql: CHRG_ACCOUNT_REFERENCE_NUM
+    label: Charges Account Reference
+    description: Charges Account Reference
+    datatype: String
+  - name: BILL_RETURN_VAL
+    expression:
+      sql: BILL_RETURN_VAL
+    label: Bill Return Value
+    description: Bill Return Value
+    datatype: Integer
+  - name: BILL_RETURN_CODE
+    expression:
+      sql: BILL_RETURN_CODE
+    label: Bill Return Code
+    description: Bill Return Code
+    datatype: Decimal
+  - name: REASON_FOR_RETURN_OF_BILL
+    expression:
+      sql: REASON_FOR_RETURN_OF_BILL
+    label: Reason For Return Of Bill
+    description: Reason For Return Of Bill
+    datatype: String
+  - name: BILL_ACCEPTED_REFUSED_VAL
+    expression:
+      sql: BILL_ACCEPTED_REFUSED_VAL
+    label: Bill Accepted or Refused Value
+    description: Bill Accepted or Refused Value
+    datatype: Integer
+  - name: BILL_ACCEPTED_REFUSED_CODE
+    expression:
+      sql: BILL_ACCEPTED_REFUSED_CODE
+    label: Bill Accepted or Refused Code
+    description: Bill Accepted or Refused Code
+    datatype: Decimal
+  - name: RESPONSEEDND_ON
+    expression:
+      sql: RESPONSEEDND_ON
+    label: Responded on
+    description: Responded on
+    datatype: DateTime
+  - name: REASON_FOR_REFUSAL_RETURN_OF_DOC
+    expression:
+      sql: REASON_FOR_REFUSAL_RETURN_OF_DOC
+    label: Reason For Refusal/Return of Documents
+    description: Reason For Refusal/Return of Documents
+    datatype: String
+  - name: BL_REFINEFENG_REFERENCE
+    expression:
+      sql: BL_REFINEFENG_REFERENCE
+    label: Remitting Bank Reference
+    description: Remitting Bank Reference
+    datatype: String
+  - name: ACCEPTED_AMOUNT
+    expression:
+      sql: ACCEPTED_AMOUNT
+    label: Accepted Amount
+    description: Accepted Amount
+    datatype: Decimal
+  - name: BENEFICIARY_BANK_ID
+    expression:
+      sql: BENEFICIARY_BANK_ID
+    label: Beneficiary Bank ID
+    description: Beneficiary Bank ID
+    datatype: String
+  - name: SENDER_TO_RCVR_INFO
+    expression:
+      sql: SENDER_TO_RCVR_INFO
+    label: Sender To Reciever Information
+    description: Sender To Reciever Information
+    datatype: String
+  - name: BILL_MATURITY_DATE
+    expression:
+      sql: BILL_MATURITY_DATE
+    label: Maturity Date
+    description: Maturity Date
+    datatype: DateTime
+  - name: BENEFICIARY_BANK_NAME
+    expression:
+      sql: BENEFICIARY_BANK_NAME
+    label: Beneficiary Bank Name
+    description: Beneficiary Bank Name
+    datatype: String
+  - name: BENEFECIARY_BANK_ADDRESS_LINE1
+    expression:
+      sql: BENEFECIARY_BANK_ADDRESS_LINE1
+    label: Beneficiary Bank Address Line 1
+    description: Beneficiary Bank Address Line 1
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: BL_CURRENCY
+    expression:
+      sql: BL_CURRENCY
+    label: Bill Currency
+    description: Bill Currency
+    datatype: String
+- name: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
+  source: edl.idc_bill_lodgment_prty_dtls_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction ID
+    description: Bill Transaction ID
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Import DC Bill Lodgement-Bill Party Details
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: DOC_RECIVED_FROM_VAL
+    expression:
+      sql: DOC_RECIVED_FROM_VAL
+    label: Document Received From Value
+    description: Document Received From Value
+    datatype: Integer
+  - name: DOC_RECIVED_FROM_CODE
+    expression:
+      sql: DOC_RECIVED_FROM_CODE
+    label: Document Received From Code
+    description: Document Received From Code
+    datatype: Decimal
+  - name: PAYMENT_MEDIUM_VAL
+    expression:
+      sql: PAYMENT_MEDIUM_VAL
+    label: Payment Medium Value
+    description: Payment Medium Value
+    datatype: Integer
+  - name: PAYMENT_MEDIUM_CODE
+    expression:
+      sql: PAYMENT_MEDIUM_CODE
+    label: Payment Medium Code
+    description: Payment Medium Code
+    datatype: Decimal
+  - name: PRTY_BANK_REF_NUMBER
+    expression:
+      sql: PRTY_BANK_REF_NUMBER
+    label: Remitting Bank/Beneficiary Ref Num
+    description: Remitting Bank/Beneficiary Ref Num
+    datatype: String
+  - name: PRTY_BANK_ACNT_NUMBER
+    expression:
+      sql: PRTY_BANK_ACNT_NUMBER
+    label: Beneficiary Bank Account Number with Correspondent Bank
+    description: Beneficiary Bank Account Number with Correspondent Bank
+    datatype: String
+  - name: REM_REIMB_BANK_ID
+    expression:
+      sql: REM_REIMB_BANK_ID
+    label: Reimbursing/Remitting Bank ID
+    description: Reimbursing/Remitting Bank ID
+    datatype: String
+  - name: BEN_BANK_ID
+    expression:
+      sql: BEN_BANK_ID
+    label: Beneficiary Bank ID
+    description: Beneficiary Bank ID
+    datatype: String
+  - name: REM_BEN_BANK_CORR_ID
+    expression:
+      sql: REM_BEN_BANK_CORR_ID
+    label: Remitting/Beneficiary Bank Correspondent ID
+    description: Remitting/Beneficiary Bank Correspondent ID
+    datatype: String
+  - name: BEN_BANK_NAME
+    expression:
+      sql: BEN_BANK_NAME
+    label: Beneficiary Bank Name
+    description: Beneficiary Bank Name
+    datatype: String
+  - name: REM_BEN_BANK_CORR_NAME
+    expression:
+      sql: REM_BEN_BANK_CORR_NAME
+    label: Remitting/Beneficiary Bank Correspondent Name
+    description: Remitting/Beneficiary Bank Correspondent Name
+    datatype: String
+  - name: REM_REIMB_BANK_NAME
+    expression:
+      sql: REM_REIMB_BANK_NAME
+    label: Reimbursing/Remitting Bank Name
+    description: Reimbursing/Remitting Bank Name
+    datatype: String
+  - name: BEN_BANK_ADDRESS_LINE1
+    expression:
+      sql: BEN_BANK_ADDRESS_LINE1
+    label: Beneficiary Bank Address Line 1
+    description: Beneficiary Bank Address Line 1
+    datatype: String
+  - name: BEN_BANK_ADDRESS_LINE2
+    expression:
+      sql: BEN_BANK_ADDRESS_LINE2
+    label: Beneficiary Address Line 2
+    description: Beneficiary Address Line 2
+    datatype: String
+  - name: BEN_BANK_ADDRESS_LINE3
+    expression:
+      sql: BEN_BANK_ADDRESS_LINE3
+    label: Beneficiary Address Line 3
+    description: Beneficiary Address Line 3
+    datatype: String
+  - name: REM_REIMB_BANK_ADDRESS_LINE1
+    expression:
+      sql: REM_REIMB_BANK_ADDRESS_LINE1
+    label: Reimbursing/Remitting Bank Address 1
+    description: Reimbursing/Remitting Bank Address 1
+    datatype: String
+  - name: REM_REIMB_BANK_ADDRESS_LINE2
+    expression:
+      sql: REM_REIMB_BANK_ADDRESS_LINE2
+    label: Reimbursing/Remitting Bank Address 2
+    description: Reimbursing/Remitting Bank Address 2
+    datatype: String
+  - name: REM_REIMB_BANK_ADDRESS_LINE3
+    expression:
+      sql: REM_REIMB_BANK_ADDRESS_LINE3
+    label: Reimbursing/Remitting Bank Address 3
+    description: Reimbursing/Remitting Bank Address 3
+    datatype: String
+  - name: REM_BEN_BANK_CORR_ADDRESS_LINE1
+    expression:
+      sql: REM_BEN_BANK_CORR_ADDRESS_LINE1
+    label: Remitting/Beneficiary Bank Correspondent Address 1
+    description: Remitting/Beneficiary Bank Correspondent Address 1
+    datatype: String
+  - name: REM_BEN_BANK_CORR_ADDRESS_LINE2
+    expression:
+      sql: REM_BEN_BANK_CORR_ADDRESS_LINE2
+    label: Remitting/Beneficiary Bank Correspondent Address 2
+    description: Remitting/Beneficiary Bank Correspondent Address 2
+    datatype: String
+  - name: REM_BEN_BANK_CORR_ADDRESS_LINE3
+    expression:
+      sql: REM_BEN_BANK_CORR_ADDRESS_LINE3
+    label: Remitting/Beneficiary Bank Correspondent Address 3
+    description: Remitting/Beneficiary Bank Correspondent Address 3
+    datatype: String
+  - name: ASIGNEE_BANK_ID
+    expression:
+      sql: ASIGNEE_BANK_ID
+    label: Asignee Bank Id
+    description: Asignee Bank Id
+    datatype: String
+  - name: ASIGNEE_BANK_NAME
+    expression:
+      sql: ASIGNEE_BANK_NAME
+    label: Asignee Bank Name
+    description: Asignee Bank Name
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR1
+    expression:
+      sql: ASIGNEE_BANK_ADDR1
+    label: Asignee Bank Address 1
+    description: Asignee Bank Address 1
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR2
+    expression:
+      sql: ASIGNEE_BANK_ADDR2
+    label: Asignee Bank Address 2
+    description: Asignee Bank Address 2
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR3
+    expression:
+      sql: ASIGNEE_BANK_ADDR3
+    label: Asignee Bank Address 3
+    description: Asignee Bank Address 3
+    datatype: String
+  - name: ASIGNEE_BANK_CNTRY
+    expression:
+      sql: ASIGNEE_BANK_CNTRY
+    label: Asignee Bank Country
+    description: Asignee Bank Country
+    datatype: String
+- name: IDC_BILL_PAYMENT_DETAILS_VIEW
+  source: edl.idc_bill_payment_details_view
+  primary_key:
+  - ENTITY_ID
+  - BILL_PAY_TRANSACTION_ID
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  fields:
+  - name: BILL_REF_EXTERNAL
+    expression:
+      sql: BILL_REF_EXTERNAL
+    label: Bill Reference External
+    description: Bill Reference External
+    datatype: String
+  - name: PAYMENT_DATE
+    expression:
+      sql: PAYMENT_DATE
+    label: Payment Date
+    description: Payment Date
+    datatype: DateTime
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: BRANCH_CODE
+    expression:
+      sql: BRANCH_CODE
+    label: branch code
+    description: branch code
+    datatype: String
+  - name: BILL_PAY_TRANSACTION_ID
+    expression:
+      sql: BILL_PAY_TRANSACTION_ID
+    label: Bill Pay Transaction id
+    description: Transaction ID
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_VAL
+    label: Bill Pay Transaction Type Value
+    description: Bill Pay Transaction Type Value
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_CODE
+    label: Bill Pay Transaction Type Code
+    description: Bill Pay Transaction Type Code
+    datatype: Decimal
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction id
+    description: Bill Transaction id
+    datatype: Integer
+  - name: STATUS_VAL
+    expression:
+      sql: STATUS_VAL
+    label: Status Value
+    description: Status
+    datatype: Integer
+  - name: STATUS_CODE
+    expression:
+      sql: STATUS_CODE
+    label: Status Code
+    description: Status
+    datatype: Decimal
+  - name: BILL_PAYMENT_PAY_REFERNAL
+    expression:
+      sql: BILL_PAYMENT_PAY_REFERNAL
+    label: Bill Payment Reference Internal
+    description: Bill Payment Reference Internal
+    datatype: String
+  - name: BILL_PAYMENT_REF_EXTERNAL
+    expression:
+      sql: BILL_PAYMENT_REF_EXTERNAL
+    label: Bill Payment Reference External
+    description: Bill Payment Reference External
+    datatype: String
+  - name: INCOMING_REF_NUMBER
+    expression:
+      sql: INCOMING_REF_NUMBER
+    label: Incoming Reference Number
+    description: Incoming Reference Number
+    datatype: String
+  - name: REMARKS
+    expression:
+      sql: REMARKS
+    label: Remarks
+    description: Remarks
+    datatype: String
+  - name: IMPORT_LOAN_FLAG
+    expression:
+      sql: IMPORT_LOAN_FLAG
+    label: Import Loan Flag
+    description: Import Loan Flag
+    datatype: Integer
+  - name: CUSTOMER_REFERENCE
+    expression:
+      sql: CUSTOMER_REFERENCE
+    label: Customer Reference
+    description: Customer Reference
+    datatype: Integer
+  - name: BEN_BANK_WITHIN_OUTSIDE_VAL
+    expression:
+      sql: BEN_BANK_WITHIN_OUTSIDE_VAL
+    label: Beneficiary Bank Within/outside Value
+    description: Beneficiary Bank Within/outside Value
+    datatype: Integer
+  - name: BEN_BANK_WITHIN_OUTSIDE_CODE
+    expression:
+      sql: BEN_BANK_WITHIN_OUTSIDE_CODE
+    label: Beneficiary Bank Within/outside Code
+    description: Beneficiary Bank Within/outside Code
+    datatype: Decimal
+  - name: CUSTOMER_NAME
+    expression:
+      sql: CUSTOMER_NAME
+    label: Customer Name
+    description: Customer Name
+    datatype: String
+  - name: BILL_AMOUNT
+    expression:
+      sql: BILL_AMOUNT
+    label: Bill Amount
+    description: Bill Amount
+    datatype: Decimal
+  - name: BILL_DATE
+    expression:
+      sql: BILL_DATE
+    label: Bill Date
+    description: Bill Date
+    datatype: DateTime
+  - name: PART_PAY
+    expression:
+      sql: PART_PAY
+    label: Part Pay
+    description: Part Pay
+    datatype: Integer
+  - name: VAL_DT
+    expression:
+      sql: VAL_DT
+    label: Value date
+    description: Value Date
+    datatype: DateTime
+  - name: PAYMENT_TYPE
+    expression:
+      sql: PAYMENT_TYPE
+    label: Payment Type
+    description: Payment Type
+    datatype: Integer
+  - name: BENFECIARY_BANK_CHARGES
+    expression:
+      sql: BENFECIARY_BANK_CHARGES
+    label: Beneficiary Bank Charges
+    description: Beneficiary Bank Charges
+    datatype: Decimal
+  - name: PAY_CRNCY
+    expression:
+      sql: PAY_CRNCY
+    label: payment currency
+    description: payment currency
+    datatype: String
+  - name: NET_AMT_PAYABLE
+    expression:
+      sql: NET_AMT_PAYABLE
+    label: Net Amount Payable
+    description: Net Amount Payable
+    datatype: Decimal
+  - name: BILL_AMOUNT_OUTSTANDING
+    expression:
+      sql: BILL_AMOUNT_OUTSTANDING
+    label: Bill Amount Outstanding
+    description: Bill Amount Outstanding
+    datatype: Decimal
+  - name: OUR_BANK_CHARGES
+    expression:
+      sql: OUR_BANK_CHARGES
+    label: Our Bank Charges
+    description: Our Bank Charges
+    datatype: String
+  - name: TOTAL_AMOUNT_CAPITALIZED
+    expression:
+      sql: TOTAL_AMOUNT_CAPITALIZED
+    label: Total Amount capitalized
+    description: Total Amount capitalized
+    datatype: Decimal
+  - name: NOSTRO_DEBIT_DATE
+    expression:
+      sql: NOSTRO_DEBIT_DATE
+    label: Nostro Debit Date
+    description: Nostro Debit Date
+    datatype: DateTime
+  - name: PAYMENT_MODE_CODE
+    expression:
+      sql: PAYMENT_MODE_CODE
+    label: Payment Mode
+    description: Payment Mode
+    datatype: Decimal
+  - name: PAYMENT_MODE_VAL
+    expression:
+      sql: PAYMENT_MODE_VAL
+    label: Payment Mode
+    description: Payment Mode
+    datatype: Integer
+  - name: ACC_TYP_STLMNT
+    expression:
+      sql: ACC_TYP_STLMNT
+    label: Settlment account type
+    description: Settlment account type
+    datatype: Integer
+  - name: ACNT_POS_ID_STLMNT
+    expression:
+      sql: ACNT_POS_ID_STLMNT
+    label: settlement account pos id
+    description: settlement account pos id
+    datatype: Integer
+  - name: SUB_ACNT_ID_STLMNT
+    expression:
+      sql: SUB_ACNT_ID_STLMNT
+    label: settlement sub account id
+    description: settlement sub account id
+    datatype: Integer
+  - name: BILL_SETTLEMENT_ACCOUNT_REF
+    expression:
+      sql: BILL_SETTLEMENT_ACCOUNT_REF
+    label: Bill Settlement Account
+    description: Bill Settlement Account
+    datatype: String
+  - name: SETTLMENT_ACCOUNT_CURRENCY
+    expression:
+      sql: SETTLMENT_ACCOUNT_CURRENCY
+    label: settlment account currency
+    description: settlment account currency
+    datatype: String
+  - name: REASON_FOR_NON_PAYMENT
+    expression:
+      sql: REASON_FOR_NON_PAYMENT
+    label: Reason For Non-Payment
+    description: Reason For Non-Payment
+    datatype: String
+  - name: BENEFICIARY_ACCOUNT_REF
+    expression:
+      sql: BENEFICIARY_ACCOUNT_REF
+    label: Beneficiary Account
+    description: Beneficiary Account
+    datatype: String
+  - name: BENF_TYPE_VAL
+    expression:
+      sql: BENF_TYPE_VAL
+    label: Beneficiary Type Value
+    description: Beneficiary Type Value
+    datatype: Integer
+  - name: BENF_TYPE_CODE
+    expression:
+      sql: BENF_TYPE_CODE
+    label: Beneficiary Type Code
+    description: Beneficiary Type Code
+    datatype: String
+  - name: NOSTRO_ACCOUNT_REF
+    expression:
+      sql: NOSTRO_ACCOUNT_REF
+    label: Nostro Account
+    description: Nostro Account
+    datatype: String
+  - name: FCCT_CHARGE_ACCOUNT_REF
+    expression:
+      sql: FCCT_CHARGE_ACCOUNT_REF
+    label: FCCT Charge Account Reference
+    description: FCCT Charge Account Reference
+    datatype: String
+  - name: FCCT_CHARGE_AMOUNT
+    expression:
+      sql: FCCT_CHARGE_AMOUNT
+    label: FCCT Charge Amount
+    description: FCCT Charge Amount
+    datatype: Decimal
+  - name: RATE_REQUEST_STATUS
+    expression:
+      sql: RATE_REQUEST_STATUS
+    label: Rate Request Status
+    description: Rate Request Status
+    datatype: Integer
+  - name: OLD_EXCHANGE_RATE
+    expression:
+      sql: OLD_EXCHANGE_RATE
+    label: Old Exchange Rate
+    description: Old Exchange Rate
+    datatype: Decimal
+  - name: DTLS_AMT_ADDED
+    expression:
+      sql: DTLS_AMT_ADDED
+    label: Details of Amount Added
+    description: Details of Amount Added
+    datatype: String
+  - name: CWT_AMT
+    expression:
+      sql: CWT_AMT
+    label: CWT Amount
+    description: CWT Amount
+    datatype: Decimal
+  - name: BL_REFEFNTEFER_INTERNAL
+    expression:
+      sql: BL_REFEFNTEFER_INTERNAL
+    label: Bill Reference Internal
+    description: Bill Reference Internal
+    datatype: String
+  - name: DTLS_OF_CHARGES
+    expression:
+      sql: DTLS_OF_CHARGES
+    label: Details of Charges(71A)
+    description: Details of Charges(71A)
+    datatype: Integer
+  - name: CHARGE_ACCOUNT_REF
+    expression:
+      sql: CHARGE_ACCOUNT_REF
+    label: Charges Account Reference
+    description: Charges Account Reference
+    datatype: String
+  - name: DOC_RCVDNTT_FROM_VAL
+    expression:
+      sql: DOC_RCVDNTT_FROM_VAL
+    label: Document Received From Value
+    description: Document Received From Value
+    datatype: Integer
+  - name: DOC_RCVDNTT_FROM_CODE
+    expression:
+      sql: DOC_RCVDNTT_FROM_CODE
+    label: Document Received From Code
+    description: Document Received From Code
+    datatype: Decimal
+  - name: BEN_BANK_ID
+    expression:
+      sql: BEN_BANK_ID
+    label: Beneficiary Bank ID
+    description: Beneficiary Bank ID
+    datatype: String
+  - name: REM_BANK_ID
+    expression:
+      sql: REM_BANK_ID
+    label: Remitting Bank ID
+    description: Remitting Bank ID
+    datatype: String
+  - name: DM_USERID
+    expression:
+      sql: DM_USERID
+    label: dm user id
+    description: dm user id
+    datatype: Integer
+  - name: ASIGNEE_BANK_ID
+    expression:
+      sql: ASIGNEE_BANK_ID
+    label: Asignee Bank Id
+    description: Asignee Bank Id
+    datatype: String
+  - name: ASIGNEE_BANK_NAME
+    expression:
+      sql: ASIGNEE_BANK_NAME
+    label: Asignee Bank Name
+    description: Asignee Bank Name
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR1
+    expression:
+      sql: ASIGNEE_BANK_ADDR1
+    label: Asignee Bank Address 1
+    description: Asignee Bank Address 1
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR2
+    expression:
+      sql: ASIGNEE_BANK_ADDR2
+    label: Asignee Bank Address 2
+    description: Asignee Bank Address 2
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR3
+    expression:
+      sql: ASIGNEE_BANK_ADDR3
+    label: Asignee Bank Address 3
+    description: Asignee Bank Address 3
+    datatype: String
+  - name: ASIGNEE_BANK_CNTRY
+    expression:
+      sql: ASIGNEE_BANK_CNTRY
+    label: Asignee Bank Country
+    description: Asignee Bank Country
+    datatype: String
+- name: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  source: edl.idc_bill_pay_amt_details_view
+  primary_key:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - PAY_SEQUENCE_ID
+  fields:
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction id
+    description: Bill Transaction id
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: ENTITY_ID
+    description: entity id
+    datatype: String
+  - name: BILL_PAY_TRANSACTION_ID
+    expression:
+      sql: BILL_PAY_TRANSACTION_ID
+    label: Bill Pay Transaction id
+    description: Bill Pay Transaction id
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_VAL
+    label: Bill Pay Transaction Type Value
+    description: Bill Pay Transaction Type Value
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_CODE
+    label: Bill Pay Transaction Type Code
+    description: Bill Pay Transaction Type Code
+    datatype: Decimal
+  - name: PAY_SEQUENCE_ID
+    expression:
+      sql: PAY_SEQUENCE_ID
+    label: Pay Sequence Id
+    description: Pay Sequence Id
+    datatype: Integer
+  - name: DEAL_TYPE_VAL
+    expression:
+      sql: DEAL_TYPE_VAL
+    label: Deal Type Value
+    description: Deal Type Value
+    datatype: Integer
+  - name: DEAL_TYPE_CODE
+    expression:
+      sql: DEAL_TYPE_CODE
+    label: Deal Type Code
+    description: Deal Type Code
+    datatype: Decimal
+  - name: PAY_CURRENCY
+    expression:
+      sql: PAY_CURRENCY
+    label: Pay Currency
+    description: Pay Currency
+    datatype: String
+  - name: DEAL_REFERENCE_NUMBER
+    expression:
+      sql: DEAL_REFERENCE_NUMBER
+    label: Deal Reference Number
+    description: Deal Reference Number
+    datatype: String
+  - name: TRANSACTION_CURRENCY
+    expression:
+      sql: TRANSACTION_CURRENCY
+    label: Transaction Currency
+    description: Transaction Currency
+    datatype: String
+  - name: TRANSACTION_AMOUNT
+    expression:
+      sql: TRANSACTION_AMOUNT
+    label: Transaction Amount
+    description: Transaction Amount
+    datatype: Decimal
+  - name: EXCHANGE_RATE
+    expression:
+      sql: EXCHANGE_RATE
+    label: Exchange Rate
+    description: Exchange Rate
+    datatype: Decimal
+  - name: SETTLEMENT_CURRENCY
+    expression:
+      sql: SETTLEMENT_CURRENCY
+    label: Settlement Currency
+    description: Settlement Currency
+    datatype: String
+  - name: AMT_EQUIV_IN_SETTLMENT_CURRENCY
+    expression:
+      sql: AMT_EQUIV_IN_SETTLMENT_CURRENCY
+    label: Amount Equivalent in Settlement Currency
+    description: Amount Equivalent in Settlement Currency
+    datatype: Decimal
+  - name: STLMNT_ACNTETCCTTL_ACCOUNT
+    expression:
+      sql: STLMNT_ACNTETCCTTL_ACCOUNT
+    label: Bill Settlement Account
+    description: Bill Settlement Account
+    datatype: String
+  - name: RATE_RQST_POS_TYPE
+    expression:
+      sql: RATE_RQST_POS_TYPE
+    label: rate request pos type
+    description: rate request pos type
+    datatype: Integer
+  - name: RATE_RQST_POS_ID
+    expression:
+      sql: RATE_RQST_POS_ID
+    label: rate request pos id
+    description: rate request pos id
+    datatype: Integer
+  - name: REMAINING_AMNT
+    expression:
+      sql: REMAINING_AMNT
+    label: remaining amount
+    description: remaining amount
+    datatype: Decimal
+  - name: RATE_REQUEST_STATUS
+    expression:
+      sql: RATE_REQUEST_STATUS
+    label: Rate Request Status
+    description: Rate Request Status
+    datatype: Decimal
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+- name: IDC_BILL_PAY_PRTY_DTLS_VIEW
+  source: edl.idc_bill_pay_prty_dtls_view
+  primary_key:
+  - ENTITY_ID
+  - BILL_PAY_TRANSACTION_ID
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity
+    description: Entity
+    datatype: String
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Transaction ID
+    description: Transaction ID
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: BILL_PAY_TRANSACTION_ID
+    expression:
+      sql: BILL_PAY_TRANSACTION_ID
+    label: Bill Pay Transaction Id
+    description: Bill Pay Transaction Id
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_VAL
+    label: Bill Pay Transaction Type Value
+    description: Bill Pay Transaction Type Value
+    datatype: Integer
+  - name: BILL_PAY_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_PAY_TRANSACTION_TYPE_CODE
+    label: Bill Pay Transaction Type Code
+    description: Bill Pay Transaction Type Code
+    datatype: Decimal
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: REM_BANK_BEN_REF_NUM
+    expression:
+      sql: REM_BANK_BEN_REF_NUM
+    label: Remitting Bank/Beneficiary Ref Num
+    description: Remitting Bank/Beneficiary Ref Num
+    datatype: String
+  - name: PAYMENT_MEDIUM_VAL
+    expression:
+      sql: PAYMENT_MEDIUM_VAL
+    label: Payment Medium Value
+    description: Payment Medium Value
+    datatype: Integer
+  - name: PAYMENT_MEDIUM_CODE
+    expression:
+      sql: PAYMENT_MEDIUM_CODE
+    label: Payment Medium Code
+    description: Payment Medium Code
+    datatype: Decimal
+  - name: BEN_BANK_CORR_ID
+    expression:
+      sql: BEN_BANK_CORR_ID
+    label: Benf Bank Corr. ID
+    description: Benf Bank Corr. ID
+    datatype: String
+  - name: OUR_BANK_CORR_ID
+    expression:
+      sql: OUR_BANK_CORR_ID
+    label: Our Corr. Bank ID
+    description: Our Corr. Bank ID
+    datatype: String
+  - name: BEN_BANK_CORR_NAME
+    expression:
+      sql: BEN_BANK_CORR_NAME
+    label: Benefeciary Bank Name
+    description: Name (59a)  A
+    datatype: String
+  - name: REM_BANK_NAME
+    expression:
+      sql: REM_BANK_NAME
+    label: Remitting Bank Name
+    description: Remitting Bank Name
+    datatype: String
+  - name: REM_BANK_CORR_NAME
+    expression:
+      sql: REM_BANK_CORR_NAME
+    label: Remitting Bank Corr. Name
+    description: Remitting Bank Corr. Name
+    datatype: String
+  - name: OUR_BANK_CORR_NAME
+    expression:
+      sql: OUR_BANK_CORR_NAME
+    label: Our Corr. Bank Name
+    description: Our Corr. Bank Name
+    datatype: String
+  - name: BEN_BANK_ADDRESS_LINE1
+    expression:
+      sql: BEN_BANK_ADDRESS_LINE1
+    label: Beneficiary Bank Address Line 1
+    description: Beneficiary Bank Address Line 1
+    datatype: String
+  - name: REM_BANK_ADDRESS_LINE1
+    expression:
+      sql: REM_BANK_ADDRESS_LINE1
+    label: Remitting Bank Address Line 1
+    description: Remitting Bank Address Line 1
+    datatype: String
+  - name: REM_BANK_CORR_ADDRESS_LINE1
+    expression:
+      sql: REM_BANK_CORR_ADDRESS_LINE1
+    label: Remitting Bank Corr. Address Line 1
+    description: Remitting Bank Corr. Address Line 1
+    datatype: String
+  - name: OUR_BANK_CORR_ADDRESS_LINE1
+    expression:
+      sql: OUR_BANK_CORR_ADDRESS_LINE1
+    label: Our Corr. Bank Address Line 1
+    description: Our Corr. Bank Address Line 1
+    datatype: String
+  - name: BL_REFEFNTEFER_INTERNAL
+    expression:
+      sql: BL_REFEFNTEFER_INTERNAL
+    label: Bill Reference Internal
+    description: Bill Reference Internal
+    datatype: String
+  - name: BILL_REF_EXTERNAL
+    expression:
+      sql: BILL_REF_EXTERNAL
+    label: Bill Reference External
+    description: Bill Reference External
+    datatype: String
+  - name: BILL_PAYMENT_PAY_REFERNAL
+    expression:
+      sql: BILL_PAYMENT_PAY_REFERNAL
+    label: Bill Payment Pay Reference Internal
+    description: Bill Payment Pay Reference Internal
+    datatype: String
+  - name: BILL_PAYMENT_REF_EXTERNAL
+    expression:
+      sql: BILL_PAYMENT_REF_EXTERNAL
+    label: Bill Payment Reference External
+    description: Bill Payment Reference External
+    datatype: String
+  - name: ASIGNEE_BANK_ID
+    expression:
+      sql: ASIGNEE_BANK_ID
+    label: Asignee Bank Id
+    description: Asignee Bank Id
+    datatype: String
+  - name: ASIGNEE_BANK_NAME
+    expression:
+      sql: ASIGNEE_BANK_NAME
+    label: Asignee Bank Name
+    description: Asignee Bank Name
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR1
+    expression:
+      sql: ASIGNEE_BANK_ADDR1
+    label: Asignee Bank Address 1
+    description: Asignee Bank Address 1
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR2
+    expression:
+      sql: ASIGNEE_BANK_ADDR2
+    label: Asignee Bank Address 2
+    description: Asignee Bank Address 2
+    datatype: String
+  - name: ASIGNEE_BANK_ADDR3
+    expression:
+      sql: ASIGNEE_BANK_ADDR3
+    label: Asignee Bank Address 3
+    description: Asignee Bank Address 3
+    datatype: String
+  - name: ASIGNEE_BANK_CNTRY
+    expression:
+      sql: ASIGNEE_BANK_CNTRY
+    label: Asignee Bank Country
+    description: Asignee Bank Country
+    datatype: String
+- name: IDC_BILL_SHPMNT_DOCS_VIEW
+  source: edl.idc_bill_shpmnt_docs_view
+  primary_key:
+  - ENTITY_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - BILL_TRANSACTION_ID
+  - EVENT_LEG_ID
+  - SHP_DOCUMNET_ID
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction Id
+    description: Bill Transaction Id
+    datatype: Integer
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: SHP_DOCUMNET_ID
+    expression:
+      sql: SHP_DOCUMNET_ID
+    label: Shipping Document id
+    description: Shipping Document id
+    datatype: Integer
+  - name: SHP_DOC_MODE_VAL
+    expression:
+      sql: SHP_DOC_MODE_VAL
+    label: Shipping Document Mode Value
+    description: Shipping Document Mode Value
+    datatype: Integer
+  - name: SHP_DOC_MODE_CODE
+    expression:
+      sql: SHP_DOC_MODE_CODE
+    label: Shipping Document Mode Code
+    description: Shipping Document Mode Code
+    datatype: Decimal
+  - name: SHP_DOC_NUMBER
+    expression:
+      sql: SHP_DOC_NUMBER
+    label: Shipping Document Number
+    description: Shipping Document Number
+    datatype: String
+  - name: COMPANY_ID
+    expression:
+      sql: COMPANY_ID
+    label: Company Id
+    description: Company Id
+    datatype: Integer
+  - name: COMPANY_NAME
+    expression:
+      sql: COMPANY_NAME
+    label: Shipping Company Name
+    description: Shipping Company Name
+    datatype: String
+  - name: SHP_DOC_DATE
+    expression:
+      sql: SHP_DOC_DATE
+    label: Shipping Document Date
+    description: Shipping Document Date
+    datatype: DateTime
+  - name: VESSEL_NAME
+    expression:
+      sql: VESSEL_NAME
+    label: Vessel Name
+    description: Vessel Name
+    datatype: String
+- name: IDC_BILL_SHPMNT_DTLS_VIEW
+  source: edl.idc_bill_shpmnt_dtls_view
+  primary_key:
+  - ENTITY_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - BILL_TRANSACTION_ID
+  - EVENT_LEG_ID
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: BILL_TRANSACTION_TYPE_VAL
+    expression:
+      sql: BILL_TRANSACTION_TYPE_VAL
+    label: Bill Transaction Type Value
+    description: Bill Transaction Type Value
+    datatype: Integer
+  - name: BILL_TRANSACTION_TYPE_CODE
+    expression:
+      sql: BILL_TRANSACTION_TYPE_CODE
+    label: Bill Transaction Type Code
+    description: Bill Transaction Type Code
+    datatype: Decimal
+  - name: BILL_TRANSACTION_ID
+    expression:
+      sql: BILL_TRANSACTION_ID
+    label: Bill Transaction id
+    description: Bill Transaction id
+    datatype: Integer
+  - name: EVENT_LEG_ID
+    expression:
+      sql: EVENT_LEG_ID
+    label: Event Leg id
+    description: Event Leg id
+    datatype: Integer
+  - name: SHIP_GUARANTEE_DETAILS
+    expression:
+      sql: SHIP_GUARANTEE_DETAILS
+    label: Shipping Guarantee Details
+    description: Shipping Guarantee Details
+    datatype: String
+  - name: GOODS_DESCRIPTION
+    expression:
+      sql: GOODS_DESCRIPTION
+    label: Goods Description
+    description: Goods Description
+    datatype: String
+  - name: GOODS_CODE
+    expression:
+      sql: GOODS_CODE
+    label: Goods Code
+    description: Goods Code
+    datatype: String
+  - name: LICENSE_ID
+    expression:
+      sql: LICENSE_ID
+    label: License ID
+    description: License ID
+    datatype: String
+  - name: FREE_OF_PAYMENT
+    expression:
+      sql: FREE_OF_PAYMENT
+    label: Free of Payment
+    description: Free of Payment
+    datatype: String
+  - name: LICENSE_EXPRY_DATE
+    expression:
+      sql: LICENSE_EXPRY_DATE
+    label: License Expiry Date
+    description: License Expiry Date
+    datatype: DateTime
+  - name: SHIPMENT_DATE
+    expression:
+      sql: SHIPMENT_DATE
+    label: Shipment Date
+    description: Shipment Date
+    datatype: DateTime
+  - name: SHPMNT_INCOTERM_VAL
+    expression:
+      sql: SHPMNT_INCOTERM_VAL
+    label: Incoterm Value
+    description: Incoterm Value
+    datatype: Integer
+  - name: SHPMNT_INCOTERM_CODE
+    expression:
+      sql: SHPMNT_INCOTERM_CODE
+    label: Incoterm Code
+    description: Incoterm Code
+    datatype: Decimal
+  - name: PORTCHH_DISPATCH
+    expression:
+      sql: PORTCHH_DISPATCH
+    label: Dispatch /Port of Dispatch
+    description: Dispatch /Port of Dispatch
+    datatype: String
+  - name: CMPNYNCCE_NAME
+    expression:
+      sql: CMPNYNCCE_NAME
+    label: Insurance Company Name
+    description: Insurance Company Name
+    datatype: String
+  - name: SHPMNT_OF_NAME_44ERNAL
+    expression:
+      sql: SHPMNT_OF_NAME_44ERNAL
+    label: Place of delivery/Port of delivery
+    description: Place of delivery/Port of delivery
+    datatype: String
+  - name: CMPNYNCCE_ADDRESS
+    expression:
+      sql: CMPNYNCCE_ADDRESS
+    label: Insurance Company Address
+    description: Insurance Company Address
+    datatype: String
+  - name: INSURANCE_AMOUNT
+    expression:
+      sql: INSURANCE_AMOUNT
+    label: Insurance Amount
+    description: Insurance Amount
+    datatype: Decimal
+  - name: POLICY_NUMBER
+    expression:
+      sql: POLICY_NUMBER
+    label: Policy Number
+    description: Policy Number
+    datatype: String
+  - name: SG_ISSUED_BL_AWB_END_IDICATOR
+    expression:
+      sql: SG_ISSUED_BL_AWB_END_IDICATOR
+    label: SG Issued /BL-AWB Endorsed Indicator
+    description: SG Issued /BL-AWB Endorsed Indicator
+    datatype: Integer
+  - name: SGNGATG_DATE
+    expression:
+      sql: SGNGATG_DATE
+    label: Shipping Guarantee Date
+    description: Shipping Guarantee Date
+    datatype: DateTime
+  - name: SGNGMOUNG_AMOUNT
+    expression:
+      sql: SGNGMOUNG_AMOUNT
+    label: Shipping Guarantee Amount
+    description: Shipping Guarantee Amount
+    datatype: Decimal
+  - name: INSR_CURRENCY
+    expression:
+      sql: INSR_CURRENCY
+    label: Insurance Currency
+    description: Insurance Currency
+    datatype: String
+- name: IDC_LIABILITY_INFO_VIEW
+  source: edl.idc_liability_info_view
+  primary_key:
+  - SEQ_NO
+  fields:
+  - name: ENTITY_ID
+    expression:
+      sql: ENTITY_ID
+    label: Entity id
+    description: Entity id
+    datatype: String
+  - name: PARTY_ID
+    expression:
+      sql: PARTY_ID
+    label: Party id
+    description: Party id
+    datatype: Integer
+  - name: BILL_REF_EXTERNAL
+    expression:
+      sql: BILL_REF_EXTERNAL
+    label: bill ref external
+    description: bill ref external
+    datatype: String
+  - name: BL_POS_TYPE
+    expression:
+      sql: BL_POS_TYPE
+    label: bl pos type
+    description: bl pos type
+    datatype: Integer
+  - name: BL_POS_ID
+    expression:
+      sql: BL_POS_ID
+    label: bl pos id
+    description: bl pos id
+    datatype: Integer
+  - name: BL_PAY_POS_TYPE
+    expression:
+      sql: BL_PAY_POS_TYPE
+    label: bl pay pos type
+    description: bl pay pos type
+    datatype: Integer
+  - name: BL_PAY_POS_ID
+    expression:
+      sql: BL_PAY_POS_ID
+    label: bl pay pos id
+    description: bl pay pos id
+    datatype: Integer
+  - name: SEQ_NO
+    expression:
+      sql: SEQ_NO
+    label: Seq no
+    description: Seq no
+    datatype: Integer
+  - name: TXN_CURRENCY
+    expression:
+      sql: TXN_CURRENCY
+    label: transasaction currency
+    description: transasaction currency
+    datatype: String
+  - name: TXN_AMOUNT
+    expression:
+      sql: TXN_AMOUNT
+    label: transaction amount
+    description: transaction amount
+    datatype: Decimal
+  - name: CR_DR_FLG
+    expression:
+      sql: CR_DR_FLG
+    label: cr dr flg
+    description: cr dr flg
+    datatype: Integer
+  - name: TXN_TYPE_VALUE
+    expression:
+      sql: TXN_TYPE_VALUE
+    label: transaction type value
+    description: transaction type value
+    datatype: Integer
+  - name: TXN_TYPE_CODE
+    expression:
+      sql: TXN_TYPE_CODE
+    label: transaction type code
+    description: transaction type code
+    datatype: Decimal
+  - name: MOVEMENT_CURRENCY
+    expression:
+      sql: MOVEMENT_CURRENCY
+    label: Movement currency
+    description: Movement currency
+    datatype: String
+  - name: MOVEMENT_AMOUNT
+    expression:
+      sql: MOVEMENT_AMOUNT
+    label: Movement amount
+    description: Movement amount
+    datatype: Decimal
+  - name: EXCHANGE_RATE
+    expression:
+      sql: EXCHANGE_RATE
+    label: Exchange rate
+    description: Exchange rate
+    datatype: Decimal
+  - name: EVNT_LEG_ID
+    expression:
+      sql: EVNT_LEG_ID
+    label: evnt leg id
+    description: evnt leg id
+    datatype: Integer
+  - name: LAST_MODIFIED_DATE
+    expression:
+      sql: LAST_MODIFIED_DATE
+    label: dm last updated date
+    description: dm last updated date
+    datatype: DateTime
+description: Import documentary collections
+relationships:
+- name: idc_awb_endorsement_view__idc_awb_master_view
+  from: IDC_AWB_ENDORSEMENT_VIEW
+  to: IDC_AWB_MASTER_VIEW
+  from_columns:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  to_columns:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_awb_invoice_details_view__idc_awb_master_view
+  from: IDC_AWB_INVOICE_DETAILS_VIEW
+  to: IDC_AWB_MASTER_VIEW
+  from_columns:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  to_columns:
+  - AWD_TRANSACTION_ID
+  - AWD_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_additional_info_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_ADDITIONAL_INFO_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_doc_details_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_DOC_DETAILS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_draft_details_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_DRAFT_DETAILS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_invoice_details_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_INVOICE_DETAILS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_lodgment_prty_dtls_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_payment_details_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_pay_amt_details_view__idc_bill_payment_details_view
+  from: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  to: IDC_BILL_PAYMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_ID
+  - ENTITY_ID
+  to_columns:
+  - BILL_PAY_TRANSACTION_ID
+  - ENTITY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_pay_amt_details_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  to_columns:
+  - BILL_TRANSACTION_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_pay_prty_dtls_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_PAY_PRTY_DTLS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_ID
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_PAY_TRANSACTION_ID
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_shpmnt_docs_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_SHPMNT_DOCS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_bill_shpmnt_dtls_view__idc_bill_lodgment_details_view
+  from: IDC_BILL_SHPMNT_DTLS_VIEW
+  to: IDC_BILL_LODGMENT_DETAILS_VIEW
+  from_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  to_columns:
+  - BILL_TRANSACTION_ID
+  - BILL_TRANSACTION_TYPE_VAL
+  - ENTITY_ID
+  - EVENT_LEG_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false}'
+- name: idc_awb_endorsement_view__awd_transaction_type__codes
+  from: IDC_AWB_ENDORSEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AWD_TRANSACTION_TYPE_CODE
+  - AWD_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_endorsement_view__dc_transaction_type__codes
+  from: IDC_AWB_ENDORSEMENT_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DC_TRANSACTION_TYPE_CODE
+  - DC_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_invoice_details_view__awd_transaction_type__codes
+  from: IDC_AWB_INVOICE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AWD_TRANSACTION_TYPE_CODE
+  - AWD_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_invoice_details_view__bill_transaction_type__codes
+  from: IDC_AWB_INVOICE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_invoice_details_view__dc_transaction_type__codes
+  from: IDC_AWB_INVOICE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DC_TRANSACTION_TYPE_CODE
+  - DC_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_master_view__awd_transaction_type__codes
+  from: IDC_AWB_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - AWD_TRANSACTION_TYPE_CODE
+  - AWD_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_awb_master_view__dc_transaction_type__codes
+  from: IDC_AWB_MASTER_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DC_TRANSACTION_TYPE_CODE
+  - DC_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_additional_info_view__bill_transaction_type__codes
+  from: IDC_BILL_ADDITIONAL_INFO_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_doc_details_view__bill_transaction_type__codes
+  from: IDC_BILL_DOC_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_draft_details_view__bill_transaction_type__codes
+  from: IDC_BILL_DRAFT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_draft_details_view__bill_type__codes
+  from: IDC_BILL_DRAFT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TYPE_CODE
+  - BILL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_draft_details_view__tenor_type__codes
+  from: IDC_BILL_DRAFT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - TENOR_TYPE_CODE
+  - TENOR_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_draft_details_view__usance_from__codes
+  from: IDC_BILL_DRAFT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - USANCE_FROM_CODE
+  - USANCE_FROM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_events_view__dc_event_status__codes
+  from: IDC_BILL_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DC_EVENT_STATUS_CODE
+  - DC_EVENT_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_events_view__dc_transaction_type__codes
+  from: IDC_BILL_EVENTS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DC_TRANSACTION_TYPE_CODE
+  - DC_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_invoice_details_view__bill_transaction_type__codes
+  from: IDC_BILL_INVOICE_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__beneficiary_type__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BENEFICIARY_TYPE_CODE
+  - BENEFICIARY_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__ben_bank_within_outside__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BEN_BANK_WITHIN_OUTSIDE_CODE
+  - BEN_BANK_WITHIN_OUTSIDE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__bill_accepted_refused__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_ACCEPTED_REFUSED_CODE
+  - BILL_ACCEPTED_REFUSED_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__bill_return__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_RETURN_CODE
+  - BILL_RETURN_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__bill_status__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_STATUS_CODE
+  - BILL_STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__bill_transaction_type__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__bill_type__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TYPE_CODE
+  - BILL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__doc_recived_from__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOC_RECIVED_FROM_CODE
+  - DOC_RECIVED_FROM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_details_view__source_of_docuemnts__codes
+  from: IDC_BILL_LODGMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SOURCE_OF_DOCUEMNTS_CODE
+  - SOURCE_OF_DOCUEMNTS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_prty_dtls_view__bill_transaction_type__codes
+  from: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_prty_dtls_view__doc_recived_from__codes
+  from: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOC_RECIVED_FROM_CODE
+  - DOC_RECIVED_FROM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_lodgment_prty_dtls_view__payment_medium__codes
+  from: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MEDIUM_CODE
+  - PAYMENT_MEDIUM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__benf_type__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BENF_TYPE_CODE
+  - BENF_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__ben_bank_within_outside__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BEN_BANK_WITHIN_OUTSIDE_CODE
+  - BEN_BANK_WITHIN_OUTSIDE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__bill_pay_transaction_type__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_TYPE_CODE
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__bill_transaction_type__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__doc_rcvdntt_from__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DOC_RCVDNTT_FROM_CODE
+  - DOC_RCVDNTT_FROM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__payment_mode__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MODE_CODE
+  - PAYMENT_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_payment_details_view__status__codes
+  from: IDC_BILL_PAYMENT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - STATUS_CODE
+  - STATUS_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_amt_details_view__bill_pay_transaction_type__codes
+  from: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_TYPE_CODE
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_amt_details_view__bill_transaction_type__codes
+  from: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_amt_details_view__deal_type__codes
+  from: IDC_BILL_PAY_AMT_DETAILS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - DEAL_TYPE_CODE
+  - DEAL_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_prty_dtls_view__bill_pay_transaction_type__codes
+  from: IDC_BILL_PAY_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_PAY_TRANSACTION_TYPE_CODE
+  - BILL_PAY_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_prty_dtls_view__bill_transaction_type__codes
+  from: IDC_BILL_PAY_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_pay_prty_dtls_view__payment_medium__codes
+  from: IDC_BILL_PAY_PRTY_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - PAYMENT_MEDIUM_CODE
+  - PAYMENT_MEDIUM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_shpmnt_docs_view__bill_transaction_type__codes
+  from: IDC_BILL_SHPMNT_DOCS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_shpmnt_docs_view__shp_doc_mode__codes
+  from: IDC_BILL_SHPMNT_DOCS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SHP_DOC_MODE_CODE
+  - SHP_DOC_MODE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_shpmnt_dtls_view__bill_transaction_type__codes
+  from: IDC_BILL_SHPMNT_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - BILL_TRANSACTION_TYPE_CODE
+  - BILL_TRANSACTION_TYPE_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: idc_bill_shpmnt_dtls_view__shpmnt_incoterm__codes
+  from: IDC_BILL_SHPMNT_DTLS_VIEW
+  to: SYSTEM_CODES_VIEW
+  from_columns:
+  - SHPMNT_INCOTERM_CODE
+  - SHPMNT_INCOTERM_VAL
+  to_columns:
+  - CODE_ID
+  - CODE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
