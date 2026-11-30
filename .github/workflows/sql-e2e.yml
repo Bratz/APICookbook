@@ -1,0 +1,43 @@
+# ============================================================================
+# One question through the deployed SQL agent, from inside the main VM (docs/edl-sandbox-plan.md,
+# E4, stage A, step 7). Manual only. It CALLS THE MODEL once, through the SQL runner on the sandbox
+# host: about 10 US cents. It sends only the made-up sample schema.
+#
+# It runs deploy/oci/sql/e2e.py inside the app container: a temporary user is made, asks one
+# question, and is removed again. It needs no public route. It prints the SQL and the number of
+# rows, never a row.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY (the deploy's).
+# ============================================================================
+name: "SQL agent: one question end to end"
+
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: "The question (empty = a fixed sample question)"
+        type: string
+        default: ""
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask one question inside the app container
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          QUESTION: ${{ inputs.question }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/vm
+          chmod 600 ~/.ssh/vm
+          # The question travels base64-encoded, so that no character of it is read by a shell.
+          Q64=$(printf '%s' "$QUESTION" | base64 -w0)
+          ssh -i ~/.ssh/vm -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 "$VM_USER@$VM_HOST" \
+            "Q=\$(printf '%s' '$Q64' | base64 -d); if [ -n \"\$Q\" ]; then sudo docker exec -i -e E2E_QUESTION=\"\$Q\" cookbook-sql-app python -; else sudo docker exec -i cookbook-sql-app python -; fi" \
+            < deploy/oci/sql/e2e.py
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/vm
