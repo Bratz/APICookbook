@@ -7,16 +7,16 @@ It is based on one real answer of each operation, for one demo customer and one 
 | View | One row is | Columns | sure | likely | guess | none | Seen with a value | Key columns with no sure or likely source |
 |---|---|---|---|---|---|---|---|---|
 | `ADDRESS_DETAILS_VIEW` | One address of a customer | 52 | 8 | 6 | 2 | 36 | 9 | none |
-| `ADDRESS_CONTACT_DETAILS_VIEW` | The contact details of a customer | 15 | 3 | 2 | 2 | 8 | 3 | `CONTACT_TYPE_VAL`, `CONTACT_DETAILS_NUMBER` |
-| `IDENTIFICATION_DETAILS_VIEW` | One identity document number of a customer | 12 | 8 | 0 | 1 | 3 | 6 | `PARTY_IDEN_ID` |
-| `DOCUMENT_DETAILS_VIEW` | One document that a customer has to give or has given | 28 | 7 | 3 | 1 | 17 | 9 | `LEVEL_REFERENCE` |
-| `BP_RISK_PROFILE_VIEW` | One risk rating of a customer | 12 | 5 | 1 | 2 | 4 | 6 | none |
+| `ADDRESS_CONTACT_DETAILS_VIEW` | The contact details of a customer | 15 | 3 | 3 | 1 | 8 | 3 | `CONTACT_TYPE_VAL` |
+| `IDENTIFICATION_DETAILS_VIEW` | One identity document number of a customer | 12 | 8 | 1 | 0 | 3 | 6 | none |
+| `DOCUMENT_DETAILS_VIEW` | One document that a customer has to give or has given | 28 | 9 | 2 | 0 | 17 | 9 | none |
+| `BP_RISK_PROFILE_VIEW` | One risk rating of a customer | 12 | 7 | 1 | 0 | 4 | 6 | none |
 | `FATCA_DETAILS_VIEW` | The tax residency statement of a customer (persons only in this draft) | 70 | 20 | 10 | 0 | 40 | 9 | none |
-| `ACCOUNT_ADDRESS_VIEW` | The address that an account uses | 32 | 12 | 2 | 2 | 16 | 13 | `EFFECTIVE_FROM` |
-| `ACCOUNT_RELATIONS_VIEW` | One customer who has a role on an account | 31 | 8 | 2 | 1 | 20 | 9 | none |
-| `ACCOUNT_OPERATIONS_MANDATE_VIEW` | One period of an account's operating mandate (who may operate it) | 13 | 7 | 1 | 1 | 4 | 6 | `MANDATE_HISTORY_ID` |
-| `ACCOUNT_MANDATE_VIEW` | One signing rule of an account: for a transaction type above an amount, which groups sign | 24 | 5 | 8 | 1 | 10 | 8 | `SEQ_ID` |
-| `ACCOUNT_INTEREST_CONDITION_VIEW` | One interest rate step of an account (a condition, from an amount) | 44 | 16 | 4 | 1 | 23 | 18 | none |
+| `ACCOUNT_ADDRESS_VIEW` | The address that an account uses | 32 | 12 | 3 | 1 | 16 | 13 | none |
+| `ACCOUNT_RELATIONS_VIEW` | One customer who has a role on an account | 31 | 10 | 0 | 1 | 20 | 9 | none |
+| `ACCOUNT_OPERATIONS_MANDATE_VIEW` | One period of an account's operating mandate (who may operate it) | 13 | 7 | 2 | 0 | 4 | 6 | none |
+| `ACCOUNT_MANDATE_VIEW` | One signing rule of an account: for a transaction type above an amount, which groups sign | 24 | 5 | 9 | 0 | 10 | 8 | none |
+| `ACCOUNT_INTEREST_CONDITION_VIEW` | One interest rate step of an account (a condition, from an amount) | 44 | 17 | 4 | 0 | 23 | 18 | none |
 | `CASH_BLOCKS_VIEW` | One amount blocked on an account | 32 | 11 | 4 | 0 | 17 | 14 | none |
 | `COUNTRY_DIRECTORY_VIEW` | One country | 5 | 3 | 1 | 0 | 1 | 4 | none |
 
@@ -33,15 +33,18 @@ It is based on one real answer of each operation, for one demo customer and one 
 - `BRET1592FetchRetailsFatcaDetailsUsingGET` (`/customerManagement/customer/{customerId}/fatcaDetails/retail`): 1 for each customer
 - `QZET0113FetchCountryCodesUsingGET` (`/referenceData/directory/details/{countryCode}`): 1 for each country code in the loaded rows
 
-## Questions for the owner
+## Open question
 
-- Q1. Address type: is the address type code of the EDL the API's addressPurpose (a code, such as 16)? The API also has addressType as a text ('Legal', 'Permanent').
-- Q2. Four key columns have no API field: the contact details number, the identification id, the mandate history id and the mandate sequence id. Is a number made by the load job acceptable, as it was for the movement id?
-- Q3. Documents: the document submitted id is a key column and it is empty for every document of the demo customer. Can the document transaction number stand in for it? And is the level reference the customer id for documents at customer level (level 41)?
-- Q4. Risk rating: the view has two pairs of dates (valid from/to, and risk rating valid from/till). Do both take the same API dates?
-- Q5. Account address: 'effective from' is a key column with no API field. Is the account's opening date acceptable?
-- Q6. Account relations: is the EDL party id the API's relatedCustomerReference, and the customer id its customerReference?
-- Q7. Interest conditions: the view has two columns for the condition number and two for the net rate. Do both take the same API value?
+- OPEN. Address type: the owner chose the API's addressType (a text, such as 'Legal'). The column ADRS_TYPE_VAL is an integer and a key column, so the text cannot be stored. The draft keeps the code addressPurpose (16 for 'Legal', 67 for 'OtherPostal', 2 for 'Permanent').
+
+## The owner's answers (2026-11-30)
+
+- Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.
+- Documents: the document transaction number is the document submitted id; the level reference is the customer id.
+- Risk rating: both pairs of dates take the same API dates.
+- Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.
+- Account relations: the party id is relatedCustomerReference, the customer id is customerReference.
+- Interest conditions: both number columns and both rate columns take the same API value.
 
 ## Views with an operation, not mapped
 

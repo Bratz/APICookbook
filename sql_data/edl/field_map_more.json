@@ -1,16 +1,18 @@
 {
  "generated": "2026-11-30",
- "status": "draft: no owner answer yet, and no row is loaded from it",
+ "status": "draft with the owner's answers of 2026-11-30; one question is open; no row is loaded from it",
  "evidence": "real GET answers of the demo bank for customer 146020 and account 101123400113666, saved in api_samples/",
  "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
  "questions": [
-  "Q1. Address type: is the address type code of the EDL the API's addressPurpose (a code, such as 16)? The API also has addressType as a text ('Legal', 'Permanent').",
-  "Q2. Four key columns have no API field: the contact details number, the identification id, the mandate history id and the mandate sequence id. Is a number made by the load job acceptable, as it was for the movement id?",
-  "Q3. Documents: the document submitted id is a key column and it is empty for every document of the demo customer. Can the document transaction number stand in for it? And is the level reference the customer id for documents at customer level (level 41)?",
-  "Q4. Risk rating: the view has two pairs of dates (valid from/to, and risk rating valid from/till). Do both take the same API dates?",
-  "Q5. Account address: 'effective from' is a key column with no API field. Is the account's opening date acceptable?",
-  "Q6. Account relations: is the EDL party id the API's relatedCustomerReference, and the customer id its customerReference?",
-  "Q7. Interest conditions: the view has two columns for the condition number and two for the net rate. Do both take the same API value?"
+  "OPEN. Address type: the owner chose the API's addressType (a text, such as 'Legal'). The column ADRS_TYPE_VAL is an integer and a key column, so the text cannot be stored. The draft keeps the code addressPurpose (16 for 'Legal', 67 for 'OtherPostal', 2 for 'Permanent')."
+ ],
+ "owner_answers": [
+  "Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.",
+  "Documents: the document transaction number is the document submitted id; the level reference is the customer id.",
+  "Risk rating: both pairs of dates take the same API dates.",
+  "Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.",
+  "Account relations: the party id is relatedCustomerReference, the customer id is customerReference.",
+  "Interest conditions: both number columns and both rate columns take the same API value."
  ],
  "not_mapped": {
   "ACCOUNT_STATISTICS_VIEW": "The operation gives total credits and debits with no date. The view holds month, quarter and year averages for a balance date, which is a key column.",
@@ -59,7 +61,7 @@
      "column": "ADRS_TYPE_VAL",
      "source": "CBPET0106GetBPDetailsUsingGET.addressDetailsMultirow[].addressPurpose",
      "confidence": "likely",
-     "note": "Q1: the answer has addressPurpose (a code, 16) and addressType (a text, 'Legal'). The code is taken.",
+     "note": "OPEN. The owner chose addressType (a text, 'Legal'), but this column is an integer and a key column, so a text cannot be stored. The code addressPurpose (16) is kept until the owner decides.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -423,13 +425,12 @@
    ],
    "counts": {
     "sure": 3,
-    "likely": 2,
+    "likely": 3,
     "none": 8,
-    "guess": 2
+    "guess": 1
    },
    "key_columns_without_sure_or_likely_source": [
-    "CONTACT_TYPE_VAL",
-    "CONTACT_DETAILS_NUMBER"
+    "CONTACT_TYPE_VAL"
    ],
    "columns": [
     {
@@ -507,8 +508,8 @@
     {
      "column": "CONTACT_DETAILS_NUMBER",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Q2: key column with no API field. The answer has one contact block for each customer, so the number would always be 1.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job. The answer has one contact block for each customer, so it is always 1.",
      "real_data": null,
      "primary_key": true
     },
@@ -556,12 +557,10 @@
    ],
    "counts": {
     "sure": 8,
-    "guess": 1,
+    "likely": 1,
     "none": 3
    },
-   "key_columns_without_sure_or_likely_source": [
-    "PARTY_IDEN_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "columns": [
     {
      "column": "PARTY_ID",
@@ -574,8 +573,8 @@
     {
      "column": "PARTY_IDEN_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Q2: key column with no API field.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids.",
      "real_data": null,
      "primary_key": true
     },
@@ -666,14 +665,11 @@
     "LEVEL_REFERENCE"
    ],
    "counts": {
-    "sure": 7,
+    "sure": 9,
     "none": 17,
-    "likely": 3,
-    "guess": 1
+    "likely": 2
    },
-   "key_columns_without_sure_or_likely_source": [
-    "LEVEL_REFERENCE"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "columns": [
     {
      "column": "PARTY_ID",
@@ -706,9 +702,9 @@
     },
     {
      "column": "DCMNT_SBMTD_ID",
-     "source": "CBPET0106GetBPDetailsUsingGET.documentDetails[].documentSubmittedId",
-     "confidence": "likely",
-     "note": "Q3: key column, and it is empty for all 11 documents of the demo customer.",
+     "source": "CBPET0106GetBPDetailsUsingGET.documentDetails[].documentTransactionNumber",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the document transaction number stands in, because documentSubmittedId is empty for every document of the demo customer.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -856,8 +852,8 @@
     {
      "column": "LEVEL_REFERENCE",
      "source": "$request.CustomerID",
-     "confidence": "guess",
-     "note": "Q3: key column with no API field. Level 41 looks like the customer level, so the customer id is taken.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the customer id, for a document at customer level.",
      "real_data": null,
      "primary_key": true
     },
@@ -891,9 +887,8 @@
     "VALID_FROM_DATE"
    ],
    "counts": {
-    "sure": 5,
+    "sure": 7,
     "none": 4,
-    "guess": 2,
     "likely": 1
    },
    "key_columns_without_sure_or_likely_source": [],
@@ -953,15 +948,15 @@
     {
      "column": "RISK_RATING_VALID_TILL",
      "source": "BRET0303GetRiskRatingUsingGET.riskRatingDetails[].validTill",
-     "confidence": "guess",
-     "note": "Q4.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: as the valid-from date.",
      "real_data": "null"
     },
     {
      "column": "RISK_RATING_VALID_FROM",
      "source": "BRET0303GetRiskRatingUsingGET.riskRatingDetails[].validFrom",
-     "confidence": "guess",
-     "note": "Q4: the view has two pairs of dates and the answer has one.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: both pairs of dates take the same API dates.",
      "real_data": "seen"
     },
     {
@@ -1505,6 +1500,10 @@
      "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
      "calls": "none: already saved for each account"
     },
+    "CBPET0106GetBPDetailsUsingGET": {
+     "path": "/customerManagement/customer/details",
+     "calls": "none: already saved for each customer"
+    },
     "AMET0316GetAcntDtlsW_POSTUsingGET": {
      "path": "/accountManagement/accountManagement/account/accountRelations/{accountReference}",
      "calls": "none: already saved for each account"
@@ -1521,12 +1520,10 @@
    "counts": {
     "sure": 12,
     "none": 16,
-    "likely": 2,
-    "guess": 2
+    "likely": 3,
+    "guess": 1
    },
-   "key_columns_without_sure_or_likely_source": [
-    "EFFECTIVE_FROM"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "columns": [
     {
      "column": "ACCOUNT_REF",
@@ -1591,9 +1588,9 @@
     },
     {
      "column": "EFFECTIVE_FROM",
-     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.openingDate",
-     "confidence": "guess",
-     "note": "Q5: key column with no API field. The opening date of the account is taken.",
+     "source": "CBPET0106GetBPDetailsUsingGET.addressDetailsMultirow[].validFrom",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: the valid-from date of the customer's address with the same addressPurpose as the account's address. An account that finds no such address is not loaded. For the demo account: purpose 2, valid from 20300306.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -1776,8 +1773,7 @@
    ],
    "counts": {
     "none": 20,
-    "sure": 8,
-    "likely": 2,
+    "sure": 10,
     "guess": 1
    },
    "key_columns_without_sure_or_likely_source": [],
@@ -1935,8 +1931,8 @@
     {
      "column": "CUSTOMER_ID",
      "source": "AMET0316GetAcntDtlsW_POSTUsingGET.accountRelationsResponse[].customerReference",
-     "confidence": "likely",
-     "note": "Q6.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the owner of the account.",
      "real_data": "seen"
     },
     {
@@ -1949,8 +1945,8 @@
     {
      "column": "PARTY_ID",
      "source": "AMET0316GetAcntDtlsW_POSTUsingGET.accountRelationsResponse[].relatedCustomerReference",
-     "confidence": "likely",
-     "note": "Q6: key column. The answer has customerReference and relatedCustomerReference; they are equal for the demo account.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the related customer is the party with the role. Key column.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -2022,13 +2018,10 @@
    ],
    "counts": {
     "sure": 7,
-    "likely": 1,
-    "none": 4,
-    "guess": 1
+    "likely": 2,
+    "none": 4
    },
-   "key_columns_without_sure_or_likely_source": [
-    "MANDATE_HISTORY_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "columns": [
     {
      "column": "ACCOUNT_REF",
@@ -2082,8 +2075,8 @@
     {
      "column": "MANDATE_HISTORY_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Q2: key column with no API field.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids.",
      "real_data": null,
      "primary_key": true
     },
@@ -2144,13 +2137,10 @@
    ],
    "counts": {
     "sure": 5,
-    "guess": 1,
-    "none": 10,
-    "likely": 8
+    "likely": 9,
+    "none": 10
    },
-   "key_columns_without_sure_or_likely_source": [
-    "SEQ_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "columns": [
     {
      "column": "ACCOUNT_REF",
@@ -2186,8 +2176,8 @@
     {
      "column": "SEQ_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Q2: key column with no API field.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids.",
      "real_data": null,
      "primary_key": true
     },
@@ -2347,10 +2337,9 @@
     "INTRST_CNDTN_NMBR"
    ],
    "counts": {
-    "sure": 16,
+    "sure": 17,
     "none": 23,
-    "likely": 4,
-    "guess": 1
+    "likely": 4
    },
    "key_columns_without_sure_or_likely_source": [],
    "columns": [
@@ -2575,8 +2564,8 @@
     {
      "column": "NET_RATE",
      "source": "AMET1703GetInstConDtls_POSTUsingGET.interestConditionDetail[].interestRate",
-     "confidence": "guess",
-     "note": "Q7: two columns for the rate, one field in the answer.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: both rate columns take the interest rate.",
      "real_data": "seen"
     },
     {
@@ -2656,8 +2645,8 @@
     {
      "column": "INTRST_CNDTN_NMBR",
      "source": "AMET1703GetInstConDtls_POSTUsingGET.interestConditionMaster[].interestConditionNumber",
-     "confidence": "likely",
-     "note": "Q7: key column. The view has two columns for the condition number; the answer has the same number in its master and its detail part.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: both number columns take the condition number. Key column.",
      "real_data": "seen",
      "primary_key": true
     },

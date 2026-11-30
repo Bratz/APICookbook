@@ -44,7 +44,7 @@ M = {
     "ADDRESS_DETAILS_VIEW": ("One address of a customer", {
         "PARTY_ID": (CUST, S, ""),
         "VLD_FRM": ("DET.addressDetailsMultirow[].validFrom", S, ""),
-        "ADRS_TYPE_VAL": ("DET.addressDetailsMultirow[].addressPurpose", L, "Q1: the answer has addressPurpose (a code, 16) and addressType (a text, 'Legal'). The code is taken."),
+        "ADRS_TYPE_VAL": ("DET.addressDetailsMultirow[].addressPurpose", L, "OPEN. The owner chose addressType (a text, 'Legal'), but this column is an integer and a key column, so a text cannot be stored. The code addressPurpose (16) is kept until the owner decides."),
         "FRST_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine1", S, ""),
         "SCND_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine2", S, ""),
         "THRD_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine3", S, ""),
@@ -62,7 +62,7 @@ M = {
     "ADDRESS_CONTACT_DETAILS_VIEW": ("The contact details of a customer", {
         "BP_ID": (CUST, S, ""),
         "CONTACT_TYPE_VAL": ("DET.contactDetails.addressPurpose", G, "Key column. The answer has one contact block with addressPurpose 31."),
-        "CONTACT_DETAILS_NUMBER": (ROW, G, "Q2: key column with no API field. The answer has one contact block for each customer, so the number would always be 1."),
+        "CONTACT_DETAILS_NUMBER": (ROW, L, "Owner decided 2026-11-30: a number made by the load job. The answer has one contact block for each customer, so it is always 1."),
         "MOBILE_NUM": ("DET.contactDetails.nationalNumber", L, ""),
         "PHONE_COUNTRY_CODE": ("DET.contactDetails.countryCode", L, ""),
         "PRIMARY_EMAIL": ("DET.contactDetails.primaryEmailId", S, ""),
@@ -70,7 +70,7 @@ M = {
     }),
     "IDENTIFICATION_DETAILS_VIEW": ("One identity document number of a customer", {
         "PARTY_ID": ("DET.identificationDetails[].customerId", S, ""),
-        "PARTY_IDEN_ID": (ROW, G, "Q2: key column with no API field."),
+        "PARTY_IDEN_ID": (ROW, L, "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids."),
         "IDENTIFIER_TYP_VAL": ("DET.identificationDetails[].identifierType", S, ""),
         "IDENTIFIER_VALUE": ("DET.identificationDetails[].identifierValue", S, ""),
         "ISSUE_DATE": ("DET.identificationDetails[].issueDate", S, ""),
@@ -82,7 +82,7 @@ M = {
     "DOCUMENT_DETAILS_VIEW": ("One document that a customer has to give or has given", {
         "PARTY_ID": ("DET.documentDetails[].customerId", S, ""),
         "DOC_TXN_NUM": ("DET.documentDetails[].documentTransactionNumber", S, ""),
-        "DCMNT_SBMTD_ID": ("DET.documentDetails[].documentSubmittedId", L, "Q3: key column, and it is empty for all 11 documents of the demo customer."),
+        "DCMNT_SBMTD_ID": ("DET.documentDetails[].documentTransactionNumber", S, "Owner decided 2026-11-30: the document transaction number stands in, because documentSubmittedId is empty for every document of the demo customer."),
         "DCMNT_TYPE_VAL": ("DET.documentDetails[].documentCode", L, ""),
         "DCMNT_PRPS_VAL": ("DET.documentDetails[].documentPurpose", S, ""),
         "DCMNT_STAT_VAL": ("DET.documentDetails[].documentStatus", S, ""),
@@ -90,7 +90,7 @@ M = {
         "RCVD_DT": ("DET.documentDetails[].receivedDate", S, ""),
         "RMRKS": ("DET.documentDetails[].remarks", S, ""),
         "LVL_TYPE_VAL": ("DET.documentDetails[].documentLevel", L, "Key column."),
-        "LEVEL_REFERENCE": (CUST, G, "Q3: key column with no API field. Level 41 looks like the customer level, so the customer id is taken."),
+        "LEVEL_REFERENCE": (CUST, S, "Owner decided 2026-11-30: the customer id, for a document at customer level."),
     }),
     "BP_RISK_PROFILE_VIEW": ("One risk rating of a customer", {
         "PARTY_ID": ("RISK.customerReference", S, ""),
@@ -99,8 +99,8 @@ M = {
         "RATING_VAL": ("RISK.rating", S, ""),
         "VALID_FROM_DATE": ("RISK.validFrom", S, "Key column."),
         "VALID_TO_DATE": ("RISK.validTill", S, ""),
-        "RISK_RATING_VALID_FROM": ("RISK.validFrom", G, "Q4: the view has two pairs of dates and the answer has one."),
-        "RISK_RATING_VALID_TILL": ("RISK.validTill", G, "Q4."),
+        "RISK_RATING_VALID_FROM": ("RISK.validFrom", S, "Owner decided 2026-11-30: both pairs of dates take the same API dates."),
+        "RISK_RATING_VALID_TILL": ("RISK.validTill", S, "Owner decided 2026-11-30: as the valid-from date."),
     }),
     "FATCA_DETAILS_VIEW": ("The tax residency statement of a customer (persons only in this draft)", {
         "PARTY_ID": ("FAT.customerReference", S, ""),
@@ -138,7 +138,7 @@ M = {
         **POS,
         "PARTY_ID": ("ADDR.customerId", S, "Key column."),
         "ADDRESS_TYPE_VAL": ("ADDR.addressPurpose", L, "Key column."),
-        "EFFECTIVE_FROM": ("ADDR.openingDate", G, "Q5: key column with no API field. The opening date of the account is taken."),
+        "EFFECTIVE_FROM": ("DET.addressDetailsMultirow[].validFrom", L, "Owner decided 2026-11-30: the valid-from date of the customer's address with the same addressPurpose as the account's address. An account that finds no such address is not loaded. For the demo account: purpose 2, valid from 20300306."),
         "PIN_CODE": ("ADDR.pincode", S, ""),
         "COUNTRY": ("ADDR.country", S, ""),
         "STATE": ("ADDR.state", S, ""),
@@ -151,8 +151,8 @@ M = {
     }),
     "ACCOUNT_RELATIONS_VIEW": ("One customer who has a role on an account", {
         **POS,
-        "PARTY_ID": ("REL.accountRelationsResponse[].relatedCustomerReference", L, "Q6: key column. The answer has customerReference and relatedCustomerReference; they are equal for the demo account."),
-        "CUSTOMER_ID": ("REL.accountRelationsResponse[].customerReference", L, "Q6."),
+        "PARTY_ID": ("REL.accountRelationsResponse[].relatedCustomerReference", S, "Owner decided 2026-11-30: the related customer is the party with the role. Key column."),
+        "CUSTOMER_ID": ("REL.accountRelationsResponse[].customerReference", S, "Owner decided 2026-11-30: the owner of the account."),
         "NAME": ("REL.accountRelationsResponse[].customerName", S, ""),
         "RELATION_TYPE_VAL": ("REL.accountRelationsResponse[].relationshipType", S, ""),
         "VALID_FROM": ("REL.accountRelationsResponse[].validFrom", S, ""),
@@ -161,7 +161,7 @@ M = {
     }),
     "ACCOUNT_OPERATIONS_MANDATE_VIEW": ("One period of an account's operating mandate (who may operate it)", {
         **POS,
-        "MANDATE_HISTORY_ID": (ROW, G, "Q2: key column with no API field."),
+        "MANDATE_HISTORY_ID": (ROW, L, "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids."),
         "MANDATE_VAL": ("REL.mandateHistoryMultirow[].accountMandate", S, ""),
         "MANDATE_VALID_FROM": ("REL.mandateHistoryMultirow[].validFrom", S, ""),
         "MANDATE_VALID_TILL": ("REL.mandateHistoryMultirow[].validTill", S, ""),
@@ -170,7 +170,7 @@ M = {
     "ACCOUNT_MANDATE_VIEW": ("One signing rule of an account: for a transaction type above an amount, which groups sign", {
         **POS,
         "ACCOUNT_REF": ("MM.accountReference", S, ""),
-        "SEQ_ID": (ROW, G, "Q2: key column with no API field."),
+        "SEQ_ID": (ROW, L, "Owner decided 2026-11-30: a number made by the load job, in a fixed order, so a rerun gives the same ids."),
         "TRANSACTION_TYPE_VAL": ("MM.transactionType", S, ""),
         "ABOVE_AMOUNT": ("MM.thresholdAmt", L, ""),
         "SG_SG_1_VAL": ("MM.participatoryGroup1", L, ""),
@@ -184,10 +184,10 @@ M = {
     "ACCOUNT_INTEREST_CONDITION_VIEW": ("One interest rate step of an account (a condition, from an amount)", {
         **POS,
         "INTR_COND_NUM": ("INTD.interestConditionNumber", S, "Key column."),
-        "INTRST_CNDTN_NMBR": ("INTM.interestConditionNumber", L, "Q7: key column. The view has two columns for the condition number; the answer has the same number in its master and its detail part."),
+        "INTRST_CNDTN_NMBR": ("INTM.interestConditionNumber", S, "Owner decided 2026-11-30: both number columns take the condition number. Key column."),
         "AMOUNT_FROM": ("INTD.amountFrom", S, "Key column."),
         "NET_INTEREST_RATE": ("INTD.interestRate", L, ""),
-        "NET_RATE": ("INTD.interestRate", G, "Q7: two columns for the rate, one field in the answer."),
+        "NET_RATE": ("INTD.interestRate", L, "Owner decided 2026-11-30: both rate columns take the interest rate."),
         "RATE_TYPE_VAL": ("INTD.interestRateType", S, ""),
         "MIN_RATE": ("INTD.minRate", S, ""),
         "MAX_RATE": ("INTD.maxRate", S, ""),
@@ -228,13 +228,15 @@ NOT_MAPPED = {
     "CUSTOMER_ADDITIONAL_DETAILS_VIEW": "The operation returns 2 fields, both empty, for a view of 86 columns.",
 }
 QUESTIONS = [
-    "Q1. Address type: is the address type code of the EDL the API's addressPurpose (a code, such as 16)? The API also has addressType as a text ('Legal', 'Permanent').",
-    "Q2. Four key columns have no API field: the contact details number, the identification id, the mandate history id and the mandate sequence id. Is a number made by the load job acceptable, as it was for the movement id?",
-    "Q3. Documents: the document submitted id is a key column and it is empty for every document of the demo customer. Can the document transaction number stand in for it? And is the level reference the customer id for documents at customer level (level 41)?",
-    "Q4. Risk rating: the view has two pairs of dates (valid from/to, and risk rating valid from/till). Do both take the same API dates?",
-    "Q5. Account address: 'effective from' is a key column with no API field. Is the account's opening date acceptable?",
-    "Q6. Account relations: is the EDL party id the API's relatedCustomerReference, and the customer id its customerReference?",
-    "Q7. Interest conditions: the view has two columns for the condition number and two for the net rate. Do both take the same API value?",
+    "OPEN. Address type: the owner chose the API's addressType (a text, such as 'Legal'). The column ADRS_TYPE_VAL is an integer and a key column, so the text cannot be stored. The draft keeps the code addressPurpose (16 for 'Legal', 67 for 'OtherPostal', 2 for 'Permanent').",
+]
+ANSWERS = [
+    "Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.",
+    "Documents: the document transaction number is the document submitted id; the level reference is the customer id.",
+    "Risk rating: both pairs of dates take the same API dates.",
+    "Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.",
+    "Account relations: the party id is relatedCustomerReference, the customer id is customerReference.",
+    "Interest conditions: both number columns and both rate columns take the same API value.",
 ]
 
 
@@ -294,10 +296,10 @@ def build() -> dict:
             "key_columns_without_sure_or_likely_source": [c["column"] for c in columns if c.get("primary_key") and c["confidence"] not in (S, L)],
             "columns": columns,
         }
-    return {"generated": "2026-11-30", "status": "draft: no owner answer yet, and no row is loaded from it",
+    return {"generated": "2026-11-30", "status": "draft with the owner's answers of 2026-11-30; one question is open; no row is loaded from it",
             "evidence": "real GET answers of the demo bank for customer 146020 and account 101123400113666, saved in api_samples/",
             "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
-            "questions": QUESTIONS, "not_mapped": NOT_MAPPED, "views": views}
+            "questions": QUESTIONS, "owner_answers": ANSWERS, "not_mapped": NOT_MAPPED, "views": views}
 
 
 def report(data: dict) -> str:
@@ -313,7 +315,8 @@ def report(data: dict) -> str:
     lines += ["", "## Calls", ""]
     for alias, (path, _, _, calls) in OPS.items():
         lines.append(f"- `{op_id(alias)}` (`{path}`): {calls}")
-    lines += ["", "## Questions for the owner", ""] + [f"- {q}" for q in data["questions"]]
+    lines += ["", "## Open question", ""] + [f"- {q}" for q in data["questions"]]
+    lines += ["", "## The owner's answers (2026-11-30)", ""] + [f"- {a}" for a in data["owner_answers"]]
     lines += ["", "## Views with an operation, not mapped", ""] + [f"- `{v}`: {why}" for v, why in data["not_mapped"].items()]
     return "\n".join(lines) + "\n"
 
