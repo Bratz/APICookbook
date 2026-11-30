@@ -428,3 +428,30 @@ def test_a_published_view_cannot_be_dropped_by_a_publish_and_the_codes_view_is_k
     ):
         store.publish()
     assert store.current_version() == 3
+
+
+def test_a_publish_with_chosen_views_adds_only_those_to_what_is_published(
+    store: SemanticStore,
+) -> None:
+    for view, edit in sample.ANALYST_EDITS.items():
+        store.lock(view, "ana")
+        store.save_view(view, "ana", edit)
+    assert store.rule_errors() == []
+    with pytest.raises(StoreError, match="no view is chosen"):
+        store.publish(add=set())  # nothing is published yet and nothing is chosen
+    assert store.publish(add={"CUST_MASTER_V", "BRANCH_V"}) == 1
+    assert set(store.index().views) == {"CUST_MASTER_V", "BRANCH_V"}
+    # The next publish keeps what is published and adds only the chosen view; the other ready drafts wait.
+    assert store.publish(add={"ACCT_MASTER_V"}) == 2
+    assert set(store.index().views) == {"CUST_MASTER_V", "BRANCH_V", "ACCT_MASTER_V"}
+    assert store.publish(add=set()) == 3 and len(store.index().views) == 3
+    # Refused: a name that is no view, and a chosen view with a rule error.
+    with pytest.raises(StoreError, match="no view named NOPE_V"):
+        store.publish(add={"NOPE_V"})
+    other = next(v for v in sample.ANALYST_EDITS if v not in store.index().views)
+    store.save_view(other, "ana", {"use_when": ""})
+    with pytest.raises(StoreError, match="1 chosen view"):
+        store.publish(add={other})
+    assert store.current_version() == 3
+    # With no choice given, every view with no rule error is published, as before.
+    assert store.publish() == 4 and len(store.index().views) == len(sample.ANALYST_EDITS) - 1

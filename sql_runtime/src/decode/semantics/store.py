@@ -280,10 +280,14 @@ class SemanticStore:
         path = self.published / "current"
         return int(path.read_text(encoding="utf-8").strip()) if path.exists() else 0
 
-    def publish(self, *, codes_view: str | None = None) -> int:
+    def publish(self, *, codes_view: str | None = None, add: set[str] | None = None) -> int:
         """Publish the views that break no rule as the next version and compile its index. Returns the
         new version. A view with a rule error is held back. Refused when that would take away a view
-        that is published now, or when no view is left. ``codes_view`` is kept from the version in use."""
+        that is published now, or when no view is left. ``codes_view`` is kept from the version in use.
+
+        ``add`` chooses what goes live: the new version holds the views that are published now, plus the
+        views named in ``add``, and no other. Refused when a named view does not exist or has a rule
+        error. ``None`` publishes every view that breaks no rule."""
         models = self.models()
         errors, held = self._rules(models)
         current = self.index() if self.current_version() else None
@@ -295,7 +299,19 @@ class SemanticStore:
             raise StoreError(
                 f"{len(lost)} published view(s) have a rule error; the first is: {first}"
             )
-        keep = {d["name"] for m in models.values() for d in m.get("datasets", [])} - held
+        drafts = {d["name"] for m in models.values() for d in m.get("datasets", [])}
+        keep = drafts - held
+        if add is not None:
+            unknown, broken = sorted(add - drafts), sorted(add & held)
+            if unknown:
+                raise StoreError(f"no view named {unknown[0]}")
+            if broken:
+                raise StoreError(
+                    f"{len(broken)} chosen view(s) have a rule error; the first is {broken[0]}"
+                )
+            keep &= add | (set(current.views) if current else set())
+        if not keep and add is not None:
+            raise StoreError("no view is chosen and none is published")
         if not keep:
             raise StoreError(
                 f"{len(errors)} rule error(s) and no view without one; the first is: {errors[0]}"

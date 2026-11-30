@@ -121,23 +121,41 @@ async function loadViews() {
   views = data.views;
   const live = views.filter((v) => v.published).length;
   $("version").textContent += ` · ${views.length} views: ${live} published, ${views.length - live} drafts only.`;
+  for (const name of [...picked]) if (!views.some((v) => v.name === name && ready(v))) picked.delete(name);
   $("errors").innerHTML = data.held_back ? `<p class="bad">${data.held_back} view(s) have rule errors and stay drafts at a publish.</p>` : `<p class="ok">No rule errors.</p>`;
   drawViews();
 }
 let views = [];
+const picked = new Set();  // the draft views chosen for the next publish; kept while the list is searched and redrawn
+const ready = (v) => !v.published && !v.errors;
+function drawPublish() { $("publish").textContent = picked.size ? `Publish (+${picked.size} new)` : "Publish"; }
 function drawViews() {
   // Grouped by family; the search box filters by a part of the view's name.
   const want = $("find").value.trim().toUpperCase();
   let family = null, html = "";
   for (const v of views) {
     if (want && !v.name.includes(want)) continue;
-    if (v.family !== family) { family = v.family; html += `<li class="soft" style="cursor:default; font-weight:600">${esc(family)}</li>`; }
-    html += `<li data-v="${esc(v.name)}" class="${current === v.name ? "on" : ""}"><span>${esc(v.name)}${v.locked_by ? " 🔒" : ""}${v.published ? "" : " <span class='soft'>(draft)</span>"}</span><span class="${v.errors ? "bad" : "ok"}">${v.errors || "✓"}</span></li>`;
+    if (v.family !== family) {
+      family = v.family;
+      const open = views.filter((x) => x.family === family && ready(x));
+      const all = open.length && open.every((x) => picked.has(x.name));
+      html += `<li class="soft" style="cursor:default; font-weight:600"><span>${esc(family)}</span>${open.length ? `<label style="margin:0; font-weight:400"><input type="checkbox" class="pickfam" data-fam="${esc(family)}" style="width:auto" ${all ? "checked" : ""}> publish all ${open.length} ready</label>` : ""}</li>`;
+    }
+    const box = ready(v) ? `<input type="checkbox" class="pick" data-p="${esc(v.name)}" style="width:auto; flex:none" ${picked.has(v.name) ? "checked" : ""} aria-label="Include ${esc(v.name)} in the next publish"> ` : "";
+    html += `<li data-v="${esc(v.name)}" class="${current === v.name ? "on" : ""}"><span>${box}${esc(v.name)}${v.locked_by ? " 🔒" : ""}${v.published ? "" : " <span class='soft'>(draft)</span>"}</span><span class="${v.errors ? "bad" : "ok"}">${v.errors || "✓"}</span></li>`;
   }
   $("views").innerHTML = html || "<li class='soft'>No view has this in its name.</li>";
+  drawPublish();
 }
+$("views").addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.classList.contains("pick")) { t.checked ? picked.add(t.dataset.p) : picked.delete(t.dataset.p); }
+  else if (t.classList.contains("pickfam")) { for (const v of views) if (v.family === t.dataset.fam && ready(v)) { t.checked ? picked.add(v.name) : picked.delete(v.name); } }
+  else return;
+  drawViews();
+});
 $("find").addEventListener("input", drawViews);
-$("views").addEventListener("click", (e) => { const li = e.target.closest("li[data-v]"); if (li) openView(li.dataset.v); });
+$("views").addEventListener("click", (e) => { if (e.target.closest("input, label")) return; const li = e.target.closest("li[data-v]"); if (li) openView(li.dataset.v); });
 
 async function openView(name) {
   if (current && current !== name) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {});
@@ -195,7 +213,10 @@ $("editor").addEventListener("click", async (e) => {
   } catch (error) { say(error.message, true); }
 });
 $("publish").addEventListener("click", async () => {
-  try { const out = await api("POST", "/semantics/publish", {}); say(`Published version ${out.version}: ${out.views} views` + (out.held_back ? `, ${out.held_back} held back as drafts` : "") + ". " + out.next); loadViews(); }
+  // A publish holds the views that are published now, with their edits, plus the drafts ticked in the list. No other draft goes live.
+  const live = views.filter((v) => v.published).length;
+  if (!confirm(`Publish a new version with the ${live} views that are published now` + (picked.size ? ` and ${picked.size} new one(s)?` : ", and no new one?"))) return;
+  try { const out = await api("POST", "/semantics/publish", {views: [...picked]}); picked.clear(); say(`Published version ${out.version}: ${out.views} views. ` + out.next); loadViews(); }
   catch (error) { say(error.message, true); }
 });
 $("loginForm").addEventListener("submit", async (e) => {

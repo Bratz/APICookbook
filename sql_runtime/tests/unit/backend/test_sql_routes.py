@@ -233,3 +233,24 @@ def test_a_job_of_another_user_is_not_found(client):
     assert client.delete("/sql/jobs/j1").json() == {"ok": True}
     assert client.get("/sql/jobs/j1").json()["status"] == "cancelled"
     sql_proxy.JOBS.clear()
+
+
+def test_the_page_publishes_a_chosen_set_of_views(client, tmp_path):
+    sign_in(client, "bea")
+    semantic_store = SemanticStore(tmp_path)
+    for view, edit in sample.ANALYST_EDITS.items():
+        semantic_store.lock(view, "bea")
+        semantic_store.save_view(view, "bea", edit)
+        semantic_store.unlock(view, "bea")
+    assert client.post("/sql/semantics/publish", json={"views": "BRANCH_V"}).status_code == 400
+    assert client.post("/sql/semantics/publish", json={"views": ["NOPE_V"]}).status_code == 409
+    chosen = client.post("/sql/semantics/publish", json={"views": ["branch_v"]}).json()
+    assert chosen["version"] == 1 and chosen["views"] == 1
+    listing = client.get("/sql/semantics/views").json()
+    assert [v["name"] for v in listing["views"] if v["published"]] == ["BRANCH_V"]
+    # What is published stays; only the named view is added.
+    more = client.post("/sql/semantics/publish", json={"views": ["CUST_MASTER_V"]}).json()
+    assert more["version"] == 2 and more["views"] == 2
+    # With no list, every view with no rule error is published.
+    everything = client.post("/sql/semantics/publish", json={}).json()
+    assert everything["views"] == len(sample.ANALYST_EDITS)

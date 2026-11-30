@@ -391,11 +391,18 @@ async def confirm_join(name: str, request: Request, user: User = Depends(semanti
 @app.post("/sql/semantics/publish")
 async def publish(request: Request, user: User = Depends(semantic_editor)) -> Any:
     """Publish the views with no rule error as a new version. A view with an error is held back as a
-    draft. Refused when a view that is published now has an error, or when no view is without one."""
-    await _json(request)
+    draft. Refused when a view that is published now has an error, or when no view is without one.
+
+    With ``views`` in the body (a list of names), the new version holds the views that are published
+    now plus the named ones, and no other: this is how the page publishes. Without it, every view with
+    no rule error is published."""
+    data = await _json(request)
+    chosen = data.get("views")
+    if chosen is not None and (not isinstance(chosen, list) or not all(isinstance(v, str) for v in chosen)):
+        raise HTTPException(status_code=400, detail="views must be a list of view names.")
     semantic_store = store()
     try:
-        version = semantic_store.publish()
+        version = semantic_store.publish(add=None if chosen is None else {v.upper() for v in chosen})
     except StoreError as exc:
         raise HTTPException(status_code=409, detail={"message": str(exc), "rule_errors": semantic_store.rule_errors()[:200]}) from None
     index = semantic_store.index()
