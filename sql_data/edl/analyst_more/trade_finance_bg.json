@@ -1,0 +1,163 @@
+{
+  "BG_CLAIM_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the proforma invoices that come with a claim on a bank guarantee: invoice number, date, currency and amount. One row for each entity, transaction, transaction type and invoice sequence id. It is not for claim documents (use BG_DOCUMENT_DETAILS_VIEW) and not for the history of the guarantee (use TF_BG_HISOTRY_VIEW).",
+    "synonyms": [
+      "guarantee claim invoice",
+      "bg invoice",
+      "claim invoice",
+      "proforma invoice"
+    ],
+    "fields": {
+      "INVOICE_AMOUNT": {
+        "synonyms": [
+          "claim invoice amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The join list names BG_DETAILS_VIEW, which is not in this input file."
+    ]
+  },
+  "BG_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents linked to a bank guarantee transaction: document id, description, number of originals and copies and whether it was submitted. One row for each transaction, transaction type, document id and entity. It is not for invoices (use BG_CLAIM_INVOICE_DETAILS_VIEW).",
+    "synonyms": [
+      "guarantee documents",
+      "bg documents",
+      "documents submitted",
+      "document list"
+    ],
+    "fields": {
+      "DOCUMENT_SUBMITTED": {
+        "synonyms": [
+          "submitted"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of DOCUMENT_SUBMITTED are not given in the input."
+    ]
+  },
+  "TF_BG_APPLICANT_DETAILS_VIEW": {
+    "use_when": "Use this view for the customers linked to a bank guarantee: applicant name, relation type and identification document. One row for each customer, transaction, transaction type and entity. It is not for the history of the guarantee (use TF_BG_HISOTRY_VIEW).",
+    "synonyms": [
+      "guarantee applicant",
+      "bg applicant",
+      "bg customer",
+      "applicant details"
+    ],
+    "fields": {
+      "APLCNT_NAME": {
+        "pii": true,
+        "synonyms": [
+          "applicant"
+        ]
+      },
+      "IDENTIFICATION_REF": {
+        "pii": true
+      },
+      "APLCNT_BP_ID": {
+        "synonyms": [
+          "applicant id",
+          "customer id"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The label of GUARANTEE_REFERENCE names a view TF_BANK_GUARANTEE_GBP_VIEW that is not in this input.",
+      "The relation values in RELATION_TYP_VAL are not given, so applicants and other linked parties may share the view."
+    ]
+  },
+  "TF_BG_HISOTRY_VIEW": {
+    "use_when": "Use this view for the history of a bank guarantee: for each change, the amount, type, status, product, applicant and old and new approximate expiry date. One row for each transaction, transaction type, sequence id and entity, so a guarantee has many rows. It is not for liability postings (use TF_BG_LIABILITY_INFO_VIEW).",
+    "synonyms": [
+      "guarantee history",
+      "bg history",
+      "bg amendments",
+      "guarantee changes",
+      "bank guarantee status"
+    ],
+    "fields": {
+      "APLCNT_NAME": {
+        "pii": true
+      },
+      "GUARANTEE_AMOUNT": {
+        "synonyms": [
+          "bg amount"
+        ]
+      },
+      "GURANTEE_TYPE_VAL": {
+        "synonyms": [
+          "guarantee type"
+        ]
+      },
+      "APPROXIMATE_DATE_NEW": {
+        "synonyms": [
+          "new expiry date"
+        ]
+      },
+      "APPROXIMATE_DATE_OLD": {
+        "synonyms": [
+          "old expiry date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view name is spelled HISOTRY. To get the present state of a guarantee, the row with the highest SEQUENCE_ID is probably needed; an analyst must decide.",
+      "The values of STATUS_VAL are not given."
+    ]
+  },
+  "TF_BG_LIABILITY_INFO_VIEW": {
+    "use_when": "Use this view for the liability entries of a bank guarantee: amount, currency, debit or credit, movement amount, exchange rate and component type. One row for each sequence number. It is not for the history of status and expiry (use TF_BG_HISOTRY_VIEW).",
+    "synonyms": [
+      "guarantee liability",
+      "bg liability",
+      "bg postings",
+      "liability movement"
+    ],
+    "fields": {
+      "TXN_AMOUNT": {
+        "synonyms": [
+          "liability amount"
+        ]
+      },
+      "MOVEMENT_AMOUNT": {
+        "synonyms": [
+          "movement"
+        ]
+      },
+      "CR_DR_FLG": {
+        "synonyms": [
+          "debit or credit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key is only SEQUENCE_NUMBER; the input does not say if it is unique across all guarantees.",
+      "REVERSAL_FLAG is probably needed to leave out reversed entries; an analyst must decide."
+    ]
+  },
+  "TF_NOTES_MEMO_VIEW": {
+    "use_when": "Use this view for notes and memos kept on a guarantee: title, description, who entered it, status and valid-from and valid-till dates. One row for each note or memo id. It is not for the guarantee amounts or status (use TF_BG_HISOTRY_VIEW).",
+    "synonyms": [
+      "guarantee notes",
+      "bg memo",
+      "notes and memos",
+      "remarks on guarantee"
+    ],
+    "fields": {
+      "ENTERED_BY": {
+        "pii": true
+      },
+      "TITLE": {
+        "pii": true
+      },
+      "DESCRIPTION": {
+        "pii": true
+      }
+    },
+    "notes_for_analyst": [
+      "The label of GUARANTEE_REFERENCE says Trade / Account Reference, so the notes may also apply to other trade products; the input does not say.",
+      "TITLE and DESCRIPTION are free text and are marked as personal data to be safe."
+    ]
+  }
+}

@@ -1,0 +1,1036 @@
+[
+ {
+  "view": "CASH_EXCESS_VIEW",
+  "primary_key": [
+   "ENTITY_ID",
+   "BRANCH_CODE",
+   "DATE_1"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Code",
+    "description": "entity code"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch id",
+    "description": "branch number"
+   },
+   {
+    "name": "CASH_AMT",
+    "datatype": "Decimal",
+    "label": "cash amount",
+    "description": "cash amount"
+   },
+   {
+    "name": "ATM_AMT",
+    "datatype": "Decimal",
+    "label": "ATM balance amount",
+    "description": "atm balance amount"
+   },
+   {
+    "name": "TOT_CASH",
+    "datatype": "Decimal",
+    "label": "Total Cash Balance",
+    "description": "total cash balance"
+   },
+   {
+    "name": "MU_LIMIT",
+    "datatype": "Decimal",
+    "label": "Branch Cash limit amount",
+    "description": "branch cash limit amount"
+   },
+   {
+    "name": "VAR_AMT",
+    "datatype": "Decimal",
+    "label": "Variance Amount",
+    "description": "variance amount"
+   },
+   {
+    "name": "DATE_1",
+    "datatype": "DateTime",
+    "label": "cash balance date",
+    "description": "cash balance date"
+   }
+  ]
+ },
+ {
+  "view": "CASH_OPERATIONS_UNIT_VIEW",
+  "primary_key": [
+   "COU_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Code",
+    "description": "entity code"
+   },
+   {
+    "name": "COU_ID",
+    "datatype": "Integer",
+    "label": "Cou Id",
+    "description": "cou id"
+   },
+   {
+    "name": "COU_NAME",
+    "datatype": "String",
+    "label": "Cou Name",
+    "description": "cou name"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Id",
+    "description": "branch number"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status_Code Val",
+    "description": "status code value"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Integer",
+    "label": "Status Cd",
+    "description": "status code"
+   },
+   {
+    "name": "ACTIVATION_DATE",
+    "datatype": "DateTime",
+    "label": "Activation Date",
+    "description": "activation date"
+   },
+   {
+    "name": "DEACTIVATION_DATE",
+    "datatype": "DateTime",
+    "label": "Deactivation Date",
+    "description": "deactivation date"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "Remarks",
+    "description": "remarks"
+   },
+   {
+    "name": "TXN_DESCRIPTION",
+    "datatype": "String",
+    "label": "Txn Description",
+    "description": "Transaction Description"
+   },
+   {
+    "name": "NO_OF_ACTIVE_SUPERVISORS",
+    "datatype": "Integer",
+    "label": "No_Of_Active Supervisors",
+    "description": "No of active Supervisors"
+   },
+   {
+    "name": "REQUIRED_THRESHOLD_LIMIT",
+    "datatype": "Decimal",
+    "label": "Required_Threshold Limit",
+    "description": "Requred threshold limit"
+   },
+   {
+    "name": "REQUIRED_THRESHOLD_AMT_CURRENCY",
+    "datatype": "String",
+    "label": "Required_Threshold_Amt Currency",
+    "description": "required threshold amount currency"
+   }
+  ]
+ },
+ {
+  "view": "CASH_ORDER_BULK_DEPOSIT_MASTER_VIEW",
+  "primary_key": [
+   "POS_ID",
+   "POS_TYP",
+   "ENTITY_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "POS_ID",
+    "datatype": "Integer",
+    "label": "POS ID",
+    "description": "POS ID"
+   },
+   {
+    "name": "POS_TYP",
+    "datatype": "Integer",
+    "label": "POS TYPE",
+    "description": "POS TYPE"
+   },
+   {
+    "name": "STATUS",
+    "datatype": "Integer",
+    "label": "status",
+    "description": "status"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Integer",
+    "label": "status code",
+    "description": "status code"
+   },
+   {
+    "name": "TXN_DTL",
+    "datatype": "String",
+    "label": "TXN Details",
+    "description": "TXN Details"
+   },
+   {
+    "name": "EXTERNAL_TXN_ID",
+    "datatype": "Integer",
+    "label": "external transaction id",
+    "description": "external transaction id"
+   },
+   {
+    "name": "EXTERNAL_TXN_TYPE",
+    "datatype": "Integer",
+    "label": "external transaction type",
+    "description": "external transaction type"
+   },
+   {
+    "name": "REFERENCE_POS_ID",
+    "datatype": "Integer",
+    "label": "reference pos id",
+    "description": "reference pos id"
+   },
+   {
+    "name": "REFERENCE_POS_TYPE",
+    "datatype": "Integer",
+    "label": "reference pos type",
+    "description": "reference pos type"
+   },
+   {
+    "name": "SAME_ACCOUNT_FLAG",
+    "datatype": "Decimal",
+    "label": "same account flag",
+    "description": "same account flag"
+   },
+   {
+    "name": "TXN_DATE",
+    "datatype": "DateTime",
+    "label": "transaction date",
+    "description": "transaction date"
+   },
+   {
+    "name": "VALUE_DATE",
+    "datatype": "DateTime",
+    "label": "value date",
+    "description": "value date"
+   },
+   {
+    "name": "REVERSAL_FLAG",
+    "datatype": "Integer",
+    "label": "reversal flag",
+    "description": "reversal flag"
+   },
+   {
+    "name": "REASON_FOR_REVERSAL",
+    "datatype": "String",
+    "label": "reason for reversal",
+    "description": "reason for reversal"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "remarks",
+    "description": "remarks"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "branch number",
+    "description": "branch number"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Code",
+    "description": "Entity Code"
+   },
+   {
+    "name": "CHANNEL_TYPE",
+    "datatype": "Integer",
+    "label": "channel type",
+    "description": "channel type"
+   },
+   {
+    "name": "CREATED_BY",
+    "datatype": "Integer",
+    "label": "created by",
+    "description": "created by"
+   },
+   {
+    "name": "VERIFIED_BY",
+    "datatype": "Integer",
+    "label": "verified by",
+    "description": "verified by"
+   },
+   {
+    "name": "AUTHORIZED_BY",
+    "datatype": "Integer",
+    "label": "authorized by",
+    "description": "authorized by"
+   },
+   {
+    "name": "TXN_TIME",
+    "datatype": "DateTime",
+    "label": "transaction time",
+    "description": "transaction time"
+   },
+   {
+    "name": "TXN_PURPOSE",
+    "datatype": "Integer",
+    "label": "transaction purpose",
+    "description": "transaction purpose"
+   },
+   {
+    "name": "TXN_SOURCE",
+    "datatype": "Integer",
+    "label": "transaction source",
+    "description": "transaction source"
+   },
+   {
+    "name": "CHEQUE_NO",
+    "datatype": "Integer",
+    "label": "cheque number",
+    "description": "cheque number"
+   },
+   {
+    "name": "CHEQUE_DATE",
+    "datatype": "DateTime",
+    "label": "cheaque date",
+    "description": "cheaque date"
+   },
+   {
+    "name": "TXN_CURRENCY",
+    "datatype": "Decimal",
+    "label": "transaction currency",
+    "description": "transaction currency"
+   },
+   {
+    "name": "CHARGE_CURRENCY",
+    "datatype": "String",
+    "label": "charge currency",
+    "description": "charge currency"
+   },
+   {
+    "name": "TXN_AMOUNT",
+    "datatype": "Decimal",
+    "label": "transaction amount",
+    "description": "transaction amount"
+   },
+   {
+    "name": "CHRG_AMOUNT",
+    "datatype": "Decimal",
+    "label": "charge amount",
+    "description": "charge amount"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "dm last updated date",
+    "description": "dm last updated date"
+   },
+   {
+    "name": "DM_USERID",
+    "datatype": "Integer",
+    "label": "dm user id",
+    "description": "dm user id"
+   }
+  ]
+ },
+ {
+  "view": "CASH_ORDER_BULK_DEPOSIT_TXN_VIEW",
+  "primary_key": [
+   "POS_ID",
+   "POS_TYPE",
+   "ENTITY_ID",
+   "SEQ_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ACCOUNT_NUMBER",
+    "datatype": "String",
+    "label": "Account Number",
+    "description": "Account Number"
+   },
+   {
+    "name": "TXN_REFERENCE",
+    "datatype": "String",
+    "label": "Transaction Reference",
+    "description": "Transaction Reference"
+   },
+   {
+    "name": "POS_ID",
+    "datatype": "Integer",
+    "label": "Pos id",
+    "description": "Pos id"
+   },
+   {
+    "name": "POS_TYPE",
+    "datatype": "Integer",
+    "label": "Pos type",
+    "description": "Pos type"
+   },
+   {
+    "name": "STATEMENT_NARRATIVE",
+    "datatype": "String",
+    "label": "statement narrative",
+    "description": "statement narrative"
+   },
+   {
+    "name": "DR_CR_FLG",
+    "datatype": "Integer",
+    "label": "Dr or Cr flag",
+    "description": "Dr or Cr flag"
+   },
+   {
+    "name": "TXN_CURRENCY",
+    "datatype": "String",
+    "label": "transaction currency",
+    "description": "transaction currency"
+   },
+   {
+    "name": "VALUE_DATE",
+    "datatype": "DateTime",
+    "label": "value date",
+    "description": "value date"
+   },
+   {
+    "name": "ORDER_DATE",
+    "datatype": "DateTime",
+    "label": "order date",
+    "description": "order date"
+   },
+   {
+    "name": "ACCOUNTING_DATE",
+    "datatype": "DateTime",
+    "label": "accounting date",
+    "description": "accounting date"
+   },
+   {
+    "name": "EVENT_STATUS",
+    "datatype": "Integer",
+    "label": "event status",
+    "description": "event status"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Code",
+    "description": "Entity Code"
+   },
+   {
+    "name": "BRANCH_NUMBER",
+    "datatype": "String",
+    "label": "branch number",
+    "description": "branch number"
+   },
+   {
+    "name": "ACCOUNT_POS_NUMBER",
+    "datatype": "Integer",
+    "label": "account pos number",
+    "description": "account pos number"
+   },
+   {
+    "name": "ACCOUNT_POS_TYPE",
+    "datatype": "Integer",
+    "label": "account pos type",
+    "description": "account pos type"
+   },
+   {
+    "name": "PARTY_ID",
+    "datatype": "Integer",
+    "label": "customer CIF number",
+    "description": "customer CIF number"
+   },
+   {
+    "name": "TXN_TIME",
+    "datatype": "DateTime",
+    "label": "Transaction Time",
+    "description": "Transaction Time"
+   },
+   {
+    "name": "COMPONENT_TYPE",
+    "datatype": "Integer",
+    "label": "Component Type",
+    "description": "Component Type"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "remarks",
+    "description": "remarks"
+   },
+   {
+    "name": "DEPOSIT_AMOUNT",
+    "datatype": "Decimal",
+    "label": "deposit amount",
+    "description": "deposit amount"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "dm last updated date",
+    "description": "dm last updated date"
+   },
+   {
+    "name": "DM_USERID",
+    "datatype": "Integer",
+    "label": "dm user id",
+    "description": "dm user id"
+   },
+   {
+    "name": "SEQ_ID",
+    "datatype": "Integer",
+    "label": "sequence id",
+    "description": "sequence id"
+   }
+  ]
+ },
+ {
+  "view": "CASH_REQUEST_DETAILS_VIEW",
+  "primary_key": [
+   "REQUEST_NUMBER"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ALLOCATED_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Allocated Amount",
+    "description": "allocated amount"
+   },
+   {
+    "name": "ALLOCATOR",
+    "datatype": "String",
+    "label": "Allocator",
+    "description": "allocator"
+   },
+   {
+    "name": "ALLOCATOR_ID",
+    "datatype": "String",
+    "label": "Allocator id",
+    "description": "allocator id"
+   },
+   {
+    "name": "ALLOCATOR_UNIT",
+    "datatype": "String",
+    "label": "Allocator Unit",
+    "description": "allocator unit"
+   },
+   {
+    "name": "CURRENCY_CODE",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "currency"
+   },
+   {
+    "name": "REQUESTED_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Requested Amount",
+    "description": "requested amount"
+   },
+   {
+    "name": "REQUESTED_TIME",
+    "datatype": "Integer",
+    "label": "Requested time",
+    "description": "requested time"
+   },
+   {
+    "name": "REQUESTER",
+    "datatype": "String",
+    "label": "Requester",
+    "description": "requester"
+   },
+   {
+    "name": "REQUESTER_ID",
+    "datatype": "Integer",
+    "label": "Requester id",
+    "description": "requester id"
+   },
+   {
+    "name": "REQUESTER_UNIT",
+    "datatype": "String",
+    "label": "Requester Unit",
+    "description": "requester unit"
+   },
+   {
+    "name": "REQUEST_DATE",
+    "datatype": "DateTime",
+    "label": "Request Date",
+    "description": "request date"
+   },
+   {
+    "name": "REQUEST_NUMBER",
+    "datatype": "Integer",
+    "label": "Request Number",
+    "description": "request number"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Integer",
+    "label": "status code",
+    "description": "status code"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "status val",
+    "description": "status value"
+   },
+   {
+    "name": "TRANSACTION_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Transaction Type val",
+    "description": "transaction type value"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "transaction Type code",
+    "description": "transaction type code"
+   }
+  ]
+ },
+ {
+  "view": "COU_CASH_DRAWER_DETAILS_VIEW",
+  "primary_key": [
+   "DESK_TYPE_VAL",
+   "ENTITY_ID",
+   "BRANCH_CODE",
+   "USER_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "DESK_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Desk Type val",
+    "description": "desk type value"
+   },
+   {
+    "name": "DESK_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Desk Type_Code",
+    "description": "desk type code"
+   },
+   {
+    "name": "COUNTER_ID",
+    "datatype": "Integer",
+    "label": "Counter ID",
+    "description": "counter id"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "COU ID",
+    "description": "cou id"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "status  val",
+    "description": "status value"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Integer",
+    "label": "status code",
+    "description": "status code"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "MU ID",
+    "description": "mu id"
+   },
+   {
+    "name": "LAST_OPEN_DATE",
+    "datatype": "DateTime",
+    "label": "Last Opened Date",
+    "description": "last opened date"
+   },
+   {
+    "name": "LAST_CLOSED_DATE",
+    "datatype": "DateTime",
+    "label": "last closed date",
+    "description": "last closed date"
+   },
+   {
+    "name": "USER_ID",
+    "datatype": "Integer",
+    "label": "user id",
+    "description": "user id"
+   }
+  ]
+ },
+ {
+  "view": "COU_CASH_POSITION_VIEW",
+  "primary_key": [
+   "BALANCE_DATE",
+   "BALANCE_TYP_VAL",
+   "COU_ID",
+   "CURRENCY",
+   "ENTITY_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "BALANCE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "BALANCE_AMOUNT",
+    "description": "cash balance amount"
+   },
+   {
+    "name": "BALANCE_DATE",
+    "datatype": "DateTime",
+    "label": "BALANCE_DATE",
+    "description": "cash balance date"
+   },
+   {
+    "name": "BALANCE_TYPE",
+    "datatype": "String",
+    "label": "BALANCE_TYP",
+    "description": "balance type"
+   },
+   {
+    "name": "BALANCE_TYP_VAL",
+    "datatype": "Integer",
+    "label": "BALANCE_TYP_VAL",
+    "description": "balance type value"
+   },
+   {
+    "name": "BRANCH_ID",
+    "datatype": "String",
+    "label": "BRANCH_ID",
+    "description": "branch number"
+   },
+   {
+    "name": "COU_ID",
+    "datatype": "Integer",
+    "label": "COU_ID",
+    "description": "cou id"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "CURRENCY",
+    "description": "currency"
+   },
+   {
+    "name": "DM_USERID",
+    "datatype": "Integer",
+    "label": "DM_USERID",
+    "description": "dm user id"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "BANK ID",
+    "description": "bank id"
+   }
+  ]
+ },
+ {
+  "view": "COU_DENOMINATION_DTLS_VIEW",
+  "primary_key": [
+   "BALANCE_TYP_VAL",
+   "COU_ID",
+   "CURRENCY",
+   "CURRENCY_NOMONIATION",
+   "DENOMINATION_DATE",
+   "DENOMINATION_TYPE_VAL",
+   "ENTITY_ID",
+   "DNMNTN_SERIES",
+   "DNMNTN_SUBTYP"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "BALANCE_TYPE",
+    "datatype": "String",
+    "label": "BALANCE_TYP",
+    "description": "balance type"
+   },
+   {
+    "name": "BALANCE_TYP_VAL",
+    "datatype": "Integer",
+    "label": "BALANCE_TYP_VAL",
+    "description": "balance type value"
+   },
+   {
+    "name": "COU_ID",
+    "datatype": "Integer",
+    "label": "COU_ID",
+    "description": "branch number"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "CURRENCY",
+    "description": "currency"
+   },
+   {
+    "name": "CURRENCY_NOMONIATION",
+    "datatype": "Decimal",
+    "label": "CURRENCY_NOMONIATION",
+    "description": "currency nomination"
+   },
+   {
+    "name": "DENOMINATION_AMOUT",
+    "datatype": "Decimal",
+    "label": "DENOMINATION_AMOUT",
+    "description": "denomination amount"
+   },
+   {
+    "name": "DENOMINATION_DATE",
+    "datatype": "DateTime",
+    "label": "DENOMINATION_DATE",
+    "description": "denomination date"
+   },
+   {
+    "name": "DENOMINATION_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "DENOMINATION_TYP_CD",
+    "description": "denomination type code"
+   },
+   {
+    "name": "DENOMINATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "DENOMINATION_TYPE_VAL",
+    "description": "denomination type value"
+   },
+   {
+    "name": "DENOMINATION_UNITS",
+    "datatype": "Integer",
+    "label": "DENOMINATION_UNITS",
+    "description": "denomination units"
+   },
+   {
+    "name": "DM_USERID",
+    "datatype": "Integer",
+    "label": "DM_USERID",
+    "description": "dm user id"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "OU_ID",
+    "description": "ou id"
+   },
+   {
+    "name": "DNMNTN_SERIES",
+    "datatype": "Integer",
+    "label": "Denomination Series",
+    "description": "Denomination Series"
+   },
+   {
+    "name": "DNMNTN_SUBTYP",
+    "datatype": "Integer",
+    "label": "Denomination sub type",
+    "description": "Denomination sub type"
+   }
+  ]
+ },
+ {
+  "view": "COU_TELLER_DETAILS_VIEW",
+  "primary_key": [
+   "COU_ID",
+   "TELLER_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "COU_ACTIVATION_DATE",
+    "datatype": "DateTime",
+    "label": "Activation Date",
+    "description": "activation date"
+   },
+   {
+    "name": "COU_ID",
+    "datatype": "Integer",
+    "label": "COU ID",
+    "description": "cou id"
+   },
+   {
+    "name": "COU_NAME",
+    "datatype": "String",
+    "label": "COU Name",
+    "description": "cou name"
+   },
+   {
+    "name": "COU_STATUS_CODE",
+    "datatype": "Integer",
+    "label": "status Code",
+    "description": "status code"
+   },
+   {
+    "name": "COU_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status val",
+    "description": "status value"
+   },
+   {
+    "name": "EFFECTIVE_FROM",
+    "datatype": "DateTime",
+    "label": "Effective from",
+    "description": "effective from"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "Remarks",
+    "description": "remarks"
+   },
+   {
+    "name": "TELLER_FIRST_NAME",
+    "datatype": "String",
+    "label": "Teller First Name",
+    "description": "teller first name"
+   },
+   {
+    "name": "TELLER_ID",
+    "datatype": "Integer",
+    "label": "Teller ID",
+    "description": "teller id"
+   },
+   {
+    "name": "TELLER_LAST_NAME",
+    "datatype": "String",
+    "label": "Teller Last Name",
+    "description": "teller last name"
+   },
+   {
+    "name": "TELLER_MIDDLE_NAME",
+    "datatype": "String",
+    "label": "Teller Middle Name",
+    "description": "teller middle name"
+   },
+   {
+    "name": "TELLER_NAME",
+    "datatype": "String",
+    "label": "Teller Name",
+    "description": "teller name"
+   },
+   {
+    "name": "TELLER_STATUS_CODE",
+    "datatype": "Integer",
+    "label": "status Code",
+    "description": "status code"
+   },
+   {
+    "name": "TELLER_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status val",
+    "description": "status value"
+   }
+  ]
+ },
+ {
+  "view": "COU_TELLER_LIMIT_DETAILS_VIEW",
+  "primary_key": [
+   "CURRENCY_CODE",
+   "LIMIT_TYPE_VAL",
+   "USER_ID",
+   "PRODUCT_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "BRANCH_ID",
+    "datatype": "String",
+    "label": "Branch id",
+    "description": "branch number"
+   },
+   {
+    "name": "CURRENCY_CODE",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "currency"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Code",
+    "description": "entity code"
+   },
+   {
+    "name": "FROM_DATE",
+    "datatype": "DateTime",
+    "label": "From Date",
+    "description": "from date"
+   },
+   {
+    "name": "LIMIT_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Limit type code",
+    "description": "limit type code"
+   },
+   {
+    "name": "LIMIT_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Limit Type val",
+    "description": "limit type value"
+   },
+   {
+    "name": "MAX_LIMIT",
+    "datatype": "Decimal",
+    "label": "Max Limit",
+    "description": "max limit"
+   },
+   {
+    "name": "MIN_LIMIT",
+    "datatype": "Decimal",
+    "label": "Min Limit",
+    "description": "min limit"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "Remarks",
+    "description": "remarks"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Integer",
+    "label": "Status code",
+    "description": "status code"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status_Val",
+    "description": "status value"
+   },
+   {
+    "name": "TO_DATE",
+    "datatype": "DateTime",
+    "label": "To Date",
+    "description": "to date"
+   },
+   {
+    "name": "USER_ID",
+    "datatype": "Integer",
+    "label": "User ID",
+    "description": "user id"
+   },
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product id"
+   }
+  ]
+ }
+]

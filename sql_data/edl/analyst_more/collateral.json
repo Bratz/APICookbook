@@ -1,0 +1,41 @@
+{
+  "CLTRL_OWNER_DETAILS_VIEW": {
+    "use_when": "Use this view for the owners of a collateral: customer reference, owner name, owner identification number and the name in the local language. One row for each collateral number and owner sequence, so a collateral with many owners has many rows. It is not for the collateral itself (use CLTRL_BASIC_DETAILS_VIEW).",
+    "synonyms": [
+      "collateral owner",
+      "security owner",
+      "collateral owner details",
+      "owner of collateral"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true,
+        "synonyms": [
+          "owner name"
+        ]
+      },
+      "IDENTIFICATION_REFERENCE": {
+        "pii": true,
+        "synonyms": [
+          "owner id number"
+        ]
+      },
+      "CUSTOMER_NAME_LOCAL_LANGUAGE": {
+        "pii": true,
+        "synonyms": [
+          "owner name in local language"
+        ]
+      },
+      "CUSTOMER_REFERENCE": {
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CLTRL_BASIC_DETAILS_VIEW is named as a join target but it is not in this input, so its columns were not seen.",
+      "The view has no share or percentage of ownership, so how much of the collateral each owner holds is not known."
+    ]
+  }
+}

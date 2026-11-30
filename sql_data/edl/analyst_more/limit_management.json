@@ -1,0 +1,224 @@
+{
+  "LIMIT_CHANGE_SCHEDULE_VIEW": {
+    "use_when": "Use this view for planned changes of an overdraft limit: request date, template, new amount, start and end date and next review date. One row for each limit and limit change schedule reference. It is not for the day-end use of a limit (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) and not for short-time changes (use SEASONAL_LIMIT_VIEW).",
+    "synonyms": [
+      "limit change schedule",
+      "overdraft limit change",
+      "limit review date",
+      "od limit schedule"
+    ],
+    "fields": {
+      "LIMIT_AMOUNT": {
+        "synonyms": [
+          "new limit"
+        ]
+      },
+      "NEXT_REVIEW_DATE": {
+        "synonyms": [
+          "review date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions speak only of overdraft limits; the input does not say if other limit types are in the view."
+    ]
+  },
+  "LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW": {
+    "use_when": "Use this view for the day-end use of a limit: intraday, overnight and reporting limit, utilised amount, block amount, excess amount and excess days. One row for each limit, snapshot date and currency. It is not for each single use of a limit (use LIMIT_UTILISATION_HISTORY_VIEW).",
+    "synonyms": [
+      "limit utilisation",
+      "limit utilization",
+      "eod limit",
+      "limit excess",
+      "limit snapshot"
+    ],
+    "fields": {
+      "ACTUAL_UTILIZED_AMOUNT": {
+        "synonyms": [
+          "limit used"
+        ]
+      },
+      "EXCESS_AMOUNT": {
+        "synonyms": [
+          "limit breach"
+        ]
+      },
+      "SNAPSHOT_DATE": {
+        "synonyms": [
+          "as of date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The label of CUSTOMER_REFERENCE is garbled in the input (it holds a cell range).",
+      "ACTUAL_UTILIZED_AMOUNT and EFFECTIVE_UTILIZED_AMOUNT differ in the input only by name; an analyst must say which one to use."
+    ]
+  },
+  "LIMIT_GROUP_VIEW": {
+    "use_when": "Use this view for the groups of customers that share a limit: group name, group type, status and the member customers. One row for each party and group name. It is not for limit amounts (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).",
+    "synonyms": [
+      "limit group",
+      "customer group",
+      "group members",
+      "connected customers"
+    ],
+    "fields": {
+      "MEMBER_CUSTOMER_NAME": {
+        "pii": true
+      },
+      "MEMBER_CUSTOMER_REFERENCE": {
+        "synonyms": [
+          "member id"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions of GROUP_NAME, GROUP_CODE, GROUP_TYPE_VAL and GROUP_TYPE_CODE are copied from other views (member, limit reference, currency, root limit) and do not fit; the real meaning is a guess.",
+      "PARTY_ID may be the group head and not the member; the input does not say."
+    ]
+  },
+  "LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW": {
+    "use_when": "Use this view for the interest terms of an overdraft limit on an account: amount band, rate type, reference rate, add-on rate, practice and application frequency. One row for each limit and account (position id, sub id and type). It is not for the amount of the limit (use LIMIT_CHANGE_SCHEDULE_VIEW).",
+    "synonyms": [
+      "overdraft interest",
+      "od interest rate",
+      "overdraft rate",
+      "limit interest conditions"
+    ],
+    "fields": {
+      "REFERENCE_RATE": {
+        "synonyms": [
+          "base rate"
+        ]
+      },
+      "ADD_ON_REFERENCE_RATE": {
+        "synonyms": [
+          "spread",
+          "margin"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "AMT_FRM and AMOUNT_FROM look the same; the input does not say how they differ.",
+      "The key has no amount band or condition number, so an account with several bands may show as duplicates.",
+      "The label of EFFECTIVE_DATE is Effective Rate but it is a date."
+    ]
+  },
+  "LIMIT_POSITIONS_LIST_VIEW": {
+    "use_when": "Use this view for the positions linked to a limit level of a customer: level, level reference, balance type and balance currency. One row for each position sequence id. It appears to be a helper list and is not for limit amounts (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).",
+    "synonyms": [
+      "limit positions",
+      "limit level",
+      "limit balance type"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The purpose is a guess from the columns; the input gives no amounts and only a short description.",
+      "The key is only RM_POS_SEQ_ID, which may not be unique across customers."
+    ]
+  },
+  "LIMIT_TD_DETAILS_VIEW": {
+    "use_when": "Use this view for term deposits that are given as cover for a limit: deposit reference, balance, maturity date, hold amount, margin, lien and status. One row for each limit and sequence id. It is not for the use of the limit (use LIMIT_UTILISATION_HISTORY_VIEW).",
+    "synonyms": [
+      "limit cover deposit",
+      "td against limit",
+      "lien on deposit",
+      "limit security deposit"
+    ],
+    "fields": {
+      "TERM_DEPOSIT_REF": {
+        "synonyms": [
+          "deposit number"
+        ]
+      },
+      "HOLD_AMOUNT": {
+        "synonyms": [
+          "amount on hold"
+        ]
+      },
+      "LIEN": {
+        "synonyms": [
+          "lien marked"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of TYPE_VAL and EXT_INT_TYP_VAL are not given; external and internal deposits may both be in the view.",
+      "BANK_VALUE is not described in the input."
+    ]
+  },
+  "LIMIT_THRESHOLD_DETAILS_VIEW": {
+    "use_when": "Use this view for the movement thresholds of a limit: the highest and total credit movement and the highest and total debit movement. One row for each limit. It is not for the use of a limit (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).",
+    "synonyms": [
+      "limit threshold",
+      "limit movement caps",
+      "credit movement limit",
+      "debit movement limit"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "INFINITY is not described in the input; it may be a flag for no cap.",
+      "It is not clear if the total columns are caps or running totals."
+    ]
+  },
+  "LIMIT_UTILISATION_HISTORY_VIEW": {
+    "use_when": "Use this view for each use of a limit: transaction date, value date, transaction reference, amount, debit or credit, old and new utilised amount and block amount. One row for each limit and history sequence. It is not for day-end totals (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).",
+    "synonyms": [
+      "limit utilisation history",
+      "limit usage history",
+      "limit transactions",
+      "limit movement"
+    ],
+    "fields": {
+      "TRANSACTION_AMOUNT": {
+        "synonyms": [
+          "amount used"
+        ]
+      },
+      "ACTUAL_UTILIZED_AMOUNT": {
+        "synonyms": [
+          "limit used"
+        ]
+      },
+      "TRANSACTION_REFERENCE": {
+        "synonyms": [
+          "txn ref"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "LIMIT_REF and LMT_ID both hold the limit id; the input does not say how they differ.",
+      "TRANSACTION_DATE, VALUE_DATE and ACCOUNTING_DATE are all present; an analyst must choose the one for reports."
+    ]
+  },
+  "SEASONAL_LIMIT_VIEW": {
+    "use_when": "Use this view for short-time or adhoc changes of a limit: change amount or percent, start and end of the period, frequency, status, purpose and extra interest rate. One row for each limit, transaction, entity and event. It is not for the normal change schedule (use LIMIT_CHANGE_SCHEDULE_VIEW).",
+    "synonyms": [
+      "seasonal limit",
+      "adhoc limit",
+      "temporary limit",
+      "limit increase for a period"
+    ],
+    "fields": {
+      "PURPOSE_OF_ADHOC_LIMIT": {
+        "synonyms": [
+          "reason for adhoc limit"
+        ]
+      },
+      "THRESHOLD_LIMIT": {
+        "synonyms": [
+          "threshold"
+        ]
+      },
+      "EFFECTIVE_LIMIT": {
+        "synonyms": [
+          "limit in force"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ADHOCK_START_PERIOD and CHANGE_START_DATE look alike, as do ADHOCK_END_PERIOD and CHANGE_END_DATE; the input does not say how they differ.",
+      "A filter on STATUS_VAL is probably needed to keep active changes; the values are not given."
+    ]
+  }
+}

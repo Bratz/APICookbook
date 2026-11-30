@@ -1,0 +1,90 @@
+{
+  "BANK_MASTER_VIEW": {
+    "use_when": "Use this view for the bank itself: bank name, bank code, country of operation and time zone. One row for each bank party and entity id. It is not for branches (use BRANCH_MASTER_VIEW) and not for the subsidiaries of a party (use SUBSIDIARY_DTLS_VIEW).",
+    "synonyms": [
+      "bank master",
+      "bank details",
+      "bank code",
+      "bank name"
+    ],
+    "fields": {
+      "BANK_NAME": {
+        "synonyms": [
+          "bank"
+        ]
+      },
+      "BANK_CODE": {
+        "synonyms": [
+          "bank short code"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no status or validity column, so it is not clear whether closed banks are in it."
+    ]
+  },
+  "BRANCH_MASTER_VIEW": {
+    "use_when": "Use this view for the list of branches: name, type, category, opening and closing date, address, codes (MICR, IFSC, SWIFT, clearing) and contact numbers. One row for each branch code and entity id. It is not for the bank itself (use BANK_MASTER_VIEW).",
+    "synonyms": [
+      "branch master",
+      "branch list",
+      "branch details",
+      "branch address",
+      "ifsc code"
+    ],
+    "fields": {
+      "BRANCH_CLOSED_DATE": {
+        "synonyms": [
+          "closing date"
+        ]
+      },
+      "IFSC_CODE": {
+        "synonyms": [
+          "ifsc"
+        ]
+      },
+      "MICR_CODE": {
+        "synonyms": [
+          "micr"
+        ]
+      },
+      "BRANCH_REGION": {
+        "synonyms": [
+          "region"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BRANCH_CLOSED_DATE is filled only for closed branches, so a filter on it is needed to list open branches; an analyst must decide.",
+      "TAX_NUMBER_OF_BRANCH and TIN both look like tax ids of the branch; the input does not say how they differ.",
+      "The label of ENTITY_ID is Bank Code but it is the internal entity id; BANK_CODE is in BANK_MASTER_VIEW."
+    ]
+  },
+  "SUBSIDIARY_DTLS_VIEW": {
+    "use_when": "Use this view for the entities that a party owns or is linked to: entity name, type, activity, ownership percentage and origin date. One row for each party and subsidiary id. It is not for the bank list (use BANK_MASTER_VIEW).",
+    "synonyms": [
+      "subsidiary",
+      "group companies",
+      "owned entities",
+      "ownership details"
+    ],
+    "fields": {
+      "PARTY_NAME": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "OWNRSHIP_PERCENTAGE": {
+        "synonyms": [
+          "ownership percent",
+          "share held"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The input gives no description beyond the labels, so the exact meaning of IS_SUBSIDIARY, OWNR_TYPE and STATUS is not clear.",
+      "PARTY_NAME may be the name of an individual; it is marked as personal data to be safe."
+    ]
+  }
+}

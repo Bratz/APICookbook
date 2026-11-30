@@ -1,0 +1,404 @@
+{
+  "BULK_DEPOSIT_CHILD_VIEW": {
+    "use_when": "Use this view for the single deposits of a bulk term deposit order: customer, product, amount, value date, maturity date, rate and indicative interest. One row for each transaction position id, type and sequence number. It is not for the header of the bulk order (use BULK_DEPOSIT_MASTER_VIEW).",
+    "synonyms": [
+      "bulk deposit lines",
+      "bulk fd child",
+      "bulk term deposit detail"
+    ],
+    "fields": {
+      "DEPOSIT_AMOUNT": {
+        "synonyms": [
+          "principal"
+        ]
+      },
+      "INTEREST_RATE": {
+        "synonyms": [
+          "rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "NUM1, NUM2, NUM3, AMT1, AMT2, DATE_1 and DATE1 have no clear meaning in the input.",
+      "DATE_1 and DATE1 look the same.",
+      "The values of STATUS are not given."
+    ]
+  },
+  "BULK_DEPOSIT_MASTER_VIEW": {
+    "use_when": "Use this view for the header of a bulk term deposit order: customer, number of deposits, total amount, settlement accounts, dates, interest terms and roll-over settings. One row for each transaction position id and type. It is not for the single deposits (use BULK_DEPOSIT_CHILD_VIEW).",
+    "synonyms": [
+      "bulk deposit order",
+      "bulk fd",
+      "bulk term deposit",
+      "bulk deposit header"
+    ],
+    "fields": {
+      "DEPOSIT_AMOUNT": {
+        "synonyms": [
+          "total principal"
+        ]
+      },
+      "DEAL_DATE": {
+        "synonyms": [
+          "booking date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "INT1, INT2, NUM2, DATE1 and DATE2 have no clear meaning in the input.",
+      "Many columns are codes with no value list; the view mixes interest, roll-over and settlement settings.",
+      "INTEREST_SETTLEMENT_ACCOUNT_POS_TYPE is text and INTEREST_SETTLEMENT_ACCOUNT_POS_NUMBER is an integer; the types may be swapped."
+    ]
+  },
+  "DEPOSIT_ACTIVITY_VIEW": {
+    "use_when": "Use this view for the events on a term deposit: event date, amount, status, purpose, payment mode and the rates and penalty. One row for each deposit position id, type and event reference. It is not for the balance of a deposit (use DEPOSIT_BALANCES_VIEW) and not for the rate terms (use DEP_INTEREST_CONDITIONS_VIEW).",
+    "synonyms": [
+      "deposit events",
+      "deposit activity",
+      "deposit transactions",
+      "premature closure penalty",
+      "deposit history"
+    ],
+    "fields": {
+      "PARTY_NAME": {
+        "pii": true
+      },
+      "EVENT_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "PENALITY_AMT": {
+        "synonyms": [
+          "penalty amount"
+        ]
+      },
+      "FINAL_RATE": {
+        "synonyms": [
+          "applied rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of EVENT_PURPOSE_VAL and EVENT_STATUS_VAL are not given; a filter on status is possible.",
+      "EVENT_DATE, EVENT_VALUE_DATE, TRANSACTION_DATE and VALUE_DATE all exist; an analyst must pick the one for reports."
+    ]
+  },
+  "DEPOSIT_BALANCES_VIEW": {
+    "use_when": "Use this view for the balance of a term deposit: principal, accrued interest, interest paid, tax collected, projected maturity value and status. One row for each deposit position id and type. It is not for the events on a deposit (use DEPOSIT_ACTIVITY_VIEW).",
+    "synonyms": [
+      "deposit balance",
+      "fd balance",
+      "term deposit balance",
+      "accrued interest on deposit",
+      "maturity value"
+    ],
+    "fields": {
+      "DEPOSIT_AMOUNT": {
+        "synonyms": [
+          "principal"
+        ]
+      },
+      "PROJECTED_MATURITY_VALUE": {
+        "synonyms": [
+          "maturity amount"
+        ]
+      },
+      "ACCRUED_INTEREST_REGULAR_DEPOSITS": {
+        "synonyms": [
+          "accrued interest"
+        ]
+      },
+      "AVAILABLE_BALANCE": {
+        "synonyms": [
+          "balance available"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no date, so this probably holds one balance for each deposit as of BALANCE_DATE; an analyst must confirm.",
+      "INDICATIVE_INTEREST_AMOUNT, INTEREST_AMOUNT and ACCRUED_INTEREST_REGULAR_DEPOSITS are three interest amounts; the input does not say how they differ.",
+      "A filter on DEPOSIT_STATUS_VAL is probably needed to leave out closed deposits."
+    ]
+  },
+  "DEP_ACC_ADDRESS_VIEW": {
+    "use_when": "Use this view for the addresses, phone numbers and e-mail ids of the customers of a deposit account. One row for each deposit, account, valid-from date and party, so many rows are possible for one deposit. It is not for nominee addresses (use DEP_ACC_NOMINEE_DETAILS_VIEW).",
+    "synonyms": [
+      "deposit address",
+      "fd customer address",
+      "deposit contact details",
+      "depositor phone and email"
+    ],
+    "fields": {
+      "PINCODE": {
+        "pii": true,
+        "synonyms": [
+          "postal code",
+          "zip code"
+        ]
+      },
+      "STATE": {
+        "pii": true
+      },
+      "DISTRICT": {
+        "pii": true
+      },
+      "ADDRESS_LINE_1": {
+        "pii": true
+      },
+      "ADDRESS_LINE_2": {
+        "pii": true
+      },
+      "ADDRESS_LINE_3": {
+        "pii": true
+      },
+      "VILLAGE": {
+        "pii": true
+      },
+      "TALUKA": {
+        "pii": true
+      },
+      "CITY": {
+        "pii": true
+      },
+      "COUNTRY": {
+        "pii": true
+      },
+      "HOME_CONTACT_NUMBER": {
+        "pii": true
+      },
+      "WORK_CONTACT_NUMBER": {
+        "pii": true
+      },
+      "MOBILE_CONTACT_NUMBER": {
+        "pii": true,
+        "synonyms": [
+          "mobile number"
+        ]
+      },
+      "ALTERNATE_MOBILE_NUMBER": {
+        "pii": true
+      },
+      "FAX_NUMBER": {
+        "pii": true
+      },
+      "EMAIL_PRIMARY": {
+        "pii": true,
+        "synonyms": [
+          "email"
+        ]
+      },
+      "EMAIL_SECONDARY": {
+        "pii": true
+      },
+      "EMAIL_OTHER": {
+        "pii": true
+      }
+    },
+    "notes_for_analyst": [
+      "VLD_FRM is in the key; the view has no valid-till date, so old addresses are probably in it. A filter is possible.",
+      "The values of ADDRESS_TYPE_VAL and CUSTOMER_ADDRESS_FLAG are not given."
+    ]
+  },
+  "DEP_ACC_NOMINEE_DETAILS_VIEW": {
+    "use_when": "Use this view for the nominees of a term deposit: name, share, relation, date of birth, address, guardian and purpose. One row for each deposit, relation id and nominee or guardian id. It is not for other persons related to the deposit (use DEP_ACC_RELATION_DETAILS_VIEW).",
+    "synonyms": [
+      "deposit nominee",
+      "fd nominee",
+      "nominee details",
+      "deposit nomination"
+    ],
+    "fields": {
+      "NOMINEE_NAME": {
+        "pii": true
+      },
+      "DATE_OF_BIRTH": {
+        "pii": true,
+        "synonyms": [
+          "nominee dob"
+        ]
+      },
+      "PIN_CODE": {
+        "pii": true
+      },
+      "ADDRESS_LINE_1": {
+        "pii": true
+      },
+      "ADDRESS_LINE_2": {
+        "pii": true
+      },
+      "ADDRESS_LINE_3": {
+        "pii": true
+      },
+      "DISTRICT": {
+        "pii": true
+      },
+      "STATE": {
+        "pii": true
+      },
+      "COUNTRY": {
+        "pii": true
+      },
+      "CONTACT_NUMBER": {
+        "pii": true
+      },
+      "GUARDIAN_NAME": {
+        "pii": true
+      },
+      "PURPOSE": {
+        "pii": true
+      },
+      "NOMINEE_PERCENTAGE": {
+        "synonyms": [
+          "nominee share"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no valid-till date; EFFECTIVE_DATE is there, so old nominations may be present.",
+      "PURPOSE is free text and may hold personal data; it is marked to be safe."
+    ]
+  },
+  "DEP_ACC_RELATION_DETAILS_VIEW": {
+    "use_when": "Use this view for the persons related to a term deposit and how they are related, with valid-from and valid-till dates and status. One row for each deposit and relation id. It is not for nominees (use DEP_ACC_NOMINEE_DETAILS_VIEW).",
+    "synonyms": [
+      "deposit relations",
+      "joint holders",
+      "related parties of deposit",
+      "deposit owners"
+    ],
+    "fields": {
+      "CUSTOMER_NAME_OF_RELATED": {
+        "pii": true
+      },
+      "RELATIONSHIP_TYPE_VAL": {
+        "synonyms": [
+          "relation type"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CUSTOMER_NAME_OF_REFERENCE is an integer while CUSTOMER_NAME_OF_RELATED is text; the first is probably an id and not a name.",
+      "A filter on VALID_TILL and STATUS_VAL is probably needed to keep present relations."
+    ]
+  },
+  "DEP_ACC_SETTLMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the settlement and renewal instructions of a term deposit: beneficiary and bank, remittance text, source, principal and interest accounts, renewal option and amount. One row for each deposit, deposit product and entity. It is not for the balance of a deposit (use DEPOSIT_BALANCES_VIEW).",
+    "synonyms": [
+      "deposit settlement",
+      "fd payout instruction",
+      "renewal instruction",
+      "maturity payout",
+      "deposit beneficiary"
+    ],
+    "fields": {
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE_1": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE_2": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE_3": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE_4": {
+        "pii": true
+      },
+      "REMITANCE_REMARKS": {
+        "pii": true
+      },
+      "REMITANCE_INFORMATION_LINE_1": {
+        "pii": true
+      },
+      "REMITANCE_INFORMATION_LINE_2": {
+        "pii": true
+      },
+      "REMITANCE_INFORMATION_LINE_3": {
+        "pii": true
+      },
+      "REMITANCE_INFORMATION_LINE_4": {
+        "pii": true
+      },
+      "SENDER_TO_RECEIVER_INFORMATION_72": {
+        "pii": true
+      },
+      "PRINCIPAL_ACCOUNT": {
+        "synonyms": [
+          "maturity account"
+        ]
+      },
+      "INTEREST_ACCOUNT": {
+        "synonyms": [
+          "interest payout account"
+        ]
+      },
+      "RENEWAL_OPTION_VAL": {
+        "synonyms": [
+          "auto renewal"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "SEQ_ID is not in the key, so a deposit with more than one instruction may repeat the key.",
+      "The view mixes payout and renewal data; SOURCE_ACCOUNT, PRINCIPAL_ACCOUNT and INTEREST_ACCOUNT are not described beyond their names."
+    ]
+  },
+  "DEP_FUND_HOLD_VIEW": {
+    "use_when": "Use this view for holds on the funds of a term deposit: hold id and reference, date, purpose, amount, status and release date. One row for each deposit and fund hold id. It is not for the balance of a deposit (use DEPOSIT_BALANCES_VIEW).",
+    "synonyms": [
+      "deposit hold",
+      "lien on deposit",
+      "fund hold",
+      "deposit block"
+    ],
+    "fields": {
+      "AMOUNT": {
+        "synonyms": [
+          "hold amount"
+        ]
+      },
+      "RELEASE_DATE": {
+        "synonyms": [
+          "date released"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "A filter on STATUS_VAL or RELEASE_DATE is probably needed to keep only active holds; the values are not given."
+    ]
+  },
+  "DEP_INTEREST_CONDITIONS_VIEW": {
+    "use_when": "Use this view for the interest terms of a term deposit: net rate, spreads, reference rate, rate type, practice and the amount band. One row for each deposit, interest condition number and starting amount, so a deposit can have many rows. It is not for interest earned so far (use DEPOSIT_BALANCES_VIEW).",
+    "synonyms": [
+      "deposit interest rate",
+      "fd rate",
+      "deposit rate terms",
+      "deposit spread"
+    ],
+    "fields": {
+      "NET_INTEREST_RATE": {
+        "synonyms": [
+          "interest rate",
+          "final rate"
+        ]
+      },
+      "AMT_FRM": {
+        "synonyms": [
+          "slab from"
+        ]
+      },
+      "ACCOUNT_SPREAD": {
+        "synonyms": [
+          "spread"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has VALID_FROM but no valid-till date, so old conditions are probably present; a filter is possible.",
+      "The values of OVERRIDE_TYPE_VAL and INTEREST_TYPE_VAL are not given."
+    ]
+  }
+}

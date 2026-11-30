@@ -38,6 +38,9 @@ datasets:
     label: deposit amount
     description: deposit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
@@ -116,6 +119,9 @@ datasets:
     label: interest rate
     description: interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - rate
   - name: INDICATIVE_INTEREST_AMOUNT
     expression:
       sql: INDICATIVE_INTEREST_AMOUNT
@@ -188,6 +194,14 @@ datasets:
     label: date1
     description: date1
     datatype: DateTime
+  description: 'Use this view for the single deposits of a bulk term deposit order: customer, product,
+    amount, value date, maturity date, rate and indicative interest. One row for each transaction position
+    id, type and sequence number. It is not for the header of the bulk order (use BULK_DEPOSIT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - bulk deposit lines
+    - bulk fd child
+    - bulk term deposit detail
 - name: BULK_DEPOSIT_MASTER_VIEW
   source: edl.bulk_deposit_master_view
   primary_key:
@@ -230,6 +244,9 @@ datasets:
     label: deposit amount
     description: deposit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total principal
   - name: SOURCE_ACCOUNT_NUMBER
     expression:
       sql: SOURCE_ACCOUNT_NUMBER
@@ -254,6 +271,9 @@ datasets:
     label: deal date
     description: deal date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - booking date
   - name: VALUE_DATE
     expression:
       sql: VALUE_DATE
@@ -656,6 +676,15 @@ datasets:
     label: product
     description: product
     datatype: String
+  description: 'Use this view for the header of a bulk term deposit order: customer, number of deposits,
+    total amount, settlement accounts, dates, interest terms and roll-over settings. One row for each
+    transaction position id and type. It is not for the single deposits (use BULK_DEPOSIT_CHILD_VIEW).'
+  ai_context:
+    synonyms:
+    - bulk deposit order
+    - bulk fd
+    - bulk term deposit
+    - bulk deposit header
 - name: DEPOSIT_ACTIVITY_VIEW
   source: edl.deposit_activity_view
   primary_key:
@@ -711,6 +740,9 @@ datasets:
     label: Party Name
     description: Primary Owner Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EVENT_REFERENCE
     expression:
       sql: EVENT_REFERENCE
@@ -729,6 +761,9 @@ datasets:
     label: Event Amount
     description: Event Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: EVENT_STATUS_VAL
     expression:
       sql: EVENT_STATUS_VAL
@@ -819,12 +854,18 @@ datasets:
     label: final rate
     description: final rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - applied rate
   - name: PENALITY_AMT
     expression:
       sql: PENALITY_AMT
     label: penality amount
     description: penality amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - penalty amount
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
@@ -855,6 +896,16 @@ datasets:
     label: Deposit_Internal_Reference
     description: Internal Reference for Deposit (Pos_id)
     datatype: Integer
+  description: 'Use this view for the events on a term deposit: event date, amount, status, purpose, payment
+    mode and the rates and penalty. One row for each deposit position id, type and event reference. It
+    is not for the balance of a deposit (use DEPOSIT_BALANCES_VIEW) and not for the rate terms (use DEP_INTEREST_CONDITIONS_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit events
+    - deposit activity
+    - deposit transactions
+    - premature closure penalty
+    - deposit history
 - name: DEPOSIT_BALANCES_VIEW
   source: edl.deposit_balances_view
   primary_key:
@@ -915,6 +966,9 @@ datasets:
     label: Accrued interest regular deposits
     description: Last_Modified date
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - accrued interest
   - name: INTRST_ACRL_DT
     expression:
       sql: INTRST_ACRL_DT
@@ -939,12 +993,18 @@ datasets:
     label: deposit amount
     description: deposit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal
   - name: PROJECTED_MATURITY_VALUE
     expression:
       sql: PROJECTED_MATURITY_VALUE
     label: Projected maturity value
     description: Projected maturity value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maturity amount
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -981,6 +1041,9 @@ datasets:
     label: Available balance
     description: Available balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - balance available
   - name: INDICATIVE_INTEREST_PAYOUT_AMOUNT
     expression:
       sql: INDICATIVE_INTEREST_PAYOUT_AMOUNT
@@ -1047,6 +1110,16 @@ datasets:
     label: Deposit type code
     description: Deposit type code
     datatype: Integer
+  description: 'Use this view for the balance of a term deposit: principal, accrued interest, interest
+    paid, tax collected, projected maturity value and status. One row for each deposit position id and
+    type. It is not for the events on a deposit (use DEPOSIT_ACTIVITY_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit balance
+    - fd balance
+    - term deposit balance
+    - accrued interest on deposit
+    - maturity value
 - name: DEPOSIT_VIEW
   source: edl.deposit_view
   primary_key:
@@ -1804,108 +1877,181 @@ datasets:
     label: Country
     description: Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PINCODE
     expression:
       sql: PINCODE
     label: Pincode
     description: Pincode
     datatype: String
+    ai_context:
+      synonyms:
+      - postal code
+      - zip code
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DISTRICT
     expression:
       sql: DISTRICT
     label: District
     description: District
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE_1
     expression:
       sql: ADDRESS_LINE_1
     label: Address Line 1
     description: Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE_2
     expression:
       sql: ADDRESS_LINE_2
     label: Address Line 2
     description: Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE_3
     expression:
       sql: ADDRESS_LINE_3
     label: Address Line 3
     description: Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VILLAGE
     expression:
       sql: VILLAGE
     label: Village
     description: Village
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TALUKA
     expression:
       sql: TALUKA
     label: Taluka
     description: Taluka
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CITY
     expression:
       sql: CITY
     label: City
     description: City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: HOME_CONTACT_NUMBER
     expression:
       sql: HOME_CONTACT_NUMBER
     label: Home Contact Number
     description: Home Contact Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WORK_CONTACT_NUMBER
     expression:
       sql: WORK_CONTACT_NUMBER
     label: Work Contact Number
     description: Work Contact Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MOBILE_CONTACT_NUMBER
     expression:
       sql: MOBILE_CONTACT_NUMBER
     label: Mobile Contact Number
     description: Mobile Contact Number
     datatype: String
+    ai_context:
+      synonyms:
+      - mobile number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ALTERNATE_MOBILE_NUMBER
     expression:
       sql: ALTERNATE_MOBILE_NUMBER
     label: Alternate Mobile Number
     description: Alternate Mobile Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: FAX_NUMBER
     expression:
       sql: FAX_NUMBER
     label: Fax Number
     description: Fax Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMAIL_PRIMARY
     expression:
       sql: EMAIL_PRIMARY
     label: Email Primary
     description: Email Primary
     datatype: String
+    ai_context:
+      synonyms:
+      - email
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMAIL_SECONDARY
     expression:
       sql: EMAIL_SECONDARY
     label: Email Secondary
     description: Email Secondary
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMAIL_OTHER
     expression:
       sql: EMAIL_OTHER
     label: Email Other
     description: Email Other
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: Use this view for the addresses, phone numbers and e-mail ids of the customers of a deposit
+    account. One row for each deposit, account, valid-from date and party, so many rows are possible for
+    one deposit. It is not for nominee addresses (use DEP_ACC_NOMINEE_DETAILS_VIEW).
+  ai_context:
+    synonyms:
+    - deposit address
+    - fd customer address
+    - deposit contact details
+    - depositor phone and email
 - name: DEP_ACC_NOMINEE_DETAILS_VIEW
   source: edl.dep_acc_nominee_details_view
   primary_key:
@@ -1938,12 +2084,18 @@ datasets:
     label: Nominee name
     description: Nominee name for the deposit account
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOMINEE_PERCENTAGE
     expression:
       sql: NOMINEE_PERCENTAGE
     label: nominee percentage
     description: Nomination percentage for the deposit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - nominee share
   - name: NOMINEE_CUST_REF
     expression:
       sql: NOMINEE_CUST_REF
@@ -1974,12 +2126,21 @@ datasets:
     label: Date of Birth
     description: Date of Birth of Nominee
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - nominee dob
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PIN_CODE
     expression:
       sql: PIN_CODE
     label: Pincode
     description: Pincode number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RELATION_ID
     expression:
       sql: RELATION_ID
@@ -1992,60 +2153,96 @@ datasets:
     label: Address line 1
     description: Address line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE_2
     expression:
       sql: ADDRESS_LINE_2
     label: Address line 2
     description: Address line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE_3
     expression:
       sql: ADDRESS_LINE_3
     label: Address line 3
     description: Address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DISTRICT
     expression:
       sql: DISTRICT
     label: District
     description: District
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTRY
     expression:
       sql: COUNTRY
     label: Country
     description: Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CONTACT_NUMBER
     expression:
       sql: CONTACT_NUMBER
     label: Contact Number
     description: Contact Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GUARDIAN_NAME
     expression:
       sql: GUARDIAN_NAME
     label: Guardian Name
     description: Guardian Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PURPOSE
     expression:
       sql: PURPOSE
     label: Purpose
     description: Purpose
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NMN_GRDN_ID
     expression:
       sql: NMN_GRDN_ID
     label: Nominee guardian id
     description: Nominee guardian id
     datatype: Integer
+  description: 'Use this view for the nominees of a term deposit: name, share, relation, date of birth,
+    address, guardian and purpose. One row for each deposit, relation id and nominee or guardian id. It
+    is not for other persons related to the deposit (use DEP_ACC_RELATION_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit nominee
+    - fd nominee
+    - nominee details
+    - deposit nomination
 - name: DEP_ACC_RELATION_DETAILS_VIEW
   source: edl.dep_acc_relation_details_view
   primary_key:
@@ -2085,6 +2282,9 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RELATION_ID
     expression:
       sql: RELATION_ID
@@ -2097,6 +2297,9 @@ datasets:
     label: relationship type value
     description: relationship type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - relation type
   - name: RELATIONSHIP_TYPE_CODE
     expression:
       sql: RELATIONSHIP_TYPE_CODE
@@ -2128,6 +2331,15 @@ datasets:
     label: status code
     description: status code
     datatype: Decimal
+  description: Use this view for the persons related to a term deposit and how they are related, with
+    valid-from and valid-till dates and status. One row for each deposit and relation id. It is not for
+    nominees (use DEP_ACC_NOMINEE_DETAILS_VIEW).
+  ai_context:
+    synonyms:
+    - deposit relations
+    - joint holders
+    - related parties of deposit
+    - deposit owners
 - name: DEP_ACC_SETTLMENT_DETAILS_VIEW
   source: edl.dep_acc_settlment_details_view
   primary_key:
@@ -2188,6 +2400,9 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_TYPE_VAL
     expression:
       sql: BENEFICIARY_ADDRESS_TYPE_VAL
@@ -2207,24 +2422,36 @@ datasets:
     label: Beneficiary Address Line 1
     description: Beneficiary Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_LINE_2
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_2
     label: Beneficiary Address Line 2
     description: Beneficiary Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_LINE_3
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_3
     label: Beneficiary Address Line 3
     description: Beneficiary Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_LINE_4
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_4
     label: Beneficiary Address Line 4
     description: Beneficiary Address Line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTRY
     expression:
       sql: COUNTRY
@@ -2291,6 +2518,9 @@ datasets:
     label: Remitance Remarks
     description: Remitance Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: URGENT_PAYMENT
     expression:
       sql: URGENT_PAYMENT
@@ -2315,36 +2545,54 @@ datasets:
     label: Remitance Information Line 1
     description: Remitance Information Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMITANCE_INFORMATION_LINE_2
     expression:
       sql: REMITANCE_INFORMATION_LINE_2
     label: Remitance Information Line 2
     description: Remitance Information Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMITANCE_INFORMATION_LINE_3
     expression:
       sql: REMITANCE_INFORMATION_LINE_3
     label: Remitance Information Line 3
     description: Remitance Information Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMITANCE_INFORMATION_LINE_4
     expression:
       sql: REMITANCE_INFORMATION_LINE_4
     label: Remitance Information Line 4
     description: Remitance Information Line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SENDER_TO_RECEIVER_INFORMATION_72
     expression:
       sql: SENDER_TO_RECEIVER_INFORMATION_72
     label: Sender to receiver information _72
     description: Sender to receiver information _72
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RENEWAL_OPTION_VAL
     expression:
       sql: RENEWAL_OPTION_VAL
     label: Renewal Option value
     description: Renewal Option value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - auto renewal
   - name: RENEWAL_OPTION_CODE
     expression:
       sql: RENEWAL_OPTION_CODE
@@ -2383,12 +2631,18 @@ datasets:
     label: Credit Account
     description: Credit Account
     datatype: String
+    ai_context:
+      synonyms:
+      - maturity account
   - name: INTEREST_ACCOUNT
     expression:
       sql: INTEREST_ACCOUNT
     label: Interest Account
     description: Interest Account
     datatype: String
+    ai_context:
+      synonyms:
+      - interest payout account
   - name: CREDIT_AMOUNT
     expression:
       sql: CREDIT_AMOUNT
@@ -2449,6 +2703,16 @@ datasets:
     label: seq id
     description: seq id
     datatype: String
+  description: 'Use this view for the settlement and renewal instructions of a term deposit: beneficiary
+    and bank, remittance text, source, principal and interest accounts, renewal option and amount. One
+    row for each deposit, deposit product and entity. It is not for the balance of a deposit (use DEPOSIT_BALANCES_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit settlement
+    - fd payout instruction
+    - renewal instruction
+    - maturity payout
+    - deposit beneficiary
 - name: DEP_FUND_HOLD_VIEW
   source: edl.dep_fund_hold_view
   primary_key:
@@ -2522,6 +2786,9 @@ datasets:
     label: Release Date
     description: Release Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date released
   - name: EXTERNAL_TRANSACTION_ID
     expression:
       sql: EXTERNAL_TRANSACTION_ID
@@ -2540,6 +2807,9 @@ datasets:
     label: Amount
     description: Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - hold amount
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
@@ -2552,6 +2822,15 @@ datasets:
     label: currency
     description: currency
     datatype: String
+  description: 'Use this view for holds on the funds of a term deposit: hold id and reference, date, purpose,
+    amount, status and release date. One row for each deposit and fund hold id. It is not for the balance
+    of a deposit (use DEPOSIT_BALANCES_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit hold
+    - lien on deposit
+    - fund hold
+    - deposit block
 - name: DEP_INTEREST_CONDITIONS_VIEW
   source: edl.dep_interest_conditions_view
   primary_key:
@@ -2590,6 +2869,9 @@ datasets:
     label: amount from
     description: amount from
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - slab from
   - name: INTEREST_RATE_BASIS
     expression:
       sql: INTEREST_RATE_BASIS
@@ -2602,6 +2884,10 @@ datasets:
     label: Net Interest Rate
     description: Net Interest Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest rate
+      - final rate
   - name: OVERRIDE_TYPE_VAL
     expression:
       sql: OVERRIDE_TYPE_VAL
@@ -2656,6 +2942,9 @@ datasets:
     label: Account Spread
     description: Account Spread
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - spread
   - name: REF_INTEREST_RATE
     expression:
       sql: REF_INTEREST_RATE
@@ -2686,6 +2975,15 @@ datasets:
     label: interest practice code
     description: interest practice code
     datatype: Integer
+  description: 'Use this view for the interest terms of a term deposit: net rate, spreads, reference rate,
+    rate type, practice and the amount band. One row for each deposit, interest condition number and starting
+    amount, so a deposit can have many rows. It is not for interest earned so far (use DEPOSIT_BALANCES_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit interest rate
+    - fd rate
+    - deposit rate terms
+    - deposit spread
 description: Term deposits, balances, interest conditions, holds
 relationships:
 - name: deposit_activity_view__deposit_view

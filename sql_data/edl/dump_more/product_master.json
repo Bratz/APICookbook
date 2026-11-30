@@ -1,0 +1,3676 @@
+[
+ {
+  "view": "AGE_BASED_INTEREST_OR_DEPOSIT_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "INTEREST_BASIS_VAL",
+   "PERIOD_FROM",
+   "PERIOD_TO",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product_id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "INTEREST_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Type Value",
+    "description": "Interest Type Value"
+   },
+   {
+    "name": "INTEREST_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Type Code",
+    "description": "Interest Type Code"
+   },
+   {
+    "name": "COMPOUNDING_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Compounding Frequency Value",
+    "description": "Compounding Frequency Value"
+   },
+   {
+    "name": "COMPOUNDING_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Compounding Frequency Code",
+    "description": "Compounding Frequency Code"
+   },
+   {
+    "name": "INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Interest Basis Value",
+    "description": "Interest Basis Value"
+   },
+   {
+    "name": "INTEREST_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Basis Code",
+    "description": "Interest Basis Code"
+   },
+   {
+    "name": "INTEREST_ADD_ON",
+    "datatype": "Decimal",
+    "label": "Interest Add On %",
+    "description": "Interest Add on after each exit period"
+   },
+   {
+    "name": "PERIOD_FROM",
+    "datatype": "Integer",
+    "label": "Period From",
+    "description": "Period from which the interest definition can be valid."
+   },
+   {
+    "name": "PERIOD_FROM_FREQUENCY",
+    "datatype": "Integer",
+    "label": "Period From Frequency",
+    "description": "In this field, you specify the unit of the Period From."
+   },
+   {
+    "name": "PERIOD_TO",
+    "datatype": "Integer",
+    "label": "Period To",
+    "description": "Period To which the interest definition can be valid."
+   },
+   {
+    "name": "PERIOD_TO_FREQUENCY",
+    "datatype": "Integer",
+    "label": "Period to Frequency",
+    "description": "In this field, you specify the unit of the Period To."
+   },
+   {
+    "name": "LINKED",
+    "datatype": "String",
+    "label": "Linked",
+    "description": "Indicates weather the instrument/product Is linked to any index"
+   },
+   {
+    "name": "DEPOSIT_VARIATION",
+    "datatype": "Integer",
+    "label": "Deposit Variation",
+    "description": "Defines the type of Link allowed it is dropdown field and user can select the required option \uf0b7 Currency Linked \uf0b7 Index LinkedDefines the type of Link allowed it is dropdown field and user can select the required option \uf0b7"
+   },
+   {
+    "name": "LINKED_TO_INTEREST",
+    "datatype": "String",
+    "label": "Linked To Interest",
+    "description": "Indicates whether the Interest Component is linked or not"
+   },
+   {
+    "name": "LINKED_TO_CURRENCY",
+    "datatype": "String",
+    "label": "Linked to Currency",
+    "description": "If Deposit Variation is defined as \u2018Currency Linked,\u2019 you can specify the type of currency in the field."
+   },
+   {
+    "name": "LINKED_PRINCIPAL",
+    "datatype": "String",
+    "label": "Linked Principal",
+    "description": "Using this feature, a Term Deposit account\u2019s Principal and Interest components can be linked to the external index such as Consumer Inflation index. Based on the variation in the index value, the system automatically computes the equivalent Principal and Interest amount as part of the batch process."
+   },
+   {
+    "name": "PRINCIPAL_LINKAGE",
+    "datatype": "Integer",
+    "label": "Principal Linkage %",
+    "description": "If Linked Principal is selected, the value in this field defines the linkage percentage for the Principal."
+   },
+   {
+    "name": "LINKED_INTEREST",
+    "datatype": "Integer",
+    "label": "Linked Interest",
+    "description": "Indicates whether the Interest Component is linked or not"
+   },
+   {
+    "name": "INTEREST_LINKAGE",
+    "datatype": "Integer",
+    "label": "Interest Linkage %",
+    "description": "If Linked Interest is selected, the value in this field defines the Linkage percentage for Interest."
+   },
+   {
+    "name": "LINKAGE_FLOOR",
+    "datatype": "Integer",
+    "label": "Linkage Floor",
+    "description": "When Linkage Floor is selected, Interest Linkage and Principal Linkage will be defaulted to 100%."
+   },
+   {
+    "name": "EXIT_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Exit Frequency Value",
+    "description": "Exit Frequency Value"
+   },
+   {
+    "name": "EXIT_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Exit Frequency Code",
+    "description": "Exit Frequency Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity_code",
+    "description": "Entity code"
+   }
+  ]
+ },
+ {
+  "view": "BDC_DETAILS_DEPOSITS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product Reference"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "CONVENTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Convention Type Value",
+    "description": "Convention Type Value"
+   },
+   {
+    "name": "CONVENTION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Convention Type Code",
+    "description": "Convention Type Code"
+   },
+   {
+    "name": "CALCULATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Calculation Type Value",
+    "description": "Calculation Type Value"
+   },
+   {
+    "name": "CALCULATION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Calculation Type Code",
+    "description": "Calculation Type Code"
+   }
+  ]
+ },
+ {
+  "view": "BRANCH_RESTRICTION_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "INCLUDE_AND_EXCLUDE_FLAG",
+   "BRANCH_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product Reference"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product name",
+    "description": "Product Name"
+   },
+   {
+    "name": "INCLUDE_AND_EXCLUDE_FLAG",
+    "datatype": "String",
+    "label": "Include and Exclude Flag",
+    "description": "Include and Exclude Flag"
+   },
+   {
+    "name": "BRANCH_ID",
+    "datatype": "String",
+    "label": "Branch Id",
+    "description": "Branch Id"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity_code",
+    "description": "Entity_code"
+   },
+   {
+    "name": "INCL_EXCL_FLAG",
+    "datatype": "Integer",
+    "label": "Include and Exclude Flag",
+    "description": "Include and Exclude Flag"
+   },
+   {
+    "name": "BRANCH_NAME",
+    "datatype": "String",
+    "label": "Branch Name",
+    "description": "Branch Name"
+   }
+  ]
+ },
+ {
+  "view": "CURRENCY_INTEREST_DETAILS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "CID_REFERENCE",
+   "AMOUNT_ABOVE"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "product id",
+    "description": "product id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product name",
+    "description": "product name"
+   },
+   {
+    "name": "INTEREST_RATE_CHANGE_DATE",
+    "datatype": "Integer",
+    "label": "interest rate change date",
+    "description": "The date from which the interest rate will be applicable"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Rate Type Value",
+    "description": "Interest Rate Type Value"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Rate Type Code",
+    "description": "Interest Rate Type Code"
+   },
+   {
+    "name": "REF_INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Ref Interest Basis Value",
+    "description": "Ref Interest Basis Value"
+   },
+   {
+    "name": "REF_INTEREST_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Ref Interest Basis Code",
+    "description": "Ref Interest Basis Code"
+   },
+   {
+    "name": "BASIS_PERIOD",
+    "datatype": "Integer",
+    "label": "Basis Period",
+    "description": "Basis Period"
+   },
+   {
+    "name": "BASIS_PERIOD_UNIT_VAL",
+    "datatype": "Integer",
+    "label": "Basis Period Unit Value",
+    "description": "Basis Period Unit Value"
+   },
+   {
+    "name": "BASIS_PERIOD_UNIT_CODE",
+    "datatype": "Decimal",
+    "label": "Basis Period Unit Code",
+    "description": "Basis Period Unit Code"
+   },
+   {
+    "name": "REF_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Ref Interest Rate",
+    "description": "Ref Interest Rate"
+   },
+   {
+    "name": "INTEREST_FIXING_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Fixing Frequency Value",
+    "description": "Interest Fixing Frequency Value"
+   },
+   {
+    "name": "INTEREST_FIXING_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Fixing Frequency Code",
+    "description": "Interest Fixing Frequency Code"
+   },
+   {
+    "name": "AMOUNT_FROM",
+    "datatype": "Decimal",
+    "label": "Amount From",
+    "description": "Amount From"
+   },
+   {
+    "name": "ADD_ON_REF_RATE",
+    "datatype": "Decimal",
+    "label": "Add on Ref. Rate",
+    "description": "Add on Ref. Rate"
+   },
+   {
+    "name": "MIN_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Min Interest Rate",
+    "description": "Min Interest Rate"
+   },
+   {
+    "name": "MAX_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Max Interest Rate",
+    "description": "Max Interest Rate"
+   },
+   {
+    "name": "ROUNDING_FACTOR_VAL",
+    "datatype": "Integer",
+    "label": "Rounding Factor Value",
+    "description": "Rounding Factor Value"
+   },
+   {
+    "name": "ROUNDING_FACTOR_CODE",
+    "datatype": "Decimal",
+    "label": "Rounding Factor Code",
+    "description": "Rounding Factor Code"
+   },
+   {
+    "name": "INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Interest Rate",
+    "description": "Interest Rate"
+   },
+   {
+    "name": "GROSS_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Gross Interest Rate",
+    "description": "Gross Interest Rate"
+   },
+   {
+    "name": "CID_REFERENCE",
+    "datatype": "Integer",
+    "label": "CID Reference",
+    "description": "CID Reference"
+   },
+   {
+    "name": "RATE_FIX_DATE",
+    "datatype": "DateTime",
+    "label": "Rate Fix Date",
+    "description": "Rate Fix Date"
+   },
+   {
+    "name": "AMOUNT_ABOVE",
+    "datatype": "Decimal",
+    "label": "Amount Above",
+    "description": "Amount Above"
+   },
+   {
+    "name": "THRESHOLD_FLAG",
+    "datatype": "String",
+    "label": "Threshold Flag",
+    "description": "Threshold Flag"
+   }
+  ]
+ },
+ {
+  "view": "CURRENCY_INTEREST_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "CID_REFERENCE"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product Id",
+    "description": "Product Id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "PRODUCT_NAME",
+    "description": "PRODUCT_NAME"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The currency for which interest rate is defined."
+   },
+   {
+    "name": "INTEREST_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Category Value",
+    "description": "Interest Category Value"
+   },
+   {
+    "name": "INTEREST_CATEGORY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Category Code",
+    "description": "Interest Category Code"
+   },
+   {
+    "name": "MAX_CR_INTEREST",
+    "datatype": "Decimal",
+    "label": "Max CR Interest",
+    "description": "Specify the Maximum CR Interest.  When account level interest rate is exceeds this limit during an online transaction system generates the exception"
+   },
+   {
+    "name": "RESTRICT_OVERRIDE_VAL",
+    "datatype": "Integer",
+    "label": "Restrict Override Value",
+    "description": "Restrict Override Value"
+   },
+   {
+    "name": "RESTRICT_OVERRIDE_CODE",
+    "datatype": "Decimal",
+    "label": "Restrict Override Code",
+    "description": "Restrict Override Code"
+   },
+   {
+    "name": "INTEREST_PRACTICE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Practice Value",
+    "description": "Interest Practice Value"
+   },
+   {
+    "name": "INTEREST_PRACTICE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Practice Code",
+    "description": "Interest Practice Code"
+   },
+   {
+    "name": "INCREMENTAL_SLAB",
+    "datatype": "String",
+    "label": "Incremental Slab",
+    "description": "Select this check box if slab-wise interest rate is defined based on the different amount slabs"
+   },
+   {
+    "name": "THRESHOLD_INTEREST",
+    "datatype": "Integer",
+    "label": "Threshold Interest",
+    "description": "Specify if there is any threshold amount for debit interest . Actual amount is defined in the threshold amount field."
+   },
+   {
+    "name": "INTEREST_APPLICATION_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Application Frequency Value",
+    "description": "Interest Application Frequency Value"
+   },
+   {
+    "name": "INTEREST_APPLICATION_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Application Frequency Code",
+    "description": "Interest Application Frequency Code"
+   },
+   {
+    "name": "OVERRIDE_PROPOGATION_FLAG",
+    "datatype": "String",
+    "label": "Override Propogation Flag",
+    "description": "Indicates to propagate or restrict any modification done in the Instrument property to the customer or account level based on the \u201cOverride Propagation Flag\u201d set."
+   },
+   {
+    "name": "THRESHOLD_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Threshold Amount",
+    "description": "This is applicable when the Interest Category is Debit."
+   },
+   {
+    "name": "DEBIT_OVERDRAFT",
+    "datatype": "String",
+    "label": "Debit Overdraft",
+    "description": "Selection of the checkbox indicates that the debit overdraft is allowed on the instrument. This check box is enabled only if the interest category is Debit."
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity",
+    "description": "The entity code to which the instrument is attached. This is defaulted to the entity code of the OU to which you are logged in."
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid from",
+    "description": "Valid from"
+   },
+   {
+    "name": "CID_REFERENCE",
+    "datatype": "Integer",
+    "label": "cid reference",
+    "description": "cid reference"
+   },
+   {
+    "name": "INTEREST_RATE_CHANGE_DATE",
+    "datatype": "DateTime",
+    "label": "interest rate change date",
+    "description": "interest rate change date"
+   }
+  ]
+ },
+ {
+  "view": "DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "VALID_FROM",
+   "CURRENCY",
+   "INTEREST_BASIS_VAL",
+   "BASIS_VAL",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product Reference"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid from",
+    "description": "Date from which the term deposit can be valid."
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The currency for which the loan amount limits are defined."
+   },
+   {
+    "name": "INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Interest Basis Value",
+    "description": "Interest Basis Value"
+   },
+   {
+    "name": "INTEREST_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Basis Code",
+    "description": "Interest Basis Code"
+   },
+   {
+    "name": "BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Basis value",
+    "description": "Basis value"
+   },
+   {
+    "name": "BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Basis Code",
+    "description": "Basis Code"
+   },
+   {
+    "name": "AMOUNT",
+    "datatype": "Decimal",
+    "label": "amount",
+    "description": "For each currency, interest can be defined for a maximum of five amount slabs."
+   },
+   {
+    "name": "BASIS_PERIOD",
+    "datatype": "String",
+    "label": "Basis Period",
+    "description": "Basis period can be different for one Basis."
+   },
+   {
+    "name": "AMOUNT_SEQUENCE",
+    "datatype": "Integer",
+    "label": "Ammount sequence",
+    "description": "Amount Sequence"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "BASIC_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "basis period 1 Value",
+    "description": "basis period 1 Value"
+   },
+   {
+    "name": "BASIC_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "basis period 1 Code",
+    "description": "basis period 1 Code"
+   }
+  ]
+ },
+ {
+  "view": "DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "VALID_FROM",
+   "CURRENCY",
+   "INTEREST_BASIS_VAL",
+   "BASIS_VAL",
+   "PERIOD_SEQUENCE",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product Reference"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Date from which the term deposit can be valid."
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The currency for which the loan amount limits are defined."
+   },
+   {
+    "name": "INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Interest Basis value",
+    "description": "Interest Basis value"
+   },
+   {
+    "name": "INTEREST_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Bases code",
+    "description": "Interest Bases code"
+   },
+   {
+    "name": "BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Basis_Period_Val",
+    "description": "Basis_Period_Val"
+   },
+   {
+    "name": "BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Basis Period code",
+    "description": "Basis Period code"
+   },
+   {
+    "name": "PERIOD_VALUE",
+    "datatype": "Integer",
+    "label": "Period value",
+    "description": "The unit of the period for which the rate is to be entered."
+   },
+   {
+    "name": "PERIOD_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "preriod frequency value",
+    "description": "preriod frequency value"
+   },
+   {
+    "name": "PERIOD_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "period frequency code",
+    "description": "period frequency code"
+   },
+   {
+    "name": "PERIOD_SEQUENCE",
+    "datatype": "Integer",
+    "label": "period sequence",
+    "description": "Period Sequence"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity_code",
+    "description": "Entity_code"
+   }
+  ]
+ },
+ {
+  "view": "DEPOSIT_INTEREST_MATRIX_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "VALID_FROM",
+   "CURRENCY",
+   "INTEREST_BASIS_VAL",
+   "BASIS_VAL",
+   "AMOUNT_SEQ",
+   "PERIOD_SEQ",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product Reference"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Date from which the term deposit can be valid."
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The currency for which the loan amount limits are defined."
+   },
+   {
+    "name": "INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Interest Basis value",
+    "description": "Interest Basis value"
+   },
+   {
+    "name": "INTEREST_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Basis code",
+    "description": "Interest Basis code"
+   },
+   {
+    "name": "BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Basis value",
+    "description": "Basis value"
+   },
+   {
+    "name": "BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Basis Code",
+    "description": "Basis Code"
+   },
+   {
+    "name": "AMOUNT_SEQ",
+    "datatype": "Integer",
+    "label": "Amount Seq",
+    "description": "This is the sequence of intrest matrix rows"
+   },
+   {
+    "name": "PERIOD_SEQ",
+    "datatype": "Integer",
+    "label": "Period Seq",
+    "description": "This is the sequence of intrest matrix rows"
+   },
+   {
+    "name": "INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Interest Rate",
+    "description": "The interest rate for the specified amount slab. For interest rate type Floating, the system calculates and displays the interest rate for the slab, based on the values specified in other fields by the user."
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   }
+  ]
+ },
+ {
+  "view": "DEPOSIT_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product_id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity_code",
+    "description": "Entity_code"
+   },
+   {
+    "name": "INTEREST_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Type Value",
+    "description": "Interest Type Value"
+   },
+   {
+    "name": "INTEREST_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest type code",
+    "description": "Interest type code"
+   },
+   {
+    "name": "COMPOUND_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Compound Frequency Value",
+    "description": "Compound Frequency Value"
+   },
+   {
+    "name": "COMPOUND_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Compound Frequency Code",
+    "description": "Compound Frequency Code"
+   },
+   {
+    "name": "INTEREST_SETTLEMENT_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Settlement Frequency Value",
+    "description": "Interest Settlement Frequency Value"
+   },
+   {
+    "name": "INTEREST_SETTLEMENT_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Settlement Frequency Code",
+    "description": "Interest Settlement Frequency Code"
+   },
+   {
+    "name": "INTEREST_PRACTICE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Practice Value",
+    "description": "Interest Practice Value"
+   },
+   {
+    "name": "INTEREST_PRACTICE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Practice Code",
+    "description": "Interest Practice Code"
+   },
+   {
+    "name": "INTEREST_OVERRIDE_VAL",
+    "datatype": "Integer",
+    "label": "interest override value",
+    "description": "interest override value"
+   },
+   {
+    "name": "INTEREST_OVERRIDE_CODE",
+    "datatype": "String",
+    "label": "interest override code",
+    "description": "interest override code"
+   },
+   {
+    "name": "PARTIAL_WITHDRAWAL_ALLOWED",
+    "datatype": "String",
+    "label": "Partial Withdrawal Allowed",
+    "description": "Defines whether part withdrawal on the deposit is allowed"
+   },
+   {
+    "name": "MAXIMUM_NO_OF_PART_WITHDRAWALS",
+    "datatype": "Integer",
+    "label": "Maximum No. of Part Withdrawals",
+    "description": "The Maximum Number of Part Withdrawals allowed."
+   },
+   {
+    "name": "RENEWAL_ALLOWED",
+    "datatype": "String",
+    "label": "Renewal Allowed",
+    "description": "Selection indicates that manual renewal instructions can be provided during the life of the deposit."
+   },
+   {
+    "name": "MAXIMUM_NUMBER_OF_RENEWAL",
+    "datatype": "Integer",
+    "label": "Maximum Number of Renewal",
+    "description": "The maximum number of renewals allowed."
+   },
+   {
+    "name": "AUTO_RENEWAL_ALLOWED",
+    "datatype": "String",
+    "label": "Auto Renewal Allowed",
+    "description": "Selection indicates that automatic renewal of the deposit is allowed."
+   },
+   {
+    "name": "LIEN_MARKING",
+    "datatype": "String",
+    "label": "Lien Marking",
+    "description": "Defines if the lien creation/cash block can be created on deposit account"
+   },
+   {
+    "name": "FORE_CLOSURE_REQUIRED",
+    "datatype": "String",
+    "label": "Fore Closure Required",
+    "description": "Selection indicates that the deposit can be closed before the maturity date if required."
+   },
+   {
+    "name": "NOMINEE_REQUIRED",
+    "datatype": "String",
+    "label": "Nominee Required",
+    "description": "This field indicated whether nominee is mandatory or not on the account opened under this product"
+   },
+   {
+    "name": "INTEREST_DURING_GRACE_PERIOD",
+    "datatype": "String",
+    "label": "Interest During Grace Period",
+    "description": "It is used for RD, it's a dropdown field with values  \u2018Yes\u2019 and \u2018No\u2019. This attribute is to define whether interest during the grace period should be calculated or not when a deposit instalment is not paid on due date by customer."
+   },
+   {
+    "name": "GRACE_DAYS",
+    "datatype": "Integer",
+    "label": "Grace Days",
+    "description": "It is used for RD. These are the grace days given to the customer to pay the deposit instalment amount after the due date is passed"
+   },
+   {
+    "name": "DEPOSIT_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Deposit Frequency Value",
+    "description": "Deposit Frequency Value"
+   },
+   {
+    "name": "DEPOSIT_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Deposit Frequency Code",
+    "description": "Deposit Frequency Code"
+   },
+   {
+    "name": "AMOUNT_MULTIPLER_VAL",
+    "datatype": "Integer",
+    "label": "Amount Multipler Value",
+    "description": "Amount Multipler Value"
+   },
+   {
+    "name": "AMOUNT_MULTIPLER_CODE",
+    "datatype": "Decimal",
+    "label": "Amount multiplier code",
+    "description": "Amount multiplier code"
+   },
+   {
+    "name": "MINIMUM_DEPOSIT_PERIOD",
+    "datatype": "Integer",
+    "label": "Minimum Deposit Period",
+    "description": "The minimum deposit period for a deposit in the respective currency."
+   },
+   {
+    "name": "MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Minimum Deposit Period Frequency Value",
+    "description": "Minimum Deposit Period Frequency Value"
+   },
+   {
+    "name": "MINIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Minimum Deposit Period Frequency Code",
+    "description": "Minimum Deposit Period Frequency Code"
+   },
+   {
+    "name": "MAXIMUM_DEPOSIT_PERIOD",
+    "datatype": "Integer",
+    "label": "Maximum Deposit Period",
+    "description": "The maximum deposit period for a deposit in the respective currency."
+   },
+   {
+    "name": "MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Maximum Deposit Period Frequency Value",
+    "description": "Maximum Deposit Period Frequency Value"
+   },
+   {
+    "name": "MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Maximum Deposit Period Frequency Code",
+    "description": "Maximum Deposit Period Frequency Code"
+   },
+   {
+    "name": "MAX_CUMULATIVE_DEPOSIT_PERIOD",
+    "datatype": "Integer",
+    "label": "Maximum Cumulative Deposit Period",
+    "description": "Maximum Cumulative Deposit Period"
+   },
+   {
+    "name": "INITIAL_DOWN_PAYMENT_ALLOWED",
+    "datatype": "String",
+    "label": "Initial Down Payment Allowed",
+    "description": "Initial Down Payment Allowed or not for respective Instrument"
+   },
+   {
+    "name": "FAILED_INSTALLMENT_PENALITY",
+    "datatype": "Integer",
+    "label": "Failed installment penality",
+    "description": "Check Box indication for pre closure of RD"
+   },
+   {
+    "name": "MAX_RETROSPECTIVE_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Maximum retrospective period Value",
+    "description": "Maximum retrospective period Value"
+   },
+   {
+    "name": "MAX_RETROSPECTIVE_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Maximum retrospective period Code",
+    "description": "Maximum retrospective period Code"
+   },
+   {
+    "name": "RETROSPECTIVE",
+    "datatype": "String",
+    "label": "Retrospective",
+    "description": "Defines whether back-dated deposits will be allowed"
+   },
+   {
+    "name": "SMART_PRODUCT",
+    "datatype": "String",
+    "label": "Smart product",
+    "description": "Selection indicates that the product is smart product. In case of smart product, 2 rates will be defines in the interest matrix (Fixed and Floating). System will always use the best rate to compute the maturity proceeds on the account."
+   },
+   {
+    "name": "AUTO_PRECLOSURE",
+    "datatype": "Integer",
+    "label": "Auto preclosure",
+    "description": "Auto Preclosure allowed or not; This is applicable for RD"
+   },
+   {
+    "name": "ACCOUNT_PRECLOSURE_PERIOD",
+    "datatype": "Integer",
+    "label": "account preclosure period",
+    "description": "Preclosure value"
+   },
+   {
+    "name": "ACCOUNT_PRECLOSURE_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "account preclosure period value",
+    "description": "account preclosure period value"
+   },
+   {
+    "name": "MAX_FUTURE_DATING_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Maximum future dating period value",
+    "description": "Maximum future dating period value"
+   },
+   {
+    "name": "MAX_FUTURE_DATING_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "maximum future dating period code",
+    "description": "maximum future dating period code"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_INDEX_LINK_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "PERIOD1",
+   "INTEREST_BASIS",
+   "PERIOD2",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "product id",
+    "description": "product id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product name",
+    "description": "product name"
+   },
+   {
+    "name": "PERIOD1",
+    "datatype": "Integer",
+    "label": "period 1",
+    "description": "period 1"
+   },
+   {
+    "name": "INTEREST_BASIS",
+    "datatype": "Integer",
+    "label": "Interest Basis",
+    "description": "Interest Basis"
+   },
+   {
+    "name": "PERIOD2",
+    "datatype": "Integer",
+    "label": "period 2",
+    "description": "period 2"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "LINKAGE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "linkage type value",
+    "description": "linkage type value"
+   },
+   {
+    "name": "LINKAGE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "linkage type code",
+    "description": "linkage type code"
+   },
+   {
+    "name": "INDEX_LINKED_VAL",
+    "datatype": "Integer",
+    "label": "Index linked value",
+    "description": "Index linked value"
+   },
+   {
+    "name": "INDEX_LINKED_CODE",
+    "datatype": "Decimal",
+    "label": "Index linked code",
+    "description": "Index linked code"
+   },
+   {
+    "name": "INTEREST_LINKED",
+    "datatype": "String",
+    "label": "Interest Linked",
+    "description": "Interest Linked"
+   },
+   {
+    "name": "INTEREST_LINK_PERCENTAGE",
+    "datatype": "Integer",
+    "label": "Interest link percentage",
+    "description": "Interest link percentage"
+   },
+   {
+    "name": "PRINC_LINKED",
+    "datatype": "String",
+    "label": "pinc linked",
+    "description": "pinc linked"
+   },
+   {
+    "name": "PRINCIPAL_LINK_PERCENTAGE",
+    "datatype": "Integer",
+    "label": "principal like percentage",
+    "description": "principal like percentage"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_INTEREST_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "PRODUCT_NAME",
+    "description": "PRODUCT_NAME"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "Currency"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Valid From"
+   },
+   {
+    "name": "INTEREST_SUB_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Sub category Value",
+    "description": "Interest Sub category Value"
+   },
+   {
+    "name": "INTEREST_SUB_CATEGORY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Sub category code",
+    "description": "Interest Sub category code"
+   },
+   {
+    "name": "INTEREST_CHANGE_DATE",
+    "datatype": "DateTime",
+    "label": "Interest Change Date",
+    "description": "Interest Change Date"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Rate Type Value",
+    "description": "Interest Rate Type Value"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Rate Type Code",
+    "description": "Interest Rate Type Code"
+   },
+   {
+    "name": "INTEREST_APPLICATION_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Application Frequency Value",
+    "description": "Interest Application Frequency Value"
+   },
+   {
+    "name": "INTEREST_APPLICATION_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Application Frequency Code",
+    "description": "Interest Application Frequency Code"
+   },
+   {
+    "name": "INTEREST_PRACTICE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Practice Value",
+    "description": "Interest Practice Value"
+   },
+   {
+    "name": "INTEREST_PRACTICE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Practice Code",
+    "description": "Interest Practice Code"
+   },
+   {
+    "name": "INTEREST_TYPE_AFTER_MATURITY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Type after Maturity Value",
+    "description": "Interest Type after Maturity Value"
+   },
+   {
+    "name": "INTEREST_TYPE_AFTER_MATURITY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Type after Maturity Code",
+    "description": "Interest Type after Maturity Code"
+   },
+   {
+    "name": "INTEREST_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Interest Basis Value",
+    "description": "Interest Basis Value"
+   },
+   {
+    "name": "INTEREST_BASIS_CODE",
+    "datatype": "String",
+    "label": "Interest Basis Code",
+    "description": "Interest Basis Code"
+   },
+   {
+    "name": "BASIS_PERIOD",
+    "datatype": "Integer",
+    "label": "Basis period",
+    "description": "Basis period"
+   },
+   {
+    "name": "BASIS_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "basis period Unit",
+    "description": "basis period Unit"
+   },
+   {
+    "name": "INTEREST_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest type value",
+    "description": "Interest type value"
+   },
+   {
+    "name": "INTEREST_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "interest Type code",
+    "description": "interest Type code"
+   },
+   {
+    "name": "MIN_MAX_APPLC",
+    "datatype": "String",
+    "label": "Min Maximum application",
+    "description": "Min Maximum application"
+   },
+   {
+    "name": "MIN_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Min interest rate",
+    "description": "Min interest rate"
+   },
+   {
+    "name": "MAX_INTEREST_RATE",
+    "datatype": "Decimal",
+    "label": "Maximum interest rate",
+    "description": "Maximum interest rate"
+   },
+   {
+    "name": "FLOOR_CAP_REFERENCE_APPLC",
+    "datatype": "String",
+    "label": "floor cap referecen application",
+    "description": "floor cap referecen application"
+   },
+   {
+    "name": "FLOOR_REF_RATE",
+    "datatype": "Decimal",
+    "label": "floor reference rate",
+    "description": "floor reference rate"
+   },
+   {
+    "name": "CAP_REF_RATE",
+    "datatype": "Decimal",
+    "label": "cap reference rate",
+    "description": "cap reference rate"
+   },
+   {
+    "name": "MIN_MAX_OVERRIDE",
+    "datatype": "String",
+    "label": "min maximum override",
+    "description": "min maximum override"
+   },
+   {
+    "name": "FLOOR_CAP_OVERRIDE",
+    "datatype": "String",
+    "label": "floor cap override",
+    "description": "floor cap override"
+   },
+   {
+    "name": "INCREMENTAL_SLAB",
+    "datatype": "String",
+    "label": "incremental slag",
+    "description": "incremental slag"
+   },
+   {
+    "name": "SLAB_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "slab basis value",
+    "description": "slab basis value"
+   },
+   {
+    "name": "SLAB_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "slag basis code",
+    "description": "slag basis code"
+   },
+   {
+    "name": "PENAL_INCREMENTAL",
+    "datatype": "String",
+    "label": "penal incremental",
+    "description": "penal incremental"
+   },
+   {
+    "name": "INTEREST_DUE_MENTHOD_VAL",
+    "datatype": "Integer",
+    "label": "interest due method value",
+    "description": "interest due method value"
+   },
+   {
+    "name": "INTEREST_DUE_MENTHOD_CODE",
+    "datatype": "Decimal",
+    "label": "interest due method code",
+    "description": "interest due method code"
+   },
+   {
+    "name": "THRESHHOLD_DEVIATION_PERCENT",
+    "datatype": "Decimal",
+    "label": "threshold deviation percent",
+    "description": "threshold deviation percent"
+   },
+   {
+    "name": "UPFRONT_ROLLOVER_FREQ_VAL",
+    "datatype": "Integer",
+    "label": "upfront rollover freqency Value",
+    "description": "upfront rollover freqency Value"
+   },
+   {
+    "name": "UPFRONT_ROLLOVER_FREQ_CODE",
+    "datatype": "Decimal",
+    "label": "upfront rollover freqency Code",
+    "description": "upfront rollover freqency Code"
+   },
+   {
+    "name": "UPFRONT_ROLLOVER_FREQ_UNIT",
+    "datatype": "Integer",
+    "label": "Upfront Rollover Freq Unit",
+    "description": "Upfront Rollover Freq Unit"
+   },
+   {
+    "name": "INT_CAL_FOR_ADV_VAL",
+    "datatype": "Integer",
+    "label": "Interest calculation for advances Value",
+    "description": "Interest calculation for advances Value"
+   },
+   {
+    "name": "INT_CAL_FOR_ADV_CODE",
+    "datatype": "Decimal",
+    "label": "Interest calculation for advances Code",
+    "description": "Interest calculation for advances Code"
+   },
+   {
+    "name": "PRODUCT_OVERRIDE",
+    "datatype": "String",
+    "label": "Product Override",
+    "description": "Product Override"
+   },
+   {
+    "name": "INTEREST_METHOD_VAL",
+    "datatype": "Integer",
+    "label": "Interest Method Value",
+    "description": "Interest Method Value"
+   },
+   {
+    "name": "INTEREST_METHOD_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Method Code",
+    "description": "Interest Method Code"
+   },
+   {
+    "name": "FLAT_CHARGE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Flat Charge Amount",
+    "description": "Flat Charge Amount"
+   },
+   {
+    "name": "MAX_CHARGE_AMOUNT",
+    "datatype": "Integer",
+    "label": "Max Charge Amount",
+    "description": "Max Charge Amount"
+   },
+   {
+    "name": "UPFRONT_CALL_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Upfront Call Basis Value",
+    "description": "Upfront Call Basis Value"
+   },
+   {
+    "name": "UPFRONT_CALL_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Upfront Call Basis Code",
+    "description": "Upfront Call Basis Code"
+   },
+   {
+    "name": "PSEUDO_CAPZ_APPL_VAL",
+    "datatype": "Integer",
+    "label": "Pseudo capitalization application Value",
+    "description": "Pseudo capitalization application Value"
+   },
+   {
+    "name": "PSEUDO_CAPZ_APPL_CODE",
+    "datatype": "Decimal",
+    "label": "Pseudo capitalization application Code",
+    "description": "Pseudo capitalization application Code"
+   },
+   {
+    "name": "TRANCH_SLAB_RATE_VAL",
+    "datatype": "Integer",
+    "label": "Tranch Slab rate value",
+    "description": "Tranch Slab rate value"
+   },
+   {
+    "name": "TRANCH_SLAB_RATE_CODE",
+    "datatype": "Decimal",
+    "label": "Tranch Slab Rate Code",
+    "description": "Tranch Slab Rate Code"
+   },
+   {
+    "name": "INTEREST_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Category Value",
+    "description": "Interest Category Value"
+   },
+   {
+    "name": "INTEREST_CATEGORY_CODE",
+    "datatype": "Integer",
+    "label": "Interest Category Code",
+    "description": "Interest Category Code"
+   },
+   {
+    "name": "CLACULATION_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Claculation Basis Value",
+    "description": "Claculation Basis Value"
+   },
+   {
+    "name": "CLACULATION_BASIS_CODE",
+    "datatype": "Integer",
+    "label": "Claculation Basis Code",
+    "description": "Claculation Basis Code"
+   },
+   {
+    "name": "CID_REFERENCE",
+    "datatype": "Integer",
+    "label": "condition Numberue",
+    "description": "condition Numberue"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_INVOICE_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "INVOICE_TYPE_VAL"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product_id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "INVOICE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Invoice Type Value",
+    "description": "Invoice Type Value"
+   },
+   {
+    "name": "INVOICE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Invoice Type Code",
+    "description": "Invoice Type Code"
+   },
+   {
+    "name": "ADV_NOTICE_DAYS",
+    "datatype": "Integer",
+    "label": "Adv Notice Days",
+    "description": "Adv Notice Days"
+   },
+   {
+    "name": "FREEZE_REQUIRED",
+    "datatype": "String",
+    "label": "Freeze Required",
+    "description": "Freeze Required"
+   },
+   {
+    "name": "LINKED_FEE",
+    "datatype": "String",
+    "label": "Linked Fee",
+    "description": "Linked Fee"
+   },
+   {
+    "name": "DAFAULT_INDICATOR",
+    "datatype": "Integer",
+    "label": "Default indicator",
+    "description": "Default indicator"
+   },
+   {
+    "name": "EARLY_PAYMENT_BENEFIT_VAL",
+    "datatype": "Integer",
+    "label": "Early payment benefit Value",
+    "description": "Early payment benefit Value"
+   },
+   {
+    "name": "EARLY_PAYMENT_BENEFIT_CODE",
+    "datatype": "Decimal",
+    "label": "Early payment benefit Code",
+    "description": "Early payment benefit Code"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_LIMIT_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "FACILITY_KEY_WORD_VAL",
+    "datatype": "Integer",
+    "label": "Facility Key Word Value",
+    "description": "Facility Key Word Value"
+   },
+   {
+    "name": "FACILITY_KEY_WORD_CODE",
+    "datatype": "Decimal",
+    "label": "Facility Key Word Code",
+    "description": "Facility Key Word Code"
+   },
+   {
+    "name": "ACTIVATION_FLAG_VAL",
+    "datatype": "Integer",
+    "label": "Activation Flag Value",
+    "description": "Activation Flag Value"
+   },
+   {
+    "name": "ACTIVATION_FLAG_CODE",
+    "datatype": "String",
+    "label": "Activation Flag Code",
+    "description": "Activation Flag Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Id",
+    "description": "Entity Id"
+   },
+   {
+    "name": "LIMIT_UPDATION_LEVEL_VAL",
+    "datatype": "Integer",
+    "label": "Limit updation level Value",
+    "description": "Limit updation level Value"
+   },
+   {
+    "name": "LIMIT_UPDATION_LEVEL_CODE",
+    "datatype": "Decimal",
+    "label": "Limit updation level Code",
+    "description": "Limit updation level Code"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_LOC_AMOUNT_LIMITS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "CURRENCY",
+   "VALID_FROM"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product Id",
+    "description": "Product Id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "Currency"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Valid From"
+   },
+   {
+    "name": "MINIMUM_LOAN_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Minimum Loan Amount",
+    "description": "Minimum Loan Amount"
+   },
+   {
+    "name": "MAXIMUM_LOAN_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Maximum Loan Amount",
+    "description": "Maximum Loan Amount"
+   },
+   {
+    "name": "MINUMUM_LOAN_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Minumum Loan Period Value",
+    "description": "Minumum Loan Period Value"
+   },
+   {
+    "name": "MINUMUM_LOAN_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Minumum Loan Period Code",
+    "description": "Minumum Loan Period Code"
+   },
+   {
+    "name": "MINUMUM_LOAN_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Minumum Loan Period Unit",
+    "description": "Minumum Loan Period Unit"
+   },
+   {
+    "name": "MAXIMUM_LOAN_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Maximum Loan Period Value",
+    "description": "Maximum Loan Period Value"
+   },
+   {
+    "name": "MAXIMUM_LOAN_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Maximum Loan Period Code",
+    "description": "Maximum Loan Period Code"
+   },
+   {
+    "name": "MAXIMUM_LOAN_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Maximum Loan Period Unit",
+    "description": "Maximum Loan Period Unit"
+   },
+   {
+    "name": "MAXIMUM_AMORTIZATION_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Maximum Amortization Period Value",
+    "description": "Maximum Amortization Period Value"
+   },
+   {
+    "name": "MAXIMUM_AMORTIZATION_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Maximum Amortization Period Code",
+    "description": "Maximum Amortization Period Code"
+   },
+   {
+    "name": "MAXIMUM_AMORTIZATION_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Maximum Amortization Period Unit",
+    "description": "Maximum Amortization Period Unit"
+   },
+   {
+    "name": "MAXIMUM_CANCELLATION_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Maximum Cancellation Period Value",
+    "description": "Maximum Cancellation Period Value"
+   },
+   {
+    "name": "MAXIMUM_CANCELLATION_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Maximum Cancellation Period Code",
+    "description": "Maximum Cancellation Period Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Id",
+    "description": "Entity Id"
+   },
+   {
+    "name": "MAXIMUM_CANCELLATION_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Maximum Cancellation Period Unit",
+    "description": "Maximum Cancellation Period Unit"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_LOC_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product name",
+    "description": "Product name"
+   },
+   {
+    "name": "LOAN_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Loan type value",
+    "description": "Loan type value"
+   },
+   {
+    "name": "LOAN_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Loan Type code",
+    "description": "Loan Type code"
+   },
+   {
+    "name": "INSTALLMENT_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Installment Type Value",
+    "description": "Installment Type Value"
+   },
+   {
+    "name": "INSTALLMENT_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Installment Type code",
+    "description": "Installment Type code"
+   },
+   {
+    "name": "DISBURSEMENT_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Disbursement Type Value",
+    "description": "Disbursement Type Value"
+   },
+   {
+    "name": "DISBURSEMENT_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Disbursement Type Code",
+    "description": "Disbursement Type Code"
+   },
+   {
+    "name": "DISBURSEMENT_AFTER_DAYS",
+    "datatype": "Integer",
+    "label": "Disbursement After Days",
+    "description": "Disbursement After Days"
+   },
+   {
+    "name": "DISBURSEMENT_TENURE",
+    "datatype": "Integer",
+    "label": "Disbursement Tenure",
+    "description": "Disbursement Tenure"
+   },
+   {
+    "name": "INSTALLMENT_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Installment Frequency Value",
+    "description": "Installment Frequency Value"
+   },
+   {
+    "name": "INSTALLMENT_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Installment Frequency Code",
+    "description": "Installment Frequency Code"
+   },
+   {
+    "name": "REPAYMENT_APPROPRIATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Repayment Appropriation Type Value",
+    "description": "Repayment Appropriation Type Value"
+   },
+   {
+    "name": "REPAYMENT_APPROPRIATION_TYPE_CODE",
+    "datatype": "String",
+    "label": "Repayment Appropriation Type Code",
+    "description": "Repayment Appropriation Type Code"
+   },
+   {
+    "name": "MORATORIUM_REQUIRED",
+    "datatype": "String",
+    "label": "Moratorium Required",
+    "description": "Moratorium Required"
+   },
+   {
+    "name": "MORATORIUM_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Moratorium Type Value",
+    "description": "Moratorium Type Value"
+   },
+   {
+    "name": "MORATORIUM_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Moratorium Type Code",
+    "description": "Moratorium Type Code"
+   },
+   {
+    "name": "MORATORIUM_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Moratorium Period Value",
+    "description": "Moratorium Period Value"
+   },
+   {
+    "name": "MORATORIUM_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Moratorium Period Code",
+    "description": "Moratorium Period Code"
+   },
+   {
+    "name": "MORATORIUM_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Moratorium Period Unit",
+    "description": "Moratorium Period Unit"
+   },
+   {
+    "name": "GRACE_PERIOD",
+    "datatype": "Integer",
+    "label": "Grace Period",
+    "description": "Grace Period"
+   },
+   {
+    "name": "GRACE_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Grace Period Unit",
+    "description": "Grace Period Unit"
+   },
+   {
+    "name": "GRACE_PERIOD_OVERRIDE",
+    "datatype": "Integer",
+    "label": "Grace Period Override",
+    "description": "Grace Period Override"
+   },
+   {
+    "name": "COLLATERAL_REQUIRED",
+    "datatype": "String",
+    "label": "Collateral Required",
+    "description": "Collateral Required"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Interest Rate Type Value",
+    "description": "Interest Rate Type Value"
+   },
+   {
+    "name": "INTEREST_RATE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Rate Type Code",
+    "description": "Interest Rate Type Code"
+   },
+   {
+    "name": "INT_OVERRIDE_AT_ACT",
+    "datatype": "String",
+    "label": "Int Override at A/C",
+    "description": "Int Override at A/C"
+   },
+   {
+    "name": "INT_RESET_NOTICE_REQD",
+    "datatype": "String",
+    "label": "Int Reset Notice Rqd",
+    "description": "Int Reset Notice Rqd"
+   },
+   {
+    "name": "LOAN_PURPOSE_VAL",
+    "datatype": "Integer",
+    "label": "Loan Purpose Value",
+    "description": "Loan Purpose Value"
+   },
+   {
+    "name": "LOAN_PURPOSE_CODE",
+    "datatype": "Decimal",
+    "label": "Loan Purpose Code",
+    "description": "Loan Purpose Code"
+   },
+   {
+    "name": "ABSOLUTE_RATE_ALLOWED",
+    "datatype": "String",
+    "label": "Absolute Rate Allowed",
+    "description": "Absolute Rate Allowed"
+   },
+   {
+    "name": "COLLATERAL_VALIDATION",
+    "datatype": "Integer",
+    "label": "Collateral Validation",
+    "description": "Collateral Validation"
+   },
+   {
+    "name": "BROKEN_PERIODS",
+    "datatype": "Integer",
+    "label": "Broken Periods",
+    "description": "Broken Periods"
+   },
+   {
+    "name": "MAX_PAYMENTS",
+    "datatype": "Integer",
+    "label": "Max Payments",
+    "description": "Max Payments"
+   },
+   {
+    "name": "PRIORITY_SECTOR",
+    "datatype": "String",
+    "label": "Priority Sector",
+    "description": "Priority Sector"
+   },
+   {
+    "name": "RESIDUAL_VALUE_APPLICABLE",
+    "datatype": "String",
+    "label": "Residual Value Applicable",
+    "description": "Residual Value Applicable"
+   },
+   {
+    "name": "SECURITY_DEPOSIT_APPLICABLE",
+    "datatype": "String",
+    "label": "Security Deposit Applicable",
+    "description": "Security Deposit Applicable"
+   },
+   {
+    "name": "ADJUSTMENT_FLAG",
+    "datatype": "String",
+    "label": "Adjustment Flag",
+    "description": "Adjustment Flag"
+   },
+   {
+    "name": "CUT_OFF",
+    "datatype": "Integer",
+    "label": "Cut Off",
+    "description": "Cut Off"
+   },
+   {
+    "name": "CONTINGENT_ACCOUNTING",
+    "datatype": "String",
+    "label": "Contingent Accounting",
+    "description": "Contingent Accounting"
+   },
+   {
+    "name": "INTEREST_SETTLEMENT_CURRENCY",
+    "datatype": "String",
+    "label": "Interest Settlement Currency",
+    "description": "Interest Settlement Currency"
+   },
+   {
+    "name": "STRETCHED_TERM_APPLICABLE",
+    "datatype": "String",
+    "label": "Stretched Term Applicable",
+    "description": "Stretched Term Applicable"
+   },
+   {
+    "name": "MULTI_TIER_INTEREST_INTERAPPLICABLE",
+    "datatype": "Integer",
+    "label": "Multi-tier Interest Applicable",
+    "description": "Multi-tier Interest Applicable"
+   },
+   {
+    "name": "VARIENT_OR_SUB_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "varient or sub type value",
+    "description": "varient or sub type value"
+   },
+   {
+    "name": "VARIENT_OR_SUB_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "varient or sub type code",
+    "description": "varient or sub type code"
+   },
+   {
+    "name": "FACILITY_KEY_WORD_VAL",
+    "datatype": "Integer",
+    "label": "Facility Key Word Value",
+    "description": "Facility Key Word Value"
+   },
+   {
+    "name": "FACILITY_KEY_WORD_CODE",
+    "datatype": "Decimal",
+    "label": "Facility Key Word Code",
+    "description": "Facility Key Word Code"
+   },
+   {
+    "name": "LIMIT_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Limit Basis value",
+    "description": "Limit Basis value"
+   },
+   {
+    "name": "LIMIT_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Limit Basis code",
+    "description": "Limit Basis code"
+   },
+   {
+    "name": "PURPOSE_VAL",
+    "datatype": "Integer",
+    "label": "Purpose value",
+    "description": "Purpose value"
+   },
+   {
+    "name": "PURPOSE_CODE",
+    "datatype": "Decimal",
+    "label": "Purpose Code",
+    "description": "Purpose Code"
+   },
+   {
+    "name": "LIMIT_TERM_PERIOD",
+    "datatype": "Integer",
+    "label": "Limit Term Period",
+    "description": "Limit Term Period"
+   },
+   {
+    "name": "LIMIT_TERM_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Limit Term Period Unit",
+    "description": "Limit Term Period Unit"
+   },
+   {
+    "name": "LIMIT_REVIEW_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Limit Review Frequency Value",
+    "description": "Limit Review Frequency Value"
+   },
+   {
+    "name": "LIMIT_REVIEW_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Limit Review Frequency Code",
+    "description": "Limit Review Frequency Code"
+   },
+   {
+    "name": "LIMIT_REVIEW_FREQUENCY_UNIT",
+    "datatype": "Integer",
+    "label": "Limit Review Frequency Unit",
+    "description": "Limit Review Frequency Unit"
+   },
+   {
+    "name": "UFN",
+    "datatype": "Integer",
+    "label": "UFN",
+    "description": "UFN"
+   },
+   {
+    "name": "ACTION_LATE_REVIEW",
+    "datatype": "String",
+    "label": "Action Late Review",
+    "description": "Action Late Review"
+   },
+   {
+    "name": "GRACE_DAYS",
+    "datatype": "Integer",
+    "label": "Grace Days",
+    "description": "Grace Days"
+   },
+   {
+    "name": "INTEREST_SERVICIABILITY",
+    "datatype": "String",
+    "label": "Interest Serviciability",
+    "description": "Interest Serviciability"
+   },
+   {
+    "name": "CHARGES_FEES_SERVCE",
+    "datatype": "String",
+    "label": "Charges / Fees Servc",
+    "description": "Charges / Fees Servc"
+   },
+   {
+    "name": "ROLLOWER_ALLOWED",
+    "datatype": "String",
+    "label": "rollower allowed",
+    "description": "rollower allowed"
+   },
+   {
+    "name": "ROLLOVER_FREQ",
+    "datatype": "Integer",
+    "label": "Rollover Freq",
+    "description": "Rollover Freq"
+   },
+   {
+    "name": "ROLLOWER_CUTOFF_DAY",
+    "datatype": "DateTime",
+    "label": "Rollower Cutoff Day",
+    "description": "Rollower Cutoff Day"
+   },
+   {
+    "name": "CLOSURE_ACCRUAL",
+    "datatype": "Integer",
+    "label": "Closure Accrual",
+    "description": "Closure Accrual"
+   },
+   {
+    "name": "CLS_CHARGE_DAYS_MIN",
+    "datatype": "Integer",
+    "label": "closure charge days min",
+    "description": "closure charge days min"
+   },
+   {
+    "name": "DRAW_PERIOD",
+    "datatype": "Integer",
+    "label": "Draw period",
+    "description": "Draw period"
+   },
+   {
+    "name": "DRAW_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "draw period unit",
+    "description": "draw period unit"
+   },
+   {
+    "name": "REPAY_PERIOD",
+    "datatype": "Integer",
+    "label": "repayment period",
+    "description": "repayment period"
+   },
+   {
+    "name": "REPAY_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "repayment period unit",
+    "description": "repayment period unit"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   },
+   {
+    "name": "NPA_BASED_ON_OVERDUE_DT_REQ",
+    "datatype": "Integer",
+    "label": "NPA Based on Overdue Date Req.",
+    "description": "NPA Based on Overdue Date Req."
+   },
+   {
+    "name": "NPA_BASED_ON_OVERDUE_DT_REVIEW_REQ",
+    "datatype": "Integer",
+    "label": "NPA Based on Overdue Date (Review) Req.",
+    "description": "NPA Based on Overdue Date (Review) Req."
+   },
+   {
+    "name": "NPA_BASED_ON_OVERDUE_DT_COLLEXPIRY_REQ",
+    "datatype": "Integer",
+    "label": "NPA Based on Overdue Date (Collateral Expiry) Req.",
+    "description": "NPA Based on Overdue Date (Collateral Expiry) Req."
+   }
+  ]
+ },
+ {
+  "view": "LOAN_OPERATIONAL_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product name",
+    "description": "Product name"
+   },
+   {
+    "name": "ADVANCE_ALLOWED",
+    "datatype": "String",
+    "label": "Advance Allowed",
+    "description": "Advance Allowed"
+   },
+   {
+    "name": "PERIOD_BETWEEN_TOPUPS_MONTHS",
+    "datatype": "Integer",
+    "label": "Period between tup ups in months",
+    "description": "Period between tup ups in months"
+   },
+   {
+    "name": "RECALL_NOTICE_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Recall notice period Value",
+    "description": "Recall notice period Value"
+   },
+   {
+    "name": "RECALL_NOTICE_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Recall notice period Code",
+    "description": "Recall notice period Code"
+   },
+   {
+    "name": "RECALL_NOTICE_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Recall notice period Unit",
+    "description": "Recall notice period Unit"
+   },
+   {
+    "name": "RECALL_WAIT_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Recall wait period value",
+    "description": "Recall wait period value"
+   },
+   {
+    "name": "RECALL_WAIT_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "recall wait period code",
+    "description": "recall wait period code"
+   },
+   {
+    "name": "RECALL_WAIT_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "recall wait period unit",
+    "description": "recall wait period unit"
+   },
+   {
+    "name": "RETENTION_APPLICABLE",
+    "datatype": "String",
+    "label": "Retention Applicable",
+    "description": "Retention Applicable"
+   },
+   {
+    "name": "MIN_RETENTION_PERCENT",
+    "datatype": "Decimal",
+    "label": "min retention percent",
+    "description": "min retention percent"
+   },
+   {
+    "name": "APPR_FOR_ADVANCE_VAL",
+    "datatype": "Integer",
+    "label": "APPR_FOR_ADVANCE_VAL",
+    "description": "APPR_FOR_ADVANCE_VAL"
+   },
+   {
+    "name": "APPR_FOR_ADVANCE_CODE",
+    "datatype": "Decimal",
+    "label": "APPR_FOR_ADVANCE_CODE",
+    "description": "APPR_FOR_ADVANCE_CODE"
+   },
+   {
+    "name": "SYNDICATION_ALLOWED",
+    "datatype": "String",
+    "label": "Syndication allowed",
+    "description": "Syndication allowed"
+   },
+   {
+    "name": "REFINANCE_ALLOWED",
+    "datatype": "String",
+    "label": "refinance allowed",
+    "description": "refinance allowed"
+   },
+   {
+    "name": "TOP_UP_ALLOWED",
+    "datatype": "String",
+    "label": "top up allowed",
+    "description": "top up allowed"
+   },
+   {
+    "name": "DOWN_PAYMENT_ALLOWED",
+    "datatype": "String",
+    "label": "down payment allowed",
+    "description": "down payment allowed"
+   },
+   {
+    "name": "CHARGE_COLLECTION_PERIODICITY",
+    "datatype": "Integer",
+    "label": "charge collection periodicity",
+    "description": "charge collection periodicity"
+   },
+   {
+    "name": "CHARGE_POSTING",
+    "datatype": "Integer",
+    "label": "charge posting",
+    "description": "charge posting"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "CHARGE_COLLECTION_OPTION_VAL",
+    "datatype": "Integer",
+    "label": "charge collection option value",
+    "description": "charge collection option value"
+   },
+   {
+    "name": "CHARGE_COLLECTION_OPTION_CODE",
+    "datatype": "Decimal",
+    "label": "charge collection option code",
+    "description": "charge collection option code"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_PRECLOSURE_PARAMERTERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product_id",
+    "description": "Product_id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product name",
+    "description": "product name"
+   },
+   {
+    "name": "PRECLOSURE_ALLOWED",
+    "datatype": "String",
+    "label": "preclosure allowed",
+    "description": "Preclosure Allowed"
+   },
+   {
+    "name": "PREPAYMENT_ALLOWED",
+    "datatype": "String",
+    "label": "Prepayment Allowed",
+    "description": "Prepayment Allowed"
+   },
+   {
+    "name": "PREPAYMENT_PERIOD",
+    "datatype": "Integer",
+    "label": "Prepayment Period",
+    "description": "Prepayment Period"
+   },
+   {
+    "name": "PREPAYMENT_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Prepayment Period Unit",
+    "description": "Prepayment Period Unit"
+   },
+   {
+    "name": "PREPAYMENT_APPL_AFTER",
+    "datatype": "Integer",
+    "label": "Prepayment Appl. After",
+    "description": "Prepayment Appl. After"
+   },
+   {
+    "name": "PREPAYMENT_APPL_AFTER_UNIT",
+    "datatype": "Integer",
+    "label": "Prepayment Appl. After unit",
+    "description": "Prepayment Appl. After unit"
+   },
+   {
+    "name": "PRECLLOSURE_APPL_AFTER",
+    "datatype": "Integer",
+    "label": "Precllosure Appl. After",
+    "description": "Precllosure Appl. After"
+   },
+   {
+    "name": "PRECLLOSURE_APPL_AFTER_UNIT",
+    "datatype": "Integer",
+    "label": "Precllosure Appl. After Unit",
+    "description": "Precllosure Appl. After Unit"
+   },
+   {
+    "name": "MAX_PREPAYMENT_BASIS_VAL",
+    "datatype": "Integer",
+    "label": "Max Prepayment Basis Value",
+    "description": "Max Prepayment Basis Value"
+   },
+   {
+    "name": "MAX_PREPAYMENT_BASIS_CODE",
+    "datatype": "Decimal",
+    "label": "Max Prepayment Basis Code",
+    "description": "Max Prepayment Basis Code"
+   },
+   {
+    "name": "MAX_PREPAYMENT_BASIS_UNT",
+    "datatype": "Integer",
+    "label": "Max Prepayment Basis Unt",
+    "description": "Max Prepayment Basis Unt"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   },
+   {
+    "name": "PRE_NOTICE_REQUIRED",
+    "datatype": "String",
+    "label": "Pre-Notice Required",
+    "description": "Pre-Notice Required"
+   },
+   {
+    "name": "CLS_CHARGE_DAYS_MIN",
+    "datatype": "Integer",
+    "label": "Cls. Charge days (Min)",
+    "description": "Cls. Charge days (Min)"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_ROLLOVER_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product name",
+    "description": "product name"
+   },
+   {
+    "name": "ROLLOVER_ALLOWED",
+    "datatype": "String",
+    "label": "Rollover Allowed",
+    "description": "Rollover Allowed"
+   },
+   {
+    "name": "ROLLOVER_PERIOD_VAL",
+    "datatype": "Integer",
+    "label": "Rollover Period Value",
+    "description": "Rollover Period Value"
+   },
+   {
+    "name": "ROLLOVER_PERIOD_CODE",
+    "datatype": "Decimal",
+    "label": "Rollover Period Code",
+    "description": "Rollover Period Code"
+   },
+   {
+    "name": "ROLLOVER_PERIOD_UNIT",
+    "datatype": "Integer",
+    "label": "Rollover Period Unit",
+    "description": "Rollover Period Unit"
+   },
+   {
+    "name": "MAX_NUMBER_OF_ROLLOVERS",
+    "datatype": "Integer",
+    "label": "Max. Number of Rollovers",
+    "description": "Max. Number of Rollovers"
+   },
+   {
+    "name": "PERIOD_BETWEEN_ROLLOVERS_VAL",
+    "datatype": "Integer",
+    "label": "Period Between Rollovers Code",
+    "description": "Period Between Rollovers Code"
+   },
+   {
+    "name": "PERIOD_BETWEEN_ROLLOVERS_CODE",
+    "datatype": "Decimal",
+    "label": "Period Between Rollovers Value",
+    "description": "Period Between Rollovers Value"
+   },
+   {
+    "name": "PERIOD_BETWEEN_ROLLOVERS_UNIT",
+    "datatype": "Integer",
+    "label": "Period Between Rollovers Unit",
+    "description": "Period Between Rollovers Unit"
+   },
+   {
+    "name": "ROLLOVER_CONDITION_VAL",
+    "datatype": "Integer",
+    "label": "Rollover Condition Value",
+    "description": "Rollover Condition Value"
+   },
+   {
+    "name": "ROLLOVER_CONDITION_CODE",
+    "datatype": "String",
+    "label": "Rollover Condition Code",
+    "description": "Rollover Condition Code"
+   },
+   {
+    "name": "ROLLOVER_CONDITION_UNIT",
+    "datatype": "Decimal",
+    "label": "Rollover Condition Unit",
+    "description": "Rollover Condition Unit"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   },
+   {
+    "name": "ROLLOVER_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Rollover Type Value",
+    "description": "Rollover Type Value"
+   },
+   {
+    "name": "ROLLOVER_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Rollover Type Code",
+    "description": "Rollover Type Code"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_SCHEDULE_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT ID",
+    "description": "PRODUCT ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product name",
+    "description": "product Name"
+   },
+   {
+    "name": "AUTO_DEBIT_OPTION_VAL",
+    "datatype": "Integer",
+    "label": "Auto Debit Option Value",
+    "description": "Auto Debit Option Value"
+   },
+   {
+    "name": "AUTO_DEBIT_OPTION_CODE",
+    "datatype": "Decimal",
+    "label": "Auto Debit Option Code",
+    "description": "Auto Debit Option Code"
+   },
+   {
+    "name": "REPAYMENT_CHASE_DAYS",
+    "datatype": "Integer",
+    "label": "Repayment Chase Days",
+    "description": "Repayment Chase Days"
+   },
+   {
+    "name": "MAX_SKIP_PER_TRANSACTION",
+    "datatype": "Integer",
+    "label": "Max Skip per transaction",
+    "description": "Max Skip per transaction"
+   },
+   {
+    "name": "MAX_SKIP_PER_ACCOUNT",
+    "datatype": "Integer",
+    "label": "Max Skip Per Account",
+    "description": "Max Skip Per Account"
+   },
+   {
+    "name": "HOLIDAY_DEBT_METHOD",
+    "datatype": "String",
+    "label": "Holiday Debt Method",
+    "description": "Holiday Debt Method"
+   },
+   {
+    "name": "HOLIDAY_MOVEMENT_METHOD_VAL",
+    "datatype": "Integer",
+    "label": "Holiday Movement Method Value",
+    "description": "Holiday Movement Method Value"
+   },
+   {
+    "name": "HOLIDAY_MOVEMENT_METHOD_CODE",
+    "datatype": "String",
+    "label": "Holiday Movement Method Code",
+    "description": "Holiday Movement Method Code"
+   },
+   {
+    "name": "PART_RECOVERY_FLAG",
+    "datatype": "String",
+    "label": "Part Recovery Flag",
+    "description": "Part Recovery Flag"
+   },
+   {
+    "name": "REGENERATION_BALANCE_VAL",
+    "datatype": "Integer",
+    "label": "Regeneration Balance Value",
+    "description": "Regeneration Balance Value"
+   },
+   {
+    "name": "REGENERATION_BALANCE_CODE",
+    "datatype": "Decimal",
+    "label": "Regeneration Balance Code",
+    "description": "Regeneration Balance Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "SETTLEMENT_IN_DIFFERENT_CURRENCY_ALLOWED",
+    "datatype": "String",
+    "label": "Settlement in different currency allowed",
+    "description": "Settlement in different currency allowed"
+   }
+  ]
+ },
+ {
+  "view": "LOAN_SUBSIDY_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "SUBSIDY_COMPONENT_VAL",
+   "SUBSIDY_PROGRAM_VAL",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product Name",
+    "description": "product Name"
+   },
+   {
+    "name": "SUBSIDY_APPLICABLE",
+    "datatype": "String",
+    "label": "Subsidy Applicable",
+    "description": "Subsidy Applicable"
+   },
+   {
+    "name": "SUBSIDY_COMPONENT_VAL",
+    "datatype": "Integer",
+    "label": "Subsidy Component Value",
+    "description": "Subsidy Component Value"
+   },
+   {
+    "name": "SUBSIDY_COMPONENT_CODE",
+    "datatype": "Decimal",
+    "label": "Subsidy Component Code",
+    "description": "Subsidy Component Code"
+   },
+   {
+    "name": "SUBSIDY_PROGRAM_VAL",
+    "datatype": "Integer",
+    "label": "Subsidy Program Value",
+    "description": "Subsidy Program Value"
+   },
+   {
+    "name": "SUBSIDY_PROGRAM_CODE",
+    "datatype": "Decimal",
+    "label": "Subsidy Program Code",
+    "description": "Subsidy Program Code"
+   },
+   {
+    "name": "SUBSIDY_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Subsidy Type",
+    "description": "Subsidy Type"
+   },
+   {
+    "name": "SUBSIDY_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Subsidy Type",
+    "description": "Subsidy Type"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "SUBSIDY_PERCENT",
+    "datatype": "Decimal",
+    "label": "Subsidy percent",
+    "description": "Subsidy percent"
+   }
+  ]
+ },
+ {
+  "view": "NPA_PARAMETERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "REPAYMENT_APPROPRIATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Repayment Appropriation Type Value",
+    "description": "Repayment Appropriation Type Value"
+   },
+   {
+    "name": "REPAYMENT_APPROPRIATION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Repayment Appropriation Type Code",
+    "description": "Repayment Appropriation Type Code"
+   },
+   {
+    "name": "REPAYMENT_APPROPRIATION",
+    "datatype": "Integer",
+    "label": "Repayment Appropriation",
+    "description": "Repayment Appropriation"
+   },
+   {
+    "name": "REVERSAL_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Reversal Type value",
+    "description": "Reversal Type value"
+   },
+   {
+    "name": "REVERSAL_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Reversal Type Code",
+    "description": "Reversal Type Code"
+   },
+   {
+    "name": "NPA_OVERDUE_BALANCE",
+    "datatype": "Integer",
+    "label": "NPA Overdue Balance",
+    "description": "NPA Overdue Balance"
+   },
+   {
+    "name": "NPA_TOLERANCE_CURRENCY",
+    "datatype": "String",
+    "label": "NPA Tolerance Currency",
+    "description": "NPA Tolerance Currency"
+   },
+   {
+    "name": "NPA_TOLERANCE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "NPA Tolerance Amount",
+    "description": "NPA Tolerance Amount"
+   },
+   {
+    "name": "DEFFERED_PROFIT_PROVISION",
+    "datatype": "Integer",
+    "label": "Deffered Profit Provision",
+    "description": "Deffered Profit Provision"
+   },
+   {
+    "name": "NPA_TOLERANCE_TYPE",
+    "datatype": "Integer",
+    "label": "NPA Tolerance Type",
+    "description": "NPA Tolerance Type"
+   },
+   {
+    "name": "NPA_HOLIDAY_APPLICABLE",
+    "datatype": "String",
+    "label": "NPA Holiday Applicable",
+    "description": "NPA Holiday Applicable"
+   },
+   {
+    "name": "NPA_HOLIDAY_FROM",
+    "datatype": "DateTime",
+    "label": "NPA Holiday from",
+    "description": "NPA Holiday from"
+   },
+   {
+    "name": "NPA_HOLIDAY_TILL",
+    "datatype": "DateTime",
+    "label": "NPA Holiday Till",
+    "description": "NPA Holiday Till"
+   },
+   {
+    "name": "STGNT_THAN_PRD_VAL",
+    "datatype": "Integer",
+    "label": "NPA Period code Value",
+    "description": "NPA Period code Value"
+   },
+   {
+    "name": "STGNT_THAN_PRD_CODE",
+    "datatype": "Decimal",
+    "label": "NPA Period code",
+    "description": "NPA Period code"
+   },
+   {
+    "name": "STGNT_THAN_PRD_UNIT",
+    "datatype": "Integer",
+    "label": "NPA Period unit",
+    "description": "NPA Period unit"
+   },
+   {
+    "name": "PROVISION_PERCENT_SECURED",
+    "datatype": "Decimal",
+    "label": "Provision % Secured",
+    "description": "Provision % Secured"
+   },
+   {
+    "name": "PROVISION_PERSENT_UNSECURED",
+    "datatype": "Decimal",
+    "label": "Provision % Unsecured",
+    "description": "Provision % Unsecured"
+   },
+   {
+    "name": "NPA_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "NPA Status Value",
+    "description": "NPA Status Value"
+   },
+   {
+    "name": "NPA_STATUS_CODE",
+    "datatype": "Decimal",
+    "label": "NPA Status Code",
+    "description": "NPA Status Code"
+   },
+   {
+    "name": "RESTRICTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Restriction Type Value",
+    "description": "Restriction Type Value"
+   },
+   {
+    "name": "RESTRICTION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Restriction Type Code",
+    "description": "Restriction Type Code"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Valid From"
+   },
+   {
+    "name": "VALID_TILL",
+    "datatype": "DateTime",
+    "label": "Valid Till",
+    "description": "Valid Till"
+   },
+   {
+    "name": "PRVSN_SEQID",
+    "datatype": "Integer",
+    "label": "Provision Sequence id",
+    "description": "Provision Sequence id"
+   },
+   {
+    "name": "NPA_PRD_ABOVE_DYS",
+    "datatype": "Integer",
+    "label": "NPA Period above days",
+    "description": "NPA Period above days"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "Remarks",
+    "description": "Remarks"
+   }
+  ]
+ },
+ {
+  "view": "PENALTY_GRACE_DAYS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "GRACE_PENAL_SEQ_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "PRODUCT_ID",
+    "description": "PRODUCT_ID"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product Name",
+    "description": "product Name"
+   },
+   {
+    "name": "TENOR_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Tenor Type Value",
+    "description": "Tenor Type Value"
+   },
+   {
+    "name": "TENOR_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Tenor Type Code",
+    "description": "Tenor Type Code"
+   },
+   {
+    "name": "TENOR_VALUE",
+    "datatype": "Integer",
+    "label": "Tenor Value",
+    "description": "Tenor Value"
+   },
+   {
+    "name": "TENOR_VALUE_UNIT_VAL",
+    "datatype": "Integer",
+    "label": "Tenor Value Unit Value",
+    "description": "Tenor Value Unit Value"
+   },
+   {
+    "name": "TENOR_VALUE_UNIT_CODE",
+    "datatype": "Decimal",
+    "label": "Tenor Value Unit code",
+    "description": "Tenor Value Unit code"
+   },
+   {
+    "name": "GRACE_PENAL_SEQ_ID",
+    "datatype": "Integer",
+    "label": "Grace penal sequency id",
+    "description": "Grace penal sequency id"
+   },
+   {
+    "name": "GRACE_DAYS",
+    "datatype": "Integer",
+    "label": "Grace Days",
+    "description": "Grace Days"
+   }
+  ]
+ },
+ {
+  "view": "PRODUCT_ACCESS_CHANNELS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "AVAILABLE_CHANNEL_VAL"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "AVAILABLE_CHANNEL_VAL",
+    "datatype": "Integer",
+    "label": "Available channel value",
+    "description": "Available channel value"
+   },
+   {
+    "name": "AVAILABLE_CHANNEL_CODE",
+    "datatype": "Decimal",
+    "label": "Available channel code",
+    "description": "Available channel code"
+   },
+   {
+    "name": "ACCOUNT_LEVEL_OVERRIDE_ALLOWED",
+    "datatype": "String",
+    "label": "Account Level Override Allowed",
+    "description": "Account Level Override Allowed"
+   },
+   {
+    "name": "ACCESS_ALLOWED_VAL",
+    "datatype": "Integer",
+    "label": "Access Allowed Value",
+    "description": "Access Allowed Value"
+   },
+   {
+    "name": "ACCESS_ALLOWED_CODE",
+    "datatype": "Decimal",
+    "label": "Access Allowed Code",
+    "description": "Access Allowed Code"
+   },
+   {
+    "name": "TRANSACTION_VALIDATION_VAL",
+    "datatype": "Integer",
+    "label": "Transaction Validation Value",
+    "description": "Transaction Validation Value"
+   },
+   {
+    "name": "TRANSACTION_VALIDATION_CODE",
+    "datatype": "Decimal",
+    "label": "Transaction Validation Code",
+    "description": "Transaction Validation Code"
+   }
+  ]
+ },
+ {
+  "view": "PRODUCT_CURRENCY_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "CURRENCY",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product Id",
+    "description": "Product Id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product Name",
+    "description": "product Name"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The transaction currency for which this settlement instruction is applicable"
+   },
+   {
+    "name": "MINIMUM_BALANCE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Minimum Balance Amount",
+    "description": "Enter the Minimum Balance to be maintained in the specified currency account."
+   },
+   {
+    "name": "THRESHOLD_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Threshold Amount",
+    "description": "The threshold debit amount. This field is applicable when the interest category is 'Debit'."
+   },
+   {
+    "name": "AUTO_OPEN",
+    "datatype": "String",
+    "label": "Auto Open",
+    "description": "Select the Auto Open check box if you want the account to be automatically opened for the specified currency in the Account Management module when the money market deals are authorised. This should work only when Multi-Currency permisssible is marked as 'Yes'"
+   },
+   {
+    "name": "INTEREST_ACCRUAL_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Interest Accrual Frequency Value",
+    "description": "Interest Accrual Frequency Value"
+   },
+   {
+    "name": "INTEREST_ACCRUAL_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Accrual Frequency Code",
+    "description": "Interest Accrual Frequency Code"
+   },
+   {
+    "name": "NEXT_ACCRUAL_DATE",
+    "datatype": "DateTime",
+    "label": "Next Accrual Date",
+    "description": "The first interest accrual will be done on this date."
+   },
+   {
+    "name": "WITHDRAWAL_PERIOD",
+    "datatype": "Integer",
+    "label": "Withdrawal period",
+    "description": "The notice period to be given for withdrawal of cash from the account."
+   },
+   {
+    "name": "WITHDRAWAL_PERIOD_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Withdrawal Period Frequency Value",
+    "description": "Withdrawal Period Frequency Value"
+   },
+   {
+    "name": "WITHDRAWAL_PERIOD_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Withdrawal Period Frequency Code",
+    "description": "Withdrawal Period Frequency Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "The entity of the instrument."
+   },
+   {
+    "name": "VALID_TILL",
+    "datatype": "DateTime",
+    "label": "Valid Till",
+    "description": "The date till which the card is valid"
+   },
+   {
+    "name": "BILLING_PERIOD_FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "Billing Period frequency Value",
+    "description": "Billing Period frequency Value"
+   },
+   {
+    "name": "BILLING_PERIOD_FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "Billing Period frequency Code",
+    "description": "Billing Period frequency Code"
+   },
+   {
+    "name": "THRESHHOLD_CURRENCY",
+    "datatype": "String",
+    "label": "Threshhold currency",
+    "description": "Threshhold currency"
+   },
+   {
+    "name": "INTEREST_FRACTION_VAL",
+    "datatype": "Integer",
+    "label": "Interest Fraction Value",
+    "description": "Interest Fraction Value"
+   },
+   {
+    "name": "INTEREST_FRACTION_CODE",
+    "datatype": "Decimal",
+    "label": "Interest Fraction Code",
+    "description": "Interest Fraction Code"
+   },
+   {
+    "name": "MIN_INITIAL_DEPOSIT",
+    "datatype": "Decimal",
+    "label": "Min Initial Deposit",
+    "description": "Min Initial Deposit"
+   },
+   {
+    "name": "CLOSURE_THRESHHOLD_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Closure Threshhold Amount",
+    "description": "Closure Threshhold Amount"
+   }
+  ]
+ },
+ {
+  "view": "PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "PRODUCT_TYPE_ACCOUNT_VAL"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "product Id",
+    "description": "product Id"
+   },
+   {
+    "name": "PRODUCT_TYPE_ACCOUNT_VAL",
+    "datatype": "Integer",
+    "label": "PRODUCT TYPE Value",
+    "description": "PRODUCT TYPE Value"
+   },
+   {
+    "name": "PRODUCT_TYPE_ACCOUNT_CODE",
+    "datatype": "Decimal",
+    "label": "PRODUCT TYPE Code",
+    "description": "PRODUCT TYPE Code"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   }
+  ]
+ },
+ {
+  "view": "PRODUCT_DEFINITION_ACCOUNT_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "ACNT_USG_VAL"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product _id",
+    "description": "Product _id"
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product Name",
+    "description": "product Name"
+   },
+   {
+    "name": "ACNT_USG_VAL",
+    "datatype": "Integer",
+    "label": "accounting usage Value",
+    "description": "accounting usage Value"
+   },
+   {
+    "name": "ACNT_USG_CODE",
+    "datatype": "Decimal",
+    "label": "accounting usage Code",
+    "description": "accounting usage Code"
+   }
+  ]
+ },
+ {
+  "view": "PRODUCT_DEFINITION_BP_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "SEQ_ID",
+   "BP_CATEGORY_VAL",
+   "MARKET_SEGMENT_VAL",
+   "CUSTOMER_GROUP_VAL"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product Name",
+    "description": "Product Name"
+   },
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product Id",
+    "description": "Product Id"
+   },
+   {
+    "name": "SEQ_ID",
+    "datatype": "Integer",
+    "label": "SEQ_ID",
+    "description": "SEQ_ID"
+   },
+   {
+    "name": "BP_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "BP Category Value",
+    "description": "BP Category Value"
+   },
+   {
+    "name": "BP_CATEGORY_CODE",
+    "datatype": "Decimal",
+    "label": "BP Category Code",
+    "description": "BP Category Code"
+   },
+   {
+    "name": "BP_SUB_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "Bp Sub category Value",
+    "description": "Bp Sub category Value"
+   },
+   {
+    "name": "BP_SUB_CATEGORY_CODE",
+    "datatype": "Decimal",
+    "label": "Bp Sub category Code",
+    "description": "Bp Sub category Code"
+   },
+   {
+    "name": "MARKET_SEGMENT_VAL",
+    "datatype": "Integer",
+    "label": "Market Segment Value",
+    "description": "Market Segment Value"
+   },
+   {
+    "name": "MARKET_SEGMENT_CODE",
+    "datatype": "Decimal",
+    "label": "Market Segment",
+    "description": "Market Segment"
+   },
+   {
+    "name": "CUSTOMER_GROUP_VAL",
+    "datatype": "Integer",
+    "label": "customer group Value",
+    "description": "customer group Value"
+   },
+   {
+    "name": "CUSTOMER_GROUP_CODE",
+    "datatype": "Decimal",
+    "label": "customer group Code",
+    "description": "customer group Code"
+   }
+  ]
+ },
+ {
+  "view": "TRANSACTION_COUNTERS_VIEW",
+  "primary_key": [
+   "PRODUCT_ID",
+   "SEQ_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product ID",
+    "description": "The number of counters defined for the counter type e.g. count of the savings withdrawal allowed."
+   },
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "product Name",
+    "description": "product Name"
+   },
+   {
+    "name": "SEQ_ID",
+    "datatype": "Integer",
+    "label": "SEQ_ID",
+    "description": "This field  indicate the types of counters or limits that is tracked for the account under this financial instrument."
+   },
+   {
+    "name": "COUNTER_TYPE_VAL",
+    "datatype": "String",
+    "label": "Counter Type Value",
+    "description": "Counter Type Value"
+   },
+   {
+    "name": "COUNTER_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Counter Type Code",
+    "description": "Counter Type Code"
+   },
+   {
+    "name": "CURRENCY",
+    "datatype": "String",
+    "label": "Currency",
+    "description": "The Level Type will indicate if the Counters being set will be maintained at Customer Level or Account level"
+   },
+   {
+    "name": "LEVEL_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Level Type Value",
+    "description": "Level Type Value"
+   },
+   {
+    "name": "LEVEL_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Level Type Code",
+    "description": "Level Type Code"
+   },
+   {
+    "name": "CUSTOMER_SEGMENT",
+    "datatype": "Integer",
+    "label": "Customer Segment",
+    "description": "The Domicile  for which the counter type properties are applicable."
+   },
+   {
+    "name": "DOMICILE",
+    "datatype": "String",
+    "label": "Domicile",
+    "description": "The product id for which the counter type properties are applicable. The product id should be linked to the instrument level prior to this setup."
+   },
+   {
+    "name": "COUNT_LIMIT",
+    "datatype": "Decimal",
+    "label": "Count Limit",
+    "description": "Specify the amount limit which is applicable to the defined counter type. This limit is applicable when the counter type is Saving Withdrawal, Security Limit or Cash Withdrawal."
+   },
+   {
+    "name": "AMOUNT_LIMIT",
+    "datatype": "Decimal",
+    "label": "Amount limit",
+    "description": "The Period for which the Counter attributes are applicable. The Period will be maintained at the Financial Instrument level and cannot be overridden at the Account or Customer level."
+   },
+   {
+    "name": "PERIOD",
+    "datatype": "Integer",
+    "label": "Period",
+    "description": "The Frequency for which the counter attributes is applicable. The Frequency will be maintained at the Financial Instrument level and cannot be overridden at the Account or Customer level."
+   },
+   {
+    "name": "FREQUENCY_VAL",
+    "datatype": "Integer",
+    "label": "frequency Value",
+    "description": "frequency Value"
+   },
+   {
+    "name": "FREQUENCY_CODE",
+    "datatype": "Decimal",
+    "label": "frequency Code",
+    "description": "frequency Code"
+   },
+   {
+    "name": "RESTRICT_OVERRIDE_VAL",
+    "datatype": "Integer",
+    "label": "Restrict Override Value",
+    "description": "Restrict Override Value"
+   },
+   {
+    "name": "RESTRICT_OVERRIDE_CODE",
+    "datatype": "Decimal",
+    "label": "Restrict Override Code",
+    "description": "Restrict Override Code"
+   },
+   {
+    "name": "OVERRIDE_PROPG_FLAG",
+    "datatype": "String",
+    "label": "Override Propg Flag",
+    "description": "The Flag \"Yes\" indicates that the current counter limit or amount can be reset at the individual account level."
+   },
+   {
+    "name": "UTILIZATION_RESET",
+    "datatype": "String",
+    "label": "Utilization Reset",
+    "description": "Utilization Reset"
+   },
+   {
+    "name": "ALERT_LIMIT",
+    "datatype": "Decimal",
+    "label": "Alert limit %",
+    "description": "Alert is defined as a percentage exceeding which an alert can be generated in the system, applicable when the counter type is Saving Withdrawal"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "The date from which the counter type is applicable"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity",
+    "description": "Entity of the instrument property"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "status Value",
+    "description": "status Value"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Decimal",
+    "label": "status Code",
+    "description": "status Code"
+   },
+   {
+    "name": "CHARGES_APPLICABLE",
+    "datatype": "String",
+    "label": "Charges Applicable",
+    "description": "Charges Applicable"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Transaction Type Value",
+    "description": "Transaction Type Value"
+   },
+   {
+    "name": "TRANSACTION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Transaction Type Code",
+    "description": "Transaction Type Code"
+   },
+   {
+    "name": "DIRECTION_VAL",
+    "datatype": "Integer",
+    "label": "direction Value",
+    "description": "direction Value"
+   },
+   {
+    "name": "DIRECTION_CODE",
+    "datatype": "Decimal",
+    "label": "direction Code",
+    "description": "direction Code"
+   },
+   {
+    "name": "SOURCE_CHANNEL_VAL",
+    "datatype": "Integer",
+    "label": "Source Channel Value",
+    "description": "Source Channel Value"
+   },
+   {
+    "name": "SOURCE_CHANNEL_CODE",
+    "datatype": "Decimal",
+    "label": "Source Channel Code",
+    "description": "Source Channel Code"
+   }
+  ]
+ },
+ {
+  "view": "USER_DEFINED_DATA_VIEW",
+  "primary_key": [
+   "PRODUCT_ID"
+  ],
+  "joins_to": [
+   "PRODUCT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product id",
+    "description": "Product id"
+   }
+  ]
+ }
+]

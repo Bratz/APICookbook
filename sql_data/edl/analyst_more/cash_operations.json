@@ -1,0 +1,303 @@
+{
+  "CASH_EXCESS_VIEW": {
+    "use_when": "Use this view for the cash held at a branch on a date compared with the branch cash limit: cash, ATM cash, total cash, limit and variance. One row for each bank entity, branch and date. It is not for the cash of a cash operations unit (use COU_CASH_POSITION_VIEW).",
+    "synonyms": [
+      "branch cash excess",
+      "cash limit variance",
+      "branch cash balance",
+      "cash over limit"
+    ],
+    "fields": {
+      "MU_LIMIT": {
+        "synonyms": [
+          "branch cash limit"
+        ]
+      },
+      "VAR_AMT": {
+        "synonyms": [
+          "excess cash",
+          "variance"
+        ]
+      },
+      "TOT_CASH": {
+        "synonyms": [
+          "total cash"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "DATE_1 is the balance date; no currency column is given, so the currency of the amounts is not clear."
+    ]
+  },
+  "CASH_OPERATIONS_UNIT_VIEW": {
+    "use_when": "Use this view for the cash operations units (COU) of a branch: name, status, activation and deactivation dates and the approval threshold. One row for each COU id. It is not for the cash balance of a unit (use COU_CASH_POSITION_VIEW).",
+    "synonyms": [
+      "cash operations unit",
+      "cou",
+      "cash counter unit",
+      "cou master"
+    ],
+    "fields": {
+      "REMARKS": {
+        "pii": true
+      },
+      "COU_ID": {
+        "synonyms": [
+          "unit id"
+        ]
+      },
+      "REQUIRED_THRESHOLD_LIMIT": {
+        "synonyms": [
+          "approval limit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "COU is not spelled out in the input.",
+      "DEACTIVATION_DATE is probably filled only for inactive units; a filter is possible."
+    ]
+  },
+  "CASH_ORDER_BULK_DEPOSIT_MASTER_VIEW": {
+    "use_when": "Use this view for the header of a bulk cash deposit order: status, dates, channel, amounts, charge and the users who created, verified and authorised it. One row for each position id, position type and entity. It is not for the single deposit lines (use CASH_ORDER_BULK_DEPOSIT_TXN_VIEW).",
+    "synonyms": [
+      "bulk cash deposit",
+      "bulk deposit order",
+      "cash deposit header",
+      "cash order"
+    ],
+    "fields": {
+      "REMARKS": {
+        "pii": true
+      },
+      "CREATED_BY": {
+        "pii": true
+      },
+      "VERIFIED_BY": {
+        "pii": true
+      },
+      "AUTHORIZED_BY": {
+        "pii": true
+      },
+      "DM_USERID": {
+        "pii": true
+      },
+      "TXN_AMOUNT": {
+        "synonyms": [
+          "deposit amount"
+        ]
+      },
+      "CHRG_AMOUNT": {
+        "synonyms": [
+          "charge"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CREATED_BY, VERIFIED_BY and AUTHORIZED_BY may be user logins and are marked as personal data to be safe.",
+      "REVERSAL_FLAG probably marks reversed orders; a filter is possible, an analyst must decide."
+    ]
+  },
+  "CASH_ORDER_BULK_DEPOSIT_TXN_VIEW": {
+    "use_when": "Use this view for the single lines of a bulk cash deposit: account, customer, deposit amount, debit or credit, dates and event status. One row for each position id, position type, entity and sequence id. It is not for the order header (use CASH_ORDER_BULK_DEPOSIT_MASTER_VIEW).",
+    "synonyms": [
+      "bulk deposit lines",
+      "bulk cash deposit detail",
+      "cash deposit entries"
+    ],
+    "fields": {
+      "STATEMENT_NARRATIVE": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "DM_USERID": {
+        "pii": true
+      },
+      "DEPOSIT_AMOUNT": {
+        "synonyms": [
+          "amount deposited"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has ACCOUNT_NUMBER and ACCOUNT_POS_NUMBER; the input does not say how they differ.",
+      "Failed or reversed lines may be in the view; EVENT_STATUS is probably the filter."
+    ]
+  },
+  "CASH_REQUEST_DETAILS_VIEW": {
+    "use_when": "Use this view for the requests for cash between units: requested and allocated amount, currency, requester, allocator, units, status and time. One row for each request number. It is not for the cash balance of a unit (use COU_CASH_POSITION_VIEW).",
+    "synonyms": [
+      "cash request",
+      "cash allocation",
+      "vault cash request",
+      "cash transfer request"
+    ],
+    "fields": {
+      "ALLOCATOR": {
+        "pii": true
+      },
+      "REQUESTER": {
+        "pii": true
+      },
+      "REQUESTED_AMOUNT": {
+        "synonyms": [
+          "amount asked"
+        ]
+      },
+      "ALLOCATED_AMOUNT": {
+        "synonyms": [
+          "amount given"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The labels of TRANSACTION_TYPE_CODE and TRANSACTION_TYPE_VAL are swapped in the input.",
+      "ALLOCATOR and REQUESTER may be names of bank users; they are marked as personal data to be safe."
+    ]
+  },
+  "COU_CASH_DRAWER_DETAILS_VIEW": {
+    "use_when": "Use this view for the cash drawers of tellers: desk type, counter, status and the last opened and closed date. One row for each desk type, entity, branch and user id. It is not for the teller names (use COU_TELLER_DETAILS_VIEW).",
+    "synonyms": [
+      "cash drawer",
+      "teller drawer",
+      "counter status",
+      "drawer open and close"
+    ],
+    "fields": {
+      "USER_ID": {
+        "pii": true
+      },
+      "LAST_OPEN_DATE": {
+        "synonyms": [
+          "last opened"
+        ]
+      },
+      "LAST_CLOSED_DATE": {
+        "synonyms": [
+          "last closed"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The labels say ENTITY_ID is the COU id and BRANCH_CODE is the MU id; this does not match the other views, so an analyst should check.",
+      "USER_ID is marked as personal data because it is probably a teller login."
+    ]
+  },
+  "COU_CASH_POSITION_VIEW": {
+    "use_when": "Use this view for the cash balance of a cash operations unit on a date, by balance type and currency. One row for each balance date, balance type, COU, currency and entity. It is not for the split into notes and coins (use COU_DENOMINATION_DTLS_VIEW).",
+    "synonyms": [
+      "cash position",
+      "cou cash balance",
+      "teller cash balance",
+      "vault cash balance"
+    ],
+    "fields": {
+      "BALANCE_AMOUNT": {
+        "synonyms": [
+          "cash balance"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of BALANCE_TYP_VAL are not given in the input."
+    ]
+  },
+  "COU_DENOMINATION_DTLS_VIEW": {
+    "use_when": "Use this view for the split of cash in a cash operations unit by denomination: units and amount for each note or coin type, series and sub type. One row for each balance type, COU, currency, denomination, date, entity, series and sub type. It is not for the total cash balance (use COU_CASH_POSITION_VIEW).",
+    "synonyms": [
+      "denomination",
+      "notes and coins",
+      "cash denomination",
+      "currency notes count"
+    ],
+    "fields": {
+      "DENOMINATION_UNITS": {
+        "synonyms": [
+          "number of notes"
+        ]
+      },
+      "DENOMINATION_AMOUT": {
+        "synonyms": [
+          "denomination value"
+        ]
+      },
+      "CURRENCY_NOMONIATION": {
+        "synonyms": [
+          "note value"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The label of COU_ID says branch number; this may be a copy error.",
+      "DENOMINATION_AMOUT is spelled without N in the view.",
+      "It is not clear whether DENOMINATION_AMOUT is the value of one note or the total for the units."
+    ]
+  },
+  "COU_TELLER_DETAILS_VIEW": {
+    "use_when": "Use this view for the tellers of a cash operations unit: teller id, names, status, and the unit name, status and activation date. One row for each COU and teller. It is not for teller limits (use COU_TELLER_LIMIT_DETAILS_VIEW).",
+    "synonyms": [
+      "teller details",
+      "teller list",
+      "tellers of a unit",
+      "cou tellers"
+    ],
+    "fields": {
+      "TELLER_ID": {
+        "pii": true,
+        "synonyms": [
+          "teller login"
+        ]
+      },
+      "TELLER_NAME": {
+        "pii": true
+      },
+      "TELLER_FIRST_NAME": {
+        "pii": true
+      },
+      "TELLER_MIDDLE_NAME": {
+        "pii": true
+      },
+      "TELLER_LAST_NAME": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      }
+    },
+    "notes_for_analyst": [
+      "TELLER_ID is marked as personal data because it is probably a login name."
+    ]
+  },
+  "COU_TELLER_LIMIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the cash limits of a teller: limit type, currency, minimum and maximum, product and the dates from which and until which they hold. One row for each currency, limit type, user and product. It is not for teller names (use COU_TELLER_DETAILS_VIEW).",
+    "synonyms": [
+      "teller limit",
+      "teller cash limit",
+      "teller maximum",
+      "teller minimum"
+    ],
+    "fields": {
+      "USER_ID": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "MAX_LIMIT": {
+        "synonyms": [
+          "maximum limit"
+        ]
+      },
+      "MIN_LIMIT": {
+        "synonyms": [
+          "minimum limit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "FROM_DATE and TO_DATE are in the view but not in the key, so old limits may be present; a filter on dates and status is possible.",
+      "USER_ID is marked as personal data because it is probably a teller login."
+    ]
+  }
+}

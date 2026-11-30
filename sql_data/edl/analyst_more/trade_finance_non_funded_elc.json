@@ -1,0 +1,779 @@
+{
+  "ELC_AMED_DETAILS_VIEW": {
+    "use_when": "Use this view for the amendments of an export letter of credit: new amount, new expiry date, new applicant and bank details, tolerance, confirmation and the accept or reject result. One row for each amendment event (TRANSACTION_ID, TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for the original letter of credit (use ELC_DETAILS_VIEW) and not for amended shipment terms (use ELC_AMED_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "LC amendment",
+      "amended LC",
+      "LC changes",
+      "amendment details"
+    ],
+    "fields": {
+      "BEN_NEW_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "BEN_NEW_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "BEN_NEW_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "APPLICANT_NAME": {
+        "pii": true
+      },
+      "APP_NEW_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "APP_NEW_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "APP_NEW_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "BENEFECIARY_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "NEW_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "NEW_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "NEW_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "NEW_NARRATIVE": {
+        "pii": true
+      },
+      "ACCEPT_REJECT_REASON": {
+        "pii": true
+      },
+      "NEW_LC_AMOUNT": {
+        "synonyms": [
+          "amended amount"
+        ]
+      },
+      "NEW_EXPIRY_DATE": {
+        "synonyms": [
+          "amended expiry"
+        ]
+      },
+      "AMENDMENT_NUMBER": {
+        "synonyms": [
+          "amendment no"
+        ]
+      },
+      "AMENDMENT_DATE": {
+        "synonyms": [
+          "date of amendment"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has two sets of beneficiary columns, BENEFECIARY_ID and BENEFECIARY_NAME (labelled 'Customer') and BENEFICIARY_ID and BENEFICIARY_NAME; an analyst must say how they differ.",
+      "LC_CURRENCY is labelled 'LC Amount in Domestic Currency' and ELC_CRNCY_32B is the ELC currency; the meaning of LC_CURRENCY is unclear.",
+      "DOCUMENTARY_CREDIT_NO and LC_REFERENCE_INTERNAL have the same label; the input does not say how they differ."
+    ]
+  },
+  "ELC_AMED_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents listed in an amendment of an export letter of credit: document name and reference number. One row for each document of an amendment event (DOCUMENT_ID and EVENT_LEG_ID). It is not for the documents of the original letter of credit (use ELC_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "amendment documents",
+      "amended LC documents"
+    ],
+    "fields": {
+      "DOCUMENT_NAME": {
+        "synonyms": [
+          "document submitted"
+        ]
+      }
+    }
+  },
+  "ELC_AMED_DRAFT_DETAILS_VIEW": {
+    "use_when": "Use this view for the draft and payment terms of an export letter of credit amendment: available with bank, available by, tenor, drawee, confirmation instructions and mode of payment. One row for each transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL). It is not for the draft of a bill (use ELC_BILL_DRAFT_DETAILS_VIEW).",
+    "synonyms": [
+      "amendment draft terms",
+      "LC amendment payment terms",
+      "available with bank"
+    ],
+    "fields": {
+      "TENOR_TYPE": {
+        "synonyms": [
+          "draft at",
+          "tenor"
+        ]
+      },
+      "DRAWEE_42A": {
+        "synonyms": [
+          "drawee"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no EVENT_LEG_ID, so if one transaction has several amendment events the view may hold only one row for them; an analyst must confirm."
+    ]
+  },
+  "ELC_AMED_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment and insurance terms that an amendment of an export letter of credit has revised: shipment date, ports, goods, partial shipment and insurance. One row for each amendment event (TRANSACTION_ID, TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for the original shipment terms (use ELC_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "revised shipment terms",
+      "amended shipment",
+      "amendment shipment details"
+    ],
+    "fields": {
+      "REVISED_LATEST_SHIPMENT_DATE": {
+        "synonyms": [
+          "new latest shipment date"
+        ]
+      },
+      "REVISED_GOODS_DESCRIPTION": {
+        "synonyms": [
+          "new goods description"
+        ]
+      }
+    }
+  },
+  "ELC_BILL_AMEND_DETAILS_VIEW": {
+    "use_when": "Use this view for the amendment of a bill under an export letter of credit: new bill amount, new maturity date, new ports, amount increased or decreased, and draft details. One row for each bill amendment event (EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for the bill documents (use ELC_BILL_DOCUMENT_DETAILS_VIEW) and not for the amendment of the letter of credit itself (use ELC_AMED_DETAILS_VIEW).",
+    "synonyms": [
+      "bill amendment",
+      "amended bill",
+      "export bill change"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "APPLICANT_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "NEW_BILL_AMOUNT": {
+        "synonyms": [
+          "amended bill amount"
+        ]
+      },
+      "NEW_MATURITY_DATE": {
+        "synonyms": [
+          "new due date"
+        ]
+      },
+      "EBL_REFERENCE_EXTERNAL": {
+        "synonyms": [
+          "bill reference"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "TRANSACTION_ID and EBILL_TRANSACTION_ID both appear, but only the EBILL columns are in the key; an analyst must say which id joins to which view.",
+      "The columns DATE and CURRENCY are only labelled 'Date' and 'Currency'; what date and whose currency is not said."
+    ]
+  },
+  "ELC_BILL_AMEND_DOC_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents listed when a bill under an export letter of credit is amended: received or not, number of originals and copies, and a description. One row for each document of a bill amendment (DOCUMENT_ID and EBILL_TRANSACTION_ID). It is not for the documents of a bill that is not amended (use ELC_BILL_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill amendment documents",
+      "amended bill documents"
+    ],
+    "fields": {
+      "DOCUMENT_RECEIVED": {
+        "synonyms": [
+          "document received"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no event leg id, so several amendments of one bill may be hard to tell apart; an analyst must confirm."
+    ]
+  },
+  "ELC_BILL_CRYST_MASTER_VIEW": {
+    "use_when": "Use this view for the crystallization of an export bill: crystallized amount, outstanding bill amount, drawer, drawee, tenor, maturity, status and cancellation. One row for each crystallization (TF_POS_ID and TF_POS_TYPE) of a bank entity. It is not for the loans created from the crystallization (use ELC_CRYST_BILL_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "bill crystallization",
+      "crystallised bill",
+      "crystallized amount",
+      "bill crystalisation"
+    ],
+    "fields": {
+      "DRAWER_NAME": {
+        "pii": true
+      },
+      "DRAWEE_NAME": {
+        "pii": true
+      },
+      "DRAWER_ADRS1": {
+        "pii": true
+      },
+      "DRAWER_ADRS2": {
+        "pii": true
+      },
+      "DRAWER_ADRS3": {
+        "pii": true
+      },
+      "DRAWEE_ADRS1": {
+        "pii": true
+      },
+      "DRAWEE_ADRS2": {
+        "pii": true
+      },
+      "DRAWEE_ADRS3": {
+        "pii": true
+      },
+      "CANCELLATION_REMARKS": {
+        "pii": true
+      },
+      "CRYSTALLIZED_AMOUNT": {
+        "synonyms": [
+          "amount crystallized"
+        ]
+      },
+      "BILL_MATURITY_DATE": {
+        "synonyms": [
+          "bill due date"
+        ]
+      },
+      "OUTSTANDING_BILL_AMOUNT": {
+        "synonyms": [
+          "bill outstanding"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CRYSTALLIZED_AMOUNT and TOTAL_CHRYSTALIZED_AMOUNT look alike; an analyst must say which one to use.",
+      "Cancelled records may be in the view (CANCELLATION_DATE). A default filter on the status or the cancellation date is possible; an analyst must decide.",
+      "The key is TF_POS_ID and TF_POS_TYPE, while the view also has TRANSACTION_ID and bill ids; the key to other views is not clear."
+    ]
+  },
+  "ELC_BILL_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents of a bill under an export letter of credit: document name, received or not, number of originals and copies. One row for each document of a bill (DOCUMENT_ID and EBILL_TRANSACTION_ID). It is not for the documents of the letter of credit (use ELC_DOCUMENT_DETAILS_VIEW) and not for documents of a bill amendment (use ELC_BILL_AMEND_DOC_DETAILS_VIEW).",
+    "synonyms": [
+      "bill documents",
+      "bill document list",
+      "documents received"
+    ],
+    "fields": {
+      "DOCUMENT_NAME": {
+        "synonyms": [
+          "document"
+        ]
+      },
+      "EBL_REFERENCE_EXTERNAL": {
+        "synonyms": [
+          "bill reference"
+        ]
+      }
+    }
+  },
+  "ELC_BILL_DRAFT_DETAILS_VIEW": {
+    "use_when": "Use this view for the draft of a bill under an export letter of credit: draft number, date, amount, tenor, drawee, mixed payment and licence. One row for each bill transaction (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL). It is not for the draft terms of an amendment (use ELC_AMED_DRAFT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill draft",
+      "draft details",
+      "tenor draft"
+    ],
+    "fields": {
+      "INSTRUCTIONS": {
+        "pii": true
+      },
+      "DRAFT_AMOUNT": {
+        "synonyms": [
+          "draft value"
+        ]
+      },
+      "TENOR_DAYS": {
+        "synonyms": [
+          "tenor"
+        ]
+      },
+      "TENOR_MATURITY_DATE": {
+        "synonyms": [
+          "maturity date",
+          "due date"
+        ]
+      },
+      "DRAFT_DRAWN_ON": {
+        "synonyms": [
+          "drawee"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "MIXED_PAYEMNT_OF_USANCE is spelled with a typo and the sight column is MIXED_PAYMENT_OF_SIGHT; use the exact names."
+    ]
+  },
+  "ELC_BILL_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the invoices that belong to a bill under an export letter of credit: invoice number, date, amount and currency. One row for each invoice of a bill (INVOICE_SEQUENCE_ID). It is not for the bill amount or the bill parties (use ELC_BILL_CRYST_MASTER_VIEW or ELC_BILL_PARTY_DETAILS_VIEW).",
+    "synonyms": [
+      "bill invoices",
+      "invoice details",
+      "export invoice"
+    ],
+    "fields": {
+      "INVOICE_AMOUNT": {
+        "synonyms": [
+          "invoice value"
+        ]
+      }
+    }
+  },
+  "ELC_BILL_PARTY_DETAILS_VIEW": {
+    "use_when": "Use this view for the banks that take part in a bill under an export letter of credit: issuing bank, reimbursing bank, our correspondent bank and drawee bank, with their addresses, and the way of communication. One row for each bill transaction (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL). It is not for the drawer or drawee of the bill (use ELC_BILL_CRYST_MASTER_VIEW).",
+    "synonyms": [
+      "bill banks",
+      "correspondent bank",
+      "issuing bank",
+      "reimbursing bank"
+    ],
+    "fields": {
+      "OUR_CORR_BANK_NAME": {
+        "synonyms": [
+          "correspondent bank"
+        ]
+      },
+      "DRAW_BANK_NAME": {
+        "synonyms": [
+          "drawee bank"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ISSUING_BANK_NAME_ADRS1 is the only issuing bank address line besides ISSUING_BANK_ADDRESS; their difference is not clear.",
+      "The view holds banks only, so no column is marked as personal data; an analyst should confirm that no person name is held."
+    ]
+  },
+  "ELC_BILL_PAYMENT_CREDIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the credit lines of a bill payment under an export letter of credit: deal reference, amounts, exchange rate, discounts, settlement account and loan closure. One row for each payment credit (BILL_PAY_TRANSACTION_ID and PAY_SEQUENCY_ID). It is not for the payment header (use ELC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "payment credit",
+      "bill payment credit",
+      "settlement credit lines",
+      "FX deal on payment"
+    ],
+    "fields": {
+      "TRANSACTION_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "NET_FX_RATE": {
+        "synonyms": [
+          "final exchange rate"
+        ]
+      },
+      "AMOUNT_TO_BE_ADJUSTED": {
+        "synonyms": [
+          "amount adjusted"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "TRANSACTION_ID and BILL_PAY_TRANSACTION_ID both appear; only the second is in the key. An analyst must say which one links to ELC_BILL_PAYMENT_DETAILS_VIEW.",
+      "The values of DEAL_TYPE, ACCOUNT_TYPE and LOAN_CLOSURE_FLAG are not given."
+    ]
+  },
+  "ELC_BILL_PAYMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the payment received against a bill under an export letter of credit: value date, payment type, remitter, correspondent bank, shortfall, excess, net amount to pay and outstanding amount. One row for each payment transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL). It is not for the credits that settle the payment (use ELC_BILL_PAYMENT_CREDIT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill payment",
+      "bill settlement",
+      "export bill payment",
+      "remittance received"
+    ],
+    "fields": {
+      "REMITTER_NAME": {
+        "pii": true
+      },
+      "REMITTER_ADDRESS": {
+        "pii": true
+      },
+      "VALUE_DATE": {
+        "synonyms": [
+          "payment date"
+        ]
+      },
+      "NET_AMT_PAY": {
+        "synonyms": [
+          "net payment",
+          "amount paid"
+        ]
+      },
+      "SHORTFALL_AMOUNT": {
+        "synonyms": [
+          "short payment"
+        ]
+      },
+      "EXCESS_AMOUNT": {
+        "synonyms": [
+          "over payment"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "STLMNT_ACCOUNT_NUMBER and ACCOUNT_NUMBER may both be settlement accounts; an analyst must confirm.",
+      "BILL_TRANSACTION_ID, EBILL_TRANSACTION_ID and BILL_PAY_TRANSACTION_ID all appear and the input does not say which one links to the bill."
+    ]
+  },
+  "ELC_BILL_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment, goods, shipping document and insurance data of a bill under an export letter of credit. One row for each bill transaction (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL). It is not for the shipment terms of the letter of credit (use ELC_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill shipment",
+      "shipping document",
+      "bill of lading details",
+      "insurance details"
+    ],
+    "fields": {
+      "CONSIGNER_NAME": {
+        "pii": true
+      },
+      "CONSIGNEE_NAME": {
+        "pii": true
+      },
+      "INSURANCE_COMPANY_ADDRESS": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "SHIPPING_DOCUMENT_NUMBER": {
+        "synonyms": [
+          "bill of lading number",
+          "BL number"
+        ]
+      },
+      "VESSEL_NAME": {
+        "synonyms": [
+          "ship name"
+        ]
+      },
+      "INSURANCE_POLICY_NUMBER": {
+        "synonyms": [
+          "policy number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ISSUE_DATE and EXPIRY_DATE are not labelled; they probably belong to the insurance policy, and an analyst must confirm.",
+      "One bill may have several shipping documents but the key has no document id; an analyst must confirm that there is one row for each bill."
+    ]
+  },
+  "ELC_CRYST_BILL_LOAN_DETAILS_VIEW": {
+    "use_when": "Use this view for the loans created when a bill under an export letter of credit is crystallized: loan account, status, loan amount, rates, closing balance and recovery account. One row for each loan of a crystallization (CRYST_TRANSACTION_ID and SEQUENCE_ID). It is not for the crystallization itself (use ELC_BILL_CRYST_MASTER_VIEW).",
+    "synonyms": [
+      "crystallization loan",
+      "bill loan",
+      "loan from crystallized bill"
+    ],
+    "fields": {
+      "LOAN_AMOUNT": {
+        "synonyms": [
+          "loan value"
+        ]
+      },
+      "LOAN_ACCOUNT_NUMBER": {
+        "synonyms": [
+          "loan account"
+        ]
+      },
+      "RECOVERY_ACCOUNT_NUMBER": {
+        "synonyms": [
+          "recovery account"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of LOAN_STATUS and RECOVERY_ACOUNT_TYPE are not given in the input; the second column name has a typo."
+    ]
+  },
+  "ELC_DETAILS_VIEW": {
+    "use_when": "Use this view for the main record of an export letter of credit (ELC): beneficiary, applicant, banks, amounts, balance, tolerance, commission, expiry and transfer details. One row for each transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL) of a bank entity. It is not for the documents, shipment or draft terms of the letter of credit (use ELC_DOCUMENT_DETAILS_VIEW or ELC_SHIPMENT_DETAILS_VIEW) and not for its amendments (use ELC_AMED_DETAILS_VIEW).",
+    "synonyms": [
+      "export letter of credit",
+      "ELC",
+      "export LC",
+      "LC master",
+      "LC details"
+    ],
+    "fields": {
+      "BENEFECIARY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "exporter"
+        ]
+      },
+      "BENEFICIARY_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "BENEFICIARY_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "APPLICANT_NAME": {
+        "pii": true,
+        "synonyms": [
+          "importer"
+        ]
+      },
+      "APPLICANT_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "TRANSFER_REMARKS": {
+        "pii": true
+      },
+      "AML_REMARKS": {
+        "pii": true
+      },
+      "NARRATIVE": {
+        "pii": true
+      },
+      "LC_AMOUNT": {
+        "synonyms": [
+          "LC value",
+          "credit amount"
+        ]
+      },
+      "LC_BALANCE": {
+        "synonyms": [
+          "LC outstanding",
+          "unutilised LC"
+        ]
+      },
+      "EXPIRY_DATE": {
+        "synonyms": [
+          "LC expiry"
+        ]
+      },
+      "DOCUMENTARY_CREDIT_NO": {
+        "synonyms": [
+          "LC number",
+          "LC reference"
+        ]
+      },
+      "ELC_ADVISING_REFERENCE": {
+        "synonyms": [
+          "advising reference"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BENEFECIARY_ID and BENEFECIARY_NAME are labelled 'Customer', while BENEFICIARY_COUNTRY and the address lines carry the beneficiary address. Confirm that the customer is the beneficiary.",
+      "ELC_AMOUNT, LC_AMOUNT and LC_AMOUNT_IN_DOMESTIC_CURRENCY look alike; an analyst must say which one is the face value of the letter of credit.",
+      "BRANCH_CODE and BRANCH_NUMBER both carry the branch, and the values of STATUS_VAL are not given. A default filter on the status is possible; an analyst must decide."
+    ]
+  },
+  "ELC_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents that are asked for under an export letter of credit: document name, description, number of originals and copies. One row for each document of a transaction (DOCUMENT_ID). It is not for the main data of the letter of credit (use ELC_DETAILS_VIEW) and not for the documents of an amendment (use ELC_AMED_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "LC documents",
+      "documents required",
+      "document list"
+    ],
+    "fields": {
+      "DOCUMENT_SUBMITTED": {
+        "synonyms": [
+          "document name"
+        ]
+      },
+      "NUMBER_OF_ORIGINALS": {
+        "synonyms": [
+          "originals"
+        ]
+      },
+      "NUMBER_OF_COPIES": {
+        "synonyms": [
+          "copies"
+        ]
+      }
+    }
+  },
+  "ELC_LIABILITY_INFO_VIEW": {
+    "use_when": "Use this view for the liability movements of an export letter of credit: transaction amount, movement amount, debit or credit flag and exchange rate for each event. One row for each position (ELC_POS_TYPE and ELC_POS_ID) of a bank entity. It is not for the main data of the letter of credit (use ELC_DETAILS_VIEW).",
+    "synonyms": [
+      "LC liability",
+      "liability movement",
+      "LC exposure",
+      "liability info"
+    ],
+    "fields": {
+      "MOVEMENT_AMOUNT": {
+        "synonyms": [
+          "liability movement"
+        ]
+      },
+      "TXN_AMOUNT": {
+        "synonyms": [
+          "transaction amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no SEQ_NO or EVENT_LEG_ID although they are in the view, so an LC with many events may give one row only or hide rows; an analyst must confirm.",
+      "The meaning of POS_TYPE, POS_ID, BL_POS_TYPE and BL_POS_ID is not given; this view has no join to other views in the input."
+    ]
+  },
+  "ELC_LOAN_SETTLEMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the settlement of a pre or post shipment loan: loan currency, settlement currency, amount, exchange rate, discounts and remaining amount. One row for each settlement line (TF_POS_ID, TF_POS_TYPE and SEQUENCE_ID). It is not for the loan itself (use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan settlement",
+      "settlement details",
+      "loan repayment FX"
+    ],
+    "fields": {
+      "EQUIVALENT_AMOUNT": {
+        "synonyms": [
+          "equivalent value"
+        ]
+      },
+      "REMAINING_AMOUNT": {
+        "synonyms": [
+          "balance left"
+        ]
+      }
+    }
+  },
+  "ELC_PRE_POST_SHIPMENT_LOAN_CREDIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the credit lines of a pre or post shipment loan: settlement account, financed amount, interest amount and amount to be adjusted. One row for each credit line (TF_POS_ID, TF_POS_TYPE and CR_SEQUENCE_NUMBER). It is not for the loan itself (use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan credit lines",
+      "shipment loan credit",
+      "settlement account of loan"
+    ],
+    "fields": {
+      "ACCOUNT_NAME": {
+        "pii": true
+      },
+      "FINANCED_AMOUNT": {
+        "synonyms": [
+          "loan financed"
+        ]
+      },
+      "ACCOUNT_CIF": {
+        "synonyms": [
+          "customer number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ACCOUNT_NAME is marked as personal data because it is probably the name of the customer."
+    ]
+  },
+  "ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW": {
+    "use_when": "Use this view for pre and post shipment loans given against export bills or letters of credit: loan amount, customer, drawer, drawee, counterparty, limit, outstanding amount, tenure, dates and charges. One row for each loan transaction (TF_POS_ID and TF_POS_TYPE) of a bank entity. It is not for the settlement of the loan (use ELC_LOAN_SETTLEMENT_DETAILS_VIEW) and not for its credit lines (use ELC_PRE_POST_SHIPMENT_LOAN_CREDIT_DETAILS_VIEW).",
+    "synonyms": [
+      "pre shipment loan",
+      "post shipment loan",
+      "export finance loan",
+      "packing credit",
+      "export loan"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "DRAWER_NAME": {
+        "pii": true
+      },
+      "COUNTER_PARTY_NAME": {
+        "pii": true
+      },
+      "DRAWEE_NAME": {
+        "pii": true
+      },
+      "DRAWER_ADRS1": {
+        "pii": true
+      },
+      "DRAWER_ADRS2": {
+        "pii": true
+      },
+      "DRAWER_ADRS3": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADRS1": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADRS2": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADRS3": {
+        "pii": true
+      },
+      "REMARKS_REMARKS": {
+        "pii": true
+      },
+      "CANCELLATION_REMARKS": {
+        "pii": true
+      },
+      "LOAN_AMOUNT": {
+        "synonyms": [
+          "loan value"
+        ]
+      },
+      "OUTSTANDING_AMOUNT": {
+        "synonyms": [
+          "loan outstanding"
+        ]
+      },
+      "MATURITY_DATE": {
+        "synonyms": [
+          "loan due date"
+        ]
+      },
+      "LOAN_REF_NUMBER": {
+        "synonyms": [
+          "loan reference"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "LOAN_CURRENCY and LOAN_CURRENCY_TYPE both appear, as do START_DATE, LOAN_START_DATE and BILL_START_DATE; an analyst must say which to use.",
+      "BILL_REFERENCE_INTERNAL is labelled 'Bill Reference External'; the name and label disagree.",
+      "Cancelled loans may be in the view (CANCELLATION_DATE, STATUS). A default filter is possible; an analyst must decide."
+    ]
+  },
+  "ELC_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment terms of an export letter of credit: latest shipment date, ports, goods, incoterm, partial shipment, licence and insurance. One row for each transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL). It is not for the amount or parties of the letter of credit (use ELC_DETAILS_VIEW) and not for shipment changes made by an amendment (use ELC_AMED_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "LC shipment",
+      "shipment terms",
+      "goods and ports",
+      "shipping details"
+    ],
+    "fields": {
+      "LATEST_SHIPMENT_DATE": {
+        "synonyms": [
+          "last shipment date"
+        ]
+      },
+      "PORT_OF_LANDING": {
+        "synonyms": [
+          "port of loading"
+        ]
+      },
+      "GOODS_DESCRIPTION": {
+        "synonyms": [
+          "goods"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "PORT_OF_LANDING is labelled 'Port Of Loading'; the name and the label differ and an analyst must confirm that it is the loading port."
+    ]
+  }
+}

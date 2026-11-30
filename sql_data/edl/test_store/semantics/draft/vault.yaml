@@ -40,18 +40,27 @@ datasets:
     label: Accessed Party Id
     description: Party/Customer reference who accessed the  Locker
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer who visited
   - name: ACCESSED_PARTY_NAME
     expression:
       sql: ACCESSED_PARTY_NAME
     label: Accessed Party Name
     description: Party/Customer name who accessed the  Locker
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DATE_OF_ACCESS
     expression:
       sql: DATE_OF_ACCESS
     label: Date of Access
     description: Date of  Locker Access
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - visit date
   - name: ACCESS_IN_TIME
     expression:
       sql: ACCESS_IN_TIME
@@ -70,12 +79,28 @@ datasets:
     label: Input User Reference
     description: Input user who allowed the access to the  Locker to the person
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AUTHORIZER_REFERENCE
     expression:
       sql: AUTHORIZER_REFERENCE
     label: Authorizer reference
     description: Authorizer reference who approved the access
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the log of visits to a locker: who accessed it, the date, the in time
+    and out time, and the bank users who allowed and approved it. One row for each locker contract, accessing
+    party, access date and in time. It is not for the locker units (use VAULT_MASTER_VIEW) and not for
+    nominees (use VAULT_NOMINEE_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - locker access
+    - locker visits
+    - locker entry log
+    - safe deposit access
 - name: VAULT_CONTRACT_EVENTS_VIEW
   source: edl.vault_contract_events_view
   primary_key:
@@ -897,6 +922,9 @@ datasets:
     label: Locker Size Value
     description: Locker Size Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - locker size
   - name: VAULT_SIZE_CODE
     expression:
       sql: VAULT_SIZE_CODE
@@ -915,6 +943,9 @@ datasets:
     label: Locker number
     description: Locker _Reference provided for users
     datatype: String
+    ai_context:
+      synonyms:
+      - locker number
   - name: MASTER_KEY_NUMBER
     expression:
       sql: MASTER_KEY_NUMBER
@@ -933,6 +964,9 @@ datasets:
     label: Locker Status val
     description: Locker Status val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - locker status
   - name: VAULT_STATUS_CODE
     expression:
       sql: VAULT_STATUS_CODE
@@ -952,6 +986,16 @@ datasets:
     description: 'Field to identify if the locker is marked for Special needs customers Domain : 1 - Yes
       2 - No'
     datatype: Integer
+  description: 'Use this view for each locker: its branch, size, unit, number, key numbers, status and
+    created date. One row for each locker contract position, bank entity, branch, vault id, size and unit
+    number. It is not for the locker units as a group (use VAULT_VIEW) and not for visits (use VAULT_ACCESS_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - locker master
+    - locker list
+    - safe deposit box
+    - locker status
+    - locker details
 - name: VAULT_NOMINEE_DETAILS_VIEW
   source: edl.vault_nominee_details_view
   primary_key:
@@ -1001,6 +1045,9 @@ datasets:
     label: Party Name
     description: Party Name who is defined as Nominee for the  Locker
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RELATION_TYPE_VAL
     expression:
       sql: RELATION_TYPE_VAL
@@ -1031,6 +1078,9 @@ datasets:
     label: Percentage of Nomination
     description: Percentage of nomination for this  Locker contract
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - nominee share
   - name: VAULT_NUMBER
     expression:
       sql: VAULT_NUMBER
@@ -1055,6 +1105,9 @@ datasets:
     label: Nominee Name
     description: Nominee Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOMINEE_REFERENCE
     expression:
       sql: NOMINEE_REFERENCE
@@ -1067,72 +1120,117 @@ datasets:
     label: Nominee Date Of Birth
     description: Nominee Date Of Birth
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - nominee dob
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PIN_CODE
     expression:
       sql: PIN_CODE
     label: Pin Code
     description: Pin Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOMINEE_ADDRESS_LINE1
     expression:
       sql: NOMINEE_ADDRESS_LINE1
     label: Nominee Address Line1
     description: Nominee Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOMINEE_ADDRESS_LINE2
     expression:
       sql: NOMINEE_ADDRESS_LINE2
     label: Nominee Address Line2
     description: Nominee Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOMINEE_ADDRESS_LINE3
     expression:
       sql: NOMINEE_ADDRESS_LINE3
     label: Nominee Address Line3
     description: Nominee Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VILLAGE
     expression:
       sql: VILLAGE
     label: Village
     description: Village
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DISTRICT
     expression:
       sql: DISTRICT
     label: District
     description: District
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTRY
     expression:
       sql: COUNTRY
     label: Country
     description: Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CONTACT_NUMBER
     expression:
       sql: CONTACT_NUMBER
     label: Contact Number
     description: Contact Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GUARDIAN_NAME
     expression:
       sql: GUARDIAN_NAME
     label: Guardian Name
     description: Guardian Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: IS_EXITING_CUSTOMER
     expression:
       sql: IS_EXITING_CUSTOMER
     label: is existing customer
     description: is existing customer
     datatype: String
+  description: 'Use this view for the nominees of a locker contract: nominee name, relation, date of birth,
+    address, contact number, guardian and the share of the nomination. One row for each locker contract
+    and nominee reference. It is not for the visits to a locker (use VAULT_ACCESS_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - locker nominee
+    - nominee of locker
+    - locker nomination
+    - safe deposit nominee
 - name: VAULT_VIEW
   source: edl.vault_view
   primary_key:
@@ -1153,6 +1251,9 @@ datasets:
     label: Locker master id
     description: Locker master id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - locker unit
   - name: MASTER_KEY_NUMBER
     expression:
       sql: MASTER_KEY_NUMBER
@@ -1177,6 +1278,9 @@ datasets:
     label: no of units in the locker unit
     description: no of units in the locker unit
     datatype: Integer
+    ai_context:
+      synonyms:
+      - number of lockers
   - name: VAULT_STATUS_CODE
     expression:
       sql: VAULT_STATUS_CODE
@@ -1237,6 +1341,15 @@ datasets:
     label: locker movement
     description: locker movement
     datatype: String
+  description: 'Use this view for lockers as a unit at a branch: master key, size, number of lockers in
+    the unit, status, category and movement to a new branch. One row for each bank entity, unit number,
+    size and branch. It is not for one single locker with its key and contract (use VAULT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - locker unit
+    - locker bank
+    - locker movement
+    - locker category
 description: Safe deposit locker contracts and access
 relationships:
 - name: vault_access_details_view__vault_contract_view

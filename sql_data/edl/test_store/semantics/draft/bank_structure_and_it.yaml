@@ -19,12 +19,18 @@ datasets:
     label: Bank Name
     description: Name of the Bank  (OU name)
     datatype: String
+    ai_context:
+      synonyms:
+      - bank
   - name: BANK_CODE
     expression:
       sql: BANK_CODE
     label: Bank_Code
     description: Bank Code (External Code given to the Bank- or Bank Short anme)
     datatype: String
+    ai_context:
+      synonyms:
+      - bank short code
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -49,6 +55,15 @@ datasets:
     label: Last Modified date
     description: Last modified date
     datatype: DateTime
+  description: 'Use this view for the bank itself: bank name, bank code, country of operation and time
+    zone. One row for each bank party and entity id. It is not for branches (use BRANCH_MASTER_VIEW) and
+    not for the subsidiaries of a party (use SUBSIDIARY_DTLS_VIEW).'
+  ai_context:
+    synonyms:
+    - bank master
+    - bank details
+    - bank code
+    - bank name
 - name: BRANCH_MASTER_VIEW
   source: edl.branch_master_view
   primary_key:
@@ -121,6 +136,9 @@ datasets:
     label: Date_of_closing
     description: Closing date of Branch (Applicable only if Branch is closed)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - closing date
   - name: BRANCH_REFERENE
     expression:
       sql: BRANCH_REFERENE
@@ -187,18 +205,27 @@ datasets:
     label: MICR code
     description: MICR code
     datatype: Integer
+    ai_context:
+      synonyms:
+      - micr
   - name: IFSC_CODE
     expression:
       sql: IFSC_CODE
     label: IFSC code
     description: IFSC code
     datatype: String
+    ai_context:
+      synonyms:
+      - ifsc
   - name: BRANCH_REGION
     expression:
       sql: BRANCH_REGION
     label: Linked Branch Region
     description: Linked Branch Region
     datatype: Integer
+    ai_context:
+      synonyms:
+      - region
   - name: BRANCH_BSR_CODE
     expression:
       sql: BRANCH_BSR_CODE
@@ -307,6 +334,16 @@ datasets:
     label: gst code
     description: gst code
     datatype: String
+  description: 'Use this view for the list of branches: name, type, category, opening and closing date,
+    address, codes (MICR, IFSC, SWIFT, clearing) and contact numbers. One row for each branch code and
+    entity id. It is not for the bank itself (use BANK_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - branch master
+    - branch list
+    - branch details
+    - branch address
+    - ifsc code
 - name: EXCHANGE_RATE_VIEW
   source: edl.exchange_rate_view
   fields:
@@ -671,6 +708,9 @@ datasets:
     label: Party Name
     description: Party Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ENTTY_NAME
     expression:
       sql: ENTTY_NAME
@@ -719,6 +759,10 @@ datasets:
     label: Ownership Percentage
     description: Ownership Percentage
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - ownership percent
+      - share held
   - name: DT_OF_ORGN
     expression:
       sql: DT_OF_ORGN
@@ -749,12 +793,24 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
     label: Dm last updated date
     description: Dm last updated date
     datatype: DateTime
+  description: 'Use this view for the entities that a party owns or is linked to: entity name, type, activity,
+    ownership percentage and origin date. One row for each party and subsidiary id. It is not for the
+    bank list (use BANK_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - subsidiary
+    - group companies
+    - owned entities
+    - ownership details
 description: Bank structure, branches, BSPL codes
 relationships:
 - name: bank_master_view__party_view

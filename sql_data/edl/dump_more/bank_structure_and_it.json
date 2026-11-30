@@ -1,0 +1,436 @@
+[
+ {
+  "view": "BANK_MASTER_VIEW",
+  "primary_key": [
+   "PARTY_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "PARTY_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PARTY_ID",
+    "datatype": "Integer",
+    "label": "Bank CIF no",
+    "description": "Bank CIF no"
+   },
+   {
+    "name": "BANK_NAME",
+    "datatype": "String",
+    "label": "Bank Name",
+    "description": "Name of the Bank  (OU name)"
+   },
+   {
+    "name": "BANK_CODE",
+    "datatype": "String",
+    "label": "Bank_Code",
+    "description": "Bank Code (External Code given to the Bank- or Bank Short anme)"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity Reference (Internal)",
+    "description": "Entity id of the Bank (Internal field)"
+   },
+   {
+    "name": "COUNTRY_OF_OPERATION",
+    "datatype": "String",
+    "label": "Country Of Opeation",
+    "description": "Country in which the Bank operats (OU Country)"
+   },
+   {
+    "name": "TIME_ZONE_OF_BANK",
+    "datatype": "Integer",
+    "label": "Time Zone",
+    "description": "Time Zone of the Bank"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "Last Modified date",
+    "description": "Last modified date"
+   }
+  ]
+ },
+ {
+  "view": "BRANCH_MASTER_VIEW",
+  "primary_key": [
+   "BRANCH_CODE",
+   "ENTITY_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Code",
+    "description": "Branch code"
+   },
+   {
+    "name": "BRANCH_NAME",
+    "datatype": "String",
+    "label": "Branch Name",
+    "description": "Name of the Branch"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Bank Code",
+    "description": "Bank reference under which this Branch reports to"
+   },
+   {
+    "name": "BRANCH_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Branch Type Value",
+    "description": "Branch Type Value"
+   },
+   {
+    "name": "BRANCH_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Branch Type Code",
+    "description": "Branch Type Code"
+   },
+   {
+    "name": "BRANCH_SUBTYPE",
+    "datatype": "Integer",
+    "label": "Branch Subtype",
+    "description": "Sub_type of Branch"
+   },
+   {
+    "name": "BRANCH_CATEGORY_VAL",
+    "datatype": "Integer",
+    "label": "Branch Category Value",
+    "description": "Branch Category Value"
+   },
+   {
+    "name": "BRANCH_CATEGORY_CODE",
+    "datatype": "Decimal",
+    "label": "Branch Category Code",
+    "description": "Branch Category Code"
+   },
+   {
+    "name": "BRANCH_TIME_ZONE",
+    "datatype": "Integer",
+    "label": "Branch Time Zone",
+    "description": "Branch Time Zone"
+   },
+   {
+    "name": "BRANCH_OPENED_DATE",
+    "datatype": "DateTime",
+    "label": "Date of Opening of Branch",
+    "description": "Opening date of Branch"
+   },
+   {
+    "name": "BRANCH_CLOSED_DATE",
+    "datatype": "DateTime",
+    "label": "Date_of_closing",
+    "description": "Closing date of Branch (Applicable only if Branch is closed)"
+   },
+   {
+    "name": "BRANCH_REFERENE",
+    "datatype": "String",
+    "label": "Internal Referene of the Branch",
+    "description": "Internal reference of the Branch (Entitry reference)"
+   },
+   {
+    "name": "TAX_NUMBER_OF_BRANCH",
+    "datatype": "String",
+    "label": "Tax Number of the Branch",
+    "description": "Tax number assigned to the branch"
+   },
+   {
+    "name": "LOCAL_CLEARING_CODE_FOR_BRANCH",
+    "datatype": "String",
+    "label": "Local Clearing Code",
+    "description": "Local clearing code provided for this Branch"
+   },
+   {
+    "name": "SWIFT_ADDRESS_OF_BRANCH",
+    "datatype": "String",
+    "label": "Swift address of the Bank",
+    "description": "Switt address of the Branch"
+   },
+   {
+    "name": "BRANCH_ADDRESS_LINE1",
+    "datatype": "String",
+    "label": "Branch addressline 1",
+    "description": "Branch addressline 1"
+   },
+   {
+    "name": "BRANCH_ADDRESS_LINE2",
+    "datatype": "String",
+    "label": "branch addressline 2",
+    "description": "branch addressline 2"
+   },
+   {
+    "name": "BRANCH_ADDRESS_LINE3",
+    "datatype": "String",
+    "label": "Branch addressline3",
+    "description": "Branch addressline3"
+   },
+   {
+    "name": "CITY_NAME",
+    "datatype": "String",
+    "label": "City Name of the Branch",
+    "description": "City Name of the Branch"
+   },
+   {
+    "name": "COUNTRY",
+    "datatype": "String",
+    "label": "Country",
+    "description": "Country"
+   },
+   {
+    "name": "PHONE_NUMBER",
+    "datatype": "String",
+    "label": "Phone number",
+    "description": "Phone number"
+   },
+   {
+    "name": "MICR_CODE",
+    "datatype": "Integer",
+    "label": "MICR code",
+    "description": "MICR code"
+   },
+   {
+    "name": "IFSC_CODE",
+    "datatype": "String",
+    "label": "IFSC code",
+    "description": "IFSC code"
+   },
+   {
+    "name": "BRANCH_REGION",
+    "datatype": "Integer",
+    "label": "Linked Branch Region",
+    "description": "Linked Branch Region"
+   },
+   {
+    "name": "BRANCH_BSR_CODE",
+    "datatype": "Integer",
+    "label": "Branch BSR code",
+    "description": "Branch BSR code"
+   },
+   {
+    "name": "BRANCH_BP_REFERENCE",
+    "datatype": "Integer",
+    "label": "Branch BP reference",
+    "description": "Branch BP reference"
+   },
+   {
+    "name": "UNIT_LEVEL",
+    "datatype": "Integer",
+    "label": "Unit Level",
+    "description": "Unit Level"
+   },
+   {
+    "name": "AD_BRANCH_CODE1",
+    "datatype": "Integer",
+    "label": "Authorised Dealer Branch Code 1",
+    "description": "Authorised Dealer Branch Code 1"
+   },
+   {
+    "name": "AD_BRANCH_CODE2",
+    "datatype": "Integer",
+    "label": "Authorised Dealer Branch Code 2",
+    "description": "Authorised Dealer Branch Code 2"
+   },
+   {
+    "name": "AD_CATEGORY",
+    "datatype": "String",
+    "label": "Authorised Dealer Category",
+    "description": "Authorised Dealer Category"
+   },
+   {
+    "name": "DESCRIPTION",
+    "datatype": "String",
+    "label": "Description",
+    "description": "Description"
+   },
+   {
+    "name": "BRANCH_MANAGER_BP",
+    "datatype": "Integer",
+    "label": "Branch Manager Party id",
+    "description": "Branch Manager Party id"
+   },
+   {
+    "name": "TOLLFREENUMBER",
+    "datatype": "String",
+    "label": "Toll Free Number of the branch",
+    "description": "Toll Free Number of the branch"
+   },
+   {
+    "name": "FAX_NUMBER",
+    "datatype": "String",
+    "label": "FAX number of the branch",
+    "description": "FAX number of the branch"
+   },
+   {
+    "name": "MOBILE_NUMBER",
+    "datatype": "String",
+    "label": "Mobile Number of the Branch",
+    "description": "Mobile Number of the Branch"
+   },
+   {
+    "name": "BRANCH_TIMING_1",
+    "datatype": "String",
+    "label": "Branch timing 1",
+    "description": "Branch timing 1"
+   },
+   {
+    "name": "BRANCH_TIMING_2",
+    "datatype": "String",
+    "label": "Branch Timing 2",
+    "description": "Branch Timing 2"
+   },
+   {
+    "name": "TAX_EXEMPTION",
+    "datatype": "Integer",
+    "label": "Tax exemption",
+    "description": "Tax exemption"
+   },
+   {
+    "name": "TIN",
+    "datatype": "Integer",
+    "label": "TIN NO of the Branch",
+    "description": "TIN NO of the Branch"
+   },
+   {
+    "name": "ACCOUNTING_BOOK_ID",
+    "datatype": "Integer",
+    "label": "Accounting Book Id",
+    "description": "Accounting Book Id"
+   },
+   {
+    "name": "EMAIL_ID",
+    "datatype": "String",
+    "label": "Email id of the Branch",
+    "description": "Email id of the Branch"
+   },
+   {
+    "name": "GST_CODE",
+    "datatype": "String",
+    "label": "gst code",
+    "description": "gst code"
+   }
+  ]
+ },
+ {
+  "view": "SUBSIDIARY_DTLS_VIEW",
+  "primary_key": [
+   "PARTY_ID",
+   "SUBSIDIARY_ID"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "PARTY_ID",
+    "datatype": "Integer",
+    "label": "Party id",
+    "description": "Party id"
+   },
+   {
+    "name": "SUBSIDIARY_ID",
+    "datatype": "Integer",
+    "label": "Subsidiary_id",
+    "description": "Subsidiary_id"
+   },
+   {
+    "name": "PARTY_CATEGORY",
+    "datatype": "Integer",
+    "label": "Party Category",
+    "description": "Party Category"
+   },
+   {
+    "name": "PARTY_NAME",
+    "datatype": "String",
+    "label": "Party Name",
+    "description": "Party Name"
+   },
+   {
+    "name": "ENTTY_NAME",
+    "datatype": "String",
+    "label": "Entity name",
+    "description": "Entity name"
+   },
+   {
+    "name": "ENTTY_ACTIVITY",
+    "datatype": "String",
+    "label": "Entity Activity",
+    "description": "Entity Activity"
+   },
+   {
+    "name": "ENTTY_TYPE",
+    "datatype": "Integer",
+    "label": "Entity Type",
+    "description": "Entity Type"
+   },
+   {
+    "name": "ENTTY_TYPE_CD",
+    "datatype": "Integer",
+    "label": "Entity Type code",
+    "description": "Entity Type code"
+   },
+   {
+    "name": "LOCATION",
+    "datatype": "String",
+    "label": "Location",
+    "description": "Location"
+   },
+   {
+    "name": "OWNR_TYPE",
+    "datatype": "Integer",
+    "label": "Owner Type",
+    "description": "Owner Type"
+   },
+   {
+    "name": "OWNR_TYPE_CD",
+    "datatype": "Integer",
+    "label": "Owner Type code",
+    "description": "Owner Type code"
+   },
+   {
+    "name": "OWNRSHIP_PERCENTAGE",
+    "datatype": "Decimal",
+    "label": "Ownership Percentage",
+    "description": "Ownership Percentage"
+   },
+   {
+    "name": "DT_OF_ORGN",
+    "datatype": "DateTime",
+    "label": "Date of Origin",
+    "description": "Date of Origin"
+   },
+   {
+    "name": "IS_SUBSIDIARY",
+    "datatype": "Integer",
+    "label": "Is Subsidiary",
+    "description": "Is Subsidiary"
+   },
+   {
+    "name": "STATUS",
+    "datatype": "Integer",
+    "label": "status",
+    "description": "status"
+   },
+   {
+    "name": "CREATION_DATE",
+    "datatype": "DateTime",
+    "label": "creation Date",
+    "description": "creation Date"
+   },
+   {
+    "name": "REMARKS",
+    "datatype": "String",
+    "label": "Remarks",
+    "description": "Remarks"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "Dm last updated date",
+    "description": "Dm last updated date"
+   }
+  ]
+ }
+]

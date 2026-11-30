@@ -1,0 +1,398 @@
+{
+  "IDC_AWB_ENDORSEMENT_VIEW": {
+    "use_when": "Use this view for the airway or bill of lading (BL/AWB) endorsed under an import documentary collection (DC): number, date, carrier, exporter and ports. One row for each AWB transaction and endorsement sequence. It is not for the AWB totals and insurance (use IDC_AWB_MASTER_VIEW).",
+    "synonyms": [
+      "AWB endorsement",
+      "bill of lading endorsement",
+      "BL number"
+    ],
+    "fields": {
+      "AWB_EXPORTER_NAME_ADERNAL": {
+        "pii": true
+      },
+      "AWB_NUMBENUMBER_NUMBER": {
+        "synonyms": [
+          "BL number",
+          "AWB number"
+        ]
+      },
+      "AWB_DATDATE_DATE": {
+        "synonyms": [
+          "BL date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Several column names are garbled (for example AWB_NUMBENUMBER_NUMBER); use the label."
+    ]
+  },
+  "IDC_AWB_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the invoices linked to an AWB under an import documentary collection: invoice number, date, amount, currency and beneficiary. One row for each AWB transaction and invoice sequence. It is not for the AWB itself (use IDC_AWB_MASTER_VIEW).",
+    "synonyms": [
+      "AWB invoice",
+      "invoice under AWB",
+      "proforma invoice"
+    ],
+    "fields": {
+      "INVOICE_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The label of INVC_SEQUENCE_ID says Proforma Invoice Number, which looks wrong for a sequence id."
+    ]
+  },
+  "IDC_AWB_MASTER_VIEW": {
+    "use_when": "Use this view for an AWB under an import documentary collection: the DC reference, customer, issue and expiry dates, endorsed amount, status and insurance cover. One row for each AWB transaction. It is not for the endorsement lines (use IDC_AWB_ENDORSEMENT_VIEW) or the invoices (use IDC_AWB_INVOICE_DETAILS_VIEW).",
+    "synonyms": [
+      "AWB",
+      "airway bill",
+      "BL endorsement master",
+      "AWB insurance"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "CUST_NAME": {
+        "pii": true
+      },
+      "CUST_ADRS1": {
+        "pii": true
+      },
+      "CUST_ADRS2": {
+        "pii": true
+      },
+      "NAME_OF_INSURED": {
+        "pii": true
+      },
+      "AWB_STATUS": {
+        "synonyms": [
+          "status"
+        ]
+      },
+      "COVER_AMOUNT": {
+        "synonyms": [
+          "insurance cover"
+        ]
+      },
+      "DCENNDO_AMOUNT": {
+        "synonyms": [
+          "endorsed amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CUSTOMER_NAME and CUST_NAME look the same.",
+      "TXN_ID and AWD_TRANSACTION_ID both look like the transaction id."
+    ]
+  },
+  "IDC_BILL_ADDITIONAL_INFO_VIEW": {
+    "use_when": "Use this view for the free text added to a bill under an import documentary collection: additional information and sender to receiver information. One row for each bill transaction and event leg. It is not for bill amounts or parties (use IDC_BILL_LODGMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill additional information",
+      "sender receiver info",
+      "bill notes"
+    ],
+    "fields": {
+      "ADDITIONAL_INFO": {
+        "pii": true
+      },
+      "SDR_RCVR_RNFREC_INFO": {
+        "pii": true
+      }
+    },
+    "notes_for_analyst": [
+      "The free text may hold personal data."
+    ]
+  },
+  "IDC_BILL_DOC_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents of a bill under an import documentary collection: description, number of originals and copies. One row for each bill transaction, document id and event leg. It is not for shipping documents (use IDC_BILL_SHPMNT_DOCS_VIEW).",
+    "synonyms": [
+      "bill documents",
+      "documents submitted",
+      "document list"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "DOCUMNENT_ID is spelled this way in the column name."
+    ]
+  },
+  "IDC_BILL_DRAFT_DETAILS_VIEW": {
+    "use_when": "Use this view for the draft of a bill under an import documentary collection: draft number, date, amount, tenor, sight and usance amounts and due dates. One row for each bill transaction and event leg. It is not for the bill parties or amounts paid (use IDC_BILL_LODGMENT_DETAILS_VIEW or IDC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill draft",
+      "tenor",
+      "usance",
+      "due date of bill"
+    ],
+    "fields": {
+      "DRAFT_AMT": {
+        "synonyms": [
+          "bill amount"
+        ]
+      },
+      "DRFT_TENOR": {
+        "synonyms": [
+          "tenor days"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Two pairs of columns have the label Due Date for Sight and Due Date for Usance (DRFT_DT_SIG and DUE_DTTEIGHE_SIGHT); the difference is not clear."
+    ]
+  },
+  "IDC_BILL_EVENTS_VIEW": {
+    "use_when": "Use this view for the events of a documentary collection (DC) bill: date, reference, instrument, beneficiary, amount, status, and maker and checker ids. One row for each DC transaction and sequence id. It is not for the full bill terms (use IDC_BILL_LODGMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill events",
+      "bill history",
+      "maker checker"
+    ],
+    "fields": {
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "DC_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "DC_EVENT_STATUS_VAL": {
+        "synonyms": [
+          "status"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key uses DC_TRANSACTION_ID while the other bill views use BILL_TRANSACTION_ID; the link is not stated."
+    ]
+  },
+  "IDC_BILL_LODGMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the main data of a bill lodged under an import documentary collection: status, customer, beneficiary, amounts, dates, exchange rate and refusal reasons. One row for each bill transaction and event leg. It is not for the draft terms (use IDC_BILL_DRAFT_DETAILS_VIEW) or payments (use IDC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill lodgement",
+      "import collection bill",
+      "bill details",
+      "drawee and drawer"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "EMAIL_ID": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "ADDRESS_LINE1": {
+        "pii": true
+      },
+      "ADDRESS_LINE2": {
+        "pii": true
+      },
+      "ADDRESS_LINE3": {
+        "pii": true
+      },
+      "BEN_EMAIL_ID": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "REASON_FOR_RETURN_OF_BILL": {
+        "pii": true
+      },
+      "REASON_FOR_REFUSAL_RETURN_OF_DOC": {
+        "pii": true
+      },
+      "SENDER_TO_RCVR_INFO": {
+        "pii": true
+      },
+      "BILL_AMOUNT": {
+        "synonyms": [
+          "bill value"
+        ]
+      },
+      "BILL_STATUS_VAL": {
+        "synonyms": [
+          "status"
+        ]
+      },
+      "BILL_MATURITY_DATE": {
+        "synonyms": [
+          "maturity date",
+          "due date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Because the key holds EVENT_LEG_ID, a bill probably has many rows, one for each event; a filter for the latest event is needed. An analyst must decide.",
+      "BEN_COUNTRY and BEN_COUNTRY2 look alike."
+    ]
+  },
+  "IDC_BILL_LODGMENT_PRTY_DTLS_VIEW": {
+    "use_when": "Use this view for the banks that act on a lodged bill under an import documentary collection: beneficiary bank, remitting or reimbursing bank, correspondents and assignee bank, with names and addresses. One row for each bill transaction and event leg. It is not for the bill amounts (use IDC_BILL_LODGMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill parties",
+      "remitting bank",
+      "beneficiary bank",
+      "correspondent bank"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "Only banks are held here; no customer name is in the view."
+    ]
+  },
+  "IDC_BILL_PAYMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the payment of a bill under an import documentary collection: payment date, amounts, charges, settlement account, nostro account and payment mode. One row for each bill payment transaction. It is not for the split of a payment by deal (use IDC_BILL_PAY_AMT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill payment",
+      "bill settlement",
+      "payment of import collection",
+      "charges on bill payment"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "NET_AMT_PAYABLE": {
+        "synonyms": [
+          "net payable"
+        ]
+      },
+      "BILL_AMOUNT_OUTSTANDING": {
+        "synonyms": [
+          "outstanding amount"
+        ]
+      },
+      "PAYMENT_DATE": {
+        "synonyms": [
+          "paid on"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CHARGE_ACCOUNT_REF and FCCT_CHARGE_ACCOUNT_REF both name a charges account; the difference is not clear.",
+      "STATUS_VAL values are not given; a filter on it is possible.",
+      "PAYMENT_MODE_CODE and PAYMENT_MODE_VAL both have the label Payment Mode."
+    ]
+  },
+  "IDC_BILL_PAY_AMT_DETAILS_VIEW": {
+    "use_when": "Use this view for the amount lines of a bill payment under an import documentary collection: deal type, deal reference, currencies, amount, exchange rate and remaining amount. One row for each bill transaction and payment sequence id. It is not for the payment header (use IDC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "payment lines",
+      "deal reference",
+      "payment by currency",
+      "exchange rate on payment"
+    ],
+    "fields": {
+      "TRANSACTION_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "REMAINING_AMNT": {
+        "synonyms": [
+          "balance left"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "PAY_CURRENCY and TRANSACTION_CURRENCY look alike."
+    ]
+  },
+  "IDC_BILL_PAY_PRTY_DTLS_VIEW": {
+    "use_when": "Use this view for the banks that act on a bill payment under an import documentary collection: remitting, beneficiary and own correspondent banks with names and one address line. One row for each bill payment transaction. It is not for the payment amounts (use IDC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "payment banks",
+      "remitting bank",
+      "correspondent bank on payment"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "Only banks are held here; the key has no event leg although EVENT_LEG_ID is in the view."
+    ]
+  },
+  "IDC_BILL_SHPMNT_DOCS_VIEW": {
+    "use_when": "Use this view for the shipping documents of a bill under an import documentary collection: mode, number, date, shipping company and vessel. One row for each bill transaction, event leg and shipping document id. It is not for goods and insurance (use IDC_BILL_SHPMNT_DTLS_VIEW).",
+    "synonyms": [
+      "shipping documents",
+      "bill of lading",
+      "vessel name"
+    ],
+    "fields": {
+      "SHP_DOC_NUMBER": {
+        "synonyms": [
+          "BL number",
+          "AWB number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "SHP_DOCUMNET_ID is spelled this way in the column name."
+    ]
+  },
+  "IDC_BILL_SHPMNT_DTLS_VIEW": {
+    "use_when": "Use this view for the shipment of a bill under an import documentary collection: goods, license, shipment date, incoterm, insurance and shipping guarantee. One row for each bill transaction and event leg. It is not for the shipping documents (use IDC_BILL_SHPMNT_DOCS_VIEW).",
+    "synonyms": [
+      "shipment details",
+      "goods",
+      "shipping guarantee",
+      "insurance details"
+    ],
+    "fields": {
+      "CMPNYNCCE_ADDRESS": {
+        "pii": true
+      },
+      "SHIPMENT_DATE": {
+        "synonyms": [
+          "date of shipment"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Some column names are garbled (for example SHPMNT_OF_NAME_44ERNAL); use the label.",
+      "The insurance company address is marked as personal data only as a precaution."
+    ]
+  },
+  "IDC_LIABILITY_INFO_VIEW": {
+    "use_when": "Use this view for liability movements on import documentary collection bills: amount, currency, debit or credit flag, exchange rate and the party. One row for each SEQ_NO. It is not for bill terms (use IDC_BILL_LODGMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "DC liability",
+      "collection liability",
+      "bill exposure"
+    ],
+    "fields": {
+      "TXN_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "CR_DR_FLG": {
+        "synonyms": [
+          "credit or debit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key is only SEQ_NO, with no entity, so it may be unique only inside one entity or run. An analyst must check.",
+      "EVNT_LEG_ID is spelled differently from EVENT_LEG_ID in other views."
+    ]
+  }
+}

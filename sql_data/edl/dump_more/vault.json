@@ -1,0 +1,498 @@
+[
+ {
+  "view": "VAULT_ACCESS_DETAILS_VIEW",
+  "primary_key": [
+   "VALUT_POS_NUM",
+   "VALUT_POS_TYPE_VAL",
+   "ACCESSED_PARTY_ID",
+   "DATE_OF_ACCESS",
+   "ACCESS_IN_TIME"
+  ],
+  "joins_to": [
+   "VAULT_CONTRACT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "VALUT_REFERENCE",
+    "datatype": "String",
+    "label": "Locker Contract Reference",
+    "description": "Contract reference generted  / Provided  to customer on  Locker contract"
+   },
+   {
+    "name": "VALUT_POS_NUM",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos number",
+    "description": "Locker Contract Pos number"
+   },
+   {
+    "name": "VALUT_POS_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Value",
+    "description": "Locker Contract Pos type Value"
+   },
+   {
+    "name": "VALUT_POS_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Code",
+    "description": "Locker Contract Pos type Code"
+   },
+   {
+    "name": "ACCESSED_PARTY_ID",
+    "datatype": "Integer",
+    "label": "Accessed Party Id",
+    "description": "Party/Customer reference who accessed the  Locker"
+   },
+   {
+    "name": "ACCESSED_PARTY_NAME",
+    "datatype": "String",
+    "label": "Accessed Party Name",
+    "description": "Party/Customer name who accessed the  Locker"
+   },
+   {
+    "name": "DATE_OF_ACCESS",
+    "datatype": "DateTime",
+    "label": "Date of Access",
+    "description": "Date of  Locker Access"
+   },
+   {
+    "name": "ACCESS_IN_TIME",
+    "datatype": "Integer",
+    "label": "Access IN time",
+    "description": "Access In time"
+   },
+   {
+    "name": "ACCESS_OUT_TIME",
+    "datatype": "Integer",
+    "label": "Access Out Time",
+    "description": "Access out Time"
+   },
+   {
+    "name": "INPUT_USER_REFERENCE",
+    "datatype": "String",
+    "label": "Input User Reference",
+    "description": "Input user who allowed the access to the  Locker to the person"
+   },
+   {
+    "name": "AUTHORIZER_REFERENCE",
+    "datatype": "Integer",
+    "label": "Authorizer reference",
+    "description": "Authorizer reference who approved the access"
+   }
+  ]
+ },
+ {
+  "view": "VAULT_MASTER_VIEW",
+  "primary_key": [
+   "VALUT_POS_NUM",
+   "VALUT_POS_TYPE_VAL",
+   "ENTITY_ID",
+   "BRANCH_CODE",
+   "VAULT_ID",
+   "VAULT_SIZE_VAL",
+   "VAULT_UNIT_NUMBER"
+  ],
+  "joins_to": [
+   "BRANCH_MASTER_VIEW",
+   "VAULT_CONTRACT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "VALUT_POS_NUM",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos number",
+    "description": "Locker Contract Pos number"
+   },
+   {
+    "name": "VALUT_POS_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Value",
+    "description": "Locker Contract Pos type Value"
+   },
+   {
+    "name": "VALUT_POS_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Code",
+    "description": "Locker Contract Pos type Code"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Bank_Code",
+    "description": "Bank code - Under which Bank this  Locker is defined"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch reference under which the  Locker is defined"
+   },
+   {
+    "name": "BRANCH_NAME",
+    "datatype": "String",
+    "label": "Branch Name",
+    "description": "Branch name of the  Locker"
+   },
+   {
+    "name": "VAULT_ID",
+    "datatype": "Integer",
+    "label": "Locker Reference Number",
+    "description": "Locker Reference Number"
+   },
+   {
+    "name": "VAULT_SIZE_VAL",
+    "datatype": "Integer",
+    "label": "Locker Size Value",
+    "description": "Locker Size Value"
+   },
+   {
+    "name": "VAULT_SIZE_CODE",
+    "datatype": "Integer",
+    "label": "Locker Size Code",
+    "description": "Locker Size Code"
+   },
+   {
+    "name": "VAULT_UNIT_NUMBER",
+    "datatype": "Integer",
+    "label": "Locker Unit Reference",
+    "description": "Locker Unit reference"
+   },
+   {
+    "name": "VAULT_NUMBER",
+    "datatype": "String",
+    "label": "Locker number",
+    "description": "Locker _Reference provided for users"
+   },
+   {
+    "name": "MASTER_KEY_NUMBER",
+    "datatype": "String",
+    "label": "Master Key Number",
+    "description": "Master key of the Unit"
+   },
+   {
+    "name": "CLIENT_KEY_NUMBER",
+    "datatype": "String",
+    "label": "Client key Number",
+    "description": "Lockery Key number of the  Locker"
+   },
+   {
+    "name": "VAULT_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Locker Status val",
+    "description": "Locker Status val"
+   },
+   {
+    "name": "VAULT_STATUS_CODE",
+    "datatype": "Integer",
+    "label": "Locker Status code",
+    "description": "Locker Status code"
+   },
+   {
+    "name": "VALUT_CREATED_DATE",
+    "datatype": "DateTime",
+    "label": "Locker created date",
+    "description": "Locker Created date"
+   },
+   {
+    "name": "SPECIAL_VAULT",
+    "datatype": "Integer",
+    "label": "Special Vault",
+    "description": "Field to identify if the locker is marked for Special needs customers Domain : 1 - Yes 2 - No"
+   }
+  ]
+ },
+ {
+  "view": "VAULT_NOMINEE_DETAILS_VIEW",
+  "primary_key": [
+   "VALUT_POS_NUM",
+   "VAULT_NOMINEE_REFERENCE",
+   "VALUT_POS_TYPE_VAL"
+  ],
+  "joins_to": [
+   "VAULT_CONTRACT_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "VALUT_REFERENCE",
+    "datatype": "String",
+    "label": "Locker Contract Reference",
+    "description": "Contract reference generted  / Provided  to customer on  Locker contract"
+   },
+   {
+    "name": "VALUT_POS_NUM",
+    "datatype": "String",
+    "label": "Locker Contract Pos number",
+    "description": "Locker Contract Pos number"
+   },
+   {
+    "name": "VAULT_NOMINEE_REFERENCE",
+    "datatype": "Integer",
+    "label": "Locker Nominee Reference",
+    "description": "Locker Nominee Reference"
+   },
+   {
+    "name": "VALUT_POS_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Value",
+    "description": "Locker Contract Pos type Value"
+   },
+   {
+    "name": "VALUT_POS_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Locker Contract Pos type Code",
+    "description": "Locker Contract Pos type Code"
+   },
+   {
+    "name": "PARTY_ID",
+    "datatype": "Integer",
+    "label": "Party id",
+    "description": "Party Reference who is defined as Nominee for the  Locker"
+   },
+   {
+    "name": "PARTY_NAME",
+    "datatype": "String",
+    "label": "Party Name",
+    "description": "Party Name who is defined as Nominee for the  Locker"
+   },
+   {
+    "name": "RELATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Relation type value",
+    "description": "Relation type value"
+   },
+   {
+    "name": "RELATION_TYPE_CODE",
+    "datatype": "Integer",
+    "label": "Relation type code",
+    "description": "Relation type code"
+   },
+   {
+    "name": "VALID_FROM_DATE",
+    "datatype": "DateTime",
+    "label": "Valid From Date",
+    "description": "Valid from date for Nomination"
+   },
+   {
+    "name": "VALID_TILL_DATE",
+    "datatype": "DateTime",
+    "label": "Valid Till Date",
+    "description": "Valid till date for the Nomination"
+   },
+   {
+    "name": "PERCENTAGE_OF_NOMINATION",
+    "datatype": "Decimal",
+    "label": "Percentage of Nomination",
+    "description": "Percentage of nomination for this  Locker contract"
+   },
+   {
+    "name": "VAULT_NUMBER",
+    "datatype": "String",
+    "label": "Locker number",
+    "description": "Locker number"
+   },
+   {
+    "name": "VAULT_UNIT_NUMBER",
+    "datatype": "Integer",
+    "label": "Locker unit reference",
+    "description": "Locker unit reference"
+   },
+   {
+    "name": "EFFECTIVE_DATE",
+    "datatype": "DateTime",
+    "label": "Effective date",
+    "description": "Effective date"
+   },
+   {
+    "name": "NOMINEE_NAME",
+    "datatype": "String",
+    "label": "Nominee Name",
+    "description": "Nominee Name"
+   },
+   {
+    "name": "NOMINEE_REFERENCE",
+    "datatype": "Integer",
+    "label": "Nominiee reference",
+    "description": "Nominiee reference"
+   },
+   {
+    "name": "NOMINEE_DATE_OF_BIRTH",
+    "datatype": "DateTime",
+    "label": "Nominee Date Of Birth",
+    "description": "Nominee Date Of Birth"
+   },
+   {
+    "name": "PIN_CODE",
+    "datatype": "String",
+    "label": "Pin Code",
+    "description": "Pin Code"
+   },
+   {
+    "name": "NOMINEE_ADDRESS_LINE1",
+    "datatype": "String",
+    "label": "Nominee Address Line1",
+    "description": "Nominee Address Line1"
+   },
+   {
+    "name": "NOMINEE_ADDRESS_LINE2",
+    "datatype": "String",
+    "label": "Nominee Address Line2",
+    "description": "Nominee Address Line2"
+   },
+   {
+    "name": "NOMINEE_ADDRESS_LINE3",
+    "datatype": "String",
+    "label": "Nominee Address Line3",
+    "description": "Nominee Address Line3"
+   },
+   {
+    "name": "VILLAGE",
+    "datatype": "String",
+    "label": "Village",
+    "description": "Village"
+   },
+   {
+    "name": "DISTRICT",
+    "datatype": "String",
+    "label": "District",
+    "description": "District"
+   },
+   {
+    "name": "STATE",
+    "datatype": "String",
+    "label": "State",
+    "description": "State"
+   },
+   {
+    "name": "COUNTRY",
+    "datatype": "String",
+    "label": "Country",
+    "description": "Country"
+   },
+   {
+    "name": "CONTACT_NUMBER",
+    "datatype": "String",
+    "label": "Contact Number",
+    "description": "Contact Number"
+   },
+   {
+    "name": "GUARDIAN_NAME",
+    "datatype": "String",
+    "label": "Guardian Name",
+    "description": "Guardian Name"
+   },
+   {
+    "name": "IS_EXITING_CUSTOMER",
+    "datatype": "String",
+    "label": "is existing customer",
+    "description": "is existing customer"
+   }
+  ]
+ },
+ {
+  "view": "VAULT_VIEW",
+  "primary_key": [
+   "ENTITY_ID",
+   "UNIT_NUMBER",
+   "VAULT_SIZE_VAL",
+   "BRANCH_CODE"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "ENTITY ID",
+    "description": "ENTITY ID"
+   },
+   {
+    "name": "UNIT_NUMBER",
+    "datatype": "Integer",
+    "label": "Locker master id",
+    "description": "Locker master id"
+   },
+   {
+    "name": "MASTER_KEY_NUMBER",
+    "datatype": "String",
+    "label": "Master key no",
+    "description": "Master key no"
+   },
+   {
+    "name": "VAULT_SIZE_VAL",
+    "datatype": "Integer",
+    "label": "Locker size code val",
+    "description": "Locker size code val"
+   },
+   {
+    "name": "VAULT_SIZE_CODE",
+    "datatype": "Integer",
+    "label": "Locker size code",
+    "description": "Locker size code"
+   },
+   {
+    "name": "NUMBER_OF_VAULTS",
+    "datatype": "Integer",
+    "label": "no of units in the locker unit",
+    "description": "no of units in the locker unit"
+   },
+   {
+    "name": "VAULT_STATUS_CODE",
+    "datatype": "Integer",
+    "label": "Locker status code",
+    "description": "Locker status code"
+   },
+   {
+    "name": "VAULT_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Locker status code value",
+    "description": "Locker status code value"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "branch number",
+    "description": "branch number"
+   },
+   {
+    "name": "VAULT_MOVEMENT",
+    "datatype": "Integer",
+    "label": "Locker moevement yes or no",
+    "description": "Locker moevement yes or no"
+   },
+   {
+    "name": "NEW_BRANCH_CODE",
+    "datatype": "Integer",
+    "label": "new branch no",
+    "description": "new branch no"
+   },
+   {
+    "name": "VAULT_MOVEMENT_REMARKS",
+    "datatype": "String",
+    "label": "Locker movement remarks",
+    "description": "Locker movement remarks"
+   },
+   {
+    "name": "VAULT_CATEGORY",
+    "datatype": "String",
+    "label": "Locker category",
+    "description": "Locker category"
+   },
+   {
+    "name": "VAULT_CATEGORY_CODE",
+    "datatype": "String",
+    "label": "Locker category code",
+    "description": "Locker category code"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "last update date",
+    "description": "last update date"
+   },
+   {
+    "name": "LOCKER_MOVEMENT",
+    "datatype": "String",
+    "label": "locker movement",
+    "description": "locker movement"
+   }
+  ]
+ }
+]

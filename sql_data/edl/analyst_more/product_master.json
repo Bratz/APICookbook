@@ -1,0 +1,546 @@
+{
+  "AGE_BASED_INTEREST_OR_DEPOSIT_VIEW": {
+    "use_when": "Use this view for the interest set on a product by period band (PERIOD_FROM to PERIOD_TO): interest type, compounding, interest basis, add-on interest and the index linkage settings. One row for each product, interest basis, period band and bank entity. It is not for interest rates by amount and currency (use CURRENCY_INTEREST_DETAILS_VIEW) and not for the deposit interest grid (use DEPOSIT_INTEREST_MATRIX_VIEW).",
+    "synonyms": [
+      "age based interest",
+      "interest by period",
+      "deposit period interest",
+      "linked deposit interest"
+    ],
+    "fields": {
+      "INTEREST_ADD_ON": {
+        "synonyms": [
+          "add on interest"
+        ]
+      },
+      "LINKED_PRINCIPAL": {
+        "synonyms": [
+          "principal linkage"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no rate column; it holds the interest type, basis and linkage settings only. An analyst must confirm where the rate itself is.",
+      "LINKED and LINKED_INTEREST both describe linking the interest to an index; the input does not say how they differ.",
+      "The values of the _VAL columns are not given in the input."
+    ]
+  },
+  "BDC_DETAILS_DEPOSITS_VIEW": {
+    "use_when": "Use this view for the day count convention type and the calculation type that are set on a deposit product. One row for each product. It is not for the other deposit settings such as renewal or withdrawal (use DEPOSIT_PARAMETERS_VIEW).",
+    "synonyms": [
+      "deposit day count",
+      "business day convention",
+      "deposit convention"
+    ],
+    "notes_for_analyst": [
+      "BDC is not spelled out in the input; it is probably the business day convention. An analyst must confirm.",
+      "The values of CONVENTION_TYPE_VAL and CALCULATION_TYPE_VAL are not given in the input."
+    ]
+  },
+  "BRANCH_RESTRICTION_VIEW": {
+    "use_when": "Use this view for the branches where a product is allowed or not allowed. One row for each product, include or exclude flag and branch. It is not for the product master itself (use PRODUCT_VIEW).",
+    "synonyms": [
+      "branch restriction",
+      "product branch list",
+      "branches allowed for product"
+    ],
+    "fields": {
+      "INCLUDE_AND_EXCLUDE_FLAG": {
+        "synonyms": [
+          "include or exclude"
+        ]
+      },
+      "BRANCH_ID": {
+        "synonyms": [
+          "branch"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "INCLUDE_AND_EXCLUDE_FLAG and INCL_EXCL_FLAG have the same label and description; an analyst must say which one to use.",
+      "The values of the include and exclude flag are not given in the input."
+    ]
+  },
+  "CURRENCY_INTEREST_DETAILS_VIEW": {
+    "use_when": "Use this view for the interest rates of a product by amount band: rate type, reference rate, add-on, minimum and maximum rate, interest rate and gross interest rate. One row for each product, interest condition (CID_REFERENCE) and amount above. It is not for the interest settings of a product in a currency (use CURRENCY_INTEREST_VIEW).",
+    "synonyms": [
+      "product interest rate",
+      "interest slab",
+      "rate by amount",
+      "interest rate details"
+    ],
+    "fields": {
+      "INTEREST_RATE": {
+        "synonyms": [
+          "rate",
+          "net rate"
+        ]
+      },
+      "GROSS_INTEREST_RATE": {
+        "synonyms": [
+          "gross rate"
+        ]
+      },
+      "AMOUNT_ABOVE": {
+        "synonyms": [
+          "slab from"
+        ]
+      },
+      "MIN_INTEREST_RATE": {
+        "synonyms": [
+          "floor rate"
+        ]
+      },
+      "MAX_INTEREST_RATE": {
+        "synonyms": [
+          "cap rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "AMOUNT_FROM and AMOUNT_ABOVE look alike; only AMOUNT_ABOVE is in the key.",
+      "The view has no currency column; the join to CURRENCY_INTEREST_VIEW on PRODUCT_ID and CID_REFERENCE probably gives it. An analyst must confirm.",
+      "There are no validity dates; INTEREST_RATE_CHANGE_DATE may be the only date."
+    ]
+  },
+  "CURRENCY_INTEREST_VIEW": {
+    "use_when": "Use this view for the interest settings of a product in a currency: interest category, application frequency, maximum credit interest, threshold amount and whether debit overdraft is allowed. One row for each product and interest condition (CID_REFERENCE). It is not for the rate bands and rates (use CURRENCY_INTEREST_DETAILS_VIEW).",
+    "synonyms": [
+      "currency interest",
+      "product interest settings",
+      "interest category",
+      "overdraft interest"
+    ],
+    "fields": {
+      "MAX_CR_INTEREST": {
+        "synonyms": [
+          "maximum credit interest"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no currency; an analyst must confirm how a product gets one row for each currency.",
+      "The view has VALID_FROM but no valid-till date, so old rows may be in it."
+    ]
+  },
+  "DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW": {
+    "use_when": "Use this view for the amount slabs of the deposit interest matrix of a product: the amount for each slab and its basis period. One row for each product, valid-from date, currency, interest basis, basis value and bank entity. It is not for the period slabs (use DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW) and not for the rates (use DEPOSIT_INTEREST_MATRIX_VIEW).",
+    "synonyms": [
+      "deposit amount slab",
+      "interest matrix amount",
+      "term deposit amount band"
+    ],
+    "fields": {
+      "AMOUNT": {
+        "synonyms": [
+          "slab amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "AMOUNT_SEQUENCE is not in the primary key although each slab has its own amount; an analyst must confirm that the key is enough.",
+      "BASIS_PERIOD and BASIC_PERIOD_VAL look alike."
+    ]
+  },
+  "DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW": {
+    "use_when": "Use this view for the period slabs of the deposit interest matrix of a product: the period value and its unit. One row for each product, valid-from date, currency, interest basis, basis value, period sequence and bank entity. It is not for the amount slabs (use DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW) and not for the rates (use DEPOSIT_INTEREST_MATRIX_VIEW).",
+    "synonyms": [
+      "deposit period slab",
+      "interest matrix period",
+      "term deposit tenor band"
+    ],
+    "fields": {
+      "PERIOD_VALUE": {
+        "synonyms": [
+          "tenor"
+        ]
+      }
+    }
+  },
+  "DEPOSIT_INTEREST_MATRIX_VIEW": {
+    "use_when": "Use this view for the interest rate of the deposit interest matrix of a product, one rate for each amount slab and period slab. One row for each product, valid-from date, currency, interest basis, basis value, amount sequence and period sequence. It is not for the amounts or the periods of the slabs (use DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW or DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW).",
+    "synonyms": [
+      "deposit interest rate",
+      "term deposit rate card",
+      "interest matrix",
+      "deposit rate grid"
+    ],
+    "fields": {
+      "INTEREST_RATE": {
+        "synonyms": [
+          "deposit rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The amounts and periods are only sequence numbers here; join to the amount and period views to read them.",
+      "The view has VALID_FROM but no valid-till date; an analyst must decide how to pick the rate in force."
+    ]
+  },
+  "DEPOSIT_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the deposit settings of a product: interest type, compounding, partial withdrawal, renewal, auto renewal, lien, foreclosure, nominee, grace days, deposit period limits and pre-closure. One row for each product and bank entity. It is not for the interest rates (use DEPOSIT_INTEREST_MATRIX_VIEW).",
+    "synonyms": [
+      "deposit product rules",
+      "term deposit parameters",
+      "renewal rules",
+      "deposit settings"
+    ],
+    "fields": {
+      "AUTO_RENEWAL_ALLOWED": {
+        "synonyms": [
+          "auto renewal"
+        ]
+      },
+      "FORE_CLOSURE_REQUIRED": {
+        "synonyms": [
+          "premature closure allowed"
+        ]
+      },
+      "PARTIAL_WITHDRAWAL_ALLOWED": {
+        "synonyms": [
+          "part withdrawal"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ACCOUNT_PRECLOSURE_PERIOD and ACCOUNT_PRECLOSURE_PERIOD_VAL have almost the same label; the input does not say how they differ.",
+      "FORE_CLOSURE_REQUIRED is described as whether closure before maturity can be done, so the name suggests the wrong meaning."
+    ]
+  },
+  "LOAN_INDEX_LINK_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the index linkage settings of a loan product: linkage type, index linked, and the percentage of interest and principal that is linked. One row for each product, period 1, interest basis, period 2 and bank entity. It is not for the loan interest rates (use LOAN_INTEREST_PARAMETERS_VIEW).",
+    "synonyms": [
+      "index linked loan",
+      "loan indexation",
+      "linkage percentage"
+    ],
+    "fields": {
+      "INTEREST_LINK_PERCENTAGE": {
+        "synonyms": [
+          "interest linkage"
+        ]
+      },
+      "PRINCIPAL_LINK_PERCENTAGE": {
+        "synonyms": [
+          "principal linkage"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "PERIOD1 and PERIOD2 have only the label period 1 and period 2; what they mean is not clear from the input."
+    ]
+  },
+  "LOAN_INTEREST_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the interest settings of a loan product: currency, rate type, application frequency, basis, minimum and maximum rate, floor and cap, slab and charge settings. The key is PRODUCT_ID only, so one row for each product is expected. It is not for the index linkage (use LOAN_INDEX_LINK_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan interest settings",
+      "loan rate parameters",
+      "loan interest rules",
+      "floor and cap"
+    ],
+    "fields": {
+      "MIN_INTEREST_RATE": {
+        "synonyms": [
+          "floor rate"
+        ]
+      },
+      "MAX_INTEREST_RATE": {
+        "synonyms": [
+          "cap rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key is only PRODUCT_ID but the view has CURRENCY, VALID_FROM and CID_REFERENCE, so a product may have many rows; an analyst must check the key.",
+      "There is no valid-till date, so old rows may be in the view.",
+      "Names such as INTEREST_DUE_MENTHOD_VAL and CLACULATION_BASIS_VAL are spelled wrong in the view."
+    ]
+  },
+  "LOAN_INVOICE_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the invoice settings of a loan product: advance notice days, freeze, linked fee, default indicator and early payment benefit. One row for each product and invoice type. It is not for other loan settings (use LOAN_LOC_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan invoice settings",
+      "invoice parameters",
+      "invoice notice days"
+    ],
+    "notes_for_analyst": [
+      "The values of INVOICE_TYPE_VAL are not given in the input.",
+      "DAFAULT_INDICATOR is spelled wrong in the view and its meaning is only from the label."
+    ]
+  },
+  "LOAN_LIMIT_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the limit settings of a loan product: facility key word, activation flag and limit update level. One row for each product and bank entity. It is not for the amount limits of the loan (use LOAN_LOC_AMOUNT_LIMITS_VIEW).",
+    "synonyms": [
+      "loan limit settings",
+      "facility key word",
+      "limit update level"
+    ],
+    "notes_for_analyst": [
+      "The input gives only labels for these columns; the exact meaning is a guess."
+    ]
+  },
+  "LOAN_LOC_AMOUNT_LIMITS_VIEW": {
+    "use_when": "Use this view for the minimum and maximum loan amount and the minimum and maximum periods (loan, amortization, cancellation) of a loan product in a currency. One row for each product, currency and valid-from date. It is not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan amount limits",
+      "minimum loan amount",
+      "maximum loan amount",
+      "loan tenor limits"
+    ],
+    "fields": {
+      "MINIMUM_LOAN_AMOUNT": {
+        "synonyms": [
+          "min loan"
+        ]
+      },
+      "MAXIMUM_LOAN_AMOUNT": {
+        "synonyms": [
+          "max loan"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "There is no valid-till date; to get the limits in force a filter on VALID_FROM is needed. An analyst must decide.",
+      "MINUMUM_LOAN_PERIOD_VAL is spelled wrong in the view."
+    ]
+  },
+  "LOAN_LOC_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the main settings of a loan or line of credit product: loan type, installment and disbursement type, moratorium, grace period, collateral, rollover, limit review, draw and repay periods and NPA rules. One row for each product and bank entity. It is not for the loan amount limits (use LOAN_LOC_AMOUNT_LIMITS_VIEW) and not for the interest settings (use LOAN_INTEREST_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan product parameters",
+      "loan settings",
+      "line of credit settings",
+      "loan product rules"
+    ],
+    "fields": {
+      "COLLATERAL_REQUIRED": {
+        "synonyms": [
+          "security required"
+        ]
+      },
+      "MORATORIUM_REQUIRED": {
+        "synonyms": [
+          "repayment holiday"
+        ]
+      },
+      "GRACE_PERIOD": {
+        "synonyms": [
+          "grace"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "GRACE_PERIOD and GRACE_DAYS both look like a grace setting; the input does not say how they differ.",
+      "LOC is not spelled out in the input; it is probably line of credit.",
+      "The view has many flag columns whose values are not given in the input."
+    ]
+  },
+  "LOAN_OPERATIONAL_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the operating rules of a loan product: advance, top-up, refinance, syndication, down payment, recall notice, retention and charge collection. One row for each product and bank entity. It is not for pre-closure rules (use LOAN_PRECLOSURE_PARAMERTERS_VIEW) and not for rollover rules (use LOAN_ROLLOVER_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan operating rules",
+      "top up allowed",
+      "syndication allowed",
+      "loan operational settings"
+    ],
+    "notes_for_analyst": [
+      "The input gives only labels for most columns; the exact meaning is a guess."
+    ]
+  },
+  "LOAN_PRECLOSURE_PARAMERTERS_VIEW": {
+    "use_when": "Use this view for the pre-closure and prepayment rules of a loan product: whether they are allowed, periods after which they apply, maximum prepayment basis and notice. One row for each product and bank entity. It is not for the rollover rules (use LOAN_ROLLOVER_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan prepayment rules",
+      "loan foreclosure rules",
+      "preclosure settings"
+    ],
+    "notes_for_analyst": [
+      "PARAMERTERS in the view name and PRECLLOSURE in column names are spelled wrong in the view.",
+      "CLS_CHARGE_DAYS_MIN is also in LOAN_LOC_PARAMETERS_VIEW; an analyst must say which one to use."
+    ]
+  },
+  "LOAN_ROLLOVER_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the rollover rules of a loan product: whether rollover is allowed, rollover period, maximum number of rollovers, period between rollovers, condition and type. One row for each product and bank entity. It is not for the pre-closure rules (use LOAN_PRECLOSURE_PARAMERTERS_VIEW).",
+    "synonyms": [
+      "loan rollover rules",
+      "rollover settings",
+      "loan renewal rules"
+    ]
+  },
+  "LOAN_SCHEDULE_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the repayment schedule rules of a loan product: auto debit option, chase days, maximum skips, holiday handling, part recovery and regeneration balance. One row for each product and bank entity. It is not for the loan amount limits (use LOAN_LOC_AMOUNT_LIMITS_VIEW).",
+    "synonyms": [
+      "repayment schedule rules",
+      "loan schedule settings",
+      "installment skip rules"
+    ],
+    "fields": {
+      "MAX_SKIP_PER_ACCOUNT": {
+        "synonyms": [
+          "maximum skips"
+        ]
+      }
+    }
+  },
+  "LOAN_SUBSIDY_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the subsidy settings of a loan product: whether a subsidy applies, its component, program and type, and the percent. One row for each product, subsidy component, subsidy program and bank entity. It is not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).",
+    "synonyms": [
+      "loan subsidy",
+      "subsidy program",
+      "interest subsidy"
+    ],
+    "notes_for_analyst": [
+      "The values of the _VAL columns are not given in the input, so what a subsidy component or type means is not clear."
+    ]
+  },
+  "NPA_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the non-performing asset (NPA) rules set on a product: overdue balance, tolerance, holiday period, provision percent for secured and unsecured, status and the days above which the rule applies. The key is PRODUCT_ID only, so one row for each product is expected. It is not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).",
+    "synonyms": [
+      "npa rules",
+      "provisioning rules",
+      "non performing asset settings",
+      "npa provision percent"
+    ],
+    "fields": {
+      "REMARKS": {
+        "pii": true
+      },
+      "PROVISION_PERCENT_SECURED": {
+        "synonyms": [
+          "secured provision"
+        ]
+      },
+      "PROVISION_PERSENT_UNSECURED": {
+        "synonyms": [
+          "unsecured provision"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key is only PRODUCT_ID but the view has PRVSN_SEQID, VALID_FROM and VALID_TILL, so a product may have many rows; an analyst must check the key.",
+      "A filter on VALID_FROM and VALID_TILL is probably needed to get the rule in force; an analyst must decide.",
+      "REPAYMENT_APPROPRIATION_TYPE_VAL and REPAYMENT_APPROPRIATION look alike."
+    ]
+  },
+  "PENALTY_GRACE_DAYS_VIEW": {
+    "use_when": "Use this view for the grace days before a penalty applies on a product, by tenor type and tenor value. One row for each product and grace penalty sequence id. It is not for other loan settings (use LOAN_LOC_PARAMETERS_VIEW).",
+    "synonyms": [
+      "penalty grace days",
+      "penal interest grace",
+      "grace before penalty"
+    ],
+    "notes_for_analyst": [
+      "The input does not say which penalty the grace days belong to; the purpose is a guess from the view name."
+    ]
+  },
+  "PRODUCT_ACCESS_CHANNELS_VIEW": {
+    "use_when": "Use this view for the channels through which a product can be used and whether access is allowed on each. One row for each product and channel. It is not for the product master itself (use PRODUCT_VIEW).",
+    "synonyms": [
+      "product channels",
+      "channel access",
+      "allowed channels for product"
+    ],
+    "notes_for_analyst": [
+      "The values of the channel and access columns are not given in the input."
+    ]
+  },
+  "PRODUCT_CURRENCY_VIEW": {
+    "use_when": "Use this view for the settings of a product in a currency: minimum balance, threshold amount, auto open, interest accrual frequency, withdrawal notice period, minimum initial deposit and closure threshold. One row for each product, currency and bank entity. It is not for interest rates (use CURRENCY_INTEREST_DETAILS_VIEW).",
+    "synonyms": [
+      "product currency settings",
+      "minimum balance",
+      "minimum opening deposit",
+      "currency rules for product"
+    ],
+    "fields": {
+      "MINIMUM_BALANCE_AMOUNT": {
+        "synonyms": [
+          "minimum balance"
+        ]
+      },
+      "MIN_INITIAL_DEPOSIT": {
+        "synonyms": [
+          "minimum opening deposit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions of CURRENCY and of VALID_TILL talk about a settlement and a card, which looks like a copy from another screen; an analyst must confirm.",
+      "THRESHHOLD_CURRENCY is spelled wrong in the view."
+    ]
+  },
+  "PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW": {
+    "use_when": "Use this view for the account types that are allowed for a product. One row for each product and account type value. It is not for the account usage (use PRODUCT_DEFINITION_ACCOUNT_VIEW).",
+    "synonyms": [
+      "product account type",
+      "account types of product"
+    ],
+    "notes_for_analyst": [
+      "The values of PRODUCT_TYPE_ACCOUNT_VAL are not given in the input."
+    ]
+  },
+  "PRODUCT_DEFINITION_ACCOUNT_VIEW": {
+    "use_when": "Use this view for the account usage values that are set for a product. One row for each product and account usage value. It is not for the account types (use PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW).",
+    "synonyms": [
+      "product account usage",
+      "account usage of product"
+    ],
+    "notes_for_analyst": [
+      "The values of ACNT_USG_VAL are not given in the input; the purpose is partly a guess."
+    ]
+  },
+  "PRODUCT_DEFINITION_BP_VIEW": {
+    "use_when": "Use this view for the business partner categories, market segments and customer groups for which a product is defined. One row for each product, sequence id, category, market segment and customer group. It is not for the product master itself (use PRODUCT_VIEW).",
+    "synonyms": [
+      "product eligibility",
+      "customer segment of product",
+      "business partner category",
+      "market segment"
+    ],
+    "fields": {
+      "BP_CATEGORY_VAL": {
+        "synonyms": [
+          "customer category"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BP is not spelled out in the input; it is probably business partner."
+    ]
+  },
+  "TRANSACTION_COUNTERS_VIEW": {
+    "use_when": "Use this view for the transaction counters and limits set on a product: counter type, level, count limit, amount limit, period, frequency, alert limit and transaction type. One row for each product and sequence id. It is not for the product master itself (use PRODUCT_VIEW).",
+    "synonyms": [
+      "transaction limits",
+      "counter limits",
+      "transaction counters",
+      "daily limit"
+    ],
+    "fields": {
+      "COUNT_LIMIT": {
+        "synonyms": [
+          "number of transactions allowed"
+        ]
+      },
+      "AMOUNT_LIMIT": {
+        "synonyms": [
+          "transaction amount limit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions of several columns look shifted: PRODUCT_ID, DOMICILE, AMOUNT_LIMIT and PERIOD carry text that fits other columns. An analyst must trust the column names, not the descriptions.",
+      "The view has VALID_FROM but no valid-till date, so old rows may be in it."
+    ]
+  },
+  "USER_DEFINED_DATA_VIEW": {
+    "use_when": "Use this view only as a link by PRODUCT_ID. It has one column and no data fields. One row for each product. It appears to be a placeholder for user defined data of a product.",
+    "synonyms": [
+      "user defined data",
+      "product extra fields"
+    ],
+    "notes_for_analyst": [
+      "The view has only PRODUCT_ID, so the user defined data is not in it; an analyst must check if it is useful."
+    ]
+  }
+}

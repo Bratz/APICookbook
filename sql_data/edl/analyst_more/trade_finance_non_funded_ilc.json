@@ -1,0 +1,445 @@
+{
+  "ILC_AMEND_BANK_DETAILS_VIEW": {
+    "use_when": "Use this view for the banks named on an amendment of an import letter of credit (LC): bank id, name, address and confirming instructions. One row for each bank type, amendment transaction and transaction type. It is not for the banks of the original LC (use ILC_BANK_DETAILS_VIEW).",
+    "synonyms": [
+      "amendment banks",
+      "LC amendment bank",
+      "amended bank details"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The input does not give the values of BANK_TYPE_VAL.",
+      "BRANCH_NUMBER and EVENT_LEG_ID are in the view but not in the primary key."
+    ]
+  },
+  "ILC_AMEND_DOC_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents asked for in an amendment of an import LC: document description, number of originals and copies. One row for each amendment transaction and document id. It is not for the documents of the original LC (use ILC_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "amended documents",
+      "LC amendment documents",
+      "required documents on amendment"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "DOCUMENT_DESCRIPTION is the only description column; it is not clear whether it holds the revised or the full text."
+    ]
+  },
+  "ILC_AMEND_MARGIN_DETAILS_VIEW": {
+    "use_when": "Use this view for the margin set on an amendment of an import LC: margin type, percent, amount, and the debit and credit accounts. One row for each amendment transaction, event leg and sequence id. It is not for the margin of the original LC (use ILC_MARGIN_DETAILS_VIEW).",
+    "synonyms": [
+      "amendment margin",
+      "LC amendment margin",
+      "margin on amendment"
+    ],
+    "fields": {
+      "MARGIN_AMOUNT": {
+        "synonyms": [
+          "margin"
+        ]
+      },
+      "MARGIN_PERCENT": {
+        "synonyms": [
+          "margin rate"
+        ]
+      },
+      "MRGN_CURRENCY": {
+        "synonyms": [
+          "margin currency"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "It is not clear whether the amounts are the new margin or the change in margin."
+    ]
+  },
+  "ILC_AMEND_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the revised shipment, goods, insurance and condition terms of an amendment of an import LC. One row for each amendment transaction and event leg. It is not for the shipment terms of the original LC (use ILC_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "amended shipment terms",
+      "LC amendment shipment",
+      "revised shipment details"
+    ],
+    "fields": {
+      "REVISED_ADDRESS_OF_INSURANCE_CO": {
+        "pii": true
+      },
+      "EMAIL_OF_INSU_CO": {
+        "pii": true
+      },
+      "NARRATIVE": {
+        "pii": true
+      },
+      "REVISED_LATEST_SHIPMENT_DATE": {
+        "synonyms": [
+          "new latest shipment date"
+        ]
+      },
+      "REVISED_INCOTERM": {
+        "synonyms": [
+          "new incoterm"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "It holds only the revised values; the old values are probably in ILC_SHIPMENT_DETAILS_VIEW. An analyst must confirm that an unchanged term is empty here.",
+      "The insurance company address and e-mail are marked as personal data only as a precaution; they may be company data."
+    ]
+  },
+  "ILC_BANK_DETAILS_VIEW": {
+    "use_when": "Use this view for the banks of an import LC: bank id, name, bank type, confirming instructions and special payment conditions. One row for each bank type and LC transaction. It is not for the banks of an amendment (use ILC_AMEND_BANK_DETAILS_VIEW).",
+    "synonyms": [
+      "LC banks",
+      "advising bank",
+      "issuing bank details",
+      "confirming instructions"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The input does not give the values of BANK_TYPE_VAL, so which bank is advising, confirming or reimbursing is not clear.",
+      "The view has no bank address column."
+    ]
+  },
+  "ILC_BILL_ACPT_RFSL_DETAILS_VIEW": {
+    "use_when": "Use this view for the acceptance or refusal of a bill under an import LC: discrepancies, the decision, reason, accepted amount and charges. One row for each bill transaction. It is not for the bill draft terms (use ILC_BILL_DRAFT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill acceptance",
+      "bill refusal",
+      "discrepancy",
+      "accepted or refused bill"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "BEN_NAME": {
+        "pii": true
+      },
+      "CUSTOMER_ADDRESS": {
+        "pii": true
+      },
+      "CUSTOMER_ADDRESS1": {
+        "pii": true
+      },
+      "CUSTOMER_ADDRESS2": {
+        "pii": true
+      },
+      "DISCREPANCY_DETAILS": {
+        "pii": true
+      },
+      "REASON_FOR_REFUSAL_RETURN_OF_DOCUMENTS": {
+        "pii": true
+      },
+      "ACCEPTED_REFUSED_VAL": {
+        "synonyms": [
+          "accepted or refused"
+        ]
+      },
+      "DISCREPANT_BILL": {
+        "synonyms": [
+          "discrepancy flag"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "TRANSACTION_ID (the LC) is in the view but not in the key; the key is the bill transaction.",
+      "A filter on STATUS_VAL may be needed; its values are not given in the input."
+    ]
+  },
+  "ILC_BILL_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents of a bill under an import LC: which documents were submitted and received. One row for each bill transaction and document id. It is not for the documents the LC requires (use ILC_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill documents",
+      "documents received",
+      "documents submitted"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The values of DOCUMENT_SUBMITTED and DOCUMENT_RECEIVED are not given in the input."
+    ]
+  },
+  "ILC_BILL_DRAFT_DETAILS_VIEW": {
+    "use_when": "Use this view for the draft of a bill under an import LC: draft number, date, amount, tenor, sight and usance amounts, due dates and bill status. One row for each bill transaction and payment sequence id. It is not for the invoice (use ILC_BILL_INVOICE_DETAILS_VIEW).",
+    "synonyms": [
+      "bill draft",
+      "bill of exchange",
+      "tenor",
+      "due date of bill"
+    ],
+    "fields": {
+      "REMARKS": {
+        "pii": true
+      },
+      "DRAFT_AMOUNT": {
+        "synonyms": [
+          "bill amount"
+        ]
+      },
+      "TENOR": {
+        "synonyms": [
+          "usance days"
+        ]
+      },
+      "AMOUNT_PAYABLE": {
+        "synonyms": [
+          "payable amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "DUE_DATE_FOR_SIGHT and DUE_DATE_FOR_USANCE both exist; which one applies depends on TENOR_TYPE, whose values are not given.",
+      "BILL_STAT_VAL values are not given; a filter on it is possible."
+    ]
+  },
+  "ILC_BILL_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the invoices of a bill under an import LC: invoice amount, currency, proforma invoice number and date. One row for each bill transaction and bill transaction value. It is not for the draft terms (use ILC_BILL_DRAFT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill invoice",
+      "proforma invoice",
+      "invoice amount"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "INVOICE_SEQUENCE_ID is not in the primary key, so a bill with many invoices may repeat the key.",
+      "INVOICE_CURRENCY and INVC_CURRENCY look the same."
+    ]
+  },
+  "ILC_BILL_PARTY_DETAILS_VIEW": {
+    "use_when": "Use this view for the banks that act on a bill under an import LC: beneficiary bank, correspondent bank, reimbursing bank and assignee bank, with payment medium and reimbursement. One row for each bill transaction. It is not for the names of the customer or the beneficiary (use ILC_BILL_ACPT_RFSL_DETAILS_VIEW).",
+    "synonyms": [
+      "bill banks",
+      "reimbursing bank",
+      "correspondent bank",
+      "assignee bank"
+    ],
+    "fields": {
+      "REIMBURSEMENT_CLAIMED": {
+        "synonyms": [
+          "reimbursement claim"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Only banks are held here; no customer or beneficiary name is in the view.",
+      "ASIGNEE is spelled this way in the column names."
+    ]
+  },
+  "ILC_BILL_PAY_PRTY_DTLS_VIEW": {
+    "use_when": "Use this view for the corresponding bank of a bill payment under an import LC: bank id and name only. One row for each bill payment transaction. It has no amounts or dates.",
+    "synonyms": [
+      "bill payment bank",
+      "corresponding bank"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The view is very small and has no join to another view in the input; the link to the bill must be checked."
+    ]
+  },
+  "ILC_BILL_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment presented with a bill under an import LC: shipment date, goods, ports, insurance and shipping guarantee. One row for each bill transaction. It is not for the shipment terms of the LC (use ILC_SHIPMENT_DETAILS_VIEW) and not for the shipping documents (use ILC_BILL_SHIPMENT_DOC_VIEW).",
+    "synonyms": [
+      "bill shipment",
+      "shipping guarantee",
+      "goods shipped",
+      "port of loading"
+    ],
+    "fields": {
+      "ADDRESS_OF_INSURANCE_CO": {
+        "pii": true
+      },
+      "ADDRESS_OF_INSURANCE_CO1": {
+        "pii": true
+      },
+      "ADDRESS_OF_INSURANCE_CO2": {
+        "pii": true
+      },
+      "SHIPPING_GUARANTEE_REF_NO": {
+        "synonyms": [
+          "SG number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "TRANSHIPMENT and PARTIAL_SHIPMENT are indicators; their values are not given.",
+      "The insurance addresses are marked as personal data only as a precaution."
+    ]
+  },
+  "ILC_BILL_SHIPMENT_DOC_VIEW": {
+    "use_when": "Use this view for the shipping documents of a bill under an import LC: document type, number, date, shipping company and vessel. One row for each bill transaction and shipment document id. It is not for the goods and ports (use ILC_BILL_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill of lading",
+      "shipping documents",
+      "vessel"
+    ],
+    "fields": {
+      "SHIPPING_DOCUMENT_NUMBER": {
+        "synonyms": [
+          "BL number",
+          "AWB number"
+        ]
+      },
+      "SHP_DOC_TYP_VAL": {
+        "synonyms": [
+          "document type"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The values of SHP_DOC_TYP_VAL are not given in the input."
+    ]
+  },
+  "ILC_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents an import LC asks for: name, description, number of originals and copies. One row for each LC transaction and document id. It is not for the documents received under a bill (use ILC_BILL_DOCUMENT_DETAILS_VIEW) and not for amendments (use ILC_AMEND_DOC_DETAILS_VIEW).",
+    "synonyms": [
+      "LC documents",
+      "required documents",
+      "documents required"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "DOC_DESCRIPTION and DOCUMENT_DESCRIPTION look the same; the input does not say how they differ."
+    ]
+  },
+  "ILC_LIABILITY_INFO_VIEW": {
+    "use_when": "Use this view for liability movements on import LC and bill positions: transaction amount, movement amount, debit or credit flag and the party. One row for each LC position (LC_POS_TYPE and LC_POS_ID) and entity. It is not for the LC terms (use ILC_MARGIN_DETAILS_VIEW or ILC_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "LC liability",
+      "liability movement",
+      "LC exposure"
+    ],
+    "fields": {
+      "TXN_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "MVMNT_AMOUNT": {
+        "synonyms": [
+          "movement"
+        ]
+      },
+      "CR_DR_FLG": {
+        "synonyms": [
+          "credit or debit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no sequence number, but SEQ_NO is in the view, so one LC position may have many movements. The key looks incomplete.",
+      "POS_TYPE and POS_ID look like LC_POS_TYPE and LC_POS_ID; the difference is not clear."
+    ]
+  },
+  "ILC_MARGIN_DETAILS_VIEW": {
+    "use_when": "Use this view for the margin of an import LC: margin type, percent, amount, debit and credit accounts and client rate. One row for each LC transaction and sequence id. It is not for the margin of an amendment (use ILC_AMEND_MARGIN_DETAILS_VIEW).",
+    "synonyms": [
+      "LC margin",
+      "margin amount",
+      "margin deposit"
+    ],
+    "fields": {
+      "MARGIN_AMOUNT": {
+        "synonyms": [
+          "margin"
+        ]
+      },
+      "MARGIN_PERCENT": {
+        "synonyms": [
+          "margin rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BG_CURRENCY is in an LC view; it may be a copy from the bank guarantee family. An analyst must check."
+    ]
+  },
+  "ILC_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment, goods, insurance and condition terms of an import LC: latest shipment date, incoterm, ports, license and instructions. One row for each LC transaction. It is not for an amendment (use ILC_AMEND_SHIPMENT_DETAILS_VIEW) and not for shipments under a bill (use ILC_BILL_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "LC shipment terms",
+      "shipment terms",
+      "incoterm",
+      "insurance of LC"
+    ],
+    "fields": {
+      "ADDRESS_OF_INSURANCE_CO": {
+        "pii": true
+      },
+      "EMAIL_OF_INSU_CO": {
+        "pii": true
+      },
+      "LATEST_SHIPMENT_DATE": {
+        "synonyms": [
+          "last shipment date"
+        ]
+      },
+      "INCOTERM_VAL": {
+        "synonyms": [
+          "incoterm"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The column RISK_TYPE_ VAL has a space in its name; it must be quoted when used.",
+      "The insurance address and e-mail are marked as personal data only as a precaution.",
+      "The meaning of WTHN_BANK is not clear from the input."
+    ]
+  },
+  "NOTES_AND_MEMO_VIEW": {
+    "use_when": "Use this view for notes and memos kept against a party or a position: title, description, validity dates, status and who entered it. One row for each note id. It is not for transaction data.",
+    "synonyms": [
+      "notes",
+      "memo",
+      "remarks log"
+    ],
+    "fields": {
+      "TITLE": {
+        "pii": true
+      },
+      "DESCRIPTION": {
+        "pii": true
+      },
+      "ENTERED_BY": {
+        "pii": true
+      },
+      "NOTES_MEMO_ID": {
+        "synonyms": [
+          "note id"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "A filter on VALID_FROM, VALID_TILL and NOTES_MEMO_STATUS_VAL is probably needed to get active notes.",
+      "The free text may hold personal data."
+    ]
+  },
+  "QZ_SWIFT_DIRECTORY_VIEW": {
+    "use_when": "Use this view as a directory of SWIFT bank codes: BIC code, bank name, address, city and country. One row for each origin of key and BIC key. It is a reference list, not a list of deals.",
+    "synonyms": [
+      "SWIFT directory",
+      "BIC code",
+      "bank code lookup",
+      "SWIFT code"
+    ],
+    "fields": {
+      "BIC_CODE": {
+        "synonyms": [
+          "BIC",
+          "SWIFT BIC"
+        ]
+      },
+      "SWIFT_CODE": {
+        "synonyms": [
+          "SWIFT code"
+        ]
+      },
+      "CNTRY_CODE": {
+        "synonyms": [
+          "country"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BIC_CODE, BIC_KEY and SWIFT_CODE look alike; the input does not say how they differ.",
+      "The DM_ columns look like load audit columns."
+    ]
+  }
+}

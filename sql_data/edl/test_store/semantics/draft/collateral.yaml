@@ -1473,6 +1473,10 @@ datasets:
     label: customer reference
     description: CIF no of the customer to whom the collateral belongs to
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -1491,18 +1495,45 @@ datasets:
     label: Customer Name
     description: name of the customer who owns the collateral
     datatype: String
+    ai_context:
+      synonyms:
+      - owner name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: IDENTIFICATION_REFERENCE
     expression:
       sql: IDENTIFICATION_REFERENCE
     label: Identification Reference
     description: owner identification no
     datatype: String
+    ai_context:
+      synonyms:
+      - owner id number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_NAME_LOCAL_LANGUAGE
     expression:
       sql: CUSTOMER_NAME_LOCAL_LANGUAGE
     label: Customer Name in Local Language
     description: Customer Name in Local Language
     datatype: String
+    ai_context:
+      synonyms:
+      - owner name in local language
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the owners of a collateral: customer reference, owner name, owner identification
+    number and the name in the local language. One row for each collateral number and owner sequence,
+    so a collateral with many owners has many rows. It is not for the collateral itself (use CLTRL_BASIC_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - collateral owner
+    - security owner
+    - collateral owner details
+    - owner of collateral
 - name: CLTRL_PRECIOUS_METALS_VIEW
   source: edl.cltrl_precious_metals_view
   primary_key:

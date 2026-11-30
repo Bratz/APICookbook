@@ -1,0 +1,815 @@
+{
+  "EDC_BILL_AMENDMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the amendments made to an export bill under collection: amendment number and date, new maturity date, new start date, change in amount and the amendment text. One row for each bill transaction, transaction type, bank entity and amended event leg. It is not for the bill as first lodged (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill amendment",
+      "change to bill",
+      "bill amendment details",
+      "new maturity date"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "DRAWEE_NAME": {
+        "pii": true
+      },
+      "DRAWER_NAME": {
+        "pii": true
+      },
+      "BNFCRY_NAME": {
+        "pii": true
+      },
+      "BNFCRY_ADDRESS": {
+        "pii": true
+      },
+      "BNFCRY_ADDRESS_2": {
+        "pii": true
+      },
+      "BNFCRY_ADDRESS_3": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "SENDER_TO_RECIEVER_INFORMATION72": {
+        "pii": true
+      },
+      "AMENDMENT_DETAILS74": {
+        "pii": true
+      },
+      "AMOUNT_INCREASED_OR_DECREASED": {
+        "synonyms": [
+          "amount change"
+        ]
+      },
+      "NEW_MATURITY_DATE": {
+        "synonyms": [
+          "revised maturity date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BENEFICIARY_NAME and BNFCRY_NAME have the same business name; the input does not say how they differ.",
+      "EVENT_LEG_ID and AMD_EVENT_LEG_ID are both in the view but only AMD_EVENT_LEG_ID is in the primary key.",
+      "The values of STATUS_VAL are not given; a default filter on status is possible, an analyst must decide."
+    ]
+  },
+  "EDC_BILL_CRYST_DETAILS_VIEW": {
+    "use_when": "Use this view for the crystallization of an export bill, that is the conversion of a bill amount into a loan: crystallized amount, outstanding bill amount, mode of recovery, bill dates and the loan terms. One row for each crystallization transaction (TRANSACTION_POS_ID and TRANSACTION_POS_TYPE_VAL). It is not for the loan accounts that result (use EDC_CRYST_LOAN_DETAILS_VIEW) and not for the bill as lodged (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill crystallization",
+      "crystallised bill",
+      "bill to loan conversion",
+      "crystallization details"
+    ],
+    "fields": {
+      "DRAWER_NAME": {
+        "pii": true
+      },
+      "DRAWEE_NAME": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE_1": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE_2": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE_3": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE_1": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE_2": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE_3": {
+        "pii": true
+      },
+      "DRAWER_COUNTRY": {
+        "pii": true
+      },
+      "DRAWEE_COUNTRY": {
+        "pii": true
+      },
+      "CANCELLATION_REMARKS": {
+        "pii": true
+      },
+      "CRYSTALLIZED_AMOUNT": {
+        "synonyms": [
+          "amount converted to loan"
+        ]
+      },
+      "MODE_OF_RECOVERY_VAL": {
+        "synonyms": [
+          "recovery mode"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CRYSTALLIZED_AMOUNT and TOTAL_CRYSTALLIZED_AMOUNT both exist; the input does not say how they differ.",
+      "MATURITY_DATE (loan) and BILL_MATURITY_DATE are both in the view; take care to choose the right one.",
+      "The view has CANCELLATION_DATE but the status values are not given; cancelled rows may need to be left out."
+    ]
+  },
+  "EDC_BILL_DOCUMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the documents submitted with an export bill: document name, description, number of originals and copies. One row for each bill transaction, transaction type, bank entity, document id and event leg. It is not for the shipping documents with number and date (use EDC_BILL_SHIPMENT_DOC_VIEW) and not for the bill itself (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill documents",
+      "documents submitted",
+      "document list",
+      "documents with bill"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The view has no status or date column; join to EDC_BILL_LODGEMENT_DETAILS_VIEW to filter by status or date."
+    ]
+  },
+  "EDC_BILL_DRAFT_DETAILS_VIEW": {
+    "use_when": "Use this view for the draft (bill of exchange) of an export bill: draft number, draft date, currency, amount, tenor, maturity date and the split between sight and usance amounts. One row for each bill transaction, transaction type, bank entity and event leg. It is not for the bill header and parties (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill draft",
+      "bill of exchange",
+      "draft details",
+      "tenor of bill"
+    ],
+    "fields": {
+      "DRAFT_DRAWN_ON": {
+        "synonyms": [
+          "drawn on"
+        ]
+      },
+      "TENOR_DAYS": {
+        "synonyms": [
+          "tenor",
+          "credit days"
+        ]
+      },
+      "USANCE_AMOUNT": {
+        "synonyms": [
+          "deferred payment amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "DRAFT_DRAWN_ON may hold the name of a company or a person; the input gives no more, so it is not marked as personal data.",
+      "TENOR_TYPE_OR_DRAFT_AT42C_VAL, TENOR_DESCRIPTION_VAL and BILL_TYPE_VAL overlap in meaning; their values are not given."
+    ]
+  },
+  "EDC_BILL_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the invoices linked to an export bill: proforma invoice number, date, currency and amount. One row for each bill transaction, transaction type, bank entity, invoice sequence id and event leg. It is not for the bill itself (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill invoice",
+      "invoice on bill",
+      "proforma invoice",
+      "invoice amount"
+    ],
+    "fields": {},
+    "notes_for_analyst": [
+      "The column is named PROFORMA_INVOICE_NUMBER; it is not said if it also holds commercial invoices."
+    ]
+  },
+  "EDC_BILL_LODGEMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for an export bill under collection as lodged by the customer: bill references, drawer, drawee, beneficiary, bill amount, dates, status, acceptance or refusal, license and interest. One row for each bill transaction, transaction type, bank entity and event leg. It is not for amendments (use EDC_BILL_AMENDMENT_DETAILS_VIEW), not for payments (use EDC_BILL_PAYMENT_DETAILS_VIEW) and not for shipment data (use EDC_BILL_SHIPMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "export bill",
+      "bill lodgement",
+      "bill under collection",
+      "bills lodged",
+      "collection bill"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "CSTMR_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "CSTMR_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "CSTMR_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "CSTMR_DRAWEE_COUNTRY": {
+        "pii": true
+      },
+      "BEN_DRAWEE_NAME": {
+        "pii": true
+      },
+      "BEN_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "BEN_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "BEN_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "BEN_DRAWEE_COUNTRY": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "SENDER_TO_RECIEVER_INFORMATION": {
+        "pii": true
+      },
+      "REASON_FOR_REFUSAL_OR_RETURN_OF_DOCUMENTS": {
+        "pii": true
+      },
+      "DRAWER_NAME": {
+        "pii": true,
+        "synonyms": [
+          "exporter"
+        ]
+      },
+      "BILL_AMOUNT": {
+        "synonyms": [
+          "bill value",
+          "collection amount"
+        ]
+      },
+      "BILL_REFERENCE_INTERNAL": {
+        "synonyms": [
+          "bill number",
+          "bank bill reference"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key includes EVENT_LEG_ID, so one bill can have many rows over its life; a filter for the latest leg or the status is probably needed. An analyst must decide.",
+      "The columns BEN_DRAWE_ID and BEN_DRAWEE_NAME have the business name Drawee, but the address columns named BEN_ADDRESS_LINE have the name Beneficiary; it is not clear who they hold. BENEFICIARY_NAME is also in the view.",
+      "START_DATE, END_DATE and MATURITY_DATE are all in the view and the input does not say how they differ."
+    ]
+  },
+  "EDC_BILL_PARTY_DETAILS_VIEW": {
+    "use_when": "Use this view for the banks that take part in an export bill: drawee bank, our correspondent bank and intermediary bank, with their ids, names, addresses, references and communication modes. One row for each bill transaction, transaction type, bank entity and event leg. It is not for the bill amounts and dates (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill banks",
+      "correspondent bank",
+      "drawee bank",
+      "intermediary bank"
+    ],
+    "fields": {
+      "OUR_CORRESPONDENT_BANK_NAME": {
+        "synonyms": [
+          "correspondent bank"
+        ]
+      },
+      "DRAWEE_BANK_NAME": {
+        "synonyms": [
+          "buyer bank"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The parties here are banks, so the name and address columns are not marked as personal data."
+    ]
+  },
+  "EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the credit side of a payment on an export bill: settlement account, settlement currency, transaction amount, exchange rate, amount to adjust, loan closure and financed amount. One row for each payment transaction, transaction type, bank entity and pay sequence id, so one payment can have many rows. It is not for the payment header (use EDC_BILL_PAYMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill payment credit",
+      "payment settlement account",
+      "payment credit lines",
+      "settlement of bill payment"
+    ],
+    "fields": {
+      "SETTLEMENT_ACCOUNT_NUMBER": {
+        "synonyms": [
+          "credit account"
+        ]
+      },
+      "LOAN_CLOSURE_FLAG": {
+        "synonyms": [
+          "loan closed"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "DEAL_TYPE, DEAL_TYPE_VAL and DEAL_TYPE_CODE are all in the view; the input does not say what DEAL_TYPE alone holds.",
+      "PAY_CURRENCY, SETTLEMENT_CURRENCY and TRANSACTION_CURRENCY are all in the view; an analyst must confirm which one belongs to which amount."
+    ]
+  },
+  "EDC_BILL_PAYMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for a payment received on an export bill: payment date and amount, payment status, net amount payable, outstanding amount, remitter, correspondent bank, charges, shortfall and excess. One row for each payment transaction (EDC_PAY_TRANSACTION_ID, type and bank entity). It is not for the credit lines of the payment (use EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW) and not for the bill as lodged (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "bill payment",
+      "payment on bill",
+      "bill settlement",
+      "bill realisation",
+      "remittance received"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true
+      },
+      "REMITTER_ADDRESS": {
+        "pii": true
+      },
+      "REMITTER_COUNTRY": {
+        "pii": true
+      },
+      "REMITTER_NAME": {
+        "pii": true,
+        "synonyms": [
+          "payer"
+        ]
+      },
+      "PAYMENT_AMOUNT": {
+        "synonyms": [
+          "amount paid"
+        ]
+      },
+      "OUTSTANDING_AMOUNT": {
+        "synonyms": [
+          "amount still due"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key has no EVENT_LEG_ID although the view has it; the view may hold more than one row for a payment. An analyst must check.",
+      "STATUS and PAYMENT_STATUS_VAL both exist; the input does not say how they differ.",
+      "COUNTRY and REMITTER_COUNTRY both exist; it is not clear whose country COUNTRY is."
+    ]
+  },
+  "EDC_BILL_SHIPMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the shipment and insurance data of an export bill: incoterm, goods, ports, vessel, shipment date, consigner, consignee and insurance policy. One row for each bill transaction, transaction type, bank entity and event leg. It is not for the shipping documents (use EDC_BILL_SHIPMENT_DOC_VIEW) and not for the bill amounts (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "shipment details",
+      "goods shipped",
+      "insurance on shipment",
+      "port of loading",
+      "vessel"
+    ],
+    "fields": {
+      "CONSIGNER_NAME": {
+        "pii": true
+      },
+      "CONSIGNEE_NAME": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "PORT_OF_LOADING44E_NAME": {
+        "synonyms": [
+          "loading port"
+        ]
+      },
+      "PORT_OF_DISCHARGE44F_NAME": {
+        "synonyms": [
+          "discharge port"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "EXPIRY_DATE, LICENSE_EXPIRY_DATE and INSURANCE_EXPIRY_DATE are all in the view; the input does not say what EXPIRY_DATE alone is for.",
+      "Insurance company name and address are not marked as personal data because they are for a company."
+    ]
+  },
+  "EDC_BILL_SHIPMENT_DOC_VIEW": {
+    "use_when": "Use this view for the shipping documents of an export bill: document mode, document number, document date and number of originals and copies. One row for each bill transaction, pay transaction type, bank entity, event leg and shipping document id. It is not for the list of documents submitted with the bill (use EDC_BILL_DOCUMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "shipping documents",
+      "bill of lading",
+      "transport document",
+      "shipping document number"
+    ],
+    "fields": {
+      "SHIPPING_DOCUMENT_NUMBER": {
+        "synonyms": [
+          "bill of lading number",
+          "document number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The type column is named EDC_PAY_TRANSACTION_TYPE_VAL here but EDC_TRANSACTION_TYPE_VAL in the other bill views, so the join may need care.",
+      "The values of SHIPPING_DOCUMENT_MODE_VAL are not given."
+    ]
+  },
+  "EDC_CRYST_LOAN_DETAILS_VIEW": {
+    "use_when": "Use this view for the loans created when an export bill is crystallized: loan account, loan amount, status, conversion rate, closing balance, maturity date and currency. One row for each crystallization transaction, transaction type, bank entity and sequence id. It is not for the bill side of the crystallization (use EDC_BILL_CRYST_DETAILS_VIEW) and not for the recovery of the loan (use EDC_CRYST_LOAN_RCOVRY_DETAILS_VIEW).",
+    "synonyms": [
+      "crystallized loan",
+      "bill loan",
+      "crystallization loan details",
+      "loan closing balance"
+    ],
+    "fields": {
+      "LOAN_AC_NO": {
+        "synonyms": [
+          "loan account number"
+        ]
+      },
+      "LOAN_CLOSING_BALANCE_IN_AC_CURRENCY": {
+        "synonyms": [
+          "loan closing balance"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CRYST_RATE has the business name Chrystalization Date but its name says rate; an analyst must check what it holds.",
+      "LOAN_CLOSING_BALANCE_IN_AC_CURRENCY, LOAN_CLOSING_BALANCE_EQUIVALENT_IN_BILL_CC and LOAN_CLOSURE_BAL look alike; the input does not say how they differ.",
+      "The values of LOAN_STATUS are not given."
+    ]
+  },
+  "EDC_CRYST_LOAN_RCOVRY_DETAILS_VIEW": {
+    "use_when": "Use this view for the recovery of a crystallized loan: recovery amount, recovery account and its type and recovery currency. One row for each crystallization transaction, transaction type, sequence id and bank entity. It is not for the loan terms and balances (use EDC_CRYST_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan recovery",
+      "crystallization recovery",
+      "recovery account",
+      "recovered amount"
+    ],
+    "fields": {
+      "RECOVERY_AC_NO": {
+        "synonyms": [
+          "recovery account number"
+        ]
+      },
+      "RECOVERY_AMOUNT": {
+        "synonyms": [
+          "amount recovered"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no date column; a join to EDC_CRYST_LOAN_DETAILS_VIEW is needed to get the transaction date."
+    ]
+  },
+  "EDC_LIABILITY_INFO_VIEW": {
+    "use_when": "Use this view for the liability entries of export bills under collection: transaction amount and currency, credit or debit flag, movement amount and currency and exchange rate. One row for each sequence number (SEQ_NO). It is not for the bill details (use EDC_BILL_LODGEMENT_DETAILS_VIEW).",
+    "synonyms": [
+      "liability entries",
+      "bill liability",
+      "liability movements",
+      "customer liability"
+    ],
+    "fields": {
+      "CR_DR_FLG": {
+        "synonyms": [
+          "credit or debit"
+        ]
+      },
+      "MOVEMENT_AMOUNT": {
+        "synonyms": [
+          "liability movement"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The primary key is only SEQ_NO, which looks odd for a view with entity and party columns; an analyst must check that it is unique.",
+      "The purpose is a guess from the column names; the input gives no description of the liability.",
+      "The values of CR_DR_FLG and of TXN_TYPE_VALUE are not given."
+    ]
+  },
+  "EDC_LOAN_INTEREST_DETAILS_VIEW": {
+    "use_when": "Use this view for the interest terms of a pre or post shipment loan: rate category, rate type, base rate, margin rate, net rate, reset type and repayment type. One row for each loan transaction (TRANSACTION_POS_ID and type), bank entity and interest condition number. It is not for the loan itself (use EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan interest",
+      "shipment loan rate",
+      "interest terms",
+      "margin rate"
+    ],
+    "fields": {
+      "BASE_RATE": {
+        "synonyms": [
+          "reference rate"
+        ]
+      },
+      "MARGIN_RATE": {
+        "synonyms": [
+          "spread"
+        ]
+      },
+      "NET_RATE": {
+        "synonyms": [
+          "final rate",
+          "interest rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The business name of INTEREST_CONDITION_NUMBER is Instrument condition Number; it is probably a copy error.",
+      "The view has no valid-from or valid-till date, so it is not clear if old conditions are in the view."
+    ]
+  },
+  "EDC_PO_DETAILS_VIEW": {
+    "use_when": "Use this view for a purchase order or proforma invoice that is used to get pre-shipment finance: customer, counter party, third party, validity dates, status, eligible, utilized and balance amounts, goods and shipment route. One row for each transaction (TRANSACTION_POS_ID, type and bank entity). It is not for the invoice lines of the order (use EDC_PO_INVOICE_DETAILS_VIEW) and not for the loan (use EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "purchase order",
+      "PO details",
+      "proforma invoice order",
+      "pre-shipment order",
+      "eligible amount"
+    ],
+    "fields": {
+      "CUST_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE4": {
+        "pii": true
+      },
+      "CUST_ADDRESS_LINE5": {
+        "pii": true
+      },
+      "CUST_CITY": {
+        "pii": true
+      },
+      "CUST_STATE": {
+        "pii": true
+      },
+      "CUST_COUNTRY": {
+        "pii": true
+      },
+      "CUST_POSTAL_CODE": {
+        "pii": true
+      },
+      "CUST_PHONE_NUMBER": {
+        "pii": true
+      },
+      "CUST_EMAIL_ID": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE4": {
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE5": {
+        "pii": true
+      },
+      "COUNTER_PARTY_CITY": {
+        "pii": true
+      },
+      "COUNTER_PARTY_STATE": {
+        "pii": true
+      },
+      "COUNTER_PARTY_COUNTRY": {
+        "pii": true
+      },
+      "COUNTER_PARTY_POSTAL_CODE": {
+        "pii": true
+      },
+      "COUNTER_PARTY_PHONE_NUMBER": {
+        "pii": true
+      },
+      "COUNTER_PARTY_EMAIL_ID": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE4": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE5": {
+        "pii": true
+      },
+      "THIRD_PARTY_CITY": {
+        "pii": true
+      },
+      "THIRD_PARTY_STATE": {
+        "pii": true
+      },
+      "THIRD_PARTY_COUNTRY": {
+        "pii": true
+      },
+      "THIRD_PARTY_POSTAL_CODE": {
+        "pii": true
+      },
+      "THIRD_PARTY_PHONE_NUMBER": {
+        "pii": true
+      },
+      "THIRD_PARTY_EMAIL_ID": {
+        "pii": true
+      },
+      "PARTY_NAME": {
+        "pii": true
+      },
+      "COUNTER_PARTY_NAME": {
+        "pii": true
+      },
+      "THIRD_PARTY_NAME": {
+        "pii": true
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer id",
+          "CIF number"
+        ]
+      },
+      "ELIGIBLE_AMOUNT": {
+        "synonyms": [
+          "finance limit of order"
+        ]
+      },
+      "UTILIZED_AMOUNT": {
+        "synonyms": [
+          "amount used"
+        ]
+      },
+      "VALIDATY_DATE": {
+        "synonyms": [
+          "validity date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "START_DATE, END_DATE and VALIDATY_DATE all hold dates of the order; the input does not say how they differ.",
+      "A default filter on STATUS_VAL (for example only live orders) is possible; the values are not given and an analyst must decide.",
+      "TOTAL, TOTAL_IFT, NET_TOTAL and NET_FOB look alike; the input does not say how they are calculated."
+    ]
+  },
+  "EDC_PO_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the lines of the proforma invoice of a purchase order: invoice number and date, quantity, price per unit, FOB, insurance, freight, tax and total. One row for each order transaction (TRANSACTION_POS_ID and type), bank entity and sequence number. It is not for the order header, parties and eligible amount (use EDC_PO_DETAILS_VIEW).",
+    "synonyms": [
+      "PO invoice lines",
+      "proforma invoice lines",
+      "purchase order items",
+      "FOB and freight"
+    ],
+    "fields": {
+      "PER_UNIT": {
+        "synonyms": [
+          "unit price"
+        ]
+      },
+      "FOB": {
+        "synonyms": [
+          "free on board value"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The input says this view joins to EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW, but the columns look like the lines of EDC_PO_DETAILS_VIEW; an analyst must check the right join.",
+      "It is not clear if PER_UNIT is the price for one unit or the unit of measure."
+    ]
+  },
+  "EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW": {
+    "use_when": "Use this view for a pre-shipment or post-shipment loan against an export order or bill: loan reference, loan amount, product, purpose, limits, eligible amounts, margin, drawer, drawee, bill dates, disbursement and interest total. One row for each loan transaction (TRANSACTION_POS_ID, type and bank entity). It is not for the interest terms (use EDC_LOAN_INTEREST_DETAILS_VIEW), not for the settlement lines (use EDC_PRE_POST_SHIPMENT_LOAN_STLMENT_DETAILS_VIEW) and not for the credit accounts (use EDC_PRE_POST_SHIPMENT_LOAN_DISB_DETAILS_VIEW).",
+    "synonyms": [
+      "pre-shipment loan",
+      "post-shipment loan",
+      "export loan",
+      "packing credit",
+      "export finance loan"
+    ],
+    "fields": {
+      "DRAWER_NAME": {
+        "pii": true
+      },
+      "DRAWEE_NAME": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "DRAWER_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "DRAWER_COUNTRY": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "DRAWEE_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "DRAWEE_COUNTRY": {
+        "pii": true
+      },
+      "THIRD_PARTY_NAME": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "THIRD_PARTY_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "THIRD_PARTY_COUNTRY": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "LOAN_AMOUNT": {
+        "synonyms": [
+          "loan value"
+        ]
+      },
+      "LOAN_REFERENCE_NUMBER": {
+        "synonyms": [
+          "loan number"
+        ]
+      },
+      "ELIGIBLE_AMOUNT": {
+        "synonyms": [
+          "amount eligible for loan"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "PRODUCT_NAME and LOAN_PRODUCT_NAME, and TXN_DATE and DISBURSEMENT_DATE, look alike; the input does not say how they differ.",
+      "The business name of BILL_REFERENCE_INTERNAL is Bill Reference External; this is probably a copy error.",
+      "How to tell a pre-shipment loan from a post-shipment loan is not clear; SHIPMENT_TYPE_VAL probably does it but its values are not given."
+    ]
+  },
+  "EDC_PRE_POST_SHIPMENT_LOAN_DISB_DETAILS_VIEW": {
+    "use_when": "Use this view for the accounts that receive the money of a pre or post shipment loan: settlement account, account CIF, account name and type, settlement currency, amount to adjust, financed amount and interest. One row for each loan transaction (TRANSACTION_POS_ID and type), bank entity and credit sequence number. It is not for the loan terms (use EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan disbursement account",
+      "loan credit account",
+      "disbursement details",
+      "settlement account of loan"
+    ],
+    "fields": {
+      "ACCOUNT_NAME": {
+        "pii": true
+      },
+      "ACCOUNT_CIF": {
+        "synonyms": [
+          "customer id",
+          "CIF"
+        ]
+      },
+      "SETTLEMENT_ACCOUNT_NUMBER": {
+        "synonyms": [
+          "credit account"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ACCOUNT_NAME is marked as personal data because an account name is usually the name of the customer."
+    ]
+  },
+  "EDC_PRE_POST_SHIPMENT_LOAN_STLMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the settlement lines of a pre or post shipment loan: deal type and reference, loan and settlement currency, transaction amount, exchange rate, equivalent, remaining and utilization amounts. One row for each loan transaction (TRANSACTION_POS_ID and type), bank entity and sequence number. It is not for the loan terms (use EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).",
+    "synonyms": [
+      "loan settlement",
+      "settlement lines",
+      "deal reference of loan",
+      "loan utilisation"
+    ],
+    "fields": {
+      "UTILISATION_AMOUNT": {
+        "synonyms": [
+          "utilization"
+        ]
+      },
+      "REMAINING_AMOUNT": {
+        "synonyms": [
+          "balance left"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no date column; a join to EDC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW is needed for dates.",
+      "The values of DEAL_TYPE_VAL are not given."
+    ]
+  }
+}

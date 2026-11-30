@@ -81,6 +81,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the banks named on an amendment of an import letter of credit (LC):
+    bank id, name, address and confirming instructions. One row for each bank type, amendment transaction
+    and transaction type. It is not for the banks of the original LC (use ILC_BANK_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amendment banks
+    - LC amendment bank
+    - amended bank details
 - name: ILC_AMEND_DETAILS_VIEW
   source: edl.ilc_amend_details_view
   primary_key:
@@ -689,6 +697,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents asked for in an amendment of an import LC: document description,
+    number of originals and copies. One row for each amendment transaction and document id. It is not
+    for the documents of the original LC (use ILC_DOCUMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amended documents
+    - LC amendment documents
+    - required documents on amendment
 - name: ILC_AMEND_DRAFT_DETAILS_VIEW
   source: edl.ilc_amend_draft_details_view
   primary_key:
@@ -966,12 +982,18 @@ datasets:
     label: Margin Percent
     description: Margin Percent
     datatype: Integer
+    ai_context:
+      synonyms:
+      - margin rate
   - name: MARGIN_AMOUNT
     expression:
       sql: MARGIN_AMOUNT
     label: Margin Amount
     description: Margin Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin
   - name: DOMESTIC_MARGIN_AMOUNT
     expression:
       sql: DOMESTIC_MARGIN_AMOUNT
@@ -1008,12 +1030,23 @@ datasets:
     label: Margin Currency
     description: Margin Currency
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin currency
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the margin set on an amendment of an import LC: margin type, percent,
+    amount, and the debit and credit accounts. One row for each amendment transaction, event leg and sequence
+    id. It is not for the margin of the original LC (use ILC_MARGIN_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amendment margin
+    - LC amendment margin
+    - margin on amendment
 - name: ILC_AMEND_SHIPMENT_DETAILS_VIEW
   source: edl.ilc_amend_shipment_details_view
   primary_key:
@@ -1052,6 +1085,9 @@ datasets:
     label: Revised Latest Shipment Date
     description: Revised Latest Shipment Date(44C)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new latest shipment date
   - name: REVISED_SHIPMENT_PERIOD
     expression:
       sql: REVISED_SHIPMENT_PERIOD
@@ -1178,12 +1214,18 @@ datasets:
     label: Narrative
     description: Narrative
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REVISED_INCOTERM
     expression:
       sql: REVISED_INCOTERM
     label: Revised Incoterm
     description: Revised Incoterm
     datatype: Integer
+    ai_context:
+      synonyms:
+      - new incoterm
   - name: REVISED_IMPORT_COMMODITY_TYPE
     expression:
       sql: REVISED_IMPORT_COMMODITY_TYPE
@@ -1208,6 +1250,9 @@ datasets:
     label: Revised Address of Insurance Co
     description: Revised Address of Insurance Co
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REVISED_RISK_TYPE
     expression:
       sql: REVISED_RISK_TYPE
@@ -1280,6 +1325,17 @@ datasets:
     label: Email of Insurance Company
     description: Email of Insurance Company
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: Use this view for the revised shipment, goods, insurance and condition terms of an amendment
+    of an import LC. One row for each amendment transaction and event leg. It is not for the shipment
+    terms of the original LC (use ILC_SHIPMENT_DETAILS_VIEW).
+  ai_context:
+    synonyms:
+    - amended shipment terms
+    - LC amendment shipment
+    - revised shipment details
 - name: ILC_BANK_DETAILS_VIEW
   source: edl.ilc_bank_details_view
   primary_key:
@@ -1366,6 +1422,15 @@ datasets:
     label: Entity Id
     description: Entity Id
     datatype: String
+  description: 'Use this view for the banks of an import LC: bank id, name, bank type, confirming instructions
+    and special payment conditions. One row for each bank type and LC transaction. It is not for the banks
+    of an amendment (use ILC_AMEND_BANK_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC banks
+    - advising bank
+    - issuing bank details
+    - confirming instructions
 - name: ILC_BILL_ACPT_RFSL_DETAILS_VIEW
   source: edl.ilc_bill_acpt_rfsl_details_view
   primary_key:
@@ -1445,30 +1510,45 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NAME
     expression:
       sql: BEN_NAME
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS
     expression:
       sql: CUSTOMER_ADDRESS
     label: Customer Address
     description: Customer Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS1
     expression:
       sql: CUSTOMER_ADDRESS1
     label: Customer Address1
     description: Customer Address1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS2
     expression:
       sql: CUSTOMER_ADDRESS2
     label: Customer Address2
     description: Customer Address2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_BANK_ADDRESS
     expression:
       sql: BENEFICIARY_BANK_ADDRESS
@@ -1481,12 +1561,18 @@ datasets:
     label: Discrepant Bill
     description: Discrepant Bill
     datatype: Integer
+    ai_context:
+      synonyms:
+      - discrepancy flag
   - name: DISCREPANCY_DETAILS
     expression:
       sql: DISCREPANCY_DETAILS
     label: Discrepancy Details
     description: Discrepancy Details
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DISCREPANCY_STATUS_VAL
     expression:
       sql: DISCREPANCY_STATUS_VAL
@@ -1511,6 +1597,9 @@ datasets:
     label: Accepted Refused Val
     description: Accepted Refused Val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - accepted or refused
   - name: ACCEPTED_REFUSED_CODE
     expression:
       sql: ACCEPTED_REFUSED_CODE
@@ -1529,6 +1618,9 @@ datasets:
     label: Reason For Refusal/Return of Documents
     description: Reason For Refusal/Return of Documents
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHARGES_DEDUCTED
     expression:
       sql: CHARGES_DEDUCTED
@@ -1613,6 +1705,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the acceptance or refusal of a bill under an import LC: discrepancies,
+    the decision, reason, accepted amount and charges. One row for each bill transaction. It is not for
+    the bill draft terms (use ILC_BILL_DRAFT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill acceptance
+    - bill refusal
+    - discrepancy
+    - accepted or refused bill
 - name: ILC_BILL_DOCUMENT_DETAILS_VIEW
   source: edl.ilc_bill_document_details_view
   primary_key:
@@ -1687,6 +1788,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents of a bill under an import LC: which documents were submitted
+    and received. One row for each bill transaction and document id. It is not for the documents the LC
+    requires (use ILC_DOCUMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill documents
+    - documents received
+    - documents submitted
 - name: ILC_BILL_DRAFT_DETAILS_VIEW
   source: edl.ilc_bill_draft_details_view
   primary_key:
@@ -1755,6 +1864,9 @@ datasets:
     label: Draft Amount
     description: Draft Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bill amount
   - name: TENOR_TYPE
     expression:
       sql: TENOR_TYPE
@@ -1767,6 +1879,9 @@ datasets:
     label: Tenor
     description: Tenor
     datatype: Integer
+    ai_context:
+      synonyms:
+      - usance days
   - name: DEFERRED_PAYMENT_ID
     expression:
       sql: DEFERRED_PAYMENT_ID
@@ -1821,12 +1936,18 @@ datasets:
     label: Amount payable
     description: Amount payable
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - payable amount
   - name: REMARKS
     expression:
       sql: REMARKS
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_STAT_VAL
     expression:
       sql: BILL_STAT_VAL
@@ -1857,6 +1978,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the draft of a bill under an import LC: draft number, date, amount,
+    tenor, sight and usance amounts, due dates and bill status. One row for each bill transaction and
+    payment sequence id. It is not for the invoice (use ILC_BILL_INVOICE_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill draft
+    - bill of exchange
+    - tenor
+    - due date of bill
 - name: ILC_BILL_INVOICE_DETAILS_VIEW
   source: edl.ilc_bill_invoice_details_view
   primary_key:
@@ -1948,6 +2078,14 @@ datasets:
     label: Branch Numberav
     description: Branch Numberav
     datatype: String
+  description: 'Use this view for the invoices of a bill under an import LC: invoice amount, currency,
+    proforma invoice number and date. One row for each bill transaction and bill transaction value. It
+    is not for the draft terms (use ILC_BILL_DRAFT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill invoice
+    - proforma invoice
+    - invoice amount
 - name: ILC_BILL_LODGEMENT_DETAILS_VIEW
   source: edl.ilc_bill_lodgement_details_view
   primary_key:
@@ -2488,6 +2626,9 @@ datasets:
     label: Reimbursement Claimed
     description: Reimbursement Claimed
     datatype: Integer
+    ai_context:
+      synonyms:
+      - reimbursement claim
   - name: BENEFICIARY_BANK_ID
     expression:
       sql: BENEFICIARY_BANK_ID
@@ -2620,6 +2761,15 @@ datasets:
     label: Asignee Bank Country
     description: Asignee Bank Country
     datatype: String
+  description: 'Use this view for the banks that act on a bill under an import LC: beneficiary bank, correspondent
+    bank, reimbursing bank and assignee bank, with payment medium and reimbursement. One row for each
+    bill transaction. It is not for the names of the customer or the beneficiary (use ILC_BILL_ACPT_RFSL_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill banks
+    - reimbursing bank
+    - correspondent bank
+    - assignee bank
 - name: ILC_BILL_PAYMENT_DETAILS_VIEW
   source: edl.ilc_bill_payment_details_view
   primary_key:
@@ -2889,6 +3039,12 @@ datasets:
     label: corresponding bank Name
     description: corresponding bank Name
     datatype: String
+  description: 'Use this view for the corresponding bank of a bill payment under an import LC: bank id
+    and name only. One row for each bill payment transaction. It has no amounts or dates.'
+  ai_context:
+    synonyms:
+    - bill payment bank
+    - corresponding bank
 - name: ILC_BILL_SHIPMENT_DETAILS_VIEW
   source: edl.ilc_bill_shipment_details_view
   primary_key:
@@ -3016,18 +3172,27 @@ datasets:
     label: Address Of Insurance Company 1
     description: Address Of Insurance Company 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_OF_INSURANCE_CO1
     expression:
       sql: ADDRESS_OF_INSURANCE_CO1
     label: Address Of Insurance Company 2
     description: Address Of Insurance Company 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_OF_INSURANCE_CO2
     expression:
       sql: ADDRESS_OF_INSURANCE_CO2
     label: Address Of Insurance Company 3
     description: Address Of Insurance Company 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INSURANCE_AMOUNT
     expression:
       sql: INSURANCE_AMOUNT
@@ -3070,6 +3235,9 @@ datasets:
     label: Shipping Guarantee Ref no
     description: Shipping Guarantee Ref no
     datatype: String
+    ai_context:
+      synonyms:
+      - SG number
   - name: SHIPPING_GUARANTEE_DATE
     expression:
       sql: SHIPPING_GUARANTEE_DATE
@@ -3112,6 +3280,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the shipment presented with a bill under an import LC: shipment date,
+    goods, ports, insurance and shipping guarantee. One row for each bill transaction. It is not for the
+    shipment terms of the LC (use ILC_SHIPMENT_DETAILS_VIEW) and not for the shipping documents (use ILC_BILL_SHIPMENT_DOC_VIEW).'
+  ai_context:
+    synonyms:
+    - bill shipment
+    - shipping guarantee
+    - goods shipped
+    - port of loading
 - name: ILC_BILL_SHIPMENT_DOC_VIEW
   source: edl.ilc_bill_shipment_doc_view
   primary_key:
@@ -3168,6 +3345,9 @@ datasets:
     label: shipment document type value
     description: shipment document type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - document type
   - name: SHP_DOC_TYP_CODE
     expression:
       sql: SHP_DOC_TYP_CODE
@@ -3180,6 +3360,10 @@ datasets:
     label: Shipping Document Number
     description: Shipping Document Number
     datatype: String
+    ai_context:
+      synonyms:
+      - BL number
+      - AWB number
   - name: SHIPPING_COMPANY_NAME
     expression:
       sql: SHIPPING_COMPANY_NAME
@@ -3210,6 +3394,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the shipping documents of a bill under an import LC: document type,
+    number, date, shipping company and vessel. One row for each bill transaction and shipment document
+    id. It is not for the goods and ports (use ILC_BILL_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill of lading
+    - shipping documents
+    - vessel
 - name: ILC_DETAILS_VIEW
   source: edl.ilc_details_view
   primary_key:
@@ -3977,6 +4169,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents an import LC asks for: name, description, number of originals
+    and copies. One row for each LC transaction and document id. It is not for the documents received
+    under a bill (use ILC_BILL_DOCUMENT_DETAILS_VIEW) and not for amendments (use ILC_AMEND_DOC_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC documents
+    - required documents
+    - documents required
 - name: ILC_DRAFT_DETAILS_VIEW
   source: edl.ilc_draft_details_view
   primary_key:
@@ -4271,12 +4471,18 @@ datasets:
     label: CR DR FLAG
     description: CR DR FLAG
     datatype: Integer
+    ai_context:
+      synonyms:
+      - credit or debit
   - name: TXN_AMOUNT
     expression:
       sql: TXN_AMOUNT
     label: Transaction Amount
     description: Transaction Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: TXN_CURRENCY
     expression:
       sql: TXN_CURRENCY
@@ -4301,6 +4507,9 @@ datasets:
     label: Movement Amount
     description: Movement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - movement
   - name: MVMNT_CURRENCY
     expression:
       sql: MVMNT_CURRENCY
@@ -4319,6 +4528,14 @@ datasets:
     label: DM last update date
     description: DM last update date
     datatype: DateTime
+  description: 'Use this view for liability movements on import LC and bill positions: transaction amount,
+    movement amount, debit or credit flag and the party. One row for each LC position (LC_POS_TYPE and
+    LC_POS_ID) and entity. It is not for the LC terms (use ILC_MARGIN_DETAILS_VIEW or ILC_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC liability
+    - liability movement
+    - LC exposure
 - name: ILC_MARGIN_DETAILS_VIEW
   source: edl.ilc_margin_details_view
   primary_key:
@@ -4375,12 +4592,18 @@ datasets:
     label: Margin Percent
     description: Margin Percent
     datatype: Integer
+    ai_context:
+      synonyms:
+      - margin rate
   - name: MARGIN_AMOUNT
     expression:
       sql: MARGIN_AMOUNT
     label: Margin Amount
     description: Margin Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin
   - name: DOMESTIC_MARGIN_AMOUNT
     expression:
       sql: DOMESTIC_MARGIN_AMOUNT
@@ -4435,6 +4658,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the margin of an import LC: margin type, percent, amount, debit and
+    credit accounts and client rate. One row for each LC transaction and sequence id. It is not for the
+    margin of an amendment (use ILC_AMEND_MARGIN_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC margin
+    - margin amount
+    - margin deposit
 - name: ILC_SHIPMENT_DETAILS_VIEW
   source: edl.ilc_shipment_details_view
   primary_key:
@@ -4472,6 +4703,9 @@ datasets:
     label: Latest Shipment Date
     description: Latest Shipment Date (44C)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last shipment date
   - name: SHIPMENT_PERIOD
     expression:
       sql: SHIPMENT_PERIOD
@@ -4490,6 +4724,9 @@ datasets:
     label: Incoterm Value
     description: Incoterm Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - incoterm
   - name: INCOTERM_CODE
     expression:
       sql: INCOTERM_CODE
@@ -4628,6 +4865,9 @@ datasets:
     label: Address of Insurance Co
     description: Address of Insurance Co
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: POLICY_COVER_NOTE_NO
     expression:
       sql: POLICY_COVER_NOTE_NO
@@ -4712,6 +4952,19 @@ datasets:
     label: email of insurance company
     description: email of insurance company
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the shipment, goods, insurance and condition terms of an import LC:
+    latest shipment date, incoterm, ports, license and instructions. One row for each LC transaction.
+    It is not for an amendment (use ILC_AMEND_SHIPMENT_DETAILS_VIEW) and not for shipments under a bill
+    (use ILC_BILL_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC shipment terms
+    - shipment terms
+    - incoterm
+    - insurance of LC
 - name: NOTES_AND_MEMO_VIEW
   source: edl.notes_and_memo_view
   primary_key:
@@ -4723,6 +4976,9 @@ datasets:
     label: Notes Memo Id
     description: Notes Memo Id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - note id
   - name: LEVEL_REF
     expression:
       sql: LEVEL_REF
@@ -4741,6 +4997,9 @@ datasets:
     label: Title
     description: Title
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VALID_FROM
     expression:
       sql: VALID_FROM
@@ -4759,6 +5018,9 @@ datasets:
     label: Enter by
     description: Enter by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOTES_MEMO_STATUS_VAL
     expression:
       sql: NOTES_MEMO_STATUS_VAL
@@ -4807,6 +5069,16 @@ datasets:
     label: Description
     description: Description
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for notes and memos kept against a party or a position: title, description,
+    validity dates, status and who entered it. One row for each note id. It is not for transaction data.'
+  ai_context:
+    synonyms:
+    - notes
+    - memo
+    - remarks log
 - name: QZ_SWIFT_DIRECTORY_VIEW
   source: edl.qz_swift_directory_view
   primary_key:
@@ -4837,6 +5109,10 @@ datasets:
     label: BIC code
     description: BIC code
     datatype: String
+    ai_context:
+      synonyms:
+      - BIC
+      - SWIFT BIC
   - name: NAME
     expression:
       sql: NAME
@@ -4909,12 +5185,18 @@ datasets:
     label: swift code
     description: swift code
     datatype: String
+    ai_context:
+      synonyms:
+      - SWIFT code
   - name: CNTRY_CODE
     expression:
       sql: CNTRY_CODE
     label: country code
     description: country code
     datatype: String
+    ai_context:
+      synonyms:
+      - country
   - name: QZ_SWIFT_DIRECTORY_VER
     expression:
       sql: QZ_SWIFT_DIRECTORY_VER
@@ -4951,6 +5233,14 @@ datasets:
     label: dm usid
     description: dm usid
     datatype: Integer
+  description: 'Use this view as a directory of SWIFT bank codes: BIC code, bank name, address, city and
+    country. One row for each origin of key and BIC key. It is a reference list, not a list of deals.'
+  ai_context:
+    synonyms:
+    - SWIFT directory
+    - BIC code
+    - bank code lookup
+    - SWIFT code
 description: Import letters of credit
 relationships:
 - name: ilc_amend_bank_details_view__ilc_details_view

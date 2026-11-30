@@ -1,0 +1,61 @@
+{
+  "UMS_USER_LEVEL_MAPPING_VIEW": {
+    "use_when": "Use this view for the maker and checker levels given to a user, with the branch, status and validity dates. One row for each serial number (SERIAL_NO). It is not for the history of status changes of a user (use UMS_USER_STATUS_HISTORY_VIEW).",
+    "synonyms": [
+      "user maker checker level",
+      "user level mapping",
+      "user authorization level",
+      "user branch mapping"
+    ],
+    "fields": {
+      "MODIFIED_BY": {
+        "pii": true,
+        "synonyms": [
+          "changed by"
+        ]
+      },
+      "MAKER_LEVEL": {
+        "synonyms": [
+          "maker limit"
+        ]
+      },
+      "CHECKER_LEVEL": {
+        "synonyms": [
+          "checker limit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The key is SERIAL_NO only, so a user can have many rows; a filter on STATUS and on VALID_FROM and VALID_TO is probably needed. An analyst must decide.",
+      "The input gives no description beyond the label for any column, so the values of CHANGE_MODE and STATUS are unknown.",
+      "MODIFIED_BY is a string and may be a login name; it is marked as personal data. An analyst must confirm."
+    ]
+  },
+  "UMS_USER_STATUS_HISTORY_VIEW": {
+    "use_when": "Use this view for the history of status changes of a user: status, channel, who made the change, when, comments, and the start and end dates. One row for each user, creator, created date and channel. It is not for the maker and checker levels of a user (use UMS_USER_LEVEL_MAPPING_VIEW).",
+    "synonyms": [
+      "user status history",
+      "user lock history",
+      "user status change",
+      "user channel status"
+    ],
+    "fields": {
+      "COMMENTS": {
+        "pii": true,
+        "synonyms": [
+          "remarks"
+        ]
+      },
+      "CREATED_BY": {
+        "synonyms": [
+          "changed by"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "STATUS_VAL and STATUS_CODE, and CHANNEL_VAL and CHANNEL_CODE, look alike; the input gives no values for them.",
+      "CREATED_BY is a number here, so it is probably a user id and not a name.",
+      "START_DATE and END_DATE are not in the key; to find the status in force a filter on them is probably needed."
+    ]
+  }
+}

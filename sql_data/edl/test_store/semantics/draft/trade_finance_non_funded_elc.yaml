@@ -69,6 +69,9 @@ datasets:
     label: Amendment Number
     description: Amendment Number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - amendment no
   - name: ISSUE_DATE
     expression:
       sql: ISSUE_DATE
@@ -81,6 +84,9 @@ datasets:
     label: Amendment Date
     description: Amendment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of amendment
   - name: EXPIRY_DATE
     expression:
       sql: EXPIRY_DATE
@@ -147,6 +153,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TYPE_OF_LC
     expression:
       sql: TYPE_OF_LC
@@ -165,18 +174,27 @@ datasets:
     label: Beneficiary New Address Line 1
     description: Beneficiary New Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE2
     expression:
       sql: BEN_NEW_ADDRESS_LINE2
     label: Beneficiary New Address Line 2
     description: Beneficiary New Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE3
     expression:
       sql: BEN_NEW_ADDRESS_LINE3
     label: Beneficiary New Address Line 3
     description: Beneficiary New Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BENEFICIARY_COUNTRY
     expression:
       sql: NEW_BENEFICIARY_COUNTRY
@@ -195,24 +213,36 @@ datasets:
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APP_NEW_ADDRESS_LINE1
     expression:
       sql: APP_NEW_ADDRESS_LINE1
     label: Applicant New Address Line 1
     description: Applicant New Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APP_NEW_ADDRESS_LINE2
     expression:
       sql: APP_NEW_ADDRESS_LINE2
     label: Applicant New Address Line 2
     description: Applicant New Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APP_NEW_ADDRESS_LINE3
     expression:
       sql: APP_NEW_ADDRESS_LINE3
     label: Applicant New Address Line 3
     description: Applicant New Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APPLICANT_COUNTRY
     expression:
       sql: NEW_APPLICANT_COUNTRY
@@ -297,6 +327,9 @@ datasets:
     label: New LC Amount
     description: New LC Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amended amount
   - name: NEW_DOMESTIC_LC_AMOUNT
     expression:
       sql: NEW_DOMESTIC_LC_AMOUNT
@@ -417,18 +450,27 @@ datasets:
     label: New Address Line 1
     description: New Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_ADDRESS_LINE2
     expression:
       sql: NEW_ADDRESS_LINE2
     label: New Address Line 2
     description: New Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_ADDRESS_LINE3
     expression:
       sql: NEW_ADDRESS_LINE3
     label: New Address Line 3
     description: New Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_AMOUNT_OF_CHARGES
     expression:
       sql: NEW_AMOUNT_OF_CHARGES
@@ -441,6 +483,9 @@ datasets:
     label: New Narrative
     description: New Narrative(79Z)
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFECIARY_ID
     expression:
       sql: BENEFECIARY_ID
@@ -453,6 +498,9 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MODE_OF_TRANSMISSION_VAL
     expression:
       sql: MODE_OF_TRANSMISSION_VAL
@@ -489,6 +537,9 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LCY_AMT
     expression:
       sql: LCY_AMT
@@ -501,6 +552,9 @@ datasets:
     label: New Expiry Date
     description: New Expiry Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - amended expiry
   - name: ACCEPTED_OR_REJECTED_ON
     expression:
       sql: ACCEPTED_OR_REJECTED_ON
@@ -531,6 +585,9 @@ datasets:
     label: Accept / Reject Reason
     description: Accept / Reject Reason
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CITY_OF_EXPIRY
     expression:
       sql: CITY_OF_EXPIRY
@@ -633,6 +690,16 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the amendments of an export letter of credit: new amount, new expiry
+    date, new applicant and bank details, tolerance, confirmation and the accept or reject result. One
+    row for each amendment event (TRANSACTION_ID, TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for
+    the original letter of credit (use ELC_DETAILS_VIEW) and not for amended shipment terms (use ELC_AMED_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC amendment
+    - amended LC
+    - LC changes
+    - amendment details
 - name: ELC_AMED_DOCUMENT_DETAILS_VIEW
   source: edl.elc_amed_document_details_view
   primary_key:
@@ -678,6 +745,9 @@ datasets:
     label: Document Submitted
     description: Document Submitted
     datatype: String
+    ai_context:
+      synonyms:
+      - document submitted
   - name: REFERENCE_NUMBER
     expression:
       sql: REFERENCE_NUMBER
@@ -696,6 +766,13 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents listed in an amendment of an export letter of credit:
+    document name and reference number. One row for each document of an amendment event (DOCUMENT_ID and
+    EVENT_LEG_ID). It is not for the documents of the original letter of credit (use ELC_DOCUMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amendment documents
+    - amended LC documents
 - name: ELC_AMED_DRAFT_DETAILS_VIEW
   source: edl.elc_amed_draft_details_view
   primary_key:
@@ -751,6 +828,10 @@ datasets:
     label: Tenor Type/ Draft At (42C)
     description: Tenor Type/ Draft At (42C)
     datatype: String
+    ai_context:
+      synonyms:
+      - draft at
+      - tenor
   - name: AVAILABLE_WITH_BANK_41A
     expression:
       sql: AVAILABLE_WITH_BANK_41A
@@ -787,6 +868,9 @@ datasets:
     label: Drawee
     description: Drawee(42A)
     datatype: String
+    ai_context:
+      synonyms:
+      - drawee
   - name: REQUEST_CONFIRM_PARTY_58A
     expression:
       sql: REQUEST_CONFIRM_PARTY_58A
@@ -829,6 +913,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the draft and payment terms of an export letter of credit amendment:
+    available with bank, available by, tenor, drawee, confirmation instructions and mode of payment. One
+    row for each transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL). It is not for the draft of a bill
+    (use ELC_BILL_DRAFT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amendment draft terms
+    - LC amendment payment terms
+    - available with bank
 - name: ELC_AMED_SHIPMENT_DETAILS_VIEW
   source: edl.elc_amed_shipment_details_view
   primary_key:
@@ -867,6 +960,9 @@ datasets:
     label: Revised Latest Shipment Date
     description: Revised Latest Shipment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new latest shipment date
   - name: REVISED_SHIPMENT_PERIOD
     expression:
       sql: REVISED_SHIPMENT_PERIOD
@@ -891,6 +987,9 @@ datasets:
     label: Revised Goods Description
     description: Revised Goods Description(45A)
     datatype: String
+    ai_context:
+      synonyms:
+      - new goods description
   - name: REVISED_DISPATCH_FROM
     expression:
       sql: REVISED_DISPATCH_FROM
@@ -993,6 +1092,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the shipment and insurance terms that an amendment of an export letter
+    of credit has revised: shipment date, ports, goods, partial shipment and insurance. One row for each
+    amendment event (TRANSACTION_ID, TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for the original
+    shipment terms (use ELC_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - revised shipment terms
+    - amended shipment
+    - amendment shipment details
 - name: ELC_BILL_AMEND_DETAILS_VIEW
   source: edl.elc_bill_amend_details_view
   primary_key:
@@ -1061,6 +1169,9 @@ datasets:
     label: Ebl Reference External
     description: Ebl Reference External
     datatype: String
+    ai_context:
+      synonyms:
+      - bill reference
   - name: BILL_AMOUNT
     expression:
       sql: BILL_AMOUNT
@@ -1091,12 +1202,18 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_NAME
     expression:
       sql: APPLICANT_NAME
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DOCUMENTARY_CREDIT_NUMBER
     expression:
       sql: DOCUMENTARY_CREDIT_NUMBER
@@ -1121,6 +1238,9 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AMENDMENT_DETAILS_NO
     expression:
       sql: AMENDMENT_DETAILS_NO
@@ -1151,12 +1271,18 @@ datasets:
     label: New Bill Amount
     description: New Bill Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amended bill amount
   - name: NEW_MATURITY_DATE
     expression:
       sql: NEW_MATURITY_DATE
     label: New Maturity Date
     description: New Maturity Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new due date
   - name: NEW_PORT_OF_LOADING
     expression:
       sql: NEW_PORT_OF_LOADING
@@ -1181,6 +1307,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAFT_DRAWN_ON
     expression:
       sql: DRAFT_DRAWN_ON
@@ -1217,6 +1346,16 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the amendment of a bill under an export letter of credit: new bill amount,
+    new maturity date, new ports, amount increased or decreased, and draft details. One row for each bill
+    amendment event (EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL and EVENT_LEG_ID). It is not for
+    the bill documents (use ELC_BILL_DOCUMENT_DETAILS_VIEW) and not for the amendment of the letter of
+    credit itself (use ELC_AMED_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill amendment
+    - amended bill
+    - export bill change
 - name: ELC_BILL_AMEND_DOC_DETAILS_VIEW
   source: edl.elc_bill_amend_doc_details_view
   primary_key:
@@ -1261,6 +1400,9 @@ datasets:
     label: Document received YES or no
     description: Document received YES or no
     datatype: Integer
+    ai_context:
+      synonyms:
+      - document received
   - name: NUMBER_OF_ORIGINALS
     expression:
       sql: NUMBER_OF_ORIGINALS
@@ -1297,6 +1439,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents listed when a bill under an export letter of credit is
+    amended: received or not, number of originals and copies, and a description. One row for each document
+    of a bill amendment (DOCUMENT_ID and EBILL_TRANSACTION_ID). It is not for the documents of a bill
+    that is not amended (use ELC_BILL_DOCUMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill amendment documents
+    - amended bill documents
 - name: ELC_BILL_CRYST_MASTER_VIEW
   source: edl.elc_bill_cryst_master_view
   primary_key:
@@ -1352,6 +1502,9 @@ datasets:
     label: Drawer Name
     description: Drawer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_REFERENCE_EXTERNAL
     expression:
       sql: BILL_REFERENCE_EXTERNAL
@@ -1364,12 +1517,18 @@ datasets:
     label: Crystallized Amount
     description: Crystallized Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount crystallized
   - name: DRAWEE_NAME
     expression:
       sql: DRAWEE_NAME
     label: Drawee Name
     description: Drawee Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANSACTION_DATE
     expression:
       sql: TRANSACTION_DATE
@@ -1430,6 +1589,9 @@ datasets:
     label: Bill Maturity date
     description: Bill Maturity date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - bill due date
   - name: BILL_TENOR_TYPE
     expression:
       sql: BILL_TENOR_TYPE
@@ -1454,36 +1616,54 @@ datasets:
     label: Drawer Address line 1
     description: Drawer Address line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWER_ADRS2
     expression:
       sql: DRAWER_ADRS2
     label: Drawer Address line 2
     description: Drawer Address line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWER_ADRS3
     expression:
       sql: DRAWER_ADRS3
     label: Drawer Address line 3
     description: Drawer Address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWEE_ADRS1
     expression:
       sql: DRAWEE_ADRS1
     label: Drawee Address line 1
     description: Drawee Address line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWEE_ADRS2
     expression:
       sql: DRAWEE_ADRS2
     label: Drawee Address line 2
     description: Drawee Address line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWEE_ADRS3
     expression:
       sql: DRAWEE_ADRS3
     label: Drawee Address line 3
     description: Drawee Address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWER_COUNTRY
     expression:
       sql: DRAWER_COUNTRY
@@ -1502,6 +1682,9 @@ datasets:
     label: Outstanding Bill Amount
     description: Outstanding Bill Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bill outstanding
   - name: TOTAL_CHRYSTALIZED_AMOUNT
     expression:
       sql: TOTAL_CHRYSTALIZED_AMOUNT
@@ -1520,6 +1703,9 @@ datasets:
     label: Cancellation Remarks
     description: Cancellation Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHARGES_ACCOUNT_REFERENCE
     expression:
       sql: CHARGES_ACCOUNT_REFERENCE
@@ -1568,6 +1754,16 @@ datasets:
     label: TF POS TYPE
     description: TF POS TYPE
     datatype: Integer
+  description: 'Use this view for the crystallization of an export bill: crystallized amount, outstanding
+    bill amount, drawer, drawee, tenor, maturity, status and cancellation. One row for each crystallization
+    (TF_POS_ID and TF_POS_TYPE) of a bank entity. It is not for the loans created from the crystallization
+    (use ELC_CRYST_BILL_LOAN_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill crystallization
+    - crystallised bill
+    - crystallized amount
+    - bill crystalisation
 - name: ELC_BILL_DOCUMENT_DETAILS_VIEW
   source: edl.elc_bill_document_details_view
   primary_key:
@@ -1618,12 +1814,18 @@ datasets:
     label: Reference
     description: Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - bill reference
   - name: DOCUMENT_NAME
     expression:
       sql: DOCUMENT_NAME
     label: Document Name
     description: Document Name
     datatype: String
+    ai_context:
+      synonyms:
+      - document
   - name: DOCUMENT_RECEIVED
     expression:
       sql: DOCUMENT_RECEIVED
@@ -1648,6 +1850,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents of a bill under an export letter of credit: document name,
+    received or not, number of originals and copies. One row for each document of a bill (DOCUMENT_ID
+    and EBILL_TRANSACTION_ID). It is not for the documents of the letter of credit (use ELC_DOCUMENT_DETAILS_VIEW)
+    and not for documents of a bill amendment (use ELC_BILL_AMEND_DOC_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill documents
+    - bill document list
+    - documents received
 - name: ELC_BILL_DRAFT_DETAILS_VIEW
   source: edl.elc_bill_draft_details_view
   primary_key:
@@ -1697,6 +1908,9 @@ datasets:
     label: Draft Drawn On
     description: Draft Drawn On
     datatype: String
+    ai_context:
+      synonyms:
+      - drawee
   - name: DRAFT_DATE
     expression:
       sql: DRAFT_DATE
@@ -1715,12 +1929,18 @@ datasets:
     label: Draft Amount
     description: Draft Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - draft value
   - name: TENOR_DAYS
     expression:
       sql: TENOR_DAYS
     label: Tenor Days
     description: Tenor Days
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tenor
   - name: BANK_ID
     expression:
       sql: BANK_ID
@@ -1751,6 +1971,10 @@ datasets:
     label: Tenor Maturity Date
     description: Tenor Maturity Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - maturity date
+      - due date
   - name: MIXED_PAYMENT_OF_SIGHT
     expression:
       sql: MIXED_PAYMENT_OF_SIGHT
@@ -1787,6 +2011,9 @@ datasets:
     label: Instructions
     description: Instructions
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAFT_CURRENCY
     expression:
       sql: DRAFT_CURRENCY
@@ -1799,6 +2026,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the draft of a bill under an export letter of credit: draft number,
+    date, amount, tenor, drawee, mixed payment and licence. One row for each bill transaction (EBILL_TRANSACTION_ID
+    and EBILL_TRANSACTION_TYPE_VAL). It is not for the draft terms of an amendment (use ELC_AMED_DRAFT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill draft
+    - draft details
+    - tenor draft
 - name: ELC_BILL_INVOICE_DETAILS_VIEW
   source: edl.elc_bill_invoice_details_view
   primary_key:
@@ -1861,6 +2096,9 @@ datasets:
     label: Invoice Amount
     description: Invoice Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - invoice value
   - name: INVOICE_CURRENCY
     expression:
       sql: INVOICE_CURRENCY
@@ -1873,6 +2111,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the invoices that belong to a bill under an export letter of credit:
+    invoice number, date, amount and currency. One row for each invoice of a bill (INVOICE_SEQUENCE_ID).
+    It is not for the bill amount or the bill parties (use ELC_BILL_CRYST_MASTER_VIEW or ELC_BILL_PARTY_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill invoices
+    - invoice details
+    - export invoice
 - name: ELC_BILL_LODGMENT_DETAILS_VIEW
   source: edl.elc_bill_lodgment_details_view
   primary_key:
@@ -2325,6 +2571,9 @@ datasets:
     label: Our Correspondent Bank Name
     description: Our Correspondent Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - correspondent bank
   - name: ISSUING_BANK_NAME_ADRS1
     expression:
       sql: ISSUING_BANK_NAME_ADRS1
@@ -2373,12 +2622,25 @@ datasets:
     label: Draw Bank Name
     description: Draw Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - drawee bank
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the banks that take part in a bill under an export letter of credit:
+    issuing bank, reimbursing bank, our correspondent bank and drawee bank, with their addresses, and
+    the way of communication. One row for each bill transaction (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL).
+    It is not for the drawer or drawee of the bill (use ELC_BILL_CRYST_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - bill banks
+    - correspondent bank
+    - issuing bank
+    - reimbursing bank
 - name: ELC_BILL_PAYMENT_CREDIT_DETAILS_VIEW
   source: edl.elc_bill_payment_credit_details_view
   primary_key:
@@ -2429,6 +2691,9 @@ datasets:
     label: Transaction Amount
     description: Transaction Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: SETTLEMENT_CURRENCY
     expression:
       sql: SETTLEMENT_CURRENCY
@@ -2465,12 +2730,18 @@ datasets:
     label: Net FX Rate
     description: Net FX Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - final exchange rate
   - name: AMOUNT_TO_BE_ADJUSTED
     expression:
       sql: AMOUNT_TO_BE_ADJUSTED
     label: Amount To Be Adjusted
     description: Amount To Be Adjusted
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount adjusted
   - name: ACCOUNT_TYPE
     expression:
       sql: ACCOUNT_TYPE
@@ -2549,6 +2820,16 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the credit lines of a bill payment under an export letter of credit:
+    deal reference, amounts, exchange rate, discounts, settlement account and loan closure. One row for
+    each payment credit (BILL_PAY_TRANSACTION_ID and PAY_SEQUENCY_ID). It is not for the payment header
+    (use ELC_BILL_PAYMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - payment credit
+    - bill payment credit
+    - settlement credit lines
+    - FX deal on payment
 - name: ELC_BILL_PAYMENT_DETAILS_VIEW
   source: edl.elc_bill_payment_details_view
   primary_key:
@@ -2664,6 +2945,9 @@ datasets:
     label: Value Date (32B)
     description: Value Date (32B)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - payment date
   - name: PAYMENT_TYPE
     expression:
       sql: PAYMENT_TYPE
@@ -2712,6 +2996,9 @@ datasets:
     label: Remitter Name
     description: Remitter Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMITTING_BANK_NAME
     expression:
       sql: REMITTING_BANK_NAME
@@ -2730,6 +3017,9 @@ datasets:
     label: Remitter Address
     description: Remitter Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CORR_BANK_COUNTRY
     expression:
       sql: CORR_BANK_COUNTRY
@@ -2760,12 +3050,18 @@ datasets:
     label: Shortfall Amount
     description: Shortfall Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - short payment
   - name: EXCESS_AMOUNT
     expression:
       sql: EXCESS_AMOUNT
     label: Excess Amount
     description: Excess Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - over payment
   - name: SHORTFALL_RECOV_ACCT_REF
     expression:
       sql: SHORTFALL_RECOV_ACCT_REF
@@ -2808,6 +3104,10 @@ datasets:
     label: net amount pay
     description: net amount pay
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net payment
+      - amount paid
   - name: STLMNT_ACCOUNT_NUMBER
     expression:
       sql: STLMNT_ACCOUNT_NUMBER
@@ -2826,6 +3126,16 @@ datasets:
     label: Total Outstanding Amount
     description: Total Outstanding Amount
     datatype: Decimal
+  description: 'Use this view for the payment received against a bill under an export letter of credit:
+    value date, payment type, remitter, correspondent bank, shortfall, excess, net amount to pay and outstanding
+    amount. One row for each payment transaction (TRANSACTION_ID and TRANSACTION_TYPE_VAL). It is not
+    for the credits that settle the payment (use ELC_BILL_PAYMENT_CREDIT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill payment
+    - bill settlement
+    - export bill payment
+    - remittance received
 - name: ELC_BILL_SHIPMENT_DETAILS_VIEW
   source: edl.elc_bill_shipment_details_view
   primary_key:
@@ -2953,24 +3263,36 @@ datasets:
     label: Vessel Name
     description: Vessel Name
     datatype: String
+    ai_context:
+      synonyms:
+      - ship name
   - name: CONSIGNER_NAME
     expression:
       sql: CONSIGNER_NAME
     label: Consigner Name
     description: Consigner Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CONSIGNEE_NAME
     expression:
       sql: CONSIGNEE_NAME
     label: Consignee Name
     description: Consignee Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SHIPPED_ON_BOARD_CLAUSE
     expression:
       sql: SHIPPED_ON_BOARD_CLAUSE
@@ -3001,6 +3323,9 @@ datasets:
     label: Insurance Company Address
     description: Insurance Company Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AVAILMENT_TYPE
     expression:
       sql: AVAILMENT_TYPE
@@ -3013,6 +3338,9 @@ datasets:
     label: Insurance Policy Number
     description: Insurance Policy Number
     datatype: String
+    ai_context:
+      synonyms:
+      - policy number
   - name: COVERAGE_TYPE
     expression:
       sql: COVERAGE_TYPE
@@ -3061,6 +3389,10 @@ datasets:
     label: Shipping Document Number
     description: Shipping Document Number
     datatype: String
+    ai_context:
+      synonyms:
+      - bill of lading number
+      - BL number
   - name: SHIPPING_DOCUMENT_DATE
     expression:
       sql: SHIPPING_DOCUMENT_DATE
@@ -3097,6 +3429,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: Use this view for the shipment, goods, shipping document and insurance data of a bill under
+    an export letter of credit. One row for each bill transaction (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL).
+    It is not for the shipment terms of the letter of credit (use ELC_SHIPMENT_DETAILS_VIEW).
+  ai_context:
+    synonyms:
+    - bill shipment
+    - shipping document
+    - bill of lading details
+    - insurance details
 - name: ELC_CRYST_BILL_LOAN_DETAILS_VIEW
   source: edl.elc_cryst_bill_loan_details_view
   primary_key:
@@ -3159,6 +3500,9 @@ datasets:
     label: Loan Ac No
     description: Loan Ac No
     datatype: String
+    ai_context:
+      synonyms:
+      - loan account
   - name: LOAN_STATUS
     expression:
       sql: LOAN_STATUS
@@ -3171,6 +3515,9 @@ datasets:
     label: Loan Amount
     description: Loan Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan value
   - name: CONVERSION_RATE
     expression:
       sql: CONVERSION_RATE
@@ -3213,6 +3560,9 @@ datasets:
     label: Recovery A/C No.
     description: Recovery A/C No.
     datatype: String
+    ai_context:
+      synonyms:
+      - recovery account
   - name: RECOVERY_AMOUNT
     expression:
       sql: RECOVERY_AMOUNT
@@ -3237,6 +3587,15 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the loans created when a bill under an export letter of credit is crystallized:
+    loan account, status, loan amount, rates, closing balance and recovery account. One row for each loan
+    of a crystallization (CRYST_TRANSACTION_ID and SEQUENCE_ID). It is not for the crystallization itself
+    (use ELC_BILL_CRYST_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - crystallization loan
+    - bill loan
+    - loan from crystallized bill
 - name: ELC_DETAILS_VIEW
   source: edl.elc_details_view
   primary_key:
@@ -3274,6 +3633,12 @@ datasets:
     label: Customer Name
     description: Name of the customer
     datatype: String
+    ai_context:
+      synonyms:
+      - exporter
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ISSUE_DATE
     expression:
       sql: ISSUE_DATE
@@ -3340,6 +3705,10 @@ datasets:
     label: Documentary Credit Number
     description: Documentary Credit Number (20)
     datatype: String
+    ai_context:
+      synonyms:
+      - LC number
+      - LC reference
   - name: TRANSFER_CONFIRMATION
     expression:
       sql: TRANSFER_CONFIRMATION
@@ -3352,6 +3721,9 @@ datasets:
     label: ELC Advising Reference
     description: ELC Advising Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - advising reference
   - name: CREATE_DATE
     expression:
       sql: CREATE_DATE
@@ -3364,6 +3736,9 @@ datasets:
     label: Expiry Date(31D)
     description: Expiry Date(31D)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - LC expiry
   - name: CITY_OF_EXPIRY
     expression:
       sql: CITY_OF_EXPIRY
@@ -3418,6 +3793,9 @@ datasets:
     label: Transfer Remarks
     description: Transfer Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MT_MESSAGE_TYPE
     expression:
       sql: MT_MESSAGE_TYPE
@@ -3430,6 +3808,9 @@ datasets:
     label: AML Remarks
     description: AML Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TYPE_OF_LC_VAL
     expression:
       sql: TYPE_OF_LC_VAL
@@ -3454,18 +3835,27 @@ datasets:
     label: Beneficiary Address Line1
     description: Beneficiary Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_LINE2
     expression:
       sql: BENEFICIARY_ADDRESS_LINE2
     label: Beneficiary Address Line2
     description: Beneficiary Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS_LINE3
     expression:
       sql: BENEFICIARY_ADDRESS_LINE3
     label: Beneficiary Address Line3
     description: Beneficiary Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_OUTSIDE_OR_WITHIN
     expression:
       sql: APPLICANT_OUTSIDE_OR_WITHIN
@@ -3484,24 +3874,39 @@ datasets:
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    ai_context:
+      synonyms:
+      - importer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE1
     expression:
       sql: APPLICANT_ADDRESS_LINE1
     label: Applicant Address Line1
     description: Applicant Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE2
     expression:
       sql: APPLICANT_ADDRESS_LINE2
     label: Applicant Address Line2
     description: Applicant Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE3
     expression:
       sql: APPLICANT_ADDRESS_LINE3
     label: Applicant Address Line3
     description: Applicant Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_COUNTRY
     expression:
       sql: APPLICANT_COUNTRY
@@ -3652,6 +4057,10 @@ datasets:
     label: LC Amount(32B)
     description: LC Amount(32B)
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - LC value
+      - credit amount
   - name: LC_AMOUNT_IN_DOMESTIC_CURRENCY
     expression:
       sql: LC_AMOUNT_IN_DOMESTIC_CURRENCY
@@ -3694,6 +4103,10 @@ datasets:
     label: LC Balance
     description: LC Balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - LC outstanding
+      - unutilised LC
   - name: LC_BALANCE_DOMESTIC_CURRENCY
     expression:
       sql: LC_BALANCE_DOMESTIC_CURRENCY
@@ -3820,6 +4233,9 @@ datasets:
     label: Narrative
     description: Narrative(79Z)
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCOUNT_WITH_BANK_ADDRESS_LINE1
     expression:
       sql: ACCOUNT_WITH_BANK_ADDRESS_LINE1
@@ -3910,6 +4326,18 @@ datasets:
     label: form of doc credit val
     description: form of doc credit val
     datatype: Integer
+  description: 'Use this view for the main record of an export letter of credit (ELC): beneficiary, applicant,
+    banks, amounts, balance, tolerance, commission, expiry and transfer details. One row for each transaction
+    (TRANSACTION_ID and TRANSACTION_TYPE_VAL) of a bank entity. It is not for the documents, shipment
+    or draft terms of the letter of credit (use ELC_DOCUMENT_DETAILS_VIEW or ELC_SHIPMENT_DETAILS_VIEW)
+    and not for its amendments (use ELC_AMED_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - export letter of credit
+    - ELC
+    - export LC
+    - LC master
+    - LC details
 - name: ELC_DOCUMENT_DETAILS_VIEW
   source: edl.elc_document_details_view
   primary_key:
@@ -3954,6 +4382,9 @@ datasets:
     label: Document Submitted
     description: Document Submitted
     datatype: String
+    ai_context:
+      synonyms:
+      - document name
   - name: DOCUMENT_DESCRIPTION
     expression:
       sql: DOCUMENT_DESCRIPTION
@@ -3966,18 +4397,33 @@ datasets:
     label: No of Originals
     description: No of Originals
     datatype: Integer
+    ai_context:
+      synonyms:
+      - originals
   - name: NUMBER_OF_COPIES
     expression:
       sql: NUMBER_OF_COPIES
     label: no of copies
     description: no of copies
     datatype: Integer
+    ai_context:
+      synonyms:
+      - copies
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the documents that are asked for under an export letter of credit: document
+    name, description, number of originals and copies. One row for each document of a transaction (DOCUMENT_ID).
+    It is not for the main data of the letter of credit (use ELC_DETAILS_VIEW) and not for the documents
+    of an amendment (use ELC_AMED_DOCUMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC documents
+    - documents required
+    - document list
 - name: ELC_LIABILITY_INFO_VIEW
   source: edl.elc_liability_info_view
   primary_key:
@@ -4051,6 +4497,9 @@ datasets:
     label: txn amount
     description: txn amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - transaction amount
   - name: CR_DR_FLG
     expression:
       sql: CR_DR_FLG
@@ -4087,6 +4536,9 @@ datasets:
     label: movement amount
     description: movement amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - liability movement
   - name: MOVEMENT_CURRENCY
     expression:
       sql: MOVEMENT_CURRENCY
@@ -4105,6 +4557,16 @@ datasets:
     label: dm Last updated date
     description: dm Last updated date
     datatype: DateTime
+  description: 'Use this view for the liability movements of an export letter of credit: transaction amount,
+    movement amount, debit or credit flag and exchange rate for each event. One row for each position
+    (ELC_POS_TYPE and ELC_POS_ID) of a bank entity. It is not for the main data of the letter of credit
+    (use ELC_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC liability
+    - liability movement
+    - LC exposure
+    - liability info
 - name: ELC_LOAN_SETTLEMENT_DETAILS_VIEW
   source: edl.elc_loan_settlement_details_view
   primary_key:
@@ -4185,12 +4647,18 @@ datasets:
     label: Equivalent Amount
     description: Equivalent Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - equivalent value
   - name: REMAINING_AMOUNT
     expression:
       sql: REMAINING_AMOUNT
     label: Remaining Amount
     description: Remaining Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - balance left
   - name: BILL_TRANSACTION_ID
     expression:
       sql: BILL_TRANSACTION_ID
@@ -4221,6 +4689,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the settlement of a pre or post shipment loan: loan currency, settlement
+    currency, amount, exchange rate, discounts and remaining amount. One row for each settlement line
+    (TF_POS_ID, TF_POS_TYPE and SEQUENCE_ID). It is not for the loan itself (use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan settlement
+    - settlement details
+    - loan repayment FX
 - name: ELC_PRE_POST_SHIPMENT_LOAN_CREDIT_DETAILS_VIEW
   source: edl.elc_pre_post_shipment_loan_credit_details_view
   primary_key:
@@ -4247,12 +4723,18 @@ datasets:
     label: Account CIF
     description: Account CIF
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
   - name: ACCOUNT_NAME
     expression:
       sql: ACCOUNT_NAME
     label: Account Name
     description: Account Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SETTLEMENT_CURRENCY
     expression:
       sql: SETTLEMENT_CURRENCY
@@ -4271,6 +4753,9 @@ datasets:
     label: Financed Amount
     description: Financed Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan financed
   - name: INTEREST_AMOUNT
     expression:
       sql: INTEREST_AMOUNT
@@ -4325,6 +4810,14 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the credit lines of a pre or post shipment loan: settlement account,
+    financed amount, interest amount and amount to be adjusted. One row for each credit line (TF_POS_ID,
+    TF_POS_TYPE and CR_SEQUENCE_NUMBER). It is not for the loan itself (use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan credit lines
+    - shipment loan credit
+    - settlement account of loan
 - name: ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW
   source: edl.elc_pre_post_shipment_loan_details_view
   primary_key:
@@ -4386,6 +4879,9 @@ datasets:
     label: Loan ref Number
     description: Loan ref Number
     datatype: String
+    ai_context:
+      synonyms:
+      - loan reference
   - name: CUSTOMER_REFERENCE
     expression:
       sql: CUSTOMER_REFERENCE
@@ -4398,12 +4894,18 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LOAN_AMOUNT
     expression:
       sql: LOAN_AMOUNT
     label: Loan Amount
     description: Loan Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan value
   - name: STATUS
     expression:
       sql: STATUS
@@ -4452,6 +4954,9 @@ datasets:
     label: Drawer Name
     description: Drawer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_REF_NUMBER
     expression:
       sql: COUNTER_PARTY_REF_NUMBER
@@ -4464,6 +4969,9 @@ datasets:
     label: Counter Party Name
     description: Counter Party Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_COUNTRY
     expression:
       sql: COUNTER_PARTY_COUNTRY
@@ -4548,6 +5056,9 @@ datasets:
     label: Outstanding Amount
     description: Outstanding Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan outstanding
   - name: LOAN_TENURE
     expression:
       sql: LOAN_TENURE
@@ -4566,6 +5077,9 @@ datasets:
     label: Maturity Date
     description: Maturity Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - loan due date
   - name: DISBURSEMENT_DATE
     expression:
       sql: DISBURSEMENT_DATE
@@ -4584,6 +5098,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REPAYMENT_TYPE
     expression:
       sql: REPAYMENT_TYPE
@@ -4608,18 +5125,27 @@ datasets:
     label: Drawer Address line 1
     description: Drawer Address line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWER_ADRS2
     expression:
       sql: DRAWER_ADRS2
     label: Drawer Address line 2
     description: Drawer Address line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWER_ADRS3
     expression:
       sql: DRAWER_ADRS3
     label: Drawer Address line 3
     description: Drawer Address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITHIN_OR_OUTSIDE_BANK
     expression:
       sql: WITHIN_OR_OUTSIDE_BANK
@@ -4632,18 +5158,27 @@ datasets:
     label: Counter Party Address line 1
     description: Counter Party Address line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADRS2
     expression:
       sql: COUNTER_PARTY_ADRS2
     label: Counter Party Address line 2
     description: Counter Party Address line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADRS3
     expression:
       sql: COUNTER_PARTY_ADRS3
     label: Counter Party Address line 3
     description: Counter Party Address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: FOB_VALUE
     expression:
       sql: FOB_VALUE
@@ -4662,6 +5197,9 @@ datasets:
     label: Cancellation Remarks
     description: Cancellation Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_REFERENCE_INTERNAL
     expression:
       sql: BILL_REFERENCE_INTERNAL
@@ -4680,6 +5218,9 @@ datasets:
     label: Drawee Name
     description: Drawee Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWEE_ID
     expression:
       sql: DRAWEE_ID
@@ -4884,6 +5425,18 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+  description: 'Use this view for pre and post shipment loans given against export bills or letters of
+    credit: loan amount, customer, drawer, drawee, counterparty, limit, outstanding amount, tenure, dates
+    and charges. One row for each loan transaction (TF_POS_ID and TF_POS_TYPE) of a bank entity. It is
+    not for the settlement of the loan (use ELC_LOAN_SETTLEMENT_DETAILS_VIEW) and not for its credit lines
+    (use ELC_PRE_POST_SHIPMENT_LOAN_CREDIT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - pre shipment loan
+    - post shipment loan
+    - export finance loan
+    - packing credit
+    - export loan
 - name: ELC_PRE_POST_SHIPMENT_LOAN_INT_DETAILS_VIEW
   source: edl.elc_pre_post_shipment_loan_int_details_view
   primary_key:
@@ -4984,6 +5537,9 @@ datasets:
     label: Latest Shipment Date
     description: Latest Shipment Date (44C)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last shipment date
   - name: SHIPMENT_PERIOD
     expression:
       sql: SHIPMENT_PERIOD
@@ -5032,6 +5588,9 @@ datasets:
     label: Goods Description
     description: Goods Description(45A)
     datatype: String
+    ai_context:
+      synonyms:
+      - goods
   - name: LICENSE_ID
     expression:
       sql: LICENSE_ID
@@ -5056,6 +5615,9 @@ datasets:
     label: Port Of Loading
     description: Port Of Loading(44E)
     datatype: String
+    ai_context:
+      synonyms:
+      - port of loading
   - name: PLACE_OF_DELIVERY
     expression:
       sql: PLACE_OF_DELIVERY
@@ -5128,6 +5690,16 @@ datasets:
     label: Additional Amount Covered
     description: Additional Amount Covered
     datatype: String
+  description: 'Use this view for the shipment terms of an export letter of credit: latest shipment date,
+    ports, goods, incoterm, partial shipment, licence and insurance. One row for each transaction (TRANSACTION_ID
+    and TRANSACTION_TYPE_VAL). It is not for the amount or parties of the letter of credit (use ELC_DETAILS_VIEW)
+    and not for shipment changes made by an amendment (use ELC_AMED_SHIPMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - LC shipment
+    - shipment terms
+    - goods and ports
+    - shipping details
 description: Export letters of credit
 relationships:
 - name: elc_amed_details_view__elc_details_view

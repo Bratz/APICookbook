@@ -38,24 +38,43 @@ datasets:
     label: Total Cash Balance
     description: total cash balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total cash
   - name: MU_LIMIT
     expression:
       sql: MU_LIMIT
     label: Branch Cash limit amount
     description: branch cash limit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - branch cash limit
   - name: VAR_AMT
     expression:
       sql: VAR_AMT
     label: Variance Amount
     description: variance amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - excess cash
+      - variance
   - name: DATE_1
     expression:
       sql: DATE_1
     label: cash balance date
     description: cash balance date
     datatype: DateTime
+  description: 'Use this view for the cash held at a branch on a date compared with the branch cash limit:
+    cash, ATM cash, total cash, limit and variance. One row for each bank entity, branch and date. It
+    is not for the cash of a cash operations unit (use COU_CASH_POSITION_VIEW).'
+  ai_context:
+    synonyms:
+    - branch cash excess
+    - cash limit variance
+    - branch cash balance
+    - cash over limit
 - name: CASH_OPERATIONS_UNIT_VIEW
   source: edl.cash_operations_unit_view
   primary_key:
@@ -73,6 +92,9 @@ datasets:
     label: Cou Id
     description: cou id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - unit id
   - name: COU_NAME
     expression:
       sql: COU_NAME
@@ -115,6 +137,9 @@ datasets:
     label: Remarks
     description: remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TXN_DESCRIPTION
     expression:
       sql: TXN_DESCRIPTION
@@ -133,12 +158,24 @@ datasets:
     label: Required_Threshold Limit
     description: Requred threshold limit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - approval limit
   - name: REQUIRED_THRESHOLD_AMT_CURRENCY
     expression:
       sql: REQUIRED_THRESHOLD_AMT_CURRENCY
     label: Required_Threshold_Amt Currency
     description: required threshold amount currency
     datatype: String
+  description: 'Use this view for the cash operations units (COU) of a branch: name, status, activation
+    and deactivation dates and the approval threshold. One row for each COU id. It is not for the cash
+    balance of a unit (use COU_CASH_POSITION_VIEW).'
+  ai_context:
+    synonyms:
+    - cash operations unit
+    - cou
+    - cash counter unit
+    - cou master
 - name: CASH_ORDER_BULK_DEPOSIT_MASTER_VIEW
   source: edl.cash_order_bulk_deposit_master_view
   primary_key:
@@ -236,6 +273,9 @@ datasets:
     label: remarks
     description: remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
@@ -260,18 +300,27 @@ datasets:
     label: created by
     description: created by
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VERIFIED_BY
     expression:
       sql: VERIFIED_BY
     label: verified by
     description: verified by
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AUTHORIZED_BY
     expression:
       sql: AUTHORIZED_BY
     label: authorized by
     description: authorized by
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TXN_TIME
     expression:
       sql: TXN_TIME
@@ -320,12 +369,18 @@ datasets:
     label: transaction amount
     description: transaction amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - deposit amount
   - name: CHRG_AMOUNT
     expression:
       sql: CHRG_AMOUNT
     label: charge amount
     description: charge amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - charge
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -338,6 +393,18 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the header of a bulk cash deposit order: status, dates, channel, amounts,
+    charge and the users who created, verified and authorised it. One row for each position id, position
+    type and entity. It is not for the single deposit lines (use CASH_ORDER_BULK_DEPOSIT_TXN_VIEW).'
+  ai_context:
+    synonyms:
+    - bulk cash deposit
+    - bulk deposit order
+    - cash deposit header
+    - cash order
 - name: CASH_ORDER_BULK_DEPOSIT_TXN_VIEW
   source: edl.cash_order_bulk_deposit_txn_view
   primary_key:
@@ -376,6 +443,9 @@ datasets:
     label: statement narrative
     description: statement narrative
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DR_CR_FLG
     expression:
       sql: DR_CR_FLG
@@ -460,12 +530,18 @@ datasets:
     label: remarks
     description: remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DEPOSIT_AMOUNT
     expression:
       sql: DEPOSIT_AMOUNT
     label: deposit amount
     description: deposit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount deposited
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -478,12 +554,23 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SEQ_ID
     expression:
       sql: SEQ_ID
     label: sequence id
     description: sequence id
     datatype: Integer
+  description: 'Use this view for the single lines of a bulk cash deposit: account, customer, deposit
+    amount, debit or credit, dates and event status. One row for each position id, position type, entity
+    and sequence id. It is not for the order header (use CASH_ORDER_BULK_DEPOSIT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - bulk deposit lines
+    - bulk cash deposit detail
+    - cash deposit entries
 - name: CASH_REQUEST_DETAILS_VIEW
   source: edl.cash_request_details_view
   primary_key:
@@ -495,12 +582,18 @@ datasets:
     label: Allocated Amount
     description: allocated amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount given
   - name: ALLOCATOR
     expression:
       sql: ALLOCATOR
     label: Allocator
     description: allocator
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ALLOCATOR_ID
     expression:
       sql: ALLOCATOR_ID
@@ -525,6 +618,9 @@ datasets:
     label: Requested Amount
     description: requested amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount asked
   - name: REQUESTED_TIME
     expression:
       sql: REQUESTED_TIME
@@ -537,6 +633,9 @@ datasets:
     label: Requester
     description: requester
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REQUESTER_ID
     expression:
       sql: REQUESTER_ID
@@ -585,6 +684,15 @@ datasets:
     label: transaction Type code
     description: transaction type code
     datatype: Integer
+  description: 'Use this view for the requests for cash between units: requested and allocated amount,
+    currency, requester, allocator, units, status and time. One row for each request number. It is not
+    for the cash balance of a unit (use COU_CASH_POSITION_VIEW).'
+  ai_context:
+    synonyms:
+    - cash request
+    - cash allocation
+    - vault cash request
+    - cash transfer request
 - name: COU_CASH_DRAWER_DETAILS_VIEW
   source: edl.cou_cash_drawer_details_view
   primary_key:
@@ -641,18 +749,36 @@ datasets:
     label: Last Opened Date
     description: last opened date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last opened
   - name: LAST_CLOSED_DATE
     expression:
       sql: LAST_CLOSED_DATE
     label: last closed date
     description: last closed date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last closed
   - name: USER_ID
     expression:
       sql: USER_ID
     label: user id
     description: user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the cash drawers of tellers: desk type, counter, status and the last
+    opened and closed date. One row for each desk type, entity, branch and user id. It is not for the
+    teller names (use COU_TELLER_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - cash drawer
+    - teller drawer
+    - counter status
+    - drawer open and close
 - name: COU_CASH_POSITION_VIEW
   source: edl.cou_cash_position_view
   primary_key:
@@ -668,6 +794,9 @@ datasets:
     label: BALANCE_AMOUNT
     description: cash balance amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cash balance
   - name: BALANCE_DATE
     expression:
       sql: BALANCE_DATE
@@ -716,6 +845,15 @@ datasets:
     label: BANK ID
     description: bank id
     datatype: String
+  description: Use this view for the cash balance of a cash operations unit on a date, by balance type
+    and currency. One row for each balance date, balance type, COU, currency and entity. It is not for
+    the split into notes and coins (use COU_DENOMINATION_DTLS_VIEW).
+  ai_context:
+    synonyms:
+    - cash position
+    - cou cash balance
+    - teller cash balance
+    - vault cash balance
 - name: COU_DENOMINATION_DTLS_VIEW
   source: edl.cou_denomination_dtls_view
   primary_key:
@@ -759,12 +897,18 @@ datasets:
     label: CURRENCY_NOMONIATION
     description: currency nomination
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - note value
   - name: DENOMINATION_AMOUT
     expression:
       sql: DENOMINATION_AMOUT
     label: DENOMINATION_AMOUT
     description: denomination amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - denomination value
   - name: DENOMINATION_DATE
     expression:
       sql: DENOMINATION_DATE
@@ -789,6 +933,9 @@ datasets:
     label: DENOMINATION_UNITS
     description: denomination units
     datatype: Integer
+    ai_context:
+      synonyms:
+      - number of notes
   - name: DM_USERID
     expression:
       sql: DM_USERID
@@ -813,6 +960,15 @@ datasets:
     label: Denomination sub type
     description: Denomination sub type
     datatype: Integer
+  description: 'Use this view for the split of cash in a cash operations unit by denomination: units and
+    amount for each note or coin type, series and sub type. One row for each balance type, COU, currency,
+    denomination, date, entity, series and sub type. It is not for the total cash balance (use COU_CASH_POSITION_VIEW).'
+  ai_context:
+    synonyms:
+    - denomination
+    - notes and coins
+    - cash denomination
+    - currency notes count
 - name: COU_TELLER_DETAILS_VIEW
   source: edl.cou_teller_details_view
   primary_key:
@@ -861,36 +1017,57 @@ datasets:
     label: Remarks
     description: remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_FIRST_NAME
     expression:
       sql: TELLER_FIRST_NAME
     label: Teller First Name
     description: teller first name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_ID
     expression:
       sql: TELLER_ID
     label: Teller ID
     description: teller id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - teller login
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_LAST_NAME
     expression:
       sql: TELLER_LAST_NAME
     label: Teller Last Name
     description: teller last name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_MIDDLE_NAME
     expression:
       sql: TELLER_MIDDLE_NAME
     label: Teller Middle Name
     description: teller middle name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_NAME
     expression:
       sql: TELLER_NAME
     label: Teller Name
     description: teller name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TELLER_STATUS_CODE
     expression:
       sql: TELLER_STATUS_CODE
@@ -903,6 +1080,15 @@ datasets:
     label: Status val
     description: status value
     datatype: Integer
+  description: 'Use this view for the tellers of a cash operations unit: teller id, names, status, and
+    the unit name, status and activation date. One row for each COU and teller. It is not for teller limits
+    (use COU_TELLER_LIMIT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - teller details
+    - teller list
+    - tellers of a unit
+    - cou tellers
 - name: COU_TELLER_LIMIT_DETAILS_VIEW
   source: edl.cou_teller_limit_details_view
   primary_key:
@@ -953,18 +1139,27 @@ datasets:
     label: Max Limit
     description: max limit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maximum limit
   - name: MIN_LIMIT
     expression:
       sql: MIN_LIMIT
     label: Min Limit
     description: min limit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum limit
   - name: REMARKS
     expression:
       sql: REMARKS
     label: Remarks
     description: remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
@@ -989,12 +1184,24 @@ datasets:
     label: User ID
     description: user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
     label: Product id
     description: Product id
     datatype: Integer
+  description: 'Use this view for the cash limits of a teller: limit type, currency, minimum and maximum,
+    product and the dates from which and until which they hold. One row for each currency, limit type,
+    user and product. It is not for teller names (use COU_TELLER_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - teller limit
+    - teller cash limit
+    - teller maximum
+    - teller minimum
 description: Teller cash operations
 relationships:
 - name: cash_operations_unit_view__status__codes

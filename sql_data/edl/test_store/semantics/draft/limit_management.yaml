@@ -37,6 +37,9 @@ datasets:
     label: Limit Amount
     description: Amount of Overdraft Limit Created
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - new limit
   - name: LIMIT_START_DATE
     expression:
       sql: LIMIT_START_DATE
@@ -55,12 +58,25 @@ datasets:
     label: Next Review Date
     description: Date on which created Overdraft Limit is to be reviewed
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - review date
   - name: LIMIT_CURRENCY
     expression:
       sql: LIMIT_CURRENCY
     label: limit currency
     description: limit currency
     datatype: String
+  description: 'Use this view for planned changes of an overdraft limit: request date, template, new amount,
+    start and end date and next review date. One row for each limit and limit change schedule reference.
+    It is not for the day-end use of a limit (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) and not for short-time
+    changes (use SEASONAL_LIMIT_VIEW).'
+  ai_context:
+    synonyms:
+    - limit change schedule
+    - overdraft limit change
+    - limit review date
+    - od limit schedule
 - name: LIMIT_DETAILS_VIEW
   source: edl.limit_details_view
   primary_key:
@@ -490,6 +506,9 @@ datasets:
     label: Snapshot Date
     description: The date on which the utilization snapshot is taken and updated for a particular limit.
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - as of date
   - name: CURRENCY
     expression:
       sql: CURRENCY
@@ -538,6 +557,9 @@ datasets:
     label: Actual Utilised Amount
     description: Actual Utilised Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit used
   - name: BLOCK_AMOUNT
     expression:
       sql: BLOCK_AMOUNT
@@ -556,6 +578,9 @@ datasets:
     label: Excess Amount
     description: Excess Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit breach
   - name: CONTINUOUS_EXCESS_DAYS
     expression:
       sql: CONTINUOUS_EXCESS_DAYS
@@ -592,6 +617,16 @@ datasets:
     label: Access Class code
     description: Access Class code
     datatype: Integer
+  description: 'Use this view for the day-end use of a limit: intraday, overnight and reporting limit,
+    utilised amount, block amount, excess amount and excess days. One row for each limit, snapshot date
+    and currency. It is not for each single use of a limit (use LIMIT_UTILISATION_HISTORY_VIEW).'
+  ai_context:
+    synonyms:
+    - limit utilisation
+    - limit utilization
+    - eod limit
+    - limit excess
+    - limit snapshot
 - name: LIMIT_GROUP_VIEW
   source: edl.limit_group_view
   primary_key:
@@ -635,12 +670,18 @@ datasets:
     label: Member Customer Reference
     description: Member Customer Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - member id
   - name: MEMBER_CUSTOMER_NAME
     expression:
       sql: MEMBER_CUSTOMER_NAME
     label: Member Customer Name
     description: Member Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GROUP_STATUS_VAL
     expression:
       sql: GROUP_STATUS_VAL
@@ -653,6 +694,15 @@ datasets:
     label: Group Status code
     description: Group Status code
     datatype: Integer
+  description: 'Use this view for the groups of customers that share a limit: group name, group type,
+    status and the member customers. One row for each party and group name. It is not for limit amounts
+    (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).'
+  ai_context:
+    synonyms:
+    - limit group
+    - customer group
+    - group members
+    - connected customers
 - name: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   source: edl.limit_overdraft_interest_conditions_view
   primary_key:
@@ -763,18 +813,34 @@ datasets:
     label: Reference Rate
     description: Reference Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - base rate
   - name: ADD_ON_REFERENCE_RATE
     expression:
       sql: ADD_ON_REFERENCE_RATE
     label: Add -on Reference Rate
     description: Add -on Reference Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - spread
+      - margin
   - name: EFFECTIVE_DATE
     expression:
       sql: EFFECTIVE_DATE
     label: Effective Rate
     description: Effective Rate
     datatype: Decimal
+  description: 'Use this view for the interest terms of an overdraft limit on an account: amount band,
+    rate type, reference rate, add-on rate, practice and application frequency. One row for each limit
+    and account (position id, sub id and type). It is not for the amount of the limit (use LIMIT_CHANGE_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - overdraft interest
+    - od interest rate
+    - overdraft rate
+    - limit interest conditions
 - name: LIMIT_POSITIONS_LIST_VIEW
   source: edl.limit_positions_list_view
   primary_key:
@@ -829,6 +895,14 @@ datasets:
     label: Balance Currency
     description: The Balance Currency can also be used as a filter.
     datatype: String
+  description: 'Use this view for the positions linked to a limit level of a customer: level, level reference,
+    balance type and balance currency. One row for each position sequence id. It appears to be a helper
+    list and is not for limit amounts (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).'
+  ai_context:
+    synonyms:
+    - limit positions
+    - limit level
+    - limit balance type
 - name: LIMIT_TD_DETAILS_VIEW
   source: edl.limit_td_details_view
   primary_key:
@@ -877,6 +951,9 @@ datasets:
     label: Term Deposit Ref.
     description: Term Deposit Reference number
     datatype: String
+    ai_context:
+      synonyms:
+      - deposit number
   - name: ACCOUNT_BALANCE
     expression:
       sql: ACCOUNT_BALANCE
@@ -895,6 +972,9 @@ datasets:
     label: Hold Amount
     description: Hold amount on the TD.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount on hold
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -907,6 +987,9 @@ datasets:
     label: Lien
     description: IF lien is applied on the TD
     datatype: String
+    ai_context:
+      synonyms:
+      - lien marked
   - name: BANK_VALUE
     expression:
       sql: BANK_VALUE
@@ -925,6 +1008,15 @@ datasets:
     label: status code
     description: status code
     datatype: Decimal
+  description: 'Use this view for term deposits that are given as cover for a limit: deposit reference,
+    balance, maturity date, hold amount, margin, lien and status. One row for each limit and sequence
+    id. It is not for the use of the limit (use LIMIT_UTILISATION_HISTORY_VIEW).'
+  ai_context:
+    synonyms:
+    - limit cover deposit
+    - td against limit
+    - lien on deposit
+    - limit security deposit
 - name: LIMIT_THRESHOLD_DETAILS_VIEW
   source: edl.limit_threshold_details_view
   primary_key:
@@ -966,6 +1058,15 @@ datasets:
     label: Total Debit Movement
     description: Total Debit Movement
     datatype: Decimal
+  description: 'Use this view for the movement thresholds of a limit: the highest and total credit movement
+    and the highest and total debit movement. One row for each limit. It is not for the use of a limit
+    (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).'
+  ai_context:
+    synonyms:
+    - limit threshold
+    - limit movement caps
+    - credit movement limit
+    - debit movement limit
 - name: LIMIT_UTILISATION_HISTORY_VIEW
   source: edl.limit_utilisation_history_view
   primary_key:
@@ -1029,6 +1130,9 @@ datasets:
     label: Transaction reference
     description: The transaction ID received for limit update
     datatype: Integer
+    ai_context:
+      synonyms:
+      - txn ref
   - name: TRANSACTION_TYPE_VAL
     expression:
       sql: TRANSACTION_TYPE_VAL
@@ -1071,6 +1175,9 @@ datasets:
     label: Transaction amount
     description: Amount of transaction.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount used
   - name: DEBIT_CREDIT_SYMBOL_VAL
     expression:
       sql: DEBIT_CREDIT_SYMBOL_VAL
@@ -1143,6 +1250,9 @@ datasets:
     label: Actual Utilised Amount
     description: Actual Utilised Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit used
   - name: BLOCK_AMOUNT
     expression:
       sql: BLOCK_AMOUNT
@@ -1155,6 +1265,15 @@ datasets:
     label: Effective Utilised Amount
     description: Effective Utilised Amount
     datatype: Decimal
+  description: 'Use this view for each use of a limit: transaction date, value date, transaction reference,
+    amount, debit or credit, old and new utilised amount and block amount. One row for each limit and
+    history sequence. It is not for day-end totals (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW).'
+  ai_context:
+    synonyms:
+    - limit utilisation history
+    - limit usage history
+    - limit transactions
+    - limit movement
 - name: SEASONAL_LIMIT_VIEW
   source: edl.seasonal_limit_view
   primary_key:
@@ -1254,6 +1373,9 @@ datasets:
     label: effective limit
     description: effective limit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit in force
   - name: INTEREST_AMOUNT
     expression:
       sql: INTEREST_AMOUNT
@@ -1314,12 +1436,18 @@ datasets:
     label: threshold limit
     description: threshold limit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - threshold
   - name: PURPOSE_OF_ADHOC_LIMIT
     expression:
       sql: PURPOSE_OF_ADHOC_LIMIT
     label: purpose of adhoc liit
     description: purpose of adhoc liit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - reason for adhoc limit
   - name: ADTL_INT_RATE
     expression:
       sql: ADTL_INT_RATE
@@ -1332,6 +1460,15 @@ datasets:
     label: additiona interest flag
     description: additiona interest flag
     datatype: String
+  description: 'Use this view for short-time or adhoc changes of a limit: change amount or percent, start
+    and end of the period, frequency, status, purpose and extra interest rate. One row for each limit,
+    transaction, entity and event. It is not for the normal change schedule (use LIMIT_CHANGE_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - seasonal limit
+    - adhoc limit
+    - temporary limit
+    - limit increase for a period
 description: Limits, utilisation, thresholds
 relationships:
 - name: limit_change_schedule_view__limit_details_view

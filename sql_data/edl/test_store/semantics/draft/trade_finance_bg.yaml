@@ -1618,6 +1618,9 @@ datasets:
     label: Invoice Amount
     description: Invoice Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - claim invoice amount
   - name: INVOICE_SEQ_ID
     expression:
       sql: INVOICE_SEQ_ID
@@ -1630,6 +1633,16 @@ datasets:
     label: Branch Number
     description: Branch Number
     datatype: String
+  description: 'Use this view for the proforma invoices that come with a claim on a bank guarantee: invoice
+    number, date, currency and amount. One row for each entity, transaction, transaction type and invoice
+    sequence id. It is not for claim documents (use BG_DOCUMENT_DETAILS_VIEW) and not for the history
+    of the guarantee (use TF_BG_HISOTRY_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee claim invoice
+    - bg invoice
+    - claim invoice
+    - proforma invoice
 - name: BG_CLAIM_SETTLEMENT_DETAILS_VIEW
   source: edl.bg_claim_settlement_details_view
   primary_key:
@@ -3120,6 +3133,9 @@ datasets:
     label: Document Submitted
     description: Document Submitted
     datatype: Integer
+    ai_context:
+      synonyms:
+      - submitted
   - name: DOCUMENT_DESCRIPTION
     expression:
       sql: DOCUMENT_DESCRIPTION
@@ -3144,6 +3160,15 @@ datasets:
     label: Guarantee Reference
     description: Guarantee Reference
     datatype: String
+  description: 'Use this view for the documents linked to a bank guarantee transaction: document id, description,
+    number of originals and copies and whether it was submitted. One row for each transaction, transaction
+    type, document id and entity. It is not for invoices (use BG_CLAIM_INVOICE_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee documents
+    - bg documents
+    - documents submitted
+    - document list
 - name: TF_BG_APPLICANT_DETAILS_VIEW
   source: edl.tf_bg_applicant_details_view
   primary_key:
@@ -3158,6 +3183,10 @@ datasets:
     label: Reference
     description: BP id of the coustomer linked to the BG
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant id
+      - customer id
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
@@ -3188,6 +3217,12 @@ datasets:
     label: Name
     description: Name of the customer related to the BG
     datatype: String
+    ai_context:
+      synonyms:
+      - applicant
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RELATION_TYP_VAL
     expression:
       sql: RELATION_TYP_VAL
@@ -3218,12 +3253,24 @@ datasets:
     label: Identification Reference
     description: Identification Reference id no of the customer related to the BG
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: Entity id
     description: Entity id
     datatype: String
+  description: 'Use this view for the customers linked to a bank guarantee: applicant name, relation type
+    and identification document. One row for each customer, transaction, transaction type and entity.
+    It is not for the history of the guarantee (use TF_BG_HISOTRY_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee applicant
+    - bg applicant
+    - bg customer
+    - applicant details
 - name: TF_BG_HISOTRY_VIEW
   source: edl.tf_bg_hisotry_view
   primary_key:
@@ -3238,6 +3285,9 @@ datasets:
     label: Guarantee Amount
     description: Guarantee Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bg amount
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
@@ -3256,6 +3306,9 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
@@ -3280,6 +3333,9 @@ datasets:
     label: guarantee type val
     description: guarantee type val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - guarantee type
   - name: GURANTEE_TYPE_CODE
     expression:
       sql: GURANTEE_TYPE_CODE
@@ -3292,12 +3348,18 @@ datasets:
     label: Approximate Expiry Date New
     description: Approximate Expiry Date New
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new expiry date
   - name: APPROXIMATE_DATE_OLD
     expression:
       sql: APPROXIMATE_DATE_OLD
     label: Approximate Expiry Date Old
     description: Approximate Expiry Date Old
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - old expiry date
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
@@ -3328,6 +3390,17 @@ datasets:
     label: Entity id
     description: Entity id
     datatype: String
+  description: 'Use this view for the history of a bank guarantee: for each change, the amount, type,
+    status, product, applicant and old and new approximate expiry date. One row for each transaction,
+    transaction type, sequence id and entity, so a guarantee has many rows. It is not for liability postings
+    (use TF_BG_LIABILITY_INFO_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee history
+    - bg history
+    - bg amendments
+    - guarantee changes
+    - bank guarantee status
 - name: TF_BG_LIABILITY_INFO_VIEW
   source: edl.tf_bg_liability_info_view
   primary_key:
@@ -3375,12 +3448,18 @@ datasets:
     label: transaction amount
     description: transaction amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - liability amount
   - name: CR_DR_FLG
     expression:
       sql: CR_DR_FLG
     label: credit debit flag
     description: credit debit flag
     datatype: Integer
+    ai_context:
+      synonyms:
+      - debit or credit
   - name: SEQUENCE_NUMBER
     expression:
       sql: SEQUENCE_NUMBER
@@ -3411,6 +3490,9 @@ datasets:
     label: movement Amount
     description: movement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - movement
   - name: MOVEMENT_CURRENCY
     expression:
       sql: MOVEMENT_CURRENCY
@@ -3459,6 +3541,15 @@ datasets:
     label: dm last updated date
     description: dm last updated date
     datatype: DateTime
+  description: 'Use this view for the liability entries of a bank guarantee: amount, currency, debit or
+    credit, movement amount, exchange rate and component type. One row for each sequence number. It is
+    not for the history of status and expiry (use TF_BG_HISOTRY_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee liability
+    - bg liability
+    - bg postings
+    - liability movement
 - name: TF_MARGIN_DETAILS_VIEW
   source: edl.tf_margin_details_view
   primary_key:
@@ -3593,6 +3684,9 @@ datasets:
     label: Entered By
     description: Entered By
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOTES_MEMO_STATUS_VAL
     expression:
       sql: NOTES_MEMO_STATUS_VAL
@@ -3635,12 +3729,18 @@ datasets:
     label: Title
     description: Title
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DESCRIPTION
     expression:
       sql: DESCRIPTION
     label: Description
     description: Description
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VALID_TILL
     expression:
       sql: VALID_TILL
@@ -3659,6 +3759,15 @@ datasets:
     label: Entity id
     description: entity id
     datatype: String
+  description: 'Use this view for notes and memos kept on a guarantee: title, description, who entered
+    it, status and valid-from and valid-till dates. One row for each note or memo id. It is not for the
+    guarantee amounts or status (use TF_BG_HISOTRY_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee notes
+    - bg memo
+    - notes and memos
+    - remarks on guarantee
 description: Bank guarantees
 relationships:
 - name: amended_bg_margin_details_view__bg_details_view

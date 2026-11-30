@@ -64,6 +64,9 @@ datasets:
     label: Interest Add On %
     description: Interest Add on after each exit period
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - add on interest
   - name: PERIOD_FROM
     expression:
       sql: PERIOD_FROM
@@ -124,6 +127,9 @@ datasets:
       value, the system automatically computes the equivalent Principal and Interest amount as part of
       the batch process.
     datatype: String
+    ai_context:
+      synonyms:
+      - principal linkage
   - name: PRINCIPAL_LINKAGE
     expression:
       sql: PRINCIPAL_LINKAGE
@@ -169,6 +175,16 @@ datasets:
     label: Entity_code
     description: Entity code
     datatype: String
+  description: 'Use this view for the interest set on a product by period band (PERIOD_FROM to PERIOD_TO):
+    interest type, compounding, interest basis, add-on interest and the index linkage settings. One row
+    for each product, interest basis, period band and bank entity. It is not for interest rates by amount
+    and currency (use CURRENCY_INTEREST_DETAILS_VIEW) and not for the deposit interest grid (use DEPOSIT_INTEREST_MATRIX_VIEW).'
+  ai_context:
+    synonyms:
+    - age based interest
+    - interest by period
+    - deposit period interest
+    - linked deposit interest
 - name: BDC_DETAILS_DEPOSITS_VIEW
   source: edl.bdc_details_deposits_view
   primary_key:
@@ -210,6 +226,14 @@ datasets:
     label: Calculation Type Code
     description: Calculation Type Code
     datatype: Decimal
+  description: Use this view for the day count convention type and the calculation type that are set on
+    a deposit product. One row for each product. It is not for the other deposit settings such as renewal
+    or withdrawal (use DEPOSIT_PARAMETERS_VIEW).
+  ai_context:
+    synonyms:
+    - deposit day count
+    - business day convention
+    - deposit convention
 - name: BRANCH_RESTRICTION_VIEW
   source: edl.branch_restriction_view
   primary_key:
@@ -235,12 +259,18 @@ datasets:
     label: Include and Exclude Flag
     description: Include and Exclude Flag
     datatype: String
+    ai_context:
+      synonyms:
+      - include or exclude
   - name: BRANCH_ID
     expression:
       sql: BRANCH_ID
     label: Branch Id
     description: Branch Id
     datatype: String
+    ai_context:
+      synonyms:
+      - branch
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -259,6 +289,13 @@ datasets:
     label: Branch Name
     description: Branch Name
     datatype: String
+  description: Use this view for the branches where a product is allowed or not allowed. One row for each
+    product, include or exclude flag and branch. It is not for the product master itself (use PRODUCT_VIEW).
+  ai_context:
+    synonyms:
+    - branch restriction
+    - product branch list
+    - branches allowed for product
 - name: CURRENCY_INTEREST_DETAILS_VIEW
   source: edl.currency_interest_details_view
   primary_key:
@@ -362,12 +399,18 @@ datasets:
     label: Min Interest Rate
     description: Min Interest Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - floor rate
   - name: MAX_INTEREST_RATE
     expression:
       sql: MAX_INTEREST_RATE
     label: Max Interest Rate
     description: Max Interest Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cap rate
   - name: ROUNDING_FACTOR_VAL
     expression:
       sql: ROUNDING_FACTOR_VAL
@@ -386,12 +429,19 @@ datasets:
     label: Interest Rate
     description: Interest Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - rate
+      - net rate
   - name: GROSS_INTEREST_RATE
     expression:
       sql: GROSS_INTEREST_RATE
     label: Gross Interest Rate
     description: Gross Interest Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - gross rate
   - name: CID_REFERENCE
     expression:
       sql: CID_REFERENCE
@@ -410,12 +460,25 @@ datasets:
     label: Amount Above
     description: Amount Above
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - slab from
   - name: THRESHOLD_FLAG
     expression:
       sql: THRESHOLD_FLAG
     label: Threshold Flag
     description: Threshold Flag
     datatype: String
+  description: 'Use this view for the interest rates of a product by amount band: rate type, reference
+    rate, add-on, minimum and maximum rate, interest rate and gross interest rate. One row for each product,
+    interest condition (CID_REFERENCE) and amount above. It is not for the interest settings of a product
+    in a currency (use CURRENCY_INTEREST_VIEW).'
+  ai_context:
+    synonyms:
+    - product interest rate
+    - interest slab
+    - rate by amount
+    - interest rate details
 - name: CURRENCY_INTEREST_VIEW
   source: edl.currency_interest_view
   primary_key:
@@ -459,6 +522,9 @@ datasets:
     description: Specify the Maximum CR Interest.  When account level interest rate is exceeds this limit
       during an online transaction system generates the exception
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maximum credit interest
   - name: RESTRICT_OVERRIDE_VAL
     expression:
       sql: RESTRICT_OVERRIDE_VAL
@@ -554,6 +620,16 @@ datasets:
     label: interest rate change date
     description: interest rate change date
     datatype: DateTime
+  description: 'Use this view for the interest settings of a product in a currency: interest category,
+    application frequency, maximum credit interest, threshold amount and whether debit overdraft is allowed.
+    One row for each product and interest condition (CID_REFERENCE). It is not for the rate bands and
+    rates (use CURRENCY_INTEREST_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - currency interest
+    - product interest settings
+    - interest category
+    - overdraft interest
 - name: DEPOSIT_GLOBAL_DATA_VIEW
   source: edl.deposit_global_data_view
   primary_key:
@@ -792,6 +868,9 @@ datasets:
     label: amount
     description: For each currency, interest can be defined for a maximum of five amount slabs.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - slab amount
   - name: BASIS_PERIOD
     expression:
       sql: BASIS_PERIOD
@@ -822,6 +901,15 @@ datasets:
     label: basis period 1 Code
     description: basis period 1 Code
     datatype: Decimal
+  description: 'Use this view for the amount slabs of the deposit interest matrix of a product: the amount
+    for each slab and its basis period. One row for each product, valid-from date, currency, interest
+    basis, basis value and bank entity. It is not for the period slabs (use DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW)
+    and not for the rates (use DEPOSIT_INTEREST_MATRIX_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit amount slab
+    - interest matrix amount
+    - term deposit amount band
 - name: DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW
   source: edl.deposit_interest_matrix_period_view
   primary_key:
@@ -887,6 +975,9 @@ datasets:
     label: Period value
     description: The unit of the period for which the rate is to be entered.
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tenor
   - name: PERIOD_FREQUENCY_VAL
     expression:
       sql: PERIOD_FREQUENCY_VAL
@@ -911,6 +1002,15 @@ datasets:
     label: Entity_code
     description: Entity_code
     datatype: String
+  description: 'Use this view for the period slabs of the deposit interest matrix of a product: the period
+    value and its unit. One row for each product, valid-from date, currency, interest basis, basis value,
+    period sequence and bank entity. It is not for the amount slabs (use DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW)
+    and not for the rates (use DEPOSIT_INTEREST_MATRIX_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit period slab
+    - interest matrix period
+    - term deposit tenor band
 - name: DEPOSIT_INTEREST_MATRIX_VIEW
   source: edl.deposit_interest_matrix_view
   primary_key:
@@ -991,12 +1091,25 @@ datasets:
       system calculates and displays the interest rate for the slab, based on the values specified in
       other fields by the user.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - deposit rate
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: Entity id
     description: Entity id
     datatype: String
+  description: Use this view for the interest rate of the deposit interest matrix of a product, one rate
+    for each amount slab and period slab. One row for each product, valid-from date, currency, interest
+    basis, basis value, amount sequence and period sequence. It is not for the amounts or the periods
+    of the slabs (use DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW or DEPOSIT_INTEREST_MATRIX_PERIOD_VIEW).
+  ai_context:
+    synonyms:
+    - deposit interest rate
+    - term deposit rate card
+    - interest matrix
+    - deposit rate grid
 - name: DEPOSIT_PARAMETERS_VIEW
   source: edl.deposit_parameters_view
   primary_key:
@@ -1087,6 +1200,9 @@ datasets:
     label: Partial Withdrawal Allowed
     description: Defines whether part withdrawal on the deposit is allowed
     datatype: String
+    ai_context:
+      synonyms:
+      - part withdrawal
   - name: MAXIMUM_NO_OF_PART_WITHDRAWALS
     expression:
       sql: MAXIMUM_NO_OF_PART_WITHDRAWALS
@@ -1112,6 +1228,9 @@ datasets:
     label: Auto Renewal Allowed
     description: Selection indicates that automatic renewal of the deposit is allowed.
     datatype: String
+    ai_context:
+      synonyms:
+      - auto renewal
   - name: LIEN_MARKING
     expression:
       sql: LIEN_MARKING
@@ -1124,6 +1243,9 @@ datasets:
     label: Fore Closure Required
     description: Selection indicates that the deposit can be closed before the maturity date if required.
     datatype: String
+    ai_context:
+      synonyms:
+      - premature closure allowed
   - name: NOMINEE_REQUIRED
     expression:
       sql: NOMINEE_REQUIRED
@@ -1280,6 +1402,15 @@ datasets:
     label: maximum future dating period code
     description: maximum future dating period code
     datatype: Decimal
+  description: 'Use this view for the deposit settings of a product: interest type, compounding, partial
+    withdrawal, renewal, auto renewal, lien, foreclosure, nominee, grace days, deposit period limits and
+    pre-closure. One row for each product and bank entity. It is not for the interest rates (use DEPOSIT_INTEREST_MATRIX_VIEW).'
+  ai_context:
+    synonyms:
+    - deposit product rules
+    - term deposit parameters
+    - renewal rules
+    - deposit settings
 - name: GLOBAL_PARAMETERS_VIEW
   source: edl.global_parameters_view
   primary_key:
@@ -1716,6 +1847,9 @@ datasets:
     label: Interest link percentage
     description: Interest link percentage
     datatype: Integer
+    ai_context:
+      synonyms:
+      - interest linkage
   - name: PRINC_LINKED
     expression:
       sql: PRINC_LINKED
@@ -1728,6 +1862,17 @@ datasets:
     label: principal like percentage
     description: principal like percentage
     datatype: Integer
+    ai_context:
+      synonyms:
+      - principal linkage
+  description: 'Use this view for the index linkage settings of a loan product: linkage type, index linked,
+    and the percentage of interest and principal that is linked. One row for each product, period 1, interest
+    basis, period 2 and bank entity. It is not for the loan interest rates (use LOAN_INTEREST_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - index linked loan
+    - loan indexation
+    - linkage percentage
 - name: LOAN_INTEREST_PARAMETERS_VIEW
   source: edl.loan_interest_parameters_view
   primary_key:
@@ -1871,12 +2016,18 @@ datasets:
     label: Min interest rate
     description: Min interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - floor rate
   - name: MAX_INTEREST_RATE
     expression:
       sql: MAX_INTEREST_RATE
     label: Maximum interest rate
     description: Maximum interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cap rate
   - name: FLOOR_CAP_REFERENCE_APPLC
     expression:
       sql: FLOOR_CAP_REFERENCE_APPLC
@@ -2075,6 +2226,15 @@ datasets:
     label: condition Numberue
     description: condition Numberue
     datatype: Integer
+  description: 'Use this view for the interest settings of a loan product: currency, rate type, application
+    frequency, basis, minimum and maximum rate, floor and cap, slab and charge settings. The key is PRODUCT_ID
+    only, so one row for each product is expected. It is not for the index linkage (use LOAN_INDEX_LINK_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan interest settings
+    - loan rate parameters
+    - loan interest rules
+    - floor and cap
 - name: LOAN_INVOICE_PARAMETERS_VIEW
   source: edl.loan_invoice_parameters_view
   primary_key:
@@ -2141,6 +2301,14 @@ datasets:
     label: Early payment benefit Code
     description: Early payment benefit Code
     datatype: Decimal
+  description: 'Use this view for the invoice settings of a loan product: advance notice days, freeze,
+    linked fee, default indicator and early payment benefit. One row for each product and invoice type.
+    It is not for other loan settings (use LOAN_LOC_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan invoice settings
+    - invoice parameters
+    - invoice notice days
 - name: LOAN_LIMIT_PARAMETERS_VIEW
   source: edl.loan_limit_parameters_view
   primary_key:
@@ -2201,6 +2369,14 @@ datasets:
     label: Limit updation level Code
     description: Limit updation level Code
     datatype: Decimal
+  description: 'Use this view for the limit settings of a loan product: facility key word, activation
+    flag and limit update level. One row for each product and bank entity. It is not for the amount limits
+    of the loan (use LOAN_LOC_AMOUNT_LIMITS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan limit settings
+    - facility key word
+    - limit update level
 - name: LOAN_LOC_AMOUNT_LIMITS_VIEW
   source: edl.loan_loc_amount_limits_view
   primary_key:
@@ -2238,12 +2414,18 @@ datasets:
     label: Minimum Loan Amount
     description: Minimum Loan Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - min loan
   - name: MAXIMUM_LOAN_AMOUNT
     expression:
       sql: MAXIMUM_LOAN_AMOUNT
     label: Maximum Loan Amount
     description: Maximum Loan Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - max loan
   - name: MINUMUM_LOAN_PERIOD_VAL
     expression:
       sql: MINUMUM_LOAN_PERIOD_VAL
@@ -2322,6 +2504,15 @@ datasets:
     label: Maximum Cancellation Period Unit
     description: Maximum Cancellation Period Unit
     datatype: Integer
+  description: Use this view for the minimum and maximum loan amount and the minimum and maximum periods
+    (loan, amortization, cancellation) of a loan product in a currency. One row for each product, currency
+    and valid-from date. It is not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).
+  ai_context:
+    synonyms:
+    - loan amount limits
+    - minimum loan amount
+    - maximum loan amount
+    - loan tenor limits
 - name: LOAN_LOC_PARAMETERS_VIEW
   source: edl.loan_loc_parameters_view
   primary_key:
@@ -2418,6 +2609,9 @@ datasets:
     label: Moratorium Required
     description: Moratorium Required
     datatype: String
+    ai_context:
+      synonyms:
+      - repayment holiday
   - name: MORATORIUM_TYPE_VAL
     expression:
       sql: MORATORIUM_TYPE_VAL
@@ -2454,6 +2648,9 @@ datasets:
     label: Grace Period
     description: Grace Period
     datatype: Integer
+    ai_context:
+      synonyms:
+      - grace
   - name: GRACE_PERIOD_UNIT
     expression:
       sql: GRACE_PERIOD_UNIT
@@ -2472,6 +2669,9 @@ datasets:
     label: Collateral Required
     description: Collateral Required
     datatype: String
+    ai_context:
+      synonyms:
+      - security required
   - name: INTEREST_RATE_TYPE_VAL
     expression:
       sql: INTEREST_RATE_TYPE_VAL
@@ -2772,6 +2972,16 @@ datasets:
     label: NPA Based on Overdue Date (Collateral Expiry) Req.
     description: NPA Based on Overdue Date (Collateral Expiry) Req.
     datatype: Integer
+  description: 'Use this view for the main settings of a loan or line of credit product: loan type, installment
+    and disbursement type, moratorium, grace period, collateral, rollover, limit review, draw and repay
+    periods and NPA rules. One row for each product and bank entity. It is not for the loan amount limits
+    (use LOAN_LOC_AMOUNT_LIMITS_VIEW) and not for the interest settings (use LOAN_INTEREST_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan product parameters
+    - loan settings
+    - line of credit settings
+    - loan product rules
 - name: LOAN_OPERATIONAL_PARAMETERS_VIEW
   source: edl.loan_operational_parameters_view
   primary_key:
@@ -2916,6 +3126,16 @@ datasets:
     label: charge collection option code
     description: charge collection option code
     datatype: Decimal
+  description: 'Use this view for the operating rules of a loan product: advance, top-up, refinance, syndication,
+    down payment, recall notice, retention and charge collection. One row for each product and bank entity.
+    It is not for pre-closure rules (use LOAN_PRECLOSURE_PARAMERTERS_VIEW) and not for rollover rules
+    (use LOAN_ROLLOVER_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan operating rules
+    - top up allowed
+    - syndication allowed
+    - loan operational settings
 - name: LOAN_PRECLOSURE_PARAMERTERS_VIEW
   source: edl.loan_preclosure_paramerters_view
   primary_key:
@@ -3018,6 +3238,14 @@ datasets:
     label: Cls. Charge days (Min)
     description: Cls. Charge days (Min)
     datatype: Integer
+  description: 'Use this view for the pre-closure and prepayment rules of a loan product: whether they
+    are allowed, periods after which they apply, maximum prepayment basis and notice. One row for each
+    product and bank entity. It is not for the rollover rules (use LOAN_ROLLOVER_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan prepayment rules
+    - loan foreclosure rules
+    - preclosure settings
 - name: LOAN_ROLLOVER_PARAMETERS_VIEW
   source: edl.loan_rollover_parameters_view
   primary_key:
@@ -3120,6 +3348,14 @@ datasets:
     label: Rollover Type Code
     description: Rollover Type Code
     datatype: Decimal
+  description: 'Use this view for the rollover rules of a loan product: whether rollover is allowed, rollover
+    period, maximum number of rollovers, period between rollovers, condition and type. One row for each
+    product and bank entity. It is not for the pre-closure rules (use LOAN_PRECLOSURE_PARAMERTERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan rollover rules
+    - rollover settings
+    - loan renewal rules
 - name: LOAN_SCHEDULE_PARAMETERS_VIEW
   source: edl.loan_schedule_parameters_view
   primary_key:
@@ -3168,6 +3404,9 @@ datasets:
     label: Max Skip Per Account
     description: Max Skip Per Account
     datatype: Integer
+    ai_context:
+      synonyms:
+      - maximum skips
   - name: HOLIDAY_DEBT_METHOD
     expression:
       sql: HOLIDAY_DEBT_METHOD
@@ -3216,6 +3455,14 @@ datasets:
     label: Settlement in different currency allowed
     description: Settlement in different currency allowed
     datatype: String
+  description: 'Use this view for the repayment schedule rules of a loan product: auto debit option, chase
+    days, maximum skips, holiday handling, part recovery and regeneration balance. One row for each product
+    and bank entity. It is not for the loan amount limits (use LOAN_LOC_AMOUNT_LIMITS_VIEW).'
+  ai_context:
+    synonyms:
+    - repayment schedule rules
+    - loan schedule settings
+    - installment skip rules
 - name: LOAN_SUBSIDY_PARAMETERS_VIEW
   source: edl.loan_subsidy_parameters_view
   primary_key:
@@ -3290,6 +3537,14 @@ datasets:
     label: Subsidy percent
     description: Subsidy percent
     datatype: Decimal
+  description: 'Use this view for the subsidy settings of a loan product: whether a subsidy applies, its
+    component, program and type, and the percent. One row for each product, subsidy component, subsidy
+    program and bank entity. It is not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan subsidy
+    - subsidy program
+    - interest subsidy
 - name: NPA_PARAMETERS_VIEW
   source: edl.npa_parameters_view
   primary_key:
@@ -3403,12 +3658,18 @@ datasets:
     label: Provision % Secured
     description: Provision % Secured
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - secured provision
   - name: PROVISION_PERSENT_UNSECURED
     expression:
       sql: PROVISION_PERSENT_UNSECURED
     label: Provision % Unsecured
     description: Provision % Unsecured
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - unsecured provision
   - name: NPA_STATUS_VAL
     expression:
       sql: NPA_STATUS_VAL
@@ -3463,6 +3724,19 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the non-performing asset (NPA) rules set on a product: overdue balance,
+    tolerance, holiday period, provision percent for secured and unsecured, status and the days above
+    which the rule applies. The key is PRODUCT_ID only, so one row for each product is expected. It is
+    not for the other loan settings (use LOAN_LOC_PARAMETERS_VIEW).'
+  ai_context:
+    synonyms:
+    - npa rules
+    - provisioning rules
+    - non performing asset settings
+    - npa provision percent
 - name: PENALTY_GRACE_DAYS_VIEW
   source: edl.penalty_grace_days_view
   primary_key:
@@ -3523,6 +3797,14 @@ datasets:
     label: Grace Days
     description: Grace Days
     datatype: Integer
+  description: Use this view for the grace days before a penalty applies on a product, by tenor type and
+    tenor value. One row for each product and grace penalty sequence id. It is not for other loan settings
+    (use LOAN_LOC_PARAMETERS_VIEW).
+  ai_context:
+    synonyms:
+    - penalty grace days
+    - penal interest grace
+    - grace before penalty
 - name: PRODUCT_ACCESS_CHANNELS_VIEW
   source: edl.product_access_channels_view
   primary_key:
@@ -3583,6 +3865,14 @@ datasets:
     label: Transaction Validation Code
     description: Transaction Validation Code
     datatype: Decimal
+  description: Use this view for the channels through which a product can be used and whether access is
+    allowed on each. One row for each product and channel. It is not for the product master itself (use
+    PRODUCT_VIEW).
+  ai_context:
+    synonyms:
+    - product channels
+    - channel access
+    - allowed channels for product
 - name: PRODUCT_CURRENCY_VIEW
   source: edl.product_currency_view
   primary_key:
@@ -3614,6 +3904,9 @@ datasets:
     label: Minimum Balance Amount
     description: Enter the Minimum Balance to be maintained in the specified currency account.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum balance
   - name: THRESHOLD_AMOUNT
     expression:
       sql: THRESHOLD_AMOUNT
@@ -3712,12 +4005,25 @@ datasets:
     label: Min Initial Deposit
     description: Min Initial Deposit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum opening deposit
   - name: CLOSURE_THRESHHOLD_AMOUNT
     expression:
       sql: CLOSURE_THRESHHOLD_AMOUNT
     label: Closure Threshhold Amount
     description: Closure Threshhold Amount
     datatype: Decimal
+  description: 'Use this view for the settings of a product in a currency: minimum balance, threshold
+    amount, auto open, interest accrual frequency, withdrawal notice period, minimum initial deposit and
+    closure threshold. One row for each product, currency and bank entity. It is not for interest rates
+    (use CURRENCY_INTEREST_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - product currency settings
+    - minimum balance
+    - minimum opening deposit
+    - currency rules for product
 - name: PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW
   source: edl.product_definition_account_type_view
   primary_key:
@@ -3748,6 +4054,12 @@ datasets:
     label: Product Name
     description: Product Name
     datatype: String
+  description: Use this view for the account types that are allowed for a product. One row for each product
+    and account type value. It is not for the account usage (use PRODUCT_DEFINITION_ACCOUNT_VIEW).
+  ai_context:
+    synonyms:
+    - product account type
+    - account types of product
 - name: PRODUCT_DEFINITION_ACCOUNT_VIEW
   source: edl.product_definition_account_view
   primary_key:
@@ -3778,6 +4090,12 @@ datasets:
     label: accounting usage Code
     description: accounting usage Code
     datatype: Decimal
+  description: Use this view for the account usage values that are set for a product. One row for each
+    product and account usage value. It is not for the account types (use PRODUCT_DEFINITION_ACCOUNT_TYPE_VIEW).
+  ai_context:
+    synonyms:
+    - product account usage
+    - account usage of product
 - name: PRODUCT_DEFINITION_BP_VIEW
   source: edl.product_definition_bp_view
   primary_key:
@@ -3811,6 +4129,9 @@ datasets:
     label: BP Category Value
     description: BP Category Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer category
   - name: BP_CATEGORY_CODE
     expression:
       sql: BP_CATEGORY_CODE
@@ -3853,6 +4174,15 @@ datasets:
     label: customer group Code
     description: customer group Code
     datatype: Decimal
+  description: Use this view for the business partner categories, market segments and customer groups
+    for which a product is defined. One row for each product, sequence id, category, market segment and
+    customer group. It is not for the product master itself (use PRODUCT_VIEW).
+  ai_context:
+    synonyms:
+    - product eligibility
+    - customer segment of product
+    - business partner category
+    - market segment
 - name: PRODUCT_VIEW
   source: edl.product_view
   primary_key:
@@ -4078,6 +4408,9 @@ datasets:
     description: Specify the amount limit which is applicable to the defined counter type. This limit
       is applicable when the counter type is Saving Withdrawal, Security Limit or Cash Withdrawal.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - number of transactions allowed
   - name: AMOUNT_LIMIT
     expression:
       sql: AMOUNT_LIMIT
@@ -4085,6 +4418,9 @@ datasets:
     description: The Period for which the Counter attributes are applicable. The Period will be maintained
       at the Financial Instrument level and cannot be overridden at the Account or Customer level.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - transaction amount limit
   - name: PERIOD
     expression:
       sql: PERIOD
@@ -4202,6 +4538,15 @@ datasets:
     label: Source Channel Code
     description: Source Channel Code
     datatype: Decimal
+  description: 'Use this view for the transaction counters and limits set on a product: counter type,
+    level, count limit, amount limit, period, frequency, alert limit and transaction type. One row for
+    each product and sequence id. It is not for the product master itself (use PRODUCT_VIEW).'
+  ai_context:
+    synonyms:
+    - transaction limits
+    - counter limits
+    - transaction counters
+    - daily limit
 - name: USER_DEFINED_DATA_VIEW
   source: edl.user_defined_data_view
   primary_key:
@@ -4213,6 +4558,12 @@ datasets:
     label: Product id
     description: Product id
     datatype: Integer
+  description: Use this view only as a link by PRODUCT_ID. It has one column and no data fields. One row
+    for each product. It appears to be a placeholder for user defined data of a product.
+  ai_context:
+    synonyms:
+    - user defined data
+    - product extra fields
 description: Product definitions and parameters for deposits and loans
 relationships:
 - name: age_based_interest_or_deposit_view__product_view

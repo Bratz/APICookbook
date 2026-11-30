@@ -376,6 +376,9 @@ datasets:
     label: Card Number
     description: Card Number
     datatype: String
+    ai_context:
+      synonyms:
+      - card no
   - name: CARD_REF_NUMBER
     expression:
       sql: CARD_REF_NUMBER
@@ -394,6 +397,9 @@ datasets:
     label: Payment amount
     description: Payment amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount paid
   - name: PAYMENT_CURRENCY
     expression:
       sql: PAYMENT_CURRENCY
@@ -412,6 +418,9 @@ datasets:
     label: Descripton
     description: Descripton
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SOURCE_OF_FUNDS
     expression:
       sql: SOURCE_OF_FUNDS
@@ -436,12 +445,21 @@ datasets:
     label: ID reference number
     description: ID reference number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_NAME
     expression:
       sql: CUSTOMER_NAME
     label: Customer Name
     description: Customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - payer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RELATIONSHIP_TYPE
     expression:
       sql: RELATIONSHIP_TYPE
@@ -466,6 +484,9 @@ datasets:
     label: Mobile Number
     description: Mobile Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EXCHNG_RATE
     expression:
       sql: EXCHNG_RATE
@@ -490,6 +511,15 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+  description: 'Use this view for payments made to a card account: card number, amount, currency, payment
+    date and mode, source of funds, payer name and identity. One row for each transaction position id
+    and type. It is not for cash payments by denomination (use CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - card payment
+    - credit card payment
+    - card repayment
+    - card bill payment
 - name: CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW
   source: edl.cash_transactions_denomination_details_view
   primary_key:
@@ -580,12 +610,18 @@ datasets:
     label: cash denomination
     description: cash denomination
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - note value
   - name: DENOMINATION_UNITS
     expression:
       sql: DENOMINATION_UNITS
     label: denomination units
     description: denomination units
     datatype: Integer
+    ai_context:
+      synonyms:
+      - number of notes
   - name: DENOMINATION_AMOUNT
     expression:
       sql: DENOMINATION_AMOUNT
@@ -610,12 +646,18 @@ datasets:
     label: teller number
     description: teller number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - teller id
   - name: TELLER_NAME
     expression:
       sql: TELLER_NAME
     label: teller name
     description: teller name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -628,6 +670,15 @@ datasets:
     label: charge amount
     description: charge amount
     datatype: Decimal
+  description: 'Use this view for the notes and coins in a cash transaction: denomination, units, amount,
+    teller and transaction amounts. One row for each internal transaction reference and reference id.
+    It is not for card payments (use CARD_PAYMENTS_VIEW).'
+  ai_context:
+    synonyms:
+    - cash denomination
+    - cash deposit denomination
+    - cash withdrawal notes
+    - teller cash transaction
 - name: CAS_CARD_TRANSACTIONS_VIEW
   source: edl.cas_card_transactions_view
   primary_key:
@@ -798,6 +849,9 @@ datasets:
     label: Account name
     description: Account name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
@@ -810,6 +864,9 @@ datasets:
     label: Authorizer Name
     description: Authorizer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHNL_TRANSACTION_ID
     expression:
       sql: CHNL_TRANSACTION_ID
@@ -834,6 +891,9 @@ datasets:
     label: created name
     description: created name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CREATE_DATE
     expression:
       sql: CREATE_DATE
@@ -852,6 +912,9 @@ datasets:
     label: customer name
     description: customer name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -864,6 +927,9 @@ datasets:
     label: EXCEPTION DESCRIPTION
     description: EXCEPTION DESCRIPTION
     datatype: String
+    ai_context:
+      synonyms:
+      - error
   - name: EXCEPTION_ID
     expression:
       sql: EXCEPTION_ID
@@ -906,6 +972,9 @@ datasets:
     label: INITIATED PARTY NAME
     description: INITIATED PARTY NAME
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INITIATING_CHANNEL
     expression:
       sql: INITIATING_CHANNEL
@@ -918,6 +987,9 @@ datasets:
     label: INITIATING IP ADDRESS
     description: INITIATING IP ADDRESS
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INITIATING_MODE_ID
     expression:
       sql: INITIATING_MODE_ID
@@ -948,6 +1020,9 @@ datasets:
     label: MODIFIED NAME
     description: MODIFIED NAME
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PORTFOLIO_REFERENCE
     expression:
       sql: PORTFOLIO_REFERENCE
@@ -972,6 +1047,9 @@ datasets:
     label: QUEUE ID
     description: QUEUE ID
     datatype: Integer
+    ai_context:
+      synonyms:
+      - queue
   - name: REASSIGNED_BY
     expression:
       sql: REASSIGNED_BY
@@ -984,6 +1062,9 @@ datasets:
     label: REASSIGNED BY NAME
     description: REASSIGNED BY NAME
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REASSIGNED_DATE
     expression:
       sql: REASSIGNED_DATE
@@ -1002,18 +1083,27 @@ datasets:
     label: REASSIGNED TO NAME
     description: REASSIGNED TO NAME
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REASSIGN_REMARKS
     expression:
       sql: REASSIGN_REMARKS
     label: REASSIGN REMARKS
     description: REASSIGN REMARKS
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
     label: REMARKS
     description: REMARKS
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
@@ -1038,6 +1128,9 @@ datasets:
     label: TXN AMT
     description: TXN AMT
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: TXN_AMT_IN_BASE
     expression:
       sql: TXN_AMT_IN_BASE
@@ -1068,6 +1161,16 @@ datasets:
     label: VERSION NO
     description: VERSION NO
     datatype: Integer
+  description: 'Use this view for transactions that went to an exception queue: exception id, type and
+    description, amount, status, who created, changed or reassigned it and the channel. One row for each
+    channel transaction id. It is not for the normal transfers (use TRANSFER_TRANSACTIONS_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - exception queue
+    - failed transactions
+    - exception items
+    - transaction exceptions
+    - stuck transactions
 - name: TRANSACTOR_DETAILS_VIEW
   source: edl.transactor_details_view
   primary_key:
@@ -1139,6 +1242,12 @@ datasets:
     label: identification type number
     description: identification type number
     datatype: String
+    ai_context:
+      synonyms:
+      - id number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANSACTION_PURPOSE_VAL
     expression:
       sql: TRANSACTION_PURPOSE_VAL
@@ -1175,12 +1284,21 @@ datasets:
     label: Transactor Name
     description: Transactor Name
     datatype: String
+    ai_context:
+      synonyms:
+      - name of depositor
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NATIONALITY_NUMBER
     expression:
       sql: NATIONALITY_NUMBER
     label: Nationality Number
     description: Nationality Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANSACTION_DATE
     expression:
       sql: TRANSACTION_DATE
@@ -1199,12 +1317,18 @@ datasets:
     label: Statement Narrative
     description: Statement Narrative
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -1223,6 +1347,16 @@ datasets:
     label: Nationality Code
     description: Nationality Code
     datatype: Integer
+  description: 'Use this view for the person who does a transaction at the counter: name, identification,
+    nationality, relation to the account holder and purpose. One row for each transactor id. It is not
+    for the transaction amounts (use TRANSFER_TRANSACTIONS_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - transactor
+    - person doing the transaction
+    - walk-in customer
+    - counter customer
+    - depositor details
 - name: TRANSFER_TRANSACTIONS_DETAILS_VIEW
   source: edl.transfer_transactions_details_view
   primary_key:
@@ -1271,6 +1405,9 @@ datasets:
     label: Account Name
     description: Account Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCOUNT_TYPE_INTERNAL_VAL
     expression:
       sql: ACCOUNT_TYPE_INTERNAL_VAL
@@ -1295,6 +1432,9 @@ datasets:
     label: Debit credit flag value
     description: Debit credit flag value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - debit or credit
   - name: DEBIT_CREDIT_FLAG_CODE
     expression:
       sql: DEBIT_CREDIT_FLAG_CODE
@@ -1319,6 +1459,9 @@ datasets:
     label: Transaction Amount
     description: Transaction Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
@@ -1331,6 +1474,9 @@ datasets:
     label: Posted amount
     description: Transaction Amount in Account Currency
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount posted
   - name: CHEQUE_NUMBER
     expression:
       sql: CHEQUE_NUMBER
@@ -1349,6 +1495,9 @@ datasets:
     label: Statement Narrative Input by User
     description: Statement Narratvie provided by Customer for the Transaction
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANACTION_DATE
     expression:
       sql: TRANACTION_DATE
@@ -1415,6 +1564,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REFERENCE_NUMBER
     expression:
       sql: REFERENCE_NUMBER
@@ -1445,6 +1597,16 @@ datasets:
     label: responded date
     description: responded date
     datatype: DateTime
+  description: 'Use this view for the entries of a transfer transaction: account, debit or credit, currency,
+    amount, posted amount, exchange rate, cheque details and status. One row for each internal transaction
+    type and transaction id; the ENTRY_ID suggests many entries for one transaction. It is not for the
+    header with the channel and users (use TRANSFER_TRANSACTIONS_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - transfer entries
+    - transfer details
+    - debit and credit entries
+    - fund transfer lines
 - name: TRANSFER_TRANSACTIONS_MASTER_VIEW
   source: edl.transfer_transactions_master_view
   primary_key:
@@ -1481,6 +1643,9 @@ datasets:
     label: Party reference of sender
     description: Party Reference for the Order
     datatype: String
+    ai_context:
+      synonyms:
+      - sender
   - name: FILE_REFERENCE
     expression:
       sql: FILE_REFERENCE
@@ -1517,6 +1682,9 @@ datasets:
     label: Transaction channel value
     description: Transaction channel value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - channel
   - name: TRANSACTION_CHANNEL_CODE
     expression:
       sql: TRANSACTION_CHANNEL_CODE
@@ -1565,6 +1733,15 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+  description: 'Use this view for the header of a transfer transaction: reference, dates, channel, status,
+    entity, branch and the users who input and authorised it. One row for each internal transaction type
+    and transaction id. It is not for the debit and credit entries with amounts (use TRANSFER_TRANSACTIONS_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - transfer header
+    - transfer master
+    - fund transfer
+    - transaction channel
 description: Retail and transfer transactions
 relationships:
 - name: transfer_transactions_details_view__account_view

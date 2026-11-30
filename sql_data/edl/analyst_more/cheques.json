@@ -1,0 +1,173 @@
+{
+  "CHEQUE_ORDER_MANAGEMENT_VIEW": {
+    "use_when": "Use this view for the handling of cheques and cheque leaves: cheque number, status, leaf status, beneficiary, rejection, charges and changes. One row for each position number, position type and sequence number. It is not for the request for a new cheque book (use CHEQUE_REQUEST_VIEW) and not for stopped cheques (use STOP_CHEQUE_VIEW).",
+    "synonyms": [
+      "cheque management",
+      "cheque leaf status",
+      "cheque order",
+      "returned cheque",
+      "cheque rejection"
+    ],
+    "fields": {
+      "SIGNED_BY": {
+        "pii": true
+      },
+      "BEN_NAME": {
+        "pii": true,
+        "synonyms": [
+          "payee",
+          "beneficiary"
+        ]
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "NARRATION": {
+        "pii": true
+      },
+      "REJECT_BY": {
+        "pii": true
+      },
+      "MOD_BY": {
+        "pii": true
+      },
+      "DM_USERID": {
+        "pii": true
+      },
+      "CHEQUE_NUMBER": {
+        "synonyms": [
+          "cheque no"
+        ]
+      },
+      "LEAF_STATUS": {
+        "synonyms": [
+          "leaf status"
+        ]
+      },
+      "REJECT_REASON": {
+        "synonyms": [
+          "return reason"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CHEQUE_NUMBER and CHQ_NO look the same; CHQ_FROM and CHQ_TO may give a range. The input does not say how they differ.",
+      "The purpose is partly a guess: the view mixes cheque books, single cheques and charges, and gives no description of POS_TYPE or STATUS values.",
+      "The view has two branch columns, BRANCH_NUMBER and BRANCH_ID, and two account columns, ACCOUNT_NUMBER and ACCOUNT_POS_NUMBER."
+    ]
+  },
+  "CHEQUE_REQUEST_VIEW": {
+    "use_when": "Use this view for the requests of customers for cheque books: request date, status, channel, number of books and leaves, cheque number range, delivery mode and delivery address. One row for each account, reservation type and cheque request reference. It is not for single cheques and their status (use CHEQUE_ORDER_MANAGEMENT_VIEW).",
+    "synonyms": [
+      "cheque book request",
+      "chequebook order",
+      "cheque book delivery",
+      "new cheque book"
+    ],
+    "fields": {
+      "PARTY_NAME": {
+        "pii": true
+      },
+      "NAME_TO_BE_PRINTED_ON_CHEQUE": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_LINE1": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_LINE2": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_LINE3": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_LINE4": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_CITY": {
+        "pii": true
+      },
+      "DELIVERY_ADDESS_STATE": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_COUNTRY": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_POSTAL_CODE": {
+        "pii": true
+      },
+      "DELIVERY_ADDRESS_PHONE": {
+        "pii": true
+      },
+      "INSTRUCTING_PARTY": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "DM_USERID": {
+        "pii": true
+      },
+      "REQUEST_STATUS_VAL": {
+        "synonyms": [
+          "request status"
+        ]
+      },
+      "NUMBER_OF_CHEQUE_BOOKS": {
+        "synonyms": [
+          "books requested"
+        ]
+      },
+      "NUMBER_OF_LEAVES_PERBOOK": {
+        "synonyms": [
+          "leaves per book"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The column CHEUQE_REQUEST_REFERENCE and the columns CHEUQE_BOOK_CATEGORY_* are spelled with CHEUQE in the view.",
+      "The values of REQUEST_STATUS_VAL are not given; the code description lists placed, sent to printer and more."
+    ]
+  },
+  "STOP_CHEQUE_VIEW": {
+    "use_when": "Use this view for stop payment orders on cheques: the cheque number range, cheque date and amount, beneficiary, stop date, reason, charges and any later revoke. One row for each account position id, account sub id and account type. It is not for the cheque book requests (use CHEQUE_REQUEST_VIEW) and not for the cheque leaf status (use CHEQUE_ORDER_MANAGEMENT_VIEW).",
+    "synonyms": [
+      "stop cheque",
+      "stop payment",
+      "cheque stopped",
+      "revoked stop",
+      "cheque cancellation"
+    ],
+    "fields": {
+      "BENEFICIARY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "payee"
+        ]
+      },
+      "STOP_USER": {
+        "pii": true
+      },
+      "REVOKE_USER": {
+        "pii": true
+      },
+      "REASON_FOR_STOP": {
+        "pii": true
+      },
+      "STOP_DATE": {
+        "synonyms": [
+          "date stopped"
+        ]
+      },
+      "CHEQUE_AMOUNT": {
+        "synonyms": [
+          "stopped amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The primary key has no stop reference or cheque number, so one account may have many stops with the same key; an analyst should check for duplicates and use STOP_REFERENCE.",
+      "The column name REVOKE_DATE. ends with a dot in the input; it may need quotes in a query.",
+      "A filter on CHEQUE_TRANSACTION_STATUS_VAL is probably needed to leave out revoked stops; the values are not given."
+    ]
+  }
+}

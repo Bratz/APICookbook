@@ -1,0 +1,242 @@
+{
+  "CARD_PAYMENTS_VIEW": {
+    "use_when": "Use this view for payments made to a card account: card number, amount, currency, payment date and mode, source of funds, payer name and identity. One row for each transaction position id and type. It is not for cash payments by denomination (use CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW).",
+    "synonyms": [
+      "card payment",
+      "credit card payment",
+      "card repayment",
+      "card bill payment"
+    ],
+    "fields": {
+      "CUSTOMER_NAME": {
+        "pii": true,
+        "synonyms": [
+          "payer name"
+        ]
+      },
+      "ID_REFERENCE": {
+        "pii": true
+      },
+      "MOBILE_NUMBER": {
+        "pii": true
+      },
+      "NARRATIVE": {
+        "pii": true
+      },
+      "CARD_NUMBER": {
+        "synonyms": [
+          "card no"
+        ]
+      },
+      "PAYMENT_AMOUNT": {
+        "synonyms": [
+          "amount paid"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CARD_NUMBER is a card number and is not marked as personal data under the rules given; an analyst should check if it needs masking.",
+      "PARTY_ID is the account customer while CUSTOMER_NAME may be the person who paid; the input does not say.",
+      "EXCHNG_RATE and TRGT_AMT suggest payments in a second currency."
+    ]
+  },
+  "CASH_TRANSACTIONS_DENOMINATION_DETAILS_VIEW": {
+    "use_when": "Use this view for the notes and coins in a cash transaction: denomination, units, amount, teller and transaction amounts. One row for each internal transaction reference and reference id. It is not for card payments (use CARD_PAYMENTS_VIEW).",
+    "synonyms": [
+      "cash denomination",
+      "cash deposit denomination",
+      "cash withdrawal notes",
+      "teller cash transaction"
+    ],
+    "fields": {
+      "TELLER_NAME": {
+        "pii": true
+      },
+      "DENOMINATION_UNITS": {
+        "synonyms": [
+          "number of notes"
+        ]
+      },
+      "CASH_DENOMINATION": {
+        "synonyms": [
+          "note value"
+        ]
+      },
+      "TELLER_NUMBER": {
+        "synonyms": [
+          "teller id"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view does not say if the transaction is a deposit or a withdrawal.",
+      "TRANSACTION_CREATED_BY and TRANSACTION_AUTHORISED_BY are numbers, probably user ids."
+    ]
+  },
+  "EXCEPTION_TRANSACTIONS_VIEW": {
+    "use_when": "Use this view for transactions that went to an exception queue: exception id, type and description, amount, status, who created, changed or reassigned it and the channel. One row for each channel transaction id. It is not for the normal transfers (use TRANSFER_TRANSACTIONS_MASTER_VIEW).",
+    "synonyms": [
+      "exception queue",
+      "failed transactions",
+      "exception items",
+      "transaction exceptions",
+      "stuck transactions"
+    ],
+    "fields": {
+      "ACCOUNT_NAME": {
+        "pii": true
+      },
+      "AUTHORIZER_NAME": {
+        "pii": true
+      },
+      "CREATED_NAME": {
+        "pii": true
+      },
+      "CUST_NAME": {
+        "pii": true
+      },
+      "INITIATED_PARTY_NAME": {
+        "pii": true
+      },
+      "MODIFIED_NAME": {
+        "pii": true
+      },
+      "REASSIGNED_BY_NAME": {
+        "pii": true
+      },
+      "REASSIGNED_TO_NAME": {
+        "pii": true
+      },
+      "REASSIGN_REMARKS": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "INITIATING_IP_ADDRESS": {
+        "pii": true
+      },
+      "EXCEPTION_DESCRIPTION": {
+        "synonyms": [
+          "error"
+        ]
+      },
+      "TXN_AMT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "QUEUE_ID": {
+        "synonyms": [
+          "queue"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ACCOUNT and ACCOUNT_REFERENCE look the same, as do CREATED_DATE and CREATE_DATE (one is text); the input does not say how they differ.",
+      "TXN_AMT and TXN_AMT_IN_BASE give the amount in the transaction and in the base currency.",
+      "The values of STATUS_VAL and EXCEPTION_TYPE are not given."
+    ]
+  },
+  "TRANSACTOR_DETAILS_VIEW": {
+    "use_when": "Use this view for the person who does a transaction at the counter: name, identification, nationality, relation to the account holder and purpose. One row for each transactor id. It is not for the transaction amounts (use TRANSFER_TRANSACTIONS_DETAILS_VIEW).",
+    "synonyms": [
+      "transactor",
+      "person doing the transaction",
+      "walk-in customer",
+      "counter customer",
+      "depositor details"
+    ],
+    "fields": {
+      "TRANSACTOR_NAME": {
+        "pii": true,
+        "synonyms": [
+          "name of depositor"
+        ]
+      },
+      "IDENTIFICATION_TYPE_NUMBER": {
+        "pii": true,
+        "synonyms": [
+          "id number"
+        ]
+      },
+      "NATIONALITY_NUMBER": {
+        "pii": true
+      },
+      "STATEMENT_NARATIVE": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      }
+    },
+    "notes_for_analyst": [
+      "The view holds no amount, so the transaction is reached by TXN_POS_ID, TXN_POS_TYP and ACCOUNT_REF; which view holds it is not clear from the input.",
+      "NATIONALITY and NATIONALITY_CODE may count as personal data under some rules; they are not marked."
+    ]
+  },
+  "TRANSFER_TRANSACTIONS_DETAILS_VIEW": {
+    "use_when": "Use this view for the entries of a transfer transaction: account, debit or credit, currency, amount, posted amount, exchange rate, cheque details and status. One row for each internal transaction type and transaction id; the ENTRY_ID suggests many entries for one transaction. It is not for the header with the channel and users (use TRANSFER_TRANSACTIONS_MASTER_VIEW).",
+    "synonyms": [
+      "transfer entries",
+      "transfer details",
+      "debit and credit entries",
+      "fund transfer lines"
+    ],
+    "fields": {
+      "ACCOUNT_NAME": {
+        "pii": true
+      },
+      "STATEMENT_NARRATIVE_INPUTBY_USER": {
+        "pii": true
+      },
+      "REMARKS": {
+        "pii": true
+      },
+      "TRANSACTION_AMOUNT": {
+        "synonyms": [
+          "amount"
+        ]
+      },
+      "POSTED_AMOUNT": {
+        "synonyms": [
+          "amount posted"
+        ]
+      },
+      "DEBIT_CREDIT_FLAG_VAL": {
+        "synonyms": [
+          "debit or credit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ENTRY_ID is not in the primary key, so the key may repeat for transfers with more than one entry.",
+      "The values of TRANSACTION_STATUS_VAL and EVENT_STATUS_VAL are not given; a filter on status is possible."
+    ]
+  },
+  "TRANSFER_TRANSACTIONS_MASTER_VIEW": {
+    "use_when": "Use this view for the header of a transfer transaction: reference, dates, channel, status, entity, branch and the users who input and authorised it. One row for each internal transaction type and transaction id. It is not for the debit and credit entries with amounts (use TRANSFER_TRANSACTIONS_DETAILS_VIEW).",
+    "synonyms": [
+      "transfer header",
+      "transfer master",
+      "fund transfer",
+      "transaction channel"
+    ],
+    "fields": {
+      "TRANSACTION_CHANNEL_VAL": {
+        "synonyms": [
+          "channel"
+        ]
+      },
+      "PARTY_REFERENCE_OF_SENDER": {
+        "synonyms": [
+          "sender"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The user columns are numbers in the input and are not marked as personal data.",
+      "The view has no amount column."
+    ]
+  }
+}

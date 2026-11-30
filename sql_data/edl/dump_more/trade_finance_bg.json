@@ -1,0 +1,582 @@
+[
+ {
+  "view": "BG_CLAIM_INVOICE_DETAILS_VIEW",
+  "primary_key": [
+   "ENTITY_ID",
+   "TRANSACTION_ID",
+   "TRANSACTION_TYPE_VAL",
+   "INVOICE_SEQ_ID"
+  ],
+  "joins_to": [
+   "BG_DETAILS_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity",
+    "description": "Entity"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "Guarantee Reference",
+    "description": "Guarantee Reference"
+   },
+   {
+    "name": "TRANSACTION_ID",
+    "datatype": "Integer",
+    "label": "Transaction ID",
+    "description": "Transaction ID"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "BG POS TYPE",
+    "description": "POS TYPE"
+   },
+   {
+    "name": "PROFORMA_INVOICE_NUMBER",
+    "datatype": "String",
+    "label": "Proforma Invoice Number",
+    "description": "Proforma Invoice Number"
+   },
+   {
+    "name": "PROFORMA_INVOICE_DATE",
+    "datatype": "DateTime",
+    "label": "Proforma Invoice Date",
+    "description": "Proforma Invoice Date"
+   },
+   {
+    "name": "INVOICE_CURRENCY",
+    "datatype": "String",
+    "label": "Invoice Currency",
+    "description": "Invoice Currency"
+   },
+   {
+    "name": "INVOICE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Invoice Amount",
+    "description": "Invoice Amount"
+   },
+   {
+    "name": "INVOICE_SEQ_ID",
+    "datatype": "Integer",
+    "label": "Invoice Sequence Id",
+    "description": "Invoice Sequence Id"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch Number"
+   }
+  ]
+ },
+ {
+  "view": "BG_DOCUMENT_DETAILS_VIEW",
+  "primary_key": [
+   "TRANSACTION_ID",
+   "TRANSACTION_TYPE_VAL",
+   "DOCUMENT_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "BG_DETAILS_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "TRANSACTION_ID",
+    "datatype": "Integer",
+    "label": "TRANSACTION_ID",
+    "description": "TRANSACTION_ID"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "BG_POS_TYPE",
+    "description": "BG_POS_TYPE"
+   },
+   {
+    "name": "DOCUMENT_ID",
+    "datatype": "Integer",
+    "label": "Document ID",
+    "description": "Document ID"
+   },
+   {
+    "name": "NUMBER_OF_ORIGINALS",
+    "datatype": "Integer",
+    "label": "Number of Originals",
+    "description": "Number of Originals"
+   },
+   {
+    "name": "NUMBER_OF_COPIES",
+    "datatype": "Integer",
+    "label": "Number of Copies",
+    "description": "Number of Copies"
+   },
+   {
+    "name": "DOCUMENT_SUBMITTED",
+    "datatype": "Integer",
+    "label": "Document Submitted",
+    "description": "Document Submitted"
+   },
+   {
+    "name": "DOCUMENT_DESCRIPTION",
+    "datatype": "String",
+    "label": "Document Description",
+    "description": "Document Description"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch Number"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "Guarantee Reference",
+    "description": "Guarantee Reference"
+   }
+  ]
+ },
+ {
+  "view": "TF_BG_APPLICANT_DETAILS_VIEW",
+  "primary_key": [
+   "APLCNT_BP_ID",
+   "TRANSACTION_ID",
+   "TRANSACTION_TYPE_VAL",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "BG_DETAILS_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "APLCNT_BP_ID",
+    "datatype": "Integer",
+    "label": "Reference",
+    "description": "BP id of the coustomer linked to the BG"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch Number"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "GUARANTEE_REF",
+    "description": "TF_BANK_GUARANTEE_GBP_VIEW"
+   },
+   {
+    "name": "TRANSACTION_ID",
+    "datatype": "Integer",
+    "label": "BG POS ID",
+    "description": "BG POS ID"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "BG POS TYPE",
+    "description": "BG POS TYPE"
+   },
+   {
+    "name": "APLCNT_NAME",
+    "datatype": "String",
+    "label": "Name",
+    "description": "Name of the customer related to the BG"
+   },
+   {
+    "name": "RELATION_TYP_VAL",
+    "datatype": "Integer",
+    "label": "Relation Type Code Value",
+    "description": "Relation Type Code Value"
+   },
+   {
+    "name": "RELATION_TYP_CODE",
+    "datatype": "Decimal",
+    "label": "Relation Type Code",
+    "description": "Relation Type Code"
+   },
+   {
+    "name": "PRIMARY_IDENTIFICATION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Primary Identification Type Value",
+    "description": "Primary Identification Type customer related to the BG"
+   },
+   {
+    "name": "PRIMARY_IDENTIFICATION_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Primary Identification Type Code",
+    "description": "Primary Identification Type Code"
+   },
+   {
+    "name": "IDENTIFICATION_REF",
+    "datatype": "String",
+    "label": "Identification Reference",
+    "description": "Identification Reference id no of the customer related to the BG"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   }
+  ]
+ },
+ {
+  "view": "TF_BG_HISOTRY_VIEW",
+  "primary_key": [
+   "TRANSACTION_ID",
+   "TRANSACTION_TYPE_VAL",
+   "SEQUENCE_ID",
+   "ENTITY_ID"
+  ],
+  "joins_to": [
+   "BG_DETAILS_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "GUARANTEE_AMOUNT",
+    "datatype": "Decimal",
+    "label": "Guarantee Amount",
+    "description": "Guarantee Amount"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch Number"
+   },
+   {
+    "name": "APLCNT_BP_ID",
+    "datatype": "Integer",
+    "label": "Customer Reference",
+    "description": "Customer Reference"
+   },
+   {
+    "name": "APLCNT_NAME",
+    "datatype": "String",
+    "label": "Customer Name",
+    "description": "Customer Name"
+   },
+   {
+    "name": "TRANSACTION_ID",
+    "datatype": "Integer",
+    "label": "Transaction ID",
+    "description": "Transaction ID"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Transaction Type value",
+    "description": "Transaction Type value"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "Guarantee Reference",
+    "description": "Guarantee Reference(20)"
+   },
+   {
+    "name": "GURANTEE_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "guarantee type val",
+    "description": "guarantee type val"
+   },
+   {
+    "name": "GURANTEE_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "guarantee type code",
+    "description": "guarantee type code"
+   },
+   {
+    "name": "APPROXIMATE_DATE_NEW",
+    "datatype": "DateTime",
+    "label": "Approximate Expiry Date New",
+    "description": "Approximate Expiry Date New"
+   },
+   {
+    "name": "APPROXIMATE_DATE_OLD",
+    "datatype": "DateTime",
+    "label": "Approximate Expiry Date Old",
+    "description": "Approximate Expiry Date Old"
+   },
+   {
+    "name": "STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status VAL",
+    "description": "Status VAL"
+   },
+   {
+    "name": "STATUS_CODE",
+    "datatype": "Decimal",
+    "label": "STATUS CODE",
+    "description": "STATUS CODE"
+   },
+   {
+    "name": "PRODUCT_ID",
+    "datatype": "Integer",
+    "label": "Product",
+    "description": "Product"
+   },
+   {
+    "name": "SEQUENCE_ID",
+    "datatype": "Integer",
+    "label": "Sequence ID",
+    "description": "Sequence ID"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "Entity id"
+   }
+  ]
+ },
+ {
+  "view": "TF_BG_LIABILITY_INFO_VIEW",
+  "primary_key": [
+   "SEQUENCE_NUMBER"
+  ],
+  "joins_to": [],
+  "fields": [
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "entity id"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "Guarantee reference no",
+    "description": "Guarantee reference no"
+   },
+   {
+    "name": "POS_TYPE",
+    "datatype": "Integer",
+    "label": "Pos type",
+    "description": "Pos type"
+   },
+   {
+    "name": "POS_ID",
+    "datatype": "Integer",
+    "label": "pos id",
+    "description": "pos id"
+   },
+   {
+    "name": "EVENT_LEG_ID",
+    "datatype": "Integer",
+    "label": "Event leg id",
+    "description": "Event leg id"
+   },
+   {
+    "name": "TXN_CURRENCY",
+    "datatype": "String",
+    "label": "transaction currency",
+    "description": "transaction currency"
+   },
+   {
+    "name": "TXN_AMOUNT",
+    "datatype": "Decimal",
+    "label": "transaction amount",
+    "description": "transaction amount"
+   },
+   {
+    "name": "CR_DR_FLG",
+    "datatype": "Integer",
+    "label": "credit debit flag",
+    "description": "credit debit flag"
+   },
+   {
+    "name": "SEQUENCE_NUMBER",
+    "datatype": "Integer",
+    "label": "sequence number",
+    "description": "sequence number"
+   },
+   {
+    "name": "TXN_TYPE_VALUE",
+    "datatype": "Integer",
+    "label": "Transaction Type value",
+    "description": "Transaction Type value"
+   },
+   {
+    "name": "TXN_TYPE_CODE",
+    "datatype": "Decimal",
+    "label": "Transaction Type code",
+    "description": "Transaction Type code"
+   },
+   {
+    "name": "PARTY_ID",
+    "datatype": "Integer",
+    "label": "Party id",
+    "description": "Party id"
+   },
+   {
+    "name": "MOVEMENT_AMOUNT",
+    "datatype": "Decimal",
+    "label": "movement Amount",
+    "description": "movement Amount"
+   },
+   {
+    "name": "MOVEMENT_CURRENCY",
+    "datatype": "String",
+    "label": "Movement Currency",
+    "description": "Movement Currency"
+   },
+   {
+    "name": "EXCHANGE_RATE",
+    "datatype": "Decimal",
+    "label": "Exchange Rate",
+    "description": "Exchange Rate"
+   },
+   {
+    "name": "COMPONENT_TYPE",
+    "datatype": "Integer",
+    "label": "Component Type",
+    "description": "Component Type"
+   },
+   {
+    "name": "SUB_TXN_POS_TYP",
+    "datatype": "Integer",
+    "label": "sub transaction pos type",
+    "description": "sub transaction pos type"
+   },
+   {
+    "name": "SUB_TXN_POS_ID",
+    "datatype": "Integer",
+    "label": "sub transaction pos id",
+    "description": "sub transaction pos id"
+   },
+   {
+    "name": "TLD_SEQ_NUM",
+    "datatype": "Integer",
+    "label": "tld sequence number",
+    "description": "tld sequence number"
+   },
+   {
+    "name": "REVERSAL_FLAG",
+    "datatype": "Integer",
+    "label": "reversal flag",
+    "description": "reversal flag"
+   },
+   {
+    "name": "LAST_MODIFIED_DATE",
+    "datatype": "DateTime",
+    "label": "dm last updated date",
+    "description": "dm last updated date"
+   }
+  ]
+ },
+ {
+  "view": "TF_NOTES_MEMO_VIEW",
+  "primary_key": [
+   "NOTES_MEMOD_ID"
+  ],
+  "joins_to": [
+   "BG_DETAILS_VIEW"
+  ],
+  "fields": [
+   {
+    "name": "PRODUCT_NAME",
+    "datatype": "String",
+    "label": "Product",
+    "description": "Product"
+   },
+   {
+    "name": "NOTES_MEMOD_ID",
+    "datatype": "Integer",
+    "label": "Notesandmemo ID",
+    "description": "Notesandmemo ID"
+   },
+   {
+    "name": "VALID_FROM",
+    "datatype": "DateTime",
+    "label": "Valid From",
+    "description": "Valid From"
+   },
+   {
+    "name": "ENTERED_BY",
+    "datatype": "String",
+    "label": "Entered By",
+    "description": "Entered By"
+   },
+   {
+    "name": "NOTES_MEMO_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status",
+    "description": "Status"
+   },
+   {
+    "name": "BRANCH_CODE",
+    "datatype": "String",
+    "label": "Branch Number",
+    "description": "Branch Number"
+   },
+   {
+    "name": "TRANSACTION_ID",
+    "datatype": "Integer",
+    "label": "Transaction id",
+    "description": "Transaction id"
+   },
+   {
+    "name": "TRANSACTION_TYPE_VAL",
+    "datatype": "Integer",
+    "label": "Transaction type value",
+    "description": "Transaction Type value"
+   },
+   {
+    "name": "GUARANTEE_REFERENCE",
+    "datatype": "String",
+    "label": "Trade / Account Reference",
+    "description": "Trade / Account Reference"
+   },
+   {
+    "name": "GUARANTEE_STATUS_VAL",
+    "datatype": "Integer",
+    "label": "Status",
+    "description": "Status"
+   },
+   {
+    "name": "TITLE",
+    "datatype": "String",
+    "label": "Title",
+    "description": "Title"
+   },
+   {
+    "name": "DESCRIPTION",
+    "datatype": "String",
+    "label": "Description",
+    "description": "Description"
+   },
+   {
+    "name": "VALID_TILL",
+    "datatype": "DateTime",
+    "label": "Valid Till",
+    "description": "Valid Till"
+   },
+   {
+    "name": "NOTES_MEMO_STATUS_CODE",
+    "datatype": "Integer",
+    "label": "NOTES_MEMO_STATUS Cd",
+    "description": "NOTES_MEMO_STATUS Cd"
+   },
+   {
+    "name": "ENTITY_ID",
+    "datatype": "String",
+    "label": "Entity id",
+    "description": "entity id"
+   }
+  ]
+ }
+]

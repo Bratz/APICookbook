@@ -1597,12 +1597,18 @@ datasets:
     label: Maker Level
     description: Maker Level
     datatype: String
+    ai_context:
+      synonyms:
+      - maker limit
   - name: CHECKER_LEVEL
     expression:
       sql: CHECKER_LEVEL
     label: Checker Level
     description: Checker Level
     datatype: String
+    ai_context:
+      synonyms:
+      - checker limit
   - name: CHANGE_MODE
     expression:
       sql: CHANGE_MODE
@@ -1627,6 +1633,12 @@ datasets:
     label: modified by
     description: modified by
     datatype: String
+    ai_context:
+      synonyms:
+      - changed by
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VALID_FROM
     expression:
       sql: VALID_FROM
@@ -1639,6 +1651,15 @@ datasets:
     label: valid to
     description: valid to
     datatype: DateTime
+  description: Use this view for the maker and checker levels given to a user, with the branch, status
+    and validity dates. One row for each serial number (SERIAL_NO). It is not for the history of status
+    changes of a user (use UMS_USER_STATUS_HISTORY_VIEW).
+  ai_context:
+    synonyms:
+    - user maker checker level
+    - user level mapping
+    - user authorization level
+    - user branch mapping
 - name: UMS_USER_LOGIN_SECURITY_DETAILS_VIEW
   source: edl.ums_user_login_security_details_view
   primary_key:
@@ -1731,6 +1752,9 @@ datasets:
     label: created by
     description: created by
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - changed by
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
@@ -1743,6 +1767,12 @@ datasets:
     label: comments
     description: comments
     datatype: String
+    ai_context:
+      synonyms:
+      - remarks
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHANNEL_VAL
     expression:
       sql: CHANNEL_VAL
@@ -1767,6 +1797,15 @@ datasets:
     label: end date
     description: end date
     datatype: DateTime
+  description: 'Use this view for the history of status changes of a user: status, channel, who made the
+    change, when, comments, and the start and end dates. One row for each user, creator, created date
+    and channel. It is not for the maker and checker levels of a user (use UMS_USER_LEVEL_MAPPING_VIEW).'
+  ai_context:
+    synonyms:
+    - user status history
+    - user lock history
+    - user status change
+    - user channel status
 - name: UMS_USER_TRANSFER_HISTORY_VIEW
   source: edl.ums_user_transfer_history_view
   primary_key:

@@ -63,12 +63,19 @@ datasets:
     label: BL/AWB Number
     description: BL/AWB Number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - BL number
+      - AWB number
   - name: AWB_DATDATE_DATE
     expression:
       sql: AWB_DATDATE_DATE
     label: BL/AWB Date
     description: BL/AWB Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - BL date
   - name: CARRIERR_ODE_CODE
     expression:
       sql: CARRIERR_ODE_CODE
@@ -81,6 +88,9 @@ datasets:
     label: Shipper/Exporter Name And Address
     description: Shipper/Exporter Name And Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DESTINCATION_SEA_AIR_PORT
     expression:
       sql: DESTINCATION_SEA_AIR_PORT
@@ -93,6 +103,14 @@ datasets:
     label: Departure Sea Port/Airport
     description: Departure Sea Port/Airport
     datatype: String
+  description: 'Use this view for the airway or bill of lading (BL/AWB) endorsed under an import documentary
+    collection (DC): number, date, carrier, exporter and ports. One row for each AWB transaction and endorsement
+    sequence. It is not for the AWB totals and insurance (use IDC_AWB_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - AWB endorsement
+    - bill of lading endorsement
+    - BL number
 - name: IDC_AWB_INVOICE_DETAILS_VIEW
   source: edl.idc_awb_invoice_details_view
   primary_key:
@@ -173,6 +191,9 @@ datasets:
     label: Invoice Amount
     description: Invoice Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: INVOICE_NUMBER
     expression:
       sql: INVOICE_NUMBER
@@ -215,6 +236,14 @@ datasets:
     label: Status code
     description: Status code
     datatype: Integer
+  description: 'Use this view for the invoices linked to an AWB under an import documentary collection:
+    invoice number, date, amount, currency and beneficiary. One row for each AWB transaction and invoice
+    sequence. It is not for the AWB itself (use IDC_AWB_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - AWB invoice
+    - invoice under AWB
+    - proforma invoice
 - name: IDC_AWB_MASTER_VIEW
   source: edl.idc_awb_master_view
   primary_key:
@@ -270,6 +299,9 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DC_REF_EXTRNL
     expression:
       sql: DC_REF_EXTRNL
@@ -306,6 +338,9 @@ datasets:
     label: Total Endorsement Amount
     description: Total Endorsement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - endorsed amount
   - name: CUSTOMER_ID
     expression:
       sql: CUSTOMER_ID
@@ -318,18 +353,27 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADRS1
     expression:
       sql: CUST_ADRS1
     label: Customer Address 1
     description: Customer Address 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADRS2
     expression:
       sql: CUST_ADRS2
     label: Customer Address 2
     description: Customer Address 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AWB_TOTAL_AWB_BILLS_ENDORSED
     expression:
       sql: AWB_TOTAL_AWB_BILLS_ENDORSED
@@ -348,6 +392,9 @@ datasets:
     label: AWB Status
     description: Status
     datatype: Integer
+    ai_context:
+      synonyms:
+      - status
   - name: INSURANCE_COMPANY_NAME
     expression:
       sql: INSURANCE_COMPANY_NAME
@@ -378,6 +425,9 @@ datasets:
     label: Name of Insured
     description: Name of Insured
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PREMIUM_RATE
     expression:
       sql: PREMIUM_RATE
@@ -402,6 +452,9 @@ datasets:
     label: Cover Amount
     description: Cover Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - insurance cover
   - name: PREMIUM_PMOUPRE_AMOUNT
     expression:
       sql: PREMIUM_PMOUPRE_AMOUNT
@@ -426,6 +479,15 @@ datasets:
     label: Charges Account Reference
     description: Charges Account Reference
     datatype: String
+  description: 'Use this view for an AWB under an import documentary collection: the DC reference, customer,
+    issue and expiry dates, endorsed amount, status and insurance cover. One row for each AWB transaction.
+    It is not for the endorsement lines (use IDC_AWB_ENDORSEMENT_VIEW) or the invoices (use IDC_AWB_INVOICE_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - AWB
+    - airway bill
+    - BL endorsement master
+    - AWB insurance
 - name: IDC_BILL_ADDITIONAL_INFO_VIEW
   source: edl.idc_bill_additional_info_view
   primary_key:
@@ -470,12 +532,26 @@ datasets:
     label: Additional Info
     description: Additional Info
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SDR_RCVR_RNFREC_INFO
     expression:
       sql: SDR_RCVR_RNFREC_INFO
     label: Sender Receiver Info
     description: Sender Receiver Info
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the free text added to a bill under an import documentary collection:
+    additional information and sender to receiver information. One row for each bill transaction and event
+    leg. It is not for bill amounts or parties (use IDC_BILL_LODGMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill additional information
+    - sender receiver info
+    - bill notes
 - name: IDC_BILL_DOC_DETAILS_VIEW
   source: edl.idc_bill_doc_details_view
   primary_key:
@@ -545,6 +621,14 @@ datasets:
     label: No. of copies
     description: No. of copies
     datatype: Integer
+  description: 'Use this view for the documents of a bill under an import documentary collection: description,
+    number of originals and copies. One row for each bill transaction, document id and event leg. It is
+    not for shipping documents (use IDC_BILL_SHPMNT_DOCS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill documents
+    - documents submitted
+    - document list
 - name: IDC_BILL_DRAFT_DETAILS_VIEW
   source: edl.idc_bill_draft_details_view
   primary_key:
@@ -613,6 +697,9 @@ datasets:
     label: Draft Amount
     description: Draft Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bill amount
   - name: TENOR_TYPE_VAL
     expression:
       sql: TENOR_TYPE_VAL
@@ -631,6 +718,9 @@ datasets:
     label: Tenor
     description: Tenor
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tenor days
   - name: SIGHT_AMT
     expression:
       sql: SIGHT_AMT
@@ -691,6 +781,15 @@ datasets:
     label: Draft Currency
     description: Draft Currency
     datatype: String
+  description: 'Use this view for the draft of a bill under an import documentary collection: draft number,
+    date, amount, tenor, sight and usance amounts and due dates. One row for each bill transaction and
+    event leg. It is not for the bill parties or amounts paid (use IDC_BILL_LODGMENT_DETAILS_VIEW or IDC_BILL_PAYMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill draft
+    - tenor
+    - usance
+    - due date of bill
 - name: IDC_BILL_EVENTS_VIEW
   source: edl.idc_bill_events_view
   primary_key:
@@ -752,6 +851,9 @@ datasets:
     label: Beneficiary
     description: Beneficiary
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DC_CURRENCY
     expression:
       sql: DC_CURRENCY
@@ -764,12 +866,18 @@ datasets:
     label: Amount
     description: Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: DC_EVENT_STATUS_VAL
     expression:
       sql: DC_EVENT_STATUS_VAL
     label: Status Value
     description: Status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - status
   - name: DC_EVENT_STATUS_CODE
     expression:
       sql: DC_EVENT_STATUS_CODE
@@ -818,6 +926,14 @@ datasets:
     label: Sequence Id
     description: Sequence Id
     datatype: Integer
+  description: 'Use this view for the events of a documentary collection (DC) bill: date, reference, instrument,
+    beneficiary, amount, status, and maker and checker ids. One row for each DC transaction and sequence
+    id. It is not for the full bill terms (use IDC_BILL_LODGMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill events
+    - bill history
+    - maker checker
 - name: IDC_BILL_INVOICE_DETAILS_VIEW
   source: edl.idc_bill_invoice_details_view
   primary_key:
@@ -947,6 +1063,9 @@ datasets:
     label: Bill Status Value
     description: Bill Status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - status
   - name: BILL_STATUS_CODE
     expression:
       sql: BILL_STATUS_CODE
@@ -1031,6 +1150,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_REFERENCE
     expression:
       sql: CUSTOMER_REFERENCE
@@ -1043,30 +1165,45 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE1
     expression:
       sql: CUST_ADDRESS_LINE1
     label: Customer Address Line1
     description: Customer Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE2
     expression:
       sql: CUST_ADDRESS_LINE2
     label: Customer Address Line2
     description: Customer Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE3
     expression:
       sql: CUST_ADDRESS_LINE3
     label: Customer Address Line3
     description: Customer Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMAIL_ID
     expression:
       sql: EMAIL_ID
     label: Email ID
     description: Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DRAWEE_COUNTRY
     expression:
       sql: DRAWEE_COUNTRY
@@ -1121,30 +1258,45 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE1
     expression:
       sql: ADDRESS_LINE1
     label: Beneficiary Address Line1
     description: Beneficiary Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE2
     expression:
       sql: ADDRESS_LINE2
     label: Beneficiary Address Line2
     description: Beneficiary Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE3
     expression:
       sql: ADDRESS_LINE3
     label: Beneficiary Address Line3
     description: Beneficiary Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_EMAIL_ID
     expression:
       sql: BEN_EMAIL_ID
     label: Beneficiary Email ID
     description: Beneficiary Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_COUNTRY
     expression:
       sql: BEN_COUNTRY
@@ -1163,6 +1315,9 @@ datasets:
     label: Bill Amount
     description: Bill Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bill value
   - name: BILL_DOMESTIC_AMOUNT
     expression:
       sql: BILL_DOMESTIC_AMOUNT
@@ -1241,6 +1396,9 @@ datasets:
     label: Reason For Return Of Bill
     description: Reason For Return Of Bill
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_ACCEPTED_REFUSED_VAL
     expression:
       sql: BILL_ACCEPTED_REFUSED_VAL
@@ -1265,6 +1423,9 @@ datasets:
     label: Reason For Refusal/Return of Documents
     description: Reason For Refusal/Return of Documents
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BL_REFINEFENG_REFERENCE
     expression:
       sql: BL_REFINEFENG_REFERENCE
@@ -1289,12 +1450,19 @@ datasets:
     label: Sender To Reciever Information
     description: Sender To Reciever Information
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_MATURITY_DATE
     expression:
       sql: BILL_MATURITY_DATE
     label: Maturity Date
     description: Maturity Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - maturity date
+      - due date
   - name: BENEFICIARY_BANK_NAME
     expression:
       sql: BENEFICIARY_BANK_NAME
@@ -1319,6 +1487,16 @@ datasets:
     label: Bill Currency
     description: Bill Currency
     datatype: String
+  description: 'Use this view for the main data of a bill lodged under an import documentary collection:
+    status, customer, beneficiary, amounts, dates, exchange rate and refusal reasons. One row for each
+    bill transaction and event leg. It is not for the draft terms (use IDC_BILL_DRAFT_DETAILS_VIEW) or
+    payments (use IDC_BILL_PAYMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill lodgement
+    - import collection bill
+    - bill details
+    - drawee and drawer
 - name: IDC_BILL_LODGMENT_PRTY_DTLS_VIEW
   source: edl.idc_bill_lodgment_prty_dtls_view
   primary_key:
@@ -1519,6 +1697,15 @@ datasets:
     label: Asignee Bank Country
     description: Asignee Bank Country
     datatype: String
+  description: 'Use this view for the banks that act on a lodged bill under an import documentary collection:
+    beneficiary bank, remitting or reimbursing bank, correspondents and assignee bank, with names and
+    addresses. One row for each bill transaction and event leg. It is not for the bill amounts (use IDC_BILL_LODGMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill parties
+    - remitting bank
+    - beneficiary bank
+    - correspondent bank
 - name: IDC_BILL_PAYMENT_DETAILS_VIEW
   source: edl.idc_bill_payment_details_view
   primary_key:
@@ -1538,6 +1725,9 @@ datasets:
     label: Payment Date
     description: Payment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - paid on
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -1628,6 +1818,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: IMPORT_LOAN_FLAG
     expression:
       sql: IMPORT_LOAN_FLAG
@@ -1658,6 +1851,9 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_AMOUNT
     expression:
       sql: BILL_AMOUNT
@@ -1706,12 +1902,18 @@ datasets:
     label: Net Amount Payable
     description: Net Amount Payable
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net payable
   - name: BILL_AMOUNT_OUTSTANDING
     expression:
       sql: BILL_AMOUNT_OUTSTANDING
     label: Bill Amount Outstanding
     description: Bill Amount Outstanding
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - outstanding amount
   - name: OUR_BANK_CHARGES
     expression:
       sql: OUR_BANK_CHARGES
@@ -1922,6 +2124,15 @@ datasets:
     label: Asignee Bank Country
     description: Asignee Bank Country
     datatype: String
+  description: 'Use this view for the payment of a bill under an import documentary collection: payment
+    date, amounts, charges, settlement account, nostro account and payment mode. One row for each bill
+    payment transaction. It is not for the split of a payment by deal (use IDC_BILL_PAY_AMT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - bill payment
+    - bill settlement
+    - payment of import collection
+    - charges on bill payment
 - name: IDC_BILL_PAY_AMT_DETAILS_VIEW
   source: edl.idc_bill_pay_amt_details_view
   primary_key:
@@ -2014,6 +2225,9 @@ datasets:
     label: Transaction Amount
     description: Transaction Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
@@ -2056,6 +2270,9 @@ datasets:
     label: remaining amount
     description: remaining amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - balance left
   - name: RATE_REQUEST_STATUS
     expression:
       sql: RATE_REQUEST_STATUS
@@ -2068,6 +2285,15 @@ datasets:
     label: Event Leg id
     description: Event Leg id
     datatype: Integer
+  description: 'Use this view for the amount lines of a bill payment under an import documentary collection:
+    deal type, deal reference, currencies, amount, exchange rate and remaining amount. One row for each
+    bill transaction and payment sequence id. It is not for the payment header (use IDC_BILL_PAYMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - payment lines
+    - deal reference
+    - payment by currency
+    - exchange rate on payment
 - name: IDC_BILL_PAY_PRTY_DTLS_VIEW
   source: edl.idc_bill_pay_prty_dtls_view
   primary_key:
@@ -2261,6 +2487,14 @@ datasets:
     label: Asignee Bank Country
     description: Asignee Bank Country
     datatype: String
+  description: 'Use this view for the banks that act on a bill payment under an import documentary collection:
+    remitting, beneficiary and own correspondent banks with names and one address line. One row for each
+    bill payment transaction. It is not for the payment amounts (use IDC_BILL_PAYMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - payment banks
+    - remitting bank
+    - correspondent bank on payment
 - name: IDC_BILL_SHPMNT_DOCS_VIEW
   source: edl.idc_bill_shpmnt_docs_view
   primary_key:
@@ -2324,6 +2558,10 @@ datasets:
     label: Shipping Document Number
     description: Shipping Document Number
     datatype: String
+    ai_context:
+      synonyms:
+      - BL number
+      - AWB number
   - name: COMPANY_ID
     expression:
       sql: COMPANY_ID
@@ -2348,6 +2586,14 @@ datasets:
     label: Vessel Name
     description: Vessel Name
     datatype: String
+  description: 'Use this view for the shipping documents of a bill under an import documentary collection:
+    mode, number, date, shipping company and vessel. One row for each bill transaction, event leg and
+    shipping document id. It is not for goods and insurance (use IDC_BILL_SHPMNT_DTLS_VIEW).'
+  ai_context:
+    synonyms:
+    - shipping documents
+    - bill of lading
+    - vessel name
 - name: IDC_BILL_SHPMNT_DTLS_VIEW
   source: edl.idc_bill_shpmnt_dtls_view
   primary_key:
@@ -2428,6 +2674,9 @@ datasets:
     label: Shipment Date
     description: Shipment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of shipment
   - name: SHPMNT_INCOTERM_VAL
     expression:
       sql: SHPMNT_INCOTERM_VAL
@@ -2464,6 +2713,9 @@ datasets:
     label: Insurance Company Address
     description: Insurance Company Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INSURANCE_AMOUNT
     expression:
       sql: INSURANCE_AMOUNT
@@ -2500,6 +2752,15 @@ datasets:
     label: Insurance Currency
     description: Insurance Currency
     datatype: String
+  description: 'Use this view for the shipment of a bill under an import documentary collection: goods,
+    license, shipment date, incoterm, insurance and shipping guarantee. One row for each bill transaction
+    and event leg. It is not for the shipping documents (use IDC_BILL_SHPMNT_DOCS_VIEW).'
+  ai_context:
+    synonyms:
+    - shipment details
+    - goods
+    - shipping guarantee
+    - insurance details
 - name: IDC_LIABILITY_INFO_VIEW
   source: edl.idc_liability_info_view
   primary_key:
@@ -2565,12 +2826,18 @@ datasets:
     label: transaction amount
     description: transaction amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount
   - name: CR_DR_FLG
     expression:
       sql: CR_DR_FLG
     label: cr dr flg
     description: cr dr flg
     datatype: Integer
+    ai_context:
+      synonyms:
+      - credit or debit
   - name: TXN_TYPE_VALUE
     expression:
       sql: TXN_TYPE_VALUE
@@ -2613,6 +2880,14 @@ datasets:
     label: dm last updated date
     description: dm last updated date
     datatype: DateTime
+  description: 'Use this view for liability movements on import documentary collection bills: amount,
+    currency, debit or credit flag, exchange rate and the party. One row for each SEQ_NO. It is not for
+    bill terms (use IDC_BILL_LODGMENT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - DC liability
+    - collection liability
+    - bill exposure
 description: Import documentary collections
 relationships:
 - name: idc_awb_endorsement_view__idc_awb_master_view

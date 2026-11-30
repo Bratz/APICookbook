@@ -53,12 +53,20 @@ datasets:
     label: Loan requested
     description: Loan amount that is applied for by the customer
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount applied
+      - requested amount
   - name: MRGN_PERCENT
     expression:
       sql: MRGN_PERCENT
     label: Margin %
     description: margin contribution percent of the total project cost
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin percent
+      - own contribution
   - name: INSTLLMNT_TYPE_VAL
     expression:
       sql: INSTLLMNT_TYPE_VAL
@@ -83,6 +91,9 @@ datasets:
     label: Moratorium
     description: repayent holiday period
     datatype: Integer
+    ai_context:
+      synonyms:
+      - repayment holiday
   - name: MORATORIUM_END_DATE
     expression:
       sql: MORATORIUM_END_DATE
@@ -114,12 +125,25 @@ datasets:
     label: Purpose Value
     description: Loan purpose value expressed in numbers like 51=Education, 52=WorkingCapital, 56=PurchaseofTransportVehicle
     datatype: Integer
+    ai_context:
+      synonyms:
+      - loan purpose
   - name: PURPOSE_CODE
     expression:
       sql: PURPOSE_CODE
     label: Purpose Code
     description: Code it to link system codes view to get the description for value under column PURPOSE_VAL
     datatype: Decimal
+  description: 'Use this view for the loan application behind a loan account: application number, sanction
+    date, amount requested, margin, installment type, moratorium, channel and purpose. One row for each
+    loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL). It is not for the loan account itself, its status
+    or its balances (use LOAN_ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - loan application
+    - application details
+    - loan request
+    - amount applied for
 - name: INTEREST_RECORD_VIEW
   source: edl.interest_record_view
   primary_key:
@@ -185,12 +209,18 @@ datasets:
     label: total interest amount
     description: total interest amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total interest
   - name: TOTAL_PENAL_INTEREST
     expression:
       sql: TOTAL_PENAL_INTEREST
     label: total penal interest
     description: total penal interest
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - penalty interest
   - name: TOTAL_DEBIT_INTEREST
     expression:
       sql: TOTAL_DEBIT_INTEREST
@@ -203,6 +233,16 @@ datasets:
     label: Total Credit Interest
     description: Total Credit Interest amount
     datatype: Decimal
+  description: 'Use this view for the interest posted on a loan account on a value date: total interest,
+    penal interest, debit interest and credit interest. One row for each account, sub account and value
+    date. It is not for the interest rate terms of a loan (use LOAN_INTEREST_DETAILS_VIEW) and not for
+    the calculation summary by interest condition (use LOAN_INTEREST_CALC_SUMMARY_VIEW).'
+  ai_context:
+    synonyms:
+    - interest record
+    - interest posted
+    - interest charged
+    - penal interest posted
 - name: LINKED_COLLATERAL_DETAILS_VIEW
   source: edl.linked_collateral_details_view
   primary_key:
@@ -251,6 +291,9 @@ datasets:
     label: Collateral Name
     description: name of the collateral
     datatype: String
+    ai_context:
+      synonyms:
+      - collateral name
   - name: COLLATERAL_TYPE_VAL
     expression:
       sql: COLLATERAL_TYPE_VAL
@@ -300,6 +343,9 @@ datasets:
     description: value will be Yes or NO. indicates the collateral linked is the primary security (means
       the collateral asset is created out of the proceeds of the loan)
     datatype: String
+    ai_context:
+      synonyms:
+      - primary security
   - name: COLLATERAL_LNKD_VAL
     expression:
       sql: COLLATERAL_LNKD_VAL
@@ -331,12 +377,18 @@ datasets:
     label: current linked value
     description: current linked value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - current collateral value
   - name: BANK_VALUATION
     expression:
       sql: BANK_VALUATION
     label: bank valuation
     description: bank valuation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - valuation by bank
   - name: INITIAL_LINKED_VALUE
     expression:
       sql: INITIAL_LINKED_VALUE
@@ -349,6 +401,17 @@ datasets:
     label: collateral value
     description: collateral value
     datatype: Decimal
+  description: 'Use this view for the collateral that is linked to a loan: collateral number, name, type,
+    group, status and the values (collateral value, bank valuation, initial and current linked value).
+    One row for each loan, collateral number and collateral link id. It is not for the loan account itself
+    (use LOAN_ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - loan collateral
+    - security for loan
+    - linked collateral
+    - collateral value
+    - pledged asset
 - name: LOAN_ACCOUNT_VIEW
   source: edl.loan_account_view
   primary_key:
@@ -393,6 +456,13 @@ datasets:
     label: party name
     description: Customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+      - borrower name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
@@ -412,6 +482,10 @@ datasets:
     description: Status of loan account. There can be various status' the loan goes through during its
       lifecycle such as On hold, Pending Activation, Approved , Active.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan status
+      - account status
   - name: ACNT_STAT_CODE
     expression:
       sql: ACNT_STAT_CODE
@@ -424,6 +498,10 @@ datasets:
     label: Net debit rate
     description: Describes net debit interest rate.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest rate
+      - lending rate
   - name: NET_PENAL_RATE
     expression:
       sql: NET_PENAL_RATE
@@ -436,6 +514,10 @@ datasets:
     label: Next due date
     description: This is the next due date where payment is expected from customer.
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - next due date
+      - next installment date
   - name: OVERDUE_STAT_VAL
     expression:
       sql: OVERDUE_STAT_VAL
@@ -454,12 +536,20 @@ datasets:
     label: Total disbursed amount
     description: Total disbursed amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount disbursed
+      - amount drawn
   - name: TOTAL_UNDRAWN_AMT
     expression:
       sql: TOTAL_UNDRAWN_AMT
     label: Total Undrawn Amount
     description: Total Undrawn Amount from loan account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - undrawn amount
+      - amount not yet drawn
   - name: REPAY_DAY
     expression:
       sql: REPAY_DAY
@@ -532,6 +622,9 @@ datasets:
     label: account name
     description: account name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SANCTION_DATE
     expression:
       sql: SANCTION_DATE
@@ -544,6 +637,18 @@ datasets:
     label: Customer Deceased
     description: customer deceased Yes or no
     datatype: Integer
+  description: 'Use this view for the main facts of a loan account: customer, product, branch, status,
+    overdue status, interest rates, next due date, disbursed and undrawn amounts, and the opening, maturity
+    and closing dates. One row for each loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL). It is not for
+    the full contract terms (use LOAN_CONTRACT_VIEW), not for balances (use LOAN_LOC_BALANCE_VIEW) and
+    not for the list of holders (use LOAN_HOLDER_VIEW).'
+  ai_context:
+    synonyms:
+    - loan account
+    - loan master
+    - loan
+    - borrowing account
+    - credit facility account
 - name: LOAN_CONTRACT_VIEW
   source: edl.loan_contract_view
   primary_key:
@@ -600,6 +705,9 @@ datasets:
     label: Account Name
     description: Account Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
@@ -737,6 +845,9 @@ datasets:
     description: 'Total Amount Payable: Total projected amount payable by the customer comprising principal,
       fees and interest calculated during Loan Creation'
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total amount payable
   - name: TENOR_UNIT_VAL
     expression:
       sql: TENOR_UNIT_VAL
@@ -1051,12 +1162,20 @@ datasets:
     description: Approved loan amount. After the review by credit team either the full amount is approved
       or only partial amount is approved. This attribute identifies the amount of loan actually approved
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - sanctioned amount
+      - approved amount
   - name: LOAN_AMOUNT_APPLIED
     expression:
       sql: LOAN_AMOUNT_APPLIED
     label: Amount applied
     description: Loan amount applied for. This can be different from loan sanctioned amount.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount applied for
+      - requested amount
   - name: INIT_TOTAL_INSTALMENT_NUM
     expression:
       sql: INIT_TOTAL_INSTALMENT_NUM
@@ -1122,6 +1241,10 @@ datasets:
       full term or even earlier in case of pre closure. This is the date when loan is closed in system.  ISO
       8601 Format  YYYY-MM-DD.
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - end date
+      - final due date
   - name: CLOSED_DATE
     expression:
       sql: CLOSED_DATE
@@ -1147,6 +1270,9 @@ datasets:
     label: Loan Approval By
     description: Loan is approved by user
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPROVAL_DATE
     expression:
       sql: APPROVAL_DATE
@@ -1359,12 +1485,18 @@ datasets:
     label: next installment amount
     description: next installment amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - next installment
   - name: SANCTIONED_BY
     expression:
       sql: SANCTIONED_BY
     label: Sanctioned By
     description: Loan sanctioned by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MORATORIUM_TYPE_CODE
     expression:
       sql: MORATORIUM_TYPE_CODE
@@ -1401,6 +1533,18 @@ datasets:
     label: Loan turnover period frequency code
     description: Code id to link system codes view to get the description for values under column LOAN_TNR_PRD_FREQ_VAL
     datatype: Decimal
+  description: 'Use this view for the full contract terms of a loan: product, limit, sanction and approval,
+    amount applied and approved, repayment settings, moratorium, rollover, priority sector, syndication
+    and government scheme. One row for each loan account together with its product and sub account. It
+    is not for the short account summary with status and rates (use LOAN_ACCOUNT_VIEW) and not for the
+    limit amounts alone (use PARENT_LIMIT_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - loan contract
+    - loan terms
+    - loan agreement
+    - loan details
+    - facility terms
 - name: LOAN_DISBURSEMENT_LIST_DETAILS_VIEW
   source: edl.loan_disbursement_list_details_view
   primary_key:
@@ -1600,6 +1744,9 @@ datasets:
     label: Transaction Value Date
     description: Transaction Value Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - disbursement date
   - name: LOAN_REF
     expression:
       sql: LOAN_REF
@@ -1636,12 +1783,26 @@ datasets:
     label: Disbursed Amount
     description: Disbursed Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount disbursed
+      - payout amount
   - name: DISBURSEMENT_TRANSACTION_DATE
     expression:
       sql: DISBURSEMENT_TRANSACTION_DATE
     label: Transaction Date
     description: Transaction Date
     datatype: DateTime
+  description: 'Use this view for the list of disbursement transactions of loans: branch, value date,
+    transaction date, disbursed amount, request status, business status and reversal indicator. One row
+    for each transaction (TXN_POS_ID and TXN_POS_TYP). It is not for the planned disbursement schedule
+    of a loan (use LOAN_DISBURSEMENT_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - disbursement transactions
+    - loan payouts
+    - amounts released
+    - disbursement list
 - name: LOAN_DISBURSEMENT_SCHEDULE_VIEW
   source: edl.loan_disbursement_schedule_view
   primary_key:
@@ -1757,18 +1918,27 @@ datasets:
     label: Total Disbursed Amt
     description: Total Disbursed amount from loan account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount disbursed
   - name: AMT_OF_ACTL_DSB
     expression:
       sql: AMT_OF_ACTL_DSB
     label: Actual Disbursement Amount
     description: Actual Disbursement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - actual amount disbursed
   - name: LOAN_AMOUNT
     expression:
       sql: LOAN_AMOUNT
     label: Loan Amount
     description: Loan Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - loan amount
   - name: MODE_OF_PAYMENT_VAL
     expression:
       sql: MODE_OF_PAYMENT_VAL
@@ -1793,6 +1963,15 @@ datasets:
     label: business status code
     description: Code id to link system codes view to get the description for values under column BUSINESS_STATUS_VAL
     datatype: Decimal
+  description: 'Use this view for the planned and actual disbursements of a loan: type, scheduled from
+    and to dates, frequency, status, actual date and amounts. One row for each loan and disbursement number
+    (DISB_NUM). It is not for the list of disbursement transactions with reversal marks (use LOAN_DISBURSEMENT_LIST_VIEW).'
+  ai_context:
+    synonyms:
+    - disbursement schedule
+    - drawdown plan
+    - tranche schedule
+    - planned disbursements
 - name: LOAN_EARLY_SETTLEMENT_VIEW
   source: edl.loan_early_settlement_view
   primary_key:
@@ -1849,12 +2028,18 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CLOSURE_INITIATED_BY
     expression:
       sql: CLOSURE_INITIATED_BY
     label: Closure Initiated By
     description: Closure Initiated By
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SETTLEMENT_DATE
     expression:
       sql: SETTLEMENT_DATE
@@ -1891,6 +2076,10 @@ datasets:
     label: Net Payable Amount
     description: Net Payable Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - settlement amount
+      - payoff amount
   - name: CHARGES_ACCOUNT_REFERENCE
     expression:
       sql: CHARGES_ACCOUNT_REFERENCE
@@ -1903,12 +2092,19 @@ datasets:
     label: Net charges
     description: Net charges
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - early settlement charges
+      - foreclosure charges
   - name: REASON_VAL
     expression:
       sql: REASON_VAL
     label: Reason Value
     description: Early settlement Reason Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - settlement reason
   - name: REASON_CODE
     expression:
       sql: REASON_CODE
@@ -2005,6 +2201,17 @@ datasets:
     label: transaction pos id
     description: transaction pos id
     datatype: Integer
+  description: 'Use this view for the early settlement or early closure of a loan: capture date, settlement
+    date, closure date, projected maturity amount, net payable amount, net charges, reason and the transactions
+    behind it. One row for each loan, event, transaction and sequence. It is not for the loan account
+    and its status (use LOAN_ACCOUNT_VIEW) and not for write offs (use LOAN_WRITE_OFF_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - early settlement
+    - pre-closure
+    - foreclosure
+    - early payoff
+    - loan closure
 - name: LOAN_FREEZE_DETAILS_VIEW
   source: edl.loan_freeze_details_view
   primary_key:
@@ -2053,6 +2260,9 @@ datasets:
     label: Freeze Type Value
     description: Freeze Type Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - freeze type
   - name: FREEZE_TYPE_CODE
     expression:
       sql: FREEZE_TYPE_CODE
@@ -2077,6 +2287,9 @@ datasets:
     label: Valid Till
     description: Valid Till
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - freeze end date
   - name: CANCELLATION_DATE
     expression:
       sql: CANCELLATION_DATE
@@ -2113,6 +2326,15 @@ datasets:
     label: Business Status Code
     description: Business Status Code
     datatype: Decimal
+  description: 'Use this view for freezes placed on a loan account: freeze reference, type, date, valid
+    from, valid till, cancellation date and status. One row for each loan, freeze reference and transaction
+    type. It is not for the loan account and its status (use LOAN_ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - loan freeze
+    - account freeze
+    - block on loan
+    - stop on loan
 - name: LOAN_HOLDER_VIEW
   source: edl.loan_holder_view
   primary_key:
@@ -2138,12 +2360,23 @@ datasets:
     label: Customer Name
     description: Name of the borrower
     datatype: String
+    ai_context:
+      synonyms:
+      - borrower name
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RLTN_TYPE_VAL
     expression:
       sql: RLTN_TYPE_VAL
     label: Relationship type Value
     description: Relationship type Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - relationship type
+      - holder type
   - name: RLTN_TYPE_CODE
     expression:
       sql: RLTN_TYPE_CODE
@@ -2156,6 +2389,10 @@ datasets:
     label: Holding (%)
     description: customer holding percent on the loan account as
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - share of loan
+      - holding percent
   - name: RLTN_VALID_FROM
     expression:
       sql: RLTN_VALID_FROM
@@ -2218,6 +2455,17 @@ datasets:
     label: Holding amount
     description: holding amount
     datatype: Decimal
+  description: 'Use this view for the customers who hold a loan: borrower, relationship type, holding
+    percent, holding amount, ownership and the dates the relationship is valid. One row for each loan
+    and relationship id (RLTN_ID). It is not for the loan terms (use LOAN_CONTRACT_VIEW) and not for the
+    loan status (use LOAN_ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - loan holders
+    - borrowers
+    - co-borrowers
+    - joint holders
+    - loan relationship
 - name: LOAN_INDEX_LINKED_DETAILS_VIEW
   source: edl.loan_index_linked_details_view
   primary_key:
@@ -2270,6 +2518,9 @@ datasets:
     label: Index Base Rate
     description: Index Base Rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - base index rate
   - name: VALUE_DT_OF_BASE_RT
     expression:
       sql: VALUE_DT_OF_BASE_RT
@@ -2288,6 +2539,15 @@ datasets:
     label: Interest Linked
     description: Interest Linked
     datatype: Decimal
+  description: 'Use this view for the index linkage of a loan: whether the loan is index linked, the start
+    date, the base rate with its value date, and whether principal and interest are linked. One row for
+    each loan account. It is not for the interest rate terms of the loan (use LOAN_INTEREST_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - index linked loan
+    - indexation
+    - linked loan
+    - index base rate
 - name: LOAN_INOVICE_VIEW
   source: edl.loan_inovice_view
   primary_key:
@@ -2385,12 +2645,19 @@ datasets:
     label: Repay Due Date
     description: Repay Due Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - due date
   - name: INVOICE_AMOUNT
     expression:
       sql: INVOICE_AMOUNT
     label: Invoice Amount
     description: Invoice Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount invoiced
+      - bill amount
   - name: REF_NUM_1
     expression:
       sql: REF_NUM_1
@@ -2421,6 +2688,16 @@ datasets:
     label: Invoice Status Code
     description: Invoice Status Code
     datatype: Decimal
+  description: 'Use this view for the invoices raised on a loan: invoice type, advance notice date, generation
+    date, repayment due date, amount and status. One row for each loan, invoice type, reference number,
+    product and invoice number. It is not for the split of an invoice into principal, interest and charges
+    (use LOAN_INVOICE_SUMMARY_VIEW).'
+  ai_context:
+    synonyms:
+    - loan invoice
+    - installment invoice
+    - repayment advice
+    - bill for loan
 - name: LOAN_INSURANCE_DETAILS_VIEW
   source: edl.loan_insurance_details_view
   primary_key:
@@ -2483,12 +2760,19 @@ datasets:
     label: Insurance Policy Number
     description: insurance policy no
     datatype: String
+    ai_context:
+      synonyms:
+      - policy number
   - name: INS_COVR_AMT
     expression:
       sql: INS_COVR_AMT
     label: Cover Amount
     description: sum assured under the insurance policy
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - sum assured
+      - cover amount
   - name: INS_COVR_STRT_DATE
     expression:
       sql: INS_COVR_STRT_DATE
@@ -2543,12 +2827,25 @@ datasets:
     label: Insurance Premium amount
     description: amount of the insurance premium that is collected
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - premium
   - name: CURRENCY
     expression:
       sql: CURRENCY
     label: currency
     description: currency
     datatype: String
+  description: 'Use this view for the insurance policies tied to a loan: insurance type, company, policy
+    number, cover amount, cover start and end dates, premium and frequency. One row for each loan and
+    insurance record (sequence, pos number and pos type). It is not for the insurance amounts billed on
+    an invoice (use LOAN_INVOICE_SUMMARY_VIEW).'
+  ai_context:
+    synonyms:
+    - loan insurance
+    - insurance policy
+    - insurance cover
+    - premium on loan
 - name: LOAN_INTEREST_CALC_SUMMARY_VIEW
   source: edl.loan_interest_calc_summary_view
   primary_key:
@@ -2644,6 +2941,10 @@ datasets:
     label: Interest Margin
     description: Loan interest margin
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - spread
+      - margin
   - name: INTRST_CALC_BASIS_VAL
     expression:
       sql: INTRST_CALC_BASIS_VAL
@@ -2669,12 +2970,20 @@ datasets:
     label: Reference Rate
     description: Reference interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - base rate
+      - benchmark rate
   - name: CURRENT_NET_RATE
     expression:
       sql: CURRENT_NET_RATE
     label: Net Rate
     description: Net interest rate based on interest type
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest rate
+      - applied rate
   - name: INTRST_CNDTN_NMBR
     expression:
       sql: INTRST_CNDTN_NMBR
@@ -2711,6 +3020,16 @@ datasets:
     label: Interest cateogry code
     description: Code id tto link system codes view to get the description of the value under column CATEGORY_VAL
     datatype: Decimal
+  description: 'Use this view for the interest calculation set up of a loan by interest condition and
+    amount band: reference rate, margin, current net rate, calculation basis, practice and repayment frequency.
+    One row for each loan, event, interest condition number and amount-from value. It is not for the interest
+    amounts posted (use INTEREST_RECORD_VIEW) and not for the rate limits and tiers (use LOAN_INTEREST_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - interest calculation
+    - rate summary
+    - reference rate and margin
+    - current interest rate
 - name: LOAN_INTEREST_DETAILS_VIEW
   source: edl.loan_interest_details_view
   primary_key:
@@ -2783,6 +3102,9 @@ datasets:
     label: Base Rate
     description: Base rate applied to the loan account in percentage
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - base rate
   - name: MRGN_RT
     expression:
       sql: MRGN_RT
@@ -2790,12 +3112,20 @@ datasets:
     description: Margin rate that is above or less than the base rate. This rate together with base rate
       will be the applicable interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin
+      - spread
   - name: NET_RT
     expression:
       sql: NET_RT
     label: Net Rate
     description: base rate + or minus margin rate is the net rate applied
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest rate
+      - final rate
   - name: TIERED_RATE_STRT_DT
     expression:
       sql: TIERED_RATE_STRT_DT
@@ -2814,12 +3144,18 @@ datasets:
     label: Minimum rate
     description: final rate applied should not go below this rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum rate
   - name: MAX_RT
     expression:
       sql: MAX_RT
     label: Maximum rate
     description: final rate applied should not go above this rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maximum rate
   - name: FLOOR_REF_RT
     expression:
       sql: FLOOR_REF_RT
@@ -2916,6 +3252,17 @@ datasets:
     label: absolute fixed
     description: absolute fixed
     datatype: String
+  description: 'Use this view for the interest terms of a loan: base rate, margin, net rate, minimum and
+    maximum rate, floor and cap, tier, validity dates, next reset date and amount band. One row for each
+    loan, product and interest condition number. It is not for the calculation summary by event (use LOAN_INTEREST_CALC_SUMMARY_VIEW)
+    and not for interest posted (use INTEREST_RECORD_VIEW).'
+  ai_context:
+    synonyms:
+    - loan interest terms
+    - interest rate details
+    - rate tiers
+    - floor and cap
+    - interest conditions
 - name: LOAN_INVOICE_SUMMARY_VIEW
   source: edl.loan_invoice_summary_view
   primary_key:
@@ -2996,18 +3343,28 @@ datasets:
     label: Total Invoice Amount
     description: Invoice Amount generated
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - invoice amount
+      - installment amount
   - name: PRINCIPAL_INVOICED
     expression:
       sql: PRINCIPAL_INVOICED
     label: Principal Amount Invoiced
     description: Principal portion of the invoice generated as demand for the customer to repay
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal due
   - name: INTEREST_INVOICED
     expression:
       sql: INTEREST_INVOICED
     label: Interest Amount Invoiced
     description: Interest portion of the invoice generated as demand for the customer to repay
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest due
   - name: CHARGE_INVOICED
     expression:
       sql: CHARGE_INVOICED
@@ -3056,6 +3413,16 @@ datasets:
     label: invoice status code
     description: Code id tto link system codes view to get the description of the value under column INVOICE_STATUS_VAL
     datatype: Decimal
+  description: 'Use this view for the invoices of a loan split into parts: invoice amount, principal,
+    interest, charge, tax, insurance and other charges invoiced, with generation date, due date and status.
+    One row for each loan, invoice number, invoice type, reference number and product. It is not for the
+    invoice dates, advance notice and early payment terms (use LOAN_INOVICE_VIEW).'
+  ai_context:
+    synonyms:
+    - invoice summary
+    - installment breakdown
+    - amount invoiced
+    - bill split
 - name: LOAN_LOC_BALANCE_VIEW
   source: edl.loan_loc_balance_view
   primary_key:
@@ -3117,18 +3484,29 @@ datasets:
     label: Gross Loan Debit Balance
     description: Gross loan outstanding balance of the account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total outstanding
+      - gross outstanding
   - name: PRIN_BALANC_AMT
     expression:
       sql: PRIN_BALANC_AMT
     label: Principal Loan Balance
     description: Principal outstanding loan balance amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal outstanding
+      - outstanding principal
   - name: PRIN_OVD_BALANCE_AMT
     expression:
       sql: PRIN_OVD_BALANCE_AMT
     label: Principal Overdue balance
     description: Principal overdue loan balance amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal overdue
   - name: INT_BALANCE_AMT
     expression:
       sql: INT_BALANCE_AMT
@@ -3177,6 +3555,9 @@ datasets:
     label: Interest Accrued
     description: Accrued interest amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - accrued interest
   - name: CURRENCY
     expression:
       sql: CURRENCY
@@ -3297,6 +3678,21 @@ datasets:
     label: Overdue balance of all balance components
     description: Overdue balance of all components of the accounts balances
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total arrears
+      - overdue amount
+  description: 'Use this view for the balances of a loan on a reporting date: gross balance, principal,
+    interest, penal, charge and insurance balances, overdue amounts and accrued interest. One row for
+    each loan, balance type, event and balance sequence. It is not for the loan terms or status (use LOAN_ACCOUNT_VIEW)
+    and not for the repayment schedule (use REPAYMENT_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - loan balance
+    - outstanding balance
+    - principal outstanding
+    - overdue amount
+    - arrears
 - name: LOAN_LOC_FOLLOWUP_DETAILS_VIEW
   source: edl.loan_loc_followup_details_view
   primary_key:
@@ -3354,6 +3750,9 @@ datasets:
     label: Overdue followup remarks
     description: Overdue followup remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OD_FOLLOWUP_EVENT_STATUS_VAL
     expression:
       sql: OD_FOLLOWUP_EVENT_STATUS_VAL
@@ -3390,6 +3789,10 @@ datasets:
     label: suit amount
     description: suit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - claim amount
+      - legal claim
   - name: SUIT_AMOUNT_CURRENCY
     expression:
       sql: SUIT_AMOUNT_CURRENCY
@@ -3402,6 +3805,16 @@ datasets:
     label: party id
     description: customer Number that uniquely identifies a customer in the bank.
     datatype: Integer
+  description: 'Use this view for the follow-up actions on overdue loans: event date, status, remarks
+    and suit details (reference number and amount). One row for each follow-up transaction (TXN_POS_NUM
+    and TXN_POS_TYP). It is not for the overdue amounts themselves (use LOAN_LOC_BALANCE_VIEW) and not
+    for the classification as non-performing (use NPA_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - overdue follow-up
+    - collection follow up
+    - recovery action
+    - legal suit
 - name: LOAN_LOC_PRIORITY_SECTOR_VIEW
   source: edl.loan_loc_priority_sector_view
   primary_key:
@@ -3464,6 +3877,9 @@ datasets:
     label: priority sector Value
     description: priority sector Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - priority sector
   - name: PRIORITY_SUB_CLASSIFICATION_1_CODE
     expression:
       sql: PRIORITY_SUB_CLASSIFICATION_1_CODE
@@ -3536,6 +3952,18 @@ datasets:
     label: Weaker Section Type Value
     description: Weaker Section Type Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - weaker section
+  description: 'Use this view for the priority sector classification of a loan: priority sector, classification
+    and sub classes, secured loan value, weaker section type and government scheme. One row for each loan
+    (POS_ID and POS_TYPE). It is not for the full loan contract (use LOAN_CONTRACT_VIEW).'
+  ai_context:
+    synonyms:
+    - priority sector
+    - priority sector lending
+    - weaker section
+    - government scheme loan
 - name: LOAN_MANDATE_VIEW
   source: edl.loan_mandate_view
   primary_key:
@@ -3601,6 +4029,9 @@ datasets:
     label: above Amount
     description: above Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - threshold amount
   - name: MANDATE_SG1
     expression:
       sql: MANDATE_SG1
@@ -3637,6 +4068,15 @@ datasets:
     label: Mandate Details
     description: Mandate Details
     datatype: String
+  description: 'Use this view for the signing rules on a loan: for a transaction type and an amount above
+    a threshold, which signatory groups must sign. One row for each loan and sequence id. It is not for
+    the account level mandate of a deposit account.'
+  ai_context:
+    synonyms:
+    - loan mandate
+    - signing rules
+    - signatory groups
+    - authorisation rules
 - name: LOAN_NOTES_MEMO_VIEW
   source: edl.loan_notes_memo_view
   primary_key:
@@ -3684,6 +4124,9 @@ datasets:
     label: Title
     description: Notes/memo Title
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOTES_MEMO_VALID_FROM
     expression:
       sql: NOTES_MEMO_VALID_FROM
@@ -3702,6 +4145,9 @@ datasets:
     label: Entered By
     description: Entered By
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NOTES_MEMO_STATUS_VAL
     expression:
       sql: NOTES_MEMO_STATUS_VAL
@@ -3720,6 +4166,18 @@ datasets:
     label: Notes memo description
     description: Notes memo description
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the notes and memos kept on a loan: title, description, who entered
+    it, valid from, valid till and status. One row for each loan and memo id. It is not for any amounts
+    or terms of the loan (use LOAN_CONTRACT_VIEW).'
+  ai_context:
+    synonyms:
+    - loan notes
+    - loan memo
+    - comments on loan
+    - loan remarks
 - name: LOAN_OFFSET_ACCOUNT_LINK_VIEW
   source: edl.loan_offset_account_link_view
   primary_key:
@@ -3776,6 +4234,9 @@ datasets:
     label: Offset account balance
     description: Offset account balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - offset balance
   - name: OFFSET_LINK_DATE
     expression:
       sql: OFFSET_LINK_DATE
@@ -3788,6 +4249,14 @@ datasets:
     label: link seq id
     description: link seq id
     datatype: Integer
+  description: 'Use this view for the offset account that is linked to a loan: account type, account reference,
+    its balance, the link date and the link sequence. One row for each loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL).
+    It is not for the balance of the loan itself (use LOAN_LOC_BALANCE_VIEW).'
+  ai_context:
+    synonyms:
+    - offset account
+    - linked savings account
+    - offset balance
 - name: LOAN_PREPAYMENT_VIEW
   source: edl.loan_prepayment_view
   fields:
@@ -3971,6 +4440,9 @@ datasets:
     label: tentative Transaction Date
     description: tentative Transaction Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - expected debit date
   - name: PRE_NOTCE_VALID_TILL
     expression:
       sql: PRE_NOTCE_VALID_TILL
@@ -3983,6 +4455,9 @@ datasets:
     label: amount
     description: amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - notice amount
   - name: PRE_NOTICE_STATUS
     expression:
       sql: PRE_NOTICE_STATUS
@@ -4001,6 +4476,15 @@ datasets:
     label: pre notice currency
     description: pre notice currency
     datatype: String
+  description: 'Use this view for the pre-notices sent for a loan: notice date, notice type, tentative
+    transaction date, valid till date, amount and status. One row for each loan, notice transaction id
+    and transaction pos type. It is not for the invoices of the loan (use LOAN_INOVICE_VIEW).'
+  ai_context:
+    synonyms:
+    - pre-notice
+    - advance notice
+    - debit notice
+    - notice before debit
 - name: LOAN_REFINANCE_VIEW
   source: edl.loan_refinance_view
   primary_key:
@@ -4055,6 +4539,12 @@ datasets:
     label: Borrower Name
     description: Borrower Name
     datatype: String
+    ai_context:
+      synonyms:
+      - borrower name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REFINANCE_PURPOSE
     expression:
       sql: REFINANCE_PURPOSE
@@ -4067,12 +4557,19 @@ datasets:
     label: O/S Principal
     description: Refinance amount Principal outstanding
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal outstanding
   - name: REFINANCE_CLOSURE_BALANCE
     expression:
       sql: REFINANCE_CLOSURE_BALANCE
     label: closure balance
     description: Refinance closure balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - closure balance
+      - payoff balance
   - name: REFINANCE_OVERDUE_STATUS_VAL
     expression:
       sql: REFINANCE_OVERDUE_STATUS_VAL
@@ -4133,6 +4630,15 @@ datasets:
     label: currency
     description: currency
     datatype: String
+  description: 'Use this view for the refinance of a loan: the refinanced account, borrower name, purpose,
+    outstanding principal, closure balance, overdue status, penalty and final charges. One row for each
+    loan, refinance account id and linked pos type. It is not for the loan terms (use LOAN_CONTRACT_VIEW).'
+  ai_context:
+    synonyms:
+    - refinance
+    - loan takeover
+    - refinanced loan
+    - loan replacement
 - name: LOAN_RESCHEDULE_VIEW
   source: edl.loan_reschedule_view
   primary_key:
@@ -4164,6 +4670,10 @@ datasets:
     label: Restructured Flag
     description: Restructured Flag
     datatype: String
+    ai_context:
+      synonyms:
+      - restructured
+      - is restructured
   - name: RESCHEDULE_DATE
     expression:
       sql: RESCHEDULE_DATE
@@ -4290,18 +4800,27 @@ datasets:
     label: CREATED_BY
     description: CREATED_BY
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MODIFIED_BY
     expression:
       sql: MODIFIED_BY
     label: MODIFIED_BY
     description: MODIFIED_BY
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: AUTHORISED_BY
     expression:
       sql: AUTHORISED_BY
     label: AUTHORISED_BY
     description: AUTHORISED_BY
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RESCHEDULE_ID
     expression:
       sql: RESCHEDULE_ID
@@ -4382,6 +4901,19 @@ datasets:
     label: number of installments
     description: number of installments
     datatype: Integer
+    ai_context:
+      synonyms:
+      - new number of installments
+  description: 'Use this view for the rescheduling of a loan: reschedule date, reason, version, new period,
+    interest rate, installment settings, holiday, number of installments and who created and authorised
+    it. One row for each loan and version number. It is not for the schedule of installments itself (use
+    REPAYMENT_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - reschedule
+    - restructure
+    - loan restructuring
+    - change of repayment plan
 - name: LOAN_SECURTIY_DEPOSIT_VIEW
   source: edl.loan_securtiy_deposit_view
   primary_key:
@@ -4448,6 +4980,9 @@ datasets:
     label: Amount
     description: Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - deposit amount
   - name: SD_STATUS_VAL
     expression:
       sql: SD_STATUS_VAL
@@ -4466,6 +5001,14 @@ datasets:
     label: sd currency
     description: Secured deposit currency code
     datatype: String
+  description: 'Use this view for the security deposits held against a loan: transaction reference, transaction
+    date, value date, amount, status and currency. One row for each loan, bank entity and deposit transaction
+    reference. It is not for collateral linked to the loan (use LINKED_COLLATERAL_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - security deposit
+    - margin deposit
+    - deposit held against loan
 - name: LOAN_SETTLEMENT_VIEW
   source: edl.loan_settlement_view
   primary_key:
@@ -4595,6 +5138,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VALID_TILL_DATE
     expression:
       sql: VALID_TILL_DATE
@@ -4607,6 +5153,9 @@ datasets:
     label: Settlement Account (Within Bank)
     description: Settlement Account (Within Bank)
     datatype: String
+    ai_context:
+      synonyms:
+      - settlement account
   - name: PAYMENT_METHOD_VAL
     expression:
       sql: PAYMENT_METHOD_VAL
@@ -4663,6 +5212,9 @@ datasets:
     label: Bank Name
     description: Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - settlement bank
   - name: ACCOUNT_NUMBER
     expression:
       sql: ACCOUNT_NUMBER
@@ -4681,6 +5233,19 @@ datasets:
     label: External Account Reference
     description: External Account Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - other bank account
+  description: 'Use this view for the settlement instructions of a loan: where payments are made or received,
+    by level, purpose, payment type and currency, with priority order, validity dates and the settlement
+    account (inside the bank or external). One row for each loan and a long key of level, purpose, payment
+    type, currency, valid from and account. It is not for the repayments made (use REPAYMENT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - settlement instructions
+    - repayment account
+    - payout account
+    - settlement account
 - name: LOAN_SUBSIDY_VIEW
   source: edl.loan_subsidy_view
   primary_key:
@@ -4771,6 +5336,9 @@ datasets:
     label: Subsidy %
     description: Subsidy %
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - subsidy percent
   - name: SUBSIDY_BY_AMOUNT
     expression:
       sql: SUBSIDY_BY_AMOUNT
@@ -4789,6 +5357,18 @@ datasets:
     label: Total Subsidy
     description: Total Subsidy
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total subsidy amount
+  description: 'Use this view for the subsidy given on a loan: program, component type, subsidy type,
+    percentage, amount and total subsidy. One row for each loan, bank entity and subsidy sequence id.
+    It is not for the government scheme or priority sector class (use LOAN_LOC_PRIORITY_SECTOR_VIEW).'
+  ai_context:
+    synonyms:
+    - loan subsidy
+    - interest subsidy
+    - government subsidy
+    - subsidy amount
 - name: LOAN_SYNDCTN_PRTCPNTS_VIEW
   source: edl.loan_syndctn_prtcpnts_view
   primary_key:
@@ -4807,6 +5387,9 @@ datasets:
     label: lead bank
     description: lead bank
     datatype: Integer
+    ai_context:
+      synonyms:
+      - lead arranger
   - name: LOAN_POS_ID
     expression:
       sql: LOAN_POS_ID
@@ -4839,12 +5422,25 @@ datasets:
     label: percent share
     description: percent share
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - share of loan
+      - participation percent
   - name: PRCPT_SEQ_NUM
     expression:
       sql: PRCPT_SEQ_NUM
     label: Participation sequency number
     description: Participation sequency number
     datatype: Integer
+  description: 'Use this view for the banks that take part in a syndicated loan: bank name, whether it
+    is the lead bank, party id, share in percent and participation sequence. One row is meant for each
+    loan and participant. It is not for the loan terms or the syndication flag (use LOAN_CONTRACT_VIEW).'
+  ai_context:
+    synonyms:
+    - syndication
+    - syndicated loan participants
+    - participating banks
+    - bank share
 - name: LOAN_WRITE_OFF_DETAILS_VIEW
   source: edl.loan_write_off_details_view
   primary_key:
@@ -4940,6 +5536,9 @@ datasets:
     label: closed by
     description: closed by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CLOSURE_REASON_VAL
     expression:
       sql: CLOSURE_REASON_VAL
@@ -4970,6 +5569,9 @@ datasets:
     label: closure remarks
     description: closure remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PARTIAL_WRITE_OFF
     expression:
       sql: PARTIAL_WRITE_OFF
@@ -4982,6 +5584,9 @@ datasets:
     label: Principal write off amount
     description: Principal write off amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal written off
   - name: INSURANCE_WRITE_OFF_AMOUNT
     expression:
       sql: INSURANCE_WRITE_OFF_AMOUNT
@@ -5024,6 +5629,10 @@ datasets:
     label: write off amount
     description: write off amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount written off
+      - total write off
   - name: ECL_PROVISION_AMOUNT
     expression:
       sql: ECL_PROVISION_AMOUNT
@@ -5042,6 +5651,19 @@ datasets:
     label: approved by
     description: approved by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for the write off of a loan: write off date, status, full or partial write
+    off, amounts written off by principal, interest, penal, charge and insurance, ECL provision and approval.
+    One row for each loan, sequence id and transaction pos number. It is not for the classification as
+    non-performing (use NPA_DETAILS_VIEW) and not for early settlement (use LOAN_EARLY_SETTLEMENT_VIEW).'
+  ai_context:
+    synonyms:
+    - write off
+    - written off loans
+    - bad debt write off
+    - loan charge off
 - name: NPA_DETAILS_HISTORY_VIEW
   source: edl.npa_details_history_view
   primary_key:
@@ -5099,12 +5721,19 @@ datasets:
     label: NPA classification date
     description: NPA classification date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of downgrade
   - name: CLASSIFICATION_CURR_STATUS_VAL
     expression:
       sql: CLASSIFICATION_CURR_STATUS_VAL
     label: classification current status Value
     description: classification current status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - new classification
+      - current class
   - name: CLASSIFICATION_CURR_STATUS_CODE
     expression:
       sql: CLASSIFICATION_CURR_STATUS_CODE
@@ -5117,6 +5746,10 @@ datasets:
     label: Classification previous status Value
     description: Classification previous status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - old classification
+      - previous class
   - name: CLASSIFICATION_PREV_STATUS_CODE
     expression:
       sql: CLASSIFICATION_PREV_STATUS_CODE
@@ -5129,6 +5762,9 @@ datasets:
     label: NPA Remarks
     description: NPA Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NPA_FLAG_AUTO_MANUAL
     expression:
       sql: NPA_FLAG_AUTO_MANUAL
@@ -5177,6 +5813,16 @@ datasets:
     label: Overdue Date
     description: Overdue Date
     datatype: DateTime
+  description: 'Use this view for the history of non-performing (NPA) classifications of a loan: date,
+    current and previous status, event, reason, auto or manual flag, customer level flag, installment
+    due date and overdue date. One row for each loan and classification id. It is not for the present
+    NPA status with provision amounts (use NPA_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - NPA history
+    - classification history
+    - asset classification changes
+    - bad loan history
 - name: NPA_DETAILS_VIEW
   source: edl.npa_details_view
   primary_key:
@@ -5224,6 +5870,10 @@ datasets:
     label: NPA flag
     description: indicating the account as standard, sub-standard or doubtful
     datatype: Integer
+    ai_context:
+      synonyms:
+      - NPA status
+      - asset class
   - name: ARREARS_STRT_DATE
     expression:
       sql: ARREARS_STRT_DATE
@@ -5268,6 +5918,10 @@ datasets:
     label: Provision Amaount
     description: Provision Amaount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - provision
+      - loan loss provision
   - name: INSTRUMNET_VAL
     expression:
       sql: INSTRUMNET_VAL
@@ -5298,6 +5952,9 @@ datasets:
     label: ELC provision amount
     description: ELC provision amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - ECL provision
   - name: ELC_PROVISION_SOURCE_VAL
     expression:
       sql: ELC_PROVISION_SOURCE_VAL
@@ -5328,6 +5985,10 @@ datasets:
     label: Past due date
     description: Past due date
     datatype: String
+    ai_context:
+      synonyms:
+      - days past due
+      - DPD
   - name: CURRENT_OVERDUE_STATUS_VAL
     expression:
       sql: CURRENT_OVERDUE_STATUS_VAL
@@ -5376,6 +6037,17 @@ datasets:
     label: Over limit start date
     description: Date of overdrawn the limit
     datatype: DateTime
+  description: 'Use this view for the present non-performing (NPA) status of a loan account: NPA flag,
+    arrears and overdue start dates, mark date, provision amounts, past due days and overdue status of
+    the account and the customer. One row for each account, account type and sub account. It is not for
+    the history of class changes (use NPA_DETAILS_HISTORY_VIEW) and not for write offs (use LOAN_WRITE_OFF_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - NPA
+    - non performing asset
+    - bad loan
+    - provision
+    - past due
 - name: PARENT_LIMIT_DETAILS_VIEW
   source: edl.parent_limit_details_view
   primary_key:
@@ -5465,12 +6137,20 @@ datasets:
     label: Utilized limit amount
     description: Utilized portion of the limit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit used
+      - utilized limit
   - name: UN_UTLZD_LIMIT_AMT
     expression:
       sql: UN_UTLZD_LIMIT_AMT
     label: Un-utilized limit amount
     description: Un-utilized portion of the limit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit available
+      - unused limit
   - name: LIMIT_STRT_DATE
     expression:
       sql: LIMIT_STRT_DATE
@@ -5483,6 +6163,9 @@ datasets:
     label: Limit expiry date
     description: limit expire date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - limit expiry
   - name: LIMIT_NEXT_REV_DATE
     expression:
       sql: LIMIT_NEXT_REV_DATE
@@ -5519,6 +6202,16 @@ datasets:
     label: Nature of the limit Code
     description: Code id to link system codes view to get the description for values under column NTRE_OF_LMT_VAL
     datatype: Decimal
+  description: 'Use this view for the limit that a loan is drawn under: limit reference, type, facility
+    keyword, nature, purpose, utilized and unutilized amounts, start, expiry and next review dates. One
+    row for each loan and limit reference. It is not for the loan account itself (use LOAN_ACCOUNT_VIEW).'
+  ai_context:
+    synonyms:
+    - parent limit
+    - credit limit
+    - facility limit
+    - sanctioned limit
+    - limit utilization
 - name: PDC_DETAILS_VIEW
   source: edl.pdc_details_view
   primary_key:
@@ -5565,6 +6258,9 @@ datasets:
     label: PDC no
     description: post dated cheque no
     datatype: Integer
+    ai_context:
+      synonyms:
+      - cheque number
   - name: PDC_DATE
     expression:
       sql: PDC_DATE
@@ -5577,6 +6273,9 @@ datasets:
     label: PDC amount
     description: Post dated cheque amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cheque amount
   - name: PDC_DRWEE_BNK_NM
     expression:
       sql: PDC_DRWEE_BNK_NM
@@ -5589,6 +6288,9 @@ datasets:
     label: PDC cheque Draweee bank account number
     description: PDC cheque drawee bank account no of the customer
     datatype: Integer
+    ai_context:
+      synonyms:
+      - cheque account number
   - name: PDC_PRESENT_DATE
     expression:
       sql: PDC_PRESENT_DATE
@@ -5613,6 +6315,15 @@ datasets:
     label: PDC status Code
     description: Code id to link system codes view to get the description for values under column PDC_STATUS_VAL
     datatype: Integer
+  description: 'Use this view for the post dated cheques (PDC) held for a loan: cheque number, date, amount,
+    drawee bank, drawee account, installment date, presentation date and status. One row for each loan
+    and PDC sequence number. It is not for the repayments actually made (use REPAYMENT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - post dated cheques
+    - PDC
+    - cheques for installments
+    - future dated cheques
 - name: REPAYMENT_DETAILS_VIEW
   source: edl.repayment_details_view
   primary_key:
@@ -5671,6 +6382,10 @@ datasets:
     label: REPAYMENT INSTALLMENT AMOUNT
     description: REPAYMENT INSTALLMENT AMOUNT
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - installment amount
+      - EMI
   - name: PRIN_DUE_AMOUNT
     expression:
       sql: PRIN_DUE_AMOUNT
@@ -5683,6 +6398,10 @@ datasets:
     label: PRINCIPAL PAID AMOUNT
     description: PRINCIPAL PAID AMOUNT
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal paid
+      - principal repaid
   - name: INT_DUE_AMOUNT
     expression:
       sql: INT_DUE_AMOUNT
@@ -5695,6 +6414,9 @@ datasets:
     label: INTEREST PAID AMOUNT
     description: INTEREST PAID AMOUNT
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest paid
   - name: PENAL_INT_DUE_AMOUNT
     expression:
       sql: PENAL_INT_DUE_AMOUNT
@@ -5779,6 +6501,21 @@ datasets:
     label: TRANSACTION DESCRIPTION
     description: TRANSACTION DESCRIPTION
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
+  description: 'Use this view for how a repayment was split across a loan: installment amount, principal,
+    interest, penal interest, insurance and charges, each with the amount due and the amount paid, plus
+    due, paid, transaction and value dates. One row for each loan, repayment event and repayment id. It
+    is not for the repayment transaction itself with status and payment mode (use REPAYMENT_MASTER_VIEW)
+    and not for the future schedule (use REPAYMENT_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - repayment details
+    - installment payment split
+    - amount paid
+    - principal paid
+    - interest paid
 - name: REPAYMENT_MASTER_VIEW
   source: edl.repayment_master_view
   primary_key:
@@ -5830,6 +6567,9 @@ datasets:
     label: Repay Date
     description: Repay Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - payment date
   - name: TRANSACTION_DATE
     expression:
       sql: TRANSACTION_DATE
@@ -5842,6 +6582,10 @@ datasets:
     label: Repayment Amount
     description: Repayment Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount repaid
+      - payment amount
   - name: REPAY_CURRENCY
     expression:
       sql: REPAY_CURRENCY
@@ -5985,6 +6729,10 @@ datasets:
     label: Advance Amount
     description: Amount repaid in advance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - prepayment amount
+      - advance payment
   - name: ADVNC_STRT_DT
     expression:
       sql: ADVNC_STRT_DT
@@ -6003,6 +6751,17 @@ datasets:
     label: Repayment method
     description: selecte drepayment method
     datatype: String
+  description: 'Use this view for the repayment transactions of a loan: repayment date, transaction date,
+    amount, currency, status, payment mode, repayment account, branch and advance repayment details. One
+    row for each loan and repayment event (EVENT_ID). It is not for the split of a repayment into principal,
+    interest and charges (use REPAYMENT_DETAILS_VIEW) and not for the planned installments (use REPAYMENT_SCHEDULE_VIEW).'
+  ai_context:
+    synonyms:
+    - repayments
+    - loan payments
+    - payments received
+    - repayment transactions
+    - advance repayment
 - name: REPAYMENT_SCHEDULE_VIEW
   source: edl.repayment_schedule_view
   primary_key:
@@ -6063,6 +6822,10 @@ datasets:
     label: Repayment Instalment date
     description: date of the loan repayment installment as per the schedule generated
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - installment date
+      - due date
   - name: PRJCTD_INTRST_DUE_AMT
     expression:
       sql: PRJCTD_INTRST_DUE_AMT
@@ -6099,24 +6862,37 @@ datasets:
     label: Repayment Instalment Amount
     description: scheduled repayment instalment amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - installment amount
+      - EMI
   - name: PRIN_DUE_AMT
     expression:
       sql: PRIN_DUE_AMT
     label: Principle due amount
     description: principal portion of the instalment
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal due
   - name: PRIN_PAID_AMT
     expression:
       sql: PRIN_PAID_AMT
     label: Principle paid amount
     description: principal portion of the instalment which is paid
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - principal paid
   - name: INT_DUE
     expression:
       sql: INT_DUE
     label: Interest due
     description: interest portion of the instalment as per the schedule generated
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest due
   - name: INT_PAID
     expression:
       sql: INT_PAID
@@ -6219,6 +6995,17 @@ datasets:
     label: Reschedule id
     description: Reschedule id
     datatype: Integer
+  description: 'Use this view for the installment schedule of a loan: installment date, original due date,
+    installment amount, principal, interest, penal interest and charges due and paid, projected and expected
+    amounts and the installment status. One row for each loan, repayment id and event. It is not for the
+    repayments received as transactions (use REPAYMENT_MASTER_VIEW).'
+  ai_context:
+    synonyms:
+    - repayment schedule
+    - installment schedule
+    - amortization schedule
+    - EMI schedule
+    - due installments
 - name: ROLLOVER_INSTRUCTION_DTL_VIEW
   source: edl.rollover_instruction_dtl_view
   fields:

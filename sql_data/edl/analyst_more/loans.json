@@ -1,0 +1,511 @@
+{
+  "APPLICATION_DETAILS_VIEW": {
+    "use_when": "Use this view for the loan application behind a loan account: application number, sanction date, amount requested, margin, installment type, moratorium, channel and purpose. One row for each loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL). It is not for the loan account itself, its status or its balances (use LOAN_ACCOUNT_VIEW).",
+    "synonyms": ["loan application", "application details", "loan request", "amount applied for"],
+    "fields": {
+      "LOAN_AMT_REQUESTED": {"synonyms": ["amount applied", "requested amount"]},
+      "MRGN_PERCENT": {"synonyms": ["margin percent", "own contribution"]},
+      "MORATORIUM": {"synonyms": ["repayment holiday"]},
+      "PURPOSE_VAL": {"synonyms": ["loan purpose"]}
+    },
+    "notes_for_analyst": [
+      "The loan purpose and the installment type are given only as numbers with a few sample values; the full list is in the system codes view, which is not in this input.",
+      "LOAN_SNCT_DATE here and the sanction dates in LOAN_ACCOUNT_VIEW and LOAN_CONTRACT_VIEW may differ; an analyst must say which one to trust."
+    ]
+  },
+  "INTEREST_RECORD_VIEW": {
+    "use_when": "Use this view for the interest posted on a loan account on a value date: total interest, penal interest, debit interest and credit interest. One row for each account, sub account and value date. It is not for the interest rate terms of a loan (use LOAN_INTEREST_DETAILS_VIEW) and not for the calculation summary by interest condition (use LOAN_INTEREST_CALC_SUMMARY_VIEW).",
+    "synonyms": ["interest record", "interest posted", "interest charged", "penal interest posted"],
+    "fields": {
+      "TOTAL_INTEREST_AMOUNT": {"synonyms": ["total interest"]},
+      "TOTAL_PENAL_INTEREST": {"synonyms": ["penalty interest"]}
+    },
+    "notes_for_analyst": [
+      "The key has ACNT_POS_ID and SUB_ACNT_ID but no LOAN_REF, so the link to the loan is through ACCOUNT_VIEW; the input does not show a direct join to LOAN_ACCOUNT_VIEW.",
+      "TXN_POS_ID is in the view but not in the key, so more than one transaction on one value date may give rows that look the same on the key."
+    ]
+  },
+  "LINKED_COLLATERAL_DETAILS_VIEW": {
+    "use_when": "Use this view for the collateral that is linked to a loan: collateral number, name, type, group, status and the values (collateral value, bank valuation, initial and current linked value). One row for each loan, collateral number and collateral link id. It is not for the loan account itself (use LOAN_ACCOUNT_VIEW).",
+    "synonyms": ["loan collateral", "security for loan", "linked collateral", "collateral value", "pledged asset"],
+    "fields": {
+      "COLLATERAL_NM": {"synonyms": ["collateral name"]},
+      "CURRENT_LINKED_VALUE": {"synonyms": ["current collateral value"]},
+      "BANK_VALUATION": {"synonyms": ["valuation by bank"]},
+      "COLLATERAL_PRMRY_FLG": {"synonyms": ["primary security"]}
+    },
+    "notes_for_analyst": [
+      "There are four value columns (COLLATERAL_LNKD_VAL, CURRENT_LINKED_VALUE, INITIAL_LINKED_VALUE, COLLATERAL_VALUE) and the input does not say how they differ.",
+      "The view has a collateral status but no valid-till date; a default filter on COLLATERAL_STATUS_VAL is possible and an analyst must decide.",
+      "COLLATERAL_LNKD_TO is described as the loan account number the collateral is linked to; it looks the same as LOAN_REF."
+    ]
+  },
+  "LOAN_ACCOUNT_VIEW": {
+    "use_when": "Use this view for the main facts of a loan account: customer, product, branch, status, overdue status, interest rates, next due date, disbursed and undrawn amounts, and the opening, maturity and closing dates. One row for each loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL). It is not for the full contract terms (use LOAN_CONTRACT_VIEW), not for balances (use LOAN_LOC_BALANCE_VIEW) and not for the list of holders (use LOAN_HOLDER_VIEW).",
+    "synonyms": ["loan account", "loan master", "loan", "borrowing account", "credit facility account"],
+    "fields": {
+      "PARTY_NAME": {"pii": true, "synonyms": ["customer name", "borrower name"]},
+      "ACCOUNT_NAME": {"pii": true},
+      "TOTAL_DISBURSED_AMT": {"synonyms": ["amount disbursed", "amount drawn"]},
+      "TOTAL_UNDRAWN_AMT": {"synonyms": ["undrawn amount", "amount not yet drawn"]},
+      "NEXT_DUE_DT": {"synonyms": ["next due date", "next installment date"]},
+      "NET_DEBIT_RATE": {"synonyms": ["interest rate", "lending rate"]},
+      "ACNT_STAT_VAL": {"synonyms": ["loan status", "account status"]}
+    },
+    "notes_for_analyst": [
+      "The view has CLOSED_DATE and an account status but no default filter; to get only open loans a filter on ACNT_STAT_VAL or on CLOSED_DATE is needed and an analyst must decide.",
+      "The view holds no principal outstanding amount; for balances use LOAN_LOC_BALANCE_VIEW.",
+      "EIR1_RATE and EIR2_RATE both have a start date; the input does not say which one is in force."
+    ]
+  },
+  "LOAN_CONTRACT_VIEW": {
+    "use_when": "Use this view for the full contract terms of a loan: product, limit, sanction and approval, amount applied and approved, repayment settings, moratorium, rollover, priority sector, syndication and government scheme. One row for each loan account together with its product and sub account. It is not for the short account summary with status and rates (use LOAN_ACCOUNT_VIEW) and not for the limit amounts alone (use PARENT_LIMIT_DETAILS_VIEW).",
+    "synonyms": ["loan contract", "loan terms", "loan agreement", "loan details", "facility terms"],
+    "fields": {
+      "ACCOUNT_NAME": {"pii": true},
+      "APPROVED_BY": {"pii": true},
+      "SANCTIONED_BY": {"pii": true},
+      "LOAN_AMOUNT_APPROVED": {"synonyms": ["sanctioned amount", "approved amount"]},
+      "LOAN_AMOUNT_APPLIED": {"synonyms": ["amount applied for", "requested amount"]},
+      "TOTAL_REPAY_AMT": {"synonyms": ["total amount payable"]},
+      "NEXT_INSTALLMENT_AMOUNT": {"synonyms": ["next installment"]},
+      "MATURITY_DATE": {"synonyms": ["end date", "final due date"]}
+    },
+    "notes_for_analyst": [
+      "The view is very wide and has similar pairs: SNCTION_DATE and CREDIT_STRT_DT, STATUS_VAL and LN_STATUS_VAL, SANCTIONED_BY and APPROVED_BY, REPAY_TYPE_VAL and REP_TYPE_VAL, REPAY_DAY and REP_FRQ_VAL. The input does not say how each pair differs.",
+      "The key holds six columns, including PRODUCT_ID and ACNT_POS_ID, so check for more than one row for one loan before joining on LOAN_POS_ID alone.",
+      "SANCTIONED_BY and APPROVED_BY may hold user ids and not names; marked as personal data to be safe, an analyst must confirm."
+    ]
+  },
+  "LOAN_DISBURSEMENT_LIST_VIEW": {
+    "use_when": "Use this view for the list of disbursement transactions of loans: branch, value date, transaction date, disbursed amount, request status, business status and reversal indicator. One row for each transaction (TXN_POS_ID and TXN_POS_TYP). It is not for the planned disbursement schedule of a loan (use LOAN_DISBURSEMENT_SCHEDULE_VIEW).",
+    "synonyms": ["disbursement transactions", "loan payouts", "amounts released", "disbursement list"],
+    "fields": {
+      "DISBURSED_AMOUNT": {"synonyms": ["amount disbursed", "payout amount"]},
+      "DISBURSEMENT_VALUE_DATE": {"synonyms": ["disbursement date"]}
+    },
+    "notes_for_analyst": [
+      "Reversed disbursements are marked by REVERSAL_INDICATOR (1 = yes, 2 = no); a default filter to leave them out is possible and an analyst must decide.",
+      "The view has LOAN_REF but no LOAN_POS_ID, and the input lists no join to another view; the link to LOAN_ACCOUNT_VIEW is through LOAN_REF.",
+      "TRANSACTION_ID and TXN_POS_ID both look like a transaction reference; the input does not say how they differ."
+    ]
+  },
+  "LOAN_DISBURSEMENT_SCHEDULE_VIEW": {
+    "use_when": "Use this view for the planned and actual disbursements of a loan: type, scheduled from and to dates, frequency, status, actual date and amounts. One row for each loan and disbursement number (DISB_NUM). It is not for the list of disbursement transactions with reversal marks (use LOAN_DISBURSEMENT_LIST_VIEW).",
+    "synonyms": ["disbursement schedule", "drawdown plan", "tranche schedule", "planned disbursements"],
+    "fields": {
+      "AMT_OF_ACTL_DSB": {"synonyms": ["actual amount disbursed"]},
+      "DISBURSED_AMT": {"synonyms": ["amount disbursed"]},
+      "LOAN_AMOUNT": {"synonyms": ["loan amount"]}
+    },
+    "notes_for_analyst": [
+      "TOTAL_DISBURSED_AMT, DISBURSED_AMT and AMT_OF_ACTL_DSB all look like disbursed amounts; the input does not say which is for one disbursement and which is the total for the loan.",
+      "The description of DISB_TYPE_VAL says purpose code of the loan, which looks like a copy error.",
+      "MODE_OF_PAYMENT_VAL is described as mode of repayment, which is odd in a disbursement view."
+    ]
+  },
+  "LOAN_EARLY_SETTLEMENT_VIEW": {
+    "use_when": "Use this view for the early settlement or early closure of a loan: capture date, settlement date, closure date, projected maturity amount, net payable amount, net charges, reason and the transactions behind it. One row for each loan, event, transaction and sequence. It is not for the loan account and its status (use LOAN_ACCOUNT_VIEW) and not for write offs (use LOAN_WRITE_OFF_DETAILS_VIEW).",
+    "synonyms": ["early settlement", "pre-closure", "foreclosure", "early payoff", "loan closure"],
+    "fields": {
+      "REMARKS": {"pii": true},
+      "CLOSURE_INITIATED_BY": {"pii": true},
+      "NET_PAYABLE_AMOUNT": {"synonyms": ["settlement amount", "payoff amount"]},
+      "NET_CHARGES": {"synonyms": ["early settlement charges", "foreclosure charges"]},
+      "REASON_VAL": {"synonyms": ["settlement reason"]}
+    },
+    "notes_for_analyst": [
+      "The key has six columns, so one settlement can give many rows (one for each transaction); an analyst must decide how to count settlements.",
+      "SEQUENCY_ID and SEQ_ID, LOAN_ACCOUNT_NUMBER and LOAN_REF, and TXN_POS_NUM and TRANSACTION_POS_ID look like duplicates; the input does not say how they differ.",
+      "STATUS_VAL and BUSINES_STATUS_VAL give no value list in the input."
+    ]
+  },
+  "LOAN_FREEZE_DETAILS_VIEW": {
+    "use_when": "Use this view for freezes placed on a loan account: freeze reference, type, date, valid from, valid till, cancellation date and status. One row for each loan, freeze reference and transaction type. It is not for the loan account and its status (use LOAN_ACCOUNT_VIEW).",
+    "synonyms": ["loan freeze", "account freeze", "block on loan", "stop on loan"],
+    "fields": {
+      "FREEZE_TYPE_VAL": {"synonyms": ["freeze type"]},
+      "VALID_TILL": {"synonyms": ["freeze end date"]}
+    },
+    "notes_for_analyst": [
+      "To get freezes that are in force, a filter on VALID_FROM, VALID_TILL, CANCELLATION_DATE or STATUS_VAL is probably needed; an analyst must decide.",
+      "The column named DATE has no description beyond its name; it is probably the date the freeze was entered."
+    ]
+  },
+  "LOAN_HOLDER_VIEW": {
+    "use_when": "Use this view for the customers who hold a loan: borrower, relationship type, holding percent, holding amount, ownership and the dates the relationship is valid. One row for each loan and relationship id (RLTN_ID). It is not for the loan terms (use LOAN_CONTRACT_VIEW) and not for the loan status (use LOAN_ACCOUNT_VIEW).",
+    "synonyms": ["loan holders", "borrowers", "co-borrowers", "joint holders", "loan relationship"],
+    "fields": {
+      "PARTY_NAME": {"pii": true, "synonyms": ["borrower name", "customer name"]},
+      "HLDING_PERCENT": {"synonyms": ["share of loan", "holding percent"]},
+      "RLTN_TYPE_VAL": {"synonyms": ["relationship type", "holder type"]}
+    },
+    "notes_for_analyst": [
+      "The view has RLTN_VALID_FROM, RLTN_VALID_TILL and STATUS_VAL; a default filter to keep only current holders is possible and an analyst must decide.",
+      "PARTY_ID and RELATED_PARTY_ID are both customer numbers; the input does not say which one is the holder."
+    ]
+  },
+  "LOAN_INDEX_LINKED_DETAILS_VIEW": {
+    "use_when": "Use this view for the index linkage of a loan: whether the loan is index linked, the start date, the base rate with its value date, and whether principal and interest are linked. One row for each loan account. It is not for the interest rate terms of the loan (use LOAN_INTEREST_DETAILS_VIEW).",
+    "synonyms": ["index linked loan", "indexation", "linked loan", "index base rate"],
+    "fields": {
+      "INDEX_BASE_RT": {"synonyms": ["base index rate"]}
+    },
+    "notes_for_analyst": [
+      "The input gives almost no description for INDEX_LINKED, PRIN_LINKAGE and INTEREST_LINKED, so the purpose of this view is partly a guess from its name.",
+      "The view probably holds rows only for loans that are index linked; an analyst must confirm."
+    ]
+  },
+  "LOAN_INOVICE_VIEW": {
+    "use_when": "Use this view for the invoices raised on a loan: invoice type, advance notice date, generation date, repayment due date, amount and status. One row for each loan, invoice type, reference number, product and invoice number. It is not for the split of an invoice into principal, interest and charges (use LOAN_INVOICE_SUMMARY_VIEW).",
+    "synonyms": ["loan invoice", "installment invoice", "repayment advice", "bill for loan"],
+    "fields": {
+      "INVOICE_AMOUNT": {"synonyms": ["amount invoiced", "bill amount"]},
+      "REPY_DUE_DATE": {"synonyms": ["due date"]}
+    },
+    "notes_for_analyst": [
+      "The view name is spelled INOVICE in the input; it is probably a typo of INVOICE and the name must be kept as given.",
+      "INVOICE_NUMBER and INVOICE_NUM both look like an invoice number, and both are in the view; the input does not say how they differ.",
+      "REF_NUM_1 is described as account number and is in the key together with LOAN_POS_ID."
+    ]
+  },
+  "LOAN_INSURANCE_DETAILS_VIEW": {
+    "use_when": "Use this view for the insurance policies tied to a loan: insurance type, company, policy number, cover amount, cover start and end dates, premium and frequency. One row for each loan and insurance record (sequence, pos number and pos type). It is not for the insurance amounts billed on an invoice (use LOAN_INVOICE_SUMMARY_VIEW).",
+    "synonyms": ["loan insurance", "insurance policy", "insurance cover", "premium on loan"],
+    "fields": {
+      "INS_PLCY_NUMBER": {"synonyms": ["policy number"]},
+      "INS_COVR_AMT": {"synonyms": ["sum assured", "cover amount"]},
+      "INS_PREM_AMT": {"synonyms": ["premium"]}
+    },
+    "notes_for_analyst": [
+      "A default filter on INS_COVR_END_DATE is possible to keep only policies still in force; an analyst must decide.",
+      "The view holds no name of the insured person; the policy number may still link to a person, an analyst must decide if it is sensitive."
+    ]
+  },
+  "LOAN_INTEREST_CALC_SUMMARY_VIEW": {
+    "use_when": "Use this view for the interest calculation set up of a loan by interest condition and amount band: reference rate, margin, current net rate, calculation basis, practice and repayment frequency. One row for each loan, event, interest condition number and amount-from value. It is not for the interest amounts posted (use INTEREST_RECORD_VIEW) and not for the rate limits and tiers (use LOAN_INTEREST_DETAILS_VIEW).",
+    "synonyms": ["interest calculation", "rate summary", "reference rate and margin", "current interest rate"],
+    "fields": {
+      "REFERENCE_RATE": {"synonyms": ["base rate", "benchmark rate"]},
+      "INTRST_MARGIN": {"synonyms": ["spread", "margin"]},
+      "CURRENT_NET_RATE": {"synonyms": ["interest rate", "applied rate"]}
+    },
+    "notes_for_analyst": [
+      "There is one row for each event, so old events may be in the view; a filter to keep the latest event is probably needed and an analyst must decide.",
+      "This view and LOAN_INTEREST_DETAILS_VIEW both hold reference rate, margin and net rate; the input does not say which is the better source."
+    ]
+  },
+  "LOAN_INTEREST_DETAILS_VIEW": {
+    "use_when": "Use this view for the interest terms of a loan: base rate, margin, net rate, minimum and maximum rate, floor and cap, tier, validity dates, next reset date and amount band. One row for each loan, product and interest condition number. It is not for the calculation summary by event (use LOAN_INTEREST_CALC_SUMMARY_VIEW) and not for interest posted (use INTEREST_RECORD_VIEW).",
+    "synonyms": ["loan interest terms", "interest rate details", "rate tiers", "floor and cap", "interest conditions"],
+    "fields": {
+      "INT_BAS_RT": {"synonyms": ["base rate"]},
+      "MRGN_RT": {"synonyms": ["margin", "spread"]},
+      "NET_RT": {"synonyms": ["interest rate", "final rate"]},
+      "MIN_RT": {"synonyms": ["minimum rate"]},
+      "MAX_RT": {"synonyms": ["maximum rate"]}
+    },
+    "notes_for_analyst": [
+      "FLOOR_REF_RT is described as similar to minimum rate and CAP_REF_RT as the maximum rate; the input does not say how they differ from MIN_RT and MAX_RT.",
+      "The view has INT_RT_VALID_FROM and tier dates but no plain valid-till date; an analyst must decide how to keep only the rate in force.",
+      "Tier rows exist (TIER_NO, AMOUNT_FROM, AMOUNT_TO), so one loan can have many rows."
+    ]
+  },
+  "LOAN_INVOICE_SUMMARY_VIEW": {
+    "use_when": "Use this view for the invoices of a loan split into parts: invoice amount, principal, interest, charge, tax, insurance and other charges invoiced, with generation date, due date and status. One row for each loan, invoice number, invoice type, reference number and product. It is not for the invoice dates, advance notice and early payment terms (use LOAN_INOVICE_VIEW).",
+    "synonyms": ["invoice summary", "installment breakdown", "amount invoiced", "bill split"],
+    "fields": {
+      "INVOICE_AMT": {"synonyms": ["invoice amount", "installment amount"]},
+      "PRINCIPAL_INVOICED": {"synonyms": ["principal due"]},
+      "INTEREST_INVOICED": {"synonyms": ["interest due"]}
+    },
+    "notes_for_analyst": [
+      "INVOICE_NUM is the internal reference and INVOICE_REF is the number generated for the customer; the input gives no value lists for INVOICE_STATUS_VAL.",
+      "The view holds invoiced amounts but not paid amounts; for paid amounts see REPAYMENT_DETAILS_VIEW or REPAYMENT_SCHEDULE_VIEW."
+    ]
+  },
+  "LOAN_LOC_BALANCE_VIEW": {
+    "use_when": "Use this view for the balances of a loan on a reporting date: gross balance, principal, interest, penal, charge and insurance balances, overdue amounts and accrued interest. One row for each loan, balance type, event and balance sequence. It is not for the loan terms or status (use LOAN_ACCOUNT_VIEW) and not for the repayment schedule (use REPAYMENT_SCHEDULE_VIEW).",
+    "synonyms": ["loan balance", "outstanding balance", "principal outstanding", "overdue amount", "arrears"],
+    "fields": {
+      "PRIN_BALANC_AMT": {"synonyms": ["principal outstanding", "outstanding principal"]},
+      "GROSS_LOAN_BALANCE": {"synonyms": ["total outstanding", "gross outstanding"]},
+      "TOTAL_OVERDUE": {"synonyms": ["total arrears", "overdue amount"]},
+      "PRIN_OVD_BALANCE_AMT": {"synonyms": ["principal overdue"]},
+      "INTEREST_ACCURED": {"synonyms": ["accrued interest"]}
+    },
+    "notes_for_analyst": [
+      "The key has BAL_TYPE, EVNT_ID and BAL_SEQ_ID, so a loan can have many rows; a filter on the latest REPORTING_DATE or BALANCE_DATE and on the balance type is needed and an analyst must decide.",
+      "REPORTING_DATE and BALANCE_DATE both look like the date of the balance; the input does not say how they differ.",
+      "TOTAL_OVERDUE_PI and TOTAL_OVERDUE are both overdue totals; the first is for principal and interest only."
+    ]
+  },
+  "LOAN_LOC_FOLLOWUP_DETAILS_VIEW": {
+    "use_when": "Use this view for the follow-up actions on overdue loans: event date, status, remarks and suit details (reference number and amount). One row for each follow-up transaction (TXN_POS_NUM and TXN_POS_TYP). It is not for the overdue amounts themselves (use LOAN_LOC_BALANCE_VIEW) and not for the classification as non-performing (use NPA_DETAILS_VIEW).",
+    "synonyms": ["overdue follow-up", "collection follow up", "recovery action", "legal suit"],
+    "fields": {
+      "OD_FOLLOWUP_REMARKS": {"pii": true},
+      "SUIT_AMOUNT": {"synonyms": ["claim amount", "legal claim"]}
+    },
+    "notes_for_analyst": [
+      "The key is only TXN_POS_NUM and TXN_POS_TYP, with no loan column, so the key looks odd; the loan is found through LOAN_POS_ID or LOAN_REF.",
+      "OD_FOLLOWUP_STATUS_VAL and OD_FOLLOWUP_EVENT_STATUS_VAL both hold a status; the input does not say how they differ."
+    ]
+  },
+  "LOAN_LOC_PRIORITY_SECTOR_VIEW": {
+    "use_when": "Use this view for the priority sector classification of a loan: priority sector, classification and sub classes, secured loan value, weaker section type and government scheme. One row for each loan (POS_ID and POS_TYPE). It is not for the full loan contract (use LOAN_CONTRACT_VIEW).",
+    "synonyms": ["priority sector", "priority sector lending", "weaker section", "government scheme loan"],
+    "fields": {
+      "WEAKER_SECTION_TYPE_VAL": {"synonyms": ["weaker section"]},
+      "PRIORITY_SECTOR_VAL": {"synonyms": ["priority sector"]}
+    },
+    "notes_for_analyst": [
+      "The view uses POS_ID and POS_TYPE and not LOAN_POS_ID and LOAN_POS_TYP_VAL, so the column names differ from other loan views.",
+      "LOAN_CONTRACT_VIEW holds similar priority sector columns; the input does not say which is the better source."
+    ]
+  },
+  "LOAN_MANDATE_VIEW": {
+    "use_when": "Use this view for the signing rules on a loan: for a transaction type and an amount above a threshold, which signatory groups must sign. One row for each loan and sequence id. It is not for the account level mandate of a deposit account.",
+    "synonyms": ["loan mandate", "signing rules", "signatory groups", "authorisation rules"],
+    "fields": {
+      "MANDATE_ABOVE_AMOUNT": {"synonyms": ["threshold amount"]}
+    },
+    "notes_for_analyst": [
+      "The purpose is partly a guess from the column names: only two signatory group columns (MANDATE_SG1 and MANDATE_SG2) are given and the input gives no value lists.",
+      "The view has no validity dates or status, so it is not clear if old rules are in the view."
+    ]
+  },
+  "LOAN_NOTES_MEMO_VIEW": {
+    "use_when": "Use this view for the notes and memos kept on a loan: title, description, who entered it, valid from, valid till and status. One row for each loan and memo id. It is not for any amounts or terms of the loan (use LOAN_CONTRACT_VIEW).",
+    "synonyms": ["loan notes", "loan memo", "comments on loan", "loan remarks"],
+    "fields": {
+      "NOTES_MEMO_TITLE": {"pii": true},
+      "NOTES_MEMO_DESCRIPTION": {"pii": true},
+      "NOTES_MEMO_ENTERED_BY": {"pii": true}
+    },
+    "notes_for_analyst": [
+      "The memo text is free text and may hold names or other personal data, so the columns are marked as personal data.",
+      "A filter on NOTES_MEMO_VALID_TILL or NOTES_MEMO_STATUS_VAL is possible to keep only memos in force; an analyst must decide."
+    ]
+  },
+  "LOAN_OFFSET_ACCOUNT_LINK_VIEW": {
+    "use_when": "Use this view for the offset account that is linked to a loan: account type, account reference, its balance, the link date and the link sequence. One row for each loan account (LOAN_POS_ID and LOAN_POS_TYP_VAL). It is not for the balance of the loan itself (use LOAN_LOC_BALANCE_VIEW).",
+    "synonyms": ["offset account", "linked savings account", "offset balance"],
+    "fields": {
+      "OFFSET_ACCOUNT_BALANCE": {"synonyms": ["offset balance"]}
+    },
+    "notes_for_analyst": [
+      "LINK_SEQ_ID is in the view but not in the key, so a loan with more than one offset link may give a duplicate key; an analyst must check.",
+      "The input does not say whether the balance is as of today or as of the link date."
+    ]
+  },
+  "LOAN_PRE_NOTICE_VIEW": {
+    "use_when": "Use this view for the pre-notices sent for a loan: notice date, notice type, tentative transaction date, valid till date, amount and status. One row for each loan, notice transaction id and transaction pos type. It is not for the invoices of the loan (use LOAN_INOVICE_VIEW).",
+    "synonyms": ["pre-notice", "advance notice", "debit notice", "notice before debit"],
+    "fields": {
+      "PRE_NOTICE_AMOUNT": {"synonyms": ["notice amount"]},
+      "PRE_NOTCE_TENT_TXN_DATE": {"synonyms": ["expected debit date"]}
+    },
+    "notes_for_analyst": [
+      "The purpose of the notice type is not given in the input and no value lists are given for PRE_NOTCE_TYPE or PRE_NOTICE_STATUS.",
+      "A filter on PRE_NOTCE_VALID_TILL or PRE_NOTICE_STATUS is possible to keep only open notices; an analyst must decide."
+    ]
+  },
+  "LOAN_REFINANCE_VIEW": {
+    "use_when": "Use this view for the refinance of a loan: the refinanced account, borrower name, purpose, outstanding principal, closure balance, overdue status, penalty and final charges. One row for each loan, refinance account id and linked pos type. It is not for the loan terms (use LOAN_CONTRACT_VIEW).",
+    "synonyms": ["refinance", "loan takeover", "refinanced loan", "loan replacement"],
+    "fields": {
+      "REFINANCE_BORROWER_NAME": {"pii": true, "synonyms": ["borrower name"]},
+      "REFINANCE_OS_PRINCIPAL": {"synonyms": ["principal outstanding"]},
+      "REFINANCE_CLOSURE_BALANCE": {"synonyms": ["closure balance", "payoff balance"]}
+    },
+    "notes_for_analyst": [
+      "The input does not say whether the loan in the key is the new loan or the refinanced (old) loan; REFINANCE_ACCOUNT_ID is the other side.",
+      "REFINANCE_PURPOSE has no value list in the input.",
+      "Profit and insurance penalty columns suggest the view may also serve Islamic finance; an analyst must confirm."
+    ]
+  },
+  "LOAN_RESCHEDULE_VIEW": {
+    "use_when": "Use this view for the rescheduling of a loan: reschedule date, reason, version, new period, interest rate, installment settings, holiday, number of installments and who created and authorised it. One row for each loan and version number. It is not for the schedule of installments itself (use REPAYMENT_SCHEDULE_VIEW).",
+    "synonyms": ["reschedule", "restructure", "loan restructuring", "change of repayment plan"],
+    "fields": {
+      "CREATED_BY": {"pii": true},
+      "MODIFIED_BY": {"pii": true},
+      "AUTHORISED_BY": {"pii": true},
+      "RESTRUCTURED_FLAG": {"synonyms": ["restructured", "is restructured"]},
+      "NUMBER_OF_INSTALLMENTS": {"synonyms": ["new number of installments"]}
+    },
+    "notes_for_analyst": [
+      "The key is VERSION_NUM and the loan, but RESCHEDULE_ID is also in the view; the input does not say how version and reschedule id differ.",
+      "A filter on STATUS_VAL is probably needed to keep only completed reschedules; no value list is given.",
+      "CREATED_BY, MODIFIED_BY and AUTHORISED_BY probably hold user ids; marked as personal data to be safe."
+    ]
+  },
+  "LOAN_SECURTIY_DEPOSIT_VIEW": {
+    "use_when": "Use this view for the security deposits held against a loan: transaction reference, transaction date, value date, amount, status and currency. One row for each loan, bank entity and deposit transaction reference. It is not for collateral linked to the loan (use LINKED_COLLATERAL_DETAILS_VIEW).",
+    "synonyms": ["security deposit", "margin deposit", "deposit held against loan"],
+    "fields": {
+      "SD_AMOUNT": {"synonyms": ["deposit amount"]}
+    },
+    "notes_for_analyst": [
+      "The view name is spelled SECURTIY in the input; keep the name as given.",
+      "The input gives no value list for SD_STATUS_VAL; a default filter on status is possible and an analyst must decide."
+    ]
+  },
+  "LOAN_SETTLEMENT_VIEW": {
+    "use_when": "Use this view for the settlement instructions of a loan: where payments are made or received, by level, purpose, payment type and currency, with priority order, validity dates and the settlement account (inside the bank or external). One row for each loan and a long key of level, purpose, payment type, currency, valid from and account. It is not for the repayments made (use REPAYMENT_MASTER_VIEW).",
+    "synonyms": ["settlement instructions", "repayment account", "payout account", "settlement account"],
+    "fields": {
+      "SETTLEMENT_REMARKS": {"pii": true},
+      "EXTERNAL_ACCOUNT_NUMBER": {"synonyms": ["other bank account"]},
+      "SETTLEMENT_ACCOUT": {"synonyms": ["settlement account"]},
+      "BANK_NAME": {"synonyms": ["settlement bank"]}
+    },
+    "notes_for_analyst": [
+      "SETTLEMENT_ACCOUT, ACCOUNT_NUMBER and EXTERNAL_ACCOUNT_NUMBER all hold an account; the input does not say when each is used (EXTERNAL_FLAG may decide).",
+      "The key is very long, so a loan can have many rows; a filter on VALID_FROM and VALID_TILL_DATE is probably needed and an analyst must decide.",
+      "SETTLEMENT_REMARKS is free text and may hold personal data."
+    ]
+  },
+  "LOAN_SUBSIDY_VIEW": {
+    "use_when": "Use this view for the subsidy given on a loan: program, component type, subsidy type, percentage, amount and total subsidy. One row for each loan, bank entity and subsidy sequence id. It is not for the government scheme or priority sector class (use LOAN_LOC_PRIORITY_SECTOR_VIEW).",
+    "synonyms": ["loan subsidy", "interest subsidy", "government subsidy", "subsidy amount"],
+    "fields": {
+      "SUBSIDY_PERCENTAGE": {"synonyms": ["subsidy percent"]},
+      "TOTAL_SUBSIDY": {"synonyms": ["total subsidy amount"]}
+    },
+    "notes_for_analyst": [
+      "SUBSIDY_AMOUNT and TOTAL_SUBSIDY look alike; the input does not say if the second is the sum for the loan or for the program.",
+      "The input gives no value lists for the program, component or subsidy type."
+    ]
+  },
+  "LOAN_SYNDCTN_PRTCPNTS_VIEW": {
+    "use_when": "Use this view for the banks that take part in a syndicated loan: bank name, whether it is the lead bank, party id, share in percent and participation sequence. One row is meant for each loan and participant. It is not for the loan terms or the syndication flag (use LOAN_CONTRACT_VIEW).",
+    "synonyms": ["syndication", "syndicated loan participants", "participating banks", "bank share"],
+    "fields": {
+      "PERCENT_SHARE": {"synonyms": ["share of loan", "participation percent"]},
+      "LEAD_BANK": {"synonyms": ["lead arranger"]}
+    },
+    "notes_for_analyst": [
+      "The key is only LOAN_POS_ID and LOAN_POS_TYP_VAL, which cannot hold more than one participant per loan; PRCPT_SEQ_NUM is probably needed in the key. An analyst must check for duplicate rows.",
+      "The view holds no amounts, only the percent share."
+    ]
+  },
+  "LOAN_WRITE_OFF_DETAILS_VIEW": {
+    "use_when": "Use this view for the write off of a loan: write off date, status, full or partial write off, amounts written off by principal, interest, penal, charge and insurance, ECL provision and approval. One row for each loan, sequence id and transaction pos number. It is not for the classification as non-performing (use NPA_DETAILS_VIEW) and not for early settlement (use LOAN_EARLY_SETTLEMENT_VIEW).",
+    "synonyms": ["write off", "written off loans", "bad debt write off", "loan charge off"],
+    "fields": {
+      "CLOSURE_REMARKS": {"pii": true},
+      "CLOSED_BY": {"pii": true},
+      "APPROVED_BY": {"pii": true},
+      "WRITE_OFF_AMOUNT": {"synonyms": ["amount written off", "total write off"]},
+      "PRINCIPAL_WRITEOFF_AMOUNT": {"synonyms": ["principal written off"]}
+    },
+    "notes_for_analyst": [
+      "WRITE_OFF_AMOUNT and NET_AMOUNT both look like totals; the input does not say how they differ. IS_FULL_WRITE_OFF and PARTIAL_WRITE_OFF also look like two flags for one fact.",
+      "A default filter on STATUS_VAL is possible to leave out reversed or pending write offs; no value list is given.",
+      "CLOSED_BY and APPROVED_BY probably hold user ids; marked as personal data to be safe."
+    ]
+  },
+  "NPA_DETAILS_HISTORY_VIEW": {
+    "use_when": "Use this view for the history of non-performing (NPA) classifications of a loan: date, current and previous status, event, reason, auto or manual flag, customer level flag, installment due date and overdue date. One row for each loan and classification id. It is not for the present NPA status with provision amounts (use NPA_DETAILS_VIEW).",
+    "synonyms": ["NPA history", "classification history", "asset classification changes", "bad loan history"],
+    "fields": {
+      "NPA_REMARKS": {"pii": true},
+      "CLASSIFICATION_CURR_STATUS_VAL": {"synonyms": ["new classification", "current class"]},
+      "CLASSIFICATION_PREV_STATUS_VAL": {"synonyms": ["old classification", "previous class"]},
+      "NPA_CLASSIFICATION_DATE": {"synonyms": ["date of downgrade"]}
+    },
+    "notes_for_analyst": [
+      "To get the present class from this history, the latest NPA_CLASSIFICATION_DATE for each loan is needed; an analyst must decide.",
+      "NPA_REF_NUM, TXN_POS_NUM and CLSFCTN_ID all look like references; the input does not say how they differ.",
+      "The input gives no value list for the classification status columns."
+    ]
+  },
+  "NPA_DETAILS_VIEW": {
+    "use_when": "Use this view for the present non-performing (NPA) status of a loan account: NPA flag, arrears and overdue start dates, mark date, provision amounts, past due days and overdue status of the account and the customer. One row for each account, account type and sub account. It is not for the history of class changes (use NPA_DETAILS_HISTORY_VIEW) and not for write offs (use LOAN_WRITE_OFF_DETAILS_VIEW).",
+    "synonyms": ["NPA", "non performing asset", "bad loan", "provision", "past due"],
+    "fields": {
+      "PROVISION_AMOUNT": {"synonyms": ["provision", "loan loss provision"]},
+      "PAST_DUE_DAYS": {"synonyms": ["days past due", "DPD"]},
+      "NPA_FLG": {"synonyms": ["NPA status", "asset class"]},
+      "ELC_PROVISION_AMOUNT": {"synonyms": ["ECL provision"]}
+    },
+    "notes_for_analyst": [
+      "The columns ELC_PROVISION_AMOUNT and ELC_PROVISION_SOURCE_VAL are spelled ELC; they are probably ECL (expected credit loss) and an analyst must confirm.",
+      "The view uses ACNT_POS_ID, ACNT_POS_TYP and ACNT_SUB_ACNT_ID and has no LOAN_REF; the join to LOAN_ACCOUNT_VIEW is through the position id.",
+      "ACCOUNT_OVERDUE_STATUS_VAL, CURRENT_OVERDUE_STATUS_VAL and PREVIOUS_OVERDUE_STATUS_VAL are close in meaning; the input does not say how they differ."
+    ]
+  },
+  "PARENT_LIMIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the limit that a loan is drawn under: limit reference, type, facility keyword, nature, purpose, utilized and unutilized amounts, start, expiry and next review dates. One row for each loan and limit reference. It is not for the loan account itself (use LOAN_ACCOUNT_VIEW).",
+    "synonyms": ["parent limit", "credit limit", "facility limit", "sanctioned limit", "limit utilization"],
+    "fields": {
+      "UTLZD_LIMIT_AMT": {"synonyms": ["limit used", "utilized limit"]},
+      "UN_UTLZD_LIMIT_AMT": {"synonyms": ["limit available", "unused limit"]},
+      "LIMIT_EXP_DATE": {"synonyms": ["limit expiry"]}
+    },
+    "notes_for_analyst": [
+      "The view has no total or sanctioned limit amount, only the utilized and unutilized parts; the total is probably their sum, an analyst must confirm.",
+      "LIMIT_FCLTY_KEYWORD_VAL and LMT_FCLTY_KEYWORD_VAL, and NTRE_OF_LIMIT_VAL and NTRE_OF_LMT_VAL, look like duplicate columns."
+    ]
+  },
+  "PDC_DETAILS_VIEW": {
+    "use_when": "Use this view for the post dated cheques (PDC) held for a loan: cheque number, date, amount, drawee bank, drawee account, installment date, presentation date and status. One row for each loan and PDC sequence number. It is not for the repayments actually made (use REPAYMENT_MASTER_VIEW).",
+    "synonyms": ["post dated cheques", "PDC", "cheques for installments", "future dated cheques"],
+    "fields": {
+      "PDC_DRWEE_BNK_ACCT_NUM": {"synonyms": ["cheque account number"]},
+      "PDC_AMT": {"synonyms": ["cheque amount"]},
+      "PDC_NUM": {"synonyms": ["cheque number"]}
+    },
+    "notes_for_analyst": [
+      "The input gives no value list for PDC_STATUS_VAL; a filter to keep only cheques not yet presented is possible and an analyst must decide.",
+      "PDC_DATE and PDC_INSTLMNT_DATE are both dates; the first is the date on the cheque and the second the installment date it covers."
+    ]
+  },
+  "REPAYMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for how a repayment was split across a loan: installment amount, principal, interest, penal interest, insurance and charges, each with the amount due and the amount paid, plus due, paid, transaction and value dates. One row for each loan, repayment event and repayment id. It is not for the repayment transaction itself with status and payment mode (use REPAYMENT_MASTER_VIEW) and not for the future schedule (use REPAYMENT_SCHEDULE_VIEW).",
+    "synonyms": ["repayment details", "installment payment split", "amount paid", "principal paid", "interest paid"],
+    "fields": {
+      "PRIN_PAID_AMOUNT": {"synonyms": ["principal paid", "principal repaid"]},
+      "INT_PAID_AMOUNT": {"synonyms": ["interest paid"]},
+      "REP_INSTAL_AMOUNT": {"synonyms": ["installment amount", "EMI"]},
+      "TRANSACTION_DESCRIPTION": {"pii": true}
+    },
+    "notes_for_analyst": [
+      "TRANSACTION_DESCRIPTION is free text and may hold names; marked as personal data to be safe.",
+      "The view has no status column, so reversed repayments cannot be left out here; a join to REPAYMENT_MASTER_VIEW on EVENT_ID is needed and an analyst must decide.",
+      "The input does not say how EVENT_ID and RPYMNT_ID differ."
+    ]
+  },
+  "REPAYMENT_MASTER_VIEW": {
+    "use_when": "Use this view for the repayment transactions of a loan: repayment date, transaction date, amount, currency, status, payment mode, repayment account, branch and advance repayment details. One row for each loan and repayment event (EVENT_ID). It is not for the split of a repayment into principal, interest and charges (use REPAYMENT_DETAILS_VIEW) and not for the planned installments (use REPAYMENT_SCHEDULE_VIEW).",
+    "synonyms": ["repayments", "loan payments", "payments received", "repayment transactions", "advance repayment"],
+    "fields": {
+      "REPAY_AMOUNT": {"synonyms": ["amount repaid", "payment amount"]},
+      "REPAYMENT_DATE": {"synonyms": ["payment date"]},
+      "ADVANCE_AMT": {"synonyms": ["prepayment amount", "advance payment"]}
+    },
+    "notes_for_analyst": [
+      "A default filter on STATUS_VAL and TXN_BUSINESS_STATUS_VAL is probably needed to leave out reversed or failed repayments; no value list is given.",
+      "EVENT_ID and LOAN_EVENT_ID, and REPAYMENT_DATE and TRANSACTION_DATE, look alike; the input does not say how they differ.",
+      "The columns starting with DM_ look like data load fields and probably have no business use."
+    ]
+  },
+  "REPAYMENT_SCHEDULE_VIEW": {
+    "use_when": "Use this view for the installment schedule of a loan: installment date, original due date, installment amount, principal, interest, penal interest and charges due and paid, projected and expected amounts and the installment status. One row for each loan, repayment id and event. It is not for the repayments received as transactions (use REPAYMENT_MASTER_VIEW).",
+    "synonyms": ["repayment schedule", "installment schedule", "amortization schedule", "EMI schedule", "due installments"],
+    "fields": {
+      "REP_INST_AMT": {"synonyms": ["installment amount", "EMI"]},
+      "REP_INST_DATE": {"synonyms": ["installment date", "due date"]},
+      "PRIN_DUE_AMT": {"synonyms": ["principal due"]},
+      "INT_DUE": {"synonyms": ["interest due"]},
+      "PRIN_PAID_AMT": {"synonyms": ["principal paid"]}
+    },
+    "notes_for_analyst": [
+      "The key has EVENT_ID, so a rescheduled loan may have several versions of one installment; a filter on the latest event or on REP_INST_STATUS_VAL is probably needed and an analyst must decide.",
+      "EXP_PRIN_AMT and PRIN_DUE_AMT are both described as the principal part of the installment; the input does not say how they differ.",
+      "PAID_DATE and LAST_WITHDRAWAL_DATE are given with no description."
+    ]
+  }
+}

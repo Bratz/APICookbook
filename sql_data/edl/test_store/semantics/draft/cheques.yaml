@@ -149,6 +149,9 @@ datasets:
     label: Cheque Number
     description: Cheque Number
     datatype: String
+    ai_context:
+      synonyms:
+      - cheque no
   - name: CHEQUE_BOOK_RESERVATION_TYPE
     expression:
       sql: CHEQUE_BOOK_RESERVATION_TYPE
@@ -167,6 +170,9 @@ datasets:
     label: Signed by
     description: Signed by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCOUNT_POS_TYPE
     expression:
       sql: ACCOUNT_POS_TYPE
@@ -209,6 +215,9 @@ datasets:
     label: Leaf status
     description: Leaf status
     datatype: Integer
+    ai_context:
+      synonyms:
+      - leaf status
   - name: LEAF_STATUS_CODE
     expression:
       sql: LEAF_STATUS_CODE
@@ -245,18 +254,31 @@ datasets:
     label: Reject Reason
     description: Reject Reason
     datatype: String
+    ai_context:
+      synonyms:
+      - return reason
   - name: REJECT_BY
     expression:
       sql: REJECT_BY
     label: Rejected by
     description: Rejected by
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NAME
     expression:
       sql: BEN_NAME
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    ai_context:
+      synonyms:
+      - payee
+      - beneficiary
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ACCOUNT_TYPE
     expression:
       sql: BEN_ACCOUNT_TYPE
@@ -353,6 +375,9 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REJECT_COUNT
     expression:
       sql: REJECT_COUNT
@@ -395,6 +420,9 @@ datasets:
     label: Modified by
     description: Modified by
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LOT_NO
     expression:
       sql: LOT_NO
@@ -407,6 +435,9 @@ datasets:
     label: Narration
     description: Narration
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RJECT_RSN_CODE_VAL
     expression:
       sql: RJECT_RSN_CODE_VAL
@@ -443,12 +474,26 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BOOK_ID
     expression:
       sql: BOOK_ID
     label: Book id
     description: Book id
     datatype: Integer
+  description: 'Use this view for the handling of cheques and cheque leaves: cheque number, status, leaf
+    status, beneficiary, rejection, charges and changes. One row for each position number, position type
+    and sequence number. It is not for the request for a new cheque book (use CHEQUE_REQUEST_VIEW) and
+    not for stopped cheques (use STOP_CHEQUE_VIEW).'
+  ai_context:
+    synonyms:
+    - cheque management
+    - cheque leaf status
+    - cheque order
+    - returned cheque
+    - cheque rejection
 - name: CHEQUE_REQUEST_VIEW
   source: edl.cheque_request_view
   primary_key:
@@ -518,6 +563,9 @@ datasets:
     label: Primary Owner Name
     description: Primary Owner Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHEUQE_REQUEST_REFERENCE
     expression:
       sql: CHEUQE_REQUEST_REFERENCE
@@ -548,6 +596,9 @@ datasets:
     label: Request status value
     description: Request status value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - request status
   - name: REQUEST_STATUS_CODE
     expression:
       sql: REQUEST_STATUS_CODE
@@ -578,18 +629,27 @@ datasets:
     label: Number_of_Cheque_books
     description: Number of Books requested
     datatype: Integer
+    ai_context:
+      synonyms:
+      - books requested
   - name: NUMBER_OF_LEAVES_PERBOOK
     expression:
       sql: NUMBER_OF_LEAVES_PERBOOK
     label: Number_of_Leaves_Perbook
     description: Number of Cheque leafs per Book as per request
     datatype: Integer
+    ai_context:
+      synonyms:
+      - leaves per book
   - name: NAME_TO_BE_PRINTED_ON_CHEQUE
     expression:
       sql: NAME_TO_BE_PRINTED_ON_CHEQUE
     label: Name_to_be_printed_on_Cheque
     description: Account name provided by Customer which to be printed on the cheque
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_MODE_VAL
     expression:
       sql: DELIVERY_MODE_VAL
@@ -615,54 +675,81 @@ datasets:
     label: Delivery_Address_Line1
     description: Delivery Address line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_LINE2
     expression:
       sql: DELIVERY_ADDRESS_LINE2
     label: Delivery_Address_Line2
     description: Delivery Address line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_LINE3
     expression:
       sql: DELIVERY_ADDRESS_LINE3
     label: Delivery_Address_Line3
     description: Delivery address line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_LINE4
     expression:
       sql: DELIVERY_ADDRESS_LINE4
     label: Delivery_Address_Line4
     description: Delivery address line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_CITY
     expression:
       sql: DELIVERY_ADDRESS_CITY
     label: Delivery_Address_City
     description: City Name of delivery address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDESS_STATE
     expression:
       sql: DELIVERY_ADDESS_STATE
     label: Delivery_Addess_State
     description: State Name of Delivery address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_COUNTRY
     expression:
       sql: DELIVERY_ADDRESS_COUNTRY
     label: Delivery_address_Country
     description: Country of Delivery address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_POSTAL_CODE
     expression:
       sql: DELIVERY_ADDRESS_POSTAL_CODE
     label: Delivery_Address_Postal_code
     description: Postal - Zip code of the Delivery addres
     datatype: Decimal
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DELIVERY_ADDRESS_PHONE
     expression:
       sql: DELIVERY_ADDRESS_PHONE
     label: Delivery_Address_Phone
     description: Phone number of the Delivery address
     datatype: Decimal
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DATE_OF_DELIVERY
     expression:
       sql: DATE_OF_DELIVERY
@@ -687,6 +774,9 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -753,18 +843,34 @@ datasets:
     label: Instructing PartY
     description: Customer name instructing request for cheque book
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
     label: Remarks
     description: remarks captured while updating the cheque book request status
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ISSUE_DATE
     expression:
       sql: ISSUE_DATE
     label: Issue Date
     description: Issue Date
     datatype: DateTime
+  description: 'Use this view for the requests of customers for cheque books: request date, status, channel,
+    number of books and leaves, cheque number range, delivery mode and delivery address. One row for each
+    account, reservation type and cheque request reference. It is not for single cheques and their status
+    (use CHEQUE_ORDER_MANAGEMENT_VIEW).'
+  ai_context:
+    synonyms:
+    - cheque book request
+    - chequebook order
+    - cheque book delivery
+    - new cheque book
 - name: STOP_CHEQUE_VIEW
   source: edl.stop_cheque_view
   primary_key:
@@ -862,6 +968,12 @@ datasets:
     label: Beneficiary Name
     description: benificiary name written on the cheque requested for cancellation
     datatype: String
+    ai_context:
+      synonyms:
+      - payee
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHEQUE_DATE
     expression:
       sql: CHEQUE_DATE
@@ -874,12 +986,18 @@ datasets:
     label: Stop date
     description: cheque stopped date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date stopped
   - name: CHEQUE_AMOUNT
     expression:
       sql: CHEQUE_AMOUNT
     label: Cheque Amount
     description: amount of the cheque that is stopped
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - stopped amount
   - name: STOP_PAYMENT_REASON_CODE
     expression:
       sql: STOP_PAYMENT_REASON_CODE
@@ -928,6 +1046,9 @@ datasets:
     label: Reson for stop
     description: Reson for stop
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHARGES_FOR_STOP
     expression:
       sql: CHARGES_FOR_STOP
@@ -964,18 +1085,35 @@ datasets:
     label: revoke user
     description: revoke user
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STOP_USER
     expression:
       sql: STOP_USER
     label: stop user
     description: stop user
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     label: Party_id
     description: Primary Owner Name
     datatype: Integer
+  description: 'Use this view for stop payment orders on cheques: the cheque number range, cheque date
+    and amount, beneficiary, stop date, reason, charges and any later revoke. One row for each account
+    position id, account sub id and account type. It is not for the cheque book requests (use CHEQUE_REQUEST_VIEW)
+    and not for the cheque leaf status (use CHEQUE_ORDER_MANAGEMENT_VIEW).'
+  ai_context:
+    synonyms:
+    - stop cheque
+    - stop payment
+    - cheque stopped
+    - revoked stop
+    - cheque cancellation
 - name: VALUE_DATED_BALANCES_VIEW
   source: edl.value_dated_balances_view
   primary_key:
