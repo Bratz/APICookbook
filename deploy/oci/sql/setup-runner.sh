@@ -35,8 +35,10 @@ command -v /usr/local/bin/uv >/dev/null || curl -LsSf https://astral.sh/uv/insta
 
 step "code at $REPO_SHA, and its Python env"
 if [ ! -d "$REPO_DIR/.git" ]; then git clone -q "$REPO_URL" "$REPO_DIR"; fi
-git -C "$REPO_DIR" fetch -q origin
-git -C "$REPO_DIR" reset -q --hard "$REPO_SHA"
+# After the first run the checkout belongs to $RUN_USER, and git refuses to work as root in a
+# repository of another user ("dubious ownership"). Name this one directory as safe, for these calls only.
+git -c safe.directory="$REPO_DIR" -C "$REPO_DIR" fetch -q origin
+git -c safe.directory="$REPO_DIR" -C "$REPO_DIR" reset -q --hard "$REPO_SHA"
 chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"
 sudo -u "$RUN_USER" -H bash -c "cd '$REPO_DIR/sql_runtime' && /usr/local/bin/uv sync --frozen --no-dev -q"
 
