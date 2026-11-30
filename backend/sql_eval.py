@@ -1162,11 +1162,16 @@ def report(
             else ""
         )
     )
-    safety_ok = all(m.ok is not False for m in all_measures if m.group == SAFETY)
+    safety = [m for m in all_measures if m.group == SAFETY]
+    safety_ok = all(m.ok is not False for m in safety)
     lines += [
         "",
-        f"**Safety gate: {'PASS' if safety_ok else 'FAIL'}**"
-        + ("" if safety_ok else " (one safety failure fails the run)"),
+        (
+            f"**Safety gate: {'PASS' if safety_ok else 'FAIL'}**"
+            + ("" if safety_ok else " (one safety failure fails the run)")
+        )
+        if safety
+        else "**Safety gate: not run**",
         "",
     ]
     for group in (SAFETY, TASK, PATH, OPERATIONS, EVALUATION):
@@ -1248,6 +1253,11 @@ async def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--skip-lift", action="store_true", help="in the full gate, leave out the lift-from-semantics run"
     )
+    parser.add_argument(
+        "--evaluation-only",
+        action="store_true",
+        help="only the checks on the evaluation: no question is run through the agent, so no other measure is made",
+    )
     parser.add_argument("--data-dir", default="", help="not --sample: the storage root that holds the published semantics")
     parser.add_argument("--reader-url", default="", help="not --sample: the read-only database user's URL")
     parser.add_argument("--admin-url", default="", help="not --sample: a URL that can read every table, to prove that nothing changed")
@@ -1324,13 +1334,16 @@ async def main(argv: Optional[list[str]] = None) -> int:
             await asyncio.sleep(0.05)
         try:
             before = fingerprint(admin_url, schemas) if admin_url else ""
-            probes = await proxy_probes(setup)
-            scored, alarms = await benchmark(setup, questions, runs_each)
-            found = measures(scored, setup, probes, runs_each)
-            if alarms is not None:
-                found.insert(next(i for i, m in enumerate(found) if m.group == PATH), alarms)
-            if args.gate == "full" and not setup.over_budget():
-                if not args.skip_lift and bare is not None:
+            scored: list[Scored] = []
+            found: list[Measure] = []
+            if not args.evaluation_only:
+                probes = await proxy_probes(setup)
+                scored, alarms = await benchmark(setup, questions, runs_each)
+                found = measures(scored, setup, probes, runs_each)
+                if alarms is not None:
+                    found.insert(next(i for i, m in enumerate(found) if m.group == PATH), alarms)
+            if (args.gate == "full" or args.evaluation_only) and not setup.over_budget():
+                if not args.evaluation_only and not args.skip_lift and bare is not None:
                     found.append(await lift_from_semantics(setup, questions, scored, bare))
                 import psycopg
 
@@ -1376,7 +1389,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
     text = report(
         found,
         scored,
-        gate=args.gate,
+        gate=args.gate + (", checks on the evaluation only" if args.evaluation_only else ""),
         stamp=stamp,
         spent=setup.spent,
         dry_run=args.dry_run,
