@@ -4720,15 +4720,16 @@ relationships:
   - EDC_TRANSACTION_ID
   - EDC_TRANSACTION_TYPE_VAL
   - ENTITY_ID
-  - EVENT_LEG_ID
   to_columns:
   - EDC_TRANSACTION_ID
   - EDC_TRANSACTION_TYPE_VAL
   - ENTITY_ID
-  - EVENT_LEG_ID
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["EDC_TRANSACTION_ID",
+      "EDC_TRANSACTION_TYPE_VAL", "ENTITY_ID", "EVENT_LEG_ID"], "to": ["EDC_TRANSACTION_ID", "EDC_TRANSACTION_TYPE_VAL",
+      "ENTITY_ID", "EVENT_LEG_ID"]}}'
 - name: edc_bill_document_details_view__edc_bill_lodgement_details_view
   from: EDC_BILL_DOCUMENT_DETAILS_VIEW
   to: EDC_BILL_LODGEMENT_DETAILS_VIEW
@@ -4814,15 +4815,16 @@ relationships:
   - EDC_TRANSACTION_ID
   - EDC_TRANSACTION_TYPE_VAL
   - ENTITY_ID
-  - EVENT_LEG_ID
   to_columns:
   - EDC_TRANSACTION_ID
   - EDC_TRANSACTION_TYPE_VAL
   - ENTITY_ID
-  - EVENT_LEG_ID
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["EDC_TRANSACTION_ID",
+      "EDC_TRANSACTION_TYPE_VAL", "ENTITY_ID", "EVENT_LEG_ID"], "to": ["EDC_TRANSACTION_ID", "EDC_TRANSACTION_TYPE_VAL",
+      "ENTITY_ID", "EVENT_LEG_ID"]}}'
 - name: edc_bill_shipment_details_view__edc_bill_lodgement_details_view
   from: EDC_BILL_SHIPMENT_DETAILS_VIEW
   to: EDC_BILL_LODGEMENT_DETAILS_VIEW
@@ -5693,3 +5695,14 @@ relationships:
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
     data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: edc_bill_lodgement_details_view__party_view
+  from: EDC_BILL_LODGEMENT_DETAILS_VIEW
+  to: PARTY_VIEW
+  from_columns:
+  - CUSTOMER_REFERENCE
+  to_columns:
+  - PARTY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'

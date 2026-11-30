@@ -732,3 +732,29 @@ relationships:
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
     data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: movement_view__loan_account_view
+  from: MOVEMENT_VIEW
+  to: LOAN_ACCOUNT_VIEW
+  from_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  to_columns:
+  - LOAN_POS_ID
+  - LOAN_POS_TYP_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+- name: movement_view__deposit_balances_view
+  from: MOVEMENT_VIEW
+  to: DEPOSIT_BALANCES_VIEW
+  from_columns:
+  - ACNT_POS_ID
+  - ACNT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'

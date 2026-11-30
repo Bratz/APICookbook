@@ -1,0 +1,281 @@
+# Evidence for the joins that are not confirmed (2026-11-30)
+
+`join_evidence.py` writes this file from the loaded rows of the demo bank. No model is used and nothing is confirmed.
+A join is listed only when both of its views hold rows.
+
+- **good:** every row with a value in the join columns finds a row, and the join columns are unique in the other view.
+- **partly:** some rows find none. The join is safe; rows of the first view can be missing from an inner join.
+- **repeats rows:** the join columns are not unique in the other view, so a join repeats rows.
+- **no match, no evidence, wrong:** do not confirm from this data.
+
+| Verdict | From | To | Columns | Rows with a value | Find a row | Repeated keys in To |
+|---|---|---|---|---|---|---|
+| good | `APPLICATION_DETAILS_VIEW` (draft, 102 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 102 | 102 | 0 |
+| good | `CURRENCY_INTEREST_VIEW` (draft, 251 rows) | `PRODUCT_VIEW` (draft, 53 rows) | PRODUCT_ID | 251 | 251 | 0 |
+| good | `DEPOSIT_BALANCES_VIEW` (draft, 27 rows) | `DEPOSIT_VIEW` (held back, 27 rows) | DEPOSIT_POS_ID, DEPOSIT_POS_TYPE_VAL | 27 | 27 | 0 |
+| good | `EDC_BILL_DOCUMENT_DETAILS_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `EDC_BILL_DRAFT_DETAILS_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `EDC_BILL_INVOICE_DETAILS_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `EDC_BILL_PARTY_DETAILS_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW` (draft, 8 rows) | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft, 8 rows) | EDC_PAY_TRANSACTION_ID, EDC_PAY_TRANSACTION_TYPE_VAL, ENTITY_ID | 8 | 8 | 0 |
+| good | `EDC_BILL_SHIPMENT_DETAILS_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `EDC_BILL_SHIPMENT_DOC_VIEW` (draft, 30 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_PAY_TRANSACTION_TYPE_VAL = EDC_TRANSACTION_TYPE_VAL, EDC_TRANSACTION_ID = EDC_TRANSACTION_ID, ENTITY_ID = ENTITY_ID, EVENT_LEG_ID = EVENT_LEG_ID | 30 | 30 | 0 |
+| good | `ELC_BILL_AMEND_DETAILS_VIEW` (draft, 6 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL | 6 | 6 | 0 |
+| good | `ELC_BILL_DOCUMENT_DETAILS_VIEW` (draft, 14 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL, ENTITY_ID | 14 | 14 | 0 |
+| good | `ELC_BILL_DOCUMENT_DETAILS_VIEW` (draft, 14 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | TRANSACTION_ID, TRANSACTION_TYPE_VAL | 14 | 14 | 0 |
+| good | `ELC_BILL_DRAFT_DETAILS_VIEW` (draft, 12 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_DRAFT_DETAILS_VIEW` (draft, 12 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_INVOICE_DETAILS_VIEW` (draft, 12 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_INVOICE_DETAILS_VIEW` (draft, 12 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_PARTY_DETAILS_VIEW` (draft, 12 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_PARTY_DETAILS_VIEW` (draft, 12 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | TRANSACTION_ID, TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_BILL_SHIPMENT_DETAILS_VIEW` (draft, 12 rows) | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back, 12 rows) | EBILL_TRANSACTION_ID, EBILL_TRANSACTION_TYPE_VAL, ENTITY_ID | 12 | 12 | 0 |
+| good | `ELC_BILL_SHIPMENT_DETAILS_VIEW` (draft, 12 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | TRANSACTION_ID, TRANSACTION_TYPE_VAL | 12 | 12 | 0 |
+| good | `ELC_DOCUMENT_DETAILS_VIEW` (draft, 35 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 35 | 35 | 0 |
+| good | `ELC_SHIPMENT_DETAILS_VIEW` (draft, 49 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 49 | 49 | 0 |
+| good | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | `PARTY_VIEW` (published, 17 rows) | PARTY_ID | 102 | 102 | 0 |
+| good | `LOAN_CONTRACT_VIEW` (draft, 87 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 87 | 87 | 0 |
+| good | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft, 106 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 106 | 106 | 0 |
+| good | `LOAN_HOLDER_VIEW` (draft, 106 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 106 | 106 | 0 |
+| good | `LOAN_INTEREST_DETAILS_VIEW` (draft, 174 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 174 | 174 | 0 |
+| good | `LOAN_LOC_BALANCE_VIEW` (draft, 87 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 87 | 87 | 0 |
+| good | `PRODUCT_CURRENCY_VIEW` (draft, 102 rows) | `PRODUCT_VIEW` (draft, 53 rows) | PRODUCT_ID | 102 | 102 | 0 |
+| good | `REPAYMENT_MASTER_VIEW` (draft, 20 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 20 | 20 | 0 |
+| good | `REPAYMENT_SCHEDULE_VIEW` (draft, 1366 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | LOAN_POS_ID, LOAN_POS_TYP_VAL | 1366 | 1366 | 0 |
+| good | `TF_BG_APPLICANT_DETAILS_VIEW` (draft, 87 rows) | `BG_DETAILS_VIEW` (held back, 87 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 87 | 87 | 0 |
+| good | `TF_BG_HISOTRY_VIEW` (draft, 133 rows) | `BG_DETAILS_VIEW` (held back, 87 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 133 | 133 | 0 |
+| good | `TF_MARGIN_DETAILS_VIEW` (held back, 81 rows) | `BG_DETAILS_VIEW` (held back, 87 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 81 | 81 | 0 |
+| no match | `BANK_MASTER_VIEW` (draft, 3 rows) | `PARTY_VIEW` (published, 17 rows) | PARTY_ID | 3 | 0 | 0 |
+| no match | `ELC_BILL_PAYMENT_DETAILS_VIEW` (draft, 8 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 8 | 0 | 0 |
+| no match | `LOAN_CONTRACT_VIEW` (draft, 87 rows) | `PRODUCT_VIEW` (draft, 53 rows) | PRODUCT_ID | 87 | 0 | 0 |
+| no match | `LOAN_INTEREST_DETAILS_VIEW` (draft, 174 rows) | `PRODUCT_VIEW` (draft, 53 rows) | PRODUCT_ID | 174 | 0 | 0 |
+| no evidence | `EDC_BILL_AMENDMENT_DETAILS_VIEW` (draft, 17 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 0 | 0 | 0 |
+| no evidence | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft, 8 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID, EVENT_LEG_ID | 0 | 0 | 0 |
+| no evidence | `ELC_BILL_AMEND_DETAILS_VIEW` (draft, 6 rows) | `ELC_DETAILS_VIEW` (draft, 49 rows) | ENTITY_ID, TRANSACTION_ID, TRANSACTION_TYPE_VAL | 0 | 0 | 0 |
+| wrong | `DEPOSIT_ACTIVITY_VIEW` (draft, 47 rows) | `DEPOSIT_VIEW` (held back, 27 rows) | a join column does not exist: DEPOSIT_VIEW.DEPOSIT_INTERNAL_TYPE_VAL |  |  |  |
+| wrong | `DEPOSIT_VIEW` (held back, 27 rows) | `ACCOUNT_VIEW` (published, 107 rows) | a join column does not exist: ACCOUNT_VIEW.ACNT_POS_TYPE, ACCOUNT_VIEW.ACCOUNT_SUB_ID |  |  |  |
+| wrong | `DEPOSIT_VIEW` (held back, 27 rows) | `BRANCH_MASTER_VIEW` (draft, 2 rows) | a join column does not exist: BRANCH_MASTER_VIEW.BRANCH_NUMBER |  |  |  |
+| wrong | `DEP_ACC_RELATION_DETAILS_VIEW` (draft, 31 rows) | `DEPOSIT_VIEW` (held back, 27 rows) | a join column does not exist: DEPOSIT_VIEW.DEPOSIT_INTERNAL_REFERENCE, DEPOSIT_VIEW.DEPOSIT_INTERNAL_TYPE_VAL |  |  |  |
+| wrong | `LOAN_CONTRACT_VIEW` (draft, 87 rows) | `ACCOUNT_VIEW` (published, 107 rows) | a join column does not exist: ACCOUNT_VIEW.ACCOUNT_SUB_ID, ACCOUNT_VIEW.ACNT_POS_TYPE |  |  |  |
+
+## Joins that the workbook does not have, or has with wrong column names
+
+Suggested by hand from the field maps. They are not in the store: a person adds and confirms them.
+
+| Verdict | From | To | Columns | Rows with a value | Find a row | Repeated keys in To |
+|---|---|---|---|---|---|---|
+| good | `DEPOSIT_ACTIVITY_VIEW` (draft, 47 rows) | `DEPOSIT_BALANCES_VIEW` (draft, 27 rows) | DEPOSIT_POS_ID, DEPOSIT_POS_TYPE_VAL | 47 | 47 | 0 |
+| good | `DEPOSIT_ACTIVITY_VIEW` (draft, 47 rows) | `DEPOSIT_VIEW` (held back, 27 rows) | DEPOSIT_POS_ID, DEPOSIT_POS_TYPE_VAL | 47 | 47 | 0 |
+| good | `DEPOSIT_ACTIVITY_VIEW` (draft, 47 rows) | `PARTY_VIEW` (published, 17 rows) | PARTY_ID | 47 | 47 | 0 |
+| good | `DEPOSIT_VIEW` (held back, 27 rows) | `BRANCH_MASTER_VIEW` (draft, 2 rows) | BRANCH_CODE | 27 | 27 | 0 |
+| good | `DEPOSIT_VIEW` (held back, 27 rows) | `PARTY_VIEW` (published, 17 rows) | PARTY_ID | 27 | 27 | 0 |
+| good | `DEP_ACC_RELATION_DETAILS_VIEW` (draft, 31 rows) | `DEPOSIT_BALANCES_VIEW` (draft, 27 rows) | DEPOSIT_POS_ID, DEPOSIT_POS_TYPE_VAL | 31 | 31 | 0 |
+| good | `DEP_ACC_RELATION_DETAILS_VIEW` (draft, 31 rows) | `DEPOSIT_VIEW` (held back, 27 rows) | DEPOSIT_POS_ID, DEPOSIT_POS_TYPE_VAL | 31 | 31 | 0 |
+| good | `EDC_BILL_AMENDMENT_DETAILS_VIEW` (draft, 17 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID | 17 | 17 | 0 |
+| good | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft, 8 rows) | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | EDC_TRANSACTION_ID, EDC_TRANSACTION_TYPE_VAL, ENTITY_ID | 8 | 8 | 0 |
+| good | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | `BRANCH_MASTER_VIEW` (draft, 2 rows) | BRANCH_CODE | 102 | 102 | 0 |
+| partly | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft, 30 rows) | `PARTY_VIEW` (published, 17 rows) | CUSTOMER_REFERENCE = PARTY_ID | 30 | 20 | 0 |
+| partly | `ELC_DETAILS_VIEW` (draft, 49 rows) | `PARTY_VIEW` (published, 17 rows) | BENEFECIARY_ID = PARTY_ID | 49 | 28 | 0 |
+| partly | `MOVEMENT_VIEW` (published, 1405 rows) | `DEPOSIT_BALANCES_VIEW` (draft, 27 rows) | ACNT_POS_ID = DEPOSIT_POS_ID, ACNT_POS_TYPE_VAL = DEPOSIT_POS_TYPE_VAL | 1405 | 39 | 0 |
+| partly | `MOVEMENT_VIEW` (published, 1405 rows) | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | ACNT_POS_ID = LOAN_POS_ID, ACNT_POS_TYPE_VAL = LOAN_POS_TYP_VAL | 1405 | 142 | 0 |
+| partly | `TF_BG_APPLICANT_DETAILS_VIEW` (draft, 87 rows) | `PARTY_VIEW` (published, 17 rows) | APLCNT_BP_ID = PARTY_ID | 87 | 21 | 0 |
+| partly | `TF_BG_HISOTRY_VIEW` (draft, 133 rows) | `PARTY_VIEW` (published, 17 rows) | APLCNT_BP_ID = PARTY_ID | 133 | 33 | 0 |
+| no match | `LOAN_ACCOUNT_VIEW` (draft, 102 rows) | `PRODUCT_VIEW` (draft, 53 rows) | PRODUCT_ID | 102 | 0 | 0 |
+| no match | `LOAN_CONTRACT_VIEW` (draft, 87 rows) | `ACCOUNT_VIEW` (published, 107 rows) | ACNT_POS_ID = ACNT_POS_ID, ACNT_POS_TYPE = ACNT_POS_TYPE_VAL, ACCOUNT_SUB_ID = ACNT_SUB_ID | 87 | 0 | 0 |
+
+## Code column pairs to the codes view
+
+| Verdict | View | Value column | Code column | Rows with a value | With a code id | Find a name |
+|---|---|---|---|---|---|---|
+| good | `BG_DETAILS_VIEW` (held back) | COMMUNICATION_MODE_TYPE_VAL | COMMUNICATION_MODE_TYPE_CODE | 71 | 71 | 71 |
+| good | `DEPOSIT_ACTIVITY_VIEW` (draft) | DEPOSIT_TYPE_VAL | DEPOSIT_TYPE_CODE | 47 | 47 | 47 |
+| good | `DEPOSIT_BALANCES_VIEW` (draft) | DEPOSIT_POS_TYPE_VAL | DEPOSIT_POS_TYPE_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_BALANCES_VIEW` (draft) | DEPOSIT_STATUS_VAL | DEPOSIT_STATUS_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_BALANCES_VIEW` (draft) | DEPOSIT_TYPE_VAL | DEPOSIT_TYPE_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | DEPOSIT_POS_TYPE_VAL | DEPOSIT_POS_TYPE_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | DEPOSIT_STATUS_VAL | DEPOSIT_STATUS_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | DEPOSIT_TERM_PERIOD_UNIT_1_VAL | DEPOSIT_TERM_PERIOD_UNIT_1_CODE | 4 | 4 | 4 |
+| good | `DEPOSIT_VIEW` (held back) | DEPOSIT_TERM_PERIOD_UNIT_VAL | DEPOSIT_TERM_PERIOD_UNIT_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | DEPOSIT_TYPE_VAL | DEPOSIT_TYPE_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | INTEREST_SETTELMENT_FREQUENCY_VAL | INTEREST_SETTELMENT_FREQUENCY_CODE | 27 | 27 | 27 |
+| good | `DEPOSIT_VIEW` (held back) | NEW_TERM_FOR_RENEWAL_UNIT_1_VAL | NEW_TERM_FOR_RENEWAL_UNIT_1_CODE | 4 | 4 | 4 |
+| good | `EXCHANGE_RATE_VIEW` (held back) | RATE_PRPS_VAL | RATE_PRPS_CODE | 17 | 17 | 17 |
+| good | `EXCHANGE_RATE_VIEW` (held back) | RATE_STAT_VAL | RATE_STAT_CODE | 17 | 17 | 17 |
+| good | `LOAN_CONTRACT_VIEW` (draft) | LOAN_INSTRMNT_TYPE_VAL | LOAN_INSTRMNT_TYPE_CODE | 87 | 87 | 87 |
+| good | `LOAN_CONTRACT_VIEW` (draft) | LOAN_VARIANT_VAL | LOAN_VARIANT_CODE | 87 | 87 | 87 |
+| good | `LOAN_CONTRACT_VIEW` (draft) | REP_FRQ_VAL | REP_FRQ_CODE | 74 | 74 | 74 |
+| good | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | DISB_STATUS_VAL | DISB_STATUS_CODE | 106 | 106 | 106 |
+| good | `LOAN_HOLDER_VIEW` (draft) | RLTN_TYPE_VAL | RLTN_TYPE_CODE | 106 | 106 | 106 |
+| good | `LOAN_INTEREST_DETAILS_VIEW` (draft) | INTER_RATE_TYPE_VAL | INTER_RATE_TYPE_CODE | 174 | 174 | 174 |
+| good | `LOAN_INTEREST_DETAILS_VIEW` (draft) | INT_RAT_REF_BASIS_VAL | INT_RAT_REF_BASIS_CODE | 174 | 174 | 174 |
+| good | `LOAN_INTEREST_DETAILS_VIEW` (draft) | RATE_CATEGORY_VAL | RATE_CATEGORY_CODE | 174 | 174 | 174 |
+| good | `LOAN_LOC_BALANCE_VIEW` (draft) | INSTRMNT_TYPE_VAL | INSTRMNT_TYPE_CODE | 87 | 87 | 87 |
+| good | `PARTY_VIEW` (published) | SHARE_HOLDER_DECLARATION_VAL | SHARE_HOLDER_DECLARATION_CODE | 5 | 5 | 5 |
+| good | `PRODUCT_VIEW` (draft) | PRODUCT_TYPE_VAL | PRODUCT_TYPE_CODE | 53 | 53 | 53 |
+| good | `REPAYMENT_SCHEDULE_VIEW` (draft) | REP_INST_STATUS_VAL | REP_INST_STATUS_CODE | 1366 | 1366 | 1366 |
+| no code id | `ACCOUNT_OPERATIONS_MANDATE_VIEW` (published) | MANDATE_VAL | MANDATE_CODE | 107 | 0 | 0 |
+| no code id | `ACCOUNT_VIEW` (published) | ACCOUNT_TYPE_VAL | ACCOUNT_TYPE_CODE | 107 | 0 | 0 |
+| no code id | `APPLICATION_DETAILS_VIEW` (draft) | CHANNEL_VAL | CHANNEL_CODE | 88 | 0 | 0 |
+| partly | `APPLICATION_DETAILS_VIEW` (draft) | INSTLLMNT_TYPE_VAL | INSTLLMNT_TYPE_CODE | 102 | 102 | 100 |
+| no code id | `APPLICATION_DETAILS_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 102 | 0 | 0 |
+| no code id | `APPLICATION_DETAILS_VIEW` (draft) | PURPOSE_VAL | PURPOSE_CODE | 102 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | ADV_BANK_TYP_VAL | ADV_BANK_TYP_CODE | 35 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | BEN_BANK_TYP_VAL | BEN_BANK_TYP_CODE | 35 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | BG_TYPE_VAL | BG_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | BNFCRY_TYPE_VAL | BNFCRY_TYPE_CODE | 0 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | CLAIM_GRACE_PRD_TYPE_VAL | CLAIM_GRACE_PRD_TYPE_CODE | 86 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | DOCUMENT_STATUS_VAL | DOCUMENT_STATUS_CODE | 0 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | EXPIRY_TYPE_VAL | EXPIRY_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | FILE_IDNTFCTN_TYPE_VAL | FILE_IDNTFCTN_TYPE_CODE | 0 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | GUARANTEE_STATUS_VAL | GUARANTEE_STATUS_CODE | 87 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | GURANTEE_SCOPE_VAL | GURANTEE_SCOPE_CODE | 87 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | GURANTEE_TYPE_VAL | GURANTEE_TYPE_CODE | 87 | 0 | 0 |
+| no evidence | `BG_DETAILS_VIEW` (held back) | LEGAL_ACTION_VAL | LEGAL_ACTION_CODE | 0 | 0 | 0 |
+| partly | `BG_DETAILS_VIEW` (held back) | RESPONSE_VAL | RESPONSE_CODE | 43 | 43 | 23 |
+| no code id | `BG_DETAILS_VIEW` (held back) | RULE_APLCBL_VAL | RULE_APLCBL_CODE | 87 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | STLMNT_GRACE_PRD_TYPE_VAL | STLMNT_GRACE_PRD_TYPE_CODE | 87 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | TRANSACTION_TYPE_VAL | TRANSACTION_TYPE_CODE | 87 | 0 | 0 |
+| no code id | `BG_DETAILS_VIEW` (held back) | VLDT_TYPE_VAL | VLDT_TYPE_CODE | 87 | 0 | 0 |
+| no evidence | `BRANCH_MASTER_VIEW` (draft) | BRANCH_CATEGORY_VAL | BRANCH_CATEGORY_CODE | 0 | 0 | 0 |
+| no evidence | `BRANCH_MASTER_VIEW` (draft) | BRANCH_TYPE_VAL | BRANCH_TYPE_CODE | 0 | 0 | 0 |
+| no code id | `CASH_BLOCKS_VIEW` (published) | TRANSACTION_SOURCE_VAL | TRANSACTION_SOURCE_CODE | 17 | 0 | 0 |
+| no code id | `CURRENCY_INTEREST_VIEW` (draft) | INTEREST_APPLICATION_FREQUENCY_VAL | INTEREST_APPLICATION_FREQUENCY_CODE | 251 | 0 | 0 |
+| no code id | `CURRENCY_INTEREST_VIEW` (draft) | INTEREST_CATEGORY_VAL | INTEREST_CATEGORY_CODE | 251 | 0 | 0 |
+| no code id | `CURRENCY_INTEREST_VIEW` (draft) | INTEREST_PRACTICE_VAL | INTEREST_PRACTICE_CODE | 251 | 0 | 0 |
+| no code id | `CURRENCY_INTEREST_VIEW` (draft) | RESTRICT_OVERRIDE_VAL | RESTRICT_OVERRIDE_CODE | 2 | 0 | 0 |
+| no code id | `DEPOSIT_ACTIVITY_VIEW` (draft) | DEPOSIT_POS_TYPE_VAL | DEPOSIT_POS_TYPE_CODE | 47 | 0 | 0 |
+| no code id | `DEPOSIT_ACTIVITY_VIEW` (draft) | EVENT_PURPOSE_VAL | EVENT_PURPOSE_CODE | 47 | 0 | 0 |
+| no code id | `DEPOSIT_ACTIVITY_VIEW` (draft) | EVENT_STATUS_VAL | EVENT_STATUS_CODE | 47 | 0 | 0 |
+| no code id | `DEPOSIT_ACTIVITY_VIEW` (draft) | PAYMENT_MODE_VAL | PAYMENT_MODE_CODE | 32 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | BUSINESS_SEGMENT_VAL | BUSINESS_SEGMENT_CODE | 26 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | DEPOSIT_OPENED_CHANNEL_VAL | DEPOSIT_OPENED_CHANNEL_CODE | 27 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | FA_CLASSIFICATION_VAL | FA_CLASSIFICATION_CODE | 0 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | FUNDING_PAYMENT_MODE_VAL | FUNDING_PAYMENT_MODE_CODE | 27 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | FUNDING_SETTLEMENT_ACCOUNT_VAL | FUNDING_SETTLEMENT_ACCOUNT_CODE | 0 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | INSTALLMENT_FUNDING_SOURCE_VAL | INSTALLMENT_FUNDING_SOURCE_CODE | 0 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | INSTRUCTION_SOURCE_VAL | INSTRUCTION_SOURCE_CODE | 0 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | MODE_OF_HOLDING_VAL | MODE_OF_HOLDING_CODE | 27 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | MODE_OF_OPERATION_VAL | MODE_OF_OPERATION_CODE | 27 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | NEW_TERM_FOR_RENEWAL_UNIT_VAL | NEW_TERM_FOR_RENEWAL_UNIT_CODE | 27 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | PAYMENT_MODE_VAL | PAYMENT_MODE_CODE | 0 | 0 | 0 |
+| no evidence | `DEPOSIT_VIEW` (held back) | RENEWAL_OPTION_VAL | RENEWAL_OPTION_CODE | 0 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | SETTLEMENT_MODE_VAL | SETTLEMENT_MODE_CODE | 27 | 0 | 0 |
+| no code id | `DEPOSIT_VIEW` (held back) | VOUCHER_TYPE_VAL | VOUCHER_TYPE_CODE | 27 | 0 | 0 |
+| no code id | `DEP_ACC_RELATION_DETAILS_VIEW` (draft) | RELATIONSHIP_TYPE_VAL | RELATIONSHIP_TYPE_CODE | 31 | 0 | 0 |
+| no evidence | `DEP_ACC_RELATION_DETAILS_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no code id | `EDC_BILL_AMENDMENT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 17 | 0 | 0 |
+| no code id | `EDC_BILL_AMENDMENT_DETAILS_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 5 | 0 | 0 |
+| no code id | `EDC_BILL_DOCUMENT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_DRAFT_DETAILS_VIEW` (draft) | BILL_TYPE_VAL | BILL_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_DRAFT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_DRAFT_DETAILS_VIEW` (draft) | TENOR_DESCRIPTION_VAL | TENOR_DESCRIPTION_CODE | 2 | 0 | 0 |
+| no code id | `EDC_BILL_DRAFT_DETAILS_VIEW` (draft) | TENOR_TYPE_OR_DRAFT_AT42C_VAL | TENOR_TYPE_OR_DRAFT_AT42C_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_INVOICE_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft) | BILL_TYPE_VAL | BILL_TYPE_CODE | 25 | 0 | 0 |
+| no code id | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft) | DOCUMENT_DISPATCH_VAL | DOCUMENT_DISPATCH_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft) | DRAWEE_WITHIN_OR_OUTSIDE_VAL | DRAWEE_WITHIN_OR_OUTSIDE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_LODGEMENT_DETAILS_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 30 | 0 | 0 |
+| no evidence | `EDC_BILL_PARTY_DETAILS_VIEW` (draft) | DRAWEE_BANK_COMM_MODE_VAL | DRAWEE_BANK_COMM_MODE_CODE | 0 | 0 | 0 |
+| no code id | `EDC_BILL_PARTY_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no evidence | `EDC_BILL_PARTY_DETAILS_VIEW` (draft) | INTERMEDIARY_BANK_COMM_MODE_VAL | INTERMEDIARY_BANK_COMM_MODE_CODE | 0 | 0 | 0 |
+| no evidence | `EDC_BILL_PARTY_DETAILS_VIEW` (draft) | OUR_CORRESPONDENT_BANK_COMM_MODE_VAL | OUR_CORRESPONDENT_BANK_COMM_MODE_CODE | 0 | 0 | 0 |
+| no evidence | `EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW` (draft) | ACCOUNT_TYPE_VAL | ACCOUNT_TYPE_CODE | 0 | 0 | 0 |
+| no code id | `EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW` (draft) | DEAL_TYPE_VAL | DEAL_TYPE_CODE | 8 | 0 | 0 |
+| no code id | `EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW` (draft) | EDC_PAY_TRANSACTION_TYPE_VAL | EDC_PAY_TRANSACTION_TYPE_CODE | 8 | 0 | 0 |
+| no code id | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft) | EDC_PAY_TRANSACTION_TYPE_VAL | EDC_PAY_TRANSACTION_TYPE_CODE | 8 | 0 | 0 |
+| no code id | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 8 | 0 | 0 |
+| no code id | `EDC_BILL_PAYMENT_DETAILS_VIEW` (draft) | PAYMENT_STATUS_VAL | PAYMENT_STATUS_CODE | 8 | 0 | 0 |
+| no code id | `EDC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | EDC_TRANSACTION_TYPE_VAL | EDC_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | GOODS_TYPE_VAL | GOODS_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | INCOTERM_VAL | INCOTERM_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_SHIPMENT_DOC_VIEW` (draft) | EDC_PAY_TRANSACTION_TYPE_VAL | EDC_PAY_TRANSACTION_TYPE_CODE | 30 | 0 | 0 |
+| no code id | `EDC_BILL_SHIPMENT_DOC_VIEW` (draft) | SHIPPING_DOCUMENT_MODE_VAL | SHIPPING_DOCUMENT_MODE_CODE | 30 | 0 | 0 |
+| no evidence | `ELC_BILL_AMEND_DETAILS_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no code id | `ELC_BILL_LODGMENT_DETAILS_VIEW` (held back) | CONFIRMATION_TYPE_VAL | CONFIRMATION_TYPE_CODE | 12 | 0 | 0 |
+| no code id | `ELC_BILL_PARTY_DETAILS_VIEW` (draft) | EBILL_TRANSACTION_TYPE_VAL | EBILL_TRANSACTION_TYPE_CODE | 12 | 0 | 0 |
+| no code id | `ELC_BILL_PARTY_DETAILS_VIEW` (draft) | TRANSACTION_TYPE_VAL | TRANSACTION_TYPE_CODE | 12 | 0 | 0 |
+| no evidence | `ELC_BILL_PAYMENT_DETAILS_VIEW` (draft) | BILL_STATUS_VAL | BILL_STATUS_CODE | 0 | 0 | 0 |
+| no evidence | `ELC_BILL_PAYMENT_DETAILS_VIEW` (draft) | CORRESPONDENCE_MEDIUM_VAL | CORRESPONDENCE_MEDIUM_CODE | 0 | 0 | 0 |
+| no code id | `ELC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | GOODS_TYPE_VAL | GOODS_TYPE_CODE | 12 | 0 | 0 |
+| no code id | `ELC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | INTERCOM_VAL | INTERCOM_CODE | 12 | 0 | 0 |
+| no code id | `ELC_BILL_SHIPMENT_DETAILS_VIEW` (draft) | SHIPPING_DOCUMENT_TYPE_VAL | SHIPPING_DOCUMENT_TYPE_CODE | 12 | 0 | 0 |
+| no code id | `ELC_DETAILS_VIEW` (draft) | APPLICABLE_RULES_VAL | APPLICABLE_RULES_CODE | 49 | 0 | 0 |
+| no evidence | `ELC_DETAILS_VIEW` (draft) | FORM_OF_DOC_CREDIT_VAL | FORM_OF_DOC_CREDIT_CODE | 0 | 0 | 0 |
+| no code id | `ELC_DETAILS_VIEW` (draft) | MODE_OF_TRANSMISSION_VAL | MODE_OF_TRANSMISSION_CODE | 28 | 0 | 0 |
+| no code id | `ELC_DETAILS_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 49 | 0 | 0 |
+| no evidence | `ELC_DETAILS_VIEW` (draft) | TYPE_OF_LC_VAL | TYPE_OF_LC_CODE | 0 | 0 | 0 |
+| no code id | `ELC_DETAILS_VIEW` (draft) | TYPE_OF_TRANSFER_VAL | TYPE_OF_TRANSFER_CODE | 4 | 0 | 0 |
+| no code id | `ELC_SHIPMENT_DETAILS_VIEW` (draft) | INCOTERM_VAL | INCOTERM_CODE | 26 | 0 | 0 |
+| no evidence | `EXCHANGE_RATE_VIEW` (held back) | RATE_SRC_VAL | RATE_SRC_CODE | 0 | 0 | 0 |
+| partly | `LOAN_ACCOUNT_VIEW` (draft) | ACNT_STAT_VAL | ACNT_STAT_CODE | 102 | 102 | 96 |
+| no code id | `LOAN_ACCOUNT_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 102 | 0 | 0 |
+| no code id | `LOAN_ACCOUNT_VIEW` (draft) | OVERDUE_STAT_VAL | OVERDUE_STAT_CODE | 102 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | ACNT_POS_TYP_VAL | ACNT_POS_TYP_CODE | 87 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | DEBIT_RATE_TYPE_VAL | DEBIT_RATE_TYPE_CODE | 87 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | LN_STATUS_VAL | LN_STATUS_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | LOAN_FACILITY_KEYWORD_VAL | LOAN_FACILITY_KEYWORD_CODE | 87 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | LOAN_OPERATION_SUB_TYP_VAL | LOAN_OPERATION_SUB_TYP_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | LOAN_OPERATION_TYPE_VAL | LOAN_OPERATION_TYPE_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 87 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | LOAN_PURPOSE_VAL | LOAN_PURPOSE_CODE | 87 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | LOAN_SUB_PURPOSE_VAL | LOAN_SUB_PURPOSE_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | LOAN_TNR_PRD_FREQ_VAL | LOAN_TNR_PRD_FREQ_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | MORATORIUM_TYPE_VAL | MORATORIUM_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | MRTRM_PRD_FREQ_VAL | MRTRM_PRD_FREQ_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PENAL_RATE_TYPE_VAL | PENAL_RATE_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRINC_REPAY_FREQ_VAL | PRINC_REPAY_FREQ_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRIORTY_CLASSIFICATION_VAL | PRIORTY_CLASSIFICATION_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRIORTY_SUB_CLASSIFICATON_1_VAL | PRIORTY_SUB_CLASSIFICATON_1_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRIORTY_SUB_CLASSIFICATON_2_VAL | PRIORTY_SUB_CLASSIFICATON_2_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRIORTY_SUB_CLASSIFICATON_3_VAL | PRIORTY_SUB_CLASSIFICATON_3_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | PRIROTY_SECTOR_VAL | PRIROTY_SECTOR_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | REPAY_APRPRTN_MTHD_VAL | REPAY_APRPRTN_MTHD_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | REPAY_TYPE_VAL | REPAY_TYPE_CODE | 87 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | REP_TYPE_VAL | REP_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | ROLLOVER_CONDITION_VAL | ROLLOVER_CONDITION_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_CONTRACT_VIEW` (draft) | SANCTION_AUTHORITY_VAL | SANCTION_AUTHORITY_CODE | 59 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | SECURED_LOAN_VAL | SECURED_LOAN_CODE | 0 | 0 | 0 |
+| partly | `LOAN_CONTRACT_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 87 | 87 | 81 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | WEAKER_SECTION_TYPE_1_VAL | WEAKER_SECTION_TYPE_1_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | WEAKER_SECTION_TYPE_2_VAL | WEAKER_SECTION_TYPE_2_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_CONTRACT_VIEW` (draft) | WEAKER_SECTION_TYPE_VAL | WEAKER_SECTION_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | BUSINESS_STATUS_VAL | BUSINESS_STATUS_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | DISB_FREQUENCY_VAL | DISB_FREQUENCY_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | DISB_TYPE_VAL | DISB_TYPE_CODE | 106 | 0 | 0 |
+| no code id | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 106 | 0 | 0 |
+| no evidence | `LOAN_DISBURSEMENT_SCHEDULE_VIEW` (draft) | MODE_OF_PAYMENT_VAL | MODE_OF_PAYMENT_CODE | 0 | 0 | 0 |
+| no evidence | `LOAN_HOLDER_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_INTEREST_DETAILS_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 174 | 0 | 0 |
+| no evidence | `LOAN_INTEREST_DETAILS_VIEW` (draft) | SUB_CATEGORY_VAL | SUB_CATEGORY_CODE | 0 | 0 | 0 |
+| no code id | `LOAN_LOC_BALANCE_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 87 | 0 | 0 |
+| no evidence | `LOAN_LOC_BALANCE_VIEW` (draft) | PRODUCT_TYPE_VAL | PRODUCT_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `PARTY_VIEW` (published) | BSR_ORG_CODE_VAL | BSR_ORG_CODE_CODE | 0 | 0 | 0 |
+| no evidence | `PARTY_VIEW` (published) | CASTE_VAL | CASTE_CODE | 0 | 0 | 0 |
+| no evidence | `PARTY_VIEW` (published) | INDUSTRY_TYPE_VAL | INDUSTRY_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `PARTY_VIEW` (published) | PRFSN_VAL | PRFSN_CODE | 0 | 0 | 0 |
+| no code id | `PARTY_VIEW` (published) | PRIM_SECTOR_VAL | PRIM_SECTOR_CODE | 1 | 0 | 0 |
+| no evidence | `PARTY_VIEW` (published) | REASON_REQUIRED_VAL | REASON_REQUIRED_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_CURRENCY_VIEW` (draft) | BILLING_PERIOD_FREQUENCY_VAL | BILLING_PERIOD_FREQUENCY_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_CURRENCY_VIEW` (draft) | INTEREST_ACCRUAL_FREQUENCY_VAL | INTEREST_ACCRUAL_FREQUENCY_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_CURRENCY_VIEW` (draft) | INTEREST_FRACTION_VAL | INTEREST_FRACTION_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_CURRENCY_VIEW` (draft) | WITHDRAWAL_PERIOD_FREQUENCY_VAL | WITHDRAWAL_PERIOD_FREQUENCY_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_VIEW` (draft) | EXTERNAL_PRODUCT_NAME_VAL | EXTERNAL_PRODUCT_NAME_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_VIEW` (draft) | INSTRMNT_PRODUCT_ID_NAME_VAL | INSTRMNT_PRODUCT_ID_NAME_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_VIEW` (draft) | INSTRMNT_TYPE_VAL | INSTRMNT_TYPE_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_VIEW` (draft) | INTERNAL_PRODUCT_NAME_VAL | INTERNAL_PRODUCT_NAME_CODE | 0 | 0 | 0 |
+| no evidence | `PRODUCT_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no code id | `REPAYMENT_MASTER_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 20 | 0 | 0 |
+| no evidence | `REPAYMENT_MASTER_VIEW` (draft) | MODE_OF_PAYMENT_VAL | MODE_OF_PAYMENT_CODE | 0 | 0 | 0 |
+| no evidence | `REPAYMENT_MASTER_VIEW` (draft) | SOURCE_OF_INCOME_VAL | SOURCE_OF_INCOME_CODE | 0 | 0 | 0 |
+| no evidence | `REPAYMENT_MASTER_VIEW` (draft) | SOURCE_OF_PAYMENT_VAL | SOURCE_OF_PAYMENT_CODE | 0 | 0 | 0 |
+| no evidence | `REPAYMENT_MASTER_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no evidence | `REPAYMENT_MASTER_VIEW` (draft) | TXN_BUSINESS_STATUS_VAL | TXN_BUSINESS_STATUS_CODE | 0 | 0 | 0 |
+| no code id | `REPAYMENT_SCHEDULE_VIEW` (draft) | LOAN_POS_TYP_VAL | LOAN_POS_TYP_CODE | 1366 | 0 | 0 |
+| no code id | `TF_BG_APPLICANT_DETAILS_VIEW` (draft) | PRIMARY_IDENTIFICATION_TYPE_VAL | PRIMARY_IDENTIFICATION_TYPE_CODE | 87 | 0 | 0 |
+| no evidence | `TF_BG_APPLICANT_DETAILS_VIEW` (draft) | RELATION_TYP_VAL | RELATION_TYP_CODE | 0 | 0 | 0 |
+| no code id | `TF_BG_HISOTRY_VIEW` (draft) | GURANTEE_TYPE_VAL | GURANTEE_TYPE_CODE | 133 | 0 | 0 |
+| no evidence | `TF_BG_HISOTRY_VIEW` (draft) | STATUS_VAL | STATUS_CODE | 0 | 0 | 0 |
+| no code id | `TF_MARGIN_DETAILS_VIEW` (held back) | MARGIN_ACNT_TYPE_VAL | MARGIN_ACNT_TYPE_CODE | 71 | 0 | 0 |
+| no code id | `TF_MARGIN_DETAILS_VIEW` (held back) | MARGIN_TYPE_VAL | MARGIN_TYPE_CODE | 81 | 0 | 0 |

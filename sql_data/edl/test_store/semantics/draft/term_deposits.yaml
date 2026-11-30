@@ -2994,10 +2994,12 @@ relationships:
   - DEPOSIT_POS_TYPE_VAL
   to_columns:
   - DEPOSIT_POS_ID
-  - DEPOSIT_INTERNAL_TYPE_VAL
+  - DEPOSIT_POS_TYPE_VAL
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["DEPOSIT_POS_ID",
+      "DEPOSIT_POS_TYPE_VAL"], "to": ["DEPOSIT_POS_ID", "DEPOSIT_INTERNAL_TYPE_VAL"]}}'
 - name: deposit_balances_view__deposit_view
   from: DEPOSIT_BALANCES_VIEW
   to: DEPOSIT_VIEW
@@ -3030,10 +3032,12 @@ relationships:
   from_columns:
   - BRANCH_CODE
   to_columns:
-  - BRANCH_NUMBER
+  - BRANCH_CODE
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["BRANCH_CODE"],
+      "to": ["BRANCH_NUMBER"]}}'
 - name: dep_acc_address_view__deposit_view
   from: DEP_ACC_ADDRESS_VIEW
   to: DEPOSIT_VIEW
@@ -3065,11 +3069,13 @@ relationships:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
   to_columns:
-  - DEPOSIT_INTERNAL_REFERENCE
-  - DEPOSIT_INTERNAL_TYPE_VAL
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["DEPOSIT_POS_ID",
+      "DEPOSIT_POS_TYPE_VAL"], "to": ["DEPOSIT_INTERNAL_REFERENCE", "DEPOSIT_INTERNAL_TYPE_VAL"]}}'
 - name: dep_acc_settlment_details_view__deposit_view
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: DEPOSIT_VIEW
@@ -3670,3 +3676,51 @@ relationships:
   custom_extensions:
   - vendor_name: APICOOKBOOK_SQL
     data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+- name: deposit_activity_view__deposit_balances_view
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: DEPOSIT_BALANCES_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+- name: dep_acc_relation_details_view__deposit_balances_view
+  from: DEP_ACC_RELATION_DETAILS_VIEW
+  to: DEPOSIT_BALANCES_VIEW
+  from_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  to_columns:
+  - DEPOSIT_POS_ID
+  - DEPOSIT_POS_TYPE_VAL
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+- name: deposit_view__party_view
+  from: DEPOSIT_VIEW
+  to: PARTY_VIEW
+  from_columns:
+  - PARTY_ID
+  to_columns:
+  - PARTY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+- name: deposit_activity_view__party_view
+  from: DEPOSIT_ACTIVITY_VIEW
+  to: PARTY_VIEW
+  from_columns:
+  - PARTY_ID
+  to_columns:
+  - PARTY_ID
+  custom_extensions:
+  - vendor_name: APICOOKBOOK_SQL
+    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
+      of the demo bank, 2026-11-30 (join_evidence.md)"}'
