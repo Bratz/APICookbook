@@ -44,7 +44,7 @@ M = {
     "ADDRESS_DETAILS_VIEW": ("One address of a customer", {
         "PARTY_ID": (CUST, S, ""),
         "VLD_FRM": ("DET.addressDetailsMultirow[].validFrom", S, ""),
-        "ADRS_TYPE_VAL": ("DET.addressDetailsMultirow[].addressPurpose", L, "OPEN. The owner chose addressType (a text, 'Legal'), but this column is an integer and a key column, so a text cannot be stored. The code addressPurpose (16) is kept until the owner decides."),
+        "ADRS_TYPE_VAL": ("DET.addressDetailsMultirow[].addressPurpose", S, "Owner decided 2026-11-30: the code addressPurpose. The text addressType ('Legal') was the first choice, but the column is an integer key column. 16 = Legal, 67 = OtherPostal, 2 = Permanent for the demo customer."),
         "FRST_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine1", S, ""),
         "SCND_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine2", S, ""),
         "THRD_LN_OF_ADRS": ("DET.addressDetailsMultirow[].addressLine3", S, ""),
@@ -228,9 +228,10 @@ NOT_MAPPED = {
     "CUSTOMER_ADDITIONAL_DETAILS_VIEW": "The operation returns 2 fields, both empty, for a view of 86 columns.",
 }
 QUESTIONS = [
-    "OPEN. Address type: the owner chose the API's addressType (a text, such as 'Legal'). The column ADRS_TYPE_VAL is an integer and a key column, so the text cannot be stored. The draft keeps the code addressPurpose (16 for 'Legal', 67 for 'OtherPostal', 2 for 'Permanent').",
+    "Contact details: the key column CONTACT_TYPE_VAL has only a guessed source (the purpose code of the contact block, 31). Until it is confirmed, no contact row is loaded.",
 ]
 ANSWERS = [
+    "Address type: the code addressPurpose (the column is an integer, so the text addressType cannot be stored).",
     "Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.",
     "Documents: the document transaction number is the document submitted id; the level reference is the customer id.",
     "Risk rating: both pairs of dates take the same API dates.",
@@ -296,7 +297,7 @@ def build() -> dict:
             "key_columns_without_sure_or_likely_source": [c["column"] for c in columns if c.get("primary_key") and c["confidence"] not in (S, L)],
             "columns": columns,
         }
-    return {"generated": "2026-11-30", "status": "draft with the owner's answers of 2026-11-30; one question is open; no row is loaded from it",
+    return {"generated": "2026-11-30", "status": "draft with the owner's answers of 2026-11-30; one point is open; no row is loaded from it",
             "evidence": "real GET answers of the demo bank for customer 146020 and account 101123400113666, saved in api_samples/",
             "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
             "questions": QUESTIONS, "owner_answers": ANSWERS, "not_mapped": NOT_MAPPED, "views": views}

@@ -9,12 +9,15 @@
 - The rows go to a database of their own (edl_api) in the local test cluster on port 54330. The
   invented rows of the first test stay in the database "postgres", untouched.
 - Only columns that the field map marks "sure" or "likely" are filled.
+- The 13 views of field_map_more.json are filled too. Seven need no call (their rows are in answers
+  the first load saved). Six need about 370 calls and are loaded only with --more.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
 import argparse
 import hashlib
 import json
+import os
 import re
 import time
 from collections import Counter, defaultdict
@@ -29,7 +32,7 @@ HERE = Path(__file__).parent
 CACHE = HERE / "api_cache"
 BASE = "https://demoapps.tcsbancs.com/Core"
 HEADERS = {"entity": "GPRDTTSTOU", "userId": "1", "languageCode": "1", "Accept": "application/json"}
-ADMIN = "postgresql://postgres@127.0.0.1:54330/"
+ADMIN = f"postgresql://postgres@127.0.0.1:{os.environ.get('EDL_PG_PORT', '54330')}/"  # the local test cluster
 DB = "edl_api"
 KNOWN_CUSTOMER = 146020  # the demo customer of the field map: it has accounts and movements
 PAGE = 500  # the largest page size that was tried on the demo bank
@@ -46,6 +49,12 @@ PER_ACCOUNT = {
 # ponytail: three per-account operations of the map are not called (view, enterprise details, details):
 # they give 4 columns and cost 3 calls for each account. Add them here when those columns matter.
 ACCOUNT_LIST, BALANCE_LIST = "AMET0319FetchAcntLstUsingGET", "AMET0395GetAcntUsrBlncsUsingGET"
+DET, REL, ADDR = "CBPET0106GetBPDetailsUsingGET", "AMET0316GetAcntDtlsW_POSTUsingGET", "AMET2020GetAcntDetails_wrapperUsingGET"
+MATRIX, INTEREST, BLOCKS = "AMET0807ViewMandateMatrix_POSTUsingGET", "AMET1703GetInstConDtls_POSTUsingGET", "AMET0117FtchBlckLstUsingGET"
+RISK, FATCA, COUNTRY = "BRET0303GetRiskRatingUsingGET", "BRET1592FetchRetailsFatcaDetailsUsingGET", "QZET0113FetchCountryCodesUsingGET"
+# The views of field_map_more.json that need calls of their own: loaded only with --more.
+NEED_CALLS = {"ACCOUNT_MANDATE_VIEW", "ACCOUNT_INTEREST_CONDITION_VIEW", "CASH_BLOCKS_VIEW", "BP_RISK_PROFILE_VIEW",
+              "FATCA_DETAILS_VIEW", "COUNTRY_DIRECTORY_VIEW"}
 STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
 
 
@@ -134,13 +143,13 @@ class View:
     def __init__(self, name: str, spec: dict, conn: psycopg.Connection, code_ids: dict) -> None:
         self.name, self.rows, self.skipped, self.bad = name, {}, Counter(), Counter()
         self.sources = {c["column"]: c["source"] for c in spec["columns"] if c["confidence"] in ("sure", "likely")}
-        self.code_of = {p["code_column"]: (p["value_column"], code_ids.get(p["system_code_name"])) for p in spec["code_pairs"]}
+        self.code_of = {p["code_column"]: (p["value_column"], code_ids.get(p["system_code_name"])) for p in spec.get("code_pairs", [])}
         found = conn.execute(
             "select upper(column_name), data_type, character_maximum_length, is_nullable from information_schema.columns"
             " where table_schema='edl' and table_name=%s", (name.lower(),)).fetchall()
         self.types = {c: (t, n) for c, t, n, _ in found}
         self.required = [c for c, _, _, nullable in found if nullable == "NO"]
-        self.key = [c["column"] for c in spec["primary_key"]]
+        self.key = [c["column"] if isinstance(c, dict) else c for c in spec["primary_key"]]
 
     def add(self, ctx: dict, extra: dict | None = None) -> None:
         row = {}
@@ -150,8 +159,12 @@ class View:
             if source.startswith(CODES_OP) and column in self.code_of:
                 value_column, code_id = self.code_of[column]  # the code id of the pair, when the row has a value
                 value = code_id if row.get(value_column) is not None or pick(self.sources.get(value_column, "x.x"), ctx) is not None else None
-            elif "$request.path.accountReference" in source:
+            elif "$request.path.accountReference" in source or source == "$request.accountReference":
                 value = ctx.get("account_ref")
+            elif source == "$request.CustomerID":
+                value = ctx.get("customer")
+            elif source == "$invented.row_number":
+                value = ctx.get("row_number")
             else:
                 value = pick(source, ctx)
             data_type, size = self.types[column]
@@ -235,9 +248,12 @@ def main() -> None:
     parser.add_argument("--no-codes", action="store_true")
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
     args = parser.parse_args()
 
     spec = json.loads((HERE / "field_map.json").read_text(encoding="utf-8"))["views"]
+    more = json.loads((HERE / "field_map_more.json").read_text(encoding="utf-8"))["views"]
+    spec.update({name: view for name, view in more.items() if args.more or name not in NEED_CALLS})
     bank = Bank(args.refresh, args.max_calls)
     conn = prepare_database()
 
@@ -256,6 +272,7 @@ def main() -> None:
         raise SystemExit("A customer id must be a number.")
     if given:
         ids_file.write_text(" ".join(given), encoding="utf-8")
+    countries: set = set()  # every country code in the loaded rows, for the country directory
     customers = list(dict.fromkeys([KNOWN_CUSTOMER] + [int(i) for i in given])) if given else choose_customers(bank, args.customers)
     for customer in customers:
         def fill(template: tuple, **names) -> tuple:
@@ -263,8 +280,28 @@ def main() -> None:
             return name.format(**names), path.format(**names), {k: v.format(**names) for k, v in query.items()}
 
         ctx = {op: bank.get(*fill(t, c=customer)) for op, t in PER_CUSTOMER.items()}
-        if not ctx["CBPET0106GetBPDetailsUsingGET"].get("_failed"):
+        ctx["customer"] = customer
+        details = ctx[DET]
+        if not details.get("_failed"):
             views["PARTY_VIEW"].add(ctx)
+            for item in details.get("addressDetailsMultirow") or []:
+                views["ADDRESS_DETAILS_VIEW"].add({**ctx, (DET, "addressDetailsMultirow[]"): item})
+                countries.add(item.get("countryCode"))
+            if details.get("contactDetails"):
+                views["ADDRESS_CONTACT_DETAILS_VIEW"].add({**ctx, "row_number": 1})
+            # A fixed order, so that a rerun gives a row the same number.
+            identifications = sorted(details.get("identificationDetails") or [], key=lambda i: (str(i.get("identifierType")), str(i.get("identifierValue"))))
+            for number, item in enumerate(identifications, start=1):
+                views["IDENTIFICATION_DETAILS_VIEW"].add({**ctx, (DET, "identificationDetails[]"): item, "row_number": number})
+                countries.add(item.get("issueCountry"))
+            for item in details.get("documentDetails") or []:
+                views["DOCUMENT_DETAILS_VIEW"].add({**ctx, (DET, "documentDetails[]"): item})
+            if args.more:
+                for item in bank.pages(f"risk_{customer}", "/customerManagement/customer/riskRatingDetails", {"CustomerID": str(customer)}, "riskRatingDetails"):
+                    views["BP_RISK_PROFILE_VIEW"].add({RISK: {}, (RISK, "riskRatingDetails[]"): item})
+                for item in bank.pages(f"fatca_{customer}", f"/customerManagement/customer/{customer}/fatcaDetails/retail", {}, "retailFatcaDetailsResponse"):
+                    views["FATCA_DETAILS_VIEW"].add({FATCA: {}, (FATCA, "retailFatcaDetailsResponse[]"): item})
+                    countries.update(item.get(k) for k in ("nationality", "countryofBirth", "countryOfTaxResidency1"))
         accounts = bank.pages(f"accts_{customer}", "/accountManagement/account/list", {"CustomerID": str(customer), "BalanceRequired": "1"}, "customerAccountList")
         if not accounts:
             continue  # no account: no balance call
@@ -283,6 +320,30 @@ def main() -> None:
                 views["ACCOUNT_BALANCES_VIEW"].add(actx)
             if mandate is None:
                 continue  # no account key: its movements cannot be keyed either
+            actx["customer"] = customer
+            wrapper = actx[ADDR].get("accountDetailsWithAddress") or {}
+            # Owner's decision: "effective from" is the valid-from date of the customer's address with the same purpose.
+            same_purpose = [a for a in (details.get("addressDetailsMultirow") or []) if str(a.get("addressPurpose")) == str(wrapper.get("addressPurpose"))]
+            views["ACCOUNT_ADDRESS_VIEW"].add({**actx, DET: details, (DET, "addressDetailsMultirow[]"): same_purpose[0] if same_purpose else None})
+            for item in actx[REL].get("accountRelationsResponse") or []:
+                views["ACCOUNT_RELATIONS_VIEW"].add({**actx, (REL, "accountRelationsResponse[]"): item})
+            history_rows = sorted(actx[REL].get("mandateHistoryMultirow") or [], key=lambda i: str(i.get("validFrom")))
+            for number, item in enumerate(history_rows, start=1):
+                # The id is the only key column of this view, so it must differ between accounts.
+                views["ACCOUNT_OPERATIONS_MANDATE_VIEW"].add({**actx, "row_number": int(mandate["posNum"]) * 1000 + number,
+                                                              (REL, "mandateHistoryMultirow[]"): item})
+            if args.more:
+                matrix = bank.pages(f"matrix_{ref}", f"/accountManagement/accountManagement/account/mandateMatrix/{ref}", {}, "mandateMatrix")
+                for number, item in enumerate(sorted(matrix, key=lambda i: (str(i.get("transactionType")), str(i.get("thresholdAmt")))), start=1):
+                    views["ACCOUNT_MANDATE_VIEW"].add({**actx, MATRIX: {}, (MATRIX, "mandateMatrix[]"): item, "row_number": number})
+                # ponytail: one page of 500 interest steps for an account. Page it when an account has more.
+                interest = bank.get(f"interest_{ref}", "/accountManagement/account/interestCondition", {"accountReference": ref, "pageNum": "1", "pageSize": str(PAGE)})
+                masters = {m.get("interestConditionNumber"): m for m in interest.get("interestConditionMaster") or []}
+                for item in interest.get("interestConditionDetail") or []:
+                    views["ACCOUNT_INTEREST_CONDITION_VIEW"].add({**actx, INTEREST: {}, (INTEREST, "interestConditionDetail[]"): item,
+                                                                  (INTEREST, "interestConditionMaster[]"): masters.get(item.get("interestConditionNumber"))})
+                for item in bank.pages(f"blocks_{ref}", f"/accountManagement/account/blockList/{ref}", {}, "blockList"):
+                    views["CASH_BLOCKS_VIEW"].add({**actx, BLOCKS: {}, (BLOCKS, "blockList[]"): item})
             statement = bank.pages(f"stmt_{ref}", f"/accountManagement/account/CASATransactions/{ref}", STATEMENT, "casaBalanceStatement")
             history = defaultdict(list)
             if statement:
@@ -295,6 +356,11 @@ def main() -> None:
                 mctx = {**actx, STATEMENT_OP: {}, (STATEMENT_OP, "casaBalanceStatement[]"): line,
                         HISTORY_OP: {}, (HISTORY_OP, "transactionHistory[]"): same.pop() if same else {"entityCode": HEADERS["entity"]}}
                 views["MOVEMENT_VIEW"].add(mctx, {"MOVEMENT_ID": int(mandate["posNum"]) * 1_000_000 + number})
+
+    if args.more:
+        for code in sorted(c for c in countries if isinstance(c, str) and len(c) == 2):
+            for item in bank.pages(f"country_{code}", f"/referenceData/directory/details/{code}", {}, "countryDirectory"):
+                views["COUNTRY_DIRECTORY_VIEW"].add({COUNTRY: {}, (COUNTRY, "countryDirectory[]"): item})
 
     print(f"calls made: {bank.calls} | calls the bank refused: {len(bank.failed)} {bank.failed[:8]}")
     for name, view in views.items():

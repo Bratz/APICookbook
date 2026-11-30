@@ -6,7 +6,7 @@ It is based on one real answer of each operation, for one demo customer and one 
 
 | View | One row is | Columns | sure | likely | guess | none | Seen with a value | Key columns with no sure or likely source |
 |---|---|---|---|---|---|---|---|---|
-| `ADDRESS_DETAILS_VIEW` | One address of a customer | 52 | 8 | 6 | 2 | 36 | 9 | none |
+| `ADDRESS_DETAILS_VIEW` | One address of a customer | 52 | 9 | 5 | 2 | 36 | 9 | none |
 | `ADDRESS_CONTACT_DETAILS_VIEW` | The contact details of a customer | 15 | 3 | 3 | 1 | 8 | 3 | `CONTACT_TYPE_VAL` |
 | `IDENTIFICATION_DETAILS_VIEW` | One identity document number of a customer | 12 | 8 | 1 | 0 | 3 | 6 | none |
 | `DOCUMENT_DETAILS_VIEW` | One document that a customer has to give or has given | 28 | 9 | 2 | 0 | 17 | 9 | none |
@@ -35,10 +35,11 @@ It is based on one real answer of each operation, for one demo customer and one 
 
 ## Open question
 
-- OPEN. Address type: the owner chose the API's addressType (a text, such as 'Legal'). The column ADRS_TYPE_VAL is an integer and a key column, so the text cannot be stored. The draft keeps the code addressPurpose (16 for 'Legal', 67 for 'OtherPostal', 2 for 'Permanent').
+- Contact details: the key column CONTACT_TYPE_VAL has only a guessed source (the purpose code of the contact block, 31). Until it is confirmed, no contact row is loaded.
 
 ## The owner's answers (2026-11-30)
 
+- Address type: the code addressPurpose (the column is an integer, so the text addressType cannot be stored).
 - Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.
 - Documents: the document transaction number is the document submitted id; the level reference is the customer id.
 - Risk rating: both pairs of dates take the same API dates.
