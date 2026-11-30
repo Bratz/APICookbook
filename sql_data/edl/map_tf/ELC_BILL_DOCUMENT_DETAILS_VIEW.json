@@ -1,0 +1,67 @@
+{
+ "one_row_is": "One document presented with one bill.",
+ "row_from": "EBLD.moOutDocDtlsElc[]",
+ "columns": {
+  "EBILL_TRANSACTION_ID": [
+   "EBLD.moOutDocDtlsElc[].eblTransactionId",
+   "sure",
+   "Bill id, real value 24."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLD.moOutDocDtlsElc[].eblTransactionType",
+   "sure",
+   "Bill type, real value 1113."
+  ],
+  "ENTITY_ID": [
+   "EBLD.moOutDocDtlsElc[].entityId",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "TRANSACTION_ID": [
+   "EBLV.elcBillLodgement.elcTransactionId",
+   "likely",
+   "Id of the parent letter of credit, real value 61. The field in the document answer is empty, so it comes from the bill view."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "EBLV.elcBillLodgement.elcTransactionType",
+   "likely",
+   "Type of the parent letter of credit, real value 1112. The field in the document answer is empty, so it comes from the bill view."
+  ],
+  "DOCUMENT_ID": [
+   "EBLD.moOutDocDtlsElc[].docId",
+   "sure",
+   "Real value 43."
+  ],
+  "EBL_REFERENCE_EXTERNAL": [
+   "EBLV.elcBillLodgement.eblReferenceExternal",
+   "likely",
+   "Not in the document answer. From the bill view, real value 203000EBL0000024."
+  ],
+  "DOCUMENT_NAME": [
+   "EBLD.moOutDocDtlsElc[].docDesc",
+   "likely",
+   "Real value Airway Bill. The field docName holds a code (1), not a name."
+  ],
+  "DOCUMENT_RECEIVED": [
+   "EBLD.moOutDocDtlsElc[].docRcvd",
+   "sure",
+   "Real value 2."
+  ],
+  "NUMBER_OF_COPIES": [
+   "EBLD.moOutDocDtlsElc[].numCopy",
+   "sure",
+   "Real value 0."
+  ],
+  "NUMBER_OF_ORIGINALS": [
+   "EBLD.moOutDocDtlsElc[].numOrig",
+   "sure",
+   "Real value 1."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "DOCUMENT_NAME: should it take the text (Airway Bill) or the code in docName (1)?",
+  "The parent letter of credit id is empty in the document answer. Is it fine to take it from the bill view?"
+ ],
+ "load": "yes"
+}

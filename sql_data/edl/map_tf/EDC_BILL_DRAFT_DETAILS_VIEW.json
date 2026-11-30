@@ -1,0 +1,114 @@
+{
+ "one_row_is": "One draft of an export collection bill.",
+ "row_from": "EDCF",
+ "columns": {
+  "EDC_TRANSACTION_ID": [
+   "EDCF.edcBillDraftDtls.edcPosId",
+   "sure",
+   "Position id of the bill. Real value 21."
+  ],
+  "EDC_TRANSACTION_TYPE_VAL": [
+   "EDCF.edcBillDraftDtls.edcPosType",
+   "sure",
+   "Position type of the bill. Real value 1117."
+  ],
+  "ENTITY_ID": [
+   "EDCF.edcBillDraftDtls.entity",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "EVENT_LEG_ID": [
+   "EDCF.edcBillDraftDtls.evntLegId",
+   "sure",
+   "Real value 1."
+  ],
+  "DRAFT_NUMBER": [
+   "EDCF.edcBillDraftDtls.draftNum",
+   "sure",
+   "Real value 123456."
+  ],
+  "TENOR_TYPE_OR_DRAFT_AT42C_VAL": [
+   "EDCF.edcBillDraftDtls.tenorTyp",
+   "likely",
+   "Tenor type. Real value 1. The field draftAt has no value."
+  ],
+  "DRAFT_CRNCY": [
+   "EDCF.edcBillDraftDtls.draftCurrency",
+   "sure",
+   "Real value USD."
+  ],
+  "DRAFT_AMOUNT": [
+   "EDCF.edcBillDraftDtls.draftAmount",
+   "sure",
+   "Real value 1002.0."
+  ],
+  "BILL_TYPE_VAL": [
+   "EDCF.edcBillDraftDtls.billType",
+   "sure",
+   "Real value 1."
+  ],
+  "TENOR_DAYS": [
+   "EDCF.edcBillDraftDtls.tenor",
+   "likely",
+   "No value in the real answer. The 12 days of this bill are in sightPrd."
+  ],
+  "TENOR_DESCRIPTION_VAL": [
+   "EDCF.edcBillDraftDtls.tenorDesc",
+   "likely",
+   "No value in the real answer. Check that the bank sends a number."
+  ],
+  "TENOR_START_DATE": [
+   "EDCF.edcBillDraftDtls.tenorDt",
+   "sure",
+   "Real value 20300406."
+  ],
+  "TENOR_MATURITY_DATE": [
+   "EDCF.edcBillDraftDtls.tenorMatDt",
+   "sure",
+   "Real value 20300418."
+  ],
+  "BANK_NAME": [
+   "EDCF.edcBillDraftDtls.drawnOnName",
+   "guess",
+   "Name the draft is drawn on. No value in the real answer."
+  ],
+  "SIGHT_AMOUNT": [
+   "EDCF.edcBillDraftDtls.sightAmount",
+   "likely",
+   "No value in the real answer."
+  ],
+  "USANCE_AMOUNT": [
+   "EDCF.edcBillDraftDtls.usanceAmount",
+   "likely",
+   "No value in the real answer."
+  ],
+  "PERIOD_OF_SIGHT_PAYMENT": [
+   "EDCF.edcBillDraftDtls.sightPrd",
+   "likely",
+   "Real value 12."
+  ],
+  "SIGHT_DATE_OF_MIXED_PAYMENT": [
+   "EDCF.edcBillDraftDtls.dueDateSight",
+   "guess",
+   "Real value 20300418. The field mxdPaySight could fit too but has no value."
+  ],
+  "USANCE_DATE_OF_MIXED_PAYMENT": [
+   "EDCF.edcBillDraftDtls.dueDateUsance",
+   "guess",
+   "No value. The field mxdPayUsnce could fit too."
+  ],
+  "DRAFT_DATE": [
+   "EDCF.edcBillDraftDtls.draftDt",
+   "sure",
+   "Real value 20300406."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "DRAFT_DRAWN_ON is a DateTime column but the field draftOn holds a code (1). Should it stay empty?",
+  "Is TENOR_TYPE_OR_DRAFT_AT42C_VAL the tenor type (1) or the field draftAt (no value)?",
+  "Are the mixed payment dates the due dates (dueDateSight, dueDateUsance) or the fields mxdPaySight and mxdPayUsnce?",
+  "BANK_ID has no field in the draft answer. Should it come from the party answer?"
+ ],
+ "load": "yes"
+}

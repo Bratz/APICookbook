@@ -1,0 +1,74 @@
+{
+ "one_row_is": "One event in the history of a bank guarantee.",
+ "row_from": "BGE.bgEventDetails[]",
+ "columns": {
+  "TRANSACTION_ID": [
+   "BGL.moOutTfet6011[].bgTransactionId",
+   "likely",
+   "The guarantee's own id (10007). A claim or settlement event carries its own id (such as 10000), which would mix the history of two guarantees."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "BGL.moOutTfet6011[].bgTransactionType",
+   "likely",
+   "Real value 1111, from the guarantee. The event itself says 1000, which is not the guarantee type."
+  ],
+  "SEQUENCE_ID": [
+   "$invented.row_number",
+   "likely",
+   "Owner decided 2026-11-30: a number made by the load job, inside each guarantee, in the order of the bank's event list."
+  ],
+  "ENTITY_ID": [
+   "BGL.moOutTfet6011[].entity",
+   "likely",
+   "The event has no entity. Taken from the guarantee, GPRDTTSTOU."
+  ],
+  "GUARANTEE_REFERENCE": [
+   "BGE.bgEventDetails[].bgReferenceExternal",
+   "sure",
+   "Real value 0000000270010007."
+  ],
+  "GUARANTEE_AMOUNT": [
+   "BGE.bgEventDetails[].bgAmount",
+   "sure",
+   "Real value 25000.0."
+  ],
+  "STATUS_VAL": [
+   "BGE.bgEventDetails[].bgEventStatus",
+   "guess",
+   "Real value 6. It is the status of the event. The status of the guarantee is 12."
+  ],
+  "GURANTEE_TYPE_VAL": [
+   "BGL.moOutTfet6011[].bgType",
+   "likely",
+   "Real value 13, from the guarantee. The event has no type."
+  ],
+  "PRODUCT_ID": [
+   "BGL.moOutTfet6011[].bgInstrumentId",
+   "likely",
+   "Real value 5139, from the guarantee. The event says 8 with the same product name."
+  ],
+  "APLCNT_BP_ID": [
+   "BGB.bankGuarantee.applicantBpId",
+   "likely",
+   "Real value 124611, from the guarantee."
+  ],
+  "APLCNT_NAME": [
+   "BGB.bankGuarantee.applicantName",
+   "likely",
+   "ABC ELECTRIC WORKS, from the guarantee."
+  ],
+  "BRANCH_CODE": [
+   "BGB.bankGuarantee.branchCode",
+   "likely",
+   "Real value 101, from the guarantee."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is the event list (BGE) the right source for the history view? No other answer looks like a guarantee history.",
+  "The view wants the old and the new approximate expiry date. No answer gives them. Is there a history call for them?",
+  "The event has no id. Is a row number inside the guarantee good enough as SEQUENCE_ID? It can change when events are added.",
+  "Should STATUS_VAL be the event status (6) or the guarantee status (12)?"
+ ],
+ "load": "yes"
+}

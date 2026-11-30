@@ -1,0 +1,97 @@
+{
+ "one_row_is": "One margin line of a bank guarantee as changed by one amendment event.",
+ "row_from": "BGMM.bgMarginDetails[]",
+ "columns": {
+  "TRANSACTION_ID": [
+   "BGMM.bgMarginDetails[].bgTransactionId",
+   "sure",
+   "Real value 10007."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "BGMM.bgMarginDetails[].bgTransactionType",
+   "sure",
+   "Real value 1111."
+  ],
+  "SEQUENCE_ID": [
+   "BGMM.bgMarginDetails[].sequenceId",
+   "sure",
+   "Real value 10036."
+  ],
+  "GUARANTEE_REFERENCE": [
+   "BGL.moOutTfet6011[].bgExternalReference",
+   "likely",
+   "The answer has no reference. Taken from the guarantee the call was made for."
+  ],
+  "REFERENCE_ID": [
+   "BGMM.bgMarginDetails[].referenceId",
+   "sure",
+   "Real value 100671."
+  ],
+  "REFERENCE": [
+   "BGMM.bgMarginDetails[].referenceNumber",
+   "likely",
+   "Real value 101100300105216."
+  ],
+  "MARGIN_TYPE_VAL": [
+   "BGMM.bgMarginDetails[].marginType",
+   "sure",
+   "Real value 1, primary."
+  ],
+  "MARGIN_SECURITY_TYPE_VAL": [
+   "BGMM.bgMarginDetails[].marginSecurityType",
+   "sure",
+   "Real value 1."
+  ],
+  "MARGIN_PERCENT": [
+   "BGMM.bgMarginDetails[].marginPercentage",
+   "sure",
+   "Real value 10."
+  ],
+  "MARGIN_CURRENCY": [
+   "BGMM.bgMarginDetails[].marginCurrency",
+   "sure",
+   "USD."
+  ],
+  "MARGIN_AMOUNT": [
+   "BGMM.bgMarginDetails[].marginAmount",
+   "sure",
+   "Real value 2500.0."
+  ],
+  "EXCHANGE_RATE": [
+   "BGMM.bgMarginDetails[].exchangeRate",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "DOMESTIC_GUARANTEE_AMOUNT": [
+   "BGB.bankGuarantee.bgLocalAmount",
+   "likely",
+   "Real value 25000.0. Taken from the guarantee, the margin answer has no guarantee amount."
+  ],
+  "ENTITY_ID": [
+   "BGB.bankGuarantee.entity",
+   "likely",
+   "Taken from the guarantee, GPRDTTSTOU."
+  ],
+  "BRANCH_CODE": [
+   "BGB.bankGuarantee.branchCode",
+   "likely",
+   "The branch of the guarantee, 101."
+  ],
+  "PRODUCT_MARGIN": [
+   "BGMM.productDetails.productMargin",
+   "likely",
+   "Real value 0. One value for the whole guarantee."
+  ]
+ },
+ "code_lists": {
+  "MARGIN_TYPE_CODE": "d_TFBGMrgnTyp"
+ },
+ "questions": [
+  "No margin answer gives an event leg id. Which call gives the margin lines of one amendment event?",
+  "BGMM is the modify screen and shows the same lines as BGM. Does it hold amended margins, or only the current ones?",
+  "The margin history (BGH) has a version number (12) and a date of modification. Would the history be the better source for this view?",
+  "What fills CLIENT_RATE and DEBIT_ACCOUNT_REFERENCE?"
+ ],
+ "load": "no",
+ "why_not": "The key column EVENT_LEG_ID has no source. The other columns are mapped from the modify margin answer and can load once an event leg id is found."
+}

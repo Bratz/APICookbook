@@ -1,0 +1,109 @@
+{
+ "one_row_is": "One credit line (settlement account) of a payment on an export collection bill.",
+ "row_from": "EDCPV.edcBillPayCreditDtls[]",
+ "columns": {
+  "EDC_PAY_TRANSACTION_ID": [
+   "EDCPV.edcBillPayment.transactionId",
+   "sure",
+   "Id of the parent payment, from the same answer. Real value 15."
+  ],
+  "EDC_PAY_TRANSACTION_TYPE_VAL": [
+   "EDCPV.edcBillPayment.transactionType",
+   "sure",
+   "Type of the parent payment. Real value 1118."
+  ],
+  "ENTITY_ID": [
+   "EDCPL.moOutBlPayDtlsEdc[].entity6",
+   "likely",
+   "The payment view has no entity field. Take it from the list row of the same payment. Real value GPRDTTSTOU."
+  ],
+  "PAY_SEQUENCE_ID": [
+   "$invented.row_number",
+   "likely",
+   "Owner decided 2026-11-30: a number made by the load job, inside each payment, in the order of the bank's list."
+  ],
+  "DEAL_TYPE_VAL": [
+   "EDCPV.edcBillPayCreditDtls[].dealType",
+   "likely",
+   "Real value 13."
+  ],
+  "DEAL_TYPE": [
+   "EDCPV.edcBillPayCreditDtls[].dealType",
+   "guess",
+   "The view has DEAL_TYPE and DEAL_TYPE_VAL. The answer has one field. Real value 13."
+  ],
+  "SETTLEMENT_CURRENCY": [
+   "EDCPV.edcBillPayCreditDtls[].paycurrency",
+   "likely",
+   "Payment currency of the line. Real value USD."
+  ],
+  "TRANSACTION_CURRENCY": [
+   "EDCPV.edcBillPayCreditDtls[].transactionCurrency1",
+   "likely",
+   "Real value USD."
+  ],
+  "TRANSACTION_AMOUNT": [
+   "EDCPV.edcBillPayCreditDtls[].transactionAmount1",
+   "likely",
+   "Real value 1002.0."
+  ],
+  "EXCHANGE_RATE": [
+   "EDCPV.edcBillPayCreditDtls[].exchangeRate",
+   "sure",
+   "Real value 1.0."
+  ],
+  "ACCOUNT_TYPE_VAL": [
+   "EDCPV.edcBillPayCreditDtls[].typeOfAccount",
+   "guess",
+   "The field settelmentAccountType could fit too. Both have the value 1."
+  ],
+  "SETTLEMENT_ACCOUNT_NUMBER": [
+   "EDCPV.edcBillPayCreditDtls[].accountnumberber",
+   "likely",
+   "Real value 101123400113666."
+  ],
+  "AMOUNT_IN_BILL_CURRENCY": [
+   "EDCPV.edcBillPayCreditDtls[].baseamount",
+   "likely",
+   "Base amount, in base currency USD, which is the bill currency here. Real value 1002.0."
+  ],
+  "AMOUNT_TO_BE_ADJUSTED": [
+   "EDCPV.edcBillPayCreditDtls[].appropriateAmount",
+   "guess",
+   "Real value 0.0. The field amountPaid (0.0) could fit too."
+  ],
+  "LOAN_CLOSURE_AMOUNT": [
+   "EDCPV.edcBillPayCreditDtls[].loanRepaymntAmount",
+   "guess",
+   "Loan repayment amount. No value in the real answer."
+  ],
+  "INTEREST_AMOUNT": [
+   "EDCPV.edcBillPayCreditDtls[].interest",
+   "likely",
+   "Real value 0.0. The field payInterest has no value."
+  ],
+  "LOAN_CLOSURE_FLAG": [
+   "EDCPV.edcBillPayCreditDtls[].loanClosureFlag",
+   "sure",
+   "Real value 2."
+  ],
+  "FINANCED_AMOUNT": [
+   "EDCPV.edcBillPayCreditDtls[].loanAmount",
+   "guess",
+   "Loan amount. No value in the real answer."
+  ],
+  "DRAWER_ID": [
+   "EDCPV.edcBillPayCreditDtls[].drawerId",
+   "likely",
+   "No value in the real answer."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "A credit line has no sequence id. Is a row number made by the load job fine for PAY_SEQUENCE_ID? It can change if the bank changes the order.",
+  "PAY_CURRENCY is a Decimal column but the bank sends text (USD). Should it stay empty?",
+  "Is the account type the field typeOfAccount or settelmentAccountType?",
+  "Which field is the amount to be adjusted: appropriateAmount or amountPaid?"
+ ],
+ "load": "yes"
+}

@@ -1,0 +1,93 @@
+{
+ "one_row_is": "One payment of one bill.",
+ "row_from": "EBLPL.moOutBlPayDtlsElcM[]",
+ "columns": {
+  "TRANSACTION_ID": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayTransactionId",
+   "likely",
+   "Owner decided 2026-11-30: the key is the payment's own id."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayTransactionType",
+   "likely",
+   "Owner decided 2026-11-30: the key is the payment's own id with its type (1115)."
+  ],
+  "BILL_PAY_TRANSACTION_ID": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayTransactionId",
+   "sure",
+   "Real value 4."
+  ],
+  "BILL_PAY_TRANSACTION_TYPE_VAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayTransactionType",
+   "sure",
+   "Real value 1115."
+  ],
+  "EBILL_TRANSACTION_ID": [
+   "EBLPL.moOutBlPayDtlsElcM[].billTransactionId",
+   "sure",
+   "Bill id, real value 15."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].billTransactionType",
+   "sure",
+   "Bill type, real value 1113."
+  ],
+  "BILL_TRANSACTION_ID": [
+   "EBLPL.moOutBlPayDtlsElcM[].billTransactionId",
+   "likely",
+   "Same bill id as EBILL_TRANSACTION_ID, real value 15."
+  ],
+  "BILL_REFERENCE": [
+   "EBLPL.moOutBlPayDtlsElcM[].billReference",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "BILL_STATUS_VAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].status",
+   "guess",
+   "Real value 1. It may be the status of the payment, not of the bill (the bill 15 has status 11 in the bill list)."
+  ],
+  "RATE_REQUEST_STATUS": [
+   "EBLPL.moOutBlPayDtlsElcM[].rateRequestStatus",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "ENTITY_ID": [
+   "EBLPL.moOutBlPayDtlsElcM[].entity",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "BILL_PAYMENT_REFERENCE_INTERNAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayRefInt",
+   "sure",
+   "Real value 0000IBP300221000004."
+  ],
+  "BILL_PAYMENT_REFERENCE_EXTERNAL": [
+   "EBLPL.moOutBlPayDtlsElcM[].billPayRefExt",
+   "sure",
+   "Real value 203000IBP0000004."
+  ],
+  "VALUE_DATE": [
+   "EBLPL.moOutBlPayDtlsElcM[].payDate",
+   "likely",
+   "Pay date, real value 20300221."
+  ],
+  "PAY_CRNCY": [
+   "EBLPL.moOutBlPayDtlsElcM[].payCurrency",
+   "sure",
+   "Real value USD."
+  ],
+  "NET_AMT_PAY": [
+   "EBLPL.moOutBlPayDtlsElcM[].netAmountPay",
+   "sure",
+   "Real value 998.0."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The key is TRANSACTION_ID and its type. Is that the payment (4, type 1115) or the parent letter of credit? The list gives no id of the letter of credit, only its reference (2030ILC0000046).",
+  "The call for the details of one payment was refused. About 30 columns (banks, remitter, charges, shortfall) have no source. Can the bank open that call?",
+  "Is the status in the payment list (1) the bill status or the payment status?"
+ ],
+ "load": "yes"
+}

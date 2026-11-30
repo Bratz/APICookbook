@@ -20,6 +20,9 @@
   operation lists branches: a branch row is made for each branch that a loaded account or loan names.
 - With --deposits the term deposit views of field_map_deposits.json are filled too: one list call for
   each customer and five calls for each deposit.
+- With --tf the trade finance views of field_map_tf.json are filled too: bank guarantees (three calls
+  for each), export letters of credit (three calls), their bills (five calls) and export collection
+  bills (five calls, and one for each payment). Only deals of our entity are loaded.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -153,6 +156,8 @@ def convert(value, data_type: str, column: str):
     if data_type == "numeric":
         return Decimal(text)
     if data_type.startswith("timestamp"):
+        if re.fullmatch(r"\d{2}/\d{2}/\d{4}", text):  # trade finance lists give day/month/year
+            return datetime.strptime(text, "%d/%m/%Y")
         digits = re.sub(r"\D", "", text)
         if len(digits) == 14 and column.endswith("_TM"):
             return datetime.strptime(digits, "%Y%m%d%H%M%S")
@@ -294,6 +299,128 @@ def load_deposits(bank: Bank, views: dict, customer: int) -> None:
             views[DEPOSIT_MOVEMENTS].add({**ctx, DEP_STATEMENT: {}, (DEP_STATEMENT, "depositAccountStatement[]"): item}, {"MOVEMENT_ID": movement_id})
 
 
+def load_tf(bank: Bank, views: dict, ops: dict) -> None:
+    """Trade finance: bank guarantees, export letters of credit with their bills, and export collection
+    bills with their payments. Owner's decisions (2026-11-30): only deals of our entity; a sequence id
+    with no API field is the item's number in the bank's list; the amendment lists are loaded as they are."""
+    T, entity, one = "/tradeFinance", HEADERS["entity"], {"pageNum": "1", "pageSize": str(PAGE)}
+
+    def ours(item: dict) -> bool:
+        return any(v == entity for k, v in item.items() if k.lower().startswith("entity"))
+
+    def lists(node, found: dict) -> dict:
+        """Every list in an answer, by its name: a source that goes through a list reads its first item."""
+        if isinstance(node, dict):
+            for name, value in node.items():
+                if isinstance(value, list):
+                    found.setdefault(name, value)
+                else:
+                    lists(value, found)
+        return found
+
+    def answer(ctx: dict, path: str, name: str, url: str, params: dict) -> dict:
+        data = bank.get(name, T + url, params)
+        if data.get("errorDetails") and name not in bank.failed:
+            bank.failed.append(name)  # the bank answered "no data": the views of this answer get no row
+        op = ops.get(T + path, path)
+        ctx[op] = data
+        for list_name, items in lists(data, {}).items():
+            ctx[(op, list_name + "[]")] = items[0] if items else None
+        return data
+
+    def put(view: str, ctx: dict, path: str | None = None, list_name: str | None = None) -> None:
+        """One row, or one row for each item of a list of the answer of `path`."""
+        if view not in views:
+            return
+        if list_name is None:
+            views[view].add(ctx)
+            return
+        op = ops.get(T + path, path)
+        for number, item in enumerate(lists(ctx.get(op), {}).get(list_name) or [], start=1):
+            views[view].add({**ctx, (op, list_name + "[]"): item, "row_number": number})
+
+    def listed(path: str, name: str, key: str):
+        op = ops.get(T + path, path)
+        for item in bank.pages(name, T + path, {}, key):
+            if ours(item):
+                yield {op: {}, (op, key + "[]"): item}, item
+
+    for ctx, deal in listed("/bankGuarantee/issue/list", "tf_bg", "moOutTfet6011"):
+        ref = deal["bgExternalReference"]
+        basic = answer(ctx, "/bankGuarantee/modify/{bgReferenceExternal}/bgBasicDetails", f"tf_bgb_{ref}", f"/bankGuarantee/modify/{ref}/bgBasicDetails", {})
+        answer(ctx, "/bankGuarantee/issue/{bgReferenceExternal}/marginDetails", f"tf_bgm_{ref}", f"/bankGuarantee/issue/{ref}/marginDetails", {})
+        answer(ctx, "/bankGuarantee/{bgReferenceExternal}/bgEventsList", f"tf_bge_{ref}", f"/bankGuarantee/{ref}/bgEventsList", one)
+        # ponytail: the changed margin details (one more call for each guarantee) are not fetched: they fill one column.
+        put("BG_DETAILS_VIEW", ctx)
+        if not basic.get("errorDetails") and not basic.get("_failed"):
+            put("TF_BG_APPLICANT_DETAILS_VIEW", ctx)
+        put("TF_MARGIN_DETAILS_VIEW", ctx, "/bankGuarantee/issue/{bgReferenceExternal}/marginDetails", "tfBankGuaranteeMarginDetails")
+        put("TF_BG_HISOTRY_VIEW", ctx, "/bankGuarantee/{bgReferenceExternal}/bgEventsList", "bgEventDetails")
+
+    for ctx, deal in listed("/exportLetterOfCredit/registration/list", "tf_elc", "registeredElcList"):
+        ref = deal["elcAdvisingReference"]
+        details = answer(ctx, "/exportLetterOfCredit/registration/{elcAdvisingReference}", f"tf_elcr_{ref}", f"/exportLetterOfCredit/registration/{ref}", {})
+        if details.get("errorDetails") or details.get("_failed"):
+            continue
+        answer(ctx, "/exportLetterOfCredit/documentDetails/{elcAdvisingReference}", f"tf_elcd_{ref}", f"/exportLetterOfCredit/documentDetails/{ref}", one)
+        shipment = answer(ctx, "/exportLetterOfCredit/shipmentDetails/{elcAdvisingReference}", f"tf_elcs_{ref}", f"/exportLetterOfCredit/shipmentDetails/{ref}", {})
+        # ponytail: the draft details (one more call for each letter) are not fetched: they fill one column of the shipment view.
+        put("ELC_DETAILS_VIEW", ctx)
+        put("ELC_DOCUMENT_DETAILS_VIEW", ctx, "/exportLetterOfCredit/documentDetails/{elcAdvisingReference}", "documentDetails")
+        if not shipment.get("errorDetails") and not shipment.get("_failed"):
+            put("ELC_SHIPMENT_DETAILS_VIEW", ctx)
+
+    B = "/exportLetterOfCredit/bills"
+    for ctx, bill in listed(B + "/list", "tf_ebl", "moOutBlDtlsElc"):
+        number, kind = str(bill["eblTransactionId"]), str(bill["eblTransactionType"])
+        query = {"Entity1": entity, "TransactionID": number, "TransactionType": kind, **one}
+        got = {"view": answer(ctx, B + "/view", f"tf_eblv_{number}", B + "/view", {
+            "EblTransactionId": number, "EblTransactionType": kind, "ElcTransactionId": str(bill["elcTransactionId"]),
+            "ElcTransactionType": str(bill["elcTransactionType"]), "EntityID": entity, **one})}
+        for part, path in (("d", "/documentList"), ("f", "/draftView"), ("p", "/partyView"), ("s", "/shipmentView")):
+            got[part] = answer(ctx, B + path, f"tf_ebl{part}_{number}", B + path, query)
+        good = {part: not (data.get("errorDetails") or data.get("_failed")) for part, data in got.items()}
+        if good["view"]:
+            put("ELC_BILL_LODGMENT_DETAILS_VIEW", ctx)
+            put("ELC_BILL_INVOICE_DETAILS_VIEW", ctx, B + "/view", "elcBillInvoiceDtls")
+        put("ELC_BILL_DOCUMENT_DETAILS_VIEW", ctx, B + "/documentList", "moOutDocDtlsElc")
+        for part, view in (("f", "ELC_BILL_DRAFT_DETAILS_VIEW"), ("p", "ELC_BILL_PARTY_DETAILS_VIEW"), ("s", "ELC_BILL_SHIPMENT_DETAILS_VIEW")):
+            if good[part]:
+                put(view, ctx)
+    for ctx, _ in listed(B + "/amendment/list", "tf_ebla", "elcAmendList"):
+        put("ELC_BILL_AMEND_DETAILS_VIEW", ctx)
+    for ctx, _ in listed("/exportLetterOfCredit/billPayment/list", "tf_eblpay", "moOutBlPayDtlsElcM"):
+        put("ELC_BILL_PAYMENT_DETAILS_VIEW", ctx)
+
+    C = "/exportCollectionBills"
+    for ctx, bill in listed(C + "/list", "tf_edc", "moOutDcBlDtlsEdc"):
+        number, kind, leg = str(bill["edcPosId"]), str(bill["edcPosType"]), str(bill["evntLegId"])
+        query = {"Entity1": entity, "TransactionID": number, "TransactionType": kind, "TransactionEventID": leg, **one}
+        got = {"view": answer(ctx, C + "/view", f"tf_edcv_{number}_{leg}", C + "/view", {"EdcPosId": number, "EdcPosType": kind, "EntityId": entity, "EvntLegId": leg, **one})}
+        for part, path in (("d", "/documentList"), ("f", "/draftView"), ("p", "/partyView"), ("s", "/shipmentView")):
+            got[part] = answer(ctx, C + path, f"tf_edc{part}_{number}_{leg}", C + path, query)
+        good = {part: not (data.get("errorDetails") or data.get("_failed")) for part, data in got.items()}
+        if good["view"]:
+            put("EDC_BILL_LODGEMENT_DETAILS_VIEW", ctx)
+            put("EDC_BILL_INVOICE_DETAILS_VIEW", ctx, C + "/view", "edcBillInvoiceDtls")
+        put("EDC_BILL_DOCUMENT_DETAILS_VIEW", ctx, C + "/documentList", "moOutDocDtlsEdc")
+        put("EDC_BILL_SHIPMENT_DOC_VIEW", ctx, C + "/shipmentView", "edcBillShipmentDocDtls")
+        for part, view in (("f", "EDC_BILL_DRAFT_DETAILS_VIEW"), ("p", "EDC_BILL_PARTY_DETAILS_VIEW"), ("s", "EDC_BILL_SHIPMENT_DETAILS_VIEW")):
+            if good[part]:
+                put(view, ctx)
+    for ctx, _ in listed(C + "/amendment/list", "tf_edca", "moOutEdcBillAmend"):
+        put("EDC_BILL_AMENDMENT_DETAILS_VIEW", ctx)
+    for ctx, payment in listed(C + "/payments/list", "tf_edcpay", "moOutBlPayDtlsEdc"):
+        ref = payment.get("externalReference")
+        if not ref:
+            continue
+        data = answer(ctx, C + "/payments/view", f"tf_edcpv_{ref}", C + "/payments/view",
+                      {"BillReference": str(payment.get("edcReferenceExtrnl")), "PaymentexternalReference": ref, **one})
+        if not data.get("errorDetails") and not data.get("_failed"):
+            put("EDC_BILL_PAYMENT_DETAILS_VIEW", ctx)
+            put("EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW", ctx, C + "/payments/view", "edcBillPayCreditDtls")
+
+
 def load_reference(bank: Bank, views: dict, branches: dict) -> None:
     """Banks, products with their currencies and interest conditions, exchange rates, and the branches
     that the loaded accounts and loans name. Owner's decision: the product id is the instrument id."""
@@ -386,6 +513,7 @@ def main() -> None:
     parser.add_argument("--ids", default="", help="customer ids, separated by commas; added to the ids in customer_ids.txt")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--loans", action="store_true", help="also load the loan views and the BSPL code list of field_map_loans.json")
+    parser.add_argument("--tf", action="store_true", help="also load the trade finance views of field_map_tf.json")
     parser.add_argument("--deposits", action="store_true", help="also load the term deposit views of field_map_deposits.json")
     parser.add_argument("--reference", action="store_true", help="also load the reference lists of field_map_reference.json")
     parser.add_argument("--loans-per-customer", type=int, default=10, help="fetch at most this many loans for a customer; saved loans are always loaded")
@@ -410,6 +538,11 @@ def main() -> None:
     if args.deposits:
         deposits = json.loads((HERE / "field_map_deposits.json").read_text(encoding="utf-8"))["views"]
         spec.update({(DEPOSIT_MOVEMENTS if name == "MOVEMENT_VIEW" else name): view for name, view in deposits.items() if view["load"] == "yes"})
+    tf_ops: dict = {}  # path in the spec -> operationId, as the sources of field_map_tf.json name it
+    if args.tf:
+        tf = json.loads((HERE / "field_map_tf.json").read_text(encoding="utf-8"))["views"]
+        spec.update({name: view for name, view in tf.items() if view["load"] == "yes"})
+        tf_ops = {o["path"]: op for view in tf.values() for op, o in view["operations"].items()}
     if args.reference:
         reference = json.loads((HERE / "field_map_reference.json").read_text(encoding="utf-8"))["views"]
         spec.update({name: view for name, view in reference.items() if view["load"] == "yes"})
@@ -524,6 +657,8 @@ def main() -> None:
 
     if args.reference:
         load_reference(bank, views, branches)
+    if args.tf:
+        load_tf(bank, views, tf_ops)
     if args.loans:
         for item in bank.pages("bspl", "/financialAccounting/bsplList", {}, "bsplList"):
             views["BSPL_CODE_VIEW"].add({BSPL: {}, (BSPL, "bsplList[]"): item})

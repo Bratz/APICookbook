@@ -1,0 +1,73 @@
+{
+ "one_row_is": "One amendment of one bill.",
+ "row_from": "EBLA.elcAmendList[]",
+ "columns": {
+  "EBILL_TRANSACTION_ID": [
+   "EBLA.elcAmendList[].transactionId",
+   "likely",
+   "Real value 11. The type next to it is 1113, so it is the bill id."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLA.elcAmendList[].transactionType",
+   "likely",
+   "Real value 1113, the bill type."
+  ],
+  "ENTITY_ID": [
+   "EBLA.elcAmendList[].entity",
+   "likely",
+   "Real value GBANKINDOU. All other answers say GPRDTTSTOU."
+  ],
+  "EVENT_LEG_ID": [
+   "EBLA.elcAmendList[].evntLegId",
+   "sure",
+   "Real value 1."
+  ],
+  "STATUS_VAL": [
+   "EBLA.elcAmendList[].status",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "EBL_REFERENCE_INTERNAL": [
+   "EBLA.elcAmendList[].eblRefInternal",
+   "sure",
+   "Real value 0000EBL230512000011."
+  ],
+  "EBL_REFERENCE_EXTERNAL": [
+   "EBLA.elcAmendList[].eblRefExternal",
+   "sure",
+   "Real value 202300EBL0000011."
+  ],
+  "BILL_AMOUNT": [
+   "EBLA.elcAmendList[].billAmnt",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "AMENDMENT_NUMBER": [
+   "EBLA.elcAmendList[].amendNumber",
+   "sure",
+   "Real value 0."
+  ],
+  "AMENDMENT_DATE": [
+   "EBLA.elcAmendList[].amendmentDate",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "APPLICANT_NAME": [
+   "EBLA.elcAmendList[].name",
+   "guess",
+   "The bank sent no value in the sample. The field next to it is the applicant id, so this should be the applicant name. It could be the customer name."
+  ],
+  "BENEFICIARY_NAME": [
+   "EBLA.elcAmendList[].benificiaryName",
+   "likely",
+   "The bank sent no value in the sample."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The amendment list says entity GBANKINDOU and a bill from 2023 (id 11). The 12 bills are in entity GPRDTTSTOU. Do these amendments belong to the loaded bills at all?",
+  "Only the list exists, so the new values of an amendment (new amount, new dates, new ports) have no source. Is there a call for the details of one amendment?",
+  "The list gives no id of the parent letter of credit. Should TRANSACTION_ID be looked up from the bill?"
+ ],
+ "load": "yes"
+}

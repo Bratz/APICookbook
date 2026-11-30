@@ -1,0 +1,92 @@
+{
+ "one_row_is": "One margin line of a bank guarantee.",
+ "row_from": "BGM.tfBankGuaranteeMarginDetails[]",
+ "columns": {
+  "TRANSACTION_ID": [
+   "BGM.tfBankGuaranteeMarginDetails[].bgTransactionId",
+   "sure",
+   "Real value 10007."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "BGM.tfBankGuaranteeMarginDetails[].bgTransactionType",
+   "sure",
+   "Real value 1111."
+  ],
+  "SEQUENCE_ID": [
+   "BGM.tfBankGuaranteeMarginDetails[].sequenceId",
+   "sure",
+   "Real value 10036."
+  ],
+  "ENTITY_ID": [
+   "BGL.moOutTfet6011[].entity",
+   "likely",
+   "The margin answer has no entity. Taken from the guarantee in the list, GPRDTTSTOU."
+  ],
+  "REFRENCE_NUMBER": [
+   "BGM.tfBankGuaranteeMarginDetails[].referenceNumber",
+   "sure",
+   "Real value 101100300105216, the margin account."
+  ],
+  "REF_ID": [
+   "BGM.tfBankGuaranteeMarginDetails[].referenceId",
+   "sure",
+   "Real value 100671."
+  ],
+  "MARGIN_PERCENTAGE": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginPercentage",
+   "sure",
+   "Real value 10."
+  ],
+  "MARGIN_TYPE_VAL": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginType",
+   "likely",
+   "Real value 1, primary. The view description lists other meanings (AddsOnPrd, AddsOnCcy, FixedMargin)."
+  ],
+  "MARGIN_ACNT_TYPE_VAL": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginSecurityType",
+   "likely",
+   "Real value 1, cash account. The API calls it security type."
+  ],
+  "MARGIN_CRNCY": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginCurrency",
+   "sure",
+   "USD."
+  ],
+  "MARGIN_LCL_AMT": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginLocalAmount",
+   "sure",
+   "Real value 2500.0."
+  ],
+  "MARGIN_LCL_CRNCY": [
+   "BGM.tfBankGuaranteeMarginDetails[].marginLocalCurrency",
+   "sure",
+   "USD."
+  ],
+  "EXCHANGE_RATE": [
+   "BGM.tfBankGuaranteeMarginDetails[].exchangeRate",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "BRANCH_CODE": [
+   "BGB.bankGuarantee.branchCode",
+   "likely",
+   "The branch of the guarantee, 101. The margin answer has no branch."
+  ],
+  "PRODUCT_MARGIN": [
+   "BGMM.productDetails.productMargin",
+   "likely",
+   "Real value 0. One value for the whole guarantee, from the modify margin answer."
+  ]
+ },
+ "code_lists": {
+  "MARGIN_TYPE_CODE": "d_TFBGMrgnTyp",
+  "MARGIN_ACNT_TYPE_CODE": "d_TFBGMrgnSecTyp"
+ },
+ "questions": [
+  "BGM and BGMM give the same margin lines (same sequence 10036). BGM is used here and BGMM for the amended view. Is that the right way round?",
+  "The view says margin type is from d_MarginTyp (AddsOnPrd, AddsOnCcy, FixedMargin). The API says d_TFBGMrgnTyp (Primary, Collateral). Which list is right?",
+  "Is margin account type the same as the API margin security type (cash account or term deposit)?",
+  "The view has no column for the margin amount in margin currency (2500.0). Is that meant?"
+ ],
+ "load": "yes"
+}

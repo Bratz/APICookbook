@@ -1,0 +1,61 @@
+{
+ "one_row_is": "One invoice of one bill.",
+ "row_from": "EBLV.elcBillInvoiceDtls[]",
+ "columns": {
+  "TRANSACTION_ID": [
+   "EBLV.elcBillLodgement.elcTransactionId",
+   "likely",
+   "Id of the parent letter of credit, real value 61. Same answer, header part."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "EBLV.elcBillLodgement.elcTransactionType",
+   "likely",
+   "Type of the parent letter of credit, real value 1112. Same answer, header part."
+  ],
+  "EBILL_TRANSACTION_ID": [
+   "EBLV.elcBillInvoiceDtls[].transactionId",
+   "sure",
+   "Real value 24, the bill id."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLV.elcBillInvoiceDtls[].transactionType",
+   "sure",
+   "Real value 1113, the bill type."
+  ],
+  "ENTITY_ID": [
+   "EBLV.elcBillInvoiceDtls[].entity1",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "INVOICE_SEQUENCE_ID": [
+   "EBLV.elcBillInvoiceDtls[].transactionSeqId",
+   "likely",
+   "Real value 22. It looks like a bank wide number, not a count inside the bill."
+  ],
+  "INVOICE_NUMBER": [
+   "EBLV.elcBillInvoiceDtls[].invoiceNumber",
+   "sure",
+   "Real value 54657."
+  ],
+  "INVOICE_DATE": [
+   "EBLV.elcBillInvoiceDtls[].invoiceDate",
+   "sure",
+   "Real value 20300607."
+  ],
+  "INVOICE_AMOUNT": [
+   "EBLV.elcBillInvoiceDtls[].invoiceAmount",
+   "sure",
+   "Real value 1200.0."
+  ],
+  "INVOICE_CURRENCY": [
+   "EBLV.elcBillInvoiceDtls[].invoiceCurrency",
+   "sure",
+   "Real value USD."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is transactionSeqId (22) the invoice sequence id? It is the only id of an invoice in the answer."
+ ],
+ "load": "yes"
+}

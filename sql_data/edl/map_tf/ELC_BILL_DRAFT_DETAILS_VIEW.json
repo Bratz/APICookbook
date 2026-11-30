@@ -1,0 +1,123 @@
+{
+ "one_row_is": "One draft of one bill.",
+ "row_from": "EBLF",
+ "columns": {
+  "EBILL_TRANSACTION_ID": [
+   "EBLF.elcBillDraftDtls.eblTransactionId",
+   "sure",
+   "Bill id, real value 24."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLF.elcBillDraftDtls.eblTransactionType",
+   "sure",
+   "Bill type, real value 1113."
+  ],
+  "ENTITY_ID": [
+   "EBLF.elcBillDraftDtls.entityId",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "TRANSACTION_ID": [
+   "EBLV.elcBillLodgement.elcTransactionId",
+   "likely",
+   "Id of the parent letter of credit, real value 61. Taken from the bill view and joined by bill id."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "EBLV.elcBillLodgement.elcTransactionType",
+   "likely",
+   "Type of the parent letter of credit, real value 1112. Taken from the bill view and joined by bill id."
+  ],
+  "DRAFT_NUMBER": [
+   "EBLF.elcBillDraftDtls.draftNumber",
+   "sure",
+   "Real value 65767."
+  ],
+  "DRAFT_DRAWN_ON": [
+   "EBLF.elcBillDraftDtls.draftOn",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "DRAFT_DATE": [
+   "EBLF.elcBillDraftDtls.draftDate",
+   "sure",
+   "Real value 20300607."
+  ],
+  "TENOR_TYPE": [
+   "EBLF.elcBillDraftDtls.tenorTypee",
+   "likely",
+   "Real value 1. The path has a double e. The label also says Draft At, and draftAt exists with no value."
+  ],
+  "DRAFT_AMOUNT": [
+   "EBLF.elcBillDraftDtls.draftAmount",
+   "sure",
+   "Real value 1200.0."
+  ],
+  "TENOR_DAYS": [
+   "EBLF.elcBillDraftDtls.tenor",
+   "guess",
+   "Real value 1. sightPrd (sight period, also 1) could fit."
+  ],
+  "BANK_NAME": [
+   "EBLF.elcBillDraftDtls.drawnOnName",
+   "guess",
+   "The bank sent no value in the sample. No field fits BANK_ID."
+  ],
+  "TENOR_DESCRIPTION": [
+   "EBLF.elcBillDraftDtls.tenorDesc",
+   "sure",
+   "Real value 1, a number as the column wants."
+  ],
+  "TENOR_START_DATE": [
+   "EBLF.elcBillDraftDtls.tenorDate",
+   "likely",
+   "Tenor date, real value 20300607."
+  ],
+  "TENOR_MATURITY_DATE": [
+   "EBLF.elcBillDraftDtls.tenorMatDate",
+   "sure",
+   "Real value 20300407. It is before the tenor date, which looks odd."
+  ],
+  "MIXED_PAYMENT_OF_SIGHT": [
+   "EBLF.elcBillDraftDtls.mxdPaySight",
+   "sure",
+   "Real value 1.0."
+  ],
+  "MIXED_PAYEMNT_OF_USANCE": [
+   "EBLF.elcBillDraftDtls.mxdPayUsnce",
+   "sure",
+   "Real value 1.0."
+  ],
+  "LICENSE_DATE": [
+   "EBLF.elcBillDraftDtls.licenseDate",
+   "likely",
+   "The bank sent no value in the sample. The bill view has lscnDate 20300607."
+  ],
+  "LICENSE_AMOUNT": [
+   "EBLF.elcBillDraftDtls.licenseAmount",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "LICENSE_NUMBER": [
+   "EBLF.elcBillDraftDtls.licenseNumber",
+   "likely",
+   "The bank sent no value in the sample. The bill view has lscnNumber 1."
+  ],
+  "INSTRUCTIONS": [
+   "EBLF.elcBillDraftDtls.instrctn",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "DRAFT_CURRENCY": [
+   "EBLF.elcBillDraftDtls.draftCurrency",
+   "sure",
+   "Real value USD."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The license fields are empty in the draft answer but filled in the bill view (number 1, date 20300607). Which answer should fill the license columns?",
+  "TENOR_DAYS: is it the field tenor or the sight period? Both hold 1.",
+  "Is BANK_NAME the name the draft is drawn on? No field gives BANK_ID."
+ ],
+ "load": "yes"
+}

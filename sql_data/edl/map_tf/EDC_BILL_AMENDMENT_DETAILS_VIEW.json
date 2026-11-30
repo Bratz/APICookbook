@@ -1,0 +1,159 @@
+{
+ "one_row_is": "One amendment of an export collection bill.",
+ "row_from": "EDCA.moOutEdcBillAmend[]",
+ "columns": {
+  "EDC_TRANSACTION_ID": [
+   "EDCA.moOutEdcBillAmend[].transactionId",
+   "sure",
+   "Real value 2, of a bill of another entity."
+  ],
+  "EDC_TRANSACTION_TYPE_VAL": [
+   "EDCA.moOutEdcBillAmend[].transactionType",
+   "sure",
+   "Real value 1117."
+  ],
+  "ENTITY_ID": [
+   "EDCA.moOutEdcBillAmend[].entityId",
+   "sure",
+   "Real value GBANKMODEL. The list holds more than one entity."
+  ],
+  "AMD_EVENT_LEG_ID": [
+   "EDCA.moOutEdcBillAmend[].evntLegId",
+   "likely",
+   "Owner decided 2026-11-30: load the rows of our entity; the event leg id of the list is the key."
+  ],
+  "BILL_REFERENCE_INTERNAL": [
+   "EDCA.moOutEdcBillAmend[].edcRefInternal",
+   "sure",
+   "Real value 0000EDC230127000002."
+  ],
+  "BILL_REFERENCE_EXTERNAL": [
+   "EDCA.moOutEdcBillAmend[].edcRefExternal",
+   "sure",
+   "Real value 202300EDC0000002."
+  ],
+  "BILL_AMOUNT": [
+   "EDCA.moOutEdcBillAmend[].billAmnt",
+   "sure",
+   "Real value 1000.0."
+  ],
+  "AMENDMENT_NUMBER": [
+   "EDCA.moOutEdcBillAmend[].amendNumber",
+   "sure",
+   "Real value 0."
+  ],
+  "DRAFT_AT": [
+   "EDCA.moOutEdcBillAmend[].darftAt",
+   "likely",
+   "No value in the real answer."
+  ],
+  "STATUS_VAL": [
+   "EDCA.moOutEdcBillAmend[].status",
+   "likely",
+   "No value in the real answer."
+  ],
+  "TRANSACTION_DATE": [
+   "EDCA.moOutEdcBillAmend[].currentDate",
+   "guess",
+   "The spec calls it Current Date. No value in the real answer."
+  ],
+  "AMENDMENT_DATE": [
+   "EDCA.moOutEdcBillAmend[].amendmentDate",
+   "likely",
+   "No value in the real answer."
+  ],
+  "FREE_OF_PAYMENT": [
+   "EDCA.moOutEdcBillAmend[].freeOfPaymnt",
+   "likely",
+   "No value in the real answer."
+  ],
+  "TENOR_DAYS": [
+   "EDCA.moOutEdcBillAmend[].tenorDays",
+   "likely",
+   "No value in the real answer."
+  ],
+  "AMOUNT_INCREASED_OR_DECREASED": [
+   "EDCA.moOutEdcBillAmend[].amntDiff",
+   "likely",
+   "No value in the real answer."
+  ],
+  "NEW_START_DATE": [
+   "EDCA.moOutEdcBillAmend[].newStrtDate",
+   "likely",
+   "No value in the real answer."
+  ],
+  "NEW_MATURITY_DATE": [
+   "EDCA.moOutEdcBillAmend[].newMaturityDate",
+   "likely",
+   "No value in the real answer."
+  ],
+  "DRAWEE_BANK_NAME": [
+   "EDCA.moOutEdcBillAmend[].draweeBankName",
+   "likely",
+   "No value in the real answer."
+  ],
+  "BILL_LODGEMENT_DATE": [
+   "EDCA.moOutEdcBillAmend[].billLodgementDate",
+   "likely",
+   "No value in the real answer."
+  ],
+  "DRAWEE_NAME": [
+   "EDCA.moOutEdcBillAmend[].drawnOnName",
+   "guess",
+   "The spec calls this field Drawee Name. The field drawee could fit too. Both have no value."
+  ],
+  "DRAWER_NAME": [
+   "EDCA.moOutEdcBillAmend[].drawerName",
+   "likely",
+   "No value in the real answer."
+  ],
+  "WITHIN_OR_OUTSIDE_BANK": [
+   "EDCA.moOutEdcBillAmend[].withinOutside",
+   "likely",
+   "No value in the real answer."
+  ],
+  "PARTY_ID": [
+   "EDCA.moOutEdcBillAmend[].id",
+   "likely",
+   "Matched by position: the field comes right after withinOutside, as in the view. No value in the real answer."
+  ],
+  "BNFCRY_NAME": [
+   "EDCA.moOutEdcBillAmend[].name",
+   "likely",
+   "Matched by position, after id. No value in the real answer."
+  ],
+  "BNFCRY_ADDRESS": [
+   "EDCA.moOutEdcBillAmend[].address1",
+   "likely",
+   "Matched by position. No value in the real answer."
+  ],
+  "BNFCRY_ADDRESS_2": [
+   "EDCA.moOutEdcBillAmend[].address2",
+   "likely",
+   "Matched by position. No value in the real answer."
+  ],
+  "BNFCRY_ADDRESS_3": [
+   "EDCA.moOutEdcBillAmend[].address3",
+   "likely",
+   "Matched by position. No value in the real answer."
+  ],
+  "BNFCRY_REF_NO": [
+   "EDCA.moOutEdcBillAmend[].benfcryId",
+   "likely",
+   "The spec calls this field Ref No. No value in the real answer."
+  ],
+  "BENEFICIARY_NAME": [
+   "EDCA.moOutEdcBillAmend[].benificiaryName",
+   "likely",
+   "No value in the real answer."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The first row has amendment number 0 and every amendment field is empty. Are the 24 rows real amendments or bills that can be amended?",
+  "The answer has one event leg id. Does it fill AMD_EVENT_LEG_ID (the key) or EVENT_LEG_ID?",
+  "The list holds rows of other entities (GBANKMODEL). Load all entities or only GPRDTTSTOU?",
+  "Amounts, exchange rate, remarks and the SWIFT texts (72, 74) are not in the list. Is there an amendment view call that we should probe?"
+ ],
+ "load": "yes"
+}

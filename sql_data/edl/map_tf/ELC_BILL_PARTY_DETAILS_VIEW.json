@@ -1,0 +1,103 @@
+{
+ "one_row_is": "One set of parties (banks) of one bill.",
+ "row_from": "EBLP",
+ "columns": {
+  "EBILL_TRANSACTION_ID": [
+   "EBLP.elcBillPrtyDtls.eblTransactionId",
+   "sure",
+   "Bill id, real value 24."
+  ],
+  "EBILL_TRANSACTION_TYPE_VAL": [
+   "EBLP.elcBillPrtyDtls.eblTransactionType",
+   "sure",
+   "Bill type, real value 1113."
+  ],
+  "ENTITY_ID": [
+   "EBLP.elcBillPrtyDtls.entityId",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ],
+  "TRANSACTION_ID": [
+   "EBLV.elcBillLodgement.elcTransactionId",
+   "likely",
+   "Id of the parent letter of credit, real value 61. Taken from the bill view and joined by bill id."
+  ],
+  "TRANSACTION_TYPE_VAL": [
+   "EBLV.elcBillLodgement.elcTransactionType",
+   "likely",
+   "Type of the parent letter of credit, real value 1112. Taken from the bill view and joined by bill id."
+  ],
+  "ISSUING_BANK_NAME": [
+   "EBLV.exportLetterOfCredit.applicantBankNm51a",
+   "guess",
+   "The party answer has no issuing bank. Applicant bank of the letter of credit, real value AMOREPACIFIC CORPORATION. Same as the drawee bank."
+  ],
+  "ISSUING_BANK_ADDRESS": [
+   "EBLV.exportLetterOfCredit.applicantBankAddress151a",
+   "guess",
+   "Address line 1 of the applicant bank, real value SEOUL, Korea."
+  ],
+  "ISSUING_BANK_NAME_ADRS1": [
+   "EBLV.exportLetterOfCredit.applicantBankAddress151a",
+   "guess",
+   "Same source as ISSUING_BANK_ADDRESS. The label is the same."
+  ],
+  "REIMBURSING_BANK_ID": [
+   "EBLP.elcBillPrtyDtls.remBankId",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "REIMBURSING_BANK_NAME": [
+   "EBLP.elcBillPrtyDtls.remBankNm",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "REIMBURSING_BANK_ADDRESS": [
+   "EBLP.elcBillPrtyDtls.remBankAddress1",
+   "likely",
+   "Address line 1 only. The bank sent no value in the sample."
+  ],
+  "OUR_CORR_BANK_ID": [
+   "EBLP.elcBillPrtyDtls.bankCorrId",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "OUR_CORR_BANK_NAME": [
+   "EBLP.elcBillPrtyDtls.bankCorrNm",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "OUR_CORR_BANK_ADDRESS": [
+   "EBLP.elcBillPrtyDtls.bankCorrAddress1",
+   "likely",
+   "Address line 1 only. The bank sent no value in the sample."
+  ],
+  "COMMUNICATION_MODE": [
+   "EBLP.elcBillPrtyDtls.commMode",
+   "likely",
+   "The bank sent no value in the sample. Five more fields commMode1 to commMode5 exist."
+  ],
+  "PRESENTATION_LETTER": [
+   "EBLP.elcBillPrtyDtls.presLet",
+   "likely",
+   "The bank sent no value in the sample."
+  ],
+  "DRAW_BANK_ID": [
+   "EBLP.elcBillPrtyDtls.drawBankId",
+   "sure",
+   "Real value AMOPKRSEANZ."
+  ],
+  "DRAW_BANK_NAME": [
+   "EBLP.elcBillPrtyDtls.drawBankName",
+   "sure",
+   "Real value AMOREPACIFIC CORPORATION."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The party answer has no issuing bank. Is the applicant bank of the letter of credit (field 51a) the issuing bank, or should the three issuing bank columns stay empty?",
+  "Address columns take line 1 only. Should lines 1 to 3 be joined?",
+  "The fields named benBank hold the beneficiary (146020 SAI KRISH), not a bank. No column uses them. Is that right?"
+ ],
+ "load": "yes"
+}

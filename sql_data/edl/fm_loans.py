@@ -4,6 +4,8 @@ source against a real answer of the demo bank saved in api_samples/. It calls no
 
     python sql_data/edl/fm_loans.py              (from the repo root: the loan set)
     python sql_data/edl/fm_loans.py reference    (the reference lists: banks, branches, products, rates)
+    python sql_data/edl/fm_loans.py deposits     (the term deposit views)
+    python sql_data/edl/fm_loans.py tf           (trade finance)
 
 For another set the files are map_<set>/, field_map_<set>.json and field_map_<set>_report.md.
 
@@ -60,12 +62,55 @@ OPS_BY_SET = {"loans": {
     "DSTMT": ("/deposits/deposit/statement/{depositAccountReference}", "probe5_dep_deposit_statement__depositAccountReference_", "1 for each deposit"),
     "DREL": ("/deposits/fetchDepositRelations", "probe5_dep_fetchDepositRelations", "1 for each deposit"),
     "DRD": ("/deposits/{dealPosNum}/{dealPosTyp}", "probe5_dep__dealPosNum___dealPosTyp_", "1 for each deposit"),
+}, "tf": {
+    "BGL": ("/tradeFinance/bankGuarantee/issue/list", "probe7_tf_bg_list_one", "5 in all (87 guarantees)"),
+    "BGB": ("/tradeFinance/bankGuarantee/modify/{bgReferenceExternal}/bgBasicDetails", "probe7_tf_bg_modify_basic", "1 for each guarantee"),
+    "BGM": ("/tradeFinance/bankGuarantee/issue/{bgReferenceExternal}/marginDetails", "probe7_tf_bg_marginDetails", "1 for each guarantee"),
+    "BGMM": ("/tradeFinance/bankGuarantee/modify/{bgReferenceExternal}/bgMarginDetails", "probe7_tf_bg_modify_margin", "1 for each guarantee"),
+    "BGE": ("/tradeFinance/bankGuarantee/{bgReferenceExternal}/bgEventsList", "probe7_tf_bg_events", "1 for each guarantee"),
+    "BGH": ("/tradeFinance/bankGuarantee/{bgReferenceExternal}/marginHistory", "probe7_tf_bg_marginHistory", "1 for each guarantee"),
+    "ELCL": ("/tradeFinance/exportLetterOfCredit/registration/list", "probe6_tf_exportLetterOfCredit_registration_list", "3 in all (49 letters of credit)"),
+    "ELCR": ("/tradeFinance/exportLetterOfCredit/registration/{elcAdvisingReference}", "probe7_tf_elc_registration", "1 for each letter of credit"),
+    "ELCD": ("/tradeFinance/exportLetterOfCredit/documentDetails/{elcAdvisingReference}", "probe7_tf_elc_documents", "1 for each letter of credit"),
+    "ELCS": ("/tradeFinance/exportLetterOfCredit/shipmentDetails/{elcAdvisingReference}", "probe7_tf_elc_shipment", "1 for each letter of credit"),
+    "ELCF": ("/tradeFinance/exportLetterOfCredit/draftDetails/{elcAdvisingreference}", "probe7_tf_elc_draft", "1 for each letter of credit"),
+    "ELCC": ("/tradeFinance/exportLetterOfCredit/closure/{elcAdvisingReference}", "probe7_tf_elc_closure", "1 for each letter of credit"),
+    "ELCA": ("/tradeFinance/exportLetterOfCredit/amendment/detailedList", "probe7_tf_elc_amend_detailed", "1 for each letter of credit"),
+    "ELCE": ("/tradeFinance/{externalReference}/events", "probe7_tf_elc_common_events", "1 for each letter of credit"),
+    "EBLL": ("/tradeFinance/exportLetterOfCredit/bills/list", "probe6_tf_exportLetterOfCredit_bills_list", "1 in all (12 bills)"),
+    "EBLV": ("/tradeFinance/exportLetterOfCredit/bills/view", "probe7_tf_ebl_view", "1 for each bill"),
+    "EBLD": ("/tradeFinance/exportLetterOfCredit/bills/documentList", "probe7_tf_ebl_documents", "1 for each bill"),
+    "EBLF": ("/tradeFinance/exportLetterOfCredit/bills/draftView", "probe7_tf_ebl_draft", "1 for each bill"),
+    "EBLP": ("/tradeFinance/exportLetterOfCredit/bills/partyView", "probe7_tf_ebl_party", "1 for each bill"),
+    "EBLS": ("/tradeFinance/exportLetterOfCredit/bills/shipmentView", "probe7_tf_ebl_shipment", "1 for each bill"),
+    "EBLX": ("/tradeFinance/exportLetterOfCredit/bills/discrepancyList", "probe7_tf_ebl_discrepancies", "1 for each bill"),
+    "EBLQ": ("/tradeFinance/exportLetterOfCredit/bills/search", "probe7_tf_ebl_search", "1 for each bill"),
+    "EBLA": ("/tradeFinance/exportLetterOfCredit/bills/amendment/list", "probe7_tf_ebl_amend_list", "1 in all (8 amendments)"),
+    "EBLPL": ("/tradeFinance/exportLetterOfCredit/billPayment/list", "probe6_tf_exportLetterOfCredit_billPayment_list", "1 in all (8 payments)"),
+    "EDCL": ("/tradeFinance/exportCollectionBills/list", "probe6_tf_exportCollectionBills_list", "2 in all (39 bills)"),
+    "EDCQ": ("/tradeFinance/exportCollectionBills/search", "probe7_tf_edc_search", "1 for each bill"),
+    "EDCV": ("/tradeFinance/exportCollectionBills/view", "probe7_tf_edc_view", "1 for each bill"),
+    "EDCI": ("/tradeFinance/exportCollectionBills/{billTransactionId}/{eventLegId}", "probe7_tf_edc_by_id", "1 for each bill"),
+    "EDCD": ("/tradeFinance/exportCollectionBills/documentList", "probe7_tf_edc_documents", "1 for each bill"),
+    "EDCF": ("/tradeFinance/exportCollectionBills/draftView", "probe7_tf_edc_draft", "1 for each bill"),
+    "EDCP": ("/tradeFinance/exportCollectionBills/partyView", "probe7_tf_edc_party", "1 for each bill"),
+    "EDCS": ("/tradeFinance/exportCollectionBills/shipmentView", "probe7_tf_edc_shipment", "1 for each bill"),
+    "EDCA": ("/tradeFinance/exportCollectionBills/amendment/list", "probe7_tf_edc_amend_list", "2 in all (24 amendments)"),
+    "EDCE": ("/tradeFinance/{externalReference}/events", "probe7_tf_edc_common_events", "1 for each bill"),
+    "EDCPL": ("/tradeFinance/exportCollectionBills/payments/list", "probe6_tf_exportCollectionBills_payments_list", "1 in all (8 payments)"),
+    "EDCPV": ("/tradeFinance/exportCollectionBills/payments/view", "probe7_tf_edc_payment", "1 for each payment"),
 }}
 OPS = OPS_BY_SET[SET]
 TITLE = {"loans": "the loan views and the BSPL code list", "reference": "the reference lists: banks, branches, products and rates",
-         "deposits": "the term deposit views"}[SET]
+         "deposits": "the term deposit views", "tf": "the trade finance views: bank guarantees, export letters of credit and export collection bills"}[SET]
 LEVELS = ("sure", "likely", "guess")
-ANSWERS_BY_SET = {"reference": [], "deposits": [
+ANSWERS_BY_SET = {"reference": [], "tf": [
+    "Key columns with no API field get a number made by the load job: the sequence id of the guarantee history and of the payment credit lines.",
+    "A bill payment under a letter of credit: the key is the payment's own id with its type (1115), not the parent letter.",
+    "The two amendment lists (bills of letters of credit, collection bills): only the rows of our entity are loaded. They may be plain bills and not real amendments.",
+    "Only deals of our entity (GPRDTTSTOU) are loaded. The lists hold deals of other entities too.",
+    "The guarantee history is loaded from the event list of a guarantee.",
+], "deposits": [
     "The deposit's key is the deal id with its own position type (such as 551), not the account position: the same rule as for loans.",
     "A deposit's transactions go into the movement view, with the deposit's position in the account key columns and the position type built into the movement id.",
     "Settlement details is left out for now: its key allows one row for a deposit, and the bank gives a list.",
