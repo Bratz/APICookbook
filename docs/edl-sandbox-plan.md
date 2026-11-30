@@ -142,8 +142,8 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 
 | Milestone | State | What exists | What is missing |
 |---|---|---|---|
-| E0. Field map | Draft | A map for five core views: accounts, balances, movements, customers and the code lists. It was checked against real answers of the demo bank, and the owner answered six questions on it | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below) |
-| E1. Database and load job | Partly done | One command fills the five core views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 50 views of the semantic store: they are empty in the database of the demo rows. Movements of deposit and loan accounts. Three operations of the map for each account |
+| E0. Field map | Draft | Two maps, for 18 views in all: the five core views, and 13 more (see "The second load"). Both were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
+| E1. Database and load job | Partly done | One command fills 17 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 38 views of the semantic store: they are empty. Movements of deposit and loan accounts. Three operations of the first map for each account |
 | E2. Semantic layer | Draft | Four families published locally (55 views) with zero rule errors. The input errors of the workbook are listed | A model drafted the analyst text. No analyst has reviewed it |
 | E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
 | E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only. No gate run on the VM |
@@ -172,6 +172,47 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 
 It made about 1,280 GET calls and no other kind of call. Every answer is kept on disk, so a rerun does not call the bank again.
 
+### The second load: 13 more views
+
+A probe made one GET call for each of 28 operations that looked able to fill an empty view. 13 views got a map, and 12 of them got rows.
+
+| View | Rows | Calls it needs |
+|---|---|---|
+| Cash blocks | 631 | 1 for each account |
+| Documents | 186 | none: the rows are in an answer the first load saved |
+| Interest conditions | 182 | 1 for each account |
+| Account relations | 124 | none |
+| Operations mandate | 107 | none |
+| Signing rules (account mandate) | 77 | 1 for each account |
+| Account address | 43 | none |
+| Address details | 21 | none |
+| Identification | 19 | none |
+| Risk profile | 14 | 1 for each customer |
+| FATCA | 14 | 1 for each customer |
+| Country directory | 7 | 1 for each country code in the loaded rows |
+| Contact details | 0 | none |
+
+The six views that need calls of their own cost 362 GET calls. The database now holds 126,653 rows in 17 views.
+
+The owner's decisions on this map (2026-11-30):
+
+- **Key columns with no API field get a number made by the load job,** in a fixed order, so that a rerun gives the same ids: the identification id, the mandate history id, the mandate sequence id, the contact details number and the document submitted id.
+- **The address type is the code, not the text.** The column is an integer.
+- **Documents:** the level reference is the customer id. A customer has one transaction number for all documents, so it cannot be the key.
+- **Account address:** "effective from" is the valid-from date of the customer's address with the same purpose.
+- **Account relations:** the party is the related customer of the API's relation row.
+- **Risk rating and interest conditions:** where the view has two columns for one API value, both take it.
+
+Code ids: 25 code columns of these views hold the id of the code list that the API spec names for the value field, and every one joins to the code list for every loaded row.
+
+What is still open in these views:
+
+- **Contact details has no row.** Its contact type key has only a guessed source.
+- **Account address has 43 of 107 accounts.** The bank's answer has no address purpose for the others.
+- **Some code columns stay empty,** because the spec names no code list for them: the signing groups and transaction type of the signing rules, the purpose and status of cash blocks, and the document type.
+- **Three views have an operation that does not fit:** account statistics, customer employment and additional customer details.
+- **The bank refused 83 of the 107 cash-block calls.** These look like accounts with no blocks. Each one was not checked.
+
 ### What was learned
 
 - **The code lists load in full, and their ids agree with the EDL.** Every account status in the loaded rows finds its description through the code list.
@@ -179,6 +220,10 @@ It made about 1,280 GET calls and no other kind of call. Every answer is kept on
 - **A movement has no id in the APIs.** The load job invents one: a number inside each account, from the oldest row, so that a rerun gives the same ids.
 - **Few customers have accounts.** About 1 listed customer in 15 has one, the first hundreds of the customer list are internal users, and no operation lists all accounts. Finding customers with accounts cost more calls than loading them.
 - **A full load would be about 9,600 GET calls** on a shared demo bank. A sample is the right size for a test.
+- **An answer of one operation often fills several views.** Seven of the 13 views of the second load needed no new call.
+- **A code list can have several ids:** a base list and up to ten variants. Which variant the demo entity uses is not known. The load job takes the lowest id that holds the value, so that the join finds a row.
+- **One transaction number is not one document.** A key taken from a field that looks like an id must be tested for repeats before it is used.
+- **Loans answer well, deposits did not.** The loan list of the demo customer returned rows, and a loan transaction list exists. The deposit list came back empty for that customer.
 
 ### A first run with the real model
 
@@ -204,7 +249,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 
 | Part | Where | What |
 |---|---|---|
-| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 125,228 rows) |
+| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 126,653 rows) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
 | Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
@@ -223,7 +268,7 @@ What protects it:
 
 What is true of the data:
 
-- **Only 5 of the 55 views hold rows:** code lists, movements, accounts, balances and customers. A question on another view is answered with zero rows.
+- **17 of the 55 views hold rows** (5 after the first load, 12 more after the second). A question on another view is answered with zero rows.
 - **One question was answered end to end** on the EDL model by a signed-in user. That shows the path works. It is not a gate.
 
 ## What is not known
