@@ -2946,6 +2946,11 @@
      "system_code_name": "d_InstrTyp"
     },
     {
+     "value_column": "TXN_POS_TYPE_VAL",
+     "code_column": "TXN_POS_TYPE_CODE",
+     "system_code_name": "d_PosTyp"
+    },
+    {
      "value_column": "ACNT_POS_TYPE_VAL",
      "code_column": "ACNT_POS_TYPE_CODE",
      "system_code_name": "d_PosTyp"
@@ -2954,8 +2959,8 @@
    "counts": {
     "sure": 10,
     "guess": 3,
-    "likely": 8,
-    "none": 42
+    "likely": 9,
+    "none": 41
    },
    "key_columns_without_sure_or_likely_source": [],
    "questions": [
@@ -3013,14 +3018,14 @@
      "column": "TXN_POS_TYPE_VAL",
      "source": "CBCET2001CalcRNGBal_POSTUsingGET.transactionListDetailsResponseArray[].loanTxnTyp",
      "confidence": "sure",
-     "note": "The spec calls it TXN_POS_TYP; real value 272. The spec names no code list here; current accounts use d_PosTyp.",
+     "note": "The spec calls it TXN_POS_TYP; real value 272. The spec names no code list here; current accounts use d_PosTyp. Its code list is d_PosTyp, as for current accounts: every loaded value has a fitting name there (such as Disbrsment Trfr, Loan Act Closure, DepositTxn). The spec does not name the list.",
      "real_data": "seen"
     },
     {
      "column": "TXN_POS_TYPE_CODE",
-     "source": null,
-     "confidence": "none",
-     "note": "",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_PosTyp, which the API spec names for TXN_POS_TYPE_VAL.",
      "real_data": null
     },
     {

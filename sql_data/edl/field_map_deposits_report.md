@@ -16,7 +16,7 @@ A model drafted it from one real answer of each operation, for one demo customer
 | `DEPOSIT_BALANCES_VIEW` | The amounts and balances of one deposit as of the day of the load. | 31 | 12 | 9 | 1 | 9 | 19 | yes |
 | `DEPOSIT_VIEW` | One deposit (one deal) of a customer. | 102 | 22 | 26 | 7 | 47 | 44 | yes |
 | `DEPOST_DEAL_CASA_LINK_VIEW` | One link between a deposit and a current or savings account. | 16 | 2 | 3 | 3 | 8 | 8 | no: The view columns have no descriptions and no answer has a field that names a linked current or savings account. The key could be filled, but loading every deposit here would claim links that the answers do not show. |
-| `MOVEMENT_VIEW` | One posting (transaction) on one deposit account. | 63 | 10 | 15 | 1 | 37 | 20 | yes |
+| `MOVEMENT_VIEW` | One posting (transaction) on one deposit account. | 63 | 10 | 16 | 1 | 36 | 20 | yes |
 
 ## Calls
 

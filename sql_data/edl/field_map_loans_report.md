@@ -16,7 +16,7 @@ A model drafted it from one real answer of each operation, for one demo customer
 | `LOAN_HOLDER_VIEW` | One customer linked to one loan, for example the owner or a person with power of attorney. | 16 | 7 | 4 | 0 | 5 | 8 | yes |
 | `LOAN_INTEREST_DETAILS_VIEW` | One interest condition of one loan, for example the debit rate or the penal rate. | 32 | 10 | 5 | 0 | 17 | 10 | yes |
 | `LOAN_LOC_BALANCE_VIEW` | The balances of one loan at the time of the load | 38 | 9 | 8 | 1 | 20 | 13 | yes |
-| `MOVEMENT_VIEW` | One posting (transaction) on one loan account. | 63 | 10 | 8 | 3 | 42 | 17 | yes |
+| `MOVEMENT_VIEW` | One posting (transaction) on one loan account. | 63 | 10 | 9 | 3 | 41 | 17 | yes |
 | `REPAYMENT_DETAILS_VIEW` | One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges. | 26 | 0 | 0 | 0 | 26 | 0 | no: It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them. |
 | `REPAYMENT_MASTER_VIEW` | One repayment made on one loan (one payment transaction). | 35 | 5 | 5 | 3 | 22 | 11 | yes |
 | `REPAYMENT_SCHEDULE_VIEW` | One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid. | 34 | 8 | 10 | 1 | 15 | 10 | yes |
