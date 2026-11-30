@@ -1,0 +1,59 @@
+# ============================================================================
+# The test set through the deployed SQL agent, from inside the main VM (docs/edl-sandbox-plan.md, E5).
+# Manual only. IT CALLS THE MODEL for each question, through the SQL runner on the sandbox host,
+# unless "dry" is set. It stops at the budget.
+#
+# It runs deploy/oci/sql/gate.py inside the app container with the test set
+# sql_data/edl/testset_api.py: a temporary user is made, asks each question, and is removed again.
+# It prints statements and counts, never a row.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY (the deploy's).
+# ============================================================================
+name: "SQL agent: gate"
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Stop when this many US dollars are spent"
+        type: string
+        default: "2"
+      only:
+        description: "Question ids, separated by commas (empty = all)"
+        type: string
+        default: ""
+      dry:
+        description: "Ask nothing and call no model: only run the expected statements"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sql-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the test set inside the app container
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          BUDGET: ${{ inputs.budget }}
+          ONLY: ${{ inputs.only }}
+          DRY: ${{ inputs.dry && '1' || '0' }}
+        run: |
+          set -e
+          # The inputs go into a remote command: accept only what they can be.
+          printf '%s' "$BUDGET" | grep -Eq '^[0-9]+(\.[0-9]+)?$' || { echo "budget must be a number"; exit 1; }
+          printf '%s' "$ONLY" | grep -Eq '^[a-z0-9,]*$' || { echo "only: ids and commas"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/vm
+          chmod 600 ~/.ssh/vm
+          SSH="ssh -i $HOME/.ssh/vm -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 $VM_USER@$VM_HOST"
+          $SSH "sudo docker exec -i cookbook-sql-app sh -c 'cat > /tmp/testset.py'" < sql_data/edl/testset_api.py
+          $SSH "sudo docker exec -i -e GATE_BUDGET=$BUDGET -e GATE_ONLY=$ONLY -e GATE_DRY=$DRY cookbook-sql-app python -" < deploy/oci/sql/gate.py
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/vm
