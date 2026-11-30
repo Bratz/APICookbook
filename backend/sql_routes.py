@@ -21,6 +21,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import secrets
 import time
 import uuid
@@ -48,8 +49,9 @@ _NO_CACHE = {"Cache-Control": "no-cache"}  # a browser asks for the page each ti
 DEFAULT_ROLES = {
     "analyst": {"views": ["*"], "pii": False, "edit_semantics": False},
     "officer": {"views": ["*"], "pii": True, "edit_semantics": False},
-    "ba": {"views": ["*"], "pii": False, "edit_semantics": True},
+    "ba": {"views": ["*"], "pii": False, "edit_semantics": True, "manage_users": True},
 }
+USER_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,39}")
 
 _secret = os.environ.get("SQL_SESSION_SECRET", "").encode() or secrets.token_bytes(32)
 _failed: dict[str, tuple[int, float]] = {}  # name -> (failed sign-ins in a row, time of the last one)
@@ -71,6 +73,7 @@ class User:
     role_name: str
     role: sql_proxy.Role
     edit_semantics: bool = False
+    manage_users: bool = False
 
 
 def _users_path() -> Path:
@@ -81,7 +84,11 @@ def _load_users() -> dict[str, Any]:
     path = _users_path()
     if not path.exists():
         return {"roles": dict(DEFAULT_ROLES), "users": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    # A file written by an older version has no value for a newer right: take it from the default role.
+    for name, default in DEFAULT_ROLES.items():
+        data["roles"][name] = {**default, **data["roles"].get(name, {})}
+    return data
 
 
 def _hash(password: str, salt: bytes) -> str:
@@ -91,12 +98,27 @@ def _hash(password: str, salt: bytes) -> str:
 def add_user(name: str, role: str, password: str) -> None:
     """Add a user, or replace a user's password and role. The password is stored only as a scrypt hash."""
     data = _load_users()
+    if not USER_NAME.fullmatch(name):
+        raise ValueError("a name is 1 to 40 letters, digits, dots, dashes or underscores, and starts with a letter or digit")
     if role not in data["roles"]:
         raise ValueError(f"no role named {role!r}; roles: {', '.join(sorted(data['roles']))}")
     if len(password) < 10:
         raise ValueError("the password needs at least 10 characters")
     salt = secrets.token_bytes(16)
     data["users"][name] = {"role": role, "salt": salt.hex(), "hash": _hash(password, salt)}
+    _save_users(data)
+
+
+def remove_user(name: str) -> bool:
+    """Remove a user. Their session stops working at once, because a session only holds the name."""
+    data = _load_users()
+    if data["users"].pop(name, None) is None:
+        return False
+    _save_users(data)
+    return True
+
+
+def _save_users(data: dict[str, Any]) -> None:
     path = _users_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
@@ -109,6 +131,7 @@ def _user(name: str) -> Optional[User]:
     if not entry or not role:
         return None
     return User(name=name, role_name=entry["role"], edit_semantics=bool(role.get("edit_semantics")),
+                manage_users=bool(role.get("manage_users")),
                 role=sql_proxy.Role(views=frozenset(v.upper() for v in role.get("views", [])), pii=bool(role.get("pii"))))
 
 
@@ -162,6 +185,12 @@ def semantic_editor(user: User = Depends(current_user)) -> User:
     return user
 
 
+def user_manager(user: User = Depends(current_user)) -> User:
+    if not user.manage_users:
+        raise HTTPException(status_code=403, detail="Your role cannot manage users.")
+    return user
+
+
 # ---------------------------------------------------------------- the app
 
 @contextlib.asynccontextmanager
@@ -211,12 +240,48 @@ def logout(response: Response) -> Any:
 
 
 def _me(user: User) -> dict[str, Any]:
-    return {"name": user.name, "role": user.role_name, "pii": user.role.pii, "edit_semantics": user.edit_semantics}
+    return {"name": user.name, "role": user.role_name, "pii": user.role.pii, "edit_semantics": user.edit_semantics,
+            "manage_users": user.manage_users}
 
 
 @app.get("/sql/me")
 def me(user: User = Depends(current_user)) -> Any:
     return _me(user)
+
+
+# ---------------------------------------------------------------- users (for a role that may manage them)
+
+@app.get("/sql/users")
+def list_users(user: User = Depends(user_manager)) -> Any:
+    data = _load_users()
+    return {"roles": sorted(data["roles"]),
+            "users": [{"name": name, "role": entry["role"]} for name, entry in sorted(data["users"].items())]}
+
+
+@app.put("/sql/users/{name}")
+async def save_user(name: str, request: Request, user: User = Depends(user_manager)) -> Any:
+    """Add a user, or give a user a new password and role."""
+    data = await _json(request)
+    role = str(data.get("role", ""))
+    if name == user.name and role != user.role_name:
+        raise HTTPException(status_code=409, detail="You cannot change your own role.")
+    try:
+        add_user(name, role, str(data.get("password", "")))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+    _failed.pop(name, None)  # a new password also ends a wait after wrong passwords
+    logger.info("user %s saved with role %s by %s", name, role, user.name)
+    return {"ok": True}
+
+
+@app.delete("/sql/users/{name}")
+def delete_user(name: str, user: User = Depends(user_manager)) -> Any:
+    if name == user.name:
+        raise HTTPException(status_code=409, detail="You cannot remove yourself.")
+    if not remove_user(name):
+        raise HTTPException(status_code=404, detail=f"No user named {name}.")
+    logger.info("user %s removed by %s", name, user.name)
+    return {"ok": True}
 
 
 @app.get("/sql/")

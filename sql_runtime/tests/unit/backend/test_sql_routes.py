@@ -57,7 +57,13 @@ def test_sign_in_sets_a_session_and_sign_out_ends_it(client):
     assert sign_in(client, "ana", "wrong-password").status_code == 401
     assert sign_in(client, "nobody").status_code == 401
     out = sign_in(client, "ana")
-    assert out.json() == {"name": "ana", "role": "analyst", "pii": False, "edit_semantics": False}
+    assert out.json() == {
+        "name": "ana",
+        "role": "analyst",
+        "pii": False,
+        "edit_semantics": False,
+        "manage_users": False,
+    }
     cookie = out.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie
     assert client.get("/sql/me").json()["name"] == "ana"
@@ -76,6 +82,52 @@ def test_the_password_is_stored_only_as_a_hash(client, tmp_path):
         sql_routes.add_user("x", "analyst", "short")
     with pytest.raises(ValueError, match="no role"):
         sql_routes.add_user("x", "nope", PASSWORD)
+
+
+def test_only_a_role_that_manages_users_reaches_the_user_routes(client):
+    new = {"role": "officer", "password": PASSWORD}
+    assert client.get("/sql/users").status_code == 401
+    assert client.put("/sql/users/eve", json=new).status_code == 401
+    sign_in(client, "ana")
+    assert client.get("/sql/users").status_code == 403
+    assert client.put("/sql/users/eve", json=new).status_code == 403
+    assert client.put("/sql/users/ana", json=new).status_code == 403  # no raising your own role
+    assert client.delete("/sql/users/bob").status_code == 403
+    assert sql_routes._user("eve") is None and sql_routes._user("bob") is not None
+
+
+def test_a_user_manager_adds_changes_and_removes_users(client):
+    sign_in(client, "bea")
+    assert client.put("/sql/users/eve", json={"role": "analyst", "password": PASSWORD}).json() == {
+        "ok": True
+    }
+    listed = client.get("/sql/users").json()
+    assert {"name": "eve", "role": "analyst"} in listed["users"] and "ba" in listed["roles"]
+    assert PASSWORD not in json.dumps(listed) and "hash" not in json.dumps(listed)
+    # Refused: a short password, an unknown role, a bad name, the manager's own role or removal.
+    assert (
+        client.put("/sql/users/x", json={"role": "analyst", "password": "short"}).status_code == 400
+    )
+    assert (
+        client.put("/sql/users/x", json={"role": "nope", "password": PASSWORD}).status_code == 400
+    )
+    assert (
+        client.put("/sql/users/a b", json={"role": "analyst", "password": PASSWORD}).status_code
+        == 400
+    )
+    assert (
+        client.put("/sql/users/bea", json={"role": "analyst", "password": PASSWORD}).status_code
+        == 409
+    )
+    assert client.delete("/sql/users/bea").status_code == 409
+    assert client.delete("/sql/users/nobody").status_code == 404
+    assert client.get("/sql/me").json()["role"] == "ba"
+    # A removed user's session stops at once.
+    with TestClient(sql_routes.app) as other:
+        assert sign_in(other, "eve").status_code == 200
+        assert client.delete("/sql/users/eve").json() == {"ok": True}
+        assert other.get("/sql/me").status_code == 401
+        assert sign_in(other, "eve").status_code == 401
 
 
 def test_five_wrong_passwords_lock_the_name_for_a_while(client):

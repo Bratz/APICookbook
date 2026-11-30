@@ -39,6 +39,7 @@
 <header>
   <h1>Semantic layer: BA form</h1>
   <span id="who" class="soft"></span>
+  <a id="usersLink" href="#usersMain" hidden>Users</a>
   <button id="publish" class="primary" hidden>Publish</button>
   <button id="out" hidden>Sign out</button>
 </header>
@@ -56,6 +57,19 @@
   <nav class="card"><p class="soft" id="version"></p><ul class="views" id="views"></ul><div id="errors" class="soft"></div></nav>
   <section class="card" id="editor"><p class="soft">Choose a view.</p></section>
 </main>
+<main id="usersMain" hidden>
+  <section class="card" style="grid-column:1/-1">
+    <h2 style="margin:0">Users</h2>
+    <p class="soft">Saving a name that exists gives that user the new password and role. A removed user is signed out at once.</p>
+    <div class="scroll"><table><tbody id="users"></tbody></table></div>
+    <form id="userForm" class="row" style="align-items:end; margin-top:10px">
+      <div><label for="uName">Name</label><input id="uName" autocomplete="off" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"></div>
+      <div><label for="uRole">Role</label><select id="uRole"></select></div>
+      <div><label for="uPassword">Password (10 characters or more)</label><input id="uPassword" type="password" autocomplete="new-password" required minlength="10"></div>
+      <button class="primary">Save user</button>
+    </form>
+  </section>
+</main>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -72,11 +86,33 @@ function say(text, bad) { $("msg").textContent = text; $("msg").className = bad 
 async function start() {
   try { me = await api("GET", "/me"); } catch { me = null; }
   $("login").hidden = !!me; $("app").hidden = !me; $("out").hidden = !me; $("publish").hidden = !me;
+  $("usersMain").hidden = $("usersLink").hidden = !(me && me.manage_users);
   if (!me) return;
   $("who").textContent = me.name + " (" + me.role + ")";
+  if (me.manage_users) loadUsers().catch((error) => say(error.message, true));
   if (!me.edit_semantics) { say("Your role cannot edit the semantic layer.", true); $("app").hidden = true; $("publish").hidden = true; return; }
   await loadViews();
 }
+async function loadUsers() {
+  const data = await api("GET", "/users");
+  $("uRole").innerHTML = data.roles.map((r) => `<option>${esc(r)}</option>`).join("");
+  $("users").innerHTML = data.users.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.role)}</td>
+    <td class="narrow">${u.name === me.name ? "<span class='soft'>you</span>" : `<button data-u="${esc(u.name)}">Remove</button>`}</td></tr>`).join("");
+}
+$("users").addEventListener("click", async (e) => {
+  const name = e.target.dataset.u;
+  if (!name || !confirm("Remove the user " + name + "?")) return;
+  try { await api("DELETE", "/users/" + encodeURIComponent(name)); say("Removed " + name + "."); await loadUsers(); }
+  catch (error) { say(error.message, true); }
+});
+$("userForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("uName").value.trim();
+  try {
+    await api("PUT", "/users/" + encodeURIComponent(name), {role: $("uRole").value, password: $("uPassword").value});
+    $("userForm").reset(); say("Saved " + name + "."); await loadUsers();
+  } catch (error) { say(error.message, true); }
+});
 async function loadViews() {
   const data = await api("GET", "/semantics/views");
   $("version").textContent = data.published_version ? "Published version: " + data.published_version : "Nothing is published yet.";
