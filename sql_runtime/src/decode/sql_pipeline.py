@@ -307,16 +307,34 @@ class Pipeline:
             sql, index, dropped_filters=dropped, max_rows=settings.sql_max_rows
         )
         meanings: list[str] = []
-        for view_name, column in dict.fromkeys(
-            (v.name, c) for v, c, _ in checks.code_filters(report, index)
-        ):
+        used: dict[tuple[str, str], list[str]] = {}
+        for view, column, literal in checks.code_filters(report, index):
+            used.setdefault((view.name, column), []).append(str(literal))
+        for (view_name, column), literals in used.items():
             try:
                 data = await tools.proxy_get(
                     "codes", {"view": view_name, "column": column, "q": ""}
                 )
+                known = {str(c["value"]): c["description"] for c in data["codes"]}
+                # The list is capped, so a value far down a long list is not in it: ask for each
+                # value that the statement filters on by itself. Without this the evaluator cannot
+                # say what the value means, and a correct statement is refused.
+                for literal in dict.fromkeys(literals):
+                    if literal not in known:
+                        one = await tools.proxy_get(
+                            "codes",
+                            {"view": view_name, "column": column, "q": "", "value": literal},
+                        )
+                        known.update(
+                            (str(c["value"]), c["description"])
+                            for c in one["codes"]
+                            if str(c["value"]) == literal
+                        )
             except tools.ProxyError as exc:
                 raise Unavailable(str(exc)) from exc
-            values = ", ".join(f"'{c['value']}' = {c['description']}" for c in data["codes"])
+            first = list(dict.fromkeys(v for v in literals if v in known))
+            order = first + [v for v in known if v not in first]
+            values = ", ".join(f"'{v}' = {known[v]}" for v in order)
             meanings.append(f"{view_name}.{column}: {values}")
         description = str(
             await self._child(

@@ -321,9 +321,10 @@ def index(token: str) -> Any:
 
 
 @proxy_app.get("/r/{token}/codes")
-async def codes(token: str, view: str, column: str, q: str = "") -> Any:
+async def codes(token: str, view: str, column: str, q: str = "", value: str = "") -> Any:
     """The code values of ``view.column``, from the codes view, in the fixed language. The statement is
-    built here from the index; nothing the agent sends becomes SQL text."""
+    built here from the index; nothing the agent sends becomes SQL text. ``q`` searches; ``value`` asks
+    for exactly one code value, which a long list would cut off (the list is capped at ``code_rows``)."""
     run = _run_or_404(token)
     target = run.index.view(view)
     pair = run.index.code_pair(target.name, column.upper()) if target else None
@@ -338,10 +339,11 @@ async def codes(token: str, view: str, column: str, q: str = "") -> Any:
     statement = (
         f"SELECT DISTINCT c.{value_column}, c.{shown} FROM {codes_view.source} c "
         f"WHERE c.{id_column} IN (SELECT DISTINCT v.{pair.code_column} FROM {target.source} v){fixed} "
-        f"AND (%s = '' OR c.{shown}::text ILIKE %s OR c.{value_column}::text ILIKE %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
+        f"AND (%s = '' OR c.{shown}::text ILIKE %s OR c.{value_column}::text ILIKE %s) "
+        f"AND (%s = '' OR c.{value_column}::text = %s) ORDER BY 1 LIMIT {LIMITS.code_rows}"
     )
     try:
-        rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%"])
+        rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%", value, value])
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"The code lookup failed: {_first_line(exc)}") from None
     return {"view": target.name, "column": pair.val_column,

@@ -208,6 +208,19 @@ def test_code_lookup_reads_only_the_codes_of_that_column(proxy, index):
     assert out.json()["codes"] == []
 
 
+def test_one_code_value_can_be_asked_for_when_the_list_is_cut(proxy, index, monkeypatch):
+    monkeypatch.setattr(sql_proxy.LIMITS, "code_rows", 1)  # a long list: only its first value is returned
+    run, column = start(index), {"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL"}
+    assert proxy.get(f"/r/{run.token}/codes", params=column).json()["codes"] == [
+        {"value": "A", "description": "Active"}
+    ]
+    out = proxy.get(f"/r/{run.token}/codes", params={**column, "value": "D"}).json()
+    assert out["codes"] == [{"value": "D", "description": "Dormant"}]
+    # an exact value, never a pattern or SQL text
+    for value in ("%", "d", "D' OR '1'='1"):
+        assert proxy.get(f"/r/{run.token}/codes", params={**column, "value": value}).json()["codes"] == []
+
+
 def test_a_costly_statement_goes_through_the_queue(proxy, index, monkeypatch):
     monkeypatch.setattr(sql_proxy.LIMITS, "cost_limit", 0.0)  # every statement is "long"
     run = start(index)

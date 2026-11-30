@@ -160,6 +160,19 @@ async def test_the_first_evaluator_call_never_sees_the_question(
     assert "get_view_semantics" not in describe + compare
 
 
+async def test_the_evaluator_gets_the_meaning_of_a_value_far_down_a_long_code_list(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The code list is cut after its first value ('A'). The statement filters on 'D': without its
+    # meaning the evaluator cannot confirm the filter, and a correct statement is refused.
+    monkeypatch.setattr(sql_proxy.LIMITS, "code_rows", 1)
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    await ask(script, tmp_path)
+    (describe,) = script.prompts["describe"]
+    assert "'D' = Dormant" in describe and "'C' = Closed" in describe  # both values the statement uses
+    assert describe.index("'D' = Dormant") < describe.index("'A' = Active")  # the used values come first
+
+
 async def test_a_static_failure_goes_back_to_the_writer_as_a_retry(
     run: sql_proxy.SqlRun, tmp_path: Path
 ) -> None:
