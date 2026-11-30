@@ -21,6 +21,10 @@ on:
         description: "Question ids, separated by commas (empty = all)"
         type: string
         default: ""
+      reply:
+        description: "When the agent asks a clarifying question: reply with its first option and go on"
+        type: boolean
+        default: false
       dry:
         description: "Ask nothing and call no model: only run the expected statements"
         type: boolean
@@ -43,17 +47,18 @@ jobs:
           BUDGET: ${{ inputs.budget }}
           ONLY: ${{ inputs.only }}
           DRY: ${{ inputs.dry && '1' || '0' }}
+          REPLY: ${{ inputs.reply && 'first' || '' }}
         run: |
           set -e
           # The inputs go into a remote command: accept only what they can be.
-          printf '%s' "$BUDGET" | grep -Eq '^[0-9]+(\.[0-9]+)?$' || { echo "budget must be a number"; exit 1; }
-          printf '%s' "$ONLY" | grep -Eq '^[a-z0-9,]*$' || { echo "only: ids and commas"; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "budget must be a number"; exit 1; }
+          [[ "$ONLY" =~ ^[a-z0-9,]*$ ]] || { echo "only: ids and commas"; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/vm
           chmod 600 ~/.ssh/vm
           SSH="ssh -i $HOME/.ssh/vm -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 $VM_USER@$VM_HOST"
           $SSH "sudo docker exec -i cookbook-sql-app sh -c 'cat > /tmp/testset.py'" < sql_data/edl/testset_api.py
-          $SSH "sudo docker exec -i -e GATE_BUDGET=$BUDGET -e GATE_ONLY=$ONLY -e GATE_DRY=$DRY cookbook-sql-app python -" < deploy/oci/sql/gate.py
+          $SSH "sudo docker exec -i -e GATE_BUDGET=$BUDGET -e GATE_ONLY=$ONLY -e GATE_DRY=$DRY -e GATE_REPLY=$REPLY cookbook-sql-app python -" < deploy/oci/sql/gate.py
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/vm

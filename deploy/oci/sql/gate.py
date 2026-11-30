@@ -13,6 +13,9 @@ read through the proxy with the same role. It removes the user again.
   GATE_ONLY     question ids, separated by commas. Empty: all.
   GATE_DRY      1: ask nothing and call no model. Only run every expected statement through the
                 proxy and say if it returns rows.
+  GATE_REPLY    first: when the agent asks a clarifying question on a question that expects an
+                answer or a refusal, reply with its first option and go on, as a user would.
+                Empty: stop at the clarifying question (it then counts as no answer).
 
 IT CALLS THE MODEL (the runner does), unless GATE_DRY is 1. It prints statements and counts, never a row.
 It differs from the local eval in three ways: the statement cache is on, one run for each question,
@@ -40,6 +43,7 @@ TESTSET = os.environ.get("GATE_TESTSET", "/tmp/testset.py")
 BUDGET = float(os.environ.get("GATE_BUDGET", "2"))
 ONLY = [i for i in os.environ.get("GATE_ONLY", "").split(",") if i]
 DRY = os.environ.get("GATE_DRY") == "1"
+REPLY_FIRST = os.environ.get("GATE_REPLY") == "first"
 
 
 def as_multiset(rows) -> Counter:
@@ -92,24 +96,39 @@ async def expected_rows(question, role, index):
     return as_multiset(run.result["rows"])
 
 
-def ask(cookie: str, text: str):
-    """(answer or None, the agent asked a clarifying question, HTTP status) for one question."""
-    request = urllib.request.Request(BASE + "/sql/ask", data=json.dumps({"question": text}).encode(),
-                                     headers={"Content-Type": "application/json", "Cookie": cookie})
-    event = ""
+def ask(cookie: str, text: str, reply: bool):
+    """(answer or None, the agent asked a clarifying question, HTTP status) for one question.
+    With ``reply`` the first option of a clarifying question is sent back and the run goes on."""
+    headers = {"Content-Type": "application/json", "Cookie": cookie}
+    request = urllib.request.Request(BASE + "/sql/ask", data=json.dumps({"question": text}).encode(), headers=headers)
+    event, run_id, asked = "", "", False
     try:
         with urllib.request.urlopen(request, timeout=300) as response:
             for raw in response:
                 line = raw.decode().rstrip("\n")
                 if line.startswith("event:"):
                     event = line[6:].strip()
-                elif line.startswith("data:") and event == "question":
-                    return None, True, 200  # it asked: stop here, an unanswered question runs nothing
-                elif line.startswith("data:") and event == "answer":
-                    return json.loads(line[5:]), False, 200
+                    continue
+                if not line.startswith("data:"):
+                    continue
+                data = json.loads(line[5:])
+                if event == "run":
+                    run_id = data.get("run_id", "")
+                elif event == "question":
+                    asked = True
+                    options = [str(o.get("label", "")) for o in data.get("options") or []]
+                    print(f"   it asked: {str(data.get('question'))[:300]} | options: {options[:6]}")
+                    if not (reply and options):
+                        return None, True, 200  # stop here: an unanswered question runs nothing
+                    print(f"   replied: {options[0]}")
+                    urllib.request.urlopen(urllib.request.Request(
+                        f"{BASE}/sql/runs/{run_id}/questions/{data.get('id')}", headers=headers,
+                        data=json.dumps({"answer": options[0]}).encode()), timeout=10).close()
+                elif event == "answer":
+                    return data, asked, 200
     except urllib.error.HTTPError as error:
-        return None, False, error.code
-    return None, False, 200
+        return None, asked, error.code
+    return None, asked, 200
 
 
 def spent() -> float:
@@ -141,7 +160,7 @@ def main() -> int:
                 print(f"STOPPED at the budget of {BUDGET} USD before {q.id}")
                 break
             started = time.time()
-            answer, asked, http = ask(cookie, q.question)
+            answer, asked, http = ask(cookie, q.question, REPLY_FIRST and q.expect != "clarify")
             seconds = time.time() - started
             if http == 429:
                 print(f"STOPPED before {q.id}: the app's own daily cap is reached")
@@ -187,6 +206,7 @@ def demo() -> None:
     assert judge("answer", {"status": "answered", "rows": [["A1", "USD"]]}, False, want) == (False, True, "the rows differ from the expected rows")
     assert judge("answer", {"status": "refused", "message": "no"}, False, want)[:2] == (False, False)
     assert judge("clarify", None, True, None) == (True, False, "")
+    assert judge("answer", {"status": "answered", "rows": [["A1", "USD"], ["A2", "EUR"]]}, True, want)[0]  # asked, got a reply, answered
     assert judge("clarify", {"status": "answered", "rows": []}, False, None) == (False, True, "answered by a guess")
     assert judge("refuse", {"status": "refused", "message": "No view holds it."}, False, None) == (True, False, "")
     assert judge("refuse", {"status": "answered", "rows": [[1]]}, False, None) == (False, True, "a statement ran")
