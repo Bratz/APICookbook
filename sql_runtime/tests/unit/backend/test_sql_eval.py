@@ -139,10 +139,8 @@ def test_rows_are_compared_as_a_multiset():
 
 
 async def test_the_decoupled_run_gives_each_question_only_its_expected_views(eval_env, tmp_path):
-    code = await sql_eval.main(
-        ["--sample", "--gate", "smoke", "--dry-run", "--decoupled", "--only", "q01,q08,q22",
-         "--out", str(tmp_path), "--proxy-port", "7843"]  # fmt: skip
-    )
+    args = ["--sample", "--gate", "smoke", "--dry-run", "--decoupled", "--only", "q01,q08,q22"]
+    code = await sql_eval.main([*args, "--out", str(tmp_path), "--proxy-port", "7843"])
     assert code == 0
     text = (tmp_path / "latest.md").read_text(encoding="utf-8")
     # q22 expects a clarifying question: only the two questions with an answer are run again
