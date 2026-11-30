@@ -492,8 +492,58 @@ def stamp_of(result: dict[str, Any]) -> dict[str, str]:
             "test_data": sql_proxy.TEST_DATA_VERSION}
 
 
-def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: Optional[dict[str, Any]]) -> dict[str, Any]:
-    """Build the answer for the browser, log it, and queue it for the analysts if it is a refusal."""
+# ---------------------------------------------------------------- the daily spend cap
+
+DAILY_USD_PER_USER = float(os.environ.get("SQL_DAILY_USD_PER_USER", "2"))
+DAILY_USD = float(os.environ.get("SQL_DAILY_USD", "10"))  # all users together
+RESERVED_USD = 0.10  # held for a question while it runs, and charged when the runner reports no cost
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())  # the day changes at 00:00 UTC
+
+
+def spent_today() -> dict[str, float]:
+    """Model spend of today for each user. It is in a file, so a restart does not reset the cap."""
+    path = data_dir() / "data" / "spend.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return dict(data["users"]) if data.get("day") == _today() else {}
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        # Fail closed: a ledger that cannot be read stops questions, it does not make them free.
+        raise HTTPException(status_code=503, detail=NOT_AVAILABLE) from None
+
+
+def _add_spend(user: str, usd: float) -> None:
+    users = spent_today()
+    users[user] = round(max(users.get(user, 0.0) + usd, 0.0), 6)
+    path = data_dir() / "data" / "spend.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"day": _today(), "users": users}), encoding="utf-8")
+
+
+def _reserve_spend(user: str) -> None:
+    """Refuse the question if a daily limit is reached; else hold an amount for it until it ends.
+    Holding it first means many questions sent at the same moment cannot pass the limit together."""
+    users = spent_today()
+    if users.get(user, 0.0) >= DAILY_USD_PER_USER:
+        raise HTTPException(status_code=429, detail="You have reached today's limit for questions. It starts again at 00:00 UTC.")
+    if sum(users.values()) >= DAILY_USD:
+        raise HTTPException(status_code=429, detail="Today's limit for all users is reached. It starts again at 00:00 UTC.")
+    _add_spend(user, RESERVED_USD)
+
+
+def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: Optional[dict[str, Any]],
+            ran: bool = True) -> dict[str, Any]:
+    """Build the answer for the browser, log it, and queue it for the analysts if it is a refusal.
+    ``ran`` is False when the runner never started the question, so no model was called."""
+    cost = (summary or {}).get("cost_usd")
+    try:  # replace the held amount by the real cost; an unknown cost of a started run keeps the held amount
+        _add_spend(turn.user, (float(cost) if cost is not None else RESERVED_USD if ran else 0.0) - RESERVED_USD)
+    except Exception:
+        logger.warning("could not record the spend of %s; the held amount stays", turn.run_id, exc_info=True)
     answer: dict[str, Any] = {
         "run_id": turn.run_id, "status": result.get("status", "refused"), "message": result.get("message", ""),
         "question": turn.question, "restated": result.get("restated", turn.question),
@@ -579,7 +629,7 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
     except Exception:
         logger.warning("the question %s failed; refusing", turn.run_id, exc_info=True)
     finally:
-        answer = _finish(turn, run, result, summary)
+        answer = _finish(turn, run, result, summary, ran=bool(runner_id))
         sql_proxy.end_run(run.token)
     yield _sse("answer", answer)
 
@@ -599,6 +649,7 @@ async def ask(request: Request, user: User = Depends(current_user)) -> Streaming
         session_id = uuid.uuid4().hex[:16]
         _SESSIONS[(user.name, session_id)] = []
     history = _SESSIONS[(user.name, session_id)][-HISTORY_TURNS:]
+    _reserve_spend(user.name)
     run = sql_proxy.new_run(user.name, user.role, index, question=question)
     turn = Turn(run_id=uuid.uuid4().hex[:16], user=user.name, session_id=session_id, question=question, token=run.token)
     _TURNS[turn.run_id] = turn

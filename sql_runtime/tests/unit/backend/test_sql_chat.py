@@ -341,6 +341,47 @@ def test_when_the_runner_is_down_the_user_gets_a_refusal(chat, tmp_path):
     assert log(tmp_path, "queue.jsonl")[0]["tag"] == "data"
 
 
+def test_the_cost_of_a_question_counts_for_the_day_and_a_question_that_never_ran_costs_nothing(
+    chat,
+):
+    ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))
+    assert sql_routes.spent_today() == {"ana": 0.012}
+    chat.runner.fail_start = True
+    ask(chat, QUESTION, Script([]))
+    assert sql_routes.spent_today() == {"ana": 0.012}
+
+
+def test_a_user_at_the_daily_limit_is_refused_before_the_model_is_called(chat, monkeypatch):
+    monkeypatch.setattr(sql_routes, "DAILY_USD_PER_USER", 0.02)
+    for _ in range(2):  # 0.012, then 0.024: the second one passes the limit
+        ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))
+    runs = len(chat.runner.runs)
+    refused = chat.post("/sql/ask", json={"question": QUESTION})
+    assert refused.status_code == 429 and "today's limit" in refused.json()["detail"]
+    assert len(chat.runner.runs) == runs and sql_routes.spent_today() == {"ana": 0.024}
+    # The limit for all users together stops another user too.
+    monkeypatch.setattr(sql_routes, "DAILY_USD", 0.02)
+    chat.post("/sql/login", json={"name": "olga", "password": PASSWORD})
+    assert chat.post("/sql/ask", json={"question": QUESTION}).status_code == 429
+    # A new day starts from zero.
+    monkeypatch.setattr(sql_routes, "_today", lambda: "2999-01-01")
+    assert sql_routes.spent_today() == {}
+
+
+def test_questions_sent_at_the_same_moment_cannot_pass_the_limit_together(chat, monkeypatch):
+    monkeypatch.setattr(sql_routes, "DAILY_USD_PER_USER", 0.15)
+    sql_routes._reserve_spend("ana")  # 0.10 is held
+    sql_routes._reserve_spend("ana")  # 0.10 < 0.15, so a second one starts: 0.20 is held
+    with pytest.raises(sql_routes.HTTPException) as refused:
+        sql_routes._reserve_spend("ana")
+    assert refused.value.status_code == 429
+
+
+def test_a_spend_ledger_that_cannot_be_read_stops_questions(chat, tmp_path):
+    (tmp_path / "data" / "spend.json").write_text("not json", encoding="utf-8")
+    assert chat.post("/sql/ask", json={"question": QUESTION}).status_code == 503
+
+
 def test_an_answer_with_no_rows_at_the_proxy_is_not_trusted(chat):
     """A run that only CLAIMS it answered (no verified statement ran) must not become an answer."""
 
