@@ -65,8 +65,20 @@ jobs:
               case $rc in 0) echo "$1:$2 open (something listens)";; 124) echo "$1:$2 dropped (no answer: a firewall or the OCI security list)";; *) echo "$1:$2 refused or rejected (the packet arrived at the host)";; esac; }
             echo "== to the main VM: 7601 is Build & run's proxy (known to work), 7801 is the SQL proxy"
             probe 10.0.0.49 7601; probe 10.0.0.49 7801
+            echo "== did the main VM's probe of 7800 arrive here? (packets counted by this host's accept rules; 0 = it never arrived)"
+            sudo iptables -L INPUT -v -n | awk '/dpt:7700|dpt:7800/ {print "packets " $1 " for " $NF}'
             echo "== this host"; echo "cpus: $(nproc)"; free -m | sed -n 1,2p; df -h / | tail -1
             echo "== the SQL runner's port and names (must be free and absent before the setup)"
             if ss -tln 2>/dev/null | grep -q ":7800 "; then echo "7800: IN USE"; else echo "7800: free"; fi
             id sqlrunner 2>/dev/null || echo "no user sqlrunner"
             echo "Build and run runner: $(systemctl is-active decode-runner.service)"
+
+      - name: Back on the main VM, did the sandbox host's probes arrive (read-only)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            echo "== packets from the sandbox host counted by the guard's rules (0 for 7801 = its probe never arrived)"
+            sudo iptables -L SANDBOX-IN -v -n | awk '/dpt:7601|dpt:7801|DROP/ {print "packets " $1 " for " ($3 == "DROP" ? "the final drop" : $NF)}'
