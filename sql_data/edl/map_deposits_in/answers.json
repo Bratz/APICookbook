@@ -1,0 +1,2046 @@
+{
+ "DLIST": {
+  "operationId": "DEPET0203GetDealLst_POSTUsingGET_1",
+  "path": "/deposits/depositList",
+  "summary": "Fetch Deposit List",
+  "total_records": 1,
+  "fields": [
+   {
+    "path": "deposit[].depositAmount",
+    "example": "1500.0",
+    "spec_description": "Deposit amount"
+   },
+   {
+    "path": "deposit[].accountReference",
+    "example": "101000000105369",
+    "spec_description": "Account Reference"
+   },
+   {
+    "path": "deposit[].customerId",
+    "example": "146020",
+    "spec_description": "Customer Reference"
+   },
+   {
+    "path": "deposit[].currency",
+    "example": "USD",
+    "spec_description": "Currency in which Deposit Opened(MXN-MexicanPeso,USD-USdollars)"
+   },
+   {
+    "path": "deposit[].createdBy",
+    "example": "26942887",
+    "spec_description": "Teller id who created Deposit"
+   },
+   {
+    "path": "deposit[].transactionReference",
+    "example": "551 - 10549",
+    "spec_description": "Transaction Reference of the Deposit"
+   },
+   {
+    "path": "deposit[].dealDate",
+    "example": "20300306",
+    "spec_description": "Deposit opening date(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit[].dealId",
+    "example": "10549",
+    "spec_description": "Unique Reference Id generated during deposit creation"
+   },
+   {
+    "path": "deposit[].dealType",
+    "example": "551",
+    "spec_description": "This field describes the deal type (d_PosTyp) Eg : 551-DepositTxn"
+   },
+   {
+    "path": "deposit[].dealStatus",
+    "example": "3",
+    "spec_description": "Deposit Status (d_DealStat) Eg : 1-OnHold,2-Released,3-Active"
+   },
+   {
+    "path": "deposit[].form15Gh",
+    "example": "",
+    "spec_description": "form15GH"
+   },
+   {
+    "path": "deposit[].instrumentId",
+    "example": "1651",
+    "spec_description": "Unique id for product in which Deposit Opened"
+   },
+   {
+    "path": "deposit[].instrumentType",
+    "example": "221",
+    "spec_description": "Type of Instrument (d_InstrTyp) Eg : 221 - Term deposit, 247 - Recurring Deposit"
+   },
+   {
+    "path": "deposit[].channelType",
+    "example": "5",
+    "spec_description": "ChannelType"
+   },
+   {
+    "path": "deposit[].interestPractice",
+    "example": "3",
+    "spec_description": "Interest Practice followed for interest computation (d_IntrPractice) Eg : 5-Actual by 365 , 1 - 30by360"
+   },
+   {
+    "path": "deposit[].interestPaymentFrequency",
+    "example": "11",
+    "spec_description": "Interest Settlement Frequency (d_IntrApplFreq) Eg : 11 - Maturity"
+   },
+   {
+    "path": "deposit[].interestRate",
+    "example": "6.25",
+    "spec_description": "Interest Rate for the Deposit"
+   },
+   {
+    "path": "deposit[].maturityDate",
+    "example": "20310306",
+    "spec_description": "Maturity Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit[].entityCode",
+    "example": "GPRDTTSTOU",
+    "spec_description": "Entity Code"
+   },
+   {
+    "path": "deposit[].periodFrequency",
+    "example": "4",
+    "spec_description": "Frequency Value in Year/month/days (d_FreqUnit) Eg : 1 - Day,4 - Month , 8 - Year"
+   },
+   {
+    "path": "deposit[].periodFrequencyValue",
+    "example": "12",
+    "spec_description": "Frequency period value"
+   },
+   {
+    "path": "deposit[].instrumentName",
+    "example": "Retail Term Deposit",
+    "spec_description": "Product Name of the Instrument"
+   },
+   {
+    "path": "deposit[].rollOverFlag",
+    "example": "1",
+    "spec_description": "Renewal type of Deposit (1 - Renewal, 2 - Close)"
+   },
+   {
+    "path": "deposit[].modeofOperation",
+    "example": "1",
+    "spec_description": "REV_DEAL_ID"
+   },
+   {
+    "path": "deposit[].balance",
+    "example": "1500.0",
+    "spec_description": "Available Balance of the deposit"
+   },
+   {
+    "path": "deposit[].transferDealId",
+    "example": "1651",
+    "spec_description": "Old Deal id reference"
+   },
+   {
+    "path": "deposit[].renewalNumber",
+    "example": "1",
+    "spec_description": "Number of times Deposit is renewed"
+   },
+   {
+    "path": "deposit[].availableBalance",
+    "example": "1500.0",
+    "spec_description": "Available Balance"
+   },
+   {
+    "path": "deposit[].relationTypeFlag",
+    "example": "2",
+    "spec_description": "relationTypeFlag"
+   },
+   {
+    "path": "deposit[].maturityAmount",
+    "example": "1593.75",
+    "spec_description": "Indicative Maturity Amount of Deposit"
+   },
+   {
+    "path": "deposit[].daysToMature",
+    "example": "-179",
+    "spec_description": "Number of Dates due for maturity"
+   },
+   {
+    "path": "deposit[].branchId",
+    "example": "101",
+    "spec_description": "Branch in which deposit was created"
+   },
+   {
+    "path": "deposit[].rdInstallmentAmount",
+    "example": "0",
+    "spec_description": "rdInstallmentAmount"
+   }
+  ]
+ },
+ "DDET": {
+  "operationId": "DEPET0202GetDealDtlsUsingGET_1",
+  "path": "/deposits/{dealId}",
+  "summary": "Fetch Deposit Details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "deposit.productaccountid",
+    "example": "10961",
+    "spec_description": "Internal Account reference of the Deposit"
+   },
+   {
+    "path": "deposit.productAccountType",
+    "example": "17",
+    "spec_description": "Internal Account type of the Deposit"
+   },
+   {
+    "path": "deposit.depositAmount",
+    "example": "1500.0",
+    "spec_description": "Amount of Deposit"
+   },
+   {
+    "path": "deposit.accountReference",
+    "example": "101000000105369",
+    "spec_description": "Deposit Account Reference"
+   },
+   {
+    "path": "deposit.currency",
+    "example": "USD",
+    "spec_description": "Currency in which Deposit Opened(MXN-MexicanPeso,USD-USdollars)"
+   },
+   {
+    "path": "deposit.dealTime",
+    "example": "151623",
+    "spec_description": "Time at which Deposit was created"
+   },
+   {
+    "path": "deposit.finalMaturityDate",
+    "example": null,
+    "spec_description": "Final Maturity Date of Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.interestRate",
+    "example": "6.25",
+    "spec_description": "Interest Rate for the Deposit"
+   },
+   {
+    "path": "deposit.interestFractionFlag",
+    "example": "1",
+    "spec_description": "Interest Fraction Flag(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "deposit.interestPractice",
+    "example": "3",
+    "spec_description": "Interest Practice followed for interest computation (d_IntrPractice) Eg : 5-Actual by 365 , 1 - 30by360"
+   },
+   {
+    "path": "deposit.interestPaymentFrequency",
+    "example": "11",
+    "spec_description": "Interest Settlement Frequency (d_IntrApplFreq) Eg : 11 - Maturity"
+   },
+   {
+    "path": "deposit.maturityDate",
+    "example": "20310306",
+    "spec_description": "Maturity Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.nextAnchorDate",
+    "example": "20310306",
+    "spec_description": "Next Anchor Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.openType",
+    "example": "1",
+    "spec_description": "Type of Deposit (1 - Accept)"
+   },
+   {
+    "path": "deposit.indicativeInterestAmount",
+    "example": "93.75",
+    "spec_description": "Indicative Interest Amount of the Deposit"
+   },
+   {
+    "path": "deposit.periodFrequency",
+    "example": "4",
+    "spec_description": "Deposit Term in Years/Months/Days (1 is Days, 4 is months,  8 is years)"
+   },
+   {
+    "path": "deposit.periodFrequencyValue",
+    "example": "12",
+    "spec_description": "Deposit Term"
+   },
+   {
+    "path": "deposit.period2Frequency",
+    "example": null,
+    "spec_description": "Period 2 Frequency Value in Year/month/days (d_FreqUnit) Eg : 1 - Day,4 - Month , 8 - Year"
+   },
+   {
+    "path": "deposit.period2FrequencyValue",
+    "example": null,
+    "spec_description": "Frequency period 2 value"
+   },
+   {
+    "path": "deposit.rollOverAmountFlag",
+    "example": "1",
+    "spec_description": "Roll Over Amount Flag for deposit, applicable only if rollOverFlag flag is Yes (1-Only Principal,2-Principal and Interest)"
+   },
+   {
+    "path": "deposit.rollOverFlag",
+    "example": "1",
+    "spec_description": "Roll Over Flag for the deposit (0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "deposit.renewalPeriodValue",
+    "example": "12",
+    "spec_description": "Rollover Period"
+   },
+   {
+    "path": "deposit.renewalPeriodfrequency",
+    "example": "4",
+    "spec_description": "Rollover Period Years/Months/Days (1 is Days, 4 is months,  8 is years)"
+   },
+   {
+    "path": "deposit.renewalPeriod2Value",
+    "example": null,
+    "spec_description": "This field describes the roll over 2 frequency unit rate"
+   },
+   {
+    "path": "deposit.renewalPeriod2frequency",
+    "example": null,
+    "spec_description": "Renewal Period 2 Frequency(d_FreqUnit) Eg : 1 - Day,4 - Month , 8 - Year"
+   },
+   {
+    "path": "deposit.openingDate",
+    "example": "20300306",
+    "spec_description": "Opening Date of the Deposit (Format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.paymentMode",
+    "example": "2",
+    "spec_description": "Deposit Opened by 1 means Transfer from other account, 2 means Cash)"
+   },
+   {
+    "path": "deposit.operationMode",
+    "example": "1",
+    "spec_description": "Mode Of Operation(1-Single , 2-Joint)"
+   },
+   {
+    "path": "deposit.dealReference",
+    "example": "55110549",
+    "spec_description": "Reference number"
+   },
+   {
+    "path": "deposit.marketInterestRate",
+    "example": null,
+    "spec_description": "Market interest Rate of the Deposit"
+   },
+   {
+    "path": "deposit.authorisedBy",
+    "example": "49689575",
+    "spec_description": "Teller Id who authorized Deposit"
+   },
+   {
+    "path": "deposit.authorisedDate",
+    "example": "20300306",
+    "spec_description": "Deposit Authorised Date(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.customerId",
+    "example": "146020",
+    "spec_description": "Customer Reference"
+   },
+   {
+    "path": "deposit.createdBy",
+    "example": "26942887",
+    "spec_description": "Teller Id who created Deposit"
+   },
+   {
+    "path": "deposit.dealStatus",
+    "example": "3",
+    "spec_description": "Deposit Status (d_DealStat) Eg : 1-OnHold,2-Released,3-Active"
+   },
+   {
+    "path": "deposit.instrumentId",
+    "example": "1651",
+    "spec_description": "Unique id for product in which Deposit Opened"
+   },
+   {
+    "path": "deposit.instrumentType",
+    "example": "221",
+    "spec_description": "Type of Instrument (d_InstrTyp) Eg : 221 - Term deposit, 247 - Recurring Deposit"
+   },
+   {
+    "path": "deposit.branchId",
+    "example": "101",
+    "spec_description": "Deposit Branch"
+   },
+   {
+    "path": "deposit.portfolioId",
+    "example": "1",
+    "spec_description": "Portfolio ID"
+   },
+   {
+    "path": "deposit.originalOpeningDate",
+    "example": "20300306",
+    "spec_description": "This field describes the original opening date(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.channelType",
+    "example": "5",
+    "spec_description": "Channel from which the Deosit opened (Ex 1 for Internet Banking \u2026..)"
+   },
+   {
+    "path": "deposit.maturityAmount",
+    "example": null,
+    "spec_description": "maturity Amount"
+   },
+   {
+    "path": "deposit.modeOfHolding",
+    "example": "1",
+    "spec_description": "Deposit Holding Mode"
+   },
+   {
+    "path": "depositDetails.instrumentName",
+    "example": "Retail Term Deposit",
+    "spec_description": "Unique Product Name on which Deposit is created"
+   },
+   {
+    "path": "depositDetails.instrumentTypeDescription",
+    "example": "RtlTermDep",
+    "spec_description": "Instrument Type Description"
+   },
+   {
+    "path": "depositDetails.validDate",
+    "example": "20261130",
+    "spec_description": "Deposit Validity Date(format : YYYYMMDD)"
+   },
+   {
+    "path": "depositDetails.actualBalance",
+    "example": "1500.0",
+    "spec_description": "Current Balance of the Deposit"
+   },
+   {
+    "path": "depositDetails.totalInterestPaid",
+    "example": "0",
+    "spec_description": "Total Interest Paid for the Deposit"
+   },
+   {
+    "path": "depositDetails.noOfRenewals",
+    "example": "0",
+    "spec_description": "Number of Rollovers done so far"
+   },
+   {
+    "path": "depositDetails.customerName",
+    "example": "SAI KRISH",
+    "spec_description": "Customer Name"
+   },
+   {
+    "path": "depositDetails.state",
+    "example": null,
+    "spec_description": "State"
+   },
+   {
+    "path": "depositDetails.secondLineOfAddress",
+    "example": "Authorised",
+    "spec_description": "Second Line Of Address"
+   },
+   {
+    "path": "depositDetails.areaCode",
+    "example": null,
+    "spec_description": "Area Code"
+   },
+   {
+    "path": "depositDetails.fourthLineOfAddress",
+    "example": null,
+    "spec_description": "Fourth Line Of Address"
+   },
+   {
+    "path": "depositDetails.accruedInterest",
+    "example": "0.0",
+    "spec_description": "Accrued Interest"
+   },
+   {
+    "path": "depositDetails.nextInterestApplicationDate",
+    "example": "20310306",
+    "spec_description": "Next Interest Application Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "depositDetails.countryCode",
+    "example": null,
+    "spec_description": "Country Code"
+   },
+   {
+    "path": "depositDetails.transferDealId",
+    "example": "0",
+    "spec_description": "Transfer Deal Id"
+   },
+   {
+    "path": "depositDetails.lienAmount",
+    "example": "0.0",
+    "spec_description": "Lien Amount of the Deposit"
+   },
+   {
+    "path": "depositDetails.daysToMature",
+    "example": "-179",
+    "spec_description": "Remaining number of days for Maturity"
+   },
+   {
+    "path": "depositDetails.thirdLineOfAddress",
+    "example": null,
+    "spec_description": "Third Line Of Address"
+   },
+   {
+    "path": "depositDetails.firstLineOfAddress",
+    "example": "101",
+    "spec_description": "First Line Of Address"
+   },
+   {
+    "path": "depositDetails.branchName",
+    "example": "Branch1",
+    "spec_description": "Deposit Branch Name"
+   },
+   {
+    "path": "depositDetails.place",
+    "example": "",
+    "spec_description": "Place"
+   },
+   {
+    "path": "depositDetails.branchAddress",
+    "example": "Branch1",
+    "spec_description": "Branch Address"
+   },
+   {
+    "path": "depositDetails.branchAddress2",
+    "example": "Branch1",
+    "spec_description": "Branch Address2"
+   },
+   {
+    "path": "depositDetails.branchAddress3",
+    "example": "Branch1",
+    "spec_description": "Branch Address3"
+   },
+   {
+    "path": "settlementInstruction[].currency",
+    "example": "USD",
+    "spec_description": "Settlement Currency (MXN-MexicanPeso,USD-USdollars)"
+   },
+   {
+    "path": "settlementInstruction[].creditDebitFlag",
+    "example": "1",
+    "spec_description": "Settlement Leg Flag (1-Credit,2-Debit)"
+   },
+   {
+    "path": "settlementInstruction[].eventSequenceId",
+    "example": "1",
+    "spec_description": "Event sequence ID with following values (1-Funding Account : 2-Interest settlement account : 3-Principal settlement Account : 4-WHT settlement account)"
+   },
+   {
+    "path": "settlementInstruction[].settlementAccountReference",
+    "example": "20013803",
+    "spec_description": "Account reference where the maturity amount to be transferred"
+   },
+   {
+    "path": "settlementInstruction[].settlementFlag",
+    "example": "1",
+    "spec_description": "Deposit Settlement Flag(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "depositLink.renewalGraceDays",
+    "example": null,
+    "spec_description": "Renewal Grace Days(Number of days)"
+   },
+   {
+    "path": "depositLink.installmentAmount",
+    "example": "1500.0",
+    "spec_description": "Installment Amount of the deposit"
+   },
+   {
+    "path": "depositLink.interestType",
+    "example": "1",
+    "spec_description": "Type of Interest of the deposit(1-Simple,2-Compound)"
+   },
+   {
+    "path": "depositLink.lienMarkingFlag",
+    "example": "2",
+    "spec_description": "Lien Marking Flag of the deposit(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "depositLink.partialForeclosure",
+    "example": "2",
+    "spec_description": "Partial Fore closure allowed flag (1 for Yes, 2 for No)"
+   },
+   {
+    "path": "depositLink.paymentMode",
+    "example": "1",
+    "spec_description": "Mode of Settlement of Maturiy (1 is Cash, 2 is Account)"
+   },
+   {
+    "path": "depositLink.settlementMode",
+    "example": "1",
+    "spec_description": "Deposit Settlement Mode(1-Cash,2-Account)"
+   },
+   {
+    "path": "depositLink.taxUsage",
+    "example": "3",
+    "spec_description": "Tax Usage of the deposit(3-None)"
+   }
+  ]
+ },
+ "DDET2": {
+  "operationId": "DEPET0202GetDealDtlsWrapperUsingGET",
+  "path": "/deposits/{dealId}/details",
+  "summary": "Fetch Deposit Details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "deposit.productaccountid",
+    "example": "10961",
+    "spec_description": "Internal Account reference of the Deposit"
+   },
+   {
+    "path": "deposit.productAccountType",
+    "example": "17",
+    "spec_description": "Internal Account type of the Deposit"
+   },
+   {
+    "path": "deposit.productAddOnRate",
+    "example": "6.25",
+    "spec_description": "productAddOnRate"
+   },
+   {
+    "path": "deposit.depositAmount",
+    "example": "1500.0",
+    "spec_description": "Amount of Deposit"
+   },
+   {
+    "path": "deposit.accountReference",
+    "example": "101000000105369",
+    "spec_description": "Deposit Account Reference"
+   },
+   {
+    "path": "deposit.currency",
+    "example": "USD",
+    "spec_description": "Currency in which Deposit Opened(MXN-MexicanPeso,USD-USdollars)"
+   },
+   {
+    "path": "deposit.dealTime",
+    "example": "151623",
+    "spec_description": "Time at which Deposit was created"
+   },
+   {
+    "path": "deposit.finalMaturityDate",
+    "example": null,
+    "spec_description": "Final Maturity Date of Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.interestRate",
+    "example": "6.25",
+    "spec_description": "Interest Rate for the Deposit"
+   },
+   {
+    "path": "deposit.interestFractionFlag",
+    "example": "1",
+    "spec_description": "Interest Fraction Flag(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "deposit.interestPractice",
+    "example": "3",
+    "spec_description": "Interest Practice followed for interest computation (d_IntrPractice) Eg : 5-Actual by 365 , 1 - 30by360"
+   },
+   {
+    "path": "deposit.interestPaymentFrequency",
+    "example": "11",
+    "spec_description": "Interest Settlement Frequency (d_IntrApplFreq) Eg : 11 - Maturity"
+   },
+   {
+    "path": "deposit.maturityDate",
+    "example": "20310306",
+    "spec_description": "Maturity Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.nextAnchorDate",
+    "example": "20310306",
+    "spec_description": "Next Anchor Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.openType",
+    "example": "1",
+    "spec_description": "Type of Deposit (1 - Accept)"
+   },
+   {
+    "path": "deposit.indicativeInterestAmount",
+    "example": "93.75",
+    "spec_description": "Indicative Interest Amount of the Deposit"
+   },
+   {
+    "path": "deposit.periodFrequency",
+    "example": "4",
+    "spec_description": "Deposit Term in Years/Months/Days (1 is Days, 4 is months,  8 is years)"
+   },
+   {
+    "path": "deposit.periodFrequencyValue",
+    "example": "12",
+    "spec_description": "Deposit Term"
+   },
+   {
+    "path": "deposit.period2Frequency",
+    "example": null,
+    "spec_description": "Period 2 Frequency Value in Year/month/days (d_FreqUnit) Eg : 1 - Day,4 - Month , 8 - Year"
+   },
+   {
+    "path": "deposit.period2FrequencyValue",
+    "example": null,
+    "spec_description": "Frequency period 2 value"
+   },
+   {
+    "path": "deposit.rollOverAmount",
+    "example": "1",
+    "spec_description": "ROLL_OVER_AMT_FLAG"
+   },
+   {
+    "path": "deposit.rollOverFlag",
+    "example": "1",
+    "spec_description": "Roll Over Flag for the deposit (0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "deposit.renewalPeriodValue",
+    "example": "12",
+    "spec_description": "Rollover Period"
+   },
+   {
+    "path": "deposit.renewalPeriodfrequency",
+    "example": "4",
+    "spec_description": "Rollover Period Years/Months/Days (1 is Days, 4 is months,  8 is years)"
+   },
+   {
+    "path": "deposit.renewalPeriod2Value",
+    "example": null,
+    "spec_description": "This field describes the roll over 2 frequency unit rate"
+   },
+   {
+    "path": "deposit.renewalPeriod2frequency",
+    "example": null,
+    "spec_description": "Renewal Period 2 Frequency(d_FreqUnit) Eg : 1 - Day,4 - Month , 8 - Year"
+   },
+   {
+    "path": "deposit.maturityAmount",
+    "example": "1593.75",
+    "spec_description": "maturityAmount"
+   },
+   {
+    "path": "deposit.openingDate",
+    "example": "20300306",
+    "spec_description": "Opening Date of the Deposit (Format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.paymentMode",
+    "example": "2",
+    "spec_description": "Deposit Opened by 1 means Transfer from other account, 2 means Cash)"
+   },
+   {
+    "path": "deposit.operationMode",
+    "example": "1",
+    "spec_description": "Mode Of Operation(1-Single , 2-Joint)"
+   },
+   {
+    "path": "deposit.dealReference",
+    "example": "55110549",
+    "spec_description": "Reference number"
+   },
+   {
+    "path": "deposit.marketInterestRate",
+    "example": null,
+    "spec_description": "Market interest Rate of the Deposit"
+   },
+   {
+    "path": "deposit.authorisedBy",
+    "example": "49689575",
+    "spec_description": "Teller Id who authorized Deposit"
+   },
+   {
+    "path": "deposit.authorisedDate",
+    "example": "20300306",
+    "spec_description": "Deposit Authorised Date(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.customerId",
+    "example": "146020",
+    "spec_description": "Customer Reference"
+   },
+   {
+    "path": "deposit.createdBy",
+    "example": "26942887",
+    "spec_description": "Teller Id who created Deposit"
+   },
+   {
+    "path": "deposit.dealStatus",
+    "example": "3",
+    "spec_description": "Deposit Status (d_DealStat) Eg : 1-OnHold,2-Released,3-Active"
+   },
+   {
+    "path": "deposit.instrumentId",
+    "example": "1651",
+    "spec_description": "Unique id for product in which Deposit Opened"
+   },
+   {
+    "path": "deposit.instrumentType",
+    "example": "221",
+    "spec_description": "Type of Instrument (d_InstrTyp) Eg : 221 - Term deposit, 247 - Recurring Deposit"
+   },
+   {
+    "path": "deposit.branchId",
+    "example": "101",
+    "spec_description": "Deposit Branch"
+   },
+   {
+    "path": "deposit.portfolioId",
+    "example": "1",
+    "spec_description": "Portfolio ID"
+   },
+   {
+    "path": "deposit.originalOpeningDate",
+    "example": "20300306",
+    "spec_description": "This field describes the original opening date(format : YYYYMMDD)"
+   },
+   {
+    "path": "deposit.rd_Instl_Amt",
+    "example": null,
+    "spec_description": "RD_INSTL_AMT"
+   },
+   {
+    "path": "deposit.channelType",
+    "example": "5",
+    "spec_description": "Channel from which the Deosit opened (Ex 1 for Internet Banking \u2026..)"
+   },
+   {
+    "path": "deposit.tdsAmount",
+    "example": "0.0",
+    "spec_description": "tdsAmount"
+   },
+   {
+    "path": "deposit.accountLevelRate",
+    "example": null,
+    "spec_description": "accountLevelRate"
+   },
+   {
+    "path": "deposit.modeOfHolding",
+    "example": "1",
+    "spec_description": "Deposit Holding Mode"
+   },
+   {
+    "path": "depositDetails.instrumentName",
+    "example": "Retail Term Deposit",
+    "spec_description": "Unique Product Name on which Deposit is created"
+   },
+   {
+    "path": "depositDetails.instrumentTypeDescription",
+    "example": "RtlTermDep",
+    "spec_description": "Instrument Type Description"
+   },
+   {
+    "path": "depositDetails.validDate",
+    "example": "20261130",
+    "spec_description": "Deposit Validity Date(format : YYYYMMDD)"
+   },
+   {
+    "path": "depositDetails.actualBalance",
+    "example": "1500.0",
+    "spec_description": "Current Balance of the Deposit"
+   },
+   {
+    "path": "depositDetails.totalInterestPaid",
+    "example": "0",
+    "spec_description": "Total Interest Paid for the Deposit"
+   },
+   {
+    "path": "depositDetails.noOfRenewals",
+    "example": "0",
+    "spec_description": "Number of Rollovers done so far"
+   },
+   {
+    "path": "depositDetails.customerName",
+    "example": "SAI KRISH",
+    "spec_description": "Customer Name"
+   },
+   {
+    "path": "depositDetails.accruedInterest",
+    "example": "0.0",
+    "spec_description": "Accrued Interest"
+   },
+   {
+    "path": "depositDetails.nextInterestApplicationDate",
+    "example": "20310306",
+    "spec_description": "Next Interest Application Date of the Deposit(format : YYYYMMDD)"
+   },
+   {
+    "path": "depositDetails.transferDealId",
+    "example": "0",
+    "spec_description": "Transfer Deal Id"
+   },
+   {
+    "path": "depositDetails.lienAmount",
+    "example": "0.0",
+    "spec_description": "Lien Amount of the Deposit"
+   },
+   {
+    "path": "depositDetails.daysToMature",
+    "example": "-179",
+    "spec_description": "Remaining number of days for Maturity"
+   },
+   {
+    "path": "depositDetails.branchName",
+    "example": "Branch1",
+    "spec_description": "Deposit Branch Name"
+   },
+   {
+    "path": "depositDetails.payoutInterest",
+    "example": "93.75",
+    "spec_description": "payoutInterest"
+   },
+   {
+    "path": "settlementInstruction[].currency",
+    "example": "USD",
+    "spec_description": "Settlement Currency (MXN-MexicanPeso,USD-USdollars)"
+   },
+   {
+    "path": "settlementInstruction[].creditDebitFlag",
+    "example": "1",
+    "spec_description": "Settlement Leg Flag (1-Credit,2-Debit)"
+   },
+   {
+    "path": "settlementInstruction[].eventSequenceId",
+    "example": "1",
+    "spec_description": "Event sequence ID with following values (1-Funding Account : 2-Interest settlement account : 3-Principal settlement Account : 4-WHT settlement account)"
+   },
+   {
+    "path": "settlementInstruction[].settlementAccountReference",
+    "example": "20013803",
+    "spec_description": "Account reference where the maturity amount to be transferred"
+   },
+   {
+    "path": "settlementInstruction[].settlementFlag",
+    "example": "1",
+    "spec_description": "Deposit Settlement Flag(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "depositLink.renewalGraceDays",
+    "example": null,
+    "spec_description": "Renewal Grace Days(Number of days)"
+   },
+   {
+    "path": "depositLink.installmentAmount",
+    "example": "1500.0",
+    "spec_description": "Installment Amount of the deposit"
+   },
+   {
+    "path": "depositLink.interestType",
+    "example": "1",
+    "spec_description": "Type of Interest of the deposit(1-Simple,2-Compound)"
+   },
+   {
+    "path": "depositLink.lienMarkingFlag",
+    "example": "2",
+    "spec_description": "Lien Marking Flag of the deposit(0-NONE,1-Yes,2-No)"
+   },
+   {
+    "path": "depositLink.partialForeclosure",
+    "example": "2",
+    "spec_description": "Partial Fore closure allowed flag (1 for Yes, 2 for No)"
+   },
+   {
+    "path": "depositLink.paymentMode",
+    "example": "1",
+    "spec_description": "Mode of Settlement of Maturiy (1 is Cash, 2 is Account)"
+   },
+   {
+    "path": "depositLink.settlementMode",
+    "example": "1",
+    "spec_description": "Deposit Settlement Mode(1-Cash,2-Account)"
+   },
+   {
+    "path": "depositLink.taxUsage",
+    "example": "3",
+    "spec_description": "Tax Usage of the deposit(3-None)"
+   }
+  ]
+ },
+ "DMAT": {
+  "operationId": "DEPET0715MtrdDpstAmt_POSTUsingGET",
+  "path": "/deposits/maturedDeposit/{dealId}",
+  "summary": "Fetch Matured Deposit Amount Details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "deposit.amt",
+    "example": null,
+    "spec_description": "AMT"
+   },
+   {
+    "path": "deposit.anchr_Dt",
+    "example": null,
+    "spec_description": "ANCHR_DT"
+   },
+   {
+    "path": "deposit.bnk_Cntrct_No",
+    "example": null,
+    "spec_description": "BNK_CNTRCT_NO"
+   },
+   {
+    "path": "deposit.crncy",
+    "example": "USD",
+    "spec_description": "CRNCY"
+   },
+   {
+    "path": "deposit.deal_Time",
+    "example": null,
+    "spec_description": "DEAL_TIME"
+   },
+   {
+    "path": "deposit.final_Mtrty_Dt",
+    "example": null,
+    "spec_description": "FINAL_MTRTY_DT"
+   },
+   {
+    "path": "deposit.fxd_Intrst_Rate_Flag",
+    "example": null,
+    "spec_description": "FXD_INTRST_RATE_FLAG"
+   },
+   {
+    "path": "deposit.internal_Contract_No",
+    "example": null,
+    "spec_description": "INTERNAL_CONTRACT_NO"
+   },
+   {
+    "path": "deposit.intrfracrate_Wfrac_L",
+    "example": null,
+    "spec_description": "INTRFRACRATE_WFRAC_L"
+   },
+   {
+    "path": "deposit.intrst_Dcml_Rate",
+    "example": null,
+    "spec_description": "INTRST_DCML_RATE"
+   },
+   {
+    "path": "deposit.intrst_Frctn_Flag",
+    "example": null,
+    "spec_description": "INTRST_FRCTN_FLAG"
+   },
+   {
+    "path": "deposit.intrst_Fxng_Frqncy",
+    "example": null,
+    "spec_description": "INTRST_FXNG_FRQNCY"
+   },
+   {
+    "path": "deposit.intrst_Prctc",
+    "example": "3",
+    "spec_description": "INTRST_PRCTC"
+   },
+   {
+    "path": "deposit.intrst_Prctc_Cd",
+    "example": null,
+    "spec_description": "INTRST_PRCTC_CD"
+   },
+   {
+    "path": "deposit.intrst_Pymnt_Frqncy",
+    "example": null,
+    "spec_description": "INTRST_PYMNT_FRQNCY"
+   },
+   {
+    "path": "deposit.intrst_Pymnt_Frqncy_Cd",
+    "example": null,
+    "spec_description": "INTRST_PYMNT_FRQNCY_CD"
+   },
+   {
+    "path": "deposit.mtrty_Dt",
+    "example": null,
+    "spec_description": "MTRTY_DT"
+   },
+   {
+    "path": "deposit.next_Anchr_Dt",
+    "example": null,
+    "spec_description": "NEXT_ANCHR_DT"
+   },
+   {
+    "path": "deposit.opn_Type",
+    "example": null,
+    "spec_description": "OPN_TYPE"
+   },
+   {
+    "path": "deposit.opn_Type_Cd",
+    "example": null,
+    "spec_description": "OPN_TYPE_CD"
+   },
+   {
+    "path": "deposit.orig_Intrst_Amt",
+    "example": null,
+    "spec_description": "ORIG_INTRST_AMT"
+   },
+   {
+    "path": "deposit.pld_Deal_Flag",
+    "example": null,
+    "spec_description": "PLD_DEAL_FLAG"
+   },
+   {
+    "path": "deposit.pndng_Deal_Evnt_Stat",
+    "example": null,
+    "spec_description": "PNDNG_DEAL_EVNT_STAT"
+   },
+   {
+    "path": "deposit.pndng_Deal_Evnt_Stat_Cd",
+    "example": null,
+    "spec_description": "PNDNG_DEAL_EVNT_STAT_CD"
+   },
+   {
+    "path": "deposit.pndng_Evnt_Flag",
+    "example": null,
+    "spec_description": "PNDNG_EVNT_FLAG"
+   },
+   {
+    "path": "deposit.prd_Code",
+    "example": null,
+    "spec_description": "PRD_CODE"
+   },
+   {
+    "path": "deposit.prd_Code_Cd",
+    "example": null,
+    "spec_description": "PRD_CODE_CD"
+   },
+   {
+    "path": "deposit.prd_Code_Frqncy_Unit_Rate",
+    "example": null,
+    "spec_description": "PRD_CODE_FRQNCY_UNIT_RATE"
+   },
+   {
+    "path": "deposit.quantity",
+    "example": "0.0",
+    "spec_description": "QUANTITY"
+   },
+   {
+    "path": "deposit.rdctn_In_Intrst_Rate",
+    "example": null,
+    "spec_description": "RDCTN_IN_INTRST_RATE"
+   },
+   {
+    "path": "deposit.roll_Over_Amt_Flag",
+    "example": null,
+    "spec_description": "ROLL_OVER_AMT_FLAG"
+   },
+   {
+    "path": "deposit.roll_Over_Frqncy_Unit_Rate",
+    "example": null,
+    "spec_description": "ROLL_OVER_FRQNCY_UNIT_RATE"
+   },
+   {
+    "path": "deposit.roll_Over_Period",
+    "example": null,
+    "spec_description": "ROLL_OVER_PERIOD"
+   },
+   {
+    "path": "deposit.roll_Over_Period_Cd",
+    "example": null,
+    "spec_description": "ROLL_OVER_PERIOD_CD"
+   },
+   {
+    "path": "deposit.roll_Ovr_Flg",
+    "example": null,
+    "spec_description": "ROLL_OVR_FLG"
+   },
+   {
+    "path": "deposit.txn_Dtl",
+    "example": null,
+    "spec_description": "TXN_DTL"
+   },
+   {
+    "path": "deposit.val_Dt",
+    "example": "20310901000000",
+    "spec_description": "VAL_DT"
+   },
+   {
+    "path": "deposit.mode_Of_Pymnt",
+    "example": null,
+    "spec_description": "MODE_OF_PYMNT"
+   },
+   {
+    "path": "deposit.mode_Of_Pymnt_Intrst",
+    "example": null,
+    "spec_description": "MODE_OF_PYMNT_INTRST"
+   },
+   {
+    "path": "deposit.mode_Of_Operation",
+    "example": null,
+    "spec_description": "MODE_OF_OPERATION"
+   },
+   {
+    "path": "deposit.ext_Deal_Ref_Id",
+    "example": null,
+    "spec_description": "EXT_DEAL_REF_ID"
+   },
+   {
+    "path": "deposit.intrnl_Mrgn",
+    "example": null,
+    "spec_description": "INTRNL_MRGN"
+   },
+   {
+    "path": "deposit.bp_Id",
+    "example": null,
+    "spec_description": "BP_ID"
+   },
+   {
+    "path": "deposit.crtd_By",
+    "example": null,
+    "spec_description": "CRTD_BY"
+   },
+   {
+    "path": "deposit.deal_Crtn_Dt",
+    "example": null,
+    "spec_description": "DEAL_CRTN_DT"
+   },
+   {
+    "path": "deposit.deal_Dt",
+    "example": null,
+    "spec_description": "DEAL_DT"
+   },
+   {
+    "path": "deposit.deal_Id",
+    "example": "10549",
+    "spec_description": "DEAL_ID"
+   },
+   {
+    "path": "deposit.deal_Mode",
+    "example": null,
+    "spec_description": "DEAL_MODE"
+   },
+   {
+    "path": "deposit.deal_Mode_Cd",
+    "example": null,
+    "spec_description": "DEAL_MODE_CD"
+   },
+   {
+    "path": "deposit.deal_Pos_Type",
+    "example": null,
+    "spec_description": "DEAL_POS_TYPE"
+   },
+   {
+    "path": "deposit.deal_Pos_Type_Cd",
+    "example": null,
+    "spec_description": "DEAL_POS_TYPE_CD"
+   },
+   {
+    "path": "deposit.deal_Prps",
+    "example": null,
+    "spec_description": "DEAL_PRPS"
+   },
+   {
+    "path": "deposit.deal_Prps_Cd",
+    "example": null,
+    "spec_description": "DEAL_PRPS_CD"
+   },
+   {
+    "path": "deposit.deal_Stat",
+    "example": null,
+    "spec_description": "DEAL_STAT"
+   },
+   {
+    "path": "deposit.deal_Stat_Cd",
+    "example": null,
+    "spec_description": "DEAL_STAT_CD"
+   },
+   {
+    "path": "deposit.instrmnt_Id",
+    "example": null,
+    "spec_description": "INSTRMNT_ID"
+   },
+   {
+    "path": "deposit.instrmnt_Type",
+    "example": null,
+    "spec_description": "INSTRMNT_TYPE"
+   },
+   {
+    "path": "deposit.instrmnt_Type_Cd",
+    "example": null,
+    "spec_description": "INSTRMNT_TYPE_CD"
+   },
+   {
+    "path": "deposit.mu_Id",
+    "example": null,
+    "spec_description": "MU_ID"
+   },
+   {
+    "path": "deposit.ou_Id",
+    "example": null,
+    "spec_description": "OU_ID"
+   },
+   {
+    "path": "deposit.prtfl",
+    "example": null,
+    "spec_description": "PRTFL"
+   },
+   {
+    "path": "deposit.orig_Opng_Date",
+    "example": null,
+    "spec_description": "ORIG_OPNG_DATE"
+   },
+   {
+    "path": "deposit.age_Based_Flag",
+    "example": null,
+    "spec_description": "AGE_BASED_FLAG"
+   },
+   {
+    "path": "deposit.advisory_Flag",
+    "example": null,
+    "spec_description": "ADVISORY_FLAG"
+   },
+   {
+    "path": "deposit.instructing_Src",
+    "example": null,
+    "spec_description": "INSTRUCTING_SRC"
+   },
+   {
+    "path": "deposit.channel_Typ",
+    "example": null,
+    "spec_description": "CHANNEL_TYP"
+   },
+   {
+    "path": "deposit.num2",
+    "example": null,
+    "spec_description": "NUM2"
+   },
+   {
+    "path": "deposit.num4",
+    "example": null,
+    "spec_description": "NUM4"
+   },
+   {
+    "path": "deposit.amt1",
+    "example": null,
+    "spec_description": "AMT1"
+   },
+   {
+    "path": "deposit.amt3",
+    "example": null,
+    "spec_description": "AMT3"
+   },
+   {
+    "path": "deposit.amt4",
+    "example": null,
+    "spec_description": "AMT4"
+   },
+   {
+    "path": "deposit.mode_Of_Holding",
+    "example": null,
+    "spec_description": "MODE_OF_HOLDING"
+   },
+   {
+    "path": "deposit.no_Of_Pwd",
+    "example": null,
+    "spec_description": "NO_OF_PWD"
+   },
+   {
+    "path": "deposit.dep_deal_ver",
+    "example": null,
+    "spec_description": "Dep_deal_ver"
+   },
+   {
+    "path": "moOutDepetGetDDtls.instrmnt_Id",
+    "example": null,
+    "spec_description": "INSTRMNT_ID"
+   },
+   {
+    "path": "moOutDepetGetDDtls.instrmnt_Nm",
+    "example": null,
+    "spec_description": "INSTRMNT_NM"
+   },
+   {
+    "path": "moOutDepetGetDDtls.instrmnt_Type",
+    "example": null,
+    "spec_description": "INSTRMNT_TYPE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.instrmnt_Type_Desc",
+    "example": null,
+    "spec_description": "INSTRMNT_TYPE_DESC"
+   },
+   {
+    "path": "moOutDepetGetDDtls.intrst_Prctc",
+    "example": null,
+    "spec_description": "INTRST_PRCTC"
+   },
+   {
+    "path": "moOutDepetGetDDtls.intrst_Pymnt_Frqncy",
+    "example": null,
+    "spec_description": "INTRST_PYMNT_FRQNCY"
+   },
+   {
+    "path": "moOutDepetGetDDtls.mtrty_Dt",
+    "example": null,
+    "spec_description": "MTRTY_DT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.opn_Type",
+    "example": null,
+    "spec_description": "OPN_TYPE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.opn_Type_Desc",
+    "example": null,
+    "spec_description": "OPN_TYPE_DESC"
+   },
+   {
+    "path": "moOutDepetGetDDtls.pld_Deal_Flag",
+    "example": null,
+    "spec_description": "PLD_DEAL_FLAG"
+   },
+   {
+    "path": "moOutDepetGetDDtls.pndng_Evnt_Flag",
+    "example": null,
+    "spec_description": "PNDNG_EVNT_FLAG"
+   },
+   {
+    "path": "moOutDepetGetDDtls.prd_Code",
+    "example": null,
+    "spec_description": "PRD_CODE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.prd_Code_Desc",
+    "example": null,
+    "spec_description": "PRD_CODE_DESC"
+   },
+   {
+    "path": "moOutDepetGetDDtls.prd_Code_Frqncy_Unit_Rate",
+    "example": null,
+    "spec_description": "PRD_CODE_FRQNCY_UNIT_RATE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.prtfl",
+    "example": null,
+    "spec_description": "PRTFL"
+   },
+   {
+    "path": "moOutDepetGetDDtls.val_Dt",
+    "example": null,
+    "spec_description": "VAL_DT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.roll_Ovr_Flg",
+    "example": null,
+    "spec_description": "ROLL_OVR_FLG"
+   },
+   {
+    "path": "moOutDepetGetDDtls.final_Mtrty_Dt",
+    "example": null,
+    "spec_description": "FINAL_MTRTY_DT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.roll_Over_Amt_Flag",
+    "example": null,
+    "spec_description": "ROLL_OVER_AMT_FLAG"
+   },
+   {
+    "path": "moOutDepetGetDDtls.roll_Over_Period",
+    "example": null,
+    "spec_description": "ROLL_OVER_PERIOD"
+   },
+   {
+    "path": "moOutDepetGetDDtls.roll_Over_Frqncy_Unit_Rate",
+    "example": null,
+    "spec_description": "ROLL_OVER_FRQNCY_UNIT_RATE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.mode_Of_Operation",
+    "example": null,
+    "spec_description": "MODE_OF_OPERATION"
+   },
+   {
+    "path": "moOutDepetGetDDtls.actl_Bal",
+    "example": "0.0",
+    "spec_description": "ACTL_BAL"
+   },
+   {
+    "path": "moOutDepetGetDDtls.ttl_Intrst_Paid",
+    "example": null,
+    "spec_description": "TTL_INTRST_PAID"
+   },
+   {
+    "path": "moOutDepetGetDDtls.no_Renwal",
+    "example": null,
+    "spec_description": "NO_RENWAL"
+   },
+   {
+    "path": "moOutDepetGetDDtls.amt",
+    "example": "0.0",
+    "spec_description": "AMT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.bp_Id",
+    "example": null,
+    "spec_description": "BP_ID"
+   },
+   {
+    "path": "moOutDepetGetDDtls.bp_Shrt_Nm",
+    "example": null,
+    "spec_description": "BP_SHRT_NM"
+   },
+   {
+    "path": "moOutDepetGetDDtls.crncy",
+    "example": "USD",
+    "spec_description": "CRNCY"
+   },
+   {
+    "path": "moOutDepetGetDDtls.deal_Dt",
+    "example": null,
+    "spec_description": "DEAL_DT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.deal_Mode",
+    "example": null,
+    "spec_description": "DEAL_MODE"
+   },
+   {
+    "path": "moOutDepetGetDDtls.deal_Prps",
+    "example": null,
+    "spec_description": "DEAL_PRPS"
+   },
+   {
+    "path": "moOutDepetGetDDtls.deal_Stat",
+    "example": null,
+    "spec_description": "DEAL_STAT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.deal_Stat_Desc",
+    "example": null,
+    "spec_description": "DEAL_STAT_DESC"
+   },
+   {
+    "path": "moOutDepetGetDDtls.intrst_Acrd",
+    "example": null,
+    "spec_description": "INTRST_ACRD"
+   },
+   {
+    "path": "moOutDepetGetDDtls.trnsfr_Deal_Id",
+    "example": null,
+    "spec_description": "TRNSFR_DEAL_ID"
+   },
+   {
+    "path": "moOutDepetGetDDtls.lien_Amt",
+    "example": null,
+    "spec_description": "LIEN_AMT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.exit_Add_On",
+    "example": null,
+    "spec_description": "EXIT_ADD_ON"
+   },
+   {
+    "path": "moOutDepetGetDDtls.no_Of_Exits",
+    "example": null,
+    "spec_description": "NO_OF_EXITS"
+   },
+   {
+    "path": "moOutDepetGetDDtls.exit_Period_Freq",
+    "example": null,
+    "spec_description": "EXIT_PERIOD_FREQ"
+   },
+   {
+    "path": "moOutDepetGetDDtls.exit_Period_Val",
+    "example": null,
+    "spec_description": "EXIT_PERIOD_VAL"
+   },
+   {
+    "path": "moOutDepetGetDDtls.prev_Exit_Dt",
+    "example": null,
+    "spec_description": "PREV_EXIT_DT"
+   },
+   {
+    "path": "moOutDepetGetDDtls.base_Crncy_Bal",
+    "example": null,
+    "spec_description": "BASE_CRNCY_BAL"
+   },
+   {
+    "path": "moOutDepetGetDDtls.days_To_Mature",
+    "example": null,
+    "spec_description": "DAYS_TO_MATURE"
+   },
+   {
+    "path": "settlementInstructions[]",
+    "example": "(empty list)",
+    "spec_description": ""
+   },
+   {
+    "path": "depDealLink.deal_Id",
+    "example": "10549",
+    "spec_description": "DEAL_ID"
+   },
+   {
+    "path": "depDealLink.deal_Pos_Type",
+    "example": "551",
+    "spec_description": "DEAL_POS_TYPE"
+   },
+   {
+    "path": "depDealLink.dummy_Amt",
+    "example": null,
+    "spec_description": "DUMMY_AMT"
+   },
+   {
+    "path": "depDealLink.entitycode",
+    "example": "GPRDTTSTOU",
+    "spec_description": "ENTITYCODE"
+   },
+   {
+    "path": "depDealLink.extra2",
+    "example": null,
+    "spec_description": "EXTRA2"
+   },
+   {
+    "path": "depDealLink.instmnt_Amt",
+    "example": "1500.0",
+    "spec_description": "INSTMNT_AMT"
+   },
+   {
+    "path": "depDealLink.intrst_Type",
+    "example": "1",
+    "spec_description": "INTRST_TYPE"
+   },
+   {
+    "path": "depDealLink.lien_Marking_Flg",
+    "example": "2",
+    "spec_description": "LIEN_MARKING_FLG"
+   },
+   {
+    "path": "depDealLink.no_Renwal",
+    "example": "0",
+    "spec_description": "NO_RENWAL"
+   },
+   {
+    "path": "depDealLink.partial_Foreclosure",
+    "example": null,
+    "spec_description": "PARTIAL_FORECLOSURE"
+   },
+   {
+    "path": "depDealLink.pay_Txn_Pos_Num",
+    "example": "11296",
+    "spec_description": "PAY_TXN_POS_NUM"
+   },
+   {
+    "path": "depDealLink.pay_Txn_Pos_Type",
+    "example": "49",
+    "spec_description": "PAY_TXN_POS_TYPE"
+   },
+   {
+    "path": "depDealLink.pymnt_Mode",
+    "example": "1",
+    "spec_description": "PYMNT_MODE"
+   },
+   {
+    "path": "depDealLink.stlmnt_Mode",
+    "example": "1",
+    "spec_description": "STLMNT_MODE"
+   },
+   {
+    "path": "depDealLink.tax_Usg",
+    "example": "3",
+    "spec_description": "TAX_USG"
+   },
+   {
+    "path": "depDealLink.wthdrwl_Ntc_Prd_Cd",
+    "example": "24",
+    "spec_description": "WTHDRWL_NTC_PRD_CD"
+   },
+   {
+    "path": "depDealLink.wthdrwl_Ntc_Prd_Val",
+    "example": "20019",
+    "spec_description": "WTHDRWL_NTC_PRD_VAL"
+   },
+   {
+    "path": "depDealLink.no_Of_Pwd",
+    "example": "0",
+    "spec_description": "NO_OF_PWD"
+   },
+   {
+    "path": "depDealLink.bus_Seg",
+    "example": "252",
+    "spec_description": "BUS_SEG"
+   },
+   {
+    "path": "depDealLink.vochr_Typ",
+    "example": "5",
+    "spec_description": "VOCHR_TYP"
+   },
+   {
+    "path": "depDealLink.num1",
+    "example": null,
+    "spec_description": "NUM1"
+   },
+   {
+    "path": "depDealLink.num2",
+    "example": null,
+    "spec_description": "NUM2"
+   },
+   {
+    "path": "depDealLink.amt2",
+    "example": null,
+    "spec_description": "AMT2"
+   },
+   {
+    "path": "depDealLink.dep_deal_link_ver",
+    "example": "5",
+    "spec_description": "Dep_deal_link_ver"
+   },
+   {
+    "path": "bcmExchangeRate",
+    "example": null,
+    "spec_description": "DEPET0715MtrdDpstAmtBCM_EXCHANGE_RATE_ResponseTO"
+   },
+   {
+    "path": "depDealProxy[]",
+    "example": "(empty list)",
+    "spec_description": ""
+   }
+  ]
+ },
+ "DEVT": {
+  "operationId": "DEPET0401GetDealEvntLst_POSTUsingGET",
+  "path": "/deposits/dealEventList/{dealId}/{dealType}",
+  "summary": "Get All Deal Event List",
+  "total_records": 1,
+  "fields": [
+   {
+    "path": "dealEventList[].amount",
+    "example": "1500.0",
+    "spec_description": "AMT"
+   },
+   {
+    "path": "dealEventList[].currency",
+    "example": "USD",
+    "spec_description": "CRNCY"
+   },
+   {
+    "path": "dealEventList[].dealId",
+    "example": "10549",
+    "spec_description": "dealId"
+   },
+   {
+    "path": "dealEventList[].dealType",
+    "example": "551",
+    "spec_description": "DEAL_POS_TYPE"
+   },
+   {
+    "path": "dealEventList[].eventDate",
+    "example": "20300306000000",
+    "spec_description": "EVNT_DT"
+   },
+   {
+    "path": "dealEventList[].eventId",
+    "example": "1",
+    "spec_description": "EVENT_ID"
+   },
+   {
+    "path": "dealEventList[].eventPurpose",
+    "example": "7",
+    "spec_description": "EVENT_PURPOSE"
+   },
+   {
+    "path": "dealEventList[].eventPurposeDescription",
+    "example": "Creation",
+    "spec_description": "EVNT_PRPS_DESC"
+   },
+   {
+    "path": "dealEventList[].eventStatus",
+    "example": "3",
+    "spec_description": "EVENT_STAT"
+   },
+   {
+    "path": "dealEventList[].eventStatDescription",
+    "example": "Authorized",
+    "spec_description": "EVNT_STAT_DESC"
+   },
+   {
+    "path": "dealEventList[].eventValueDate",
+    "example": "20300306000000",
+    "spec_description": "EVNT_VAL_DT"
+   },
+   {
+    "path": "dealEventList[].interestRate",
+    "example": "6.25",
+    "spec_description": "INTEREST_RATE"
+   },
+   {
+    "path": "dealEventList[].prcscStat",
+    "example": "1",
+    "spec_description": "PRCSC_STAT"
+   },
+   {
+    "path": "dealEventList[].paymentInOut",
+    "example": "1",
+    "spec_description": "PAYMENT_IN_OUT"
+   },
+   {
+    "path": "dealEventList[].fundingAccount",
+    "example": null,
+    "spec_description": "FundingAccount"
+   },
+   {
+    "path": "dealEventList[].modeOfPayment",
+    "example": "2",
+    "spec_description": "MODE_OF_PYMNT"
+   },
+   {
+    "path": "dealEventList[].productCode",
+    "example": "4",
+    "spec_description": "Product Code"
+   },
+   {
+    "path": "dealEventList[].productCodeFrequencyUnitRate",
+    "example": "12",
+    "spec_description": "Product Code Frequency Unit Rate"
+   }
+  ]
+ },
+ "DSTMT": {
+  "operationId": "AMET8290AcntBalStatmntUsingGET_1",
+  "path": "/deposits/deposit/statement/{depositAccountReference}",
+  "summary": "This service fetches deposit account statement",
+  "total_records": 1,
+  "fields": [
+   {
+    "path": "depositAccountStatement[].currency",
+    "example": "USD",
+    "spec_description": "Currency in which transaction is booked"
+   },
+   {
+    "path": "depositAccountStatement[].debitCreditFlag",
+    "example": "1",
+    "spec_description": "Debit or Credit indicator of the Transaction (1 refers to Credit 2 refers to Debit)"
+   },
+   {
+    "path": "depositAccountStatement[].amount",
+    "example": "1500.0",
+    "spec_description": "Transaction amount posted"
+   },
+   {
+    "path": "depositAccountStatement[].balance",
+    "example": "1500.0",
+    "spec_description": "Account Balance after trasaction is performed"
+   },
+   {
+    "path": "depositAccountStatement[].description",
+    "example": "Deposit Placed 101 20310306 6.25 AR P ",
+    "spec_description": "Transaction Description"
+   },
+   {
+    "path": "depositAccountStatement[].transactionDate",
+    "example": "20300306",
+    "spec_description": "Date on which the transaction was done"
+   },
+   {
+    "path": "depositAccountStatement[].transactionId",
+    "example": "10549",
+    "spec_description": "Transaction reference"
+   },
+   {
+    "path": "depositAccountStatement[].transactionType",
+    "example": "551",
+    "spec_description": "Transaction Type"
+   },
+   {
+    "path": "depositAccountStatement[].valueDate",
+    "example": "20300306",
+    "spec_description": "Value date of transaction"
+   },
+   {
+    "path": "depositAccountStatement[].transactionSource",
+    "example": null,
+    "spec_description": "transactionSource"
+   },
+   {
+    "path": "depositAccountStatement[].bookingRequestId",
+    "example": null,
+    "spec_description": "bookingRequestId"
+   },
+   {
+    "path": "depositAccountStatement[].bookingTime",
+    "example": null,
+    "spec_description": "Movement Generation Time"
+   },
+   {
+    "path": "depositAccountStatement[].componentType",
+    "example": null,
+    "spec_description": "Component Type"
+   },
+   {
+    "path": "depositAccountStatement[].accountingDate",
+    "example": "20300306",
+    "spec_description": "The Date considered for Accounting"
+   },
+   {
+    "path": "depositAccountStatement[].transactionRef",
+    "example": "551-10549",
+    "spec_description": "txnid"
+   },
+   {
+    "path": "depositAccountStatement[].reconciliationReferenceId",
+    "example": "101000000105369",
+    "spec_description": "reconciliationReferenceId"
+   }
+  ]
+ },
+ "DREL": {
+  "operationId": "DEPET0316GetNomineeRlts_GETUsingGET",
+  "path": "/deposits/fetchDepositRelations",
+  "summary": "This API is used to fetch Account relations of the Deposit",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "br_Account_Relations_Response[].rltnId",
+    "example": "13119",
+    "spec_description": "Unique ID or Primery Key of Related Customer"
+   },
+   {
+    "path": "br_Account_Relations_Response[].ownrBpId",
+    "example": "146020",
+    "spec_description": "Deposit Account Customer ID"
+   },
+   {
+    "path": "br_Account_Relations_Response[].ownrAcntType",
+    "example": "551",
+    "spec_description": "Deposit account Type"
+   },
+   {
+    "path": "br_Account_Relations_Response[].ownrAcntId",
+    "example": "10549",
+    "spec_description": "Pos ID of the Deposit account"
+   },
+   {
+    "path": "br_Account_Relations_Response[].bpId",
+    "example": "146020",
+    "spec_description": "Related Customer Reference"
+   },
+   {
+    "path": "br_Account_Relations_Response[].name",
+    "example": "SAI KRISH",
+    "spec_description": "Related Customer Name"
+   },
+   {
+    "path": "br_Account_Relations_Response[].rltnTyp",
+    "example": "237",
+    "spec_description": "Type of Relation"
+   },
+   {
+    "path": "br_Account_Relations_Response[].vldFrom",
+    "example": "20300306000000",
+    "spec_description": "Relation Start Date"
+   },
+   {
+    "path": "dep_Deal_Events_Response.dealPosId",
+    "example": "10549",
+    "spec_description": "pos id of the Deal"
+   },
+   {
+    "path": "dep_Deal_Events_Response.dealPostype",
+    "example": "551",
+    "spec_description": "Pos Type of deal"
+   }
+  ]
+ },
+ "DRD": {
+  "operationId": "DEPET1051GetDepHeaderDtls_POSTUsingGET",
+  "path": "/deposits/{dealPosNum}/{dealPosTyp}",
+  "summary": "This API is to Get RD payment schedule details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "moOutGetDealDtls.instrumentId",
+    "example": "1651",
+    "spec_description": "INSTRMNT_ID"
+   },
+   {
+    "path": "moOutGetDealDtls.instrumentNm",
+    "example": "Retail Term Deposit",
+    "spec_description": "INSTRMNT_NM"
+   },
+   {
+    "path": "moOutGetDealDtls.instrumentTyp",
+    "example": "221",
+    "spec_description": "INSTRMNT_TYPE"
+   },
+   {
+    "path": "moOutGetDealDtls.instrumentTypDesc",
+    "example": "1651",
+    "spec_description": "INSTRMNT_TYPE_DESC"
+   },
+   {
+    "path": "moOutGetDealDtls.mtrtyDt",
+    "example": "20310306000000",
+    "spec_description": "MTRTY_DT"
+   },
+   {
+    "path": "moOutGetDealDtls.prtfl",
+    "example": "1",
+    "spec_description": "PRTFL"
+   },
+   {
+    "path": "moOutGetDealDtls.prtflShrtNm",
+    "example": "",
+    "spec_description": "PRTFL_SHRT_NM"
+   },
+   {
+    "path": "moOutGetDealDtls.remarks",
+    "example": "101",
+    "spec_description": "RMRKS"
+   },
+   {
+    "path": "moOutGetDealDtls.valDt",
+    "example": "20300306000000",
+    "spec_description": "VAL_DT"
+   },
+   {
+    "path": "moOutGetDealDtls.actlBal",
+    "example": "93.75",
+    "spec_description": "ACTL_BAL"
+   },
+   {
+    "path": "moOutGetDealDtls.amt",
+    "example": "1593.75",
+    "spec_description": "AMT"
+   },
+   {
+    "path": "moOutGetDealDtls.bpId",
+    "example": "146020",
+    "spec_description": "BP_ID"
+   },
+   {
+    "path": "moOutGetDealDtls.bpShrtNm",
+    "example": null,
+    "spec_description": "BP_SHRT_NM"
+   },
+   {
+    "path": "moOutGetDealDtls.crncy",
+    "example": "USD",
+    "spec_description": "CRNCY"
+   },
+   {
+    "path": "moOutGetDealDtls.crtnByNm",
+    "example": "",
+    "spec_description": "CRTN_BY_NM"
+   },
+   {
+    "path": "moOutGetDealDtls.dealStat",
+    "example": "3",
+    "spec_description": "DEAL_STAT"
+   },
+   {
+    "path": "moOutGetDealDtls.prtflRefNum",
+    "example": null,
+    "spec_description": "PRTFL_REF_NUM"
+   },
+   {
+    "path": "moOutGetDealDtls.fundDealFlg",
+    "example": null,
+    "spec_description": "FUND_DEAL_FLG"
+   },
+   {
+    "path": "moOutGetDealDtls.acntPosType",
+    "example": "17",
+    "spec_description": "ACNT_POS_TYPE"
+   },
+   {
+    "path": "moOutGetDealDtls.acntPosId",
+    "example": "10961",
+    "spec_description": "ACNT_POS_ID"
+   }
+  ]
+ }
+}
