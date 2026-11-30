@@ -2,13 +2,21 @@
 and the database, with no model.
 
     python sql_data/edl/validate.py
+    python sql_data/edl/validate.py api    (the test set on the rows loaded from the demo bank)
+    python sql_data/edl/validate.py new    (the questions on the views loaded later, most of them drafts)
+
+"new" publishes the views of the questions in a temporary copy of the store, so the real store
+stays as it is. EDL_PG_PORT names the port of the local test cluster (default 54330).
 
 For every question that expects an answer: the expected SQL must pass checks 1 to 10, read exactly
 the expected views, and return at least one row. It prints one line for each problem and ends with
 "OK" only when there is none.
 """
 import importlib.util
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import psycopg
@@ -18,13 +26,15 @@ sys.path[:0] = ["sql_runtime/src", "sql_runtime"]
 from decode.semantics.store import SemanticStore  # noqa: E402
 from sqlcheck import checks  # noqa: E402
 
-ADMIN = "postgresql://postgres@127.0.0.1:54330/postgres"
-READER = "postgresql://edl_reader:reader@127.0.0.1:54330/postgres"
+PORT = os.environ.get("EDL_PG_PORT", "54330")
+ADMIN = f"postgresql://postgres@127.0.0.1:{PORT}/postgres"
+READER = f"postgresql://edl_reader:reader@127.0.0.1:{PORT}/postgres"
 # "python sql_data/edl/validate.py api": the E3 test set on the rows loaded from the demo bank.
-API = sys.argv[1:] == ["api"]
+NEW = sys.argv[1:] == ["new"]
+API = sys.argv[1:] == ["api"] or NEW
 if API:
     ADMIN, READER = ADMIN.rsplit("/", 1)[0] + "/edl_api", READER.rsplit("/", 1)[0] + "/edl_api"
-TESTSET = "testset_api.py" if API else "testset.py"
+TESTSET = "testset_new.py" if NEW else "testset_api.py" if API else "testset.py"
 
 
 def load_testset():
@@ -48,8 +58,17 @@ def main() -> int:
         filled = connection.execute(
             "SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE schemaname = 'edl' AND n_live_tup > 0 ORDER BY 1"
         ).fetchall()
-    index = SemanticStore(HERE / "test_store").index()
     testset = load_testset()
+    store = SemanticStore(HERE / "test_store")
+    if NEW:  # what the index would be if the views of the questions were published
+        copy = Path(tempfile.mkdtemp()) / "store"
+        shutil.copytree(HERE / "test_store", copy)
+        store = SemanticStore(copy)
+        wanted = {view for q in testset.QUESTIONS for view in q.views}
+        drafts = sorted(wanted - set(store.index().views))
+        store.publish(add=set(drafts))
+        print("published in a temporary copy only:", ", ".join(drafts))
+    index = store.index()
     ids = [q.id for q in testset.QUESTIONS]
     if len(ids) != len(set(ids)):
         problems.append("question ids repeat")
