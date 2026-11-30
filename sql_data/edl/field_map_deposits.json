@@ -1,0 +1,3283 @@
+{
+ "generated": "2026-11-30",
+ "status": "draft by a model: no owner answer yet; no row is loaded from it",
+ "evidence": "real GET answers of the demo bank, one of each operation, saved in api_samples/",
+ "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
+ "owner_answers": [],
+ "problems_found_by_the_check": [],
+ "views": {
+  "DEP_ACC_ADDRESS_VIEW": {
+   "one_row_is": "One address of one customer of one deposit.",
+   "row_from": "DDET",
+   "load": "no",
+   "why_not": "The key columns ACCOUNT_SUB_ID and VLD_FRM have no API field, and no answer has an address type. The only address fields (DDET.depositDetails) hold values that are clearly not an address in the real answer.",
+   "operations": {},
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ACCOUNT_SUB_ID",
+    "VLD_FRM",
+    "PARTY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 29
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "ACNT_POS_ID",
+    "ACNT_POS_TYPE_VAL",
+    "ACCOUNT_SUB_ID",
+    "VLD_FRM",
+    "PARTY_ID"
+   ],
+   "questions": [
+    "DDET has address lines, but the real values are not addresses (first line 101, second line Authorised). Is there another API for the address of a deposit?",
+    "Should this view take the customer's own address from the customer APIs instead?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "VLD_FRM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "PARTY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "CUSTOMER_ADDRESS_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "COUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PINCODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISTRICT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LINE_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LINE_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LINE_3",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VILLAGE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TALUKA",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CITY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "HOME_CONTACT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WORK_CONTACT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOBILE_CONTACT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ALTERNATE_MOBILE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FAX_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EMAIL_PRIMARY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EMAIL_SECONDARY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EMAIL_OTHER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "DEP_ACC_NOMINEE_DETAILS_VIEW": {
+   "one_row_is": "One nominee of one deposit.",
+   "row_from": "DREL.br_Account_Relations_Response[]",
+   "load": "no",
+   "why_not": "The key column NMN_GRDN_ID has no API field, and the only relation row in the real answer is the customer, not a nominee. No answer has nominee percentage, date of birth, guardian or address.",
+   "operations": {
+    "DEPET0316GetNomineeRlts_GETUsingGET": {
+     "path": "/deposits/fetchDepositRelations",
+     "calls": "1 for each deposit"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "RELATION_ID",
+    "NMN_GRDN_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 15,
+    "guess": 7
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "RELATION_ID",
+    "NMN_GRDN_ID"
+   ],
+   "questions": [
+    "The demo deposit has one relation (type 237, the customer). Do nominees come as rows of the same list with another relation type? Which type?",
+    "The key column NMN_GRDN_ID (nominee guardian id) has no API field. Is there another API for nominees and guardians?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].ownrAcntId",
+     "confidence": "guess",
+     "note": "Only if nominees come as relation rows.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].ownrAcntType",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "NOMINEE_NAME",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].name",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "NOMINEE_PERCENTAGE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NOMINEE_CUST_REF",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].bpId",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "NOMINEE_RELATIONSHIP_VAL",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].rltnTyp",
+     "confidence": "guess",
+     "note": "Real value 237, which looks like the holder, not a nominee.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NOMINEE_RELATIONSHIP_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EFFECTIVE_DATE",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].vldFrom",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DATE_OF_BIRTH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PIN_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELATION_ID",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].rltnId",
+     "confidence": "guess",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ADDRESS_LINE_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LINE_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADDRESS_LINE_3",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DISTRICT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "COUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CONTACT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GUARDIAN_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PURPOSE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NMN_GRDN_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    }
+   ]
+  },
+  "DEP_ACC_RELATION_DETAILS_VIEW": {
+   "one_row_is": "One relation between a deposit and a customer (holder, joint holder and so on).",
+   "row_from": "DREL.br_Account_Relations_Response[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    },
+    "DEPET0316GetNomineeRlts_GETUsingGET": {
+     "path": "/deposits/fetchDepositRelations",
+     "calls": "1 for each deposit"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "RELATION_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "likely": 2,
+    "sure": 6,
+    "none": 4
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is CUSTOMER_NAME_OF_REFERENCE the related customer (bpId) or the owner of the deposit (ownrBpId)?",
+    "The spec names no code list for the relation type (237). Which list is it?",
+    "The answer has no valid till date and no status. Is it right to leave VALID_TILL and STATUS_VAL empty?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "likely",
+     "note": "From the deposit list, joined by dealId.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].ownrAcntId",
+     "confidence": "sure",
+     "note": "Described as the pos id of the deposit account. Real value 10549, the deal id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].ownrAcntType",
+     "confidence": "sure",
+     "note": "Real value 551, the deal type.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "CUSTOMER_NAME_OF_REFERENCE",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].bpId",
+     "confidence": "likely",
+     "note": "The column is a number labelled Customer Reference. bpId is the related customer; ownrBpId is the owner. Both are 146020 here.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CUSTOMER_NAME_OF_RELATED",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].name",
+     "confidence": "sure",
+     "note": "Real value SAI KRISH.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RELATION_ID",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].rltnId",
+     "confidence": "sure",
+     "note": "Real value 13119.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "RELATIONSHIP_TYPE_VAL",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].rltnTyp",
+     "confidence": "sure",
+     "note": "Real value 237.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RELATIONSHIP_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALID_FROM",
+     "source": "DEPET0316GetNomineeRlts_GETUsingGET.br_Account_Relations_Response[].vldFrom",
+     "confidence": "sure",
+     "note": "Real value 20300306000000.",
+     "real_data": "seen"
+    },
+    {
+     "column": "VALID_TILL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "DEP_ACC_SETTLMENT_DETAILS_VIEW": {
+   "one_row_is": "One settlement instruction of one deposit (the account that funds it or receives interest or principal).",
+   "row_from": "DDET2.settlementInstruction[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "DEPOSIT_PRODUCT",
+    "ENTITY_CODE"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "sure": 3,
+    "likely": 4,
+    "none": 41,
+    "guess": 3
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "The key (deposit, product, entity) allows one row per deposit, but a deposit can have several settlement instructions. Should the job make one row per deposit and put each account in its own column by eventSequenceId?",
+    "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+    "No answer has beneficiary, bank or remittance fields. Is it right to leave all of them empty?",
+    "Which is the number of renewals: noOfRenewals (0) or renewalNumber of the list (1)?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.accountReference",
+     "confidence": "sure",
+     "note": "Real value 101000000105369.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "likely",
+     "note": "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "likely",
+     "note": "Real value 551 (DepositTxn).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "CLEARING_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLEARING_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_LINE_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_LINE_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_LINE_3",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_ADDRESS_LINE_4",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "COUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ACCOUNT_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_LINE_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_LINE_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_LINE_3",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BENEFICIARY_BANK_ADDRESS_LINE_4",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMITANCE_REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "URGENT_PAYMENT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REFERENCE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELATED_REFERENCE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMITANCE_INFORMATION_LINE_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMITANCE_INFORMATION_LINE_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMITANCE_INFORMATION_LINE_3",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMITANCE_INFORMATION_LINE_4",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SENDER_TO_RECEIVER_INFORMATION_72",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RENEWAL_OPTION_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.rollOverAmount",
+     "confidence": "guess",
+     "note": "The roll over amount flag. Could also be rollOverFlag.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RENEWAL_OPTION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NUMBER_OF_RENEWALS",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.noOfRenewals",
+     "confidence": "guess",
+     "note": "Real value 0, but the list field renewalNumber says 1 for the same deposit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RENEWAL_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RENEWAL_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_ACCOUNT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.settlementInstruction[].settlementAccountReference",
+     "confidence": "guess",
+     "note": "Right only when eventSequenceId is 1 (funding account). For 2 the account belongs in INTEREST_ACCOUNT and for 3 in PRINCIPAL_ACCOUNT. Real value 20013803.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRINCIPAL_ACCOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_ACCOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CREDIT_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDER_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_CURRENCY",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.settlementInstruction[].currency",
+     "confidence": "likely",
+     "note": "Settlement currency.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_ACCOUNT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_ACCOUNT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_PRODUCT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.instrumentId",
+     "confidence": "sure",
+     "note": "Key column. Real value 1651.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ENTITY_CODE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].entityCode",
+     "confidence": "sure",
+     "note": "Key column. Real value GPRDTTSTOU.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "SEQ_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.settlementInstruction[].eventSequenceId",
+     "confidence": "likely",
+     "note": "1 funding, 2 interest, 3 principal, 4 tax account. Real value 1.",
+     "real_data": "seen"
+    }
+   ]
+  },
+  "DEP_FUND_HOLD_VIEW": {
+   "one_row_is": "One fund hold (lien) on one deposit.",
+   "row_from": "DDET2",
+   "load": "no",
+   "why_not": "The key column FUND_HOLD_ID has no API field. No answer lists holds; only a total lien amount and a lien marking flag exist.",
+   "operations": {},
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "FUND_HOLD_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 16
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "FUND_HOLD_ID"
+   ],
+   "questions": [
+    "The details give only a total lien amount (0.0) and a lien flag. Is there another API that lists the holds on a deposit?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "FUND_HOLD_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "FUND_HOLD_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUND_HOLD_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUND_HOLD_PURPOSE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUND_HOLD_PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELEASE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNAL_TRANSACTION_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASH_BLOCK_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "DEP_INTEREST_CONDITIONS_VIEW": {
+   "one_row_is": "One interest condition (one rate band) of one deposit.",
+   "row_from": "DLIST.deposit[]",
+   "load": "no",
+   "why_not": "The key columns INTRST_CNDTN_NUM and AMT_FRM have no API field. The answers hold one interest rate per deposit, not a list of conditions. The listed columns show what could be filled if the owner accepts one fixed condition per deposit.",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "INTRST_CNDTN_NUM",
+    "AMT_FRM"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "INTEREST_PRACTICE_VAL",
+     "code_column": "INTEREST_PRACTICE_CODE",
+     "system_code_name": "d_IntrPractice"
+    }
+   ],
+   "counts": {
+    "sure": 2,
+    "likely": 6,
+    "none": 10,
+    "guess": 3
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "INTRST_CNDTN_NUM",
+    "AMT_FRM"
+   ],
+   "questions": [
+    "No answer gives a condition number or an amount from, and both are key columns. May the job write one condition per deposit with number 1 and amount from 0?",
+    "Is there another API that lists the interest conditions (rate bands) of a deposit?",
+    "Is productAddOnRate (6.25, the same as the rate) a spread or the full rate?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "sure",
+     "note": "Real value 101000000105369.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "likely",
+     "note": "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "likely",
+     "note": "Real value 551 (DepositTxn).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "INTRST_CNDTN_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "AMT_FRM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "INTEREST_RATE_BASIS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NET_INTEREST_RATE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].interestRate",
+     "confidence": "likely",
+     "note": "The one rate of the deposit; real value 6.25.",
+     "real_data": "seen"
+    },
+    {
+     "column": "OVERRIDE_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OVERRIDE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALID_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_TYPE_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.interestType",
+     "confidence": "likely",
+     "note": "1 simple, 2 compound.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_SPREAD",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productAddOnRate",
+     "confidence": "guess",
+     "note": "Real value 6.25, the same as the rate, so it may not be a spread.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_SPREAD",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.accountLevelRate",
+     "confidence": "guess",
+     "note": "Empty in the demo data. No description in the spec.",
+     "real_data": "null"
+    },
+    {
+     "column": "REF_INTEREST_RATE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.marketInterestRate",
+     "confidence": "guess",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "INTRST_RATE_CHANGE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productaccountid",
+     "confidence": "likely",
+     "note": "Real value 10961.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_PRACTICE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].interestPractice",
+     "confidence": "sure",
+     "note": "Real value 3.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_PRACTICE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_IntrPractice, which the API spec names for INTEREST_PRACTICE_VAL.",
+     "real_data": null
+    }
+   ]
+  },
+  "DEPOSIT_ACTIVITY_VIEW": {
+   "one_row_is": "One event of one deposit (creation, renewal, closure and so on).",
+   "row_from": "DEVT.dealEventList[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0401GetDealEvntLst_POSTUsingGET": {
+     "path": "/deposits/dealEventList/{dealId}/{dealType}",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL",
+    "EVENT_REFERENCE"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "DEPOSIT_TYPE_VAL",
+     "code_column": "DEPOSIT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    }
+   ],
+   "counts": {
+    "likely": 11,
+    "sure": 8,
+    "none": 12,
+    "guess": 1
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+    "Is eventId unique inside one deposit, so that deal id, deal type and eventId tell all events apart?",
+    "TRANSACTION_DATE and VALUE_DATE have no own field. Should they repeat eventDate and eventValueDate?",
+    "The spec names no code list for event purpose, event status and payment mode. Which lists are they?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "likely",
+     "note": "From the deposit list, joined by dealId.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].dealId",
+     "confidence": "sure",
+     "note": "The view labels this column Deal Id. Real value 10549.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].dealType",
+     "confidence": "likely",
+     "note": "Described as DEAL_POS_TYPE; real value 551.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentType",
+     "confidence": "likely",
+     "note": "Real value 221.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for DEPOSIT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].customerId",
+     "confidence": "likely",
+     "note": "From the deposit list, joined by dealId.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.customerName",
+     "confidence": "likely",
+     "note": "Needs the details call. Real value SAI KRISH.",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_REFERENCE",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].eventId",
+     "confidence": "likely",
+     "note": "Key column. Real value 1; it looks like a counter inside one deposit.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "EVENT_DATE",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].eventDate",
+     "confidence": "sure",
+     "note": "Real value 20300306000000.",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_AMOUNT",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].amount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_STATUS_VAL",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].eventStatus",
+     "confidence": "sure",
+     "note": "Real value 3 (authorized).",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_CURRENCY",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].entityCode",
+     "confidence": "likely",
+     "note": "From the deposit list.",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_VALUE_DATE",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].eventValueDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_PURPOSE_VAL",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].eventPurpose",
+     "confidence": "sure",
+     "note": "Real value 7 (creation).",
+     "real_data": "seen"
+    },
+    {
+     "column": "EVENT_PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAYMENT_MODE_VAL",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].modeOfPayment",
+     "confidence": "likely",
+     "note": "Real value 2.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PAYMENT_MODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].interestRate",
+     "confidence": "sure",
+     "note": "Real value 6.25.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PENAL_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FINAL_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PENALITY_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productaccountid",
+     "confidence": "likely",
+     "note": "Needs the details call. The column description in the view is wrong (Deposit status).",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productAccountType",
+     "confidence": "likely",
+     "note": "Needs the details call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORIGINAL_MATURITY_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_INTERNAL_REFERENCE",
+     "source": "DEPET0401GetDealEvntLst_POSTUsingGET.dealEventList[].dealId",
+     "confidence": "guess",
+     "note": "Described as the pos id of the deposit, the same as DEPOSIT_POS_ID.",
+     "real_data": "seen"
+    }
+   ]
+  },
+  "DEPOSIT_BALANCES_VIEW": {
+   "one_row_is": "The amounts and balances of one deposit as of the day of the load.",
+   "row_from": "DLIST.deposit[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_ID",
+    "DEPOSIT_POS_TYPE_VAL"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "DEPOSIT_POS_TYPE_VAL",
+     "code_column": "DEPOSIT_POS_TYPE_CODE",
+     "system_code_name": "d_PosTyp"
+    },
+    {
+     "value_column": "DEPOSIT_STATUS_VAL",
+     "code_column": "DEPOSIT_STATUS_CODE",
+     "system_code_name": "d_DealStat"
+    },
+    {
+     "value_column": "DEPOSIT_TYPE_VAL",
+     "code_column": "DEPOSIT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    }
+   ],
+   "counts": {
+    "sure": 12,
+    "likely": 9,
+    "none": 9,
+    "guess": 1
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+    "Is BALANCE_DATE the validDate of the details answer (the day of the call)?",
+    "INTEREST_AMOUNT has no clear source. Is it the indicative interest (93.75) or the accrued interest (0.0)?",
+    "The list gives balance and availableBalance (both 1500) and the details give actualBalance. Is availableBalance right for AVAILABLE_BALANCE?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "sure",
+     "note": "Real value 101000000105369.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "likely",
+     "note": "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_PosTyp, which the API spec names for DEPOSIT_POS_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "likely",
+     "note": "Real value 551 (DepositTxn).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "INDICATIVE_INTEREST_AMOUNT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.indicativeInterestAmount",
+     "confidence": "sure",
+     "note": "Real value 93.75.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NEW_PRODUCT_FOR_RENEWAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TOTAL_TAX_COLLECTED",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.tdsAmount",
+     "confidence": "likely",
+     "note": "Tax deducted at source; real value 0.0. The spec gives no description.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCRUED_INTEREST_REGULAR_DEPOSITS",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.accruedInterest",
+     "confidence": "likely",
+     "note": "Real value 0.0.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTRST_ACRL_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RD_PRINCIPAL_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_CURRENCY",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_AMOUNT",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].depositAmount",
+     "confidence": "sure",
+     "note": "Real value 1500.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PROJECTED_MATURITY_VALUE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].maturityAmount",
+     "confidence": "sure",
+     "note": "Real value 1593.75.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OVERDUE_INTEREST_PAID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_PAID_AMOUNT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.totalInterestPaid",
+     "confidence": "sure",
+     "note": "Real value 0.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].branchId",
+     "confidence": "sure",
+     "note": "Real value 101.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_PRODUCT",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentId",
+     "confidence": "sure",
+     "note": "Real value 1651.",
+     "real_data": "seen"
+    },
+    {
+     "column": "AVAILABLE_BALANCE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].availableBalance",
+     "confidence": "sure",
+     "note": "Real value 1500.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INDICATIVE_INTEREST_PAYOUT_AMOUNT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.payoutInterest",
+     "confidence": "likely",
+     "note": "Real value 93.75. The spec gives no description.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BALANCE_DATE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.validDate",
+     "confidence": "guess",
+     "note": "Real value 20261130, the day of the call. Described as the deposit validity date.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productaccountid",
+     "confidence": "sure",
+     "note": "Internal account reference of the deposit; real value 10961. Needs the details call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productAccountType",
+     "confidence": "sure",
+     "note": "Internal account type; real value 17. Needs the details call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_SUB_ACC_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BAS_CRNCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BAS_CRNCY_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_STATUS_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealStatus",
+     "confidence": "sure",
+     "note": "Real value 3 (active).",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_DealStat, which the API spec names for DEPOSIT_STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentType",
+     "confidence": "likely",
+     "note": "Real value 221 (term deposit).",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for DEPOSIT_TYPE_VAL.",
+     "real_data": null
+    }
+   ]
+  },
+  "DEPOSIT_VIEW": {
+   "one_row_is": "One deposit (one deal) of a customer.",
+   "row_from": "DLIST.deposit[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    },
+    "DEPET0715MtrdDpstAmt_POSTUsingGET": {
+     "path": "/deposits/maturedDeposit/{dealId}",
+     "calls": "1 for each deposit"
+    }
+   },
+   "primary_key": [
+    "DEPOSIT_POS_TYPE_VAL",
+    "DEPOSIT_POS_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "DEPOSIT_POS_TYPE_VAL",
+     "code_column": "DEPOSIT_POS_TYPE_CODE",
+     "system_code_name": "d_PosTyp"
+    },
+    {
+     "value_column": "DEPOSIT_TYPE_VAL",
+     "code_column": "DEPOSIT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "DEPOSIT_TERM_PERIOD_UNIT_VAL",
+     "code_column": "DEPOSIT_TERM_PERIOD_UNIT_CODE",
+     "system_code_name": "d_FreqUnit"
+    },
+    {
+     "value_column": "DEPOSIT_TERM_PERIOD_UNIT_1_VAL",
+     "code_column": "DEPOSIT_TERM_PERIOD_UNIT_1_CODE",
+     "system_code_name": "d_FreqUnit"
+    },
+    {
+     "value_column": "DEPOSIT_STATUS_VAL",
+     "code_column": "DEPOSIT_STATUS_CODE",
+     "system_code_name": "d_DealStat"
+    },
+    {
+     "value_column": "INTEREST_SETTELMENT_FREQUENCY_VAL",
+     "code_column": "INTEREST_SETTELMENT_FREQUENCY_CODE",
+     "system_code_name": "d_IntrApplFreq"
+    },
+    {
+     "value_column": "NEW_TERM_FOR_RENEWAL_UNIT_1_VAL",
+     "code_column": "NEW_TERM_FOR_RENEWAL_UNIT_1_CODE",
+     "system_code_name": "d_FreqUnit"
+    }
+   ],
+   "counts": {
+    "sure": 22,
+    "none": 47,
+    "likely": 26,
+    "guess": 7
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+    "May the load job call the details (DDET2) once per deposit? About half of the columns come only from it.",
+    "Is DEPOSIT_TYPE_VAL the instrument type (221 term deposit)?",
+    "Which field is the ownership type: modeOfHolding or operationMode (1 single, 2 joint)?"
+   ],
+   "columns": [
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "sure",
+     "note": "Real value 101000000105369.",
+     "real_data": "seen"
+    },
+    {
+     "column": "OLD_ACNT_NO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "likely",
+     "note": "Real value 551 (DepositTxn).",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_PosTyp, which the API spec names for DEPOSIT_POS_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_POS_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "likely",
+     "note": "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEPOSIT_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentType",
+     "confidence": "likely",
+     "note": "Real value 221 (term deposit). The column does not say which type it means.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for DEPOSIT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_PRODUCT",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentId",
+     "confidence": "sure",
+     "note": "Unique id of the product; real value 1651.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_CURRENCY",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].periodFrequencyValue",
+     "confidence": "sure",
+     "note": "The term; real value 12.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD_1",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.period2FrequencyValue",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD_UNIT_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].periodFrequency",
+     "confidence": "sure",
+     "note": "The unit of the term; real value 4 (month).",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD_UNIT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_FreqUnit, which the API spec names for DEPOSIT_TERM_PERIOD_UNIT_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD_UNIT_1_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.period2Frequency",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "DEPOSIT_TERM_PERIOD_UNIT_1_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_FreqUnit, which the API spec names for DEPOSIT_TERM_PERIOD_UNIT_1_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_MATURITY_DATE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].maturityDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BSPL_CODE_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_COA_CLASIFICATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FA_CLASSIFICATION_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FA_CLASSIFICATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_OPEN_DATE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealDate",
+     "confidence": "sure",
+     "note": "Deposit opening date.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_PRE_CLOSED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].customerId",
+     "confidence": "sure",
+     "note": "Real value 146020.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_STATUS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_DealStat, which the API spec names for DEPOSIT_STATUS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_STATUS_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealStatus",
+     "confidence": "sure",
+     "note": "Real value 3 (active).",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_OWNER_SHIP_TYPE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.modeOfHolding",
+     "confidence": "guess",
+     "note": "Could also be operationMode (single or joint). Both have the value 1 here.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MODE_OF_OPERATION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_OPERATION_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.operationMode",
+     "confidence": "likely",
+     "note": "1 single, 2 joint. The list field modeofOperation is described as REV_DEAL_ID, so it is not used.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TAX_APPLICABILITY",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.taxUsage",
+     "confidence": "guess",
+     "note": "Tax usage; real value 3 (none). Not a clear yes or no flag.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_CREDIT_INT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_CREDIT_INT_DATE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.nextInterestApplicationDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "SUSPEND_INT_APLCTN_FLG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_OPEND_USERID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].createdBy",
+     "confidence": "sure",
+     "note": "Teller id; real value 26942887.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_OPENED_CHANNEL_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].channelType",
+     "confidence": "likely",
+     "note": "Real value 5.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_OPENED_CHANNEL_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_PORTFOLIONUMBER",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.portfolioId",
+     "confidence": "sure",
+     "note": "Real value 1.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_MANAGER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEPOSIT_BOOK_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ISLAMIC_DEPOSIT_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MONTHLY_INSTALLMENT_AMOUNT",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].rdInstallmentAmount",
+     "confidence": "guess",
+     "note": "For recurring deposits only; 0 here. depositLink.installmentAmount (1500) could also be meant.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSTALLMENT_FUNDING_SOURCE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTALLMENT_FUNDING_SOURCE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NUMBER_OF_INSTALLMENTS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WHT_APPLICABLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_SETTELMENT_FREQUENCY_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].interestPaymentFrequency",
+     "confidence": "sure",
+     "note": "Real value 11 (maturity).",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_SETTELMENT_FREQUENCY_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_IntrApplFreq, which the API spec names for INTEREST_SETTELMENT_FREQUENCY_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MATURITY_INSTRUCTION",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].rollOverFlag",
+     "confidence": "likely",
+     "note": "1 renewal, 2 close. The column is text, the field gives the number.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PROJECTED_MATURITY_VALUE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].maturityAmount",
+     "confidence": "sure",
+     "note": "Indicative maturity amount; real value 1593.75.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRE_CLOSURE_APPLICABLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PART_CLOSURE_APPLICABLE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.partialForeclosure",
+     "confidence": "likely",
+     "note": "1 yes, 2 no.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LIEN_MARKED",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.lienMarkingFlag",
+     "confidence": "likely",
+     "note": "1 yes, 2 no.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRAN_DATE_OF_OPENING",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.originalOpeningDate",
+     "confidence": "guess",
+     "note": "First opening date for renewed deposits. The same field also fills ORIGINAL_OPENING_DATE.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NEW_TERM_FOR_DEPOSIT_RENEWAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.renewalPeriodValue",
+     "confidence": "likely",
+     "note": "Rollover period; real value 12.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NEW_TERM_FOR_RENEWAL_UNIT_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.renewalPeriodfrequency",
+     "confidence": "likely",
+     "note": "Real value 4 (month).",
+     "real_data": "seen"
+    },
+    {
+     "column": "NEW_TERM_FOR_RENEWAL_UNIT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEW_TERM_FOR_DEPOSIT_RENEWAL_1",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.renewalPeriod2Value",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "NEW_TERM_FOR_RENEWAL_UNIT_1_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.renewalPeriod2frequency",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "NEW_TERM_FOR_RENEWAL_UNIT_1_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_FreqUnit, which the API spec names for NEW_TERM_FOR_RENEWAL_UNIT_1_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "NOMINEE_AVAILABLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTRUCTION_SOURCE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTRUCTION_SOURCE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_SEGMENT_VAL",
+     "source": "DEPET0715MtrdDpstAmt_POSTUsingGET.depDealLink.bus_Seg",
+     "confidence": "likely",
+     "note": "Real value 252. Needs the matured deposit call only for this and the voucher type.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_SEGMENT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RELATIONSHIP_MANAGER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PAYMENT_MODE_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.paymentMode",
+     "confidence": "guess",
+     "note": "Mode of settlement at maturity. deposit.paymentMode could also be meant.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PAYMENT_MODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VOUCHER_TYPE_VAL",
+     "source": "DEPET0715MtrdDpstAmt_POSTUsingGET.depDealLink.vochr_Typ",
+     "confidence": "likely",
+     "note": "Real value 5.",
+     "real_data": "seen"
+    },
+    {
+     "column": "VOUCHER_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHEQUE_REF",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHEQUE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MODE_OF_HOLDING_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.modeOfHolding",
+     "confidence": "sure",
+     "note": "Real value 1.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MODE_OF_HOLDING_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORIGINAL_OPENING_DATE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.originalOpeningDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].branchId",
+     "confidence": "sure",
+     "note": "Real value 101.",
+     "real_data": "seen"
+    },
+    {
+     "column": "NEXT_RENEWAL_MATURITY_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TAX_EXEMPT_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEAL_AMOUNT",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].depositAmount",
+     "confidence": "sure",
+     "note": "Real value 1500.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLD_FROM_DEAL_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositDetails.transferDealId",
+     "confidence": "guess",
+     "note": "Real value 0. The list field transferDealId shows 1651, which is the product id, so it is not trusted.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RLD_OVER_DEAL_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OPENING_DATE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.openingDate",
+     "confidence": "likely",
+     "note": "The column description is shifted in the view, so the label is used.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productaccountid",
+     "confidence": "sure",
+     "note": "Internal account reference of the deposit; real value 10961. Needs the details call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productAccountType",
+     "confidence": "sure",
+     "note": "Internal account type; real value 17. Needs the details call.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_SUB_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RENEWAL_OPTION_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.rollOverAmount",
+     "confidence": "guess",
+     "note": "The roll over amount flag (principal only, or principal and interest). Could also be rollOverFlag.",
+     "real_data": "seen"
+    },
+    {
+     "column": "RENEWAL_OPTION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SETTLEMENT_MODE_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.depositLink.settlementMode",
+     "confidence": "likely",
+     "note": "1 cash, 2 account.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SETTLEMENT_MODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INDICATIVE_INTEREST_AMOUNT",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.indicativeInterestAmount",
+     "confidence": "sure",
+     "note": "Real value 93.75.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FUNDING_PAYMENT_MODE_VAL",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.paymentMode",
+     "confidence": "likely",
+     "note": "How the deposit was opened: 1 transfer, 2 cash.",
+     "real_data": "seen"
+    },
+    {
+     "column": "FUNDING_PAYMENT_MODE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUNDING_SETTLEMENT_ACCOUNT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FUNDING_SETTLEMENT_ACCOUNT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].entityCode",
+     "confidence": "sure",
+     "note": "Real value GPRDTTSTOU.",
+     "real_data": "seen"
+    },
+    {
+     "column": "SELLER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEW_CERTIFICATE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEW_DATE_OF_PRINTING",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CERTIFICATE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DATE_OF_PRINTING",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DUPLICATE_PRINT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "DEPOST_DEAL_CASA_LINK_VIEW": {
+   "one_row_is": "One link between a deposit and a current or savings account.",
+   "row_from": "DLIST.deposit[]",
+   "load": "no",
+   "why_not": "The view columns have no descriptions and no answer has a field that names a linked current or savings account. The key could be filled, but loading every deposit here would claim links that the answers do not show.",
+   "operations": {
+    "DEPET0202GetDealDtlsWrapperUsingGET": {
+     "path": "/deposits/{dealId}/details",
+     "calls": "1 for each deposit"
+    },
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    }
+   },
+   "primary_key": [
+    "DEAL_ID",
+    "DEAL_POS_TYPE"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "likely": 3,
+    "sure": 2,
+    "guess": 3,
+    "none": 8
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "What is a deposit to CASA link: the funding or settlement account of every deposit, or only sweep deposits tied to an account?",
+    "The view columns have no labels or descriptions. Can the owner give their meaning (STATUS_VAL, EVENT_DATE, START_DATE, EXTERNAL_NUMBER)?",
+    "Is there another API that lists the deposits linked to an account?"
+   ],
+   "columns": [
+    {
+     "column": "PARTY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].customerId",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEPOSIT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DEAL_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "sure",
+     "note": "Real value 10549.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "DEAL_POS_TYPE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "sure",
+     "note": "Real value 551.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productaccountid",
+     "confidence": "guess",
+     "note": "Could be the position of the deposit account or of the linked account.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.deposit.productAccountType",
+     "confidence": "guess",
+     "note": "See ACNT_POS_ID.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LINKED_CASA_ACCOUNT_NUMBER",
+     "source": "DEPET0202GetDealDtlsWrapperUsingGET.settlementInstruction[].settlementAccountReference",
+     "confidence": "guess",
+     "note": "The funding account of the deposit (20013803). No answer names a linked account.",
+     "real_data": "seen"
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "START_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNAL_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_PUPOSE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EVENT_PURPOSE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OU_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].entityCode",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "DM_LAST_UPDATED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "MOVEMENT_VIEW": {
+   "one_row_is": "One posting (transaction) on one deposit account.",
+   "row_from": "DSTMT.depositAccountStatement[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "DEPET0203GetDealLst_POSTUsingGET_1": {
+     "path": "/deposits/depositList",
+     "calls": "1 for each customer"
+    },
+    "AMET8290AcntBalStatmntUsingGET_1": {
+     "path": "/deposits/deposit/statement/{depositAccountReference}",
+     "calls": "1 for each deposit"
+    }
+   },
+   "primary_key": [
+    "MOVEMENT_ID",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "code_column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "ACNT_POS_TYPE_VAL",
+     "code_column": "ACNT_POS_TYPE_CODE",
+     "system_code_name": "d_PosTyp"
+    }
+   ],
+   "counts": {
+    "sure": 10,
+    "likely": 15,
+    "none": 37,
+    "guess": 1
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Which deposit pair goes into ACNT_POS_ID and ACNT_POS_TYPE_VAL: the deal (10549, type 551) or the account position (10961, type 17)? Current accounts use an account position.",
+    "The load job makes MOVEMENT_ID. How will deposit movement ids stay apart from the ids of current account and loan rows?",
+    "The statement has no row id. If a load is repeated, how does the job know a posting is already loaded?",
+    "TXN_NARRATION is an Integer column, so the text cannot fill it. Is the data type wrong?"
+   ],
+   "columns": [
+    {
+     "column": "ACCOUNT_REF",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].accountReference",
+     "confidence": "sure",
+     "note": "The deposit account the statement was asked for.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentId",
+     "confidence": "likely",
+     "note": "Real value 1651.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentType",
+     "confidence": "sure",
+     "note": "Real value 221 (term deposit).",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNT_INSTRUMENT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for ACCOUNT_INSTRUMENT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_ID",
+     "source": "$invented.row_number",
+     "confidence": "sure",
+     "note": "Made by the load job, as for loans.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "TXN_POS_ID",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].transactionId",
+     "confidence": "likely",
+     "note": "Real value 10549. For the opening posting this is the deal itself.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].transactionType",
+     "confidence": "likely",
+     "note": "Real value 551.",
+     "real_data": "seen"
+    },
+    {
+     "column": "TXN_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BUSINESS_EVENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNT_SUB_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACNT_POS_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealId",
+     "confidence": "likely",
+     "note": "The deposit's position pair, as for loans. Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_VAL",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].dealType",
+     "confidence": "likely",
+     "note": "Real value 551.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNT_POS_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_PosTyp, which the API spec names for ACNT_POS_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_DESCRIPTION",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].description",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACNTG_ENTRY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].debitCreditFlag",
+     "confidence": "sure",
+     "note": "1 credit, 2 debit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_AMT",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].amount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_CRNCY",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BASE_CRNCY_EQVLNT_AMT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASE_CRNCY_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TRANSACTION_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].transactionDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRADE_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALUE_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].valueDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "ACCOUNTING_DT",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].accountingDate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "MOVEMENT_GEN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOVEMENT_GEN_TM",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].bookingTime",
+     "confidence": "likely",
+     "note": "Described as movement generation time. Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "FUNDING_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUSTOMER_REFERENE",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].customerId",
+     "confidence": "likely",
+     "note": "The owner of the deposit.",
+     "real_data": "seen"
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_TXN_POS_NUM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].componentType",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "TXN_COMPONENT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_NARRATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].entityCode",
+     "confidence": "likely",
+     "note": "Key column. The statement has no entity. Real value GPRDTTSTOU.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_ID",
+     "source": "DEPET0203GetDealLst_POSTUsingGET_1.deposit[].instrumentId",
+     "confidence": "likely",
+     "note": "The view labels this column Instrument Id.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_CODE_CD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_AUTH_USER_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_INDICATOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_MOVEMENT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REVERSAL_REASON",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CUST_EXCHANGE_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDERING_SYSTEM_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ORDER_SYSTEM_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RECONCELIATION_REF",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].reconciliationReferenceId",
+     "confidence": "likely",
+     "note": "Real value 101000000105369, the same as the account reference.",
+     "real_data": "seen"
+    },
+    {
+     "column": "WITHDRAW_EXCEMPTION_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CASH_INDICATOR",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SOURCE_CHANNEL",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].transactionSource",
+     "confidence": "guess",
+     "note": "Empty in the demo data. No description in the spec.",
+     "real_data": "null"
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRTN_DT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLASSIFICATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DEBIT_CREDIT_FLAG_VAL",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].debitCreditFlag",
+     "confidence": "likely",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "TRANSACTION_ID",
+     "source": "AMET8290AcntBalStatmntUsingGET_1.depositAccountStatement[].transactionRef",
+     "confidence": "likely",
+     "note": "Real value 551-10549, the same form as current accounts use.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BUSINESS_EVENT_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INITIATE_BRANCH_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CHANNEL_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  }
+ }
+}

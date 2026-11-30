@@ -1,0 +1,113 @@
+{
+ "one_row_is": "The amounts and balances of one deposit as of the day of the load.",
+ "row_from": "DLIST.deposit[]",
+ "columns": {
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "sure",
+   "Real value 101000000105369."
+  ],
+  "DEPOSIT_POS_ID": [
+   "DLIST.deposit[].dealId",
+   "likely",
+   "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DLIST.deposit[].dealType",
+   "likely",
+   "Real value 551 (DepositTxn)."
+  ],
+  "INDICATIVE_INTEREST_AMOUNT": [
+   "DDET2.deposit.indicativeInterestAmount",
+   "sure",
+   "Real value 93.75."
+  ],
+  "TOTAL_TAX_COLLECTED": [
+   "DDET2.deposit.tdsAmount",
+   "likely",
+   "Tax deducted at source; real value 0.0. The spec gives no description."
+  ],
+  "ACCRUED_INTEREST_REGULAR_DEPOSITS": [
+   "DDET2.depositDetails.accruedInterest",
+   "likely",
+   "Real value 0.0."
+  ],
+  "DEPOSIT_CURRENCY": [
+   "DLIST.deposit[].currency",
+   "sure",
+   ""
+  ],
+  "DEPOSIT_AMOUNT": [
+   "DLIST.deposit[].depositAmount",
+   "sure",
+   "Real value 1500."
+  ],
+  "PROJECTED_MATURITY_VALUE": [
+   "DLIST.deposit[].maturityAmount",
+   "sure",
+   "Real value 1593.75."
+  ],
+  "INTEREST_PAID_AMOUNT": [
+   "DDET2.depositDetails.totalInterestPaid",
+   "sure",
+   "Real value 0."
+  ],
+  "INDICATIVE_INTEREST_PAYOUT_AMOUNT": [
+   "DDET2.depositDetails.payoutInterest",
+   "likely",
+   "Real value 93.75. The spec gives no description."
+  ],
+  "BRANCH_CODE": [
+   "DLIST.deposit[].branchId",
+   "sure",
+   "Real value 101."
+  ],
+  "DEPOSIT_PRODUCT": [
+   "DLIST.deposit[].instrumentId",
+   "sure",
+   "Real value 1651."
+  ],
+  "AVAILABLE_BALANCE": [
+   "DLIST.deposit[].availableBalance",
+   "sure",
+   "Real value 1500."
+  ],
+  "BALANCE_DATE": [
+   "DDET2.depositDetails.validDate",
+   "guess",
+   "Real value 20261130, the day of the call. Described as the deposit validity date."
+  ],
+  "ACNT_POS_ID": [
+   "DDET2.deposit.productaccountid",
+   "sure",
+   "Internal account reference of the deposit; real value 10961. Needs the details call."
+  ],
+  "ACNT_POS_TYPE": [
+   "DDET2.deposit.productAccountType",
+   "sure",
+   "Internal account type; real value 17. Needs the details call."
+  ],
+  "DEPOSIT_STATUS_VAL": [
+   "DLIST.deposit[].dealStatus",
+   "sure",
+   "Real value 3 (active)."
+  ],
+  "DEPOSIT_TYPE_VAL": [
+   "DLIST.deposit[].instrumentType",
+   "likely",
+   "Real value 221 (term deposit)."
+  ]
+ },
+ "code_lists": {
+  "DEPOSIT_POS_TYPE_CODE": "d_PosTyp",
+  "DEPOSIT_STATUS_CODE": "d_DealStat",
+  "DEPOSIT_TYPE_CODE": "d_InstrTyp"
+ },
+ "questions": [
+  "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+  "Is BALANCE_DATE the validDate of the details answer (the day of the call)?",
+  "INTEREST_AMOUNT has no clear source. Is it the indicative interest (93.75) or the accrued interest (0.0)?",
+  "The list gives balance and availableBalance (both 1500) and the details give actualBalance. Is availableBalance right for AVAILABLE_BALANCE?"
+ ],
+ "load": "yes"
+}

@@ -1,0 +1,111 @@
+{
+ "one_row_is": "One event of one deposit (creation, renewal, closure and so on).",
+ "row_from": "DEVT.dealEventList[]",
+ "columns": {
+  "DEPOSIT_POS_ID": [
+   "DEVT.dealEventList[].dealId",
+   "sure",
+   "The view labels this column Deal Id. Real value 10549."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DEVT.dealEventList[].dealType",
+   "likely",
+   "Described as DEAL_POS_TYPE; real value 551."
+  ],
+  "EVENT_REFERENCE": [
+   "DEVT.dealEventList[].eventId",
+   "likely",
+   "Key column. Real value 1; it looks like a counter inside one deposit."
+  ],
+  "EVENT_DATE": [
+   "DEVT.dealEventList[].eventDate",
+   "sure",
+   "Real value 20300306000000."
+  ],
+  "EVENT_AMOUNT": [
+   "DEVT.dealEventList[].amount",
+   "sure",
+   ""
+  ],
+  "EVENT_STATUS_VAL": [
+   "DEVT.dealEventList[].eventStatus",
+   "sure",
+   "Real value 3 (authorized)."
+  ],
+  "DEPOSIT_CURRENCY": [
+   "DEVT.dealEventList[].currency",
+   "sure",
+   ""
+  ],
+  "EVENT_VALUE_DATE": [
+   "DEVT.dealEventList[].eventValueDate",
+   "sure",
+   ""
+  ],
+  "EVENT_PURPOSE_VAL": [
+   "DEVT.dealEventList[].eventPurpose",
+   "sure",
+   "Real value 7 (creation)."
+  ],
+  "PAYMENT_MODE_VAL": [
+   "DEVT.dealEventList[].modeOfPayment",
+   "likely",
+   "Real value 2."
+  ],
+  "INTEREST_RATE": [
+   "DEVT.dealEventList[].interestRate",
+   "sure",
+   "Real value 6.25."
+  ],
+  "DEPOSIT_INTERNAL_REFERENCE": [
+   "DEVT.dealEventList[].dealId",
+   "guess",
+   "Described as the pos id of the deposit, the same as DEPOSIT_POS_ID."
+  ],
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "likely",
+   "From the deposit list, joined by dealId."
+  ],
+  "PARTY_ID": [
+   "DLIST.deposit[].customerId",
+   "likely",
+   "From the deposit list, joined by dealId."
+  ],
+  "PARTY_NAME": [
+   "DDET2.depositDetails.customerName",
+   "likely",
+   "Needs the details call. Real value SAI KRISH."
+  ],
+  "DEPOSIT_TYPE_VAL": [
+   "DLIST.deposit[].instrumentType",
+   "likely",
+   "Real value 221."
+  ],
+  "ENTITY_ID": [
+   "DLIST.deposit[].entityCode",
+   "likely",
+   "From the deposit list."
+  ],
+  "ACNT_POS_ID": [
+   "DDET2.deposit.productaccountid",
+   "likely",
+   "Needs the details call. The column description in the view is wrong (Deposit status)."
+  ],
+  "ACNT_POS_TYPE": [
+   "DDET2.deposit.productAccountType",
+   "likely",
+   "Needs the details call."
+  ]
+ },
+ "code_lists": {
+  "DEPOSIT_TYPE_CODE": "d_InstrTyp"
+ },
+ "questions": [
+  "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+  "Is eventId unique inside one deposit, so that deal id, deal type and eventId tell all events apart?",
+  "TRANSACTION_DATE and VALUE_DATE have no own field. Should they repeat eventDate and eventValueDate?",
+  "The spec names no code list for event purpose, event status and payment mode. Which lists are they?"
+ ],
+ "load": "yes"
+}

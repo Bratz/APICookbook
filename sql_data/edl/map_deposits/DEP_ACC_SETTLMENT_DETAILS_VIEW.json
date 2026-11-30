@@ -1,0 +1,64 @@
+{
+ "one_row_is": "One settlement instruction of one deposit (the account that funds it or receives interest or principal).",
+ "row_from": "DDET2.settlementInstruction[]",
+ "columns": {
+  "DEPOSIT_REF": [
+   "DDET2.deposit.accountReference",
+   "sure",
+   "Real value 101000000105369."
+  ],
+  "DEPOSIT_POS_ID": [
+   "DLIST.deposit[].dealId",
+   "likely",
+   "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DLIST.deposit[].dealType",
+   "likely",
+   "Real value 551 (DepositTxn)."
+  ],
+  "DEPOSIT_PRODUCT": [
+   "DDET2.deposit.instrumentId",
+   "sure",
+   "Key column. Real value 1651."
+  ],
+  "ENTITY_CODE": [
+   "DLIST.deposit[].entityCode",
+   "sure",
+   "Key column. Real value GPRDTTSTOU."
+  ],
+  "SEQ_ID": [
+   "DDET2.settlementInstruction[].eventSequenceId",
+   "likely",
+   "1 funding, 2 interest, 3 principal, 4 tax account. Real value 1."
+  ],
+  "SOURCE_ACCOUNT": [
+   "DDET2.settlementInstruction[].settlementAccountReference",
+   "guess",
+   "Right only when eventSequenceId is 1 (funding account). For 2 the account belongs in INTEREST_ACCOUNT and for 3 in PRINCIPAL_ACCOUNT. Real value 20013803."
+  ],
+  "TRANSACTION_CURRENCY": [
+   "DDET2.settlementInstruction[].currency",
+   "likely",
+   "Settlement currency."
+  ],
+  "NUMBER_OF_RENEWALS": [
+   "DDET2.depositDetails.noOfRenewals",
+   "guess",
+   "Real value 0, but the list field renewalNumber says 1 for the same deposit."
+  ],
+  "RENEWAL_OPTION_VAL": [
+   "DDET2.deposit.rollOverAmount",
+   "guess",
+   "The roll over amount flag. Could also be rollOverFlag."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The key (deposit, product, entity) allows one row per deposit, but a deposit can have several settlement instructions. Should the job make one row per deposit and put each account in its own column by eventSequenceId?",
+  "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+  "No answer has beneficiary, bank or remittance fields. Is it right to leave all of them empty?",
+  "Which is the number of renewals: noOfRenewals (0) or renewalNumber of the list (1)?"
+ ],
+ "load": "yes"
+}

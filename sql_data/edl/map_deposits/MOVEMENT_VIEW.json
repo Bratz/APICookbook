@@ -1,0 +1,137 @@
+{
+ "one_row_is": "One posting (transaction) on one deposit account.",
+ "row_from": "DSTMT.depositAccountStatement[]",
+ "columns": {
+  "MOVEMENT_ID": [
+   "$invented.row_number",
+   "sure",
+   "Made by the load job, as for loans."
+  ],
+  "ENTITY_ID": [
+   "DLIST.deposit[].entityCode",
+   "likely",
+   "Key column. The statement has no entity. Real value GPRDTTSTOU."
+  ],
+  "ACCOUNT_REF": [
+   "DLIST.deposit[].accountReference",
+   "sure",
+   "The deposit account the statement was asked for."
+  ],
+  "ACNT_POS_ID": [
+   "DLIST.deposit[].dealId",
+   "likely",
+   "The deposit's position pair, as for loans. Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns."
+  ],
+  "ACNT_POS_TYPE_VAL": [
+   "DLIST.deposit[].dealType",
+   "likely",
+   "Real value 551."
+  ],
+  "ACCOUNT_INSTRUMENT_TYPE_VAL": [
+   "DLIST.deposit[].instrumentType",
+   "sure",
+   "Real value 221 (term deposit)."
+  ],
+  "ACCOUNT_INSTRUMENT_ID": [
+   "DLIST.deposit[].instrumentId",
+   "likely",
+   "Real value 1651."
+  ],
+  "PRODUCT_ID": [
+   "DLIST.deposit[].instrumentId",
+   "likely",
+   "The view labels this column Instrument Id."
+  ],
+  "TXN_POS_TYPE_VAL": [
+   "DSTMT.depositAccountStatement[].transactionType",
+   "likely",
+   "Real value 551."
+  ],
+  "TXN_POS_ID": [
+   "DSTMT.depositAccountStatement[].transactionId",
+   "likely",
+   "Real value 10549. For the opening posting this is the deal itself."
+  ],
+  "TRANSACTION_ID": [
+   "DSTMT.depositAccountStatement[].transactionRef",
+   "likely",
+   "Real value 551-10549, the same form as current accounts use."
+  ],
+  "MOVEMENT_DESCRIPTION": [
+   "DSTMT.depositAccountStatement[].description",
+   "sure",
+   ""
+  ],
+  "DEBIT_CREDIT_FLAG": [
+   "DSTMT.depositAccountStatement[].debitCreditFlag",
+   "sure",
+   "1 credit, 2 debit."
+  ],
+  "DEBIT_CREDIT_FLAG_VAL": [
+   "DSTMT.depositAccountStatement[].debitCreditFlag",
+   "likely",
+   ""
+  ],
+  "MOVEMENT_AMT": [
+   "DSTMT.depositAccountStatement[].amount",
+   "sure",
+   ""
+  ],
+  "MOVEMENT_CRNCY": [
+   "DSTMT.depositAccountStatement[].currency",
+   "sure",
+   ""
+  ],
+  "TRANSACTION_DT": [
+   "DSTMT.depositAccountStatement[].transactionDate",
+   "sure",
+   ""
+  ],
+  "VALUE_DT": [
+   "DSTMT.depositAccountStatement[].valueDate",
+   "sure",
+   ""
+  ],
+  "ACCOUNTING_DT": [
+   "DSTMT.depositAccountStatement[].accountingDate",
+   "sure",
+   ""
+  ],
+  "MOVEMENT_GEN_TM": [
+   "DSTMT.depositAccountStatement[].bookingTime",
+   "likely",
+   "Described as movement generation time. Empty in the demo data."
+  ],
+  "TXN_COMPONENT_TYPE_VAL": [
+   "DSTMT.depositAccountStatement[].componentType",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "RECONCELIATION_REF": [
+   "DSTMT.depositAccountStatement[].reconciliationReferenceId",
+   "likely",
+   "Real value 101000000105369, the same as the account reference."
+  ],
+  "SOURCE_CHANNEL": [
+   "DSTMT.depositAccountStatement[].transactionSource",
+   "guess",
+   "Empty in the demo data. No description in the spec."
+  ],
+  "CUSTOMER_REFERENE": [
+   "DLIST.deposit[].customerId",
+   "likely",
+   "The owner of the deposit."
+  ]
+ },
+ "code_lists": {
+  "ACCOUNT_INSTRUMENT_TYPE_CODE": "d_InstrTyp",
+  "ACNT_POS_TYPE_CODE": "d_PosTyp"
+ },
+ "questions": [
+  "Which deposit pair goes into ACNT_POS_ID and ACNT_POS_TYPE_VAL: the deal (10549, type 551) or the account position (10961, type 17)? Current accounts use an account position.",
+  "The load job makes MOVEMENT_ID. How will deposit movement ids stay apart from the ids of current account and loan rows?",
+  "The statement has no row id. If a load is repeated, how does the job know a posting is already loaded?",
+  "TXN_NARRATION is an Integer column, so the text cannot fill it. Is the data type wrong?"
+ ],
+ "load": "yes"
+}

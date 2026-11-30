@@ -1,0 +1,54 @@
+{
+ "one_row_is": "One link between a deposit and a current or savings account.",
+ "row_from": "DLIST.deposit[]",
+ "columns": {
+  "DEAL_ID": [
+   "DLIST.deposit[].dealId",
+   "sure",
+   "Real value 10549."
+  ],
+  "DEAL_POS_TYPE": [
+   "DLIST.deposit[].dealType",
+   "sure",
+   "Real value 551."
+  ],
+  "PARTY_ID": [
+   "DLIST.deposit[].customerId",
+   "likely",
+   ""
+  ],
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "likely",
+   ""
+  ],
+  "OU_ID": [
+   "DLIST.deposit[].entityCode",
+   "likely",
+   ""
+  ],
+  "ACNT_POS_ID": [
+   "DDET2.deposit.productaccountid",
+   "guess",
+   "Could be the position of the deposit account or of the linked account."
+  ],
+  "ACNT_POS_TYPE": [
+   "DDET2.deposit.productAccountType",
+   "guess",
+   "See ACNT_POS_ID."
+  ],
+  "LINKED_CASA_ACCOUNT_NUMBER": [
+   "DDET2.settlementInstruction[].settlementAccountReference",
+   "guess",
+   "The funding account of the deposit (20013803). No answer names a linked account."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "What is a deposit to CASA link: the funding or settlement account of every deposit, or only sweep deposits tied to an account?",
+  "The view columns have no labels or descriptions. Can the owner give their meaning (STATUS_VAL, EVENT_DATE, START_DATE, EXTERNAL_NUMBER)?",
+  "Is there another API that lists the deposits linked to an account?"
+ ],
+ "load": "no",
+ "why_not": "The view columns have no descriptions and no answer has a field that names a linked current or savings account. The key could be filled, but loading every deposit here would claim links that the answers do not show."
+}

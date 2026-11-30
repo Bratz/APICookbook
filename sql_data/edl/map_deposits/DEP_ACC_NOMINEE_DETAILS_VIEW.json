@@ -1,0 +1,48 @@
+{
+ "one_row_is": "One nominee of one deposit.",
+ "row_from": "DREL.br_Account_Relations_Response[]",
+ "columns": {
+  "DEPOSIT_POS_ID": [
+   "DREL.br_Account_Relations_Response[].ownrAcntId",
+   "guess",
+   "Only if nominees come as relation rows."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DREL.br_Account_Relations_Response[].ownrAcntType",
+   "guess",
+   ""
+  ],
+  "RELATION_ID": [
+   "DREL.br_Account_Relations_Response[].rltnId",
+   "guess",
+   ""
+  ],
+  "NOMINEE_NAME": [
+   "DREL.br_Account_Relations_Response[].name",
+   "guess",
+   ""
+  ],
+  "NOMINEE_CUST_REF": [
+   "DREL.br_Account_Relations_Response[].bpId",
+   "guess",
+   ""
+  ],
+  "NOMINEE_RELATIONSHIP_VAL": [
+   "DREL.br_Account_Relations_Response[].rltnTyp",
+   "guess",
+   "Real value 237, which looks like the holder, not a nominee."
+  ],
+  "EFFECTIVE_DATE": [
+   "DREL.br_Account_Relations_Response[].vldFrom",
+   "guess",
+   ""
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The demo deposit has one relation (type 237, the customer). Do nominees come as rows of the same list with another relation type? Which type?",
+  "The key column NMN_GRDN_ID (nominee guardian id) has no API field. Is there another API for nominees and guardians?"
+ ],
+ "load": "no",
+ "why_not": "The key column NMN_GRDN_ID has no API field, and the only relation row in the real answer is the customer, not a nominee. No answer has nominee percentage, date of birth, guardian or address."
+}

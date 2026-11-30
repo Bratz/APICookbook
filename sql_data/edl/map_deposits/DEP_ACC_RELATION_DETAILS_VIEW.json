@@ -1,0 +1,53 @@
+{
+ "one_row_is": "One relation between a deposit and a customer (holder, joint holder and so on).",
+ "row_from": "DREL.br_Account_Relations_Response[]",
+ "columns": {
+  "DEPOSIT_POS_ID": [
+   "DREL.br_Account_Relations_Response[].ownrAcntId",
+   "sure",
+   "Described as the pos id of the deposit account. Real value 10549, the deal id."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DREL.br_Account_Relations_Response[].ownrAcntType",
+   "sure",
+   "Real value 551, the deal type."
+  ],
+  "RELATION_ID": [
+   "DREL.br_Account_Relations_Response[].rltnId",
+   "sure",
+   "Real value 13119."
+  ],
+  "CUSTOMER_NAME_OF_REFERENCE": [
+   "DREL.br_Account_Relations_Response[].bpId",
+   "likely",
+   "The column is a number labelled Customer Reference. bpId is the related customer; ownrBpId is the owner. Both are 146020 here."
+  ],
+  "CUSTOMER_NAME_OF_RELATED": [
+   "DREL.br_Account_Relations_Response[].name",
+   "sure",
+   "Real value SAI KRISH."
+  ],
+  "RELATIONSHIP_TYPE_VAL": [
+   "DREL.br_Account_Relations_Response[].rltnTyp",
+   "sure",
+   "Real value 237."
+  ],
+  "VALID_FROM": [
+   "DREL.br_Account_Relations_Response[].vldFrom",
+   "sure",
+   "Real value 20300306000000."
+  ],
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "likely",
+   "From the deposit list, joined by dealId."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is CUSTOMER_NAME_OF_REFERENCE the related customer (bpId) or the owner of the deposit (ownrBpId)?",
+  "The spec names no code list for the relation type (237). Which list is it?",
+  "The answer has no valid till date and no status. Is it right to leave VALID_TILL and STATUS_VAL empty?"
+ ],
+ "load": "yes"
+}

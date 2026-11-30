@@ -1,0 +1,66 @@
+{
+ "one_row_is": "One interest condition (one rate band) of one deposit.",
+ "row_from": "DLIST.deposit[]",
+ "columns": {
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "sure",
+   "Real value 101000000105369."
+  ],
+  "DEPOSIT_POS_ID": [
+   "DLIST.deposit[].dealId",
+   "likely",
+   "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DLIST.deposit[].dealType",
+   "likely",
+   "Real value 551 (DepositTxn)."
+  ],
+  "NET_INTEREST_RATE": [
+   "DLIST.deposit[].interestRate",
+   "likely",
+   "The one rate of the deposit; real value 6.25."
+  ],
+  "INTEREST_PRACTICE_VAL": [
+   "DLIST.deposit[].interestPractice",
+   "sure",
+   "Real value 3."
+  ],
+  "INTEREST_TYPE_VAL": [
+   "DDET2.depositLink.interestType",
+   "likely",
+   "1 simple, 2 compound."
+  ],
+  "PRODUCT_SPREAD": [
+   "DDET2.deposit.productAddOnRate",
+   "guess",
+   "Real value 6.25, the same as the rate, so it may not be a spread."
+  ],
+  "ACCOUNT_SPREAD": [
+   "DDET2.deposit.accountLevelRate",
+   "guess",
+   "Empty in the demo data. No description in the spec."
+  ],
+  "REF_INTEREST_RATE": [
+   "DDET2.deposit.marketInterestRate",
+   "guess",
+   "Empty in the demo data."
+  ],
+  "ACNT_POS_ID": [
+   "DDET2.deposit.productaccountid",
+   "likely",
+   "Real value 10961."
+  ]
+ },
+ "code_lists": {
+  "INTEREST_PRACTICE_CODE": "d_IntrPractice"
+ },
+ "questions": [
+  "No answer gives a condition number or an amount from, and both are key columns. May the job write one condition per deposit with number 1 and amount from 0?",
+  "Is there another API that lists the interest conditions (rate bands) of a deposit?",
+  "Is productAddOnRate (6.25, the same as the rate) a spread or the full rate?"
+ ],
+ "load": "no",
+ "why_not": "The key columns INTRST_CNDTN_NUM and AMT_FRM have no API field. The answers hold one interest rate per deposit, not a list of conditions. The listed columns show what could be filled if the owner accepts one fixed condition per deposit."
+}

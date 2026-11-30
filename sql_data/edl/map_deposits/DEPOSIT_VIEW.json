@@ -1,0 +1,262 @@
+{
+ "one_row_is": "One deposit (one deal) of a customer.",
+ "row_from": "DLIST.deposit[]",
+ "columns": {
+  "DEPOSIT_REF": [
+   "DLIST.deposit[].accountReference",
+   "sure",
+   "Real value 101000000105369."
+  ],
+  "DEPOSIT_POS_ID": [
+   "DLIST.deposit[].dealId",
+   "likely",
+   "Chosen key: the deal id (10549) with its deal type (551). The account position (10961, type 17) goes to the ACNT_POS columns."
+  ],
+  "DEPOSIT_POS_TYPE_VAL": [
+   "DLIST.deposit[].dealType",
+   "likely",
+   "Real value 551 (DepositTxn)."
+  ],
+  "DEPOSIT_TYPE_VAL": [
+   "DLIST.deposit[].instrumentType",
+   "likely",
+   "Real value 221 (term deposit). The column does not say which type it means."
+  ],
+  "DEPOSIT_PRODUCT": [
+   "DLIST.deposit[].instrumentId",
+   "sure",
+   "Unique id of the product; real value 1651."
+  ],
+  "DEPOSIT_CURRENCY": [
+   "DLIST.deposit[].currency",
+   "sure",
+   ""
+  ],
+  "DEPOSIT_TERM_PERIOD": [
+   "DLIST.deposit[].periodFrequencyValue",
+   "sure",
+   "The term; real value 12."
+  ],
+  "DEPOSIT_TERM_PERIOD_UNIT_VAL": [
+   "DLIST.deposit[].periodFrequency",
+   "sure",
+   "The unit of the term; real value 4 (month)."
+  ],
+  "DEPOSIT_TERM_PERIOD_1": [
+   "DDET2.deposit.period2FrequencyValue",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "DEPOSIT_TERM_PERIOD_UNIT_1_VAL": [
+   "DDET2.deposit.period2Frequency",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "DEPOSIT_MATURITY_DATE": [
+   "DLIST.deposit[].maturityDate",
+   "sure",
+   ""
+  ],
+  "DEPOSIT_OPEN_DATE": [
+   "DLIST.deposit[].dealDate",
+   "sure",
+   "Deposit opening date."
+  ],
+  "OPENING_DATE": [
+   "DDET2.deposit.openingDate",
+   "likely",
+   "The column description is shifted in the view, so the label is used."
+  ],
+  "ORIGINAL_OPENING_DATE": [
+   "DDET2.deposit.originalOpeningDate",
+   "sure",
+   ""
+  ],
+  "TRAN_DATE_OF_OPENING": [
+   "DDET2.deposit.originalOpeningDate",
+   "guess",
+   "First opening date for renewed deposits. The same field also fills ORIGINAL_OPENING_DATE."
+  ],
+  "PARTY_ID": [
+   "DLIST.deposit[].customerId",
+   "sure",
+   "Real value 146020."
+  ],
+  "DEPOSIT_STATUS_VAL": [
+   "DLIST.deposit[].dealStatus",
+   "sure",
+   "Real value 3 (active)."
+  ],
+  "MODE_OF_OPERATION_VAL": [
+   "DDET2.deposit.operationMode",
+   "likely",
+   "1 single, 2 joint. The list field modeofOperation is described as REV_DEAL_ID, so it is not used."
+  ],
+  "MODE_OF_HOLDING_VAL": [
+   "DDET2.deposit.modeOfHolding",
+   "sure",
+   "Real value 1."
+  ],
+  "DEPOSIT_OWNER_SHIP_TYPE": [
+   "DDET2.deposit.modeOfHolding",
+   "guess",
+   "Could also be operationMode (single or joint). Both have the value 1 here."
+  ],
+  "NEXT_CREDIT_INT_DATE": [
+   "DDET2.depositDetails.nextInterestApplicationDate",
+   "sure",
+   ""
+  ],
+  "DEPOSIT_OPEND_USERID": [
+   "DLIST.deposit[].createdBy",
+   "sure",
+   "Teller id; real value 26942887."
+  ],
+  "DEPOSIT_OPENED_CHANNEL_VAL": [
+   "DLIST.deposit[].channelType",
+   "likely",
+   "Real value 5."
+  ],
+  "DEPOSIT_PORTFOLIONUMBER": [
+   "DDET2.deposit.portfolioId",
+   "sure",
+   "Real value 1."
+  ],
+  "MONTHLY_INSTALLMENT_AMOUNT": [
+   "DLIST.deposit[].rdInstallmentAmount",
+   "guess",
+   "For recurring deposits only; 0 here. depositLink.installmentAmount (1500) could also be meant."
+  ],
+  "INTEREST_SETTELMENT_FREQUENCY_VAL": [
+   "DLIST.deposit[].interestPaymentFrequency",
+   "sure",
+   "Real value 11 (maturity)."
+  ],
+  "MATURITY_INSTRUCTION": [
+   "DLIST.deposit[].rollOverFlag",
+   "likely",
+   "1 renewal, 2 close. The column is text, the field gives the number."
+  ],
+  "RENEWAL_OPTION_VAL": [
+   "DDET2.deposit.rollOverAmount",
+   "guess",
+   "The roll over amount flag (principal only, or principal and interest). Could also be rollOverFlag."
+  ],
+  "PROJECTED_MATURITY_VALUE": [
+   "DLIST.deposit[].maturityAmount",
+   "sure",
+   "Indicative maturity amount; real value 1593.75."
+  ],
+  "INDICATIVE_INTEREST_AMOUNT": [
+   "DDET2.deposit.indicativeInterestAmount",
+   "sure",
+   "Real value 93.75."
+  ],
+  "PART_CLOSURE_APPLICABLE": [
+   "DDET2.depositLink.partialForeclosure",
+   "likely",
+   "1 yes, 2 no."
+  ],
+  "LIEN_MARKED": [
+   "DDET2.depositLink.lienMarkingFlag",
+   "likely",
+   "1 yes, 2 no."
+  ],
+  "TAX_APPLICABILITY": [
+   "DDET2.depositLink.taxUsage",
+   "guess",
+   "Tax usage; real value 3 (none). Not a clear yes or no flag."
+  ],
+  "NEW_TERM_FOR_DEPOSIT_RENEWAL": [
+   "DDET2.deposit.renewalPeriodValue",
+   "likely",
+   "Rollover period; real value 12."
+  ],
+  "NEW_TERM_FOR_RENEWAL_UNIT_VAL": [
+   "DDET2.deposit.renewalPeriodfrequency",
+   "likely",
+   "Real value 4 (month)."
+  ],
+  "NEW_TERM_FOR_DEPOSIT_RENEWAL_1": [
+   "DDET2.deposit.renewalPeriod2Value",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "NEW_TERM_FOR_RENEWAL_UNIT_1_VAL": [
+   "DDET2.deposit.renewalPeriod2frequency",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "FUNDING_PAYMENT_MODE_VAL": [
+   "DDET2.deposit.paymentMode",
+   "likely",
+   "How the deposit was opened: 1 transfer, 2 cash."
+  ],
+  "PAYMENT_MODE_VAL": [
+   "DDET2.depositLink.paymentMode",
+   "guess",
+   "Mode of settlement at maturity. deposit.paymentMode could also be meant."
+  ],
+  "SETTLEMENT_MODE_VAL": [
+   "DDET2.depositLink.settlementMode",
+   "likely",
+   "1 cash, 2 account."
+  ],
+  "BUSINESS_SEGMENT_VAL": [
+   "DMAT.depDealLink.bus_Seg",
+   "likely",
+   "Real value 252. Needs the matured deposit call only for this and the voucher type."
+  ],
+  "VOUCHER_TYPE_VAL": [
+   "DMAT.depDealLink.vochr_Typ",
+   "likely",
+   "Real value 5."
+  ],
+  "BRANCH_CODE": [
+   "DLIST.deposit[].branchId",
+   "sure",
+   "Real value 101."
+  ],
+  "DEAL_AMOUNT": [
+   "DLIST.deposit[].depositAmount",
+   "sure",
+   "Real value 1500."
+  ],
+  "RLD_FROM_DEAL_ID": [
+   "DDET2.depositDetails.transferDealId",
+   "guess",
+   "Real value 0. The list field transferDealId shows 1651, which is the product id, so it is not trusted."
+  ],
+  "ACNT_POS_ID": [
+   "DDET2.deposit.productaccountid",
+   "sure",
+   "Internal account reference of the deposit; real value 10961. Needs the details call."
+  ],
+  "ACNT_POS_TYPE_VAL": [
+   "DDET2.deposit.productAccountType",
+   "sure",
+   "Internal account type; real value 17. Needs the details call."
+  ],
+  "ENTITY_ID": [
+   "DLIST.deposit[].entityCode",
+   "sure",
+   "Real value GPRDTTSTOU."
+  ]
+ },
+ "code_lists": {
+  "DEPOSIT_POS_TYPE_CODE": "d_PosTyp",
+  "DEPOSIT_TYPE_CODE": "d_InstrTyp",
+  "DEPOSIT_STATUS_CODE": "d_DealStat",
+  "DEPOSIT_TERM_PERIOD_UNIT_CODE": "d_FreqUnit",
+  "DEPOSIT_TERM_PERIOD_UNIT_1_CODE": "d_FreqUnit",
+  "INTEREST_SETTELMENT_FREQUENCY_CODE": "d_IntrApplFreq",
+  "NEW_TERM_FOR_RENEWAL_UNIT_1_CODE": "d_FreqUnit"
+ },
+ "questions": [
+  "Is the deposit key the deal pair (dealId 10549, dealType 551) and not the account pair (productaccountid 10961, type 17)? DREL calls 10549 the pos id of the deposit account, and for loans the owner chose the deal-like id.",
+  "May the load job call the details (DDET2) once per deposit? About half of the columns come only from it.",
+  "Is DEPOSIT_TYPE_VAL the instrument type (221 term deposit)?",
+  "Which field is the ownership type: modeOfHolding or operationMode (1 single, 2 joint)?"
+ ],
+ "load": "yes"
+}

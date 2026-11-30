@@ -51,11 +51,21 @@ OPS_BY_SET = {"loans": {
     "RATES": ("/referenceData/directory/interestRates", "probe_referenceData_directory_interestRates", "3 in all (53 rates)"),
     "ACCT": ("/accountManagement/account/accountDetailsWithAddress/{accountReference}", "account_wrapper", "none: already saved for each account"),
     "LOANIB": ("/loans/loan/detailsIB/{loanReference}", "probe3_details_ib", "none: already saved for each loan"),
+}, "deposits": {
+    "DLIST": ("/deposits/depositList", "probe5_deposits_146020", "1 for each customer"),
+    "DDET": ("/deposits/{dealId}", "probe5_dep__dealId_", "1 for each deposit"),
+    "DDET2": ("/deposits/{dealId}/details", "probe5_dep__dealId__details", "1 for each deposit"),
+    "DMAT": ("/deposits/maturedDeposit/{dealId}", "probe5_dep_maturedDeposit__dealId_", "1 for each deposit"),
+    "DEVT": ("/deposits/dealEventList/{dealId}/{dealType}", "probe5_dep_dealEventList__dealId___dealType_", "1 for each deposit"),
+    "DSTMT": ("/deposits/deposit/statement/{depositAccountReference}", "probe5_dep_deposit_statement__depositAccountReference_", "1 for each deposit"),
+    "DREL": ("/deposits/fetchDepositRelations", "probe5_dep_fetchDepositRelations", "1 for each deposit"),
+    "DRD": ("/deposits/{dealPosNum}/{dealPosTyp}", "probe5_dep__dealPosNum___dealPosTyp_", "1 for each deposit"),
 }}
 OPS = OPS_BY_SET[SET]
-TITLE = {"loans": "the loan views and the BSPL code list", "reference": "the reference lists: banks, branches, products and rates"}[SET]
+TITLE = {"loans": "the loan views and the BSPL code list", "reference": "the reference lists: banks, branches, products and rates",
+         "deposits": "the term deposit views"}[SET]
 LEVELS = ("sure", "likely", "guess")
-ANSWERS_BY_SET = {"reference": [], "loans": [
+ANSWERS_BY_SET = {"reference": [], "deposits": [], "loans": [
     "The loan's key is the loan id with position type 12, not the account position with type 17.",
     "Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).",
     "Loan contract: the account sub id is always 1.",
