@@ -294,8 +294,9 @@ def main() -> None:
             for number, item in enumerate(identifications, start=1):
                 views["IDENTIFICATION_DETAILS_VIEW"].add({**ctx, (DET, "identificationDetails[]"): item, "row_number": number})
                 countries.add(item.get("issueCountry"))
-            for item in details.get("documentDetails") or []:
-                views["DOCUMENT_DETAILS_VIEW"].add({**ctx, (DET, "documentDetails[]"): item})
+            documents = sorted(details.get("documentDetails") or [], key=lambda i: (str(i.get("documentCode")), str(i.get("documentPurpose")), str(i.get("documentLevel"))))
+            for number, item in enumerate(documents, start=1):
+                views["DOCUMENT_DETAILS_VIEW"].add({**ctx, (DET, "documentDetails[]"): item, "row_number": number})
             if args.more:
                 for item in bank.pages(f"risk_{customer}", "/customerManagement/customer/riskRatingDetails", {"CustomerID": str(customer)}, "riskRatingDetails"):
                     views["BP_RISK_PROFILE_VIEW"].add({RISK: {}, (RISK, "riskRatingDetails[]"): item})

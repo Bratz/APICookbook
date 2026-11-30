@@ -82,7 +82,7 @@ M = {
     "DOCUMENT_DETAILS_VIEW": ("One document that a customer has to give or has given", {
         "PARTY_ID": ("DET.documentDetails[].customerId", S, ""),
         "DOC_TXN_NUM": ("DET.documentDetails[].documentTransactionNumber", S, ""),
-        "DCMNT_SBMTD_ID": ("DET.documentDetails[].documentTransactionNumber", S, "Owner decided 2026-11-30: the document transaction number stands in, because documentSubmittedId is empty for every document of the demo customer."),
+        "DCMNT_SBMTD_ID": (ROW, L, "Owner decided 2026-11-30: a number made by the load job, for each document inside a customer, in the order of document code and purpose. The transaction number was the first choice, but a customer has one transaction number for all documents. documentSubmittedId is empty for nearly every document."),
         "DCMNT_TYPE_VAL": ("DET.documentDetails[].documentCode", L, ""),
         "DCMNT_PRPS_VAL": ("DET.documentDetails[].documentPurpose", S, ""),
         "DCMNT_STAT_VAL": ("DET.documentDetails[].documentStatus", S, ""),
@@ -233,7 +233,7 @@ QUESTIONS = [
 ANSWERS = [
     "Address type: the code addressPurpose (the column is an integer, so the text addressType cannot be stored).",
     "Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.",
-    "Documents: the document transaction number is the document submitted id; the level reference is the customer id.",
+    "Documents: the document submitted id is a number made by the load job (a customer has one transaction number for all documents); the level reference is the customer id.",
     "Risk rating: both pairs of dates take the same API dates.",
     "Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.",
     "Account relations: the party id is relatedCustomerReference, the customer id is customerReference.",

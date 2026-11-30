@@ -9,7 +9,7 @@ It is based on one real answer of each operation, for one demo customer and one 
 | `ADDRESS_DETAILS_VIEW` | One address of a customer | 52 | 9 | 5 | 2 | 36 | 9 | none |
 | `ADDRESS_CONTACT_DETAILS_VIEW` | The contact details of a customer | 15 | 3 | 3 | 1 | 8 | 3 | `CONTACT_TYPE_VAL` |
 | `IDENTIFICATION_DETAILS_VIEW` | One identity document number of a customer | 12 | 8 | 1 | 0 | 3 | 6 | none |
-| `DOCUMENT_DETAILS_VIEW` | One document that a customer has to give or has given | 28 | 9 | 2 | 0 | 17 | 9 | none |
+| `DOCUMENT_DETAILS_VIEW` | One document that a customer has to give or has given | 28 | 8 | 3 | 0 | 17 | 8 | none |
 | `BP_RISK_PROFILE_VIEW` | One risk rating of a customer | 12 | 7 | 1 | 0 | 4 | 6 | none |
 | `FATCA_DETAILS_VIEW` | The tax residency statement of a customer (persons only in this draft) | 70 | 20 | 10 | 0 | 40 | 9 | none |
 | `ACCOUNT_ADDRESS_VIEW` | The address that an account uses | 32 | 12 | 3 | 1 | 16 | 13 | none |
@@ -41,7 +41,7 @@ It is based on one real answer of each operation, for one demo customer and one 
 
 - Address type: the code addressPurpose (the column is an integer, so the text addressType cannot be stored).
 - Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.
-- Documents: the document transaction number is the document submitted id; the level reference is the customer id.
+- Documents: the document submitted id is a number made by the load job (a customer has one transaction number for all documents); the level reference is the customer id.
 - Risk rating: both pairs of dates take the same API dates.
 - Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.
 - Account relations: the party id is relatedCustomerReference, the customer id is customerReference.

@@ -9,7 +9,7 @@
  "owner_answers": [
   "Address type: the code addressPurpose (the column is an integer, so the text addressType cannot be stored).",
   "Key columns with no API field (contact details number, identification id, mandate history id, mandate sequence id): a number made by the load job.",
-  "Documents: the document transaction number is the document submitted id; the level reference is the customer id.",
+  "Documents: the document submitted id is a number made by the load job (a customer has one transaction number for all documents); the level reference is the customer id.",
   "Risk rating: both pairs of dates take the same API dates.",
   "Account address: 'effective from' is the valid-from date of the customer's address with the same purpose.",
   "Account relations: the party id is relatedCustomerReference, the customer id is customerReference.",
@@ -666,9 +666,9 @@
     "LEVEL_REFERENCE"
    ],
    "counts": {
-    "sure": 9,
+    "sure": 8,
     "none": 17,
-    "likely": 2
+    "likely": 3
    },
    "key_columns_without_sure_or_likely_source": [],
    "columns": [
@@ -703,10 +703,10 @@
     },
     {
      "column": "DCMNT_SBMTD_ID",
-     "source": "CBPET0106GetBPDetailsUsingGET.documentDetails[].documentTransactionNumber",
-     "confidence": "sure",
-     "note": "Owner decided 2026-11-30: the document transaction number stands in, because documentSubmittedId is empty for every document of the demo customer.",
-     "real_data": "seen",
+     "source": "$invented.row_number",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, for each document inside a customer, in the order of document code and purpose. The transaction number was the first choice, but a customer has one transaction number for all documents. documentSubmittedId is empty for nearly every document.",
+     "real_data": null,
      "primary_key": true
     },
     {
