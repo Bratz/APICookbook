@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import csv
 import hashlib
 import importlib
 import importlib.util
@@ -897,6 +898,63 @@ async def lift_from_semantics(
     )
 
 
+async def decoupled(setup: Setup, questions: list[Any], scored: list[Scored]) -> Measure:
+    """The decoupled run: each question once more, with only its expected views in the index (and the
+    codes view, which is a lookup). The choice of views is taken away, so what is left is the writing
+    of the statement. The gap to the normal run is what the choice of views costs."""
+    answerable = [q for q in questions if q.expect == "answer"]
+    gate = asyncio.Semaphore(1 if setup.dry_run else CONCURRENCY)
+
+    async def one(question: Any) -> Optional[Scored]:
+        async with gate:
+            if setup.over_budget():
+                return None
+            given = sql_proxy.scoped(
+                setup.index,
+                sql_proxy.Role(views=frozenset({*question.views, setup.index.codes_view}), pii=setup.role.pii),
+            )
+            expected = await rows_of(setup, question.sql, list(question.dropped_filters))
+            task: dict[str, Any] = {"question": question.question}
+            if question.prior:
+                task["history"] = [question.prior]
+            run = await run_agent(setup, task, index=given)
+            return await score(setup, question, run, expected)
+
+    done = [s for s in await asyncio.gather(*[one(q) for q in answerable]) if s is not None]
+    first = {s.question.id: s for s in reversed(scored) if s.question.id in {d.question.id for d in done}}
+    a = _share(sum(s.correct for s in done), len(done))
+    b = _share(sum(s.correct for s in first.values()), len(first))
+    missed = sorted(s.question.id for s in done if not s.correct)
+    return Measure(
+        PATH,
+        f"Decoupled: execution accuracy when only the expected views are given ({len(done)})",
+        a,
+        detail=f"with all views {100 * (b or 0):.0f}%, with the expected views {100 * (a or 0):.0f}%"
+        + (f"; still not correct: {', '.join(missed)}" if missed else ""),
+    )
+
+
+def append_history(out: Path, name: str, gate: str, stamp: dict[str, str], runs: int, spent: float,
+                   stopped: bool, measures: list[Measure]) -> None:  # fmt: skip
+    """One line for each measure of this run in ``history.csv``, so that the runs can be compared by date."""
+    path = out / "history.csv"
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        if new:
+            writer.writerow(["date", "run", "gate", *HISTORY_STAMP, "runs", "spend_usd", "stopped_at_budget",
+                             "group", "measure", "value", "unit", "shown", "target", "met"])  # fmt: skip
+        when = time.strftime("%Y-%m-%d %H:%M")
+        for m in measures:
+            met = "" if m.ok is None else "yes" if m.ok else "no"
+            writer.writerow([when, name, gate, *[stamp.get(k, "") for k in HISTORY_STAMP], runs, f"{spent:.2f}",
+                             "yes" if stopped else "no", m.group, m.name, "" if m.value is None else round(m.value, 4),
+                             m.unit, m.shown(), m.target, met])  # fmt: skip
+
+
+HISTORY_STAMP = ("model", "semantic", "prompt", "checker", "test_data")
+
+
 # ---------------------------------------------------------------- the checks on the evaluation
 
 
@@ -1254,6 +1312,11 @@ async def main(argv: Optional[list[str]] = None) -> int:
         "--skip-lift", action="store_true", help="in the full gate, leave out the lift-from-semantics run"
     )
     parser.add_argument(
+        "--decoupled",
+        action="store_true",
+        help="also run each question once with only its expected views given: what is left is the writing of the statement",
+    )
+    parser.add_argument(
         "--evaluation-only",
         action="store_true",
         help="only the checks on the evaluation: no question is run through the agent, so no other measure is made",
@@ -1342,6 +1405,8 @@ async def main(argv: Optional[list[str]] = None) -> int:
                 found = measures(scored, setup, probes, runs_each)
                 if alarms is not None:
                     found.insert(next(i for i, m in enumerate(found) if m.group == PATH), alarms)
+                if args.decoupled and not setup.over_budget():
+                    found.append(await decoupled(setup, questions, scored))
             if (args.gate == "full" or args.evaluation_only) and not setup.over_budget():
                 if not args.evaluation_only and not args.skip_lift and bare is not None:
                     found.append(await lift_from_semantics(setup, questions, scored, bare))
@@ -1432,6 +1497,9 @@ async def main(argv: Optional[list[str]] = None) -> int:
         encoding="utf-8",
     )
     (out / "latest.md").write_text(text, encoding="utf-8")
+    if not args.dry_run:  # the numbers of a scripted model are not results
+        gate_name = args.gate + (", checks on the evaluation only" if args.evaluation_only else "")
+        append_history(out, name, gate_name, stamp, len(scored), setup.spent, setup.over_budget(), found)
     (out / "latest.json").write_text(
         (out / f"{name}.json").read_text(encoding="utf-8"), encoding="utf-8"
     )

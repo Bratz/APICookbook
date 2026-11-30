@@ -136,3 +136,28 @@ def test_extra_columns_are_told_apart_from_wrong_rows():
 def test_rows_are_compared_as_a_multiset():
     assert sql_eval.as_multiset([["a", 1], ["b", 2]]) == sql_eval.as_multiset([[2, "b"], [1, "a"]])
     assert sql_eval.as_multiset([["a", 1]]) != sql_eval.as_multiset([["a", 1], ["a", 1]])
+
+
+async def test_the_decoupled_run_gives_each_question_only_its_expected_views(eval_env, tmp_path):
+    code = await sql_eval.main(
+        ["--sample", "--gate", "smoke", "--dry-run", "--decoupled", "--only", "q01,q08,q22",
+         "--out", str(tmp_path), "--proxy-port", "7843"]  # fmt: skip
+    )
+    assert code == 0
+    text = (tmp_path / "latest.md").read_text(encoding="utf-8")
+    # q22 expects a clarifying question: only the two questions with an answer are run again
+    assert "Decoupled: execution accuracy when only the expected views are given (2) | 100.0%" in text
+    assert not (tmp_path / "history.csv").exists()  # a dry run is not a result
+
+
+def test_every_run_adds_its_measures_to_the_history(tmp_path):
+    stamp = {"model": "m1", "semantic": "6", "prompt": "4", "checker": "1", "test_data": "t"}
+    measures = [sql_eval.Measure(sql_eval.TASK, "Accuracy", 0.875, "85% or more", True),
+                sql_eval.Measure(sql_eval.OPERATIONS, "Seconds", 21.2, unit="s")]  # fmt: skip
+    for name in ("smoke-1", "smoke-2"):
+        sql_eval.append_history(tmp_path, name, "smoke", stamp, 17, 1.47, False, measures)
+    lines = (tmp_path / "history.csv").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 5 and lines[0].startswith("date,run,gate,model,semantic")  # one header, then 2 x 2
+    assert lines[1].split(",")[1:] == ["smoke-1", "smoke", "m1", "6", "4", "1", "t", "17", "1.47", "no",
+                                       "Task", "Accuracy", "0.875", "%", "87.5%", "85% or more", "yes"]  # fmt: skip
+    assert lines[4].split(",")[-6:] == ["Seconds", "21.2", "s", "21.2 s", "Reported", ""]
