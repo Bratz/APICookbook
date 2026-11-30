@@ -758,6 +758,24 @@
         .build-log details { flex-basis: 100%; margin-left: 1.4em; }
         .build-log details pre { max-height: 14lh; overflow: auto; font-size: var(--text-xs); margin: var(--space-3xs) 0 0; }
         .build-log .bank { color: var(--color-ink-2); }
+
+        /* Build & run has two paths: with APIs (the code agent) and with data (the SQL agent) */
+        #chatTab:not(.hidden) { display: flex; flex-direction: column; overflow: hidden; }
+        #chatTab .chat-container { flex: 1; min-height: 0; height: auto; }
+        .build-paths { flex: none; display: flex; gap: var(--space-lg); padding: var(--space-sm) var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); overflow-x: auto; scrollbar-width: none; }
+        .build-paths a { flex: none; font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); text-decoration: none; padding-block: var(--space-2xs); }
+        .build-paths a:hover { color: var(--color-accent); }
+        .build-paths a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .data-signin { display: grid; gap: var(--space-xs); max-width: 22rem; }
+        .data-rows { max-height: 26rem; overflow: auto; }
+        .data-rows th { position: sticky; top: 0; }
+        .data-rows td, .data-rows th { white-space: nowrap; }
+        .data-check.pass { color: var(--color-success); }
+        .data-check.fail, .data-refusal { color: var(--color-error); }
+        .data-check.unsure { color: var(--color-warning); }
+        .data-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); }
+        .data-row .form-input { flex: 1 1 12rem; min-width: 0; }
+        .data-question { padding: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); margin-bottom: var(--space-sm); }
         .run-files { margin-top: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
         .run-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); }
         .run-files-head [data-zip] { margin-left: auto; }
@@ -1134,8 +1152,11 @@
                             <div class="home-card">
                                 <span data-icon="code"></span>
                                 <h3>Build &amp; run</h3>
-                                <p>Describe a task. An agent writes the code, runs it in a sandbox against the demo bank and fixes it until it works. Every change to bank data waits for your approval.</p>
-                                <a class="btn btn-primary" href="#/build">Start a task</a>
+                                <p>Two paths. With APIs: describe a task, and an agent writes the code, runs it in a sandbox against the demo bank and fixes it until it works. With data: ask a business question, and an agent answers it with one checked, read-only SQL statement.</p>
+                                <div class="home-ctas">
+                                    <a class="btn btn-primary" href="#/build/apis">Build with APIs</a>
+                                    <a class="btn btn-secondary" href="#/build/data">Build with data</a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1177,7 +1198,12 @@
 
             <!-- Chat Tab -->
             <div id="chatTab" class="tab-content hidden" role="region" aria-label="Build and run">
-                <div class="chat-container">
+                <!-- Two paths: the code agent on the APIs, and the SQL agent on the data layer -->
+                <nav class="build-paths" aria-label="Build and run paths">
+                    <a href="#/build/apis" data-build-path="apis">Build with APIs</a>
+                    <a href="#/build/data" data-build-path="data">Build with data</a>
+                </nav>
+                <div class="chat-container" id="buildApisPane">
                     <div class="chat-messages" id="chatMessages">
                         <div class="message assistant">
                             <div class="message-content build-intro">
@@ -1208,6 +1234,49 @@
                         <p class="composer-note" id="followNote" hidden>Your next message continues the last run, with its files.
                             <button type="button" class="linkish" onclick="newTask()">Start a new task instead</button></p>
                         <p class="composer-note" id="agentNote"></p>
+                    </div>
+                </div>
+
+                <!-- Build with data: the SQL agent. It has its own sign-in; nothing here works without it. -->
+                <div class="chat-container hidden" id="buildDataPane">
+                    <div class="chat-messages" id="dataMessages">
+                        <div class="message assistant">
+                            <div class="message-content build-intro">
+                                <h1 class="tab-title">Build with data</h1>
+                                <p>Ask a business question in plain words. An agent writes one read-only SQL statement on the data layer, a second check compares it with your question, and only then it runs. You get the rows, the SQL and the views it read.</p>
+                                <p id="dataState" class="text-muted" role="status">Checking…</p>
+                                <form id="dataSignIn" class="data-signin" hidden>
+                                    <label class="form-label" for="dataName">Name</label>
+                                    <input class="form-input" id="dataName" autocomplete="username" required>
+                                    <label class="form-label" for="dataPassword">Password</label>
+                                    <input class="form-input" id="dataPassword" type="password" autocomplete="current-password" required>
+                                    <p id="dataSignInMsg" class="data-refusal text-small" role="alert"></p>
+                                    <p><button class="btn btn-primary">Sign in</button></p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container" id="dataComposer" hidden>
+                        <div class="chat-input-wrapper">
+                            <textarea
+                                class="chat-input"
+                                id="dataInput"
+                                placeholder="Ask a business question, e.g. how many accounts are there in each currency?"
+                                aria-label="Your question about the data"
+                                rows="1"
+                                oninput="autoResizeTextarea(this)"
+                            ></textarea>
+                            <button class="btn btn-primary" id="dataSend" type="button">
+                                <i data-lucide="send" style="width: 16px; height: 16px;" aria-hidden="true"></i>
+                                Ask
+                            </button>
+                        </div>
+                        <p class="composer-note"><span id="dataWho"></span>
+                            <button type="button" class="linkish" id="dataFresh">New conversation</button> ·
+                            <a class="linkish" id="dataMeanings" href="/sql/ba" target="_blank" rel="noopener" hidden>Edit the meanings</a><span id="dataMeaningsDot" hidden> · </span>
+                            <button type="button" class="linkish" id="dataSignOut">Sign out</button></p>
+                        <p class="composer-note">The agent can only read. Result rows are never sent to a model. Personal data is masked unless your role may see it.</p>
                     </div>
                 </div>
             </div>
@@ -1524,6 +1593,7 @@
 
                 // Is the code-writing agent switched on here?
                 initBuildMode();
+                initBuildWithData();
                 showMcpApproval();
 
                 // Code editor for the Playground body (desktop only)
@@ -2312,6 +2382,7 @@
        function route() {
            const [page = '', sub, op] = location.hash.replace(/^#\/?/, '').split('/');
            const name = PAGE_OF[page] || 'home';
+           if (name === 'chat') { showPage('chat'); return showBuildPath(sub === 'data' ? 'data' : 'apis'); }
            if (name === 'reference' && op) return showEndpointCard(decodeURIComponent(op), { fromRouter: true });
            if (name === 'reference' && sub && state.areas) {
                const area = Object.keys(state.areas).find(a => slugify(a) === sub);
@@ -2334,7 +2405,21 @@
 
        function switchTab(tabName, tabElement) {
            showPage(tabName);
+           // Every caller that opens Build & run from code (a guide, an endpoint card, a starter) means the APIs path.
+           if (tabName === 'chat') { showBuildPath('apis'); return setRoute('build/apis'); }
            setRoute(ROUTE_OF[tabName] ?? '');
+       }
+
+       // Build & run's two paths share the page: #/build/apis (the code agent) and #/build/data (the SQL agent).
+       function showBuildPath(path) {
+           document.getElementById('buildApisPane').classList.toggle('hidden', path !== 'apis');
+           document.getElementById('buildDataPane').classList.toggle('hidden', path !== 'data');
+           document.querySelectorAll('.build-paths a').forEach(link => {
+               if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
+               else link.removeAttribute('aria-current');
+           });
+           document.title = `${path === 'data' ? 'Build with data' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
+           if (path === 'data') dataStart();
        }
 
        function showPage(tabName) {
@@ -3661,6 +3746,209 @@
            } catch (e) {
                list.innerHTML = '<div class="text-muted text-small">Search failed. Try again.</div>';
            }
+       }
+
+       // ---------------------------------------------------------------- Build with data (the SQL agent)
+       // The SQL agent is another app, reached on this address under /sql (a rewrite). It has its own
+       // sign-in: a session cookie that scripts cannot read. This page holds no key and no password.
+       // Every value that comes back (rows, names, messages) is written with escapeHtml, never as HTML.
+       const dataAgent = { session: null, busy: false, checked: false };
+       const dataEl = (id) => document.getElementById(id);
+
+       async function dataApi(method, path, body) {
+           const response = await fetch('/sql' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+           const payload = await response.json().catch(() => ({}));
+           if (!response.ok) {
+               const error = new Error(typeof payload.detail === 'string' ? payload.detail : `The request failed (${response.status}).`);
+               error.status = response.status;
+               throw error;
+           }
+           return payload;
+       }
+
+       // Signed in, not signed in (401), or the SQL agent is not behind this address (anything else).
+       async function dataStart() {
+           let me = null, state_ = 'off';
+           try { me = await dataApi('GET', '/me'); state_ = 'in'; }
+           catch (error) { if (error.status === 401) state_ = 'out'; }
+           dataAgent.checked = true;
+           dataEl('dataSignIn').hidden = state_ !== 'out';
+           dataEl('dataComposer').hidden = state_ !== 'in';
+           dataEl('dataState').textContent = state_ === 'in' ? '' : state_ === 'out'
+               ? 'Sign in with the name and password you were given. Access is for named users only.'
+               : 'Build with data is not available on this address right now.';
+           dataEl('dataState').hidden = state_ === 'in';
+           if (me) {
+               dataEl('dataWho').textContent = `Signed in as ${me.name} (${me.role}). `;
+               dataEl('dataMeanings').hidden = dataEl('dataMeaningsDot').hidden = !me.edit_semantics;
+               dataEl('dataInput').focus();
+           }
+       }
+
+       function dataTable(columns, rows, masked) {
+           if (!rows.length) return '<p class="text-muted text-small">No rows.</p>';
+           return `<div class="ref-table data-rows"><table class="param-table"><thead><tr>${columns.map(c =>
+               `<th>${escapeHtml(c)}${masked.includes(c) ? ' (masked)' : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r =>
+               `<tr>${r.map(v => `<td>${v === null ? '<span class="text-muted">null</span>' : escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+       }
+
+       function dataDetails(a) {
+           const stamp = a.stamp ? Object.entries(a.stamp).filter(([, v]) => v).map(([k, v]) => `${escapeHtml(k)} ${escapeHtml(String(v))}`).join(' · ') : '';
+           return `<details><summary class="text-small">SQL, views and filters used</summary><pre><code>${escapeHtml(a.sql || '')}</code></pre>
+               <p class="text-muted text-small">Views: ${escapeHtml((a.views || []).join(', ') || 'none')}<br>Filters: ${escapeHtml((a.filters || []).join(' AND ') || 'none')}<br>${stamp}</p></details>`;
+       }
+
+       function dataCheck(a) {
+           const v = a.verdict || {};
+           const kind = ['pass', 'fail'].includes(v.verdict) ? v.verdict : 'unsure';
+           return `<p class="data-check ${kind} text-small">Check: ${escapeHtml(v.verdict || 'none')}${a.cached ? ' (verified before; run again for fresh rows)' : ''}${v.reason ? '. ' + escapeHtml(v.reason) : ''}</p>`;
+       }
+
+       function dataDrawAnswer(el, a) {
+           let html = '';
+           if (a.status === 'answered') {
+               html = dataCheck(a) + `<p class="text-muted text-small">${a.rows.length} row(s)${a.masked.length ? '. Personal data is masked for your role.' : ''}</p>`
+                   + dataTable(a.columns, a.rows, a.masked) + dataDetails(a);
+           } else if (a.status === 'queued') {
+               html = dataCheck(a) + `<p>This is a long query. It runs in the background.</p>
+                   <div class="data-row"><span class="text-muted text-small" data-job-state>queued</span>
+                   <button type="button" class="btn btn-secondary btn-sm" data-cancel="${escapeHtml(a.job_id)}">Cancel</button></div><div data-job-rows></div>` + dataDetails(a);
+               dataPollJob(el, a.job_id);
+           } else {
+               html = `<p class="data-refusal">${escapeHtml(a.message || 'No answer.')}</p>` + (a.verdict ? dataCheck(a) : '') + (a.sql ? dataDetails(a) : '')
+                   + (a.tag ? `<p class="text-muted text-small">Reason group: ${escapeHtml(a.tag)}</p>` : '');
+           }
+           html += `<div class="data-row"><button type="button" class="linkish" data-wrong="${escapeHtml(a.run_id)}">This answer is wrong</button><span class="text-muted text-small" data-feedback></span></div>`;
+           el.querySelector('.agent-body').innerHTML = html;
+       }
+
+       async function dataPollJob(el, id) {
+           for (;;) {
+               await new Promise(r => setTimeout(r, 2000));
+               let job; try { job = await dataApi('GET', '/jobs/' + id); } catch (e) { return; }
+               const label = el.querySelector('[data-job-state]'); if (!label) return;
+               label.textContent = job.status + (job.error ? ': ' + job.error : '');
+               if (job.status === 'done') {
+                   const page = await dataApi('GET', `/jobs/${id}/rows`);
+                   el.querySelector('[data-job-rows]').innerHTML = `<p class="text-muted text-small">${job.row_count} row(s); the first ${page.rows.length} are shown. The result is kept for 24 hours.</p>`
+                       + dataTable(page.columns, page.rows, page.masked);
+               }
+               if (job.status !== 'queued' && job.status !== 'running') { el.querySelector('[data-cancel]')?.remove(); return; }
+           }
+       }
+
+       // The agent's one clarifying question: its options as buttons, or a typed answer.
+       function dataDrawQuestion(el, runId, q) {
+           const box = document.createElement('div');
+           box.className = 'data-question';
+           box.innerHTML = `<p>${escapeHtml(q.question)}</p><div class="data-row">${(q.options || []).map(o =>
+               `<button type="button" class="btn btn-secondary btn-sm" data-answer="${escapeHtml(o.label)}" title="${escapeHtml(o.detail || '')}">${escapeHtml(o.label)}</button>`).join('')}
+               <input class="form-input" aria-label="Your own answer" placeholder="Or type an answer"><button type="button" class="btn btn-primary btn-sm" data-answer-typed>Answer</button></div>`;
+           box.addEventListener('click', async (event) => {
+               const button = event.target.closest('button'); if (!button) return;
+               const answer = button.dataset.answer || (button.hasAttribute('data-answer-typed') ? box.querySelector('input').value.trim() : '');
+               if (!answer) return;
+               try {
+                   await dataApi('POST', `/runs/${runId}/questions/${q.id}`, { answer });
+                   box.innerHTML = `<p class="text-muted text-small">You answered: ${escapeHtml(answer)}</p>`;
+               } catch (error) { box.insertAdjacentHTML('beforeend', `<p class="data-refusal text-small">${escapeHtml(error.message)}</p>`); }
+           });
+           el.querySelector('.build-log').after(box);
+       }
+
+       async function dataAsk() {
+           const input = dataEl('dataInput'), question = input.value.trim();
+           if (!question || dataAgent.busy) return;
+           dataAgent.busy = true; dataEl('dataSend').disabled = true;
+           input.value = ''; autoResizeTextarea(input);
+           const container = dataEl('dataMessages');
+           const mine = document.createElement('div');
+           mine.className = 'message user';
+           mine.innerHTML = '<div class="message-label">You</div><div class="message-content"><p></p></div>';
+           mine.querySelector('p').textContent = question;
+           const el = document.createElement('div');
+           el.className = 'message assistant agent';
+           el.innerHTML = `<div class="message-label">Build with data</div><div class="message-content">
+               <p class="text-muted text-small" data-restated hidden></p>
+               <ul class="build-log" aria-live="polite"><li><span class="mark"><span class="loading-spinner"></span></span><span class="txt">Starting…</span></li></ul>
+               <div class="agent-body"></div></div>`;
+           container.append(mine, el);
+           const log = el.querySelector('.build-log');
+           const scroll = () => { container.scrollTop = container.scrollHeight; };
+           const settle = (ok) => { const mark = log.lastElementChild?.querySelector('.mark'); if (mark) { mark.textContent = ok ? '✓' : '✗'; mark.className = 'mark ' + (ok ? 'ok' : 'fail'); } };
+           scroll();
+           try {
+               const response = await fetch('/sql/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, session_id: dataAgent.session }) });
+               if (response.status === 401) { dataStart(); throw new Error('Your session has ended. Sign in again.'); }
+               if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || `The question could not start (${response.status}).`);
+               const reader = response.body.getReader(), decoder = new TextDecoder();
+               let buffer = '', runId = null, answer = null;
+               while (!answer) {
+                   const { value, done } = await reader.read();
+                   if (done) break;
+                   buffer += decoder.decode(value, { stream: true });
+                   let cut;
+                   while ((cut = buffer.indexOf('\n\n')) >= 0) {
+                       const block = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+                       const event = (block.match(/^event: (.*)$/m) || [])[1], raw = (block.match(/^data: (.*)$/m) || [])[1];
+                       if (!event || !raw) continue;
+                       const payload = JSON.parse(raw);
+                       if (event === 'run') { runId = payload.run_id; dataAgent.session = payload.session_id; }
+                       else if (event === 'restated') { const p = el.querySelector('[data-restated]'); p.textContent = 'Read as: ' + payload.question; p.hidden = false; }
+                       else if (event === 'step') {
+                           settle(true);
+                           const li = document.createElement('li');
+                           li.innerHTML = '<span class="mark"><span class="loading-spinner"></span></span><span class="txt"></span>';
+                           li.querySelector('.txt').textContent = payload.text;
+                           log.appendChild(li);
+                       }
+                       else if (event === 'question') dataDrawQuestion(el, runId, payload);
+                       else if (event === 'answer') answer = payload;
+                       scroll();
+                   }
+               }
+               if (!answer) throw new Error('The connection closed before an answer came.');
+               settle(answer.status !== 'refused');
+               dataDrawAnswer(el, answer);
+           } catch (error) {
+               settle(false);
+               el.querySelector('.agent-body').innerHTML = `<p class="data-refusal">${escapeHtml(error.message)} Nothing was run.</p>`;
+           }
+           scroll();
+           dataAgent.busy = false; dataEl('dataSend').disabled = false; input.focus();
+       }
+
+       function initBuildWithData() {
+           dataEl('dataSignIn').addEventListener('submit', async (event) => {
+               event.preventDefault();
+               try {
+                   await dataApi('POST', '/login', { name: dataEl('dataName').value, password: dataEl('dataPassword').value });
+                   dataEl('dataPassword').value = ''; dataEl('dataSignInMsg').textContent = '';
+                   dataStart();
+               } catch (error) { dataEl('dataSignInMsg').textContent = error.message; }
+           });
+           dataEl('dataSend').addEventListener('click', dataAsk);
+           dataEl('dataInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); dataAsk(); } });
+           const clear = () => { dataAgent.session = null; dataEl('dataMessages').querySelectorAll('.message:not(:first-child)').forEach(m => m.remove()); };
+           dataEl('dataFresh').addEventListener('click', clear);
+           dataEl('dataSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); dataStart(); });
+           // Feedback and cancel, for every answer in the list.
+           dataEl('dataMessages').addEventListener('click', async (event) => {
+               const t = event.target.closest('button'); if (!t) return;
+               try {
+                   if (t.dataset.wrong) {
+                       // Ask what is wrong in the page itself: a browser dialog stops the page and cannot be styled.
+                       t.hidden = true;
+                       t.insertAdjacentHTML('afterend', `<input class="form-input" aria-label="What is wrong with it" placeholder="What is wrong with it? (optional)"><button type="button" class="btn btn-primary btn-sm" data-send-wrong="${escapeHtml(t.dataset.wrong)}">Send</button>`);
+                       t.parentElement.querySelector('input').focus();
+                   } else if (t.dataset.sendWrong) {
+                       const row = t.parentElement;
+                       await dataApi('POST', '/feedback', { run_id: t.dataset.sendWrong, note: row.querySelector('input').value });
+                       row.querySelector('input').remove(); t.remove();
+                       row.querySelector('[data-feedback]').textContent = 'Thank you. The analysts will look at it.';
+                   } else if (t.dataset.cancel) { await dataApi('DELETE', '/jobs/' + t.dataset.cancel); t.remove(); }
+               } catch (error) { const note = t.parentElement.querySelector('[data-feedback]'); if (note) note.textContent = error.message; }
+           });
        }
 
        function buildFetch(path, options = {}, runKey = '') {
