@@ -342,8 +342,10 @@ class Pipeline:
                 report.views,
                 applied,
                 dropped,
-                # The same view cards as the writer saw: the families chosen for this question.
-                tools.view_cards(index, tools.chosen_families()),
+                # EVERY view card of the user's role, not only the families the intent agent chose
+                # for the writer: the evaluator must be able to say that a view in a family the
+                # writer never saw fits the question better.
+                tools.view_cards(index),
             ),
             output_type=Judgement,
         )

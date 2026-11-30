@@ -9,7 +9,7 @@ or cost number for them.
 | Agent | File | What it does | When it runs |
 |---|---|---|---|
 | Prompt enhancer | `agents/builtin/sql-enhancer.md` | Rewrites the question as one complete, precise question. It takes over the restating of a follow-up (`sql-question.md` is removed) | Every question that the statement cache does not answer. `SQL_ENHANCER=false` turns it off |
-| Intent agent | `agents/builtin/sql-intent.md` | Picks the families (data areas) for the question. The writer and the evaluator then see only the view cards of those families, and the codes view | Only when the user's scope has more than `SQL_INTENT_MIN_VIEWS` views (default 40) and two or more families. 0 turns it off |
+| Intent agent | `agents/builtin/sql-intent.md` | Picks the families (data areas) for the question. The writer then sees only the view cards of those families, and the codes view. The evaluator still sees every card | Only when the user's scope has more than `SQL_INTENT_MIN_VIEWS` views (default 40) and two or more families. 0 turns it off |
 | Column prune agent | `agents/builtin/sql-column-pruner.md` | For a view with more than 30 columns, picks the columns the question needs. `get_view_semantics` then shows only those | When the writer asks for a wide view, once for each view in a run. `SQL_COLUMN_PRUNE=false` turns it off |
 
 Other changes:
@@ -23,7 +23,7 @@ Other changes:
 ## How they differ from QueryGPT's, and why
 
 1. **The enhancer may not add meaning.** It may fill a follow-up from the earlier questions and write loose wording in plain words. It may not add a filter, a value or a date, and it may not choose between two readings: an unclear question still goes to the one clarifying question. If its answer is empty or far longer than the question, the original question is kept.
-2. **The intent agent can only widen, never block.** A family name that is not in the index is dropped. If no known family is left, every view card is shown. The static checks and the proxy still use the whole index of the user's role, so a wrong choice gives a refusal ("view not found"), not a wrong answer.
+2. **The intent agent narrows only what the writer sees.** A family name that is not in the index is dropped. If no known family is left, every view card is shown. The static checks and the proxy still use the whole index of the user's role, so a missed family usually gives a refusal ("view not found"). It can also lead the writer to a similar view in a chosen family. For that case **the evaluator reads the cards of every view of the user's role**, not the narrowed set, so its view-choice check can name a better view in a family the writer never saw. This costs more tokens for each question in a large scope.
 3. **The column prune agent cannot hide what a statement needs to be correct.** The key columns, the default filter columns, the columns of every confirmed join, and the partner of a chosen code column are always kept. If its call fails or it picks nothing, the view is shown the plain way. The writer can still ask for a column by search words.
 4. **No example question-and-SQL pairs** are retrieved, as before. That part of QueryGPT conflicts with the zero-shot decision.
 
