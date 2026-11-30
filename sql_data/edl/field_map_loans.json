@@ -1,8 +1,18 @@
 {
  "generated": "2026-11-30",
- "status": "draft by a model: no owner answer yet, and no row is loaded from it",
+ "status": "draft by a model, with the owner's answers of 2026-11-30; no row is loaded from it",
  "evidence": "real GET answers of the demo bank for customer 146020 and one of its loans that was paid out, saved in api_samples/",
  "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
+ "owner_answers": [
+  "The loan's key is the loan id with position type 12, not the account position with type 17.",
+  "Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).",
+  "Loan contract: the account sub id is always 1.",
+  "The loan's account status is the business status.",
+  "A loan's transactions go into the movement view, with the loan's position in the account key columns and the position type built into the movement id.",
+  "BSPL code list: the key is the BSPL code.",
+  "Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.",
+  "The three views with no source: three more calls were made and found nothing; they stay empty."
+ ],
  "problems_found_by_the_check": [],
  "views": {
   "APPLICATION_DETAILS_VIEW": {
@@ -32,10 +42,10 @@
     }
    ],
    "counts": {
-    "sure": 6,
-    "likely": 3,
+    "sure": 8,
     "none": 7,
-    "guess": 2
+    "guess": 2,
+    "likely": 1
    },
    "key_columns_without_sure_or_likely_source": [],
    "questions": [
@@ -55,16 +65,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -192,9 +202,9 @@
    ],
    "code_pairs": [],
    "counts": {
-    "likely": 3,
-    "sure": 3,
-    "none": 13
+    "sure": 5,
+    "none": 13,
+    "likely": 1
    },
    "key_columns_without_sure_or_likely_source": [],
    "questions": [
@@ -207,8 +217,8 @@
     {
      "column": "BSPL_ID",
      "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplCode",
-     "confidence": "likely",
-     "note": "Key column. Real value 100007. The other number, bsplReference, goes to BSPL_CODE_REF by name; the two could be swapped.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the BSPL code is the key. The load job must test that it is unique in the list.",
      "real_data": "seen",
      "primary_key": true
     },
@@ -237,8 +247,8 @@
     {
      "column": "BSPL_CODE_REF",
      "source": "FAET0301GetBSPLLst_POSTUsingGET.bsplList[].bsplReference",
-     "confidence": "likely",
-     "note": "Real value 10064.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the BSPL reference.",
      "real_data": "seen"
     },
     {
@@ -368,10 +378,10 @@
     }
    ],
    "counts": {
-    "sure": 10,
-    "likely": 7,
+    "sure": 13,
     "none": 11,
-    "guess": 3
+    "guess": 2,
+    "likely": 5
    },
    "key_columns_without_sure_or_likely_source": [],
    "questions": [
@@ -391,16 +401,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -442,8 +452,8 @@
     {
      "column": "ACNT_STAT_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanBusinessStatus",
-     "confidence": "guess",
-     "note": "Two statuses exist: the business status (d_LoanStatus) and the workflow status (LIST status, DET loan.loanStatus). The column text fits both.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's account status is the business status.",
      "real_data": "seen"
     },
     {
@@ -605,7 +615,7 @@
   "LOAN_CONTRACT_VIEW": {
    "one_row_is": "The contract of one loan: product, amounts, dates, repayment terms and status.",
    "row_from": "LIST.loanListResponse[]",
-   "load": "not yet: a key column has no sure or likely source",
+   "load": "yes",
    "why_not": "",
    "operations": {
     "CBCETGetLoanAccountListUsingGET": {
@@ -662,14 +672,12 @@
     }
    ],
    "counts": {
-    "sure": 23,
-    "likely": 22,
+    "sure": 26,
     "none": 79,
-    "guess": 9
+    "likely": 20,
+    "guess": 8
    },
-   "key_columns_without_sure_or_likely_source": [
-    "ACCOUNT_SUB_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
     "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
     "ACCOUNT_SUB_ID is a key column with no API field and gets an invented number. Is a fixed value right, and which one?",
@@ -688,16 +696,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -731,9 +739,9 @@
     },
     {
      "column": "STATUS_VAL",
-     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanStatus",
-     "confidence": "guess",
-     "note": "Workflow status. The view has two status columns and the API has two statuses. The split could be the other way round.",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanBusinessStatus",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's account status is the business status.",
      "real_data": "seen"
     },
     {
@@ -788,9 +796,9 @@
     },
     {
      "column": "LN_STATUS_VAL",
-     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanBusinessStatus",
-     "confidence": "likely",
-     "note": "Business status of the loan.",
+     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanStatus",
+     "confidence": "guess",
+     "note": "The workflow status. The owner gave the business status to STATUS_VAL; this column is not confirmed.",
      "real_data": "seen"
     },
     {
@@ -1327,9 +1335,9 @@
     },
     {
      "column": "ACCOUNT_SUB_ID",
-     "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field.",
+     "source": "$fixed.1",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: always 1, as for accounts.",
      "real_data": null,
      "primary_key": true
     },
@@ -1621,7 +1629,7 @@
    "one_row_is": "One leg of a disbursement instruction: the debit of the loan or the credit to a beneficiary, with payment mode and beneficiary bank.",
    "row_from": "none",
    "load": "no",
-   "why_not": "No answer has disbursement instruction legs. The key columns DISB_INSTRUCTION_SEQ_NO, TXN_POS_ID and TXN_POS_TYP have no API field, and no beneficiary or payment mode field exists in any answer.",
+   "why_not": "No answer has disbursement instruction legs. The key columns DISB_INSTRUCTION_SEQ_NO, TXN_POS_ID and TXN_POS_TYP have no API field, and no beneficiary or payment mode field exists in any answer. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them.",
    "operations": {},
    "primary_key": [
     "DISB_INSTRUCTION_SEQ_NO",
@@ -1825,7 +1833,7 @@
    "one_row_is": "One disbursement transaction of one loan (the booking that paid out a tranche).",
    "row_from": "TXN.transactionListDetailsResponseArray[] : only the rows that are disbursements",
    "load": "no",
-   "why_not": "No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id.",
+   "why_not": "No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them.",
    "operations": {
     "CBCET2001CalcRNGBal_POSTUsingGET": {
      "path": "/loans/enquiry/transactionList/{loanReference}",
@@ -1980,9 +1988,9 @@
     }
    ],
    "counts": {
-    "likely": 7,
+    "likely": 5,
+    "sure": 10,
     "none": 6,
-    "sure": 8,
     "guess": 2
    },
    "key_columns_without_sure_or_likely_source": [],
@@ -2004,16 +2012,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -2163,7 +2171,7 @@
   "LOAN_HOLDER_VIEW": {
    "one_row_is": "One customer linked to one loan, for example the owner or a person with power of attorney.",
    "row_from": "DET.accountRelations[]",
-   "load": "not yet: a key column has no sure or likely source",
+   "load": "yes",
    "why_not": "",
    "operations": {
     "CRET0101FetchLoanDetailsUsingGET": {
@@ -2188,14 +2196,11 @@
     }
    ],
    "counts": {
-    "sure": 5,
-    "likely": 5,
-    "guess": 1,
+    "sure": 7,
+    "likely": 4,
     "none": 5
    },
-   "key_columns_without_sure_or_likely_source": [
-    "RLTN_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
     "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
     "RLTN_ID has no API field and gets an invented number. Could the holder's customerReference be the key instead?",
@@ -2261,25 +2266,25 @@
     },
     {
      "column": "LOAN_POS_ID",
-     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanId",
-     "confidence": "likely",
-     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "RLTN_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field. Without it the key cannot tell the holders of one loan apart.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, inside each loan, in a fixed order.",
      "real_data": null,
      "primary_key": true
     },
@@ -2323,7 +2328,7 @@
   "LOAN_INTEREST_DETAILS_VIEW": {
    "one_row_is": "One interest condition of one loan, for example the debit rate or the penal rate.",
    "row_from": "DET.interestDetails[]",
-   "load": "not yet: a key column has no sure or likely source",
+   "load": "yes",
    "why_not": "",
    "operations": {
     "CRET0101FetchLoanDetailsUsingGET": {
@@ -2359,14 +2364,11 @@
     }
    ],
    "counts": {
-    "sure": 8,
-    "likely": 6,
+    "sure": 10,
     "none": 17,
-    "guess": 1
+    "likely": 5
    },
-   "key_columns_without_sure_or_likely_source": [
-    "INTRST_CNDTN_NUM"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
     "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
     "INTRST_CNDTN_NUM has no API field and gets an invented number. Could interestCategory serve as the condition number?",
@@ -2383,17 +2385,17 @@
     },
     {
      "column": "LOAN_POS_ID",
-     "source": "CRET0101FetchLoanDetailsUsingGET.loan.loanId",
-     "confidence": "likely",
-     "note": "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -2506,8 +2508,8 @@
     {
      "column": "INTRST_CNDTN_NUM",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field. Without it the key cannot tell the interest rows of one loan apart.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, inside each loan, in a fixed order.",
      "real_data": null,
      "primary_key": true
     },
@@ -2605,18 +2607,14 @@
    ]
   },
   "LOAN_LOC_BALANCE_VIEW": {
-   "one_row_is": "The balances of one loan on one day, one column for each balance part (principal, interest, penal, charges).",
-   "row_from": "DIS",
-   "load": "not yet: a key column has no sure or likely source",
+   "one_row_is": "The balances of one loan at the time of the load",
+   "row_from": "IB.loanDetailsResponse[]",
+   "load": "yes",
    "why_not": "",
    "operations": {
-    "CRET0101FetchLoanDetailsUsingGET": {
-     "path": "/loans/details/{loanReference}",
+    "CBCETGetLoanDetailsIBUsingGET": {
+     "path": "/loans/loan/detailsIB/{loanReference}",
      "calls": "1 for each loan"
-    },
-    "CRET6827FetchLoanWriteoffDtlsUsingGET": {
-     "path": "/loans/enquiry/loanDischargeEnquiry",
-     "calls": "1 for each loan and balance type"
     },
     "CRET1401GetCRLoanLst_POSTUsingGET": {
      "path": "/loans/enquiry/loanList/{primaryBorrowerId}",
@@ -2638,42 +2636,37 @@
     }
    ],
    "counts": {
-    "sure": 2,
-    "likely": 9,
-    "none": 17,
-    "guess": 10
+    "sure": 9,
+    "none": 20,
+    "likely": 8,
+    "guess": 1
    },
-   "key_columns_without_sure_or_likely_source": [
-    "BAL_TYPE"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
-    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
-    "What is BAL_TYPE? It is a key column with no API field and gets an invented number.",
-    "DIS gives one list item for each balance part, the view wants one column for each. Can the load job turn items into columns by componentType?",
-    "Are loanEventId and sequenceId (both 0 in the demo data) the right EVNT_ID and BAL_SEQ_ID?",
-    "With an invented BAL_TYPE the key cannot tell two enquiries of the same loan apart. Is one row for each loan enough?"
+    "The view has a reporting date and a balance date, and no answer gives one. May they stay empty, or should the load job write the day of the load?",
+    "Is PRIN_BALANC_AMT the API's principalDueAmount or its principalAmount? Both are 12345 for the test loan."
    ],
    "columns": [
     {
      "column": "LOAN_REF",
      "source": "$request.loanReference",
      "confidence": "sure",
-     "note": "DIS does not give the loan reference back.",
+     "note": "",
      "real_data": null
     },
     {
      "column": "LOAN_POS_ID",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanId",
-     "confidence": "likely",
-     "note": "Same choice as in the other views: loanId, not the account position.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanIdType",
-     "confidence": "likely",
-     "note": "The type that goes with loanId (12). The spec text points to d_PosTyp but not in the fixed form, so no code list is given.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -2707,61 +2700,61 @@
     },
     {
      "column": "GROSS_LOAN_BALANCE",
-     "source": "CRET0101FetchLoanDetailsUsingGET.loanDetails.loanBalance",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].outstandingBalance",
      "confidence": "likely",
-     "note": "LIST loanBalance is the same idea but empty in the demo data.",
+     "note": "",
      "real_data": "seen"
     },
     {
      "column": "PRIN_BALANC_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 5 (Principal). The load job must pick that item. LIST principalBalance is a plain field for it but empty in the demo data.",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].principalDueAmount",
+     "confidence": "likely",
+     "note": "The answer also has principalAmount; both are 12345 for the test loan.",
      "real_data": "seen"
     },
     {
      "column": "PRIN_OVD_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 6 (ODPrincipal). The load job must pick that item. LIST principalOverdue is a plain field for it but empty in the demo data.",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].overduePrincipal",
+     "confidence": "sure",
+     "note": "",
      "real_data": "seen"
     },
     {
      "column": "INT_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].projectedInterestDueAmount",
      "confidence": "guess",
-     "note": "Only the list item where componentType = 1 (Interest). The load job must pick that item.",
+     "note": "A projected interest due amount, not clearly the interest balance.",
      "real_data": "seen"
     },
     {
      "column": "BAL_TYPE",
-     "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field and no description.",
+     "source": "$fixed.1",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: made by the load job: one row for each loan, so the balance type is 1 for every row.",
      "real_data": null,
      "primary_key": true
     },
     {
      "column": "EVNT_ID",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.loanEventId",
+     "source": "$fixed.0",
      "confidence": "likely",
-     "note": "Value 0 in the demo data.",
-     "real_data": "seen",
+     "note": "Made by the load job. The balance enquiry gave 0 for the event id of the test loan.",
+     "real_data": null,
      "primary_key": true
     },
     {
      "column": "BAL_SEQ_ID",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.writeOffDetails.sequenceId",
+     "source": "$fixed.0",
      "confidence": "likely",
-     "note": "Value 0 in the demo data.",
-     "real_data": "seen",
+     "note": "Made by the load job. The balance enquiry gave 0 for the sequence id of the test loan.",
+     "real_data": null,
      "primary_key": true
     },
     {
      "column": "INT_OVD_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 7 (ODInterest). The load job must pick that item. LIST interestOverdue is a plain field for it but empty in the demo data.",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].overdueInterest",
+     "confidence": "sure",
+     "note": "",
      "real_data": "seen"
     },
     {
@@ -2780,14 +2773,14 @@
     },
     {
      "column": "INTEREST_ACCURED",
-     "source": null,
-     "confidence": "none",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].accuredInterest",
+     "confidence": "sure",
      "note": "",
-     "real_data": null
+     "real_data": "seen"
     },
     {
      "column": "CURRENCY",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.currency",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].loanCurrency",
      "confidence": "sure",
      "note": "",
      "real_data": "seen"
@@ -2808,16 +2801,16 @@
     },
     {
      "column": "PENAL_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 4 (Penal). The load job must pick that item.",
-     "real_data": "seen"
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
     },
     {
      "column": "PENAL_OVERDUE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 8 (ODPenalInterest). The load job must pick that item.",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].overduePenal",
+     "confidence": "sure",
+     "note": "",
      "real_data": "seen"
     },
     {
@@ -2829,24 +2822,24 @@
     },
     {
      "column": "CHARGE_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 2 (Fees). The load job must pick that item.",
-     "real_data": "seen"
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
     },
     {
      "column": "CHARGE_OVERDUE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 9 (ODFees). The load job must pick that item.",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].overdueCharges",
+     "confidence": "sure",
+     "note": "",
      "real_data": "seen"
     },
     {
      "column": "INSURANCE_1_BALANCE_AMT",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceAmount",
-     "confidence": "guess",
-     "note": "Only the list item where componentType = 31 (InsuranceBal). The load job must pick that item.",
-     "real_data": "seen"
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
     },
     {
      "column": "INSURANCE_1_DUE_AMT",
@@ -2901,7 +2894,7 @@
      "column": "INSTRMNT_TYPE_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].instrumentType",
      "confidence": "likely",
-     "note": "PRODUCT_TYPE_VAL has the same label. Left out.",
+     "note": "",
      "real_data": "seen"
     },
     {
@@ -2913,16 +2906,16 @@
     },
     {
      "column": "BALANCE_DATE",
-     "source": "CRET6827FetchLoanWriteoffDtlsUsingGET.loanBalanceDetails.balanceDetails[].balanceDate",
-     "confidence": "likely",
-     "note": "Taken from the list items. It could fill REPORTING_DATE just as well.",
-     "real_data": "seen"
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
     },
     {
      "column": "TOTAL_OVERDUE",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].overDueBalance",
      "confidence": "likely",
-     "note": "Empty in the demo data. BAL overDueBalance is the same idea.",
+     "note": "Empty for the loans of the demo customer.",
      "real_data": "seen"
     }
    ]
@@ -2954,9 +2947,9 @@
     }
    ],
    "counts": {
-    "sure": 8,
+    "sure": 10,
     "guess": 3,
-    "likely": 9,
+    "likely": 7,
     "none": 43
    },
    "key_columns_without_sure_or_likely_source": [],
@@ -3000,7 +2993,7 @@
      "column": "MOVEMENT_ID",
      "source": "$invented.row_number",
      "confidence": "sure",
-     "note": "Key column. Made by the load job, as for current accounts. TXN bookingId is not used here.",
+     "note": "Owner decided 2026-11-30: made by the load job, with the position type built in, so a loan's ids never equal an account's ids.",
      "real_data": null,
      "primary_key": true
     },
@@ -3041,16 +3034,16 @@
     },
     {
      "column": "ACNT_POS_ID",
-     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Num",
-     "confidence": "likely",
-     "note": "The loan position stands in for the account position. From the loan list, joined on the loan reference. DET gives the same pair as loan.loanAccountNumber and loan.loanAccountType.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: a loan's transactions go into the movement view with the loan's position in the account key columns.",
      "real_data": "seen"
     },
     {
      "column": "ACNT_POS_TYPE_VAL",
-     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loan_Acc_Pos_Typ",
-     "confidence": "likely",
-     "note": "Real value 17 (Product); current accounts have 1.",
+     "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: position type 12 for a loan.",
      "real_data": "seen"
     },
     {
@@ -3417,7 +3410,7 @@
    "one_row_is": "One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges.",
    "row_from": "none",
    "load": "no",
-   "why_not": "It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field.",
+   "why_not": "It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them.",
    "operations": {},
    "primary_key": [
     "LOAN_POS_ID",
@@ -3631,7 +3624,7 @@
   "REPAYMENT_MASTER_VIEW": {
    "one_row_is": "One repayment made on one loan (one payment transaction).",
    "row_from": "HIST.loanrepaymentHistory[]",
-   "load": "not yet: a key column has no sure or likely source",
+   "load": "yes",
    "why_not": "",
    "operations": {
     "CRET0317FetchRepymntListUsingGET": {
@@ -3650,14 +3643,12 @@
    ],
    "code_pairs": [],
    "counts": {
-    "sure": 3,
-    "guess": 4,
-    "likely": 6,
-    "none": 22
+    "sure": 5,
+    "guess": 3,
+    "none": 22,
+    "likely": 5
    },
-   "key_columns_without_sure_or_likely_source": [
-    "EVENT_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
     "EVENT_ID is a key column with no API field. May the load job number the repayments of a loan, and is HIST transactionReference a better key?",
     "Does HIST status fill STATUS_VAL or TXN_BUSINESS_STATUS_VAL, and which code list does it use?",
@@ -3683,16 +3674,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -3706,8 +3697,8 @@
     {
      "column": "EVENT_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field. The load job numbers the repayments of a loan.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, inside each loan, in a fixed order.",
      "real_data": null,
      "primary_key": true
     },
@@ -3919,7 +3910,7 @@
   "REPAYMENT_SCHEDULE_VIEW": {
    "one_row_is": "One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid.",
    "row_from": "SCH.repaymentEvents[]",
-   "load": "not yet: a key column has no sure or likely source",
+   "load": "yes",
    "why_not": "",
    "operations": {
     "CRET1401GetCRLoanLst_POSTUsingGET": {
@@ -3945,15 +3936,12 @@
     }
    ],
    "counts": {
-    "sure": 6,
-    "likely": 10,
+    "sure": 8,
     "none": 15,
-    "guess": 3
+    "likely": 10,
+    "guess": 1
    },
-   "key_columns_without_sure_or_likely_source": [
-    "RPYMNT_ID",
-    "EVENT_ID"
-   ],
+   "key_columns_without_sure_or_likely_source": [],
    "questions": [
     "RPYMNT_ID and EVENT_ID are key columns with no API field. May the load job put the instalment number in RPYMNT_ID and 0 in EVENT_ID?",
     "An invented instalment number changes when the loan is rescheduled. Is that acceptable, or must the real repayment id come from another API?",
@@ -3972,16 +3960,16 @@
     {
      "column": "LOAN_POS_ID",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].loanId",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
     {
      "column": "LOAN_POS_TYP_VAL",
      "source": "CRET1401GetCRLoanLst_POSTUsingGET.loanListResponse[].pos_Typ",
-     "confidence": "likely",
-     "note": "The loan's position: loanId with position type 12, which the code list d_PosTyp names 'Credit Loan'. The loan list also has loan_Acc_Pos_Num with type 17 ('Product'); the schedule and disbursement answers carry the loanId. Q1: confirm.",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp).",
      "real_data": "seen",
      "primary_key": true
     },
@@ -3995,8 +3983,8 @@
     {
      "column": "RPYMNT_ID",
      "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field. The load job numbers the instalments of a loan in due date order.",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: a number made by the load job, inside each loan, in a fixed order. It is the instalment's number in the schedule, so it changes if the loan is rescheduled.",
      "real_data": null,
      "primary_key": true
     },
@@ -4142,9 +4130,9 @@
     },
     {
      "column": "EVENT_ID",
-     "source": "$invented.row_number",
-     "confidence": "guess",
-     "note": "Key column with no API field. The load job must make a value; a fixed 0 would also keep the key unique.",
+     "source": "$fixed.0",
+     "confidence": "likely",
+     "note": "Owner decided 2026-11-30: made by the load job. The schedule has no event, so it is 0 for every line.",
      "real_data": null,
      "primary_key": true
     },

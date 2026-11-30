@@ -5,7 +5,7 @@
   "MOVEMENT_ID": [
    "$invented.row_number",
    "sure",
-   "Key column. Made by the load job, as for current accounts. TXN bookingId is not used here."
+   "Owner decided 2026-11-30: made by the load job, with the position type built in, so a loan's ids never equal an account's ids."
   ],
   "ENTITY_ID": [
    "LIST.loanListResponse[].ou_Id",
@@ -18,14 +18,14 @@
    "The loan the transaction list was asked for."
   ],
   "ACNT_POS_ID": [
-   "LIST.loanListResponse[].loan_Acc_Pos_Num",
-   "likely",
-   "The loan position stands in for the account position. From the loan list, joined on the loan reference. DET gives the same pair as loan.loanAccountNumber and loan.loanAccountType."
+   "LIST.loanListResponse[].loanId",
+   "sure",
+   "Owner decided 2026-11-30: a loan's transactions go into the movement view with the loan's position in the account key columns."
   ],
   "ACNT_POS_TYPE_VAL": [
-   "LIST.loanListResponse[].loan_Acc_Pos_Typ",
-   "likely",
-   "Real value 17 (Product); current accounts have 1."
+   "LIST.loanListResponse[].pos_Typ",
+   "sure",
+   "Owner decided 2026-11-30: position type 12 for a loan."
   ],
   "ACCOUNT_INSTRUMENT_TYPE_VAL": [
    "LIST.loanListResponse[].instrumentType",

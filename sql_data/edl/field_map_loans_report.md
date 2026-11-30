@@ -6,20 +6,20 @@ A model drafted it from one real answer of each operation, for one demo customer
 
 | View | One row is | Columns | sure | likely | guess | none | Seen with a value | Can it load |
 |---|---|---|---|---|---|---|---|---|
-| `APPLICATION_DETAILS_VIEW` | The loan application behind one loan: application number, sanction date, instalment type, channel and purpose. | 18 | 6 | 3 | 2 | 7 | 9 | yes |
-| `BSPL_CODE_VIEW` | One balance sheet or profit and loss code of the bank, in one entity. | 19 | 3 | 3 | 0 | 13 | 6 | yes |
-| `LOAN_ACCOUNT_VIEW` | One loan account of a customer, with its status, rates and main dates. | 31 | 10 | 7 | 3 | 11 | 17 | yes |
-| `LOAN_CONTRACT_VIEW` | The contract of one loan: product, amounts, dates, repayment terms and status. | 133 | 23 | 22 | 9 | 79 | 41 | not yet: a key column has no sure or likely source |
-| `LOAN_DISBURSEMENT_LIST_DETAILS_VIEW` | One leg of a disbursement instruction: the debit of the loan or the credit to a beneficiary, with payment mode and beneficiary bank. | 25 | 0 | 0 | 0 | 25 | 0 | no: No answer has disbursement instruction legs. The key columns DISB_INSTRUCTION_SEQ_NO, TXN_POS_ID and TXN_POS_TYP have no API field, and no beneficiary or payment mode field exists in any answer. |
-| `LOAN_DISBURSEMENT_LIST_VIEW` | One disbursement transaction of one loan (the booking that paid out a tranche). | 13 | 1 | 1 | 5 | 6 | 6 | no: No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id. |
-| `LOAN_DISBURSEMENT_SCHEDULE_VIEW` | One planned disbursement (tranche) of one loan, with its dates, status and amounts. | 23 | 8 | 7 | 2 | 6 | 14 | yes |
-| `LOAN_HOLDER_VIEW` | One customer linked to one loan, for example the owner or a person with power of attorney. | 16 | 5 | 5 | 1 | 5 | 8 | not yet: a key column has no sure or likely source |
-| `LOAN_INTEREST_DETAILS_VIEW` | One interest condition of one loan, for example the debit rate or the penal rate. | 32 | 8 | 6 | 1 | 17 | 10 | not yet: a key column has no sure or likely source |
-| `LOAN_LOC_BALANCE_VIEW` | The balances of one loan on one day, one column for each balance part (principal, interest, penal, charges). | 38 | 2 | 9 | 10 | 17 | 18 | not yet: a key column has no sure or likely source |
-| `MOVEMENT_VIEW` | One posting (transaction) on one loan account. | 63 | 8 | 9 | 3 | 43 | 17 | yes |
-| `REPAYMENT_DETAILS_VIEW` | One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges. | 26 | 0 | 0 | 0 | 26 | 0 | no: It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field. |
-| `REPAYMENT_MASTER_VIEW` | One repayment made on one loan (one payment transaction). | 35 | 3 | 6 | 4 | 22 | 11 | not yet: a key column has no sure or likely source |
-| `REPAYMENT_SCHEDULE_VIEW` | One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid. | 34 | 6 | 10 | 3 | 15 | 10 | not yet: a key column has no sure or likely source |
+| `APPLICATION_DETAILS_VIEW` | The loan application behind one loan: application number, sanction date, instalment type, channel and purpose. | 18 | 8 | 1 | 2 | 7 | 9 | yes |
+| `BSPL_CODE_VIEW` | One balance sheet or profit and loss code of the bank, in one entity. | 19 | 5 | 1 | 0 | 13 | 6 | yes |
+| `LOAN_ACCOUNT_VIEW` | One loan account of a customer, with its status, rates and main dates. | 31 | 13 | 5 | 2 | 11 | 17 | yes |
+| `LOAN_CONTRACT_VIEW` | The contract of one loan: product, amounts, dates, repayment terms and status. | 133 | 26 | 20 | 8 | 79 | 41 | yes |
+| `LOAN_DISBURSEMENT_LIST_DETAILS_VIEW` | One leg of a disbursement instruction: the debit of the loan or the credit to a beneficiary, with payment mode and beneficiary bank. | 25 | 0 | 0 | 0 | 25 | 0 | no: No answer has disbursement instruction legs. The key columns DISB_INSTRUCTION_SEQ_NO, TXN_POS_ID and TXN_POS_TYP have no API field, and no beneficiary or payment mode field exists in any answer. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them. |
+| `LOAN_DISBURSEMENT_LIST_VIEW` | One disbursement transaction of one loan (the booking that paid out a tranche). | 13 | 1 | 1 | 5 | 6 | 6 | no: No answer lists disbursement transactions. The loan transaction list could give them, but its rows already go to MOVEMENT_VIEW, the rule to pick the disbursement rows is not known, and the key rests on a guess. The DISB rows belong to LOAN_DISBURSEMENT_SCHEDULE_VIEW and have no transaction id. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them. |
+| `LOAN_DISBURSEMENT_SCHEDULE_VIEW` | One planned disbursement (tranche) of one loan, with its dates, status and amounts. | 23 | 10 | 5 | 2 | 6 | 14 | yes |
+| `LOAN_HOLDER_VIEW` | One customer linked to one loan, for example the owner or a person with power of attorney. | 16 | 7 | 4 | 0 | 5 | 8 | yes |
+| `LOAN_INTEREST_DETAILS_VIEW` | One interest condition of one loan, for example the debit rate or the penal rate. | 32 | 10 | 5 | 0 | 17 | 10 | yes |
+| `LOAN_LOC_BALANCE_VIEW` | The balances of one loan at the time of the load | 38 | 9 | 8 | 1 | 20 | 13 | yes |
+| `MOVEMENT_VIEW` | One posting (transaction) on one loan account. | 63 | 10 | 7 | 3 | 43 | 17 | yes |
+| `REPAYMENT_DETAILS_VIEW` | One repayment transaction applied to one instalment: how much of the payment went to principal, interest, penal interest, insurance and charges. | 26 | 0 | 0 | 0 | 26 | 0 | no: It would take the same SCH rows as REPAYMENT_SCHEDULE_VIEW, which fits them better. The columns that make this view different (transaction pos number and type, transaction date, value date, description) have no field in SCH, and the key columns EVENT_ID and RPYMNT_ID have no API field. Three more calls were made for a paid-out loan (the mini statement, the loan details for internet banking, the post-dated cheque list by loan id): none holds these rows. The spec has no other read operation for them. |
+| `REPAYMENT_MASTER_VIEW` | One repayment made on one loan (one payment transaction). | 35 | 5 | 5 | 3 | 22 | 11 | yes |
+| `REPAYMENT_SCHEDULE_VIEW` | One instalment of the repayment schedule of one loan: due date, amounts due and amounts paid. | 34 | 8 | 10 | 1 | 15 | 10 | yes |
 
 ## Calls
 
@@ -31,9 +31,21 @@ A model drafted it from one real answer of each operation, for one demo customer
 - `CRET0317FetchRepymntListUsingGET` (`/loans/repaymentHistory`): 1 for each loan
 - `CRET0601GtDsbrsmntSchdlLst_GETUsingGET` (`/loans/disbursement/view/{loanAccountNumber}`): 1 for each loan
 - `CRET6827FetchLoanWriteoffDtlsUsingGET` (`/loans/enquiry/loanDischargeEnquiry`): 1 for each loan and balance type
+- `CBCETGetLoanDetailsIBUsingGET` (`/loans/loan/detailsIB/{loanReference}`): 1 for each loan
 - `FAET0301GetBSPLLst_POSTUsingGET` (`/financialAccounting/bsplList`): 7 in all (138 codes)
 
-## Questions for the owner
+## The owner's answers (2026-11-30)
+
+- The loan's key is the loan id with position type 12, not the account position with type 17.
+- Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).
+- Loan contract: the account sub id is always 1.
+- The loan's account status is the business status.
+- A loan's transactions go into the movement view, with the loan's position in the account key columns and the position type built into the movement id.
+- BSPL code list: the key is the BSPL code.
+- Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.
+- The three views with no source: three more calls were made and found nothing; they stay empty.
+
+## Questions still open (most ask if a column with no source may stay empty)
 
 ### `APPLICATION_DETAILS_VIEW`
 
@@ -98,11 +110,8 @@ A model drafted it from one real answer of each operation, for one demo customer
 
 ### `LOAN_LOC_BALANCE_VIEW`
 
-- Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?
-- What is BAL_TYPE? It is a key column with no API field and gets an invented number.
-- DIS gives one list item for each balance part, the view wants one column for each. Can the load job turn items into columns by componentType?
-- Are loanEventId and sequenceId (both 0 in the demo data) the right EVNT_ID and BAL_SEQ_ID?
-- With an invented BAL_TYPE the key cannot tell two enquiries of the same loan apart. Is one row for each loan enough?
+- The view has a reporting date and a balance date, and no answer gives one. May they stay empty, or should the load job write the day of the load?
+- Is PRIN_BALANC_AMT the API's principalDueAmount or its principalAmount? Both are 12345 for the test loan.
 
 ### `MOVEMENT_VIEW`
 

@@ -1,111 +1,111 @@
 {
-  "one_row_is": "One loan account of a customer, with its status, rates and main dates.",
-  "row_from": "LIST.loanListResponse[]",
-  "columns": {
-    "LOAN_REF": [
-      "LIST.loanListResponse[].loanReference",
-      "sure",
-      ""
-    ],
-    "LOAN_POS_ID": [
-      "LIST.loanListResponse[].loanId",
-      "likely",
-      "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair."
-    ],
-    "LOAN_POS_TYP_VAL": [
-      "LIST.loanListResponse[].pos_Typ",
-      "likely",
-      "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num."
-    ],
-    "PARTY_ID": [
-      "LIST.loanListResponse[].primaryBorrowerId",
-      "sure",
-      ""
-    ],
-    "PARTY_NAME": [
-      "DET.accountRelations[].relationName",
-      "guess",
-      "A list of holders. Take the item where customerReference equals primaryBorrowerId."
-    ],
-    "PRODUCT_ID": [
-      "DET.loan.productId",
-      "sure",
-      "LIST prdct holds the same value."
-    ],
-    "BRANCH_CODE": [
-      "DET.loan.branchId",
-      "sure",
-      "LIST mu_Id holds the same value."
-    ],
-    "ACNT_STAT_VAL": [
-      "LIST.loanListResponse[].loanBusinessStatus",
-      "guess",
-      "Two statuses exist: the business status (d_LoanStatus) and the workflow status (LIST status, DET loan.loanStatus). The column text fits both."
-    ],
-    "NET_DEBIT_RATE": [
-      "LIST.loanListResponse[].out_Dr_Intrst_Rt",
-      "likely",
-      "The spec text is only the field name. BAL interestRate says net debit rate but BAL lists active loans only."
-    ],
-    "NEXT_DUE_DT": [
-      "DET.loanDetails.nextDueDate",
-      "likely",
-      "Empty in the demo data."
-    ],
-    "OVERDUE_STAT_VAL": [
-      "LIST.loanListResponse[].loanOverdueStatus",
-      "sure",
-      ""
-    ],
-    "TOTAL_DISBURSED_AMT": [
-      "LIST.loanListResponse[].tot_Disb_Amt",
-      "sure",
-      ""
-    ],
-    "TOTAL_UNDRAWN_AMT": [
-      "DET.loanDetails.toBeDisbursedAmount",
-      "likely",
-      "LIST availableLimit is another candidate."
-    ],
-    "EIR1_RATE": [
-      "DET.loanRateDetails.currentEir",
-      "likely",
-      "Empty in the demo data."
-    ],
-    "ACCOUNT_OPENING_DATE": [
-      "DET.loan.loanStartDate",
-      "guess",
-      "The loan start date may differ from the day the account was opened."
-    ],
-    "MATURITY_DATE": [
-      "DET.loan.loanMaturityDate",
-      "sure",
-      "LIST loan_End_Date is the same idea."
-    ],
-    "CURRENCY": [
-      "LIST.loanListResponse[].loanCurrency",
-      "sure",
-      ""
-    ],
-    "ACCOUNT_NAME": [
-      "LIST.loanListResponse[].loanName",
-      "sure",
-      ""
-    ],
-    "SANCTION_DATE": [
-      "DET.loanExtendedDetails.sanctionedDate",
-      "sure",
-      "LIST snctnd_Dt is the same idea."
-    ]
-  },
-  "code_lists": {
-    "ACNT_STAT_CODE": "d_LoanStatus"
-  },
-  "questions": [
-    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
-    "Is ACNT_STAT_VAL the business status (loanBusinessStatus) or the workflow status (status)?",
-    "The row comes from LIST and some columns from DET. Will the load job call DET once for each loan?",
-    "EIR2_RATE, the EIR dates, NET_PENAL_RATE, REPAY_DAY, CLOSED_DATE and CUST_DECEASED have no API field. Can they stay empty?"
+ "one_row_is": "One loan account of a customer, with its status, rates and main dates.",
+ "row_from": "LIST.loanListResponse[]",
+ "columns": {
+  "LOAN_REF": [
+   "LIST.loanListResponse[].loanReference",
+   "sure",
+   ""
   ],
-  "load": "yes"
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "PARTY_ID": [
+   "LIST.loanListResponse[].primaryBorrowerId",
+   "sure",
+   ""
+  ],
+  "PARTY_NAME": [
+   "DET.accountRelations[].relationName",
+   "guess",
+   "A list of holders. Take the item where customerReference equals primaryBorrowerId."
+  ],
+  "PRODUCT_ID": [
+   "DET.loan.productId",
+   "sure",
+   "LIST prdct holds the same value."
+  ],
+  "BRANCH_CODE": [
+   "DET.loan.branchId",
+   "sure",
+   "LIST mu_Id holds the same value."
+  ],
+  "ACNT_STAT_VAL": [
+   "LIST.loanListResponse[].loanBusinessStatus",
+   "sure",
+   "Owner decided 2026-11-30: the loan's account status is the business status."
+  ],
+  "NET_DEBIT_RATE": [
+   "LIST.loanListResponse[].out_Dr_Intrst_Rt",
+   "likely",
+   "The spec text is only the field name. BAL interestRate says net debit rate but BAL lists active loans only."
+  ],
+  "NEXT_DUE_DT": [
+   "DET.loanDetails.nextDueDate",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "OVERDUE_STAT_VAL": [
+   "LIST.loanListResponse[].loanOverdueStatus",
+   "sure",
+   ""
+  ],
+  "TOTAL_DISBURSED_AMT": [
+   "LIST.loanListResponse[].tot_Disb_Amt",
+   "sure",
+   ""
+  ],
+  "TOTAL_UNDRAWN_AMT": [
+   "DET.loanDetails.toBeDisbursedAmount",
+   "likely",
+   "LIST availableLimit is another candidate."
+  ],
+  "EIR1_RATE": [
+   "DET.loanRateDetails.currentEir",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "ACCOUNT_OPENING_DATE": [
+   "DET.loan.loanStartDate",
+   "guess",
+   "The loan start date may differ from the day the account was opened."
+  ],
+  "MATURITY_DATE": [
+   "DET.loan.loanMaturityDate",
+   "sure",
+   "LIST loan_End_Date is the same idea."
+  ],
+  "CURRENCY": [
+   "LIST.loanListResponse[].loanCurrency",
+   "sure",
+   ""
+  ],
+  "ACCOUNT_NAME": [
+   "LIST.loanListResponse[].loanName",
+   "sure",
+   ""
+  ],
+  "SANCTION_DATE": [
+   "DET.loanExtendedDetails.sanctionedDate",
+   "sure",
+   "LIST snctnd_Dt is the same idea."
+  ]
+ },
+ "code_lists": {
+  "ACNT_STAT_CODE": "d_LoanStatus"
+ },
+ "questions": [
+  "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+  "Is ACNT_STAT_VAL the business status (loanBusinessStatus) or the workflow status (status)?",
+  "The row comes from LIST and some columns from DET. Will the load job call DET once for each loan?",
+  "EIR2_RATE, the EIR dates, NET_PENAL_RATE, REPAY_DAY, CLOSED_DATE and CUST_DECEASED have no API field. Can they stay empty?"
+ ],
+ "load": "yes"
 }

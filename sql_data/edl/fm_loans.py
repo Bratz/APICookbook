@@ -10,6 +10,7 @@ field_map.json: source "<operationId>.<json path>", confidence sure / likely / g
 real_data seen / null / missing. Sources that are not API fields:
   $request.<name>       a parameter of the call (the loan reference, the customer id)
   $invented.row_number  a number the load job makes, because the bank gives no id (a key column)
+  $fixed.<n>            the same number for every row (a key column that the bank does not give)
 """
 import json
 import sys
@@ -33,9 +34,20 @@ OPS = {
     "HIST": ("/loans/repaymentHistory", "probe2_repayment_history", "1 for each loan"),
     "DISB": ("/loans/disbursement/view/{loanAccountNumber}", "probe2_disbursement", "1 for each loan"),
     "DIS": ("/loans/enquiry/loanDischargeEnquiry", "probe2_discharge_principal", "1 for each loan and balance type"),
+    "IB": ("/loans/loan/detailsIB/{loanReference}", "probe3_details_ib", "1 for each loan"),
     "BSPL": ("/financialAccounting/bsplList", "probe2_fa_bspl_all", "7 in all (138 codes)"),
 }
 LEVELS = ("sure", "likely", "guess")
+ANSWERS = [
+    "The loan's key is the loan id with position type 12, not the account position with type 17.",
+    "Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).",
+    "Loan contract: the account sub id is always 1.",
+    "The loan's account status is the business status.",
+    "A loan's transactions go into the movement view, with the loan's position in the account key columns and the position type built into the movement id.",
+    "BSPL code list: the key is the BSPL code.",
+    "Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.",
+    "The three views with no source: three more calls were made and found nothing; they stay empty.",
+]
 
 
 def op_id(alias: str) -> str:
@@ -116,10 +128,10 @@ def build() -> dict:
             "questions": draft.get("questions", []),
             "columns": columns,
         }
-    return {"generated": "2026-11-30", "status": "draft by a model: no owner answer yet, and no row is loaded from it",
+    return {"generated": "2026-11-30", "status": "draft by a model, with the owner's answers of 2026-11-30; no row is loaded from it",
             "evidence": "real GET answers of the demo bank for customer 146020 and one of its loans that was paid out, saved in api_samples/",
             "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
-            "problems_found_by_the_check": problems, "views": views}
+            "owner_answers": ANSWERS, "problems_found_by_the_check": problems, "views": views}
 
 
 def report(data: dict) -> str:
@@ -133,7 +145,8 @@ def report(data: dict) -> str:
         can = view["load"] + (f": {view['why_not']}" if view["load"] == "no" and view["why_not"] else "")
         lines.append(f"| `{name}` | {view['one_row_is']} | {len(view['columns'])} | {counts.get('sure', 0)} | {counts.get('likely', 0)} | {counts.get('guess', 0)} | {counts.get('none', 0)} | {seen} | {can} |")
     lines += ["", "## Calls", ""] + [f"- `{op_id(a)}` (`{p}`): {calls}" for a, (p, _, calls) in OPS.items()]
-    lines += ["", "## Questions for the owner", ""]
+    lines += ["", "## The owner's answers (2026-11-30)", ""] + [f"- {a}" for a in data["owner_answers"]]
+    lines += ["", "## Questions still open (most ask if a column with no source may stay empty)", ""]
     for name, view in data["views"].items():
         if view["questions"]:
             lines += [f"### `{name}`", ""] + [f"- {q}" for q in view["questions"]] + [""]

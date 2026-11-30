@@ -1,66 +1,66 @@
 {
-  "one_row_is": "One customer linked to one loan, for example the owner or a person with power of attorney.",
-  "row_from": "DET.accountRelations[]",
-  "columns": {
-    "LOAN_REF": [
-      "DET.loan.loanReference",
-      "sure",
-      ""
-    ],
-    "LOAN_POS_ID": [
-      "DET.loan.loanId",
-      "likely",
-      "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair."
-    ],
-    "LOAN_POS_TYP_VAL": [
-      "LIST.loanListResponse[].pos_Typ",
-      "likely",
-      "DET has no type for loanId, so the type comes from the LIST row with the same loanReference. Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num."
-    ],
-    "RLTN_ID": [
-      "$invented.row_number",
-      "guess",
-      "Key column with no API field. Without it the key cannot tell the holders of one loan apart."
-    ],
-    "PARTY_ID": [
-      "DET.accountRelations[].customerReference",
-      "likely",
-      "primaryBorrowerId is in the same item with the same value in the demo data."
-    ],
-    "PARTY_NAME": [
-      "DET.accountRelations[].relationName",
-      "sure",
-      ""
-    ],
-    "RLTN_TYPE_VAL": [
-      "DET.accountRelations[].relationType",
-      "sure",
-      ""
-    ],
-    "HLDING_PERCENT": [
-      "DET.accountRelations[].holdingPercentage",
-      "sure",
-      ""
-    ],
-    "RLTN_VALID_FROM": [
-      "DET.accountRelations[].validFrom",
-      "sure",
-      ""
-    ],
-    "RLTN_VALID_TILL": [
-      "DET.accountRelations[].validTill",
-      "likely",
-      "Empty in the demo data."
-    ]
-  },
-  "code_lists": {
-    "RLTN_TYPE_CODE": "d_BPReln"
-  },
-  "questions": [
-    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
-    "RLTN_ID has no API field and gets an invented number. Could the holder's customerReference be the key instead?",
-    "In a holder row, which is PARTY_ID and which is RELATED_PARTY_ID: customerReference or primaryBorrowerId?",
-    "STATUS_VAL, OWNERSHIP and HOLDING_AMOUNT have no API field. Can they stay empty?"
+ "one_row_is": "One customer linked to one loan, for example the owner or a person with power of attorney.",
+ "row_from": "DET.accountRelations[]",
+ "columns": {
+  "LOAN_REF": [
+   "DET.loan.loanReference",
+   "sure",
+   ""
   ],
-  "load": "yes"
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "RLTN_ID": [
+   "$invented.row_number",
+   "likely",
+   "Owner decided 2026-11-30: a number made by the load job, inside each loan, in a fixed order."
+  ],
+  "PARTY_ID": [
+   "DET.accountRelations[].customerReference",
+   "likely",
+   "primaryBorrowerId is in the same item with the same value in the demo data."
+  ],
+  "PARTY_NAME": [
+   "DET.accountRelations[].relationName",
+   "sure",
+   ""
+  ],
+  "RLTN_TYPE_VAL": [
+   "DET.accountRelations[].relationType",
+   "sure",
+   ""
+  ],
+  "HLDING_PERCENT": [
+   "DET.accountRelations[].holdingPercentage",
+   "sure",
+   ""
+  ],
+  "RLTN_VALID_FROM": [
+   "DET.accountRelations[].validFrom",
+   "sure",
+   ""
+  ],
+  "RLTN_VALID_TILL": [
+   "DET.accountRelations[].validTill",
+   "likely",
+   "Empty in the demo data."
+  ]
+ },
+ "code_lists": {
+  "RLTN_TYPE_CODE": "d_BPReln"
+ },
+ "questions": [
+  "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+  "RLTN_ID has no API field and gets an invented number. Could the holder's customerReference be the key instead?",
+  "In a holder row, which is PARTY_ID and which is RELATED_PARTY_ID: customerReference or primaryBorrowerId?",
+  "STATUS_VAL, OWNERSHIP and HOLDING_AMOUNT have no API field. Can they stay empty?"
+ ],
+ "load": "yes"
 }

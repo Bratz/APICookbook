@@ -1,262 +1,262 @@
 {
-  "one_row_is": "The contract of one loan: product, amounts, dates, repayment terms and status.",
-  "row_from": "LIST.loanListResponse[]",
-  "columns": {
-    "LOAN_REF": [
-      "LIST.loanListResponse[].loanReference",
-      "sure",
-      ""
-    ],
-    "LOAN_POS_ID": [
-      "LIST.loanListResponse[].loanId",
-      "likely",
-      "LIST has two positions: loanId with pos_Typ (12) and loan_Acc_Pos_Num with loan_Acc_Pos_Typ (17). Chose loanId, because DISB, DIS, SCH and TXN all key a loan by loanId, and LOAN_CONTRACT_VIEW has separate ACNT_POS columns for the other pair."
-    ],
-    "LOAN_POS_TYP_VAL": [
-      "LIST.loanListResponse[].pos_Typ",
-      "likely",
-      "Chose pos_Typ (12), the type that goes with loanId. loan_Acc_Pos_Typ (17) goes with loan_Acc_Pos_Num."
-    ],
-    "ACNT_POS_ID": [
-      "LIST.loanListResponse[].loan_Acc_Pos_Num",
-      "likely",
-      "The account position. DET loan.loanAccountNumber is the same field."
-    ],
-    "ACNT_POS_TYPE": [
-      "LIST.loanListResponse[].loan_Acc_Pos_Typ",
-      "likely",
-      "The type of the account position (17 = Product). DET loan.loanAccountType is the same field."
-    ],
-    "ACNT_POS_TYP_VAL": [
-      "LIST.loanListResponse[].loan_Acc_Pos_Typ",
-      "likely",
-      "Same source as ACNT_POS_TYPE."
-    ],
-    "ACCOUNT_SUB_ID": [
-      "$invented.row_number",
-      "guess",
-      "Key column with no API field."
-    ],
-    "PRODUCT_ID": [
-      "DET.loan.productId",
-      "sure",
-      "LIST prdct holds the same value."
-    ],
-    "PRODUCT_NAME": [
-      "LIST.loanListResponse[].productName",
-      "sure",
-      ""
-    ],
-    "ACCOUNT_REF": [
-      "DET.loanDetails.acntReference",
-      "likely",
-      "Looks like customer id plus account position."
-    ],
-    "PARTY_ID": [
-      "LIST.loanListResponse[].primaryBorrowerId",
-      "sure",
-      ""
-    ],
-    "ACCOUNT_NAME": [
-      "LIST.loanListResponse[].loanName",
-      "sure",
-      ""
-    ],
-    "STATUS_VAL": [
-      "DET.loan.loanStatus",
-      "guess",
-      "Workflow status. The view has two status columns and the API has two statuses. The split could be the other way round."
-    ],
-    "LN_STATUS_VAL": [
-      "DET.loan.loanBusinessStatus",
-      "likely",
-      "Business status of the loan."
-    ],
-    "BRANCH_CODE": [
-      "DET.loan.branchId",
-      "sure",
-      ""
-    ],
-    "BRANCH_NAME": [
-      "BAL.loanAccountList[].branchName",
-      "likely",
-      "From the BAL row with the same loanReference. BAL lists active loans only."
-    ],
-    "SNCTION_DATE": [
-      "DET.loanExtendedDetails.sanctionedDate",
-      "sure",
-      ""
-    ],
-    "NXT_INT_CAP_DATE": [
-      "DET.loanDetails.nextInterestCapitalizationDate",
-      "likely",
-      "The name says next but the spec text says last date of interest application."
-    ],
-    "ORGL_EFF_INT_RT_OR_APPL_PRD_RT": [
-      "DET.loanRateDetails.originalEir",
-      "sure",
-      "Empty in the demo data."
-    ],
-    "CURNT_EFF_INT_RT_OR_APPL_PRD_RT": [
-      "DET.loanRateDetails.currentEir",
-      "sure",
-      "Empty in the demo data."
-    ],
-    "APLCTN_NUM": [
-      "LIST.loanListResponse[].aplctn_Id",
-      "sure",
-      "DET loanDetails.applicationId is the same field."
-    ],
-    "TENOR_UNIT_VAL": [
-      "DET.loan.loanTenureUnit",
-      "guess",
-      "The name says unit but the spec text says tenure value (12). Three other tenure fields exist in DET."
-    ],
-    "LOAN_TNR_PRD_FREQ_VAL": [
-      "DET.loanExtendedDetails.loanTenurePeriodFrequency",
-      "guess",
-      "DET loanDetails.loanTenureFrequency could fill it too (4 = month against 8 = year here)."
-    ],
-    "START_DATE": [
-      "DET.loan.loanStartDate",
-      "sure",
-      ""
-    ],
-    "REPAY_TYPE_VAL": [
-      "DET.loan.installmentType",
-      "likely",
-      "1 = EMI fits the column text. LIST installmentType is the same field."
-    ],
-    "REP_TYPE_VAL": [
-      "LIST.loanListResponse[].rpymnt_Type",
-      "guess",
-      "The spec text is only the field name. It could also be the instalment type again."
-    ],
-    "REP_FRQ_VAL": [
-      "LIST.loanListResponse[].installmentFreq",
-      "sure",
-      "PRINC_REPAY_FREQ_VAL may want the same field. Left out."
-    ],
-    "PORTFOLIO_NUM": [
-      "DET.loanExtendedDetails.portfolioId",
-      "likely",
-      "Empty in the demo data."
-    ],
-    "ENTITY_ID": [
-      "LIST.loanListResponse[].ou_Id",
-      "sure",
-      ""
-    ],
-    "MORATORIUM_TYPE_VAL": [
-      "DET.loan.moratoriumType",
-      "guess",
-      "The spec text says holiday type but names the code list of time units (d_FreqUnit). It may be the moratorium unit, MRTRM_PRD_FREQ_VAL. Empty in the demo data."
-    ],
-    "MORATORIUM_REQUIRED": [
-      "DET.loan.moratorium",
-      "likely",
-      "Empty in the demo data, so the yes or no form is not known."
-    ],
-    "LOAN_VARIANT_VAL": [
-      "LIST.loanListResponse[].loanTyp",
-      "likely",
-      "The spec text says loan variant. LOAN_OPERATION_TYPE_VAL (loan type) may want the same field. Left out."
-    ],
-    "LOAN_PURPOSE_VAL": [
-      "LIST.loanListResponse[].purpose",
-      "sure",
-      ""
-    ],
-    "LOAN_LIMIT_ID": [
-      "DET.loan.limitId",
-      "likely",
-      "Empty in the demo data. LIMIT_NO and CUST_LMT_REF may want the same field. Left out."
-    ],
-    "AVAILABLE_PARENT_LMT_BALANCE": [
-      "LIST.loanListResponse[].availableLimit",
-      "guess",
-      "The spec text does not say which limit."
-    ],
-    "LOAN_INSTRMNT_TYPE_VAL": [
-      "LIST.loanListResponse[].instrumentType",
-      "sure",
-      ""
-    ],
-    "LOAN_FACILITY_KEYWORD_VAL": [
-      "LIST.loanListResponse[].facility_Keyword",
-      "sure",
-      ""
-    ],
-    "CREDIT_STRT_DT": [
-      "DET.loanExtendedDetails.startDateOfCreditPeriod",
-      "sure",
-      ""
-    ],
-    "SANCTION_AUTHORITY_VAL": [
-      "DET.loanExtendedDetails.sanctionedAuthority",
-      "sure",
-      ""
-    ],
-    "SANCTIONED_BY": [
-      "DET.loan.sanctionedBy",
-      "sure",
-      ""
-    ],
-    "APPROVED_BY": [
-      "DET.loan.sanctionedBy",
-      "guess",
-      "Only if approved and sanctioned mean the same here."
-    ],
-    "LOAN_CURCODE": [
-      "LIST.loanListResponse[].loanCurrency",
-      "sure",
-      ""
-    ],
-    "LOAN_AMOUNT_APPROVED": [
-      "DET.loan.approvedAmount",
-      "sure",
-      "LIST approvedLoanAmt is the same idea."
-    ],
-    "INIT_TOTAL_INSTALMENT_NUM": [
-      "LIST.loanListResponse[].total_instalmnts",
-      "likely",
-      "The spec text of this field is wrong (CUST_NM2), the name and the value 12 fit."
-    ],
-    "INIT_PRINC_REPAY_START_DT": [
-      "DET.loan.emiStartDate",
-      "guess",
-      "The repayment start date. It could fill INIT_INTRST_REPAY_START_DT just as well."
-    ],
-    "DEBIT_RATE_TYPE_VAL": [
-      "LIST.loanListResponse[].out_Intrst_Rt_Typ",
-      "likely",
-      "The spec text is only the field name."
-    ],
-    "MATURITY_DATE": [
-      "DET.loan.loanMaturityDate",
-      "sure",
-      ""
-    ],
-    "NEXT_INSTALLMENT_AMOUNT": [
-      "LIST.loanListResponse[].loanEmi",
-      "sure",
-      ""
-    ]
-  },
-  "code_lists": {
-    "STATUS_CODE": "d_WorkflowStatus",
-    "LN_STATUS_CODE": "d_LoanStatus",
-    "REP_FRQ_CODE": "d_IntrApplFreq",
-    "MORATORIUM_TYPE_CODE": "d_FreqUnit",
-    "LOAN_VARIANT_CODE": "d_LoanType",
-    "LOAN_INSTRMNT_TYPE_CODE": "d_InstrTyp"
-  },
-  "questions": [
-    "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
-    "ACCOUNT_SUB_ID is a key column with no API field and gets an invented number. Is a fixed value right, and which one?",
-    "Which status is STATUS_VAL and which is LN_STATUS_VAL: workflow status (loanStatus) or business status (loanBusinessStatus)?",
-    "DET has four tenure fields (12, 4, 1, 8). Which fill TENOR_UNIT_VAL and LOAN_TNR_PRD_FREQ_VAL?",
-    "Is DET loan.moratoriumType the moratorium type or the moratorium time unit?"
+ "one_row_is": "The contract of one loan: product, amounts, dates, repayment terms and status.",
+ "row_from": "LIST.loanListResponse[]",
+ "columns": {
+  "LOAN_REF": [
+   "LIST.loanListResponse[].loanReference",
+   "sure",
+   ""
   ],
-  "load": "yes"
+  "LOAN_POS_ID": [
+   "LIST.loanListResponse[].loanId",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "LOAN_POS_TYP_VAL": [
+   "LIST.loanListResponse[].pos_Typ",
+   "sure",
+   "Owner decided 2026-11-30: the loan's key is the loan id with position type 12 ('Credit Loan' in the code list d_PosTyp)."
+  ],
+  "ACNT_POS_ID": [
+   "LIST.loanListResponse[].loan_Acc_Pos_Num",
+   "likely",
+   "The account position. DET loan.loanAccountNumber is the same field."
+  ],
+  "ACNT_POS_TYPE": [
+   "LIST.loanListResponse[].loan_Acc_Pos_Typ",
+   "likely",
+   "The type of the account position (17 = Product). DET loan.loanAccountType is the same field."
+  ],
+  "ACNT_POS_TYP_VAL": [
+   "LIST.loanListResponse[].loan_Acc_Pos_Typ",
+   "likely",
+   "Same source as ACNT_POS_TYPE."
+  ],
+  "ACCOUNT_SUB_ID": [
+   "$fixed.1",
+   "likely",
+   "Owner decided 2026-11-30: always 1, as for accounts."
+  ],
+  "PRODUCT_ID": [
+   "DET.loan.productId",
+   "sure",
+   "LIST prdct holds the same value."
+  ],
+  "PRODUCT_NAME": [
+   "LIST.loanListResponse[].productName",
+   "sure",
+   ""
+  ],
+  "ACCOUNT_REF": [
+   "DET.loanDetails.acntReference",
+   "likely",
+   "Looks like customer id plus account position."
+  ],
+  "PARTY_ID": [
+   "LIST.loanListResponse[].primaryBorrowerId",
+   "sure",
+   ""
+  ],
+  "ACCOUNT_NAME": [
+   "LIST.loanListResponse[].loanName",
+   "sure",
+   ""
+  ],
+  "STATUS_VAL": [
+   "DET.loan.loanBusinessStatus",
+   "sure",
+   "Owner decided 2026-11-30: the loan's account status is the business status."
+  ],
+  "LN_STATUS_VAL": [
+   "DET.loan.loanStatus",
+   "guess",
+   "The workflow status. The owner gave the business status to STATUS_VAL; this column is not confirmed."
+  ],
+  "BRANCH_CODE": [
+   "DET.loan.branchId",
+   "sure",
+   ""
+  ],
+  "BRANCH_NAME": [
+   "BAL.loanAccountList[].branchName",
+   "likely",
+   "From the BAL row with the same loanReference. BAL lists active loans only."
+  ],
+  "SNCTION_DATE": [
+   "DET.loanExtendedDetails.sanctionedDate",
+   "sure",
+   ""
+  ],
+  "NXT_INT_CAP_DATE": [
+   "DET.loanDetails.nextInterestCapitalizationDate",
+   "likely",
+   "The name says next but the spec text says last date of interest application."
+  ],
+  "ORGL_EFF_INT_RT_OR_APPL_PRD_RT": [
+   "DET.loanRateDetails.originalEir",
+   "sure",
+   "Empty in the demo data."
+  ],
+  "CURNT_EFF_INT_RT_OR_APPL_PRD_RT": [
+   "DET.loanRateDetails.currentEir",
+   "sure",
+   "Empty in the demo data."
+  ],
+  "APLCTN_NUM": [
+   "LIST.loanListResponse[].aplctn_Id",
+   "sure",
+   "DET loanDetails.applicationId is the same field."
+  ],
+  "TENOR_UNIT_VAL": [
+   "DET.loan.loanTenureUnit",
+   "guess",
+   "The name says unit but the spec text says tenure value (12). Three other tenure fields exist in DET."
+  ],
+  "LOAN_TNR_PRD_FREQ_VAL": [
+   "DET.loanExtendedDetails.loanTenurePeriodFrequency",
+   "guess",
+   "DET loanDetails.loanTenureFrequency could fill it too (4 = month against 8 = year here)."
+  ],
+  "START_DATE": [
+   "DET.loan.loanStartDate",
+   "sure",
+   ""
+  ],
+  "REPAY_TYPE_VAL": [
+   "DET.loan.installmentType",
+   "likely",
+   "1 = EMI fits the column text. LIST installmentType is the same field."
+  ],
+  "REP_TYPE_VAL": [
+   "LIST.loanListResponse[].rpymnt_Type",
+   "guess",
+   "The spec text is only the field name. It could also be the instalment type again."
+  ],
+  "REP_FRQ_VAL": [
+   "LIST.loanListResponse[].installmentFreq",
+   "sure",
+   "PRINC_REPAY_FREQ_VAL may want the same field. Left out."
+  ],
+  "PORTFOLIO_NUM": [
+   "DET.loanExtendedDetails.portfolioId",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "ENTITY_ID": [
+   "LIST.loanListResponse[].ou_Id",
+   "sure",
+   ""
+  ],
+  "MORATORIUM_TYPE_VAL": [
+   "DET.loan.moratoriumType",
+   "guess",
+   "The spec text says holiday type but names the code list of time units (d_FreqUnit). It may be the moratorium unit, MRTRM_PRD_FREQ_VAL. Empty in the demo data."
+  ],
+  "MORATORIUM_REQUIRED": [
+   "DET.loan.moratorium",
+   "likely",
+   "Empty in the demo data, so the yes or no form is not known."
+  ],
+  "LOAN_VARIANT_VAL": [
+   "LIST.loanListResponse[].loanTyp",
+   "likely",
+   "The spec text says loan variant. LOAN_OPERATION_TYPE_VAL (loan type) may want the same field. Left out."
+  ],
+  "LOAN_PURPOSE_VAL": [
+   "LIST.loanListResponse[].purpose",
+   "sure",
+   ""
+  ],
+  "LOAN_LIMIT_ID": [
+   "DET.loan.limitId",
+   "likely",
+   "Empty in the demo data. LIMIT_NO and CUST_LMT_REF may want the same field. Left out."
+  ],
+  "AVAILABLE_PARENT_LMT_BALANCE": [
+   "LIST.loanListResponse[].availableLimit",
+   "guess",
+   "The spec text does not say which limit."
+  ],
+  "LOAN_INSTRMNT_TYPE_VAL": [
+   "LIST.loanListResponse[].instrumentType",
+   "sure",
+   ""
+  ],
+  "LOAN_FACILITY_KEYWORD_VAL": [
+   "LIST.loanListResponse[].facility_Keyword",
+   "sure",
+   ""
+  ],
+  "CREDIT_STRT_DT": [
+   "DET.loanExtendedDetails.startDateOfCreditPeriod",
+   "sure",
+   ""
+  ],
+  "SANCTION_AUTHORITY_VAL": [
+   "DET.loanExtendedDetails.sanctionedAuthority",
+   "sure",
+   ""
+  ],
+  "SANCTIONED_BY": [
+   "DET.loan.sanctionedBy",
+   "sure",
+   ""
+  ],
+  "APPROVED_BY": [
+   "DET.loan.sanctionedBy",
+   "guess",
+   "Only if approved and sanctioned mean the same here."
+  ],
+  "LOAN_CURCODE": [
+   "LIST.loanListResponse[].loanCurrency",
+   "sure",
+   ""
+  ],
+  "LOAN_AMOUNT_APPROVED": [
+   "DET.loan.approvedAmount",
+   "sure",
+   "LIST approvedLoanAmt is the same idea."
+  ],
+  "INIT_TOTAL_INSTALMENT_NUM": [
+   "LIST.loanListResponse[].total_instalmnts",
+   "likely",
+   "The spec text of this field is wrong (CUST_NM2), the name and the value 12 fit."
+  ],
+  "INIT_PRINC_REPAY_START_DT": [
+   "DET.loan.emiStartDate",
+   "guess",
+   "The repayment start date. It could fill INIT_INTRST_REPAY_START_DT just as well."
+  ],
+  "DEBIT_RATE_TYPE_VAL": [
+   "LIST.loanListResponse[].out_Intrst_Rt_Typ",
+   "likely",
+   "The spec text is only the field name."
+  ],
+  "MATURITY_DATE": [
+   "DET.loan.loanMaturityDate",
+   "sure",
+   ""
+  ],
+  "NEXT_INSTALLMENT_AMOUNT": [
+   "LIST.loanListResponse[].loanEmi",
+   "sure",
+   ""
+  ]
+ },
+ "code_lists": {
+  "STATUS_CODE": "d_WorkflowStatus",
+  "LN_STATUS_CODE": "d_LoanStatus",
+  "REP_FRQ_CODE": "d_IntrApplFreq",
+  "MORATORIUM_TYPE_CODE": "d_FreqUnit",
+  "LOAN_VARIANT_CODE": "d_LoanType",
+  "LOAN_INSTRMNT_TYPE_CODE": "d_InstrTyp"
+ },
+ "questions": [
+  "Is LOAN_POS_ID the loanId (type 12, pos_Typ) or the account position loan_Acc_Pos_Num (type 17, loan_Acc_Pos_Typ)?",
+  "ACCOUNT_SUB_ID is a key column with no API field and gets an invented number. Is a fixed value right, and which one?",
+  "Which status is STATUS_VAL and which is LN_STATUS_VAL: workflow status (loanStatus) or business status (loanBusinessStatus)?",
+  "DET has four tenure fields (12, 4, 1, 8). Which fill TENOR_UNIT_VAL and LOAN_TNR_PRD_FREQ_VAL?",
+  "Is DET loan.moratoriumType the moratorium type or the moratorium time unit?"
+ ],
+ "load": "yes"
 }
