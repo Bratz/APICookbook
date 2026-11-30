@@ -1,0 +1,36 @@
+{
+ "one_row_is": "One product (instrument) of the bank.",
+ "row_from": "PROD.product[]",
+ "columns": {
+  "PRODUCT_ID": [
+   "PROD.product[].instrumentId",
+   "sure",
+   "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id."
+  ],
+  "INSTRMNT_PRODUCT_ID_NAME_VAL": [
+   "PROD.product[].productId",
+   "guess",
+   "productId is a value of the code list d_ProductId, so it fits this code pair better than the key."
+  ],
+  "PRODUCT_TYPE_VAL": [
+   "PROD.product[].instrumentType",
+   "likely",
+   "Example 34 (Cash). The column description says instrument type value. INSTRMNT_TYPE_VAL could take the same field."
+  ],
+  "PRODUCT_NAME": [
+   "PROD.product[].internalProductName",
+   "guess",
+   "The column is the short name of the instrument. The external name could fill it too. The demo value ends with a space."
+  ]
+ },
+ "code_lists": {
+  "PRODUCT_TYPE_CODE": "d_InstrTyp",
+  "INSTRMNT_PRODUCT_ID_NAME_CODE": "d_ProductId"
+ },
+ "questions": [
+  "INTERNAL_PRODUCT_NAME_VAL and EXTERNAL_PRODUCT_NAME_VAL are Integer, but the API names are text, so they are left out. Should they hold the productId number, read through d_Prod_Int_Name and d_Prod_Ext_Name?",
+  "The labels of PRODUCT_TYPE_VAL and INSTRMNT_TYPE_VAL are crossed. Which of the two takes the API instrumentType (34)?",
+  "Should PRODUCT_NAME take the internal or the external product name?"
+ ],
+ "load": "yes"
+}

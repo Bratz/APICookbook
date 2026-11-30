@@ -1,0 +1,33 @@
+{
+ "one_row_is": "One bank of the bank structure.",
+ "row_from": "BANK.data[]",
+ "columns": {
+  "PARTY_ID": [
+   "BANK.data[].businessPartner",
+   "likely",
+   "Business partner of the bank, taken as the bank CIF number. Example 100."
+  ],
+  "BANK_NAME": [
+   "BANK.data[].bankName",
+   "sure",
+   ""
+  ],
+  "ENTITY_ID": [
+   "BANK.data[].entity",
+   "sure",
+   "Example GBANK."
+  ],
+  "TIME_ZONE_OF_BANK": [
+   "BANK.data[].timeZone",
+   "sure",
+   "A time zone number, example 10."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is the business partner number of the bank the same as the Bank CIF no (PARTY_ID)?",
+  "BANK_CODE has no clear source. The API field mnemonic is described as the bank mnemonic but holds the word Active in the demo data. Should BANK_CODE stay empty, or take the entity (GBANK)?",
+  "COUNTRY_OF_OPERATION and LAST_MODIFIED_DATE have no API field. Is it fine to leave them empty?"
+ ],
+ "load": "yes"
+}

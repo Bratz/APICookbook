@@ -1,0 +1,1633 @@
+{
+ "generated": "2026-11-30",
+ "status": "draft by a model: no owner answer yet; no row is loaded from it",
+ "evidence": "real GET answers of the demo bank, one of each operation, saved in api_samples/",
+ "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
+ "owner_answers": [],
+ "problems_found_by_the_check": [],
+ "views": {
+  "BANK_MASTER_VIEW": {
+   "one_row_is": "One bank of the bank structure.",
+   "row_from": "BANK.data[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "BSET0804FtchBankLst_POSTUsingGET": {
+     "path": "/bankstructure/bank/list",
+     "calls": "1 in all"
+    }
+   },
+   "primary_key": [
+    "PARTY_ID",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "likely": 1,
+    "sure": 3,
+    "none": 3
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is the business partner number of the bank the same as the Bank CIF no (PARTY_ID)?",
+    "BANK_CODE has no clear source. The API field mnemonic is described as the bank mnemonic but holds the word Active in the demo data. Should BANK_CODE stay empty, or take the entity (GBANK)?",
+    "COUNTRY_OF_OPERATION and LAST_MODIFIED_DATE have no API field. Is it fine to leave them empty?"
+   ],
+   "columns": [
+    {
+     "column": "PARTY_ID",
+     "source": "BSET0804FtchBankLst_POSTUsingGET.data[].businessPartner",
+     "confidence": "likely",
+     "note": "Business partner of the bank, taken as the bank CIF number. Example 100.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "BANK_NAME",
+     "source": "BSET0804FtchBankLst_POSTUsingGET.data[].bankName",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BANK_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "BSET0804FtchBankLst_POSTUsingGET.data[].entity",
+     "confidence": "sure",
+     "note": "Example GBANK.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "COUNTRY_OF_OPERATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TIME_ZONE_OF_BANK",
+     "source": "BSET0804FtchBankLst_POSTUsingGET.data[].timeZone",
+     "confidence": "sure",
+     "note": "A time zone number, example 10.",
+     "real_data": "seen"
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "BRANCH_MASTER_VIEW": {
+   "one_row_is": "One distinct branch id seen on loan answers and account answers. The rows are derived, they are not a list of all branches.",
+   "row_from": "LOANIB.loanDetailsResponse[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "AMET2020GetAcntDetails_wrapperUsingGET": {
+     "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
+     "calls": "none: already saved for each account"
+    },
+    "CBCETGetLoanDetailsIBUsingGET": {
+     "path": "/loans/loan/detailsIB/{loanReference}",
+     "calls": "none: already saved for each loan"
+    }
+   },
+   "primary_key": [
+    "BRANCH_CODE",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "likely": 7,
+    "sure": 2,
+    "none": 33
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "The rows are derived from the branch fields on loans and accounts. A branch with no loan and no account will be missing. Is that acceptable for this view?",
+    "ENTITY_ID is a key column. Only the loan answer has an entity (the operational unit of the loan). Is that the unit the branch reports to, and what should a branch seen only on accounts get?",
+    "COUNTRY is left out because the country on these answers is the customer address country, not the branch country. Agreed?",
+    "The address lines come from the account answer and the other fields from the loan answer, joined on branchId. Is one branchId always the same branch in both?"
+   ],
+   "columns": [
+    {
+     "column": "BRANCH_CODE",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].branchId",
+     "confidence": "likely",
+     "note": "Described as the branch code of the loan account. ACCT branchId is the same value (101) and joins the two answers.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "BRANCH_NAME",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].branchName",
+     "confidence": "sure",
+     "note": "ACCT branchName gives the same value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "$request.entity",
+     "confidence": "likely",
+     "note": "The entity that every call of the load is made for. The account answer carries no entity of the branch.",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "BRANCH_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_SUBTYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CATEGORY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CATEGORY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_TIME_ZONE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_OPENED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_CLOSED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_REFERENE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TAX_NUMBER_OF_BRANCH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOCAL_CLEARING_CODE_FOR_BRANCH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "SWIFT_ADDRESS_OF_BRANCH",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_ADDRESS_LINE1",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchAddressLine1",
+     "confidence": "likely",
+     "note": "From the account answer of the same branchId. The demo value is Branch1.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_ADDRESS_LINE2",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchAddressLine2",
+     "confidence": "likely",
+     "note": "From the account answer of the same branchId.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_ADDRESS_LINE3",
+     "source": "AMET2020GetAcntDetails_wrapperUsingGET.accountDetailsWithAddress.branchAddressLine3",
+     "confidence": "likely",
+     "note": "From the account answer of the same branchId. The demo value is Permanent, which looks like an address type.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CITY_NAME",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].branchCity",
+     "confidence": "likely",
+     "note": "Described as the city of the branch, but it is an empty text in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "COUNTRY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PHONE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MICR_CODE",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].micrCode",
+     "confidence": "likely",
+     "note": "The demo value is 0, which looks like a filler.",
+     "real_data": "seen"
+    },
+    {
+     "column": "IFSC_CODE",
+     "source": "CBCETGetLoanDetailsIBUsingGET.loanDetailsResponse[].ifscCode",
+     "confidence": "sure",
+     "note": "ACCT ifsCcode gives the same value.",
+     "real_data": "seen"
+    },
+    {
+     "column": "BRANCH_REGION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_BSR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_BP_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "UNIT_LEVEL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AD_BRANCH_CODE1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AD_BRANCH_CODE2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AD_CATEGORY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_MANAGER_BP",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TOLLFREENUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "FAX_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MOBILE_NUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_TIMING_1",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BRANCH_TIMING_2",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TAX_EXEMPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TIN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ACCOUNTING_BOOK_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EMAIL_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GST_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "CURRENCY_DIRECTORY_VIEW": {
+   "one_row_is": "One currency of the currency directory.",
+   "row_from": "FX.exchangeRate[]",
+   "load": "no",
+   "why_not": "There is no source for the currency name, the ISO number or the rounding rule. Only the currency code appears, on exchange rates and product currencies, and a code alone is too weak to load.",
+   "operations": {},
+   "primary_key": [
+    "CURRENCY_CODE"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 5
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "CURRENCY_CODE"
+   ],
+   "questions": [
+    "No API operation lists currencies. Is there a currency directory call, or a code list d_CurrCode export, that gives code, name and rounding?",
+    "The exchange rate and product currency answers give only the currency code (USD, SGD). Is a view with only CURRENCY_CODE filled worth loading?"
+   ],
+   "columns": [
+    {
+     "column": "CURRENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "CURRENCY_ISO_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY_ROUNDING_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CURRENCY_ROUNDING_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "CURRENCY_INTEREST_DETAILS_VIEW": {
+   "one_row_is": "One amount slab of one interest condition of one product.",
+   "row_from": "CDET",
+   "load": "no",
+   "why_not": "The only source, the interest condition details call (CDET), returned an error and no rows. The key column AMOUNT_ABOVE and the rate columns have no API field in any other answer.",
+   "operations": {},
+   "primary_key": [
+    "PRODUCT_ID",
+    "CID_REFERENCE",
+    "AMOUNT_ABOVE"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 25
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "PRODUCT_ID",
+    "CID_REFERENCE",
+    "AMOUNT_ABOVE"
+   ],
+   "questions": [
+    "The details call failed in the demo bank (error 19, it names the request parameter instrumentReference). Which parameters does the call need?",
+    "The key column AMOUNT_ABOVE and all rate columns can only come from this call. Can a working answer be captured so the fields can be mapped?",
+    "Should PRODUCT_ID and CID_REFERENCE then come from the request (instrument id and interest condition number)?"
+   ],
+   "columns": [
+    {
+     "column": "PRODUCT_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE_CHANGE_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_INTEREST_BASIS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_INTEREST_BASIS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASIS_PERIOD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASIS_PERIOD_UNIT_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BASIS_PERIOD_UNIT_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_INTEREST_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_FIXING_FREQUENCY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_FIXING_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMOUNT_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ADD_ON_REF_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MIN_INTEREST_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MAX_INTEREST_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROUNDING_FACTOR_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ROUNDING_FACTOR_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "GROSS_INTEREST_RATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CID_REFERENCE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "RATE_FIX_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMOUNT_ABOVE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "THRESHOLD_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "CURRENCY_INTEREST_VIEW": {
+   "one_row_is": "One interest condition of one product in one currency.",
+   "row_from": "CINT.currencyInterestResponse[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "FIET1401GetCrncyIntrLst_POSTUsingGET": {
+     "path": "/productSetUp/instruments/currencyInterest/list",
+     "calls": "1 for each product"
+    },
+    "FIETGetProductDtlsUsingGET": {
+     "path": "/referenceData/product/list",
+     "calls": "1 for each customer that is asked for its products"
+    }
+   },
+   "primary_key": [
+    "PRODUCT_ID",
+    "CID_REFERENCE"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "sure": 10,
+    "guess": 1,
+    "none": 5,
+    "likely": 5
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is CID_REFERENCE the interest condition number (104243)?",
+    "The dates come with 14 digits (YYYYMMDDHHMMSS). Can the load job cut them to a date and time?",
+    "DEBIT_OVERDRAFT has no API field and the spec names no code list for category, practice or frequency. Is that acceptable?"
+   ],
+   "columns": [
+    {
+     "column": "PRODUCT_ID",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].instrumentReference",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": "FIETGetProductDtlsUsingGET.product[].internalProductName",
+     "confidence": "guess",
+     "note": "Looked up in the PROD row with the same instrumentId. PROD has an internal and an external name, so the choice is open.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CURRENCY",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_CATEGORY_VAL",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].interestCategory",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_CATEGORY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MAX_CR_INTEREST",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].maxCrInterest",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "RESTRICT_OVERRIDE_VAL",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].restrictOverride",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "RESTRICT_OVERRIDE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_PRACTICE_VAL",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].interestPractice",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_PRACTICE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INCREMENTAL_SLAB",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].incrementalSlab",
+     "confidence": "sure",
+     "note": "A flag number as text, example 2.",
+     "real_data": "seen"
+    },
+    {
+     "column": "THRESHOLD_INTEREST",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].thresholdInterest",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the Integer type is not checked.",
+     "real_data": "null"
+    },
+    {
+     "column": "INTEREST_APPLICATION_FREQUENCY_VAL",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].interestApplicationFrequency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "INTEREST_APPLICATION_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OVERRIDE_PROPOGATION_FLAG",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].overridePropagationFlag",
+     "confidence": "sure",
+     "note": "Example 2.",
+     "real_data": "seen"
+    },
+    {
+     "column": "THRESHOLD_AMOUNT",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].thresholdAmount",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "DEBIT_OVERDRAFT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].entity",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "VALID_FROM",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].validFrom",
+     "confidence": "sure",
+     "note": "The value has 14 digits (date and time), example 20300301000000.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CID_REFERENCE",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].interestConditionNumber",
+     "confidence": "likely",
+     "note": "The number of the interest condition, example 104243. It tells the conditions of one product apart.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "INTEREST_RATE_CHANGE_DATE",
+     "source": "FIET1401GetCrncyIntrLst_POSTUsingGET.currencyInterestResponse[].interestRateChangeDate",
+     "confidence": "sure",
+     "note": "The value has 14 digits (date and time).",
+     "real_data": "seen"
+    }
+   ]
+  },
+  "EXCHANGE_RATE_VIEW": {
+   "one_row_is": "One exchange rate of a quoted currency against the reference currency, for one rate purpose on one date.",
+   "row_from": "FX.exchangeRate[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "MIET1210ListOthrPrpsEXRTUsingGET": {
+     "path": "/marketInformation/exchangeRatesAsOnDate",
+     "calls": "1 in all (17 rates)"
+    }
+   },
+   "primary_key": [],
+   "code_pairs": [
+    {
+     "value_column": "RATE_PRPS_VAL",
+     "code_column": "RATE_PRPS_CODE",
+     "system_code_name": "d_RatePurpose"
+    },
+    {
+     "value_column": "RATE_STAT_VAL",
+     "code_column": "RATE_STAT_CODE",
+     "system_code_name": "d_RateStatus"
+    }
+   ],
+   "counts": {
+    "none": 16,
+    "sure": 2,
+    "likely": 7
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "The view has no primary key in the data model. Which columns tell two rows apart (counter currency, reference currency, purpose, date)?",
+    "REF_CURNCY is Integer but the API gives the currency as text (USD), so it is left out. Should the column be text, or does it hold a number code of the currency?",
+    "RATE_SRC_VAL is Integer but the API gives the source as a word (Manual), not the code 3 of d_Source, so it is left out. Should the load job turn the word into the code?",
+    "ENTITY_CODE has no API field. Should it take the entity the call was made for?"
+   ],
+   "columns": [
+    {
+     "column": "AMT_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AMT_TO",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ASK_RATE",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].askRate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "BID_RATE",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].bidRate",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "CNSLDTD_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CNTR_CRNCY_ID",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].quotedCurrency",
+     "confidence": "likely",
+     "note": "The column has no label. The quoted currency is taken as the counter currency.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DM_BTID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_BTNUMBER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_LSTUPDDT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_WSID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXCHANGE_RATE_VER",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MID_RATE1",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].midRate",
+     "confidence": "likely",
+     "note": "The column has no label. The name fits.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRC_DT",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].rateDate",
+     "confidence": "likely",
+     "note": "The column has no label. The rate date (YYYYMMDD) is taken as the pricing date.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRC_TIME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RATE_PRPS_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_RatePurpose, which the API spec names for RATE_PRPS_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "RATE_PRPS_VAL",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].ratePurpose",
+     "confidence": "likely",
+     "note": "Example 1 (Valuation).",
+     "real_data": "seen"
+    },
+    {
+     "column": "RATE_SRC_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RATE_SRC_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "RATE_STAT_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_RateStatus, which the API spec names for RATE_STAT_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "RATE_STAT_VAL",
+     "source": "MIET1210ListOthrPrpsEXRTUsingGET.exchangeRate[].rateStatus",
+     "confidence": "likely",
+     "note": "Example 4 (Active).",
+     "real_data": "seen"
+    },
+    {
+     "column": "RATE_USED_FLAG",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REF_CURNCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "TXN_DTL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "PRODUCT_CURRENCY_VIEW": {
+   "one_row_is": "One currency allowed for one product, in one entity.",
+   "row_from": "PCUR.data[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "FIET3302GetPdtCrnLst_GETUsingGET": {
+     "path": "/productSetUp/productCurrency/list",
+     "calls": "1 for each product"
+    },
+    "FIETGetProductDtlsUsingGET": {
+     "path": "/referenceData/product/list",
+     "calls": "1 for each customer that is asked for its products"
+    }
+   },
+   "primary_key": [
+    "PRODUCT_ID",
+    "CURRENCY",
+    "ENTITY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "sure": 4,
+    "guess": 2,
+    "none": 13,
+    "likely": 2
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "Is the API interest calculation method the same thing as INTEREST_FRACTION_VAL?",
+    "The spec names no code list for the accrual frequency or the calculation method. Which code lists do they use?",
+    "The call is made once for each product (54 calls). The key of product, currency and entity looks unique. Can one product have the same currency twice in one entity?"
+   ],
+   "columns": [
+    {
+     "column": "PRODUCT_ID",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].instrumentId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": "FIETGetProductDtlsUsingGET.product[].internalProductName",
+     "confidence": "guess",
+     "note": "Looked up in the PROD row with the same instrumentId. PROD has an internal and an external name, so the choice is open.",
+     "real_data": "seen"
+    },
+    {
+     "column": "CURRENCY",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].currency",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "MINIMUM_BALANCE_AMOUNT",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].minimumBalanceAmount",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen"
+    },
+    {
+     "column": "THRESHOLD_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "AUTO_OPEN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_ACCRUAL_FREQUENCY_VAL",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].interestAccuralfrequency",
+     "confidence": "likely",
+     "note": "Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "INTEREST_ACCRUAL_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "NEXT_ACCRUAL_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WITHDRAWAL_PERIOD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WITHDRAWAL_PERIOD_FREQUENCY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "WITHDRAWAL_PERIOD_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].entity",
+     "confidence": "sure",
+     "note": "",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "VALID_TILL",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].validTill",
+     "confidence": "likely",
+     "note": "Empty in the demo data, so the date format is not seen.",
+     "real_data": "null"
+    },
+    {
+     "column": "BILLING_PERIOD_FREQUENCY_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "BILLING_PERIOD_FREQUENCY_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "THRESHHOLD_CURRENCY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTEREST_FRACTION_VAL",
+     "source": "FIET3302GetPdtCrnLst_GETUsingGET.data[].intersetCalculationMethod",
+     "confidence": "guess",
+     "note": "The interest calculation method may be the interest fraction. Empty in the demo data.",
+     "real_data": "null"
+    },
+    {
+     "column": "INTEREST_FRACTION_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MIN_INITIAL_DEPOSIT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CLOSURE_THRESHHOLD_AMOUNT",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "PRODUCT_VIEW": {
+   "one_row_is": "One product (instrument) of the bank.",
+   "row_from": "PROD.product[]",
+   "load": "yes",
+   "why_not": "",
+   "operations": {
+    "FIETGetProductDtlsUsingGET": {
+     "path": "/referenceData/product/list",
+     "calls": "1 for each customer that is asked for its products"
+    }
+   },
+   "primary_key": [
+    "PRODUCT_ID"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "PRODUCT_TYPE_VAL",
+     "code_column": "PRODUCT_TYPE_CODE",
+     "system_code_name": "d_InstrTyp"
+    },
+    {
+     "value_column": "INSTRMNT_PRODUCT_ID_NAME_VAL",
+     "code_column": "INSTRMNT_PRODUCT_ID_NAME_CODE",
+     "system_code_name": "d_ProductId"
+    }
+   ],
+   "counts": {
+    "sure": 1,
+    "likely": 3,
+    "none": 18,
+    "guess": 2
+   },
+   "key_columns_without_sure_or_likely_source": [],
+   "questions": [
+    "INTERNAL_PRODUCT_NAME_VAL and EXTERNAL_PRODUCT_NAME_VAL are Integer, but the API names are text, so they are left out. Should they hold the productId number, read through d_Prod_Int_Name and d_Prod_Ext_Name?",
+    "The labels of PRODUCT_TYPE_VAL and INSTRMNT_TYPE_VAL are crossed. Which of the two takes the API instrumentType (34)?",
+    "Should PRODUCT_NAME take the internal or the external product name?"
+   ],
+   "columns": [
+    {
+     "column": "PRODUCT_ID",
+     "source": "FIETGetProductDtlsUsingGET.product[].instrumentId",
+     "confidence": "sure",
+     "note": "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id.",
+     "real_data": "seen",
+     "primary_key": true
+    },
+    {
+     "column": "PRODUCT_TYPE_VAL",
+     "source": "FIETGetProductDtlsUsingGET.product[].instrumentType",
+     "confidence": "likely",
+     "note": "Example 34 (Cash). The column description says instrument type value. INSTRMNT_TYPE_VAL could take the same field.",
+     "real_data": "seen"
+    },
+    {
+     "column": "PRODUCT_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_InstrTyp, which the API spec names for PRODUCT_TYPE_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "INSTRMNT_TYPE_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTRMNT_TYPE_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PRODUCT_NAME",
+     "source": "FIETGetProductDtlsUsingGET.product[].internalProductName",
+     "confidence": "guess",
+     "note": "The column is the short name of the instrument. The external name could fill it too. The demo value ends with a space.",
+     "real_data": "seen"
+    },
+    {
+     "column": "DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PERSON_RESPONSIBLE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "VALID_FROM",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LONG_DESCRIPTION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTITY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INSTRMNT_PRODUCT_ID_NAME_VAL",
+     "source": "FIETGetProductDtlsUsingGET.product[].productId",
+     "confidence": "guess",
+     "note": "productId is a value of the code list d_ProductId, so it fits this code pair better than the key.",
+     "real_data": "seen"
+    },
+    {
+     "column": "INSTRMNT_PRODUCT_ID_NAME_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "likely",
+     "note": "The code id of the list d_ProductId, which the API spec names for INSTRMNT_PRODUCT_ID_NAME_VAL.",
+     "real_data": null
+    },
+    {
+     "column": "INTERNAL_PRODUCT_NAME_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "INTERNAL_PRODUCT_NAME_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNAL_PRODUCT_NAME_VAL",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "EXTERNAL_PRODUCT_NAME_CODE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "MAX_NUMBER_OF_PRODUCTS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ATRBT_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DM_USERID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  },
+  "SUBSIDIARY_DTLS_VIEW": {
+   "one_row_is": "One subsidiary company of one party (customer), with owner type and ownership share.",
+   "row_from": "OU.data[]",
+   "load": "no",
+   "why_not": "Operational units do not fit this view. The view holds subsidiaries of a party with ownership data, and no API answer here has a subsidiary id, a party id of the owner or an ownership share.",
+   "operations": {},
+   "primary_key": [
+    "PARTY_ID",
+    "SUBSIDIARY_ID"
+   ],
+   "code_pairs": [],
+   "counts": {
+    "none": 18
+   },
+   "key_columns_without_sure_or_likely_source": [
+    "PARTY_ID",
+    "SUBSIDIARY_ID"
+   ],
+   "questions": [
+    "The columns describe the subsidiaries of a customer (owner type, ownership percentage, date of origin). Operational units of the bank are not that. Is there a customer API that lists subsidiaries?"
+   ],
+   "columns": [
+    {
+     "column": "PARTY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "SUBSIDIARY_ID",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null,
+     "primary_key": true
+    },
+    {
+     "column": "PARTY_CATEGORY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "PARTY_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTTY_NAME",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTTY_ACTIVITY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTTY_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "ENTTY_TYPE_CD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LOCATION",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OWNR_TYPE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OWNR_TYPE_CD",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "OWNRSHIP_PERCENTAGE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "DT_OF_ORGN",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "IS_SUBSIDIARY",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "STATUS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "CREATION_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "REMARKS",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    },
+    {
+     "column": "LAST_MODIFIED_DATE",
+     "source": null,
+     "confidence": "none",
+     "note": "",
+     "real_data": null
+    }
+   ]
+  }
+ }
+}

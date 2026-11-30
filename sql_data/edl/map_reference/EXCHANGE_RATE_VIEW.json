@@ -1,0 +1,52 @@
+{
+ "one_row_is": "One exchange rate of a quoted currency against the reference currency, for one rate purpose on one date.",
+ "row_from": "FX.exchangeRate[]",
+ "columns": {
+  "ASK_RATE": [
+   "FX.exchangeRate[].askRate",
+   "sure",
+   ""
+  ],
+  "BID_RATE": [
+   "FX.exchangeRate[].bidRate",
+   "sure",
+   ""
+  ],
+  "MID_RATE1": [
+   "FX.exchangeRate[].midRate",
+   "likely",
+   "The column has no label. The name fits."
+  ],
+  "CNTR_CRNCY_ID": [
+   "FX.exchangeRate[].quotedCurrency",
+   "likely",
+   "The column has no label. The quoted currency is taken as the counter currency."
+  ],
+  "PRC_DT": [
+   "FX.exchangeRate[].rateDate",
+   "likely",
+   "The column has no label. The rate date (YYYYMMDD) is taken as the pricing date."
+  ],
+  "RATE_PRPS_VAL": [
+   "FX.exchangeRate[].ratePurpose",
+   "likely",
+   "Example 1 (Valuation)."
+  ],
+  "RATE_STAT_VAL": [
+   "FX.exchangeRate[].rateStatus",
+   "likely",
+   "Example 4 (Active)."
+  ]
+ },
+ "code_lists": {
+  "RATE_PRPS_CODE": "d_RatePurpose",
+  "RATE_STAT_CODE": "d_RateStatus"
+ },
+ "questions": [
+  "The view has no primary key in the data model. Which columns tell two rows apart (counter currency, reference currency, purpose, date)?",
+  "REF_CURNCY is Integer but the API gives the currency as text (USD), so it is left out. Should the column be text, or does it hold a number code of the currency?",
+  "RATE_SRC_VAL is Integer but the API gives the source as a word (Manual), not the code 3 of d_Source, so it is left out. Should the load job turn the word into the code?",
+  "ENTITY_CODE has no API field. Should it take the entity the call was made for?"
+ ],
+ "load": "yes"
+}

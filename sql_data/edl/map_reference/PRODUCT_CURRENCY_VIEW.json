@@ -1,0 +1,53 @@
+{
+ "one_row_is": "One currency allowed for one product, in one entity.",
+ "row_from": "PCUR.data[]",
+ "columns": {
+  "PRODUCT_ID": [
+   "PCUR.data[].instrumentId",
+   "sure",
+   "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id."
+  ],
+  "CURRENCY": [
+   "PCUR.data[].currency",
+   "sure",
+   ""
+  ],
+  "ENTITY_ID": [
+   "PCUR.data[].entity",
+   "sure",
+   ""
+  ],
+  "MINIMUM_BALANCE_AMOUNT": [
+   "PCUR.data[].minimumBalanceAmount",
+   "sure",
+   ""
+  ],
+  "VALID_TILL": [
+   "PCUR.data[].validTill",
+   "likely",
+   "Empty in the demo data, so the date format is not seen."
+  ],
+  "INTEREST_ACCRUAL_FREQUENCY_VAL": [
+   "PCUR.data[].interestAccuralfrequency",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "INTEREST_FRACTION_VAL": [
+   "PCUR.data[].intersetCalculationMethod",
+   "guess",
+   "The interest calculation method may be the interest fraction. Empty in the demo data."
+  ],
+  "PRODUCT_NAME": [
+   "PROD.product[].internalProductName",
+   "guess",
+   "Looked up in the PROD row with the same instrumentId. PROD has an internal and an external name, so the choice is open."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is the API interest calculation method the same thing as INTEREST_FRACTION_VAL?",
+  "The spec names no code list for the accrual frequency or the calculation method. Which code lists do they use?",
+  "The call is made once for each product (54 calls). The key of product, currency and entity looks unique. Can one product have the same currency twice in one entity?"
+ ],
+ "load": "yes"
+}

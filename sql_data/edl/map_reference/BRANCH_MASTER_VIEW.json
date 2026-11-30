@@ -1,0 +1,59 @@
+{
+ "one_row_is": "One distinct branch id seen on loan answers and account answers. The rows are derived, they are not a list of all branches.",
+ "row_from": "LOANIB.loanDetailsResponse[]",
+ "columns": {
+  "BRANCH_CODE": [
+   "LOANIB.loanDetailsResponse[].branchId",
+   "likely",
+   "Described as the branch code of the loan account. ACCT branchId is the same value (101) and joins the two answers."
+  ],
+  "ENTITY_ID": [
+   "$request.entity",
+   "likely",
+   "The entity that every call of the load is made for. The account answer carries no entity of the branch."
+  ],
+  "BRANCH_NAME": [
+   "LOANIB.loanDetailsResponse[].branchName",
+   "sure",
+   "ACCT branchName gives the same value."
+  ],
+  "CITY_NAME": [
+   "LOANIB.loanDetailsResponse[].branchCity",
+   "likely",
+   "Described as the city of the branch, but it is an empty text in the demo data."
+  ],
+  "IFSC_CODE": [
+   "LOANIB.loanDetailsResponse[].ifscCode",
+   "sure",
+   "ACCT ifsCcode gives the same value."
+  ],
+  "MICR_CODE": [
+   "LOANIB.loanDetailsResponse[].micrCode",
+   "likely",
+   "The demo value is 0, which looks like a filler."
+  ],
+  "BRANCH_ADDRESS_LINE1": [
+   "ACCT.accountDetailsWithAddress.branchAddressLine1",
+   "likely",
+   "From the account answer of the same branchId. The demo value is Branch1."
+  ],
+  "BRANCH_ADDRESS_LINE2": [
+   "ACCT.accountDetailsWithAddress.branchAddressLine2",
+   "likely",
+   "From the account answer of the same branchId."
+  ],
+  "BRANCH_ADDRESS_LINE3": [
+   "ACCT.accountDetailsWithAddress.branchAddressLine3",
+   "likely",
+   "From the account answer of the same branchId. The demo value is Permanent, which looks like an address type."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "The rows are derived from the branch fields on loans and accounts. A branch with no loan and no account will be missing. Is that acceptable for this view?",
+  "ENTITY_ID is a key column. Only the loan answer has an entity (the operational unit of the loan). Is that the unit the branch reports to, and what should a branch seen only on accounts get?",
+  "COUNTRY is left out because the country on these answers is the customer address country, not the branch country. Agreed?",
+  "The address lines come from the account answer and the other fields from the loan answer, joined on branchId. Is one branchId always the same branch in both?"
+ ],
+ "load": "yes"
+}

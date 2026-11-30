@@ -2,7 +2,10 @@
 field_map_loans.json and field_map_loans_report.md from the drafts in map_loans/, and checks every
 source against a real answer of the demo bank saved in api_samples/. It calls nothing.
 
-    python sql_data/edl/fm_loans.py        (from the repo root)
+    python sql_data/edl/fm_loans.py              (from the repo root: the loan set)
+    python sql_data/edl/fm_loans.py reference    (the reference lists: banks, branches, products, rates)
+
+For another set the files are map_<set>/, field_map_<set>.json and field_map_<set>_report.md.
 
 map_loans/<VIEW>.json is a model's draft: which field of which answer fills each column, with a
 confidence and the questions it raises. The format of a column in the output is the one of
@@ -25,7 +28,8 @@ from decode.semantics.store import SemanticStore  # noqa: E402
 SPEC = json.loads((HERE.parent.parent / "api_specs" / "api-docs.json").read_text(encoding="utf-8"))["paths"]
 CODES_OP = "QZET0403FtchSysCodes_POSTUsingGET"
 # alias -> (path in the spec, saved real answer, calls it costs)
-OPS = {
+SET = sys.argv[1] if len(sys.argv) > 1 else "loans"
+OPS_BY_SET = {"loans": {
     "LIST": ("/loans/enquiry/loanList/{primaryBorrowerId}", "probe_loans_enquiry_loanList__primaryBorrowerId_", "1 for each customer, more if over 500 loans"),
     "BAL": ("/loans/listWithBalance/{primaryBorrowerId}", "probe_loans_listWithBalance__primaryBorrowerId_", "1 for each customer"),
     "DET": ("/loans/details/{loanReference}", "probe2_details", "1 for each loan"),
@@ -36,9 +40,22 @@ OPS = {
     "DIS": ("/loans/enquiry/loanDischargeEnquiry", "probe2_discharge_principal", "1 for each loan and balance type"),
     "IB": ("/loans/loan/detailsIB/{loanReference}", "probe3_details_ib", "1 for each loan"),
     "BSPL": ("/financialAccounting/bsplList", "probe2_fa_bspl_all", "7 in all (138 codes)"),
-}
+}, "reference": {
+    "BANK": ("/bankstructure/bank/list", "probe_bankstructure_bank_list", "1 in all"),
+    "OU": ("/bankstructure/operationalUnit/entityList", "probe_bankstructure_operationalUnit_entityList", "1 in all"),
+    "PROD": ("/referenceData/product/list", "probe_referenceData_product_list", "1 for each customer that is asked for its products"),
+    "PCUR": ("/productSetUp/productCurrency/list", "probe4_prod_currency_inst", "1 for each product"),
+    "CINT": ("/productSetUp/instruments/currencyInterest/list", "probe4_prod_curint_inst", "1 for each product"),
+    "CDET": ("/productSetUp/instruments/currencyInterestDetails/{interestConditionNumber}", "probe4_prod_curint_details", "the bank refused the one call that was tried"),
+    "FX": ("/marketInformation/exchangeRatesAsOnDate", "probe4_fx_all", "1 in all (17 rates)"),
+    "RATES": ("/referenceData/directory/interestRates", "probe_referenceData_directory_interestRates", "3 in all (53 rates)"),
+    "ACCT": ("/accountManagement/account/accountDetailsWithAddress/{accountReference}", "account_wrapper", "none: already saved for each account"),
+    "LOANIB": ("/loans/loan/detailsIB/{loanReference}", "probe3_details_ib", "none: already saved for each loan"),
+}}
+OPS = OPS_BY_SET[SET]
+TITLE = {"loans": "the loan views and the BSPL code list", "reference": "the reference lists: banks, branches, products and rates"}[SET]
 LEVELS = ("sure", "likely", "guess")
-ANSWERS = [
+ANSWERS_BY_SET = {"reference": [], "loans": [
     "The loan's key is the loan id with position type 12, not the account position with type 17.",
     "Key columns with no API field get a number made by the load job: the holder relation id, the interest condition number, the repayment event id, and the repayment id of a schedule line (its instalment number).",
     "Loan contract: the account sub id is always 1.",
@@ -47,7 +64,8 @@ ANSWERS = [
     "BSPL code list: the key is the BSPL reference. The BSPL code repeats (8 codes in 20 entries), so it goes into its own column.",
     "Loan balances: load it. The loan details for internet banking give the balances as plain fields, so the list of balance parts is not used.",
     "The three views with no source: three more calls were made and found nothing; they stay empty.",
-]
+]}
+ANSWERS = ANSWERS_BY_SET[SET]
 
 
 def op_id(alias: str) -> str:
@@ -88,7 +106,7 @@ def build() -> dict:
                 code_column, value_column = relation["from_columns"]
                 pairs[(relation["from"], code_column)] = value_column
     views, problems = {}, []
-    for path in sorted((HERE / "map_loans").glob("*.json")):
+    for path in sorted((HERE / f"map_{SET}").glob("*.json")):
         name, draft = path.stem, json.loads(path.read_text(encoding="utf-8"))
         dataset = datasets[name]
         names = [f["name"] for f in dataset["fields"]]
@@ -128,15 +146,15 @@ def build() -> dict:
             "questions": draft.get("questions", []),
             "columns": columns,
         }
-    return {"generated": "2026-11-30", "status": "draft by a model, with the owner's answers of 2026-11-30; no row is loaded from it",
-            "evidence": "real GET answers of the demo bank for customer 146020 and one of its loans that was paid out, saved in api_samples/",
+    return {"generated": "2026-11-30", "status": ("draft by a model, with the owner's answers of 2026-11-30" if ANSWERS else "draft by a model: no owner answer yet") + "; no row is loaded from it",
+            "evidence": "real GET answers of the demo bank, one of each operation, saved in api_samples/",
             "source_format": "<operationId>.<json path>; $request.x is a parameter of the call; $invented.row_number is made by the load job",
             "owner_answers": ANSWERS, "problems_found_by_the_check": problems, "views": views}
 
 
 def report(data: dict) -> str:
-    lines = ["# Field map for the loan views and the BSPL code list (draft, 2026-11-30)", "",
-             "The full map is `field_map_loans.json`; `fm_loans.py` writes both files from the drafts in `map_loans/`. No row is loaded from this map yet.", "",
+    lines = [f"# Field map for {TITLE} (draft, 2026-11-30)", "",
+             f"The full map is `field_map_{SET}.json`; `fm_loans.py` writes both files from the drafts in `map_{SET}/`. No row is loaded from this map yet.", "",
              "A model drafted it from one real answer of each operation, for one demo customer and one loan that was paid out. Nobody who knows the bank has reviewed it.", "",
              "| View | One row is | Columns | sure | likely | guess | none | Seen with a value | Can it load |", "|---|---|---|---|---|---|---|---|---|"]
     for name, view in data["views"].items():
@@ -145,7 +163,8 @@ def report(data: dict) -> str:
         can = view["load"] + (f": {view['why_not']}" if view["load"] == "no" and view["why_not"] else "")
         lines.append(f"| `{name}` | {view['one_row_is']} | {len(view['columns'])} | {counts.get('sure', 0)} | {counts.get('likely', 0)} | {counts.get('guess', 0)} | {counts.get('none', 0)} | {seen} | {can} |")
     lines += ["", "## Calls", ""] + [f"- `{op_id(a)}` (`{p}`): {calls}" for a, (p, _, calls) in OPS.items()]
-    lines += ["", "## The owner's answers (2026-11-30)", ""] + [f"- {a}" for a in data["owner_answers"]]
+    if data["owner_answers"]:
+        lines += ["", "## The owner's answers (2026-11-30)", ""] + [f"- {a}" for a in data["owner_answers"]]
     lines += ["", "## Questions still open (most ask if a column with no source may stay empty)", ""]
     for name, view in data["views"].items():
         if view["questions"]:
@@ -157,8 +176,8 @@ def report(data: dict) -> str:
 
 if __name__ == "__main__":
     result = build()
-    (HERE / "field_map_loans.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
-    (HERE / "field_map_loans_report.md").write_text(report(result), encoding="utf-8", newline="\n")
+    (HERE / f"field_map_{SET}.json").write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
+    (HERE / f"field_map_{SET}_report.md").write_text(report(result), encoding="utf-8", newline="\n")
     for view_name, view_data in result["views"].items():
         print(f"{view_name}: {view_data['counts']} | load: {view_data['load']} | weak keys: {view_data['key_columns_without_sure_or_likely_source']}")
     print("problems:", len(result["problems_found_by_the_check"]), result["problems_found_by_the_check"][:8])

@@ -1,0 +1,93 @@
+{
+ "one_row_is": "One interest condition of one product in one currency.",
+ "row_from": "CINT.currencyInterestResponse[]",
+ "columns": {
+  "PRODUCT_ID": [
+   "CINT.currencyInterestResponse[].instrumentReference",
+   "sure",
+   "Owner decided 2026-11-30 (first field map): the product id of the EDL is the instrument id."
+  ],
+  "CID_REFERENCE": [
+   "CINT.currencyInterestResponse[].interestConditionNumber",
+   "likely",
+   "The number of the interest condition, example 104243. It tells the conditions of one product apart."
+  ],
+  "CURRENCY": [
+   "CINT.currencyInterestResponse[].currency",
+   "sure",
+   ""
+  ],
+  "ENTITY_ID": [
+   "CINT.currencyInterestResponse[].entity",
+   "sure",
+   ""
+  ],
+  "INTEREST_CATEGORY_VAL": [
+   "CINT.currencyInterestResponse[].interestCategory",
+   "sure",
+   ""
+  ],
+  "INTEREST_PRACTICE_VAL": [
+   "CINT.currencyInterestResponse[].interestPractice",
+   "sure",
+   ""
+  ],
+  "INTEREST_APPLICATION_FREQUENCY_VAL": [
+   "CINT.currencyInterestResponse[].interestApplicationFrequency",
+   "sure",
+   ""
+  ],
+  "INCREMENTAL_SLAB": [
+   "CINT.currencyInterestResponse[].incrementalSlab",
+   "sure",
+   "A flag number as text, example 2."
+  ],
+  "OVERRIDE_PROPOGATION_FLAG": [
+   "CINT.currencyInterestResponse[].overridePropagationFlag",
+   "sure",
+   "Example 2."
+  ],
+  "VALID_FROM": [
+   "CINT.currencyInterestResponse[].validFrom",
+   "sure",
+   "The value has 14 digits (date and time), example 20300301000000."
+  ],
+  "INTEREST_RATE_CHANGE_DATE": [
+   "CINT.currencyInterestResponse[].interestRateChangeDate",
+   "sure",
+   "The value has 14 digits (date and time)."
+  ],
+  "RESTRICT_OVERRIDE_VAL": [
+   "CINT.currencyInterestResponse[].restrictOverride",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "MAX_CR_INTEREST": [
+   "CINT.currencyInterestResponse[].maxCrInterest",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "THRESHOLD_AMOUNT": [
+   "CINT.currencyInterestResponse[].thresholdAmount",
+   "likely",
+   "Empty in the demo data."
+  ],
+  "THRESHOLD_INTEREST": [
+   "CINT.currencyInterestResponse[].thresholdInterest",
+   "likely",
+   "Empty in the demo data, so the Integer type is not checked."
+  ],
+  "PRODUCT_NAME": [
+   "PROD.product[].internalProductName",
+   "guess",
+   "Looked up in the PROD row with the same instrumentId. PROD has an internal and an external name, so the choice is open."
+  ]
+ },
+ "code_lists": {},
+ "questions": [
+  "Is CID_REFERENCE the interest condition number (104243)?",
+  "The dates come with 14 digits (YYYYMMDDHHMMSS). Can the load job cut them to a date and time?",
+  "DEBIT_OVERDRAFT has no API field and the spec names no code list for category, practice or frequency. Is that acceptable?"
+ ],
+ "load": "yes"
+}

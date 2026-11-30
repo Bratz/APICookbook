@@ -1,0 +1,847 @@
+{
+ "BANK": {
+  "operationId": "BSET0804FtchBankLst_POSTUsingGET",
+  "path": "/bankstructure/bank/list",
+  "summary": "Fetches banks present in the system.",
+  "total_records": 3,
+  "fields": [
+   {
+    "path": "data[].entity",
+    "example": "GBANK",
+    "spec_description": "This Field shows  Operational Unit Like GPRDT, GBANK etc"
+   },
+   {
+    "path": "data[].bankName",
+    "example": "Alpha Bank",
+    "spec_description": "This field shows Name of the Bank"
+   },
+   {
+    "path": "data[].bankStatus",
+    "example": "2",
+    "spec_description": "This field shows status of Banks to be fetched(1-Entered,2-Active,3-Pending Closure,4-Closed,5-Reject,6-Pending Authorize)"
+   },
+   {
+    "path": "data[].businessPartner",
+    "example": "100",
+    "spec_description": "This field shows Business Partner associated with the bank"
+   },
+   {
+    "path": "data[].mnemonic",
+    "example": "Active",
+    "spec_description": "This field shows Bank Mnemonic"
+   },
+   {
+    "path": "data[].timeZoneDescription",
+    "example": "Indian Standard Time",
+    "spec_description": "This Field shows Description of the selected Time Zone"
+   },
+   {
+    "path": "data[].timeZone",
+    "example": "10",
+    "spec_description": "This field shows selected Time Zone"
+   }
+  ]
+ },
+ "OU": {
+  "operationId": "BSET0105FtchOULst_POSTUsingGET",
+  "path": "/bankstructure/operationalUnit/entityList",
+  "summary": "Fetches operational units present in the system based on specific search criteria",
+  "total_records": 10,
+  "fields": [
+   {
+    "path": "data[].bankEntity",
+    "example": "GBANK",
+    "spec_description": "This Field shows Operational Unit Like GPRDT, GBANK etc."
+   },
+   {
+    "path": "data[].businessPartner",
+    "example": "101690",
+    "spec_description": "This field shows Business Partner associated with the bank"
+   },
+   {
+    "path": "data[].operationalUnit",
+    "example": "GBANKDEUTS",
+    "spec_description": "Operational Unit  field denotes the Entity for which records has to be fetched"
+   },
+   {
+    "path": "data[].operationalUnitName",
+    "example": "Alpha Bank Germany",
+    "spec_description": "Operational Unit Name  field denotes the Entity Name for which records has to be fetched"
+   },
+   {
+    "path": "data[].status",
+    "example": "3",
+    "spec_description": "This field shows status of Banks to be fetched(1-Entered,3-Active,5-Pending Closure,6-Closed,7-Reject)"
+   },
+   {
+    "path": "data[].mnemonic",
+    "example": "Active",
+    "spec_description": "This field shows Operational Unit Mnemonic"
+   },
+   {
+    "path": "data[].timeZoneDescription",
+    "example": "Asia/Calcutta",
+    "spec_description": "This Field shows Description of the selected Time Zone"
+   },
+   {
+    "path": "data[].timeZone",
+    "example": "201",
+    "spec_description": "This field shows selected Time Zone."
+   }
+  ]
+ },
+ "PROD": {
+  "operationId": "FIETGetProductDtlsUsingGET",
+  "path": "/referenceData/product/list",
+  "summary": "Fetch Product Parameters",
+  "total_records": 54,
+  "fields": [
+   {
+    "path": "product[].productId",
+    "example": "1424",
+    "spec_description": "Product Reference id (Domain Name: d_ProductId)"
+   },
+   {
+    "path": "product[].instrumentId",
+    "example": "153575",
+    "spec_description": "Unique Id for the Product"
+   },
+   {
+    "path": "product[].internalProductName",
+    "example": "A SAVINGS ACCOUNT ",
+    "spec_description": "Internal Product  Name (Domain Name: d_Prod_Int_Name)"
+   },
+   {
+    "path": "product[].externalProductName",
+    "example": "A SAVINGS ACCOUNT",
+    "spec_description": "External Product Name (Domain Name: d_Prod_Ext_Name)"
+   },
+   {
+    "path": "product[].instrumentType",
+    "example": "34",
+    "spec_description": "Type of Product (Domain Name: d_InstrTyp) 34 - Cash"
+   }
+  ]
+ },
+ "PCUR": {
+  "operationId": "FIET3302GetPdtCrnLst_GETUsingGET",
+  "path": "/productSetUp/productCurrency/list",
+  "summary": "FIET3302GetPdtCrnLst",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "data[].currency",
+    "example": "SGD",
+    "spec_description": "currency"
+   },
+   {
+    "path": "data[].instrumentId",
+    "example": "153575",
+    "spec_description": "instrumentId"
+   },
+   {
+    "path": "data[].interestAccuralfrequency",
+    "example": null,
+    "spec_description": "interestAccuralfrequency"
+   },
+   {
+    "path": "data[].intersetCalculationMethod",
+    "example": null,
+    "spec_description": "intersetCalculationMethod"
+   },
+   {
+    "path": "data[].minimumBalanceAmount",
+    "example": "0.0",
+    "spec_description": "minimumBalanceAmount"
+   },
+   {
+    "path": "data[].validTill",
+    "example": null,
+    "spec_description": "validTill"
+   },
+   {
+    "path": "data[].entity",
+    "example": "GPRDTTSTOU",
+    "spec_description": "Entity"
+   }
+  ]
+ },
+ "CINT": {
+  "operationId": "FIET1401GetCrncyIntrLst_POSTUsingGET",
+  "path": "/productSetUp/instruments/currencyInterest/list",
+  "summary": "Currency Interest List",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "moCurrencyInterestResponse[].status",
+    "example": "3",
+    "spec_description": "status"
+   },
+   {
+    "path": "moCurrencyInterestResponse[].statusDescription",
+    "example": "No Change",
+    "spec_description": "statusDescription"
+   },
+   {
+    "path": "currencyInterestResponse[].currency",
+    "example": "SGD",
+    "spec_description": "currency"
+   },
+   {
+    "path": "currencyInterestResponse[].incrementalSlab",
+    "example": "2",
+    "spec_description": "incrementalSlab"
+   },
+   {
+    "path": "currencyInterestResponse[].instrumentReference",
+    "example": "153575",
+    "spec_description": "instrumentReference"
+   },
+   {
+    "path": "currencyInterestResponse[].interestApplicationFrequency",
+    "example": "9",
+    "spec_description": "interestApplicationFrequency"
+   },
+   {
+    "path": "currencyInterestResponse[].interestConditionNumber",
+    "example": "104243",
+    "spec_description": "interestConditionNumber"
+   },
+   {
+    "path": "currencyInterestResponse[].interestCategory",
+    "example": "2",
+    "spec_description": "interestCategory"
+   },
+   {
+    "path": "currencyInterestResponse[].interestPractice",
+    "example": "1",
+    "spec_description": "interestPractice"
+   },
+   {
+    "path": "currencyInterestResponse[].interestRateChangeDate",
+    "example": "20300301000000",
+    "spec_description": "interestRateChangeDate"
+   },
+   {
+    "path": "currencyInterestResponse[].entity",
+    "example": "GPRDTTSTOU",
+    "spec_description": "entity"
+   },
+   {
+    "path": "currencyInterestResponse[].validFrom",
+    "example": "20300301000000",
+    "spec_description": "validFrom"
+   },
+   {
+    "path": "currencyInterestResponse[].thresholdInterest",
+    "example": null,
+    "spec_description": "thresholdInterest"
+   },
+   {
+    "path": "currencyInterestResponse[].thresholdAmount",
+    "example": null,
+    "spec_description": "thresholdAmount"
+   },
+   {
+    "path": "currencyInterestResponse[].maxCrInterest",
+    "example": null,
+    "spec_description": "maxCrInterest"
+   },
+   {
+    "path": "currencyInterestResponse[].overridePropagationFlag",
+    "example": "2",
+    "spec_description": "overridePropagationFlag"
+   },
+   {
+    "path": "currencyInterestResponse[].restrictOverride",
+    "example": null,
+    "spec_description": "restrictOverride"
+   }
+  ]
+ },
+ "CDET": {
+  "operationId": "FIET4301GetCIntrDtls_GETUsingGET",
+  "path": "/productSetUp/instruments/currencyInterestDetails/{interestConditionNumber}",
+  "summary": "Fetch Currency Interest Details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "errorDetails[].errorCode",
+    "example": "19",
+    "spec_description": ""
+   },
+   {
+    "path": "errorDetails[].description",
+    "example": "instrumentReference - Request Parameter ",
+    "spec_description": ""
+   },
+   {
+    "path": "errorDetails[].severityCode",
+    "example": "4",
+    "spec_description": ""
+   }
+  ]
+ },
+ "FX": {
+  "operationId": "MIET1210ListOthrPrpsEXRTUsingGET",
+  "path": "/marketInformation/exchangeRatesAsOnDate",
+  "summary": "View exchange rates as on date",
+  "total_records": 17,
+  "fields": [
+   {
+    "path": "exchangeRate[].askRate",
+    "example": "0.318",
+    "spec_description": "Ask rate between the reference currency and quoted currency"
+   },
+   {
+    "path": "exchangeRate[].bidRate",
+    "example": "0.308",
+    "spec_description": "Bid rate between the reference currency and quoted currency"
+   },
+   {
+    "path": "exchangeRate[].quotedCurrency",
+    "example": "KWD",
+    "spec_description": "Quoted Currency is the currency for which conversion is required (SAR,USD,EUR,CHF,GBP,SEK,INR,AUD Code Name: d_CurrCode)"
+   },
+   {
+    "path": "exchangeRate[].rateDate",
+    "example": "20300306",
+    "spec_description": "Date as on which the exchange rate is given ( format : YYYYMMDD )"
+   },
+   {
+    "path": "exchangeRate[].ratePurpose",
+    "example": "1",
+    "spec_description": "Rate purpose for which conversion has been done for the Quoted Currency (Valuation-1, GIRO Rate-4, BalanceSheet-7 Code Name: d_RatePurpose)"
+   },
+   {
+    "path": "exchangeRate[].source",
+    "example": "Manual",
+    "spec_description": "Source of the exchange rate Code (Telekurs-1, Manual-3, Others-4, Derived-5  Code Name:d_Source)"
+   },
+   {
+    "path": "exchangeRate[].rateStatus",
+    "example": "4",
+    "spec_description": "Rate Status is the status of the record (PendingAuthoriz-2, Active-4, Rejected-5, PendingModifica-6, Cancelled-7, Entered-11  Code Name: d_RateStatus)"
+   },
+   {
+    "path": "exchangeRate[].referenceCurrency",
+    "example": "USD",
+    "spec_description": "Reference Currency will be the OU currency (SAR,USD,EUR,CHF,GBP,SEK,INR,AUD Code Name: d_CurrCode)"
+   },
+   {
+    "path": "exchangeRate[].sanityStatus",
+    "example": "1",
+    "spec_description": "Exchange rate validation status (Passed-1, Failed-2, Overridden-3, NoCheck-4 Code Name: d_SanityStatus)"
+   },
+   {
+    "path": "exchangeRate[].midRate",
+    "example": "0.313",
+    "spec_description": "Rate which is average of ask rate and Bid rate"
+   }
+  ]
+ },
+ "RATES": {
+  "operationId": "MIET1106ListINRTUsingGET",
+  "path": "/referenceData/directory/interestRates",
+  "summary": "Fetch Interest Rates",
+  "total_records": 53,
+  "fields": [
+   {
+    "path": "interestRate[].entityCode",
+    "example": "GPRDTTSTOU",
+    "spec_description": "This field shows the entity code"
+   },
+   {
+    "path": "interestRate[].interestRateType",
+    "example": "27",
+    "spec_description": "This field shows the interest rate type (1-BID : 2-ASK : 3-LIBOR : 5-URIBOR : 6-DEPOSIT : 7-SWAP : 10-DEPOSIT ASK : 16-EURIBOR : 24-PrimeRate : 27-MIBOR : 47-EONIA_ADJ_BASE365 : 54-BancsFixed : 57-FIX"
+   },
+   {
+    "path": "interestRate[].pricingDate",
+    "example": "20300615",
+    "spec_description": "This field shows the pricing date"
+   },
+   {
+    "path": "interestRate[].rate",
+    "example": "6.0",
+    "spec_description": "This field shows the interest rate"
+   },
+   {
+    "path": "interestRate[].ratePeriodFrequency",
+    "example": "1",
+    "spec_description": "This field shows the rate period frequency (1-Day : 4-Month : 40-Yearly)"
+   },
+   {
+    "path": "interestRate[].ratePeriodValue",
+    "example": "1",
+    "spec_description": "This field shows the rate period value"
+   },
+   {
+    "path": "interestRate[].rateSource",
+    "example": "3",
+    "spec_description": "This field shows the rate source (3-Manual)"
+   },
+   {
+    "path": "interestRate[].referenceCurrency",
+    "example": "USD",
+    "spec_description": "This field shows the reference currency"
+   },
+   {
+    "path": "interestRate[].rateChangingDate",
+    "example": "20140101",
+    "spec_description": "This field shows the next rate changing date"
+   },
+   {
+    "path": "interestRate[].fixingDate",
+    "example": "20140101",
+    "spec_description": "This field shows the rate fixing date"
+   }
+  ]
+ },
+ "ACCT": {
+  "operationId": "AMET2020GetAcntDetails_wrapperUsingGET",
+  "path": "/accountManagement/account/accountDetailsWithAddress/{accountReference}",
+  "summary": "API to fetch Account Details with Address",
+  "total_records": 1,
+  "fields": [
+   {
+    "path": "accountDetailsWithAddress.branchAddressLine1",
+    "example": "Branch1",
+    "spec_description": "Branch Address Line 1"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountReference",
+    "example": "101123400113666",
+    "spec_description": "Account Reference of the Customer"
+   },
+   {
+    "path": "accountDetailsWithAddress.openingDate",
+    "example": "20300306",
+    "spec_description": "Account Opening Date(Date Format : YYYYMMDD)"
+   },
+   {
+    "path": "accountDetailsWithAddress.closingDate",
+    "example": null,
+    "spec_description": "Account Closure Date (Date Format : YYYYMMDD)"
+   },
+   {
+    "path": "accountDetailsWithAddress.branchAddressLine2",
+    "example": "Branch1",
+    "spec_description": "Branch Address Line 2"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountName",
+    "example": "SAI KRISH",
+    "spec_description": "Account name"
+   },
+   {
+    "path": "accountDetailsWithAddress.instrumentName",
+    "example": "A_Basic_Account",
+    "spec_description": "Product Name"
+   },
+   {
+    "path": "accountDetailsWithAddress.instrumentId",
+    "example": "5237",
+    "spec_description": "Product unique Id"
+   },
+   {
+    "path": "accountDetailsWithAddress.instrumnetType",
+    "example": "34",
+    "spec_description": "Instrumnet Type (34-Cash , 401 - Line Of Credit, 221- TD, 247 - RD ,.etc)"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountType",
+    "example": "1",
+    "spec_description": "Account type (Money Account / Product Account)(Domain Name: d_PosTyp)1-Cash,17-Product etc"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountNumber",
+    "example": "101123400113666",
+    "spec_description": "Account number"
+   },
+   {
+    "path": "accountDetailsWithAddress.branchId",
+    "example": "101",
+    "spec_description": "Branch Id"
+   },
+   {
+    "path": "accountDetailsWithAddress.customerId",
+    "example": "146020",
+    "spec_description": "Customer Reference"
+   },
+   {
+    "path": "accountDetailsWithAddress.status",
+    "example": "2",
+    "spec_description": "Status 1-OnHold,2-Active,3-Released (Domain Name: d_AccStat)"
+   },
+   {
+    "path": "accountDetailsWithAddress.availableBalanceInAccountCurrency",
+    "example": "614804.33",
+    "spec_description": "Available balance in Account Currency"
+   },
+   {
+    "path": "accountDetailsWithAddress.baseCurrency",
+    "example": "USD",
+    "spec_description": "Base currency (Domain Name: d_CurrCode / 3 character ISO currency code) Eg : MXN, EUR, USD, INR"
+   },
+   {
+    "path": "accountDetailsWithAddress.accruedInterest",
+    "example": null,
+    "spec_description": "Accrued Interest"
+   },
+   {
+    "path": "accountDetailsWithAddress.averageMonthlyBalance",
+    "example": "0.0",
+    "spec_description": "Average Monthly Balance"
+   },
+   {
+    "path": "accountDetailsWithAddress.limitAmount",
+    "example": "10000.0",
+    "spec_description": "Granted Limit"
+   },
+   {
+    "path": "accountDetailsWithAddress.currentBalance",
+    "example": "610284.33",
+    "spec_description": "Ledger Balance"
+   },
+   {
+    "path": "accountDetailsWithAddress.blockAmount",
+    "example": "5480",
+    "spec_description": "Block Amount"
+   },
+   {
+    "path": "accountDetailsWithAddress.effectiveLimit",
+    "example": "614804.33",
+    "spec_description": "Effective Limit"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountCurrency",
+    "example": "USD",
+    "spec_description": "Currency in which Account is opened (Domain Name: d_CurrCode / 3 character ISO currency code) Eg : MXN, EUR, USD, INR"
+   },
+   {
+    "path": "accountDetailsWithAddress.branchAddressLine3",
+    "example": "Permanent",
+    "spec_description": "Branch Address Line 3"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressPurpose",
+    "example": "2",
+    "spec_description": "Address Purpose is type of address for example below 2-permanent, 65-Correspondence(Domain Name: d_AddrTyp)"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressLine5",
+    "example": null,
+    "spec_description": "Address line 5"
+   },
+   {
+    "path": "accountDetailsWithAddress.ifsCcode",
+    "example": "ALPH0000811",
+    "spec_description": "IFSC Code"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressLine1",
+    "example": "FRENSCO STREET",
+    "spec_description": "Address line 1"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressLine2",
+    "example": "77/67",
+    "spec_description": "Address line 2"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressLine3",
+    "example": null,
+    "spec_description": "Address line 3"
+   },
+   {
+    "path": "accountDetailsWithAddress.addressLine4",
+    "example": null,
+    "spec_description": "Address line 4"
+   },
+   {
+    "path": "accountDetailsWithAddress.city",
+    "example": "Saarlouis",
+    "spec_description": "City"
+   },
+   {
+    "path": "accountDetailsWithAddress.pincode",
+    "example": "1002066",
+    "spec_description": "Pincode"
+   },
+   {
+    "path": "accountDetailsWithAddress.country",
+    "example": "US",
+    "spec_description": "Country (Domain Name: d_CountryCode / 2 character ISO country code) Eg : IN - India, CH - Switzerland, GB - Great Britian"
+   },
+   {
+    "path": "accountDetailsWithAddress.portfolioId",
+    "example": "1",
+    "spec_description": "Portfolio ID"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountSubType",
+    "example": "1",
+    "spec_description": "Account Sub Type (Eg: 1- Private Account, 4-Private Saving Account Domain:d_AcntTypeEnum)"
+   },
+   {
+    "path": "accountDetailsWithAddress.businessStatus",
+    "example": "11",
+    "spec_description": "Business Status 1-TotalFreeze,2-DebitFreeze,3-CreditFreeze,6-Dormant,8-Inactive,11-Active(Domain Name: d_BsnsStats)"
+   },
+   {
+    "path": "accountDetailsWithAddress.typeOfAccount",
+    "example": "40",
+    "spec_description": "Type of Account like Savings Account and Current Account. 40 - Savings and 48 - Current "
+   },
+   {
+    "path": "accountDetailsWithAddress.state",
+    "example": "Saarland",
+    "spec_description": "State"
+   },
+   {
+    "path": "accountDetailsWithAddress.branchName",
+    "example": "Branch1",
+    "spec_description": "Branch Name"
+   },
+   {
+    "path": "accountDetailsWithAddress.portfolioName",
+    "example": "Portfolio 1",
+    "spec_description": "Portfolio Name"
+   },
+   {
+    "path": "accountDetailsWithAddress.accountAddressDescription",
+    "example": "Customer Level Address",
+    "spec_description": "Account Address Description"
+   },
+   {
+    "path": "accountDetailsWithAddress.nextInterestApplicationDate",
+    "example": "20300331",
+    "spec_description": "Next Interest Application Date(Date Format : YYYYMMDD)"
+   },
+   {
+    "path": "accountDetailsWithAddress.stakingCommission",
+    "example": null,
+    "spec_description": "Staking Commission"
+   },
+   {
+    "path": "accountDetailsWithAddress.nomineeStat",
+    "example": "1",
+    "spec_description": "Nominee status 1- Registered , 2 - Not Registed"
+   },
+   {
+    "path": "accountDetailsWithAddress.custEmail",
+    "example": null,
+    "spec_description": "Customer Email ID "
+   }
+  ]
+ },
+ "LOANIB": {
+  "operationId": "CBCETGetLoanDetailsIBUsingGET",
+  "path": "/loans/loan/detailsIB/{loanReference}",
+  "summary": "View Loan Details",
+  "total_records": null,
+  "fields": [
+   {
+    "path": "loanDetailsResponse[].loanReference",
+    "example": "101000000111466",
+    "spec_description": "Reference Number generated for account based on configured scheme"
+   },
+   {
+    "path": "loanDetailsResponse[].entity",
+    "example": "GPRDTTSTOU",
+    "spec_description": "Operational Unit"
+   },
+   {
+    "path": "loanDetailsResponse[].primaryBorrowerId",
+    "example": "146020",
+    "spec_description": "Reference Number of the primary borrower of the Loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].principalAmount",
+    "example": "12345.0",
+    "spec_description": "Principal Balance on Loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].netInterestRate",
+    "example": "1.0",
+    "spec_description": "Net Applicable Interest Rate"
+   },
+   {
+    "path": "loanDetailsResponse[].unpaidInstallmentNo",
+    "example": "0",
+    "spec_description": "Number of Installments which are not Completely Paid"
+   },
+   {
+    "path": "loanDetailsResponse[].loanStatus",
+    "example": "24",
+    "spec_description": "Status of Loan Account (Domain name : d_LoanStatus) Eg : 12 - Disbursed, 20 - InProgress, 21 - Grant, 24 - Active"
+   },
+   {
+    "path": "loanDetailsResponse[].loanOpeningDate",
+    "example": "20300406",
+    "spec_description": "Loan opening date (format:YYYYMMDD)"
+   },
+   {
+    "path": "loanDetailsResponse[].paidInstallments",
+    "example": "0",
+    "spec_description": "Total number of paid installments"
+   },
+   {
+    "path": "loanDetailsResponse[].lastInstallmentPaidDate",
+    "example": null,
+    "spec_description": "Last Repayment paid date (format:YYYYMMDD)"
+   },
+   {
+    "path": "loanDetailsResponse[].nextDueDate",
+    "example": null,
+    "spec_description": "Next Due date for Loan Installment (format:YYYYMMDD)"
+   },
+   {
+    "path": "loanDetailsResponse[].loanEmi",
+    "example": "0.0",
+    "spec_description": "Loan repayment amount"
+   },
+   {
+    "path": "loanDetailsResponse[].productName",
+    "example": "A_Fixed_Rate_Loans",
+    "spec_description": "Name of the product of the loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].projectedInterestDueAmount",
+    "example": "123.45",
+    "spec_description": "Projected Interest due amount"
+   },
+   {
+    "path": "loanDetailsResponse[].principalDueAmount",
+    "example": "12345.0",
+    "spec_description": "Principal due amount"
+   },
+   {
+    "path": "loanDetailsResponse[].loanCurrency",
+    "example": "USD",
+    "spec_description": "Loan currency ISO currency codes USD,EUR,INR,ILS etc More currency refer d_CurrCode"
+   },
+   {
+    "path": "loanDetailsResponse[].overduePrincipal",
+    "example": "0.0",
+    "spec_description": "Overdue principal amount"
+   },
+   {
+    "path": "loanDetailsResponse[].overdueInterest",
+    "example": "0.0",
+    "spec_description": "Overdue interest amount"
+   },
+   {
+    "path": "loanDetailsResponse[].overduePenal",
+    "example": "0.0",
+    "spec_description": "Overdue Penal interest amount"
+   },
+   {
+    "path": "loanDetailsResponse[].overdueCharges",
+    "example": "0.0",
+    "spec_description": "Overdue Fees"
+   },
+   {
+    "path": "loanDetailsResponse[].branchName",
+    "example": "Branch1",
+    "spec_description": "Branch name of the Loan account."
+   },
+   {
+    "path": "loanDetailsResponse[].branchId",
+    "example": "101",
+    "spec_description": "Branch Code of the Loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].branchCity",
+    "example": "",
+    "spec_description": "City name of the branch."
+   },
+   {
+    "path": "loanDetailsResponse[].ifscCode",
+    "example": "ALPH0000811",
+    "spec_description": "IFSC code of the branch"
+   },
+   {
+    "path": "loanDetailsResponse[].micrCode",
+    "example": "0",
+    "spec_description": "MICR code of the branch."
+   },
+   {
+    "path": "loanDetailsResponse[].outstandingBalance",
+    "example": "12345.0",
+    "spec_description": "Outstanding balance of the Loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].nextInstallmentAmount",
+    "example": "0.0",
+    "spec_description": "Next installment amount"
+   },
+   {
+    "path": "loanDetailsResponse[].remainingTermInDays",
+    "example": "0",
+    "spec_description": "Remaining Loan tenure in days"
+   },
+   {
+    "path": "loanDetailsResponse[].accuredInterest",
+    "example": "173.17",
+    "spec_description": "Accrued interest of the Loan account"
+   },
+   {
+    "path": "loanDetailsResponse[].firstInstallmentDate",
+    "example": "20310406",
+    "spec_description": "First installment date (format:YYYYMMDD)"
+   },
+   {
+    "path": "loanDetailsResponse[].addressLine1",
+    "example": "FRENSCO STREET",
+    "spec_description": "Address Line 1"
+   },
+   {
+    "path": "loanDetailsResponse[].addressLine2",
+    "example": "77/67",
+    "spec_description": "Address Line 2"
+   },
+   {
+    "path": "loanDetailsResponse[].addressLine3",
+    "example": null,
+    "spec_description": "Address Line 3"
+   },
+   {
+    "path": "loanDetailsResponse[].addressLine4",
+    "example": null,
+    "spec_description": "Address Line 4"
+   },
+   {
+    "path": "loanDetailsResponse[].addressLine5",
+    "example": null,
+    "spec_description": "Address Line 5"
+   },
+   {
+    "path": "loanDetailsResponse[].state",
+    "example": "Saarland",
+    "spec_description": "STATE"
+   },
+   {
+    "path": "loanDetailsResponse[].country",
+    "example": "US",
+    "spec_description": "COUNTRY"
+   },
+   {
+    "path": "loanDetailsResponse[].pincode",
+    "example": "1002066",
+    "spec_description": "PINCODE"
+   },
+   {
+    "path": "loanDetailsResponse[].city",
+    "example": "Saarlouis",
+    "spec_description": "City"
+   },
+   {
+    "path": "loanDetailsResponse[].accountName",
+    "example": null,
+    "spec_description": "Account Name"
+   }
+  ]
+ }
+}
