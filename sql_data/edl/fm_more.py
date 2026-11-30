@@ -222,6 +222,59 @@ M = {
         "COUNTRY_LOCAL_CURRENCY": ("CTRY.currencyCodeAlphabetic", S, ""),
     }),
 }
+# code id column -> the code list that the API spec names for the value field. Each was checked: the list is
+# among the loaded codes and holds every value that was loaded. A pair that is not here gets no code id.
+CODES_OP = "QZET0403FtchSysCodes_POSTUsingGET"
+DOMAIN = {
+    "ADDRESS_DETAILS_VIEW": {
+        "ADRS_TYPE_CODE": "d_AddrTyp"
+    },
+    "IDENTIFICATION_DETAILS_VIEW": {
+        "IDENTIFIER_TYP_CODE": "d_BPNationalID"
+    },
+    "DOCUMENT_DETAILS_VIEW": {
+        "DCMNT_PRPS_CODE": "d_DocRqdPurpose",
+        "DCMNT_STAT_CODE": "d_DocStat",
+        "LVL_TYPE_CODE": "d_DocLvl"
+    },
+    "BP_RISK_PROFILE_VIEW": {
+        "RATING_AGENCY_CODE": "d_RatingAgencyCode",
+        "RATING_CODE": "d_RatingCode"
+    },
+    "FATCA_DETAILS_VIEW": {
+        "CAPACITY_OF_SIGNATORY_CODE": "d_SignatoryCapacity",
+        "FATCA_STATUS_CODE": "d_prodFatcaStatus",
+        "REASON_US_TIN_NOT_AVAILABLE_1_CODE": "d_selectReasonFatca",
+        "REASON_US_TIN_NOT_AVAILABLE_2_CODE": "d_selectReasonFatca",
+        "REASON_US_TIN_NOT_AVAILABLE_3_CODE": "d_selectReasonFatca"
+    },
+    "ACCOUNT_ADDRESS_VIEW": {
+        "ADDRESS_TYPE_CODE": "d_AddrTyp",
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    },
+    "ACCOUNT_RELATIONS_VIEW": {
+        "RELATION_TYPE_CODE": "d_BPReln",
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    },
+    "ACCOUNT_OPERATIONS_MANDATE_VIEW": {
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    },
+    "ACCOUNT_MANDATE_VIEW": {
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    },
+    "ACCOUNT_INTEREST_CONDITION_VIEW": {
+        "APPLICATION_FREQUENCY_CODE": "d_IntrApplFreq",
+        "INTEREST_CATEGORY_CODE": "d_IntrCatg",
+        "INTEREST_PRACTICE_CODE": "d_IntrPractice",
+        "OVERRIDE_TYPE_CODE": "d_OverrideTyp",
+        "RATE_TYPE_CODE": "d_IntrstRtType",
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    },
+    "CASH_BLOCKS_VIEW": {
+        "ACNT_POS_TYPE_CODE": "d_PosTyp"
+    }
+}
+
 NOT_MAPPED = {
     "ACCOUNT_STATISTICS_VIEW": "The operation gives total credits and debits with no date. The view holds month, quarter and year averages for a balance date, which is a key column.",
     "CUSTOMER_EMPLOYMENT_DETAILS_VIEW": "The key column (employee id) and most other fields are empty for the demo customer.",
@@ -280,11 +333,18 @@ def build() -> dict:
         names = [f if isinstance(f, str) else f["name"] for f in view["fields"]]
         unknown = set(mapping) - set(names)
         assert not unknown, f"{name}: not columns of the view: {unknown}"
-        columns = []
+        columns, pairs = [], []
+        domain = DOMAIN.get(name, {})
+        assert not set(domain) - set(names), f"{name}: not columns of the view: {set(domain) - set(names)}"
         for column in names:
             source, confidence, note = mapping.get(column, (None, "none", ""))
             entry = {"column": column, "source": expand(source) if source else None, "confidence": confidence,
                      "note": note, "real_data": real(source) if source else None}
+            if column in domain:  # the id of the code list, filled when the value column has a value
+                value_column = next(p["val"] for p in INDEX["code_pairs"] if p["view"] == name and p["code"] == column)
+                pairs.append({"value_column": value_column, "code_column": column, "system_code_name": domain[column]})
+                entry.update(source=CODES_OP + ".data[].codeId", confidence=L,
+                             note=f"The code id of the list {domain[column]}, which the API spec names for {value_column}. Owner confirmed 2026-11-30 that the API's code id is the EDL's code id. A list can have several ids (a base list and variants): the load job takes the lowest id that holds the value.")
             if column in view["primary_key"]:
                 entry["primary_key"] = True
             columns.append(entry)
@@ -293,6 +353,7 @@ def build() -> dict:
             "one_row_is": row,
             "operations": {op_id(a): {"path": OPS[a][0], "calls": OPS[a][3]} for a in aliases},
             "primary_key": view["primary_key"],
+            "code_pairs": pairs,
             "counts": dict(Counter(c["confidence"] for c in columns)),
             "key_columns_without_sure_or_likely_source": [c["column"] for c in columns if c.get("primary_key") and c["confidence"] not in (S, L)],
             "columns": columns,
@@ -316,6 +377,8 @@ def report(data: dict) -> str:
     lines += ["", "## Calls", ""]
     for alias, (path, _, _, calls) in OPS.items():
         lines.append(f"- `{op_id(alias)}` (`{path}`): {calls}")
+    lines += ["", "## Code pairs", "", "A code id is filled for these pairs. The other pairs of these views have no code list named in the API spec.", ""]
+    lines += [f"- `{name}`: " + ", ".join(f"`{p['code_column']}` = {p['system_code_name']}" for p in view["code_pairs"]) for name, view in data["views"].items() if view["code_pairs"]]
     lines += ["", "## Open question", ""] + [f"- {q}" for q in data["questions"]]
     lines += ["", "## The owner's answers (2026-11-30)", ""] + [f"- {a}" for a in data["owner_answers"]]
     lines += ["", "## Views with an operation, not mapped", ""] + [f"- `{v}`: {why}" for v, why in data["not_mapped"].items()]

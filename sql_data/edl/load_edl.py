@@ -140,10 +140,11 @@ def convert(value, data_type: str, column: str):
 
 
 class View:
-    def __init__(self, name: str, spec: dict, conn: psycopg.Connection, code_ids: dict) -> None:
+    def __init__(self, name: str, spec: dict, conn: psycopg.Connection, code_ids: dict, code_values: dict | None = None) -> None:
+        self.code_values = code_values or {}
         self.name, self.rows, self.skipped, self.bad = name, {}, Counter(), Counter()
         self.sources = {c["column"]: c["source"] for c in spec["columns"] if c["confidence"] in ("sure", "likely")}
-        self.code_of = {p["code_column"]: (p["value_column"], code_ids.get(p["system_code_name"])) for p in spec.get("code_pairs", [])}
+        self.code_of = {p["code_column"]: (p["value_column"], code_ids.get(p["system_code_name"]), p["system_code_name"]) for p in spec.get("code_pairs", [])}
         found = conn.execute(
             "select upper(column_name), data_type, character_maximum_length, is_nullable from information_schema.columns"
             " where table_schema='edl' and table_name=%s", (name.lower(),)).fetchall()
@@ -157,8 +158,11 @@ class View:
             if column not in self.types:
                 continue
             if source.startswith(CODES_OP) and column in self.code_of:
-                value_column, code_id = self.code_of[column]  # the code id of the pair, when the row has a value
-                value = code_id if row.get(value_column) is not None or pick(self.sources.get(value_column, "x.x"), ctx) is not None else None
+                value_column, code_id, code_name = self.code_of[column]  # the code id of the pair, when the row has a value
+                held = row.get(value_column) if row.get(value_column) is not None else pick(self.sources.get(value_column, "x.x"), ctx)
+                # A code list can have several ids: a base list and variants of it. Take the lowest id that holds
+                # this value, so that the join to the code list finds a row. Which variant the demo entity uses is not known.
+                value = None if held in (None, "") else self.code_values.get((code_name, str(held).strip().split(".")[0]), code_id)
             elif "$request.path.accountReference" in source or source == "$request.accountReference":
                 value = ctx.get("account_ref")
             elif source == "$request.CustomerID":
@@ -258,10 +262,12 @@ def main() -> None:
     conn = prepare_database()
 
     codes = [] if args.no_codes else bank.pages("codes", "/referenceData/systemcodes/list", {}, "data")
-    code_ids = {}
+    code_ids, code_values = {}, {}
     for row in codes:
         code_ids.setdefault(row.get("codeName"), row.get("codeId"))
-    views = {name: View(name, spec[name], conn, code_ids) for name in spec}
+        key = (row.get("codeName"), str(row.get("codeValue")))
+        code_values[key] = min(code_values.get(key, row.get("codeId")), row.get("codeId"))
+    views = {name: View(name, spec[name], conn, code_ids, code_values) for name in spec}
     for row in codes:
         views["SYSTEM_CODES_VIEW"].add({CODES_OP: {}, (CODES_OP, "data[]"): row})
 
