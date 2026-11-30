@@ -142,8 +142,8 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 
 | Milestone | State | What exists | What is missing |
 |---|---|---|---|
-| E0. Field map | Draft | Three maps, for 32 views in all: the five core views, 13 more (see "The second load"), and 14 for loans and the BSPL code list (see "The third load"). All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
-| E1. Database and load job | Partly done | One command fills 27 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 319 views of the workbook: they are empty. Deposits, trade finance, products and the rest are not loaded. Three operations of the first map for each account |
+| E0. Field map | Draft | Six maps, for 92 views in all: the five core views, 13 more (see "The second load"), 14 for loans and the BSPL code list (see "The third load"), 9 reference lists, 10 term deposit views and 41 trade finance views (see "The fourth load"). 30 of the 92 hold no row: they have no source, or were left out by a decision. All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
+| E1. Database and load job | Partly done | One command fills 62 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 284 views of the workbook: they are empty. Import trade finance, collateral, cards, payments and the rest are not loaded. Three operations of the first map for each account |
 | E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. No join of the 291 new views is confirmed |
 | E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
 | E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only |
@@ -250,6 +250,42 @@ What has no source:
 - **About 25 other loan views,** such as early settlement, freeze, insurance, write-off and syndication.
 - **General ledger.** The workbook has no ledger account master, no ledger balances, no journal entries and no trial balance. Near that subject it has the BSPL code list, a feed view with no key, two audit trails and three provision views. The API has four read operations for financial accounting; only the BSPL list fits a view.
 
+### The fourth load: reference lists, term deposits and trade finance
+
+Three more sets were probed, mapped and loaded on 2026-11-30, each with the owner's answers. The database now holds 130,534 rows in 62 views.
+
+| Set | Views with rows | Rows | GET calls for the load |
+|---|---|---|---|
+| Reference lists | 6: banks (3), branches (2), products (53), product currencies (102), currency interest (251), exchange rates (17) | 428 | 109 |
+| Term deposits | 4, and the movement view: deposits (27), balances (27), events (47), relations (31), movements (39) | 171 | 135 |
+| Trade finance | 25: bank guarantees (4 views, 388 rows), export letters of credit (3 views, 133 rows), their bills (8 views, 88 rows), export collection bills (10 views, 243 rows) | 852 | 634 |
+
+The probes took about 135 more calls. The trade finance map was drafted by four models side by side, one for each family, and a script checked every source against a real answer.
+
+The owner's decisions on these maps (2026-11-30):
+
+- **The product id is the instrument id.**
+- **A deposit's key is the deal id with its own position type** (such as 551), the same rule as for loans. Its transactions go into the movement view.
+- **Deposit settlement details are left out:** the key allows one row for a deposit, and the bank gives a list.
+- **Trade finance: only deals of our entity are loaded.** The lists hold deals of five entities.
+- **A bill payment under a letter of credit is keyed by its own id,** not by the parent letter.
+- **The two amendment lists are loaded for our entity,** though their rows may be plain bills and not real amendments.
+- **The guarantee history is loaded from the event list,** with a sequence number made by the load job.
+
+What has no source:
+
+- **No operation lists branches.** A branch row is made for each branch that a loaded account or loan names.
+- **Reference:** the currency directory, the subsidiary view and the currency interest details.
+- **Deposits:** interest conditions, the CASA link, nominees, address and fund hold.
+- **Trade finance:** every claim view, though the guarantee history shows 20 claim events and 13 settlement events; the liability views; the amendments of guarantees and of letters of credit; pre and post shipment loans and crystallisation. The two import families were not probed: the bank has almost no deal in them.
+
+What is not right yet:
+
+- **The margin view's two code columns have no code id.** The API spec names two code lists that the bank's code list does not hold.
+- **Only 21 of the 87 guarantees belong to a customer that is loaded.**
+- **Some columns have the wrong type in the workbook:** currency and country columns are numbers there, and the bank sends text such as "USD". They stay empty.
+- **The bank's answers disagree in places.** One letter of credit has type 1 in one field and type 2 in another.
+
 ### The semantic layer: all views as drafts
 
 The first cut published 55 views of four families. Since 2026-11-30 the draft store holds all 346 views of the workbook, in 26 families, so that an analyst can work on any of them on the page.
@@ -292,6 +328,9 @@ The test set ran through the whole deployed path: app, runner, model, proxy and 
 - **Loans answer well, deposits did not.** The loan list of the demo customer returned rows, and a loan transaction list exists. The deposit list came back empty for that customer.
 - **A code column can join and still be wrong.** After a decision moved another status into a column, its code list was the one of the old status; every row still found a name, a wrong one. A check that every value finds a row does not prove the list is the right one.
 - **Estimate calls from more than one customer.** One customer had four times the loans of the demo customer.
+- **Dates come in three forms.** The trade finance lists send day/month/year; the first run dropped 177 dates before the load job learned to read them.
+- **An event can carry another deal's id.** A claim event in a guarantee's history has the claim's id, not the guarantee's. Used as the key, it mixed two guarantees and six rows were lost.
+- **A list can hold deals of other entities** than the one in the call's header.
 - **Model drafts scale, their review does not.** 196 notes were drafted in minutes; 187 of the views carry an open doubt for an analyst.
 
 ### A first run with the real model
@@ -318,7 +357,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 
 | Part | Where | What |
 |---|---|---|
-| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 129,083 rows) |
+| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 130,534 rows) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
 | Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
@@ -337,7 +376,7 @@ What protects it:
 
 What is true of the data:
 
-- **27 views hold rows; 18 of them are among the 55 published views.** The nine loan views with rows are drafts, so the agent cannot answer on them until they are published. A question on an empty view is answered with zero rows.
+- **62 views hold rows; about 19 of them are among the 55 published views.** The loan, deposit, product, bank, branch and trade finance views with rows are drafts, so the agent cannot answer on them until they are published. A question on an empty view is answered with zero rows.
 - **The 17 questions of the test set ran through the deployed agent** (see "The gate on the deployed agent"). It returned no wrong answer.
 - **The meanings page lists all 346 views.** A publish from it takes the views that are ticked.
 
