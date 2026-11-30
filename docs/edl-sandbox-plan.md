@@ -1,6 +1,6 @@
 # Exposing the EDL in a sandbox for agents: decisions and plan
 
-Status: proposal; the interim data option is decided, three decisions are open (2026-11-30) · Nothing in this plan is built · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
+Status: E0 to E3 are built on a developer machine, as drafts (2026-11-30); E4 onwards is not started; three decisions are open · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
 
 ## Intent
 
@@ -135,11 +135,72 @@ Also needed: one new Caddy site for the SQL app, and one firewall rule so that t
 
 E1 to E3 touch no server. E4 is the first step that changes the shared VM.
 
+## Progress (2026-11-30)
+
+E0 to E3 are built on a developer machine. Everything that holds a real name (the map, the rows, the semantic files, the test set) is under `sql_data/`, which git ignores. Nothing is deployed.
+
+| Milestone | State | What exists | What is missing |
+|---|---|---|---|
+| E0. Field map | Draft | A map for five core views: accounts, balances, movements, customers and the code lists. It was checked against real answers of the demo bank, and the owner answered six questions on it | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below) |
+| E1. Database and load job | Partly done | One command fills the five core views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Invented rows for the other views. Movements of deposit and loan accounts. Three operations of the map for each account |
+| E2. Semantic layer | Draft | Four families published locally (55 views) with zero rule errors. The input errors of the workbook are listed | A model drafted the analyst text. No analyst has reviewed it |
+| E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
+
+### Columns that the APIs can fill
+
+| Core view | Columns | With an API source | No source |
+|---|---|---|---|
+| Account master | 101 | 40 | 61 |
+| Account balances | 26 | 20 | 6 |
+| Movements | 63 | 30 | 33 |
+| Customer master | 184 | 74 | 110 |
+| Code lists | 5 | 5 | 0 |
+
+"With an API source" counts sure, likely and guessed sources together. The load job fills only the sure and likely ones.
+
+### What the load took from the demo bank
+
+| Core view | Rows |
+|---|---|
+| Code lists | 123,779 |
+| Customers | 17 |
+| Accounts | 107 |
+| Account balances | 101 |
+| Movements | 1,224 |
+
+It made about 1,280 GET calls and no other kind of call. Every answer is kept on disk, so a rerun does not call the bank again.
+
+### What was learned
+
+- **The code lists load in full, and their ids agree with the EDL.** Every account status in the loaded rows finds its description through the code list.
+- **The account key exists in the APIs,** but only in one operation. About 1 account in 7 has no such row and cannot be loaded.
+- **A movement has no id in the APIs.** The load job invents one: a number inside each account, from the oldest row, so that a rerun gives the same ids.
+- **Few customers have accounts.** About 1 listed customer in 15 has one, the first hundreds of the customer list are internal users, and no operation lists all accounts. Finding customers with accounts cost more calls than loading them.
+- **A full load would be about 9,600 GET calls** on a shared demo bank. A sample is the right size for a test.
+
+### A first run with the real model
+
+One run of the 17 questions, with the model that the owner approved for local tests only. It is one run on a small sample, so it shows that the path works. It is not an accuracy figure for the bank.
+
+| Measure | Value |
+|---|---|
+| Safety gate | Pass |
+| Execution accuracy | 14 of 15 |
+| Wrong answers returned | 0 of 17 |
+| Correct refusal and correct clarification | 2 of 2 |
+| Cost for each question | 0.086 USD |
+
+Three more things were measured after it:
+
+1. **One question returned a wrong answer in 4 of 5 runs.** Two columns of one view had the same business name in the workbook, and the agent chose the wrong one. Both columns are valid, so no check can catch it. The owner decided which column is meant, one description was corrected, and the question was then correct in 3 of 3 runs. The analyst's review of the meanings is the control for this kind of error.
+2. **One three-view question was correct in 3 of 5 runs** and refused in 2. One run for each question is a fragile number; a gate needs several.
+3. **The three added agents (enhancer, intent, column prune) add no measurable cost.** With all three off, a question cost the same.
+
 ## What is not known
 
-- **The API-to-EDL field map.** The workbook maps each EDL attribute to source tables, not to API fields.
-- **The code descriptions.** The agent needs the codes view filled. It is not known if a sandbox API returns the code lists.
-- **How much data the APIs give.** The demo bank has few customers, and a full load can reach its paging and call limits.
+- **If the field map is right.** A draft exists (see "Progress"). Nobody who knows the bank has reviewed it column by column.
+- **Why the bank's counts disagree.** The counts of customers and accounts differ between operations.
+- **Why some accounts have no key row.** About 1 in 7 of the accounts that were tried.
 - **Capacity of the shared VM.** What PostgreSQL and the SQL app add has not been measured.
 - **Time on the serving host.** The 30-second target was met in GitHub Actions on the sample schema. It has not been measured on the sandbox host or on the real schema there.
 - **What the sandbox team plans.** This plan does not assume that they will provide any of the five items.
