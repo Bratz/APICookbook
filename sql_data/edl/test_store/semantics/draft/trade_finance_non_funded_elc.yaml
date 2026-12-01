@@ -2590,6 +2590,13 @@ datasets:
     - export bill
     - ELC bill
     - documents presented under export LC
+  metrics:
+  - name: NUMBER_OF_EXPORT_LC_BILLS
+    expression:
+      sql: COUNT(*)
+    description: How many bills lodged under export letters of credit there are. The view has one row
+      for each bill.
+    datatype: Integer
 - name: ELC_BILL_PARTY_DETAILS_VIEW
   source: edl.elc_bill_party_details_view
   primary_key:
@@ -4436,6 +4443,13 @@ datasets:
     - export LC
     - LC master
     - LC details
+  metrics:
+  - name: NUMBER_OF_EXPORT_LETTERS_OF_CREDIT
+    expression:
+      sql: COUNT(*)
+    description: How many export letters of credit there are. The view has one row for each export letter
+      of credit.
+    datatype: Integer
 - name: ELC_DOCUMENT_DETAILS_VIEW
   source: edl.elc_document_details_view
   primary_key:

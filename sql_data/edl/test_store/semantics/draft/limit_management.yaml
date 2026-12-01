@@ -542,6 +542,12 @@ datasets:
     - facility limit
     - sanctioned limit
     - overdraft limit
+  metrics:
+  - name: NUMBER_OF_LIMITS
+    expression:
+      sql: COUNT(*)
+    description: How many limits there are. The view has one row for each limit.
+    datatype: Integer
 - name: LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW
   source: edl.limit_eod_utilization_snapshot_view
   primary_key:

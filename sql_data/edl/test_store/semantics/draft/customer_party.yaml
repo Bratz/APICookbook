@@ -5751,6 +5751,12 @@ datasets:
     - client
     - customer master
     - cif
+  metrics:
+  - name: NUMBER_OF_CUSTOMERS
+    expression:
+      sql: COUNT(*)
+    description: How many customers there are. The view has one row for each customer.
+    datatype: Integer
 - name: PEP_DETAILS_VIEW
   source: edl.pep_details_view
   primary_key:
