@@ -2,12 +2,18 @@
 customer, one of its accounts and one of its loans. It shows which operations answer with data.
 
     python sql_data/edl/probe_ops.py loans financialAccounting
+    PROBE_MAX_CALLS=40 python sql_data/edl/probe_ops.py collateral/list riskManagement
+
+A name is the start of a path, with no "/" in front (Git Bash rewrites an argument that starts with
+"/"). PROBE_MAX_CALLS stops the script when that many calls were made: the owner agrees a limit for
+each round of calls.
 
 An operation is skipped, with no call, when it needs a value this script does not have (a deal id,
 a collateral reference). Each answer is saved in api_samples/probe_<path>.json; a rerun reads the
 saved answer and makes no call.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -57,10 +63,11 @@ def main() -> None:
     spec = json.loads((ROOT / "api_specs" / "api-docs.json").read_text(encoding="utf-8"))["paths"]
     out = HERE / "api_samples"
     calls = skipped = 0
+    limit = int(os.environ.get("PROBE_MAX_CALLS", "0"))
     with httpx.Client(timeout=45.0, headers=HEADERS) as client:
         for path, item in sorted(spec.items()):
             operation = item.get("get")
-            if not operation or path.strip("/").split("/")[0] not in areas:
+            if not operation or not any(path.strip("/").startswith(area) for area in areas):
                 continue
             query, missing, url = {}, [], path
             for parameter in operation.get("parameters", []):
@@ -86,6 +93,9 @@ def main() -> None:
             if saved.exists():
                 status, body = "saved", saved.read_text(encoding="utf-8")
             else:
+                if limit and calls >= limit:
+                    print(f"STOPPED at the limit of {limit} calls, before: {label}")
+                    break
                 time.sleep(0.2)  # be gentle with a shared demo bank
                 response = client.get(BASE + url, params=query)
                 calls += 1
