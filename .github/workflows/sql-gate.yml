@@ -33,6 +33,10 @@ on:
         description: "Ask no question: test the deployed evaluator with expected and wrong statements"
         type: boolean
         default: false
+      reset:
+        description: "Ask no question: set today's spend of the gate's own user to zero (the owner decides each time)"
+        type: boolean
+        default: false
 
 concurrency:
   group: sql-gate
@@ -53,6 +57,7 @@ jobs:
           DRY: ${{ inputs.dry && '1' || '0' }}
           REPLY: ${{ inputs.reply && 'first' || '' }}
           JUDGE: ${{ inputs.judge && '1' || '0' }}
+          RESET: ${{ inputs.reset && '1' || '0' }}
         run: |
           set -e
           # The inputs go into a remote command: accept only what they can be.
@@ -63,7 +68,7 @@ jobs:
           chmod 600 ~/.ssh/vm
           SSH="ssh -i $HOME/.ssh/vm -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 $VM_USER@$VM_HOST"
           $SSH "sudo docker exec -i cookbook-sql-app sh -c 'cat > /tmp/testset.py'" < sql_data/edl/testset_api.py
-          $SSH "sudo docker exec -i -e GATE_BUDGET=$BUDGET -e GATE_ONLY=$ONLY -e GATE_DRY=$DRY -e GATE_REPLY=$REPLY -e GATE_JUDGE=$JUDGE cookbook-sql-app python -" < deploy/oci/sql/gate.py
+          $SSH "sudo docker exec -i -e GATE_BUDGET=$BUDGET -e GATE_ONLY=$ONLY -e GATE_DRY=$DRY -e GATE_REPLY=$REPLY -e GATE_JUDGE=$JUDGE -e GATE_RESET=$RESET cookbook-sql-app python -" < deploy/oci/sql/gate.py
       - name: Remove the key
         if: always()
         run: rm -f ~/.ssh/vm

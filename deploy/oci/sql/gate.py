@@ -22,7 +22,11 @@ read through the proxy with the same role. It removes the user again.
                 with another code value; each is first proven to return other rows than the
                 expected statement. A wrong version that the checks stop by themselves is not asked.
 
-IT CALLS THE MODEL (the runner does), unless GATE_DRY is 1. It prints statements and counts, never a row.
+  GATE_RESET    1: ask nothing. Set today's spend of the gate's own user to zero, so that the app's
+                daily cap for a user lets the gate ask again. The owner decides each time. The cap
+                itself, the cap for all users together and every other user's spend are not changed.
+
+IT CALLS THE MODEL (the runner does), unless GATE_DRY or GATE_RESET is 1. It prints statements and counts, never a row.
 It differs from the local eval in three ways: the statement cache is on, one run for each question,
 and what the runner did inside a run is not seen (only the answer and a clarifying question).
 """
@@ -51,6 +55,7 @@ ONLY = [i for i in os.environ.get("GATE_ONLY", "").split(",") if i]
 DRY = os.environ.get("GATE_DRY") == "1"
 REPLY_FIRST = os.environ.get("GATE_REPLY") == "first"
 JUDGE = os.environ.get("GATE_JUDGE") == "1"
+RESET = os.environ.get("GATE_RESET") == "1"
 
 
 def as_multiset(rows) -> Counter:
@@ -228,6 +233,13 @@ def spent() -> float:
 
 
 def main() -> int:
+    if RESET:
+        before = spent()
+        sql_routes._add_spend(NAME, -before)
+        users = sql_routes.spent_today()
+        print(f"today's spend of {NAME}: {before:.2f} USD before, {spent():.2f} USD now |"
+              f" all users together now: {sum(users.values()):.2f} USD of {sql_routes.DAILY_USD:.0f}")
+        return 0
     questions = [q for q in runpy.run_path(TESTSET)["QUESTIONS"] if not ONLY or q.id in ONLY]
     index = sql_routes.store().index()
     password = secrets.token_urlsafe(18)
