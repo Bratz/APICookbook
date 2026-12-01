@@ -568,6 +568,18 @@ datasets:
     - account movements
     - statement lines
     - debits and credits
+  metrics:
+  - name: NUMBER_OF_MOVEMENTS
+    expression:
+      sql: COUNT(*)
+    description: How many postings there are. Every posting is one row.
+    datatype: Integer
+  - name: TOTAL_MOVEMENT_AMOUNT
+    expression:
+      sql: SUM(MOVEMENT_AMT)
+    description: The movement amounts added up. It adds debits to credits and one currency to another,
+      so group or filter by the movement currency and by the debit credit flag, or the total means little.
+    datatype: Decimal
 - name: GLIF_FEED_VIEW
   source: edl.glif_feed_view
   fields:

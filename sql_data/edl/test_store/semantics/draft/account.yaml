@@ -4380,6 +4380,13 @@ datasets:
     - account master
     - customer account
     - account list
+  metrics:
+  - name: NUMBER_OF_ACCOUNTS
+    expression:
+      sql: COUNT(*)
+    description: How many accounts there are. The view has one row for each account, so a plain count
+      is right.
+    datatype: Integer
 - name: ACCOUNT_WAVIER_CHARGES_VIEW
   source: edl.account_wavier_charges_view
   primary_key:
