@@ -1,6 +1,6 @@
 # Exposing the EDL in a sandbox for agents: decisions and plan
 
-Status: E0 to E4 are done as drafts and the agent is deployed on the EDL model (2026-11-30); a first gate run on the deployed agent was made (E5), and E6 is not started; the three deployment decisions are made · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
+Status: E0 to E4 are done as drafts and the agent is deployed on the EDL model (2026-11-30); a first gate run on the deployed agent was made (E5), the gate's target was met once in the local eval and metrics are live (2026-12-01), and E6 is not started; the three deployment decisions are made · It follows `docs/sql-agent-plan.md`, which built the SQL agent on a made-up sample schema
 
 ## Intent
 
@@ -32,6 +32,9 @@ The EDL is exposed as a **governed data product with a published contract**, rea
 | Changes on the shared VM | Done with the owner's go-ahead for each step: three containers, a Caddy site, a firewall rule on each host, and two rules in the cloud network | Decided by the owner, 2026-11-30 |
 | Who may sign in, and from where | Named users only. The site is open to the internet: the sign-in is the barrier | Decided by the owner, 2026-11-30 |
 | Is the EDL work public | Yes: the workbook, the field map, the semantic store, the test sets and a dump of the demo rows are in this repository, because the rows are demo data (see "Rules for the interim") | Decided by the owner, 2026-11-30 |
+| Metrics in the semantic layer | Yes. A metric is a named measure of one view with one fixed expression, owned by analysts like the rest of the layer. Three are published. A metric is a definition, not an example query, so the zero-shot rule holds | Decided by the owner, 2026-12-01 |
+| An MCP face on the interim stand-in | Not built. It was proposed and judged on cost and on security: it saves nothing and adds exposure, and no other agent asks for it (see "An MCP server on the stand-in: judged and not built"). The MCP server of the target stays as proposed, for a gateway with single sign-on and an audit log | Not built: it failed the two tests the owner set, 2026-12-01 |
+| The rewritten meanings of two views | They stay drafts. They are not published for a saving in cost, because there is none | Decided by the owner, 2026-12-01 |
 
 ## The target: what a sandbox should expose
 
@@ -144,10 +147,10 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 |---|---|---|---|
 | E0. Field map | Draft | Six maps, for 92 views in all: the five core views, 13 more (see "The second load"), 14 for loans and the BSPL code list (see "The third load"), 9 reference lists, 10 term deposit views and 41 trade finance views (see "The fourth load"). 30 of the 92 hold no row: they have no source, or were left out by a decision. All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
 | E1. Database and load job | Partly done | One command fills 62 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 284 views of the workbook: they are empty. Import trade finance, collateral, cards, payments and the rest are not loaded. Three operations of the first map for each account |
-| E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. No join of the 291 new views is confirmed |
-| E3. Test set | Done for the core views | 17 questions. Each of the 15 expected statements passes checks 1 to 10 and returns rows, with no model | Questions on the other views |
+| E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. No join of the 291 new views is confirmed. Since 2026-12-01 the layer also holds metrics: three are published (see "Metrics") |
+| E3. Test set | Done for the core views, started for the others | 20 questions on the core views: each of the 18 expected statements passes checks 1 to 10 and returns rows, with no model. 20 more questions on the views loaded later, checked the same way on a temporary publish | The questions on the later views cannot run on the deployed agent: those views are drafts. No question comes from a real user |
 | E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only |
-| E5. Gate | A first run | The 17 questions through the deployed agent, twice in part (see "The gate on the deployed agent") | Several runs for each question. Questions on the views loaded later. The local eval's measures of what happens inside a run |
+| E5. Gate | Met once locally | The local `family` gate, three runs for each question: 42 of 45 answers right, 13 of 15 questions right in all three runs, no wrong answer (see "Measured and changed on 2026-12-01"). The deployed agent is checked by hand after each deploy, a few questions at a time | The full gate on the deployed agent. Questions on the views loaded later. No real-model test starts by itself: each needs a spending limit from the owner |
 
 ### Columns that the APIs can fill
 
@@ -351,6 +354,76 @@ Three more things were measured after it:
 2. **One three-view question was correct in 3 of 5 runs** and refused in 2. One run for each question is a fragile number; a gate needs several.
 3. **The three added agents (enhancer, intent, column prune) add no measurable cost.** With all three off, a question cost the same.
 
+### Measured and changed on 2026-12-01
+
+Every number is from the demo bank's rows, with the approved model. The full account, with the method, is in the research note; the reports are under `sql_data/edl/eval_*`.
+
+**Accuracy**
+
+| Run | Right answers | Right in all three runs | Wrong answers |
+|---|---|---|---|
+| The 17 questions, nobody answers a clarifying question | 40 of 45 | 11 of 15 | 0 |
+| The same, with a scripted reply when the agent asks | 42 of 45 | 13 of 15 (86.7%, the target is 85%) | 0 |
+
+- **The replies explain little of the gain.** In nine runs of the three questions with a reply, the agent asked three times. One right answer can be traced to a reply.
+- **Across about 400 answers the agent returned one wrong result.** It declines far more often than it is wrong.
+- **The judge alone,** on the deployed agent: 12 of 12 pairs right, six correct statements passed and six wrong ones stopped.
+- **The eval's step limit was tighter than the deployed one.** The eval allowed the writer 15 model requests and the deployed runner allows 40. One question failed for a week in the eval for that reason only. The eval's limit is now 25.
+
+**Cost**
+
+| Step | Cents for a question | After two fixes |
+|---|---|---|
+| Writer | 6.5 | 4.6 |
+| Judge, two calls | 3.9 | 2.1 |
+| Column prune | 1.6 | 1.3 |
+| Intent | 0.5 | 0.4 |
+| Enhancer | 0.2 | 0.1 |
+| All | 12.6 | 8.4 |
+
+- **The two fixes** save about 2.2 cents: the judge's view cards can be read from the model provider's cache, and the steps that make one call no longer pay to store their prompt.
+- **Two errors in the cost count were corrected.** The column prune agent's calls were not counted, and a run that stopped at the step limit was counted as nearly free. Both made every earlier cost too low, and the daily spend caps with it.
+- **A question that repeats is cheaper than a new one.** The eval asks each question three times, so its costs are lower than a user's first question.
+- **A design with a vector search (RAG) was costed and not built:** about 1.2 cents with no judge, about 3.5 with the judge kept. It would give up the code lookup, the joins from the store and the clarifying question.
+
+**The model steps**
+
+- **The intent step narrows nothing at four families.** It picks all four. It is built for the full store of 26 families.
+- **The column prune agent kept every needed column,** in 34 of 34 cases. Once its own call is counted, it saves about a tenth of the cost, not a third.
+- **The limits are settings now** (how wide a view may be, how many columns get their meaning, how many views a question may join), and every eval report names their values.
+
+**Joins and meanings**
+
+- **Joins were tested on the loaded rows** (`sql_data/edl/join_evidence.md`): of 48 workbook joins that could be tested, 36 held and 5 name a column that does not exist. 16 more were added to the drafts, unconfirmed.
+- **The meanings of two views were rewritten** from the loaded rows, the API's field descriptions and the workbook (`sql_data/edl/analyst_voice/`). The score stayed at 40 of 45 with them, and a question cost 7.0 cents against 6.7. They are drafts.
+
+### Metrics
+
+A metric is a named measure of one view with one fixed expression, for example `COUNT(*)` or `SUM(MOVEMENT_AMT)`. It is stored as an Apache Ossie metric of its dataset.
+
+| Part | What it does |
+|---|---|
+| The store and the rules | A metric is a draft until a publish. One that is not a single aggregate over its own view's columns is left out. It never holds back its view |
+| The page | An analyst adds, changes and removes metrics on the meanings page. Each shows as live, as a draft, or with the rule it breaks |
+| The writer | It must use a metric's expression as written and name the metric. A check refuses a statement that names one and computes it another way |
+| The metric path | When published metrics of one view answer the whole question, one small model call names the metric, the columns and the filters, and code builds the statement. The writer is not called. The statement still passes the checks, the judge and the proxy; if any objects, the writer answers |
+| A filter on a code column | The model call gives the words of the question ("Active"). Code takes the code value from the code list only on an exact match |
+
+- **Three metrics are published:** the number of accounts, the number of movements and the sum of movement amounts.
+- **Two drafts were left out, and the rules could not tell.** A sum of total balance counts an account with two owners twice. A sum of gross loan balance adds many rows for one loan. Only a person who knows the grain of a view can confirm a metric.
+- **Measured:** with the metric path on, 36 of 36 answers right in two runs; off, 17 of 18. A metric question costs 1.2 to 1.8 cents against 3.5 to 4.2, and takes about 22 seconds against 31.
+- **The path is narrow:** one view, no join, no sort. It turns a question away when its words match neither a column's business name nor its meaning.
+
+### An MCP server on the stand-in: judged and not built
+
+A service that lets other agents read the view cards, the joins and the metrics was proposed for the stand-in, and judged on two tests.
+
+- **Cost:** it saves nothing. The SQL agent reads the semantic layer directly.
+- **Security:** it adds exposure. A view's details say which columns hold personal data. One shared token gives no identity for each caller and no record of who read what. An agent that can read the model can write its own SQL and run it outside the checks. Analysts' texts would reach other agents' prompts.
+- **Need:** no other agent asks for it.
+
+It would be looked at again with all of these: a named consumer, identity for each caller through single sign-on with every read logged, a service apart from the proxy, and the data owner's decision on which parts of the model may leave. These are the conditions of the target in this plan, which the stand-in does not meet.
+
 ## E4: what is deployed (2026-11-30)
 
 E4 was done in two stages. Stage A put the agent on the VM with the made-up sample schema. Stage B added the EDL model beside it.
@@ -366,7 +439,9 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 How it is run, all by hand from GitHub Actions:
 
 - **"SQL agent: image and deploy"** builds the image on both machine types, tests it, and deploys it. A push never deploys.
-- **"SQL agent: data model"** switches between `edl` and `demo`. It restores the dump in one transaction, checks that the database holds exactly the rows of the dump and that the read-only user cannot write, and swaps the semantic store. No restart is needed, and users and logs stay.
+- **"SQL agent: data model"** switches between `edl` and `demo`. It restores the dump in one transaction, checks that the database holds exactly the rows of the dump and that the read-only user cannot write, and swaps the semantic store. No restart is needed, and users and logs stay. Two more modes: `drafts` brings the draft files up to the repository's and publishes nothing; `metrics` adds the confirmed metrics and publishes them, and stops when anything else would change.
+- **"SQL agent: runner setup"** brings the runner on the sandbox host to the repository's code.
+- **"SQL agent: gate"** asks test questions of the deployed agent, with a spending limit. It can also run with no model, to check that the expected statements return rows.
 
 What protects it:
 
@@ -380,6 +455,12 @@ What is true of the data:
 - **The 17 questions of the test set ran through the deployed agent** (see "The gate on the deployed agent"). It returned no wrong answer.
 - **The meanings page lists all 346 views.** A publish from it takes the views that are ticked.
 
+Since 2026-12-01:
+
+- **The store on the VM is at version 7:** the same 55 views and 230 joins as version 6, with three metrics.
+- **The metric path is on,** and the cost of every run is counted in full, also when a run stops at the step limit.
+- **After each deploy a few test questions were asked of the deployed agent.** All were answered correctly, with one run that stopped at the step limit and was correct when asked again.
+
 ## What is not known
 
 - **If the field map is right.** A draft exists (see "Progress"). Nobody who knows the bank has reviewed it column by column.
@@ -388,6 +469,9 @@ What is true of the data:
 - **Capacity of the shared VM under load.** At rest the SQL app and its database use about 60 MB each. Nothing was measured with several users.
 - **Time on the serving host.** One question on the sample schema took 20.6 seconds on the hosts. It has not been measured on the EDL model there.
 - **What the sandbox team plans.** This plan does not assume that they will provide any of the five items.
+- **Why one run on the deployed agent stopped at the step limit after 50 seconds.** The limit there is 40 requests. Since 2026-12-01 a stopped run records how many requests it made.
+- **How many of a real user's questions a metric can answer.** The saving of the metric path depends on it, and no real question is in the tests.
+- **If the two metrics that were left out can be defined.** It needs a person who knows the grain of the balance views.
 
 ## Risks
 
