@@ -485,7 +485,7 @@ async def test_the_column_prune_agent_picks_the_columns_of_a_wide_view(
     monkeypatch.setattr(tools, "WIDE_VIEW_COLUMNS", 5)  # the sample's widest view has 10 columns
     script = Script([SEMANTICS, SEMANTICS, answer(DORMANT)], [PASS])
     script.columns = ["CURRENCY", "ACCT_STATUS_VAL", "NOT_A_COLUMN"]
-    result, _ = await ask(script, tmp_path)
+    result, lines = await ask(script, tmp_path)
     assert result["status"] == "answered"
     assert (
         len(script.prompts["prune"]) == 1
@@ -508,6 +508,12 @@ async def test_the_column_prune_agent_picks_the_columns_of_a_wide_view(
     assert (
         "- CLOSE_DT (" not in shown and "- OPEN_DT (" not in shown and "NOT_A_COLUMN" not in shown
     )
+    # the run's log says what the agent picked and what was kept, once for the view
+    (line,) = [e for e in lines if e.get("step") == "prune"]
+    assert line["view"] == "ACCT_MASTER_V" and line["columns"] == 10
+    assert line["picked"] == ["ACCT_STATUS_VAL", "CURRENCY"]  # real columns only, as the agent gave them
+    rules = {"ACCT_STATUS_CODE", "INST_ID", "ACCT_NO", "CUST_ID", "PRODUCT_ID"}  # code partner, key, joins
+    assert set(line["picked"]) | rules <= set(line["kept"])
 
 
 async def test_a_prune_answer_with_no_column_shows_the_view_the_plain_way(

@@ -173,3 +173,21 @@ def test_the_limits_that_shape_what_a_model_reads_are_named_in_the_stamp():
     text = sql_eval.limits_stamp()
     for part in ("wide view over 30 columns", "40 detailed columns", "6 views", "50 code values", "intent over 40 views"):
         assert part in text
+
+
+def test_the_prune_measure_says_when_a_needed_column_was_dropped(index):
+    q01 = next(q for q in testset.QUESTIONS if q.id == "q01")  # reads ACCT_NO, CURRENCY, OPEN_DT, the status, INST_ID, CUST_ID
+    needed = {"ACCT_NO", "CURRENCY", "OPEN_DT", "ACCT_STATUS_VAL", "INST_ID", "CUST_ID"}
+
+    def run_with(view, picked, kept):
+        line = {"type": "pipeline", "step": "prune", "view": view, "picked": sorted(picked), "kept": sorted(kept)}
+        return sql_eval.Scored(q01, sql_eval.RunOut({}, [line], None, 0.0), True, True)  # type: ignore[arg-type]
+
+    good = run_with("ACCT_MASTER_V", needed - {"INST_ID"}, needed)  # the rules added the key column
+    bad = run_with("ACCT_MASTER_V", {"ACCT_NO"}, needed - {"OPEN_DT"})
+    other = run_with("TXN_JOURNAL_V", set(), set())  # a view the expected statement does not read: no case
+    measure = sql_eval.prune_measure([good, bad, other], index)
+    assert measure.value == 0.5 and measure.ok is False
+    assert "1 of 2 cut views" in measure.detail and "the agent's own pick held them in 0" in measure.detail
+    assert "q01 ACCT_MASTER_V.OPEN_DT (x1)" in measure.detail
+    assert sql_eval.prune_measure([other], index).value is None  # nothing was cut: no number, not 100%

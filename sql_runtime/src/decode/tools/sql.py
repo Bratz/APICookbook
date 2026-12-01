@@ -47,11 +47,21 @@ _PRUNED: dict[
 ] = {}  # view -> the columns the prune agent kept, for this run's question
 
 
+_PICKED: dict[str, set[str]] = {}  # view -> the prune agent's own answer, before the rules added columns
+
+
 def set_question(question: str, families: frozenset[str] | None = None) -> None:
     """Tell the tools which question this run answers, and which families its view cards show."""
     global _QUESTION, _FAMILIES
     _QUESTION, _FAMILIES = question, families
     _PRUNED.clear()
+    _PICKED.clear()
+
+
+def pruned_views() -> dict[str, tuple[set[str], set[str]]]:
+    """For each view the column prune agent was asked about in this run: (the columns it picked, the
+    columns kept after the rules added the key, join, default filter and code partner columns)."""
+    return {view: (set(_PICKED.get(view, ())), set(kept)) for view, kept in _PRUNED.items()}
 
 
 def chosen_families() -> frozenset[str] | None:
@@ -384,6 +394,7 @@ async def prune_wide_views(
             continue
         if not chosen:
             continue
+        _PICKED[view.name] = set(chosen)
         # A code value and its code id go together, and so do the columns a join needs.
         for pair in index.code_pairs:
             if pair.view == view.name and {pair.val_column, pair.code_column} & chosen:

@@ -182,11 +182,23 @@ class Pipeline:
         self.agent = agent
         self.deps = deps
         self.events_jsonl = events_jsonl
+        self._pruned_logged: set[str] = set()
         self.max_requests = max_requests or settings.sql_writer_max_requests
         self.messages = (
             messages if messages is not None else []
         )  # every model message, for the cost
         self.index: Index | None = None
+
+    def log_pruned(self) -> None:
+        """One line for each wide view that the column prune agent cut in this run, once: what it
+        picked and what was kept. Without it nobody can tell if a needed column was dropped."""
+        index = self.index
+        for view, (picked, kept) in tools.pruned_views().items():
+            if view in self._pruned_logged:
+                continue
+            self._pruned_logged.add(view)
+            total = len(index.views[view].fields) if index is not None and view in index.views else 0
+            self.log("prune", view=view, columns=total, picked=sorted(picked), kept=sorted(kept))
 
     def log(self, step: str, **data: Any) -> None:
         """One line of the pipeline's own steps in the run's event log. The evals read these lines."""
@@ -470,6 +482,7 @@ class Pipeline:
             # prune agent needs it).
             tools.set_question(restated, await self.choose_families(restated))
             written, messages = await self.write(restated)
+            self.log_pruned()
             for attempt in (1, 2):
                 if not written.answerable:
                     return refuse(written.reason.strip(), written.failure_tag or TAG_MEANING)
@@ -498,6 +511,7 @@ class Pipeline:
                     )
                 out["repairs"] = 1
                 written, messages = await self.write(repair_prompt(verdict), messages)
+                self.log_pruned()
 
             try:
                 ran = await tools.proxy_post(

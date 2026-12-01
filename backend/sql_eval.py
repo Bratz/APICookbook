@@ -458,6 +458,52 @@ class Measure:
         )
 
 
+def prune_measure(scored: list[Scored], index: Index) -> Measure:
+    """Did the column prune agent keep every column that the expected statement reads? One case is
+    one wide view that it cut in one run, when that view is in the expected statement. The value is
+    for what the writer was shown (the agent's pick and the columns the rules add); the detail says
+    how the agent's own pick did, and names what was dropped."""
+    cases = by_rules = by_pick = 0
+    dropped: Counter[str] = Counter()
+    sizes: list[int] = []
+    for item in scored:
+        question = item.question
+        if question.expect != "answer" or not question.sql:
+            continue
+        report = checks.static_checks(question.sql, index, dropped_filters=question.dropped_filters)
+        if report.tree is None:
+            continue
+        needed_by_view = checks.columns_read(report)
+        for line in _steps(item.run, "prune"):
+            needed = needed_by_view.get(str(line.get("view")))
+            if not needed:
+                continue  # the agent cut a view that the expected statement does not read
+            kept, picked = set(line.get("kept") or []), set(line.get("picked") or [])
+            cases += 1
+            sizes.append(len(kept))
+            by_rules += needed <= kept
+            by_pick += needed <= picked
+            for column in sorted(needed - kept):
+                dropped[f"{question.id} {line.get('view')}.{column}"] += 1
+    value = _share(by_rules, cases)
+    detail = "the column prune agent cut no view of an expected statement"
+    if cases:
+        detail = (
+            f"{by_rules} of {cases} cut views; the agent's own pick held them in {by_pick}; "
+            f"median {statistics.median(sizes):.0f} columns kept"
+        )
+        if dropped:
+            detail += "; dropped: " + ", ".join(f"{name} (x{count})" for name, count in dropped.most_common(6))
+    return Measure(
+        PATH,
+        "Column prune: every column of the expected statement was kept",
+        value,
+        "95% or more",
+        _at_least(value, 0.95),
+        detail,
+    )
+
+
 def _share(hits: int, total: int) -> Optional[float]:
     return hits / total if total else None
 
@@ -744,6 +790,7 @@ def measures(
             ", ".join(sorted({s.question.id for s in with_sql if s not in right_views})),
         )
     )
+    out.append(prune_measure(scored, index))
     offered = [s for s in scored if s.question.expect == "answer"]
     out.append(
         Measure(
