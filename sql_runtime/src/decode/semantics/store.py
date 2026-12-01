@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any
 
 from decode.semantics import ossie
-from sqlcheck.index import CodePair, Field, Filter, Index, Join, View
+from sqlcheck import checks
+from sqlcheck.index import CodePair, Field, Filter, Index, Join, Metric, View
 
 LOCK_SECONDS = 30 * 60  # a lock that its owner does not renew frees itself
 FILTER_OPS = ("=", "<>", ">", ">=", "<", "<=")
@@ -179,6 +180,66 @@ class SemanticStore:
                 ossie.set_ext(target, ext)
         self._write_model(model)
 
+    def save_metric(
+        self,
+        view: str,
+        user: str,
+        name: str,
+        expression: str = "",
+        description: str = "",
+        datatype: str = "",
+    ) -> None:
+        """Add or replace one metric of a view; an empty ``expression`` removes it. A metric is an
+        Ossie metric of its dataset: a name, one aggregate expression over the view's own columns
+        and a description. It is a draft until a publish, and a publish leaves it out while it has
+        a rule error."""
+        self._need_lock(view, user)
+        model, dataset = self._find(view)
+        name = name.strip().upper()
+        if not name:
+            raise StoreError("a metric needs a name")
+        metrics = [m for m in dataset.get("metrics", []) if m.get("name") != name]
+        if expression.strip():
+            metric: dict[str, Any] = {"name": name, "expression": {"sql": expression.strip()}}
+            if description.strip():
+                metric["description"] = description.strip()
+            if datatype:
+                metric["datatype"] = datatype
+            metrics.append(metric)
+        if metrics:
+            dataset["metrics"] = metrics
+        else:
+            dataset.pop("metrics", None)
+        errors = ossie.schema_errors(model)
+        if errors:  # for example a data type that Ossie does not have: do not write a broken file
+            raise StoreError(f"the metric {name} is not valid: {errors[0]}")
+        self._write_model(model)
+
+    def _metric_rules(self, models: dict[str, dict[str, Any]]) -> tuple[list[str], set[str]]:
+        """The rule errors of the metrics, and the names of the metrics a publish leaves out. A
+        metric error never holds back its view."""
+        errors: list[str] = []
+        held: set[str] = set()
+        seen: set[str] = set()
+        for model in models.values():
+            for dataset in model.get("datasets", []):
+                view = dataset.get("name", "?")
+                columns = {f.get("name", "") for f in dataset.get("fields", [])}
+                for metric in dataset.get("metrics", []):
+                    name = metric.get("name", "?")
+                    problems = checks.metric_problems(
+                        (metric.get("expression") or {}).get("sql", ""), view, columns
+                    )
+                    if name in seen:
+                        problems.append("the name is used by another metric")
+                    if not metric.get("description", "").strip():
+                        problems.append("no description")
+                    seen.add(name)
+                    if problems:
+                        held.add(name)
+                        errors += [f"metric {name} of {view}: {p}" for p in problems]
+        return errors, held
+
     def confirm_join(self, name: str, user: str, confirmed: bool) -> None:
         """Confirm or reject one pre-filled join. The analyst must hold the lock on its ``from`` view."""
         for model in self.models().values():
@@ -196,7 +257,8 @@ class SemanticStore:
 
     def rule_errors(self) -> list[str]:
         """Every rule that the drafts break. Each one holds back the view it is about."""
-        return self._rules(self.models())[0]
+        models = self.models()
+        return self._rules(models)[0] + self._metric_rules(models)[0]
 
     def held_back(self) -> set[str]:
         """The views that a publish leaves out, because a rule error is about them."""
@@ -316,6 +378,7 @@ class SemanticStore:
             raise StoreError(
                 f"{len(errors)} rule error(s) and no view without one; the first is: {errors[0]}"
             )
+        held_metrics = self._metric_rules(models)[1]
         codes_view = codes_view or (current.codes_view if current else "") or "SYS_CODES_V"
         version = self.current_version() + 1
         target = self.published / f"v{version}"
@@ -325,6 +388,12 @@ class SemanticStore:
             out["datasets"] = [d for d in out.get("datasets", []) if d["name"] in keep]
             if not out["datasets"]:
                 continue  # every view of this family is held back
+            for dataset in out["datasets"]:
+                good = [m for m in dataset.get("metrics", []) if m["name"] not in held_metrics]
+                if good:
+                    dataset["metrics"] = good
+                else:
+                    dataset.pop("metrics", None)
             confirmed = [
                 r
                 for r in out.get("relationships", [])
@@ -376,6 +445,15 @@ def compile_index(
                 primary_key=tuple(dataset.get("primary_key", [])),
                 synonyms=tuple(context.get("synonyms", [])),
                 default_filters=tuple(Filter(**f) for f in ext.get("default_filters", [])),
+                metrics=tuple(
+                    Metric(
+                        name=m["name"],
+                        expression=m["expression"].get("sql", ""),
+                        description=m.get("description", ""),
+                        datatype=m.get("datatype", ""),
+                    )
+                    for m in dataset.get("metrics", [])
+                ),
                 fields={
                     f["name"]: Field(
                         name=f["name"],

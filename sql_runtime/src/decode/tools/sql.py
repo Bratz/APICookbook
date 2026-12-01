@@ -147,6 +147,8 @@ def view_cards(index: Index, families: frozenset[str] | None = None) -> str:
     lines = [head + ":"]
     for view in sorted(shown, key=lambda v: (v.family, v.name)):
         also = f" Also called: {', '.join(view.synonyms)}." if view.synonyms else ""
+        if view.metrics:
+            also += f" Metrics: {'; '.join(f'{m.name} ({m.description})' for m in view.metrics)}."
         lines.append(f"- {view.name} (family: {view.family}). {view.use_when}{also}")
     return "\n".join(lines)
 
@@ -213,6 +215,11 @@ def view_semantics(
             note = f" ({flt.note})" if flt.note else ""
             lines.append(
                 f"Default filter, always add it unless the question asks to drop it: {flt.column} {flt.op} '{flt.value}'{note}"
+            )
+        for metric in view.metrics:
+            lines.append(
+                f"Metric {metric.name}: {metric.description} It is always computed as {metric.expression} "
+                "(write the alias of this view on each column)."
             )
         fields = list(view.fields.values())
         if columns is not None:

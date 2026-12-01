@@ -41,6 +41,9 @@ Rules for the statement:
   name that view in `dropped_filters`.
 - A view with one row for each type (the note says so) needs a filter on that type, or amounts add
   up wrongly.
+- A view can have metrics: measures with a fixed expression. When the question asks for one, use
+  the expression exactly as `get_view_semantics` gives it, with the alias of the view on each
+  column, and name the metric in `metrics_used`. Never write your own formula for a metric.
 - Select only what the question asks to see, in the order it asks. Add no other column.
 - Use a value from the question (a customer number, a name, a currency) exactly as it is written.
   Filter on an institution only when the question names one.

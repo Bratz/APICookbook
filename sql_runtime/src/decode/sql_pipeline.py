@@ -49,7 +49,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "5"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "6"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -75,6 +75,10 @@ class WriterOutput(BaseModel):
     dropped_filters: list[str] = Field(
         default_factory=list,
         description="Views whose default filter the question itself asked to drop. Usually empty.",
+    )
+    metrics_used: list[str] = Field(
+        default_factory=list,
+        description="The metrics of the semantic layer that the statement computes. Usually empty.",
     )
     reason: str = Field(
         "", description="When answerable is false: one or two sentences for the user."
@@ -299,6 +303,9 @@ class Pipeline:
                 dropped_filters=answer.dropped_filters,
                 max_rows=settings.sql_max_rows,
             )
+            # A metric the writer names must be in the statement with its fixed expression.
+            if report.ok and answer.metrics_used:
+                report.failures += checks.check_metrics(report, index, answer.metrics_used)
             pipeline.log("static_check", ok=report.ok, failed=report.failed(), sql=answer.sql)
             if report.failures:
                 lines = "\n".join(f"- {f.check}: {f.message}" for f in report.failures)

@@ -37,6 +37,17 @@ class Filter:
 
 
 @dataclass(frozen=True)
+class Metric:
+    """A named measure of ONE view, with the expression an analyst fixed for it, for example
+    ``SUM(TOTAL_BALANCE)``. It lives on its view, so a role that cannot read the view does not see it."""
+
+    name: str
+    expression: str
+    description: str = ""
+    datatype: str = ""
+
+
+@dataclass(frozen=True)
 class View:
     name: str
     family: str
@@ -46,6 +57,7 @@ class View:
     fields: dict[str, Field]
     synonyms: tuple[str, ...] = ()
     default_filters: tuple[Filter, ...] = ()
+    metrics: tuple[Metric, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -94,6 +106,14 @@ class Index:
 
     def view(self, name: str) -> View | None:
         return self.views.get(name.upper())
+
+    def metric(self, name: str) -> tuple[View, Metric] | None:
+        """The metric called ``name`` and the view it belongs to."""
+        for view in self.views.values():
+            for metric in view.metrics:
+                if metric.name == name.upper():
+                    return view, metric
+        return None
 
     def joins_between(self, a: str, b: str) -> list[Join]:
         """Every confirmed join that links views ``a`` and ``b``, in either direction."""
@@ -175,6 +195,22 @@ class Index:
                         }
                         for f in v.fields.values()
                     },
+                    # Only when there is one: an index without metrics stays as it was before them.
+                    **(
+                        {
+                            "metrics": [
+                                {
+                                    "name": m.name,
+                                    "expression": m.expression,
+                                    "description": m.description,
+                                    "datatype": m.datatype,
+                                }
+                                for m in v.metrics
+                            ]
+                        }
+                        if v.metrics
+                        else {}
+                    ),
                 }
                 for v in self.views.values()
             },
@@ -206,6 +242,7 @@ class Index:
                 primary_key=tuple(v.get("primary_key", [])),
                 synonyms=tuple(v.get("synonyms", [])),
                 default_filters=tuple(Filter(**f) for f in v.get("default_filters", [])),
+                metrics=tuple(Metric(**m) for m in v.get("metrics", [])),
                 fields={
                     fname: Field(
                         name=fname,

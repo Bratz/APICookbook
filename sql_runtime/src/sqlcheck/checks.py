@@ -43,6 +43,8 @@ STATIC_CHECKS = (
     ROW_LIMIT,
 )
 DATABASE_CHECKS = (CODES_VALID, PLAN, FAN_OUT)
+# Not one of the ten: it runs only when the writer says that its statement computes a metric.
+METRIC = "metric"
 
 # Functions sqlglot does not know by type arrive as "anonymous". Only these may be called.
 ALLOWED_FUNCTIONS = frozenset({"TO_CHAR", "DATE_TRUNC", "DATE_PART", "AGE"})
@@ -270,6 +272,86 @@ def static_checks(
         elif int(count) > max_rows:
             fail(ROW_LIMIT, f"LIMIT {count} is over the maximum of {max_rows}.")
     return report
+
+
+def _metric_tree(expression: str) -> exp.Expression | None:
+    """A metric's expression as a tree, or ``None`` when the text is not exactly one SQL expression."""
+    try:
+        statements = [s for s in sqlglot.parse(f"SELECT {expression}", read="postgres") if s]
+    except SqlglotError:
+        return None
+    if len(statements) != 1 or not isinstance(statements[0], exp.Select):
+        return None
+    tree = statements[0]
+    extra = [k for k, v in tree.args.items() if v and k not in ("expressions", "kind")]
+    if extra or len(tree.expressions) != 1 or isinstance(tree.expressions[0], exp.Alias):
+        return None
+    return tree.expressions[0]
+
+
+def _on_view(tree: exp.Expression, view: str) -> exp.Expression:
+    """``tree`` with every column written as VIEW.COLUMN, so that two spellings compare equal."""
+    return tree.transform(
+        lambda n: exp.column(n.name.upper(), table=view) if isinstance(n, exp.Column) else n
+    )
+
+
+def metric_problems(expression: str, view: str, columns: set[str]) -> list[str]:
+    """Why ``expression`` cannot be a metric of ``view`` (empty: it can). A metric is one aggregate
+    expression over the columns of its own view: no other view, no subquery, no window."""
+    tree = _metric_tree(expression)
+    if tree is None:
+        return ["it is not one SQL expression (write only the expression, with no SELECT, FROM or AS)"]
+    problems = []
+    if tree.find(exp.AggFunc) is None:
+        problems.append("it has no aggregate such as COUNT or SUM")
+    if tree.find(exp.Select, exp.Subquery, exp.Window):
+        problems.append("a subquery or a window function is not allowed")
+    for call in tree.find_all(exp.Anonymous):
+        if call.name.upper() not in ALLOWED_FUNCTIONS:
+            problems.append(f"the function {call.name}() is not allowed")
+    for column in tree.find_all(exp.Column):
+        if column.table and column.table.upper() != view.upper():
+            problems.append(f"it names another view: {column.sql()}")
+        elif column.name.upper() not in columns:
+            problems.append(f"{view} has no attribute {column.name}")
+    return list(dict.fromkeys(problems))
+
+
+def check_metrics(report: Report, index: Index, names: Iterable[str]) -> list[Failure]:
+    """For each metric the writer says its statement computes: the statement must read the metric's
+    view and hold the metric's expression unchanged. An alias in place of the view name is fine."""
+    failures: list[Failure] = []
+    if report.tree is None:
+        return failures
+
+    def by_view(node: exp.Expression) -> exp.Expression:
+        if isinstance(node, exp.Column) and (hit := _resolve(node, report.aliases)) is not None:
+            return exp.column(hit[1], table=report.aliases[hit[0]].name)
+        return node
+
+    statement = report.tree.copy().transform(by_view)
+    for name in dict.fromkeys(n.upper() for n in names):
+        found = index.metric(name)
+        if found is None:
+            failures.append(Failure(METRIC, f"There is no metric named {name}."))
+            continue
+        view, metric = found
+        tree = _metric_tree(metric.expression)
+        want = _on_view(tree, view.name) if tree is not None else None
+        if (
+            want is None
+            or view.name not in report.views
+            or not any(node == want for node in statement.find_all(type(want)))
+        ):
+            failures.append(
+                Failure(
+                    METRIC,
+                    f"The metric {name} of {view.name} is defined as {metric.expression}. Use exactly this "
+                    "expression, with the alias of the view on each column, or do not name the metric.",
+                )
+            )
+    return failures
 
 
 def is_plain_read(sql: str) -> bool:

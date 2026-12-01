@@ -455,3 +455,38 @@ def test_a_publish_with_chosen_views_adds_only_those_to_what_is_published(
     assert store.current_version() == 3
     # With no choice given, every view with no rule error is published, as before.
     assert store.publish() == 4 and len(store.index().views) == len(sample.ANALYST_EDITS) - 1
+
+
+def test_a_metric_is_a_draft_until_published_and_a_bad_one_is_left_out(store: SemanticStore) -> None:
+    from decode.tools import sql as tools
+
+    for view, edit in sample.ANALYST_EDITS.items():
+        store.lock(view, "ana")
+        store.save_view(view, "ana", edit)
+    with pytest.raises(StoreError, match="take the lock"):
+        store.save_metric("TXN_JOURNAL_V", "ben", "TOTAL_AMOUNT", "SUM(AMOUNT)", "x")
+    store.save_metric("TXN_JOURNAL_V", "ana", "total_amount", "SUM(AMOUNT)", "The sum of the amounts.")
+    store.save_metric("TXN_JOURNAL_V", "ana", "BAD_ONE", "SUM(NOT_THERE)", "A column that is not there.")
+    store.save_metric("TXN_JOURNAL_V", "ana", "NO_TEXT", "COUNT(*)")
+    with pytest.raises(StoreError, match="not valid"):  # Ossie has no such data type
+        store.save_metric("TXN_JOURNAL_V", "ana", "X", "COUNT(*)", "x", datatype="Money")
+
+    errors = [e for e in store.rule_errors() if e.startswith("metric ")]
+    assert errors == [
+        "metric BAD_ONE of TXN_JOURNAL_V: TXN_JOURNAL_V has no attribute NOT_THERE",
+        "metric NO_TEXT of TXN_JOURNAL_V: no description",
+    ]
+    assert "TXN_JOURNAL_V" not in store.held_back()  # a metric error never holds back its view
+
+    store.publish(codes_view="SYS_CODES_V")
+    index = store.index()
+    assert [m.name for m in index.views["TXN_JOURNAL_V"].metrics] == ["TOTAL_AMOUNT"]
+    assert "Metrics: TOTAL_AMOUNT (The sum of the amounts.)" in tools.view_cards(index)
+    assert "It is always computed as SUM(AMOUNT)" in tools.view_semantics(index, ["TXN_JOURNAL_V"])
+
+    store.save_metric("TXN_JOURNAL_V", "ana", "TOTAL_AMOUNT")  # an empty expression removes it
+    store.save_metric("TXN_JOURNAL_V", "ana", "BAD_ONE")
+    store.save_metric("TXN_JOURNAL_V", "ana", "NO_TEXT")
+    assert not [e for e in store.rule_errors() if e.startswith("metric ")]
+    store.publish()
+    assert store.index().views["TXN_JOURNAL_V"].metrics == ()

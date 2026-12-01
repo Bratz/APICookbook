@@ -313,3 +313,63 @@ def test_the_reader_cannot_write_or_read_the_base_tables(reader_url: str) -> Non
             connection.execute("DELETE FROM edl_demo.acct_master_v")
         with pytest.raises(psycopg.Error):
             connection.execute("CREATE TABLE edl_demo.t (x int)")
+
+
+# --- metrics -------------------------------------------------------------------------------------------
+
+
+def with_metric(index: Index, view: str, name: str, expression: str) -> Index:
+    from dataclasses import replace
+
+    from sqlcheck.index import Metric
+
+    changed = replace(index.views[view], metrics=(Metric(name, expression, "The sum of the amounts."),))
+    return replace(index, views={**index.views, view: changed})
+
+
+@pytest.mark.parametrize(
+    ("expression", "problem"),
+    [
+        ("SUM(AMOUNT)", ""),
+        ("sum(TXN_JOURNAL_V.amount)", ""),
+        ("COUNT(*) FILTER (WHERE DRCR_CODE = 1)", ""),
+        ("AMOUNT", "no aggregate"),
+        ("SUM(AMOUNT) AS total", "not one SQL expression"),
+        ("SUM(AMOUNT) FROM TXN_JOURNAL_V", "not one SQL expression"),
+        ("SUM(AMOUNT); DROP TABLE x", "not one SQL expression"),
+        ("SUM(ACCT_MASTER_V.AMOUNT)", "names another view"),
+        ("SUM(NOT_THERE)", "has no attribute"),
+        ("SUM((SELECT 1))", "subquery"),
+        ("SUM(AMOUNT) OVER ()", "window"),
+        ("PG_SLEEP(SUM(AMOUNT))", "not allowed"),
+    ],
+)
+def test_a_metric_is_one_aggregate_over_its_own_view(index: Index, expression: str, problem: str) -> None:
+    columns = set(index.views["TXN_JOURNAL_V"].fields)
+    problems = checks.metric_problems(expression, "TXN_JOURNAL_V", columns)
+    assert (problems == []) if not problem else any(problem in p for p in problems), problems
+
+
+def test_a_named_metric_must_be_in_the_statement_with_its_own_expression(index: Index) -> None:
+    index = with_metric(index, "TXN_JOURNAL_V", "TOTAL_AMOUNT", "sum(amount)")
+    good = "SELECT t.INST_ID, SUM(t.AMOUNT) AS total FROM TXN_JOURNAL_V t GROUP BY t.INST_ID"
+    report = checks.static_checks(good, index)
+    assert report.ok and checks.check_metrics(report, index, ["total_amount"]) == []
+    assert checks.check_metrics(report, index, []) == []  # no metric named: nothing to check
+
+    other = checks.static_checks(good.replace("SUM(", "AVG("), index)  # its own formula
+    assert [f.check for f in checks.check_metrics(other, index, ["TOTAL_AMOUNT"])] == [checks.METRIC]
+    unknown = checks.check_metrics(report, index, ["NO_SUCH_METRIC"])
+    assert unknown and "no metric named" in unknown[0].message
+    elsewhere = checks.static_checks("SELECT COUNT(*) AS n FROM BRANCH_V b", index)  # not its view
+    assert checks.check_metrics(elsewhere, index, ["TOTAL_AMOUNT"])
+
+
+def test_the_index_keeps_metrics_and_reads_an_index_that_has_none(index: Index) -> None:
+    data = with_metric(index, "TXN_JOURNAL_V", "TOTAL_AMOUNT", "SUM(AMOUNT)").to_json()
+    again = Index.from_json(data)
+    view, metric = again.metric("total_amount")  # type: ignore[misc]
+    assert view.name == "TXN_JOURNAL_V" and metric.expression == "SUM(AMOUNT)"
+    for view_data in data["views"].values():  # an index published before metrics existed
+        view_data.pop("metrics", None)
+    assert Index.from_json(data).metric("TOTAL_AMOUNT") is None

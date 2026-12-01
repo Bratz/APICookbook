@@ -78,3 +78,18 @@ Build & run must keep working as it does today.
    and default filter columns and the partner of a code column are always kept.
 4. The compiled index holds what each family is about. Each agent has a setting that turns it off,
    and each falls back to the behaviour before it when its answer cannot be used.
+
+## Amendment, 2026-12-01 (metrics, stage 1; prompt version 6)
+
+1. A view can have **metrics**: an Ossie metric of its dataset, with a name, a description and one
+   aggregate expression over the view's own columns (`SUM(TOTAL_BALANCE)`). A metric of two views
+   is not possible yet.
+2. An analyst's metric is a draft until a publish. A metric with a rule error (not one expression,
+   no aggregate, a column the view does not have, a name used twice, no description) is left out
+   of the publish. It never holds back its view.
+3. The index keeps metrics on their view, so the proxy's role scope applies to them with no change.
+4. The writer sees a view's metrics in the view cards and in `get_view_semantics`, names the ones
+   it uses in `metrics_used`, and `check_metrics` refuses a statement that names a metric but does
+   not hold its expression. The check cannot see a metric that the writer uses and does not name.
+5. Not done: a page for analysts to edit metrics (the store method is `save_metric`), and answers
+   built from a metric by code with no writer (stage 2).
