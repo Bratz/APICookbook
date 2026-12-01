@@ -34,7 +34,7 @@ from types import SimpleNamespace
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, ModelRetry, RunContext, UsageLimits
+from pydantic_ai import Agent, CachePoint, ModelRetry, RunContext, UsageLimits
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import ModelMessage, ModelResponse
 
@@ -144,17 +144,20 @@ def compare_prompt(
     applied: list[str],
     dropped: list[str],
     cards: str,
-) -> str:
-    """The prompt of the evaluator's SECOND call: the question against the first call's description."""
-    return (
-        "Task COMPARE.\n\n"
+) -> list[Any]:
+    """The prompt of the evaluator's SECOND call: the question against the first call's description.
+    The view cards are the same for every question of a role and are most of the prompt, so they
+    come first and end at a cache point: the next question within a few minutes reads them from
+    the cache (measured 2026-12-01: this call was 3 cents of a 12.6 cent question)."""
+    return [
+        f"Task COMPARE.\n\nAll views:\n{cards}",
+        CachePoint(),
         f"Question:\n{question}\n\n"
         f"What the statement returns:\n{description}\n\n"
         f"Views it reads: {', '.join(views)}\n"
         f"Default filters it applies: {'; '.join(applied) or 'none'}\n"
-        f"Default filters it drops: {', '.join(dropped) or 'none'}\n\n"
-        f"All views:\n{cards}"
-    )
+        f"Default filters it drops: {', '.join(dropped) or 'none'}",
+    ]
 
 
 def repair_prompt(verdict: Verdict) -> str:
@@ -235,7 +238,7 @@ class Pipeline:
                 "could not append to the events log %s", self.events_jsonl, exc_info=True
             )
 
-    async def _child(self, persona: str, prompt: str, output_type: Any = None) -> Any:
+    async def _child(self, persona: str, prompt: str | list[Any], output_type: Any = None) -> Any:
         """One subagent call with fresh context: it sees ``prompt`` and its own persona, nothing else."""
         result = await run_subagent(
             SimpleNamespace(deps=self.deps),  # type: ignore[arg-type]

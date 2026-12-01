@@ -65,7 +65,8 @@ class Script:
         )
         instructions = info.instructions or ""
         last = messages[-1].parts[-1]
-        prompt = str(last.content) if isinstance(last, (UserPromptPart, ToolReturnPart)) else ""
+        # A prompt can be a list of texts with a cache point between them.
+        prompt = "\n".join(p for p in last.content if isinstance(p, str)) if isinstance(getattr(last, "content", None), list) else str(last.content) if isinstance(last, (UserPromptPart, ToolReturnPart)) else ""
         if "You write ONE PostgreSQL SELECT" in instructions:
             self.prompts["writer"].append(text)
             self.instructions.append(instructions)

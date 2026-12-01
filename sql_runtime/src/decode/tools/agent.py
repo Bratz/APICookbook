@@ -157,7 +157,7 @@ async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDec
 async def run_subagent(
     ctx: RunContext[AgentDeps],
     persona: str,
-    prompt: str,
+    prompt: str | list[Any],
     *,
     output_type: Any = None,
     message_history: list[ModelMessage] | None = None,
@@ -211,5 +211,13 @@ async def run_subagent(
             # the only place its calls exist.
             event_stream_handler=_make_child_stream_handler(child_emit),
             message_history=message_history,
+            # A child here makes one request. Storing its prompt in the cache costs a quarter more
+            # and nothing reads it again, so the automatic caching is off; a CachePoint that the
+            # caller puts in the prompt still works.
+            model_settings={
+                "anthropic_cache_instructions": False,
+                "anthropic_cache_tool_definitions": False,
+                "anthropic_cache_messages": False,
+            },  # type: ignore[typeddict-unknown-key]
             **extra,
         )

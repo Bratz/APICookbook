@@ -547,3 +547,12 @@ async def test_with_the_prune_agent_off_it_is_not_called(
     script.columns = ["CURRENCY"]
     await ask(script, tmp_path)
     assert script.prompts["prune"] == []
+
+
+def test_the_compare_prompt_puts_the_view_cards_first_and_ends_them_at_a_cache_point() -> None:
+    from pydantic_ai import CachePoint
+
+    cards, point, rest = sql_pipeline.compare_prompt("How many?", "A count.", ["V"], [], [], "CARDS")
+    assert cards == "Task COMPARE.\n\nAll views:\nCARDS"  # the same text for every question
+    assert isinstance(point, CachePoint)
+    assert "How many?" in rest and "A count." in rest and "CARDS" not in rest

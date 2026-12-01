@@ -236,7 +236,7 @@ async def _scripted_run(
     async def model(messages, info):  # type: ignore[no-untyped-def]
         instructions = info.instructions or ""
         last = messages[-1].parts[-1]
-        prompt = str(last.content) if isinstance(last, (UserPromptPart, ToolReturnPart)) else ""
+        prompt = "\n".join(p for p in last.content if isinstance(p, str)) if isinstance(getattr(last, "content", None), list) else str(last.content) if isinstance(last, (UserPromptPart, ToolReturnPart)) else ""
         first = next(
             str(p.content)
             for m in messages
