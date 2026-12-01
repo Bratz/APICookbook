@@ -36,10 +36,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelRetry, RunContext, UsageLimits
 from pydantic_ai.exceptions import UsageLimitExceeded
-from pydantic_ai.messages import ModelMessage
+from pydantic_ai.messages import ModelMessage, ModelResponse
 
 from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
+from decode.observability.cost import run_cost_usd
 from decode.runtime.events import event_writer
 from decode.tools import sql as tools
 from decode.tools.agent import run_subagent
@@ -193,12 +194,31 @@ class Pipeline:
         """One line for each wide view that the column prune agent cut in this run, once: what it
         picked and what was kept. Without it nobody can tell if a needed column was dropped."""
         index = self.index
+        # The prune agent runs inside the writer's tool call, so its messages are collected here.
+        self.spent("sql-column-pruner", tools.take_prune_messages())
         for view, (picked, kept) in tools.pruned_views().items():
             if view in self._pruned_logged:
                 continue
             self._pruned_logged.add(view)
             total = len(index.views[view].fields) if index is not None and view in index.views else 0
             self.log("prune", view=view, columns=total, picked=sorted(picked), kept=sorted(kept))
+
+    def spent(self, stage: str, messages: list[ModelMessage]) -> None:
+        """Add one agent's model messages to the run's messages (the cost of the run is counted from
+        them), and write one ``usage`` line: what this stage read, wrote and cost."""
+        self.messages.extend(messages)
+        responses = [m for m in messages if isinstance(m, ModelResponse)]
+        if responses:
+            self.log(
+                "usage",
+                stage=stage,
+                requests=len(responses),
+                input=sum(r.usage.input_tokens or 0 for r in responses),
+                cache_read=sum(r.usage.cache_read_tokens or 0 for r in responses),
+                cache_write=sum(r.usage.cache_write_tokens or 0 for r in responses),
+                output=sum(r.usage.output_tokens or 0 for r in responses),
+                cost_usd=run_cost_usd(responses),
+            )
 
     def log(self, step: str, **data: Any) -> None:
         """One line of the pipeline's own steps in the run's event log. The evals read these lines."""
@@ -223,7 +243,7 @@ class Pipeline:
             prompt,
             output_type=output_type,
         )
-        self.messages.extend(result.new_messages())
+        self.spent(persona, result.new_messages())
         return result.output
 
     # step 1
@@ -296,7 +316,7 @@ class Pipeline:
             usage_limits=UsageLimits(request_limit=self.max_requests),
             **extra,
         )
-        self.messages.extend(result.new_messages())
+        self.spent("sql-writer", result.new_messages())
         return result.output, result.all_messages()
 
     # step 7

@@ -1604,6 +1604,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
                         "seconds": round(s.run.seconds, 2),
                         "cost_usd": s.run.cost,
                         "requests": s.run.requests,
+                        "usage": [e for e in s.run.events if e.get("step") == "usage"],
                         "status": s.run.result.get("status"),
                         "tag": s.run.result.get("tag"),
                         "sql": s.run.result.get("sql"),

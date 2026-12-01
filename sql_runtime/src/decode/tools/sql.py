@@ -48,6 +48,7 @@ _PRUNED: dict[
 
 
 _PICKED: dict[str, set[str]] = {}  # view -> the prune agent's own answer, before the rules added columns
+_PRUNE_MESSAGES: list[Any] = []  # the prune agent's model messages, until the pipeline takes them
 
 
 def set_question(question: str, families: frozenset[str] | None = None) -> None:
@@ -56,6 +57,15 @@ def set_question(question: str, families: frozenset[str] | None = None) -> None:
     _QUESTION, _FAMILIES = question, families
     _PRUNED.clear()
     _PICKED.clear()
+    _PRUNE_MESSAGES.clear()
+
+
+def take_prune_messages() -> list[Any]:
+    """The column prune agent's model messages since the last call. The pipeline adds them to the
+    run's messages, so that the cost of the run counts them."""
+    taken = list(_PRUNE_MESSAGES)
+    _PRUNE_MESSAGES.clear()
+    return taken
 
 
 def pruned_views() -> dict[str, tuple[set[str], set[str]]]:
@@ -384,6 +394,7 @@ async def prune_wide_views(
                 prune_prompt(_QUESTION, index, view.name),
                 output_type=PrunedColumns,
             )
+            _PRUNE_MESSAGES.extend(result.new_messages())
             chosen = {c.upper() for c in result.output.columns} & set(view.fields)
         except Exception:
             logger.warning(

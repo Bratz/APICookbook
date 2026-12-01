@@ -106,7 +106,12 @@ async def ask(
 
 
 def steps(lines: list[dict[str, Any]]) -> list[str]:
-    return [line.get("step") or f"{line['type']}:{line['tool']}" for line in lines]
+    """The steps of a run in order, without the usage lines (one test checks those by themselves)."""
+    return [
+        line.get("step") or f"{line['type']}:{line['tool']}"
+        for line in lines
+        if line.get("step") != "usage"
+    ]
 
 
 async def test_a_correct_statement_is_checked_verified_and_run(
@@ -125,6 +130,11 @@ async def test_a_correct_statement_is_checked_verified_and_run(
         ["B01", "A1007"]
     ]  # the rows are with the proxy
     assert "A1007" not in json.dumps(result)  # and not in the pipeline's result
+    # Each agent leaves one usage line: what it read, wrote and cost.
+    usage = [line for line in lines if line.get("step") == "usage"]
+    assert [u["stage"] for u in usage] == ["sql-enhancer", "sql-writer", "sql-evaluator", "sql-evaluator"]
+    assert all(u["requests"] >= 1 for u in usage)
+    lines = [line for line in lines if line.get("step") != "usage"]
     assert steps(lines) == [
         "tool_call:get_view_semantics", "tool_result:get_view_semantics", "tool_call:lookup_codes",
         "tool_result:lookup_codes", "static_check", "back_translation", "verdict", "run",
