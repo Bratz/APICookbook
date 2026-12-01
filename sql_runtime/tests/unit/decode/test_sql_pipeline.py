@@ -556,3 +556,14 @@ def test_the_compare_prompt_puts_the_view_cards_first_and_ends_them_at_a_cache_p
     assert cards == "Task COMPARE.\n\nAll views:\nCARDS"  # the same text for every question
     assert isinstance(point, CachePoint)
     assert "How many?" in rest and "A count." in rest and "CARDS" not in rest
+
+
+async def test_a_run_that_stops_at_the_step_limit_still_counts_its_model_calls(
+    run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sql_pipeline.settings, "sql_writer_max_requests", 2)
+    script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])  # the writer needs three requests
+    result, lines = await ask(script, tmp_path)
+    assert result["status"] == "refused" and "too many steps" in result["message"]
+    writer = [u for u in lines if u.get("step") == "usage" and u["stage"] == "sql-writer"]
+    assert len(writer) == 1 and writer[0]["requests"] == 2  # the two it made before the stop

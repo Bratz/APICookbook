@@ -34,7 +34,14 @@ from types import SimpleNamespace
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, CachePoint, ModelRetry, RunContext, UsageLimits
+from pydantic_ai import (
+    Agent,
+    CachePoint,
+    ModelRetry,
+    RunContext,
+    UsageLimits,
+    capture_run_messages,
+)
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import ModelMessage, ModelResponse
 
@@ -324,14 +331,22 @@ class Pipeline:
         extra: dict[str, Any] = {}
         if self.events_jsonl is not None:
             extra["event_stream_handler"] = event_writer(self.events_jsonl)
-        result = await self.agent.run(
-            prompt,
-            deps=self.deps,
-            output_type=give_answer,
-            message_history=history,
-            usage_limits=UsageLimits(request_limit=self.max_requests),
-            **extra,
-        )
+        # A run that stops at the step limit, or fails, has no result to read its messages from.
+        # The capture holds them, so its model calls still count in the cost of the run.
+        with capture_run_messages() as captured:
+            try:
+                result = await self.agent.run(
+                    prompt,
+                    deps=self.deps,
+                    output_type=give_answer,
+                    message_history=history,
+                    usage_limits=UsageLimits(request_limit=self.max_requests),
+                    **extra,
+                )
+            except BaseException:
+                self.spent("sql-writer", list(captured[len(history or []) :]))
+                self.spent("sql-column-pruner", tools.take_prune_messages())
+                raise
         self.spent("sql-writer", result.new_messages())
         return result.output, result.all_messages()
 
