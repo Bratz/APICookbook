@@ -147,7 +147,7 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 | Milestone | State | What exists | What is missing |
 |---|---|---|---|
 | E0. Field map | Draft | Six maps, for 92 views in all: the five core views, 13 more (see "The second load"), 14 for loans and the BSPL code list (see "The third load"), 9 reference lists, 10 term deposit views and 41 trade finance views (see "The fourth load"). 30 of the 92 hold no row: they have no source, or were left out by a decision. All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
-| E1. Database and load job | Partly done | One command fills 62 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 284 views of the workbook: they are empty. Import trade finance, collateral, cards, payments and the rest are not loaded. Three operations of the first map for each account |
+| E1. Database and load job | Partly done | One command fills 72 views in a local PostgreSQL (62 until 2026-12-01; limits and collateral were added that day, see "The fifth load"). A second run makes no call and gives the same checksum for every table | Rows for the other 284 views of the workbook: they are empty. Import trade finance, collateral, cards, payments and the rest are not loaded. Three operations of the first map for each account |
 | E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. Since 2026-12-01 the layer also holds metrics: three are published (see "Metrics"). On the same day 197 more views were published with their joins, so 252 views of 20 families are live (see "The publish of the drafts"); 34 joins stay unconfirmed. The last 94 views have a model's draft of their text too: 77 of them were published the same day, so 329 views of 23 families are live, and 17 are held back (see "The texts of the last 94 views") |
 | E3. Test set | Done for the core views, started for the others | 20 questions on the core views: each of the 18 expected statements passes checks 1 to 10 and returns rows, with no model. 20 more questions on the views loaded later, checked the same way on a temporary publish | The later views are live since 2026-12-01, and the gate on the VM still carries only the 20 questions on the core views. No question comes from a real user |
 | E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only |
@@ -289,6 +289,40 @@ What is not right yet:
 - **Only 21 of the 87 guarantees belong to a customer that is loaded.**
 - **Some columns have the wrong type in the workbook:** currency and country columns are numbers there, and the bank sends text such as "USD". They stay empty.
 - **The bank's answers disagree in places.** One letter of credit has type 1 in one field and type 2 in another.
+
+### The fifth load: limits and collateral
+
+On 2026-12-01 the 15 families with no rows were matched to the API specification, with no call. Four have no GET operation at all (`ums`, `sod_matrix`, `audit`, `provision`). Five had list operations that were never tried.
+
+**The trial: 30 GET calls** (the owner agreed 40). Limits (181) and collateral (148) answered with rows. The payment list, the transfer list and the cheque request list answer for one customer and account at a time. Group structure, card transactions, locker lists and limit change schedules returned nothing for the demo customer. The stop cheque list fails with an error code.
+
+**The load: 304 GET calls** (the owner agreed 400). Two lists, one call for each limit, and one call for each collateral of a kind that has a detail operation. Every call was answered.
+
+| View | Rows | Columns with a value |
+|---|---|---|
+| LIMIT_DETAILS_VIEW | 181 | 25 |
+| CLTRL_BASIC_DETAILS_VIEW | 148 | 13 |
+| CLTRL_OWNER_DETAILS_VIEW | 122 | 6 |
+| CLTRL_PROPETY_DETAILS_VIEW | 62 | 35 |
+| CLTRL_INVOICES_VIEW | 19 | 2 |
+| CLTRL_ENTITY_LINKAGE_VIEW | 17 | 8 |
+| CLTRL_VEHICLE_MACHINERY_VIEW | 16 | 9 |
+| CLTRL_INSURANCE_SECURITIES_VIEW | 16 | 13 |
+| CLTRL_DEPOSITS_VIEW | 4 | 12 |
+| CLTRL_GUARANTEE_VIEW | 4 | 8 |
+
+The database now holds 131,123 rows in 72 views. The 62 tables that held rows before are unchanged in the dump, line for line.
+
+- **The field map is a model's draft** (`sql_data/edl/field_map_lc.json`, made by `fm_lc.py`; the load step is the flag `--lc` of `load_edl.py`). Nobody who knows the bank has read it.
+- **Six operations give a collateral's details, one for each kind,** and they name the same thing in different ways. The map lists which names are one thing.
+- **Shares and bonds (21) and precious metals (6) have no detail operation.** Only their list fields are loaded.
+- **Most rows do not join to a loaded customer or account.** Of 107 limits on a customer, 22 find their customer; of 71 limits on an account, 17 find their account; of 122 collateral owners, 5 find their customer. About 50 customers are loaded, and the bank has many more.
+- **Only the collateral type has a code list that fits.** For the group, the sub-group, the status and the limit codes no list holds all the values, so those columns hold a number with no text.
+- **Three key columns are invented:** the sequence number of an owner, of a link and of a deposit is the item's place in the bank's answer.
+- **12 account references of collateral links did not fit** their column, which is a 32-bit integer in the workbook. They are empty.
+- **Five views were left out:** two have key columns that the bank does not give (valuation, appraisal), two have no detail operation, and the limit threshold view shares no column with the bank's answer.
+- **On the VM:** the rows were loaded the same evening (131,123 rows, the same as the dump). Four new test questions (`sql_data/edl/testset_lc.py`, c01 to c04: a lookup, a count, a code filter and a join) were asked of the deployed agent once each. All four were answered correctly, for 6 to 8 cents each after a first question of 26 cents. The questions were written by the same model that made the map, on columns it mapped as sure.
+- **The gate takes a test set by name** since then: `api`, `new` or `lc`.
 
 ### The semantic layer: all views as drafts
 
@@ -494,7 +528,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 
 | Part | Where | What |
 |---|---|---|
-| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables, 130,534 rows) |
+| Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables; 131,123 rows since 2026-12-01) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
 | Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
@@ -527,7 +561,7 @@ Since 2026-12-01:
 - **Later that day the store went to version 8:** 252 views in 20 families, 902 joins, three metrics. The loan, deposit, product, bank, branch and trade finance views are live.
 - **195 of the 252 views hold no rows.** A question on one of them returns zero rows, and a user may read that as "there are none" when the truth is "not loaded".
 - **A question costs about 9 to 10 cents,** against about 6 on 55 views.
-- **In the evening the store went to version 9:** 329 views in 23 families, 1,190 joins. 17 views are not published: 16 have no primary key and DEPOSIT_VIEW has columns with no data type. At most 62 of the 329 views hold rows.
+- **In the evening the store went to version 9:** 329 views in 23 families, 1,190 joins. 17 views are not published: 16 have no primary key and DEPOSIT_VIEW has columns with no data type. 70 of the 329 published views hold rows since the load of limits and collateral; DEPOSIT_VIEW and EXCHANGE_RATE_VIEW hold rows and are not published.
 
 ## What is not known
 
@@ -541,7 +575,9 @@ Since 2026-12-01:
 - **How well the agent answers on the 197 new views in use.** One run of 18 questions on a copy is the only evidence, and the texts of these views were drafted by a model and not read by anyone.
 - **What one row is in the 16 views with no primary key.** Without it they cannot be published.
 - **If the texts of the 77 views of the second publish are right.** They are live. More than half of their new meanings are guesses from a name, and one of the views carries shifted descriptions.
-- **What a question costs on 329 views.** Five questions are the only measurement, and two of them were the first after a quiet spell.
+- **What a question costs on 329 views.** Nine questions are the only measurement. The first of each run cost 19 to 27 cents and the others 2 to 12; the cause of the high first cost is not confirmed.
+- **If the field map of limits and collateral is right.** Four questions on columns mapped as sure were answered correctly. Nothing tests the columns mapped as likely, or the codes with no code list.
+- **If payments, transfers and cheque requests are worth a load.** Their lists answer for one account at a time, and it was not counted how many loaded accounts return anything.
 - **If the 51 joins that were left unconfirmed can be repaired.** Each needs a look at the workbook and at the rows.
 - **How many of a real user's questions a metric can answer.** The saving of the metric path depends on it, and no real question is in the tests.
 - **If the two metrics that were left out can be defined.** It needs a person who knows the grain of the balance views.
