@@ -104,85 +104,107 @@ datasets:
     expression:
       sql: ACCOUNT_REF
     label: ACCOUNT NUMBER
-    description: account number
+    description: The account number the posting belongs to, as the customer knows it. For a loan it is
+      the loan account number, for a term deposit the deposit account number. It is text, not a number,
+      so quote it.
     datatype: String
   - name: ACCOUNT_INSTRUMENT_ID
     expression:
       sql: ACCOUNT_INSTRUMENT_ID
     label: ACCOUNT INSTRUMENT ID
-    description: account instrument id
+    description: The product the account was opened under, as an id. Wherever it is filled it equals PRODUCT_ID.
+      It is empty for loan movements, which is the reason to prefer PRODUCT_ID.
     datatype: Integer
   - name: ACCOUNT_INSTRUMENT_TYPE_VAL
     expression:
       sql: ACCOUNT_INSTRUMENT_TYPE_VAL
     label: ACCOUNT INSTRUMENT TYPE
-    description: account instrument type
+    description: 'What kind of account took the posting: 34 is a cash account, 401 a line of credit, 244
+      a consumer term loan, 221 a term deposit. The names sit in the codes view.'
     datatype: Integer
   - name: ACCOUNT_INSTRUMENT_TYPE_CODE
     expression:
       sql: ACCOUNT_INSTRUMENT_TYPE_CODE
     label: ACCOUNT INSTRUMENT TYPE CODE
-    description: account instrument type code
+    description: The id of the code list behind ACCOUNT_INSTRUMENT_TYPE_VAL. You need it only to join
+      to the codes view. Never filter on it by hand.
     datatype: Integer
   - name: MOVEMENT_ID
     expression:
       sql: MOVEMENT_ID
     label: Auto Increament Number - Movement Id
-    description: auto increament umber - movement id
+    description: The number that identifies one posting. With ENTITY_ID it is the key. It means nothing
+      in business terms, so don't sort by it to get time order. The dates are for that.
     datatype: Integer
   - name: TXN_POS_ID
     expression:
       sql: TXN_POS_ID
     label: Originating Transaction Type
-    description: originating transaction type
+    description: 'The id of the transaction that caused the posting. The business name on this column
+      says "type", and that is wrong: the type is in TXN_POS_TYPE_VAL, and this is the number that goes
+      with it. Empty for loan movements.'
     datatype: Integer
   - name: TXN_POS_TYPE_VAL
     expression:
       sql: TXN_POS_TYPE_VAL
     label: transaction pos type value
-    description: transaction pos type value
+    description: 'What kind of transaction caused the posting. This is the column to filter on for questions
+      like "interest applications" or "loan disbursements". Find the value by its name first: 55 is Interest
+      Application, 272 a disbursement transfer, 551 a deposit transaction, and about thirty kinds are
+      in use.'
     datatype: Integer
   - name: TXN_POS_TYPE_CODE
     expression:
       sql: TXN_POS_TYPE_CODE
     label: Originating Transaction type code
-    description: Originating Transaction type code
+    description: The id of the code list behind TXN_POS_TYPE_VAL. Its business name, "Originating Transaction
+      type code", is the phrase people use for the type itself, which makes it easy to pick by mistake.
+      It only joins to the codes view.
     datatype: Integer
   - name: BUSINESS_EVENT_ID
     expression:
       sql: BUSINESS_EVENT_ID
     label: Business Event Id
-    description: Business Event Id
+    description: By its name, a pointer to the business event behind the posting. Nothing loads into it
+      and nothing documents it. Leave it alone until an analyst says what it holds.
     datatype: Integer
   - name: ACCOUNT_SUB_ID
     expression:
       sql: ACCOUNT_SUB_ID
     label: account sub id
-    description: account sub id
+    description: The sub-account under the account position. It is 1 wherever it is filled, and it is
+      filled for cash accounts only. It is part of the join to ACCOUNT_VIEW, so keep it in that join.
     datatype: Integer
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
     label: account pos id
-    description: account pos id
+    description: 'The internal id of whatever the posting sits on. For a cash account that is the account''s
+      position. For a loan it is the loan''s own id, and for a term deposit the deal id, so one column
+      serves all three. Read it together with ACNT_POS_TYPE_VAL: the id alone does not say which kind.'
     datatype: Integer
   - name: ACNT_POS_TYPE_VAL
     expression:
       sql: ACNT_POS_TYPE_VAL
     label: account pos type value
-    description: account pos type value
+    description: 'Says which kind of thing ACNT_POS_ID points at: 1 for a cash account, 12 for a loan,
+      551 for a term deposit. Filter on it when a question is only about loan movements, or only about
+      deposits.'
     datatype: Integer
   - name: ACNT_POS_TYPE_CODE
     expression:
       sql: ACNT_POS_TYPE_CODE
     label: account pos type code
-    description: account pos type code
+    description: The id of the code list behind ACNT_POS_TYPE_VAL. For the join to the codes view, and
+      for nothing else.
     datatype: Integer
   - name: MOVEMENT_DESCRIPTION
     expression:
       sql: MOVEMENT_DESCRIPTION
     label: Movement Description
-    description: Movement Description
+    description: The narrative booked with the posting. Free text. It often opens with the transaction
+      type and id, as in "TREV 271-10167:Loan Repayment Reversal". Good to show, poor to filter on, because
+      nobody controls the wording. It can name people.
     datatype: String
     ai_context:
       synonyms:
@@ -195,19 +217,23 @@ datasets:
     expression:
       sql: ACNTG_ENTRY_ID
     label: Accounting Entry Id
-    description: Accounting Entry Id
+    description: By its name, the id of the accounting entry made for the posting. Empty, and not documented
+      anywhere I can read.
     datatype: Integer
   - name: DEBIT_CREDIT_FLAG
     expression:
       sql: DEBIT_CREDIT_FLAG
     label: Debit credit flag
-    description: Debit credit flag
+    description: 'Which way the money went: 1 is a credit, 2 a debit. Stored as text. It agrees with DEBIT_CREDIT_FLAG_VAL
+      on every row, so there is nothing to choose between the two.'
     datatype: String
   - name: MOVEMENT_AMT
     expression:
       sql: MOVEMENT_AMT
     label: Movement Amount in Movement Currency
-    description: Movement Amount in Movement Currency
+    description: The amount of the posting, in the currency of MOVEMENT_CRNCY. It is always positive.
+      The direction is in the debit or credit flag, not in the sign, so a net figure needs the flag. A
+      sum across currencies means nothing.
     datatype: Decimal
     ai_context:
       synonyms:
@@ -216,25 +242,30 @@ datasets:
     expression:
       sql: MOVEMENT_CRNCY
     label: Movement Currency
-    description: Movement Currency
+    description: The currency the posting was booked in, as a three-letter code such as USD or KWD. This
+      is the movement's currency. If the question is about the account's currency, ask ACCOUNT_VIEW.
     datatype: String
   - name: BASE_CRNCY_EQVLNT_AMT
     expression:
       sql: BASE_CRNCY_EQVLNT_AMT
     label: Base Currency Equivalent Amount
-    description: Base Currency Equivalent Amount
+    description: By its name, the amount converted into the bank's base currency. Nothing is loaded here.
+      So a question that needs every movement in one currency cannot be answered from this view today.
     datatype: Decimal
   - name: BASE_CRNCY_RATE
     expression:
       sql: BASE_CRNCY_RATE
     label: Base currency rate
-    description: Base currency rate
+    description: The rate that would turn MOVEMENT_AMT into the base currency amount. Empty, like the
+      amount it belongs to.
     datatype: Decimal
   - name: TRANSACTION_DT
     expression:
       sql: TRANSACTION_DT
     label: Transaction Date
-    description: Transaction Date
+    description: 'The day the transaction was done, in the bank''s own calendar. That calendar is not
+      today''s: the loaded rows run from 2022 to 2033. When someone asks for "the transactions in September",
+      this is the date they mean.'
     datatype: DateTime
     ai_context:
       synonyms:
@@ -244,43 +275,49 @@ datasets:
     expression:
       sql: TRADE_DT
     label: Trade Date
-    description: Trade Date
+    description: A trade date, by its name. Empty and undocumented. Use TRANSACTION_DT.
     datatype: DateTime
   - name: VALUE_DT
     expression:
       sql: VALUE_DT
     label: Value Date
-    description: Value Date
+    description: 'The value date: the day the posting counts from. Usually the transaction date, though
+      on a small share of rows it is another day. Reach for it only when the question says "value date".'
     datatype: DateTime
   - name: ACCOUNTING_DT
     expression:
       sql: ACCOUNTING_DT
     label: Accounting Date
-    description: Accounting Date
+    description: The date the posting was taken into the books. It is the transaction date on all but
+      a handful of rows. Empty for loan movements.
     datatype: DateTime
   - name: MOVEMENT_GEN_DT
     expression:
       sql: MOVEMENT_GEN_DT
     label: Movement Generation Date
-    description: Movement Generation Date
+    description: 'The real calendar day on which the system wrote the posting. Don''t mix it up with TRANSACTION_DT:
+      one row can carry a bank date in 2031 and a generation date in 2024. Filled for cash accounts only.'
     datatype: DateTime
   - name: MOVEMENT_GEN_TM
     expression:
       sql: MOVEMENT_GEN_TM
     label: Movement Generation Time
-    description: Movement Generation Time
+    description: The clock time that goes with MOVEMENT_GEN_DT, written as one number, hours then minutes
+      then seconds. 155716 is 15:57:16.
     datatype: Integer
   - name: FUNDING_DT
     expression:
       sql: FUNDING_DT
     label: Fundting Date
-    description: Fundting Date
+    description: A funding date, if the name is right. Empty. No source says when it would be set.
     datatype: DateTime
   - name: CUSTOMER_REFERENE
     expression:
       sql: CUSTOMER_REFERENE
     label: Customer reference
-    description: Customer reference
+    description: The customer number of the borrower or of the deposit holder. Filled for loan and deposit
+      movements only. For a cash account, reach the customer through ACCOUNT_VIEW. The name is misspelt
+      in the model, so copy it letter for letter.
     datatype: String
     custom_extensions:
     - vendor_name: APICOOKBOOK_SQL
@@ -289,181 +326,201 @@ datasets:
     expression:
       sql: REVERSAL_TXN_POS_TYPE
     label: Reversal Transaction Pos Type
-    description: Reversal Transaction Pos Type
+    description: Meant for the type of the transaction that this posting reverses. Empty. A reversal still
+      shows in MOVEMENT_DESCRIPTION, where the text says so.
     datatype: Integer
   - name: REVERSAL_TXN_POS_TYPE_CODE
     expression:
       sql: REVERSAL_TXN_POS_TYPE_CODE
     label: Reversal Transaction Pos Type Code
-    description: Reversal Transaction Pos Type Code
+    description: The code list id that would go with REVERSAL_TXN_POS_TYPE. Empty.
     datatype: Integer
   - name: REVERSAL_TXN_POS_NUM
     expression:
       sql: REVERSAL_TXN_POS_NUM
     label: Reversal Transaction Pos Id
-    description: Reversal Transaction Pos Id
+    description: Meant for the id of the reversed transaction. Empty, so a reversal cannot be tied to
+      its original from this view.
     datatype: Integer
   - name: TXN_COMPONENT_TYPE_VAL
     expression:
       sql: TXN_COMPONENT_TYPE_VAL
     label: Transaction component type value
-    description: Transaction component type value
+    description: A component type for the posting. The bank's API has a field for it and sends nothing
+      in it, so what the values would mean is unknown.
     datatype: Integer
   - name: TXN_COMPONENT_TYPE_CODE
     expression:
       sql: TXN_COMPONENT_TYPE_CODE
     label: Transaction component type code
-    description: Transaction component type code
+    description: The code list id for TXN_COMPONENT_TYPE_VAL. Empty with it.
     datatype: Integer
   - name: TXN_NARRATION
     expression:
       sql: TXN_NARRATION
     label: Narrative
-    description: narration
+    description: A second free-text field beside MOVEMENT_DESCRIPTION. The bank's API gives one description
+      only, so this stays empty. The model types it as a number, which looks like a slip in the workbook.
     datatype: Integer
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: Entity Code
-    description: Entity Code
+    description: The bank entity the posting belongs to, such as GPRDTTSTOU. It is the second half of
+      the key. The loaded data has one entity.
     datatype: String
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
     label: Instrument Id
-    description: Instrument Id
+    description: The product of the account, as an id. It is filled on every row, which ACCOUNT_INSTRUMENT_ID
+      is not. Use this one.
     datatype: Integer
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
     label: Branch Code
-    description: Branch Code
+    description: 'A branch code. Empty, and on purpose: the only source gives the account''s branch, not
+      the branch where the posting was made, and those are different questions. For the account''s branch,
+      use ACCOUNT_VIEW.'
     datatype: String
   - name: BRANCH_NAME
     expression:
       sql: BRANCH_NAME
     label: Branch Name
-    description: Branch Name
+    description: The name that would go with BRANCH_CODE. Empty for the same reason.
     datatype: String
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
     label: Last Updated Date
-    description: Last Updated Date
+    description: When the row was last changed, by its name. Empty and undocumented.
     datatype: DateTime
   - name: USER_ID
     expression:
       sql: USER_ID
     label: USER ID
-    description: USER ID
+    description: Probably the user who entered the posting. That is a reading of the name and nothing
+      more. Empty.
     datatype: Integer
   - name: PRODUCT_CODE
     expression:
       sql: PRODUCT_CODE
     label: PRODUCT CODE
-    description: PRODUCT CODE
+    description: A product code. How it differs from PRODUCT_ID is not written down anywhere, and it is
+      empty. Use PRODUCT_ID.
     datatype: Integer
   - name: PRODUCT_CODE_CD
     expression:
       sql: PRODUCT_CODE_CD
     label: PRODUCT CODE CD
-    description: PRODUCT CODE CD
+    description: By its name, the code list id for PRODUCT_CODE. Empty.
     datatype: Integer
   - name: TXN_AUTH_USER_ID
     expression:
       sql: TXN_AUTH_USER_ID
     label: Ttransaction authrosed user ID
-    description: Ttransaction authrosed user ID
+    description: By its name, the user who authorised the transaction. Empty. An analyst should confirm
+      it before anyone reports on it.
     datatype: Integer
   - name: REVERSAL_INDICATOR_VAL
     expression:
       sql: REVERSAL_INDICATOR_VAL
     label: reversal indicator value
-    description: reversal indicator value
+    description: A mark that the posting is a reversal, if the name is right. Empty, so it cannot be used
+      to find reversals. The description text can.
     datatype: Integer
   - name: REVERSAL_INDICATOR_CODE
     expression:
       sql: REVERSAL_INDICATOR_CODE
     label: reversal indicator code
-    description: reversal indicator code
+    description: The code list id for REVERSAL_INDICATOR_VAL. Empty.
     datatype: Integer
   - name: REVERSAL_MOVEMENT_ID
     expression:
       sql: REVERSAL_MOVEMENT_ID
     label: reversal movement id
-    description: reversal movement id
+    description: Meant to hold the MOVEMENT_ID of the posting this one reverses. Empty.
     datatype: Integer
   - name: REVERSAL_REASON
     expression:
       sql: REVERSAL_REASON
     label: reversal reason
-    description: reversal reason
+    description: A reason for a reversal, as text. Empty.
     datatype: String
   - name: CUST_EXCHANGE_RATE
     expression:
       sql: CUST_EXCHANGE_RATE
     label: customer exchange rate
-    description: customer exchange rate
+    description: By its name, the exchange rate the customer was given. Empty. Whether it is a rate to
+      the base currency or to the account currency is not documented.
     datatype: Decimal
   - name: ORDERING_SYSTEM_VAL
     expression:
       sql: ORDERING_SYSTEM_VAL
     label: ordering system value
-    description: ordering system value
+    description: The system the posting came from, as a code value. Empty, and no code list is named for
+      it.
     datatype: Integer
   - name: ORDER_SYSTEM_CODE
     expression:
       sql: ORDER_SYSTEM_CODE
     label: ordering system code
-    description: ordering system code
+    description: 'The code list id for ORDERING_SYSTEM_VAL. Empty. Note the names do not match: ORDERING
+      in one, ORDER in the other.'
     datatype: Decimal
   - name: RECONCELIATION_REF
     expression:
       sql: RECONCELIATION_REF
     label: reconcellation reference
-    description: reconcellation reference
+    description: Named as a reconciliation reference, but what arrives is the account number again. Filled
+      for deposit movements only. Don't try to reconcile anything with it.
     datatype: String
   - name: WITHDRAW_EXCEMPTION_FLAG
     expression:
       sql: WITHDRAW_EXCEMPTION_FLAG
     label: withdraw exception flag
-    description: withdraw exception flag
+    description: A flag about an exemption on withdrawals, going by the name. Empty and undocumented.
     datatype: String
   - name: CASH_INDICATOR
     expression:
       sql: CASH_INDICATOR
     label: cash indicator
-    description: cash indicator
+    description: By its name, whether the posting was made in cash. Empty. Don't confuse it with a cash
+      account, which is ACCOUNT_INSTRUMENT_TYPE_VAL 34.
     datatype: String
   - name: SOURCE_CHANNEL
     expression:
       sql: SOURCE_CHANNEL
     label: source channel
-    description: source channel
+    description: The channel the transaction came through. The bank's API has a field for it and leaves
+      it empty, so no channel question can be answered here.
     datatype: String
   - name: DM_USERID
     expression:
       sql: DM_USERID
     label: dm user id
-    description: dm user id
+    description: A user id of some kind. What "DM" stands for is not documented. Empty.
     datatype: Integer
   - name: PRTN_DT
     expression:
       sql: PRTN_DT
     label: print date
-    description: print date
+    description: The business name says "print date". The column name reads more like a partition date.
+      One of the two is wrong, and the column is empty, so leave it.
     datatype: DateTime
   - name: CLASSIFICATION
     expression:
       sql: CLASSIFICATION
     label: classification
-    description: classification
+    description: A classification of the posting. Of what kind, nobody has written down. Empty.
     datatype: String
   - name: DEBIT_CREDIT_FLAG_VAL
     expression:
       sql: DEBIT_CREDIT_FLAG_VAL
     label: debit credit flag value
-    description: debit credit flag value
+    description: 'The same debit or credit mark as DEBIT_CREDIT_FLAG, as a number: 1 credit, 2 debit.
+      The two columns never differ. Either one answers the question.'
     datatype: Integer
     ai_context:
       synonyms:
@@ -472,37 +529,39 @@ datasets:
     expression:
       sql: TRANSACTION_ID
     label: transaction id
-    description: transaction id
+    description: 'The transaction as one piece of text: type, a dash, then the id, as in 271-10167. It
+      is TXN_POS_TYPE_VAL and TXN_POS_ID put together. Handy to show. To filter, use the two columns.
+      Empty for loan movements.'
     datatype: String
   - name: BUSINESS_EVENT_DESCRIPTION
     expression:
       sql: BUSINESS_EVENT_DESCRIPTION
     label: business event description
-    description: business event description
+    description: A description of the business event, by its name. Empty, like BUSINESS_EVENT_ID.
     datatype: String
   - name: INITIATE_BRANCH_ID
     expression:
       sql: INITIATE_BRANCH_ID
     label: initiate branch id
-    description: initiate branch id
+    description: By its name, the branch that started the transaction. This would be the answer to "where
+      was it made", but it is empty.
     datatype: String
   - name: CHANNEL_TYPE_CODE
     expression:
       sql: CHANNEL_TYPE_CODE
     label: channel type code
-    description: channel type code
+    description: The code list id for CHANNEL_TYPE_VAL. Empty.
     datatype: Decimal
   - name: CHANNEL_TYPE_VAL
     expression:
       sql: CHANNEL_TYPE_VAL
     label: channel type val
-    description: channel type val
+    description: The type of channel, as a code value. Empty, and no code list is named for it.
     datatype: Integer
-  description: 'Use this view for the movements (transactions) on an account: the amount, the currency,
-    debit or credit, the description, and the transaction, value and accounting dates. One row for each
-    movement (MOVEMENT_ID and ENTITY_ID). It is the view for lists, counts and sums of transactions of
-    an account. It is not for the balance of an account (use ACCOUNT_BALANCES_VIEW) and not for the master
-    data of an account (use ACCOUNT_VIEW).'
+  description: 'Every posting that hit an account, a loan or a term deposit lands here, one row each.
+    Come here when the question is about transactions: what was booked, when, for how much, and whether
+    it went in or out. It holds no balances. For what an account holds now, go to ACCOUNT_BALANCES_VIEW;
+    for what an account is, ACCOUNT_VIEW.'
   ai_context:
     synonyms:
     - transactions

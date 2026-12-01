@@ -32,7 +32,7 @@ gate, budget = (args[:2] + ["smoke", "3"])[:2]
 extra = args[2:]  # for example: --only e01,e08
 sys.exit(asyncio.run(sql_eval.main([
     "--gate", gate, "--budget", budget, "--real-schema-approved",
-    "--data-dir", str(HERE / "test_store"),
+    "--data-dir", os.environ.get("EDL_STORE_DIR", str(HERE / "test_store")),  # EDL_STORE_DIR: another store, such as a copy with a test publish
     "--reader-url", "postgresql://edl_reader:reader@127.0.0.1:" + PORT + "/" + DB,
     "--admin-url", "postgresql://postgres@127.0.0.1:" + PORT + "/" + DB,
     "--schemas", "edl", "--testset-file", str(HERE / TESTSET),
