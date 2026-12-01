@@ -237,7 +237,8 @@ class Settings(BaseSettings):
     # The largest LIMIT a statement may ask for (the long lane's row cap; the proxy enforces its own).
     sql_max_rows: int = Field(100000, gt=0)
     # The model-request cap of the writer for one question, when ``--max-requests`` is not given.
-    sql_writer_max_requests: int = Field(15, gt=0)
+    # 25, not 15: a question where the writer asks the user first ran out at 15 (eval of 2026-12-01).
+    sql_writer_max_requests: int = Field(25, gt=0)
     # The prompt enhancer: one model call that rewrites the question as one complete, precise question
     # (it also restates a follow-up). Off: a follow-up is not restated either.
     sql_enhancer: bool = True
