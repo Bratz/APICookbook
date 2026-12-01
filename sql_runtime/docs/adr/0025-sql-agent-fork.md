@@ -91,8 +91,11 @@ Build & run must keep working as it does today.
 4. The writer sees a view's metrics in the view cards and in `get_view_semantics`, names the ones
    it uses in `metrics_used`, and `check_metrics` refuses a statement that names a metric but does
    not hold its expression. The check cannot see a metric that the writer uses and does not name.
-5. Not done: a page for analysts to edit metrics (the store method is `save_metric`), and answers
-   built from a metric by code with no writer (stage 2).
+5. Both parts that were open here were done later the same day. Analysts add, change and remove
+   metrics on the BA form (`PUT` and `DELETE /sql/semantics/views/{view}/metrics/{name}`, with the
+   BA role and the lock of the view). A metric's name must be a plain SQL name that is not a
+   reserved word, because it becomes a column name of the answer. Answers built from a metric by
+   code with no writer are stage 2, in the next amendment.
 
 ## Amendment, 2026-12-01 (metrics, stage 2; prompt version 7)
 
