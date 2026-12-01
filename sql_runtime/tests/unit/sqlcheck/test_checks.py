@@ -414,3 +414,17 @@ def test_what_cannot_be_built_from_a_metric_goes_to_the_writer(
     index = with_metric(index, "ACCT_MASTER_V", "ACCOUNTS", "COUNT(*)")
     with pytest.raises(ValueError, match=why):
         checks.metric_statement(index, metrics, group_by, filters)
+
+
+def test_a_code_filter_is_built_only_with_a_looked_up_value(index: Index) -> None:
+    index = with_metric(index, "ACCT_MASTER_V", "ACCOUNTS", "COUNT(*)")
+    flt = [("ACCT_STATUS_VAL", "=", "D")]
+    with pytest.raises(ValueError, match="code column"):
+        checks.metric_statement(index, ["ACCOUNTS"], ["INST_ID"], flt)
+    sql = checks.metric_statement(index, ["ACCOUNTS"], ["INST_ID"], flt, looked_up=["acct_status_val"])
+    assert sql.endswith("WHERE m.ACCT_STATUS_VAL <> 'C' AND m.ACCT_STATUS_VAL = 'D' GROUP BY m.INST_ID")
+    assert checks.static_checks(sql, index).ok
+    with pytest.raises(ValueError, match="= or <>"):
+        checks.metric_statement(
+            index, ["ACCOUNTS"], [], [("ACCT_STATUS_VAL", ">", "D")], looked_up=["ACCT_STATUS_VAL"]
+        )

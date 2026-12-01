@@ -19,8 +19,12 @@ Say `use` true only when ALL of this holds:
 - Every condition compares a column of that view with a value that is written in the question: a
   number, a date, or a text exactly as written. Write a date as YYYY-MM-DD. A range is two filters,
   `>=` and `<=`.
-- The question needs no other view, no readable description of a code, no condition on a column
-  marked "code column", no sorting, no "top" or "largest", no ratio and no comparison between groups.
+- A condition on a column marked "code column" is allowed, with `=` or `<>` only. Its value in the
+  data is a code, which you do not know. Give as the value the words of the question for it, for
+  example Active. Code then looks up the code value. Do this only when the question names one
+  state or type plainly; "open accounts" for a status that has no such name is not plain: say false.
+- The question needs no other view, no readable description of a code in the answer, no sorting,
+  no "top" or "largest", no ratio and no comparison between groups.
 - The question has one fair reading, and you are sure which column each word means.
 
 When in doubt, say false. Then another agent answers the question with more tools, and nothing is

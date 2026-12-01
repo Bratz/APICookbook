@@ -629,3 +629,35 @@ async def test_without_a_published_metric_no_metric_agent_is_called(
     script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
     await ask(script, tmp_path)
     assert script.prompts["metric"] == []
+
+
+async def test_a_metric_filter_on_a_code_column_takes_its_value_from_the_code_list(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    from dataclasses import replace
+
+    from sqlcheck.index import Metric
+
+    view = run.index.views["ACCT_MASTER_V"]
+    metric = Metric("ACCOUNTS", "COUNT(*)", "How many accounts there are.")
+    run.index = replace(run.index, views={**run.index.views, view.name: replace(view, metrics=(metric,))})
+    plan = {"use": True, "metrics": ["ACCOUNTS"], "group_by": ["INST_ID"]}
+
+    script = Script([], [PASS])  # no writer: the words "dormant" become the code value D
+    script.metric_plan = {**plan, "filters": [{"column": "ACCT_STATUS_VAL", "op": "=", "value": "dormant"}]}
+    result, _ = await ask(script, tmp_path)
+    assert result["status"] == "answered" and result["by_metric"] is True
+    assert result["sql"] == (
+        "SELECT m.INST_ID, COUNT(*) AS accounts FROM ACCT_MASTER_V m "
+        "WHERE m.ACCT_STATUS_VAL <> 'C' AND m.ACCT_STATUS_VAL = 'D' GROUP BY m.INST_ID"
+    )
+
+    # Words that name no single code value: nothing is guessed, and the writer answers.
+    for words in ("sleeping", "o"):
+        script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
+        script.metric_plan = {**plan, "filters": [{"column": "ACCT_STATUS_VAL", "op": "=", "value": words}]}
+        # Its own question text: an equal question would be answered from the cache of verified statements.
+        result, lines = await ask(script, tmp_path, f"How many {words} accounts are there in each institution?")
+        assert result["sql"] == DORMANT and "by_metric" not in result, words
+        plans = [u for u in lines if u.get("step") == "metric_plan"]  # the log holds the earlier runs too
+        assert plans[-1]["used"] is False and "no single code value" in plans[-1]["why"]

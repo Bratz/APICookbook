@@ -108,5 +108,8 @@ Build & run must keep working as it does today.
    fails, a column does not exist, a filter is on a code column, a value is not a plain number,
    date or text, a check fails, or the judge does not pass the statement. That fallback is not
    counted as a repair.
-4. Not built here: a join, a filter on a code column, a sort, a top-N.
+4. Not built here: a join, a sort, a top-N. A filter on a code column was added on the same day
+   (prompt version 8): the agent gives the words of the question, and code takes the code value
+   from the code list only when exactly one description, or one code value, equals those words.
+   With no such single value the writer answers.
 5. `SQL_METRIC_ANSWERS=false` turns the path off. With no published metric it makes no model call.

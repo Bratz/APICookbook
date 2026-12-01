@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "7"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "8"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -323,6 +323,24 @@ class Pipeline:
         self.log("intent", families=sorted(chosen), asked_for=answer.families[:20])
         return chosen or None
 
+    async def code_value(self, view: str, column: str, words: str) -> str | None:
+        """The one code value of ``view.column`` that ``words`` name: the code whose description
+        is exactly these words, in any case, or else the code value that is exactly these words.
+        ``None`` when there is no such single value, or the code list cannot be read. It never
+        takes the nearest one: "active" must not become "inactive"."""
+        words = words.strip()
+        try:
+            data = await tools.proxy_get("codes", {"view": view, "column": column, "q": words})
+            exact = [c for c in data["codes"] if str(c["description"]).strip().lower() == words.lower()]
+            if len(exact) != 1:
+                data = await tools.proxy_get(
+                    "codes", {"view": view, "column": column, "q": "", "value": words}
+                )
+                exact = [c for c in data["codes"] if str(c["value"]) == words]
+        except (tools.ProxyError, KeyError, TypeError):
+            return None
+        return str(exact[0]["value"]) if len(exact) == 1 else None
+
     async def from_metric(self, question: str) -> WriterOutput | None:
         """The metric path: one model call says whether published metrics answer the whole question,
         and code builds the statement. ``None`` means that the writer must answer: there is no
@@ -343,9 +361,28 @@ class Pipeline:
         if not plan.use or not plan.metrics:
             self.log("metric_plan", used=False, why="the agent said no")
             return None
+        # A filter on a code column carries the words of the question ("Active"). The code list
+        # gives the code value; with no single value for the words, the writer answers.
+        found = index.metric(plan.metrics[0])
+        filters: list[tuple[str, str, str]] = []
+        looked_up: set[str] = set()
+        for flt in plan.filters:
+            value = flt.value
+            if found is not None and index.code_pair(found[0].name, flt.column.upper()):
+                code = await self.code_value(found[0].name, flt.column.upper(), flt.value)
+                if code is None:
+                    self.log(
+                        "metric_plan",
+                        used=False,
+                        why=f"no single code value of {flt.column} for {flt.value!r}",
+                    )
+                    return None
+                value = code
+                looked_up.add(flt.column.upper())
+            filters.append((flt.column, flt.op, value))
         try:
             sql = checks.metric_statement(
-                index, plan.metrics, plan.group_by, [(f.column, f.op, f.value) for f in plan.filters]
+                index, plan.metrics, plan.group_by, filters, looked_up=looked_up
             )
         except ValueError as exc:
             self.log("metric_plan", used=False, why=str(exc))

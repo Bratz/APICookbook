@@ -399,14 +399,19 @@ def metric_statement(
     metrics: Sequence[str],
     group_by: Sequence[str] = (),
     filters: Sequence[tuple[str, str, str]] = (),
+    *,
+    looked_up: Iterable[str] = (),
 ) -> str:
     """The one statement for ``metrics`` of ONE view, grouped by ``group_by`` and filtered by
     ``filters`` (column, operator, value), all columns of that view. The view's default filters are
     always added. Raises :class:`ValueError` when this cannot be built: the caller then lets the
     writer answer. The result still goes through every check, like a statement of the writer.
 
-    ponytail: one view, AND filters on plain columns. A filter on a code column, a join, a sort or
-    a top-N goes to the writer; build it here when the metric path proves its worth."""
+    A filter on a code column is built only when its column is in ``looked_up``: the caller says
+    that the value is a code value it found in the code list, not a word from the question.
+
+    ponytail: one view, AND filters. A join, a sort or a top-N goes to the writer; build it here
+    when the metric path proves its worth."""
     found = [index.metric(name) for name in dict.fromkeys(m.upper() for m in metrics)]
     if not found or any(hit is None for hit in found):
         raise ValueError("no metric, or a metric that does not exist")
@@ -414,6 +419,7 @@ def metric_statement(
     if any(hit[0].name != view.name for hit in found):  # type: ignore[index]
         raise ValueError("the metrics are of different views")
     alias = "m"
+    known = {name.upper() for name in looked_up}
 
     def column(name: str) -> str:
         if name.upper() not in view.fields:
@@ -432,7 +438,10 @@ def metric_statement(
         if op not in METRIC_OPS:
             raise ValueError(f"the operator {op!r} is not one of {' '.join(METRIC_OPS)}")
         if index.code_pair(view.name, name.upper()):
-            raise ValueError(f"{name} is a code column: its values need a lookup")
+            if name.upper() not in known:
+                raise ValueError(f"{name} is a code column: its values need a lookup")
+            if op not in ("=", "<>"):
+                raise ValueError(f"a code column is compared with = or <>, not with {op}")
         where.append(f"{column(name)} {op} {_metric_literal(view.fields[name.upper()].datatype, value)}")
     sql = f"SELECT {', '.join(select)} FROM {view.name} {alias}"
     if where:
