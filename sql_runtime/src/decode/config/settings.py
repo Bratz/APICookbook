@@ -246,6 +246,14 @@ class Settings(BaseSettings):
     sql_intent_min_views: int = Field(40, ge=0)
     # The column prune agent: for a wide view, one model call picks the columns the question needs.
     sql_column_prune: bool = True
+    # What the writer is shown of a view. A view with more columns than the first number is "wide":
+    # its columns are listed by name, and the meaning is given only for the key, the searched and
+    # the pruned ones, for at most the second number of columns. The third is the most views that
+    # one question may join. None of the three was measured when it was chosen (2026-11-29); they
+    # are settings so that an eval can compare values, and the eval's stamp names the values of a run.
+    sql_wide_view_columns: int = Field(30, gt=0)
+    sql_max_detailed_columns: int = Field(40, gt=0)
+    sql_max_views: int = Field(6, gt=0)
     # Emit OpenTelemetry spans for model requests and tool calls. They go to the tracer provider the
     # process has; with only the API package installed that is a no-op.
     sql_otel: bool = False

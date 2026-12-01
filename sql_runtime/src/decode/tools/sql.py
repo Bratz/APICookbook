@@ -34,9 +34,10 @@ UNAVAILABLE = (
     "UNAVAILABLE: the data service did not answer ({why}). Stop now. Do not write or run SQL. "
     "Tell the user that the question cannot be answered at the moment."
 )
-MAX_VIEWS = 6  # more views than this in one question is a sign of a wrong plan
-WIDE_VIEW_COLUMNS = 30  # a wider view shows the meaning of the key and the searched columns only
-MAX_DETAILED_COLUMNS = 40
+# Read once, when the process starts: a run cannot change them halfway. See the settings for what they do.
+MAX_VIEWS = settings.sql_max_views  # more views than this in one question is a sign of a wrong plan
+WIDE_VIEW_COLUMNS = settings.sql_wide_view_columns  # a wider view shows the meaning of the key and the searched columns only
+MAX_DETAILED_COLUMNS = settings.sql_max_detailed_columns
 
 _INDEX: Index | None = None
 _QUESTION = ""  # the question of this run, for the column prune agent
