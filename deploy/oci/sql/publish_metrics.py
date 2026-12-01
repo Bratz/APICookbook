@@ -8,6 +8,8 @@ a copy of the store. If the copy's new index differs from the index in use in an
 metrics, it stops and changes nothing: somebody has draft edits that were not meant to go out with
 this. Only then does it add the metrics to the real store and publish.
 It adds no view: the new version holds the views that are published now. It prints counts only.
+A metric in the list HELD of add_metrics.py is taken out of the store before the publish: it was
+confirmed and is not to be live (add_metrics.py says why).
 """
 import importlib.util
 import shutil
@@ -31,6 +33,10 @@ def add_and_publish(store: SemanticStore, module) -> int:
     for view, name, expression, datatype, description in module.METRICS:
         store.lock(view, module.USER)
         store.save_metric(view, module.USER, name, expression, description, datatype)
+        store.unlock(view, module.USER)
+    for view, name, *_ in getattr(module, "HELD", []):
+        store.lock(view, module.USER)
+        store.save_metric(view, module.USER, name)  # no expression: the metric is removed
         store.unlock(view, module.USER)
     return store.publish(add=set())
 
