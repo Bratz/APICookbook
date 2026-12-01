@@ -7,6 +7,11 @@
 #   bash deploy/oci/sql/load_edl.sh demo   go back to the sample schema's semantic store
 #   bash deploy/oci/sql/load_edl.sh drafts bring the EDL store's draft files up to the repository's
 #   bash deploy/oci/sql/load_edl.sh metrics add the confirmed metrics to the EDL store and publish them
+#   bash deploy/oci/sql/load_edl.sh publish publish every draft view with no rule error, with its joins
+#
+# "publish" is the owner's decision of 2026-12-01 (deploy/oci/sql/publish_drafts.py): the draft views
+# that pass the rules go live, and the joins between live views are confirmed when they pass the
+# rules. It works on a copy first and stops when an analyst holds a lock.
 #
 # "metrics" adds the metrics of sql_data/edl/add_metrics.py to this machine's drafts and publishes a
 # new version with the views that are published now. It stops and changes nothing when the publish
@@ -25,7 +30,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl, demo, drafts or metrics}
+MODE=${1:?say edl, demo, drafts, metrics or publish}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -113,7 +118,12 @@ metrics)
   $DOCKER cp deploy/oci/sql/publish_metrics.py cookbook-sql-app:/tmp/publish_metrics.py
   $DOCKER exec cookbook-sql-app python /tmp/publish_metrics.py /data /tmp/add_metrics.py
   ;;
-*) echo "say edl, demo, drafts or metrics"; exit 1 ;;
+publish)
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  $DOCKER cp deploy/oci/sql/publish_drafts.py cookbook-sql-app:/tmp/publish_drafts.py
+  $DOCKER exec cookbook-sql-app python /tmp/publish_drafts.py /data
+  ;;
+*) echo "say edl, demo, drafts, metrics or publish"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "
