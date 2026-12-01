@@ -306,7 +306,13 @@ class Pipeline:
             # A metric the writer names must be in the statement with its fixed expression.
             if report.ok and answer.metrics_used:
                 report.failures += checks.check_metrics(report, index, answer.metrics_used)
-            pipeline.log("static_check", ok=report.ok, failed=report.failed(), sql=answer.sql)
+            pipeline.log(
+                "static_check",
+                ok=report.ok,
+                failed=report.failed(),
+                sql=answer.sql,
+                metrics=[m.upper() for m in answer.metrics_used],
+            )
             if report.failures:
                 lines = "\n".join(f"- {f.check}: {f.message}" for f in report.failures)
                 raise ModelRetry(
