@@ -6,6 +6,11 @@
 #   bash deploy/oci/sql/load_edl.sh edl    load the EDL rows and use the EDL semantic store
 #   bash deploy/oci/sql/load_edl.sh demo   go back to the sample schema's semantic store
 #   bash deploy/oci/sql/load_edl.sh drafts bring the EDL store's draft files up to the repository's
+#   bash deploy/oci/sql/load_edl.sh metrics add the confirmed metrics to the EDL store and publish them
+#
+# "metrics" adds the metrics of sql_data/edl/add_metrics.py to this machine's drafts and publishes a
+# new version with the views that are published now. It stops and changes nothing when the publish
+# would also change something else (see deploy/oci/sql/publish_metrics.py).
 #
 # "drafts" adds a draft file that this machine does not have, and replaces one that is an older
 # version from the repository. A draft file that was edited on this machine (it matches no version
@@ -20,7 +25,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl, demo or drafts}
+MODE=${1:?say edl, demo, drafts or metrics}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -102,7 +107,13 @@ held = store.held_back()
 published = set(store.index().views)
 print('drafts:', len(views), 'views in', len(store.models()), 'families | held back at a publish:', len(held), '| published views with a rule error:', len(held & published))"
   ;;
-*) echo "say edl, demo or drafts"; exit 1 ;;
+metrics)
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  $DOCKER cp sql_data/edl/add_metrics.py cookbook-sql-app:/tmp/add_metrics.py
+  $DOCKER cp deploy/oci/sql/publish_metrics.py cookbook-sql-app:/tmp/publish_metrics.py
+  $DOCKER exec cookbook-sql-app python /tmp/publish_metrics.py /data /tmp/add_metrics.py
+  ;;
+*) echo "say edl, demo, drafts or metrics"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "

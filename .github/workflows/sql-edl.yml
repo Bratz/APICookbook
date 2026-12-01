@@ -5,6 +5,8 @@
 #   mode = demo   go back to the sample schema's semantic store. The EDL rows and store stay.
 #   mode = drafts bring the EDL store's draft files up to the repository's. A file that was edited
 #                 on the VM is kept. It publishes nothing.
+#   mode = metrics add the confirmed metrics to the EDL store on the VM and publish a new version
+#                 with the views that are published now. It stops when anything else would change.
 # It runs deploy/oci/sql/load_edl.sh, which the image test of sql-deploy.yml also runs on a GitHub
 # runner. Users, the spend ledger and the logs are not touched, and no container restarts.
 # It prints counts only.
@@ -18,7 +20,7 @@ on:
       mode:
         description: "Which data model the SQL agent answers on"
         type: choice
-        options: [edl, demo, drafts]
+        options: [edl, demo, drafts, metrics]
         required: true
 
 concurrency:
