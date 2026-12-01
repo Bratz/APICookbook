@@ -1,0 +1,2115 @@
+{
+ "CHANNEL_SERVICE_DETAILS_VIEW": {
+  "use_when": "Use this view for the services that are offered on a channel (for example internet or mobile banking): the service, what it does, its type, the channel and the transaction code it runs. One row for each service detail id inside an entity. For the class and sub class of a transaction code use PRD_TRANSACTION_SUBCLASS_VIEW. For which role may use a service use ROLE_SERVICE_MAPPING_GBPBC.",
+  "synonyms": [
+   "channel services",
+   "services of a channel",
+   "channel activity list",
+   "service catalogue of the channels"
+  ],
+  "fields": {
+   "SERVICE_DETAIL_ID": {
+    "description": "Running id of the row. With ENTITY_ID it is the key of the view."
+   },
+   "SERVICE_ID": {
+    "description": "Id of the service. It is a text here, so it may be a short code and not a number.",
+    "synonyms": [
+     "service"
+    ]
+   },
+   "ACTIVITY_DESCRIPTION": {
+    "description": "Text that says what the service or activity does.",
+    "synonyms": [
+     "service description",
+     "activity"
+    ]
+   },
+   "SERVICE_TYPE": {
+    "description": "Type of the service, kept as a number. The values are not given in the input (from the name only)."
+   },
+   "CHANNEL": {
+    "description": "Channel on which the service is offered, kept as a number. No code list is joined, so the name of the channel is not in this view.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "TXN_CODE": {
+    "description": "Transaction code that the service runs. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW.",
+    "synonyms": [
+     "transaction code"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "CHANNEL and SERVICE_TYPE are numbers with no code list and no join to SYSTEM_CODES_VIEW.",
+   "TXN_CODE is a String here and an Integer in PRD_TRANSACTION_SUBCLASS_VIEW. A join may need a cast.",
+   "SERVICE_ID is a String here and an Integer in SERVICE_DEFINITION_GBPBC. Are they the same services?"
+  ]
+ },
+ "CH_ACCNT_PYMNT_TYP_MPPNG_VIEW": {
+  "use_when": "Use this view to see which payment types are set up for an account of a channel customer. One row for each account number, payment type and channel customer. For the limits of a payment type (per day, per transaction) use PRD_PAYMENT_TYPE_MAPPING_VIEW. For the list of accounts of a channel customer use UMS_BCC_ACCOUNT_MASTER_VIEW.",
+  "synonyms": [
+   "account payment type mapping",
+   "payment types of an account",
+   "allowed payment types",
+   "channel account payment types"
+  ],
+  "fields": {
+   "ACCNT_NUMBER": {
+    "description": "Number of the account that the payment type is set up for.",
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "PYMNT_TYP": {
+    "description": "The payment type as text. It is most likely the readable form of PYMNT_TYP_VAL (from the name only).",
+    "synonyms": [
+     "payment type"
+    ]
+   },
+   "PYMNT_TYP_VAL": {
+    "description": "Code value of the payment type. It is part of the key. PYMNT_TYP_CD is the other half of the pair.",
+    "synonyms": [
+     "payment type code"
+    ]
+   },
+   "PYMNT_TYP_CD": {
+    "description": "Code that goes with PYMNT_TYP_VAL. The pair is most likely looked up in SYSTEM_CODES_VIEW, but no join is declared for this view."
+   },
+   "CHNNL_CSTMR_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No join is declared. PYMNT_TYP_CD and PYMNT_TYP_VAL look like a pair for SYSTEM_CODES_VIEW. Please confirm.",
+   "Is PYMNT_TYP the text of PYMNT_TYP_VAL or a different thing?",
+   "The channel customer id is named CHNNL_CSTMR_ID here and CHANNEL_CUST_ID in other views. They look like the same id.",
+   "Is ACCNT_NUMBER the same number as ACCOUNT_VIEW uses, or the internal or external number of UMS_BCC_ACCOUNT_MASTER_VIEW?"
+  ]
+ },
+ "CH_TXN_AUDIT_DETAILS_VIEW": {
+  "use_when": "Use this view for the audit records of channel transactions: the audit sequence number, the business object and its key, the transaction code, a group id and a status. One row for each audit sequence number, business key and business object name. For who did the action and when, use UMS_USER_AUDIT_LOG_VIEW, which has the same key columns. For the transaction itself use HBC_TXN_DTL_VIEW.",
+  "synonyms": [
+   "channel transaction audit",
+   "channel audit details",
+   "transaction audit record"
+  ],
+  "fields": {
+   "TXN_CODE": {
+    "description": "Code of the transaction type that was audited. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW (from the name only).",
+    "synonyms": [
+     "transaction code"
+    ]
+   },
+   "AUD_SEQ_NO": {
+    "description": "Sequence number of the audit record. It is part of the key and is also in UMS_USER_AUDIT_LOG_VIEW.",
+    "synonyms": [
+     "audit sequence number"
+    ]
+   },
+   "BUSSINESS_KEY": {
+    "description": "Key of the business record that the audit entry is about, for example the id of the changed record (from the name only)."
+   },
+   "BUSSINESS_OBJECT_NAME": {
+    "description": "Name of the business object, that is the kind of record, that the audit entry is about (from the name only)."
+   },
+   "GROUP_ID": {
+    "description": "Id of a group. In the other user views GROUP_ID is the user group or role, but here that is not sure (from the name only)."
+   },
+   "STATUS": {
+    "description": "Status of the audit record, kept as a number. The values are not given in the input."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "Every column has an empty label and description, so all text here is from the names.",
+   "The view has no user and no date. It looks like it must be joined to UMS_USER_AUDIT_LOG_VIEW on AUD_SEQ_NO, BUSSINESS_KEY and BUSSINESS_OBJECT_NAME, but no join is declared.",
+   "ENTITY_ID is in the key of UMS_USER_AUDIT_LOG_VIEW but not in the key of this view.",
+   "STATUS has no code list. The meaning of GROUP_ID here is not known."
+  ]
+ },
+ "HBC_TXN_DTL_VIEW": {
+  "use_when": "Use this view for transactions that were started on a channel: transaction code, amount and currency, account, customer, the channel and mode it came from, the IP address, the status, and who created and changed it. One row for each channel transaction id. For the audit trail of who entered and who authorized a transaction use FINANCIAL_TRAIL_VIEW. For the meaning of a transaction code use PRD_TRANSACTION_SUBCLASS_VIEW.",
+  "synonyms": [
+   "channel transactions",
+   "online banking transactions",
+   "channel transaction details",
+   "transactions by channel",
+   "internet banking transactions"
+  ],
+  "fields": {
+   "TRANSACTION_CODE": {
+    "description": "Code of the transaction type. It looks like the TXN_CODE of PRD_TRANSACTION_SUBCLASS_VIEW (from the name only).",
+    "synonyms": [
+     "transaction code",
+     "transaction type"
+    ]
+   },
+   "CHNL_TRANSACTION_ID": {
+    "description": "Id of the transaction in the channel system. It is the key of the view.",
+    "synonyms": [
+     "channel transaction id",
+     "transaction id"
+    ]
+   },
+   "CREATED_NAME": {
+    "description": "Name or login of the user who created the transaction (from the name only).",
+    "pii": true,
+    "synonyms": [
+     "created by user",
+     "maker"
+    ]
+   },
+   "CREATED_BY": {
+    "description": "Internal number of the user who created the transaction (from the name only).",
+    "synonyms": [
+     "maker id"
+    ]
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the transaction was created.",
+    "synonyms": [
+     "transaction date",
+     "created on"
+    ]
+   },
+   "HOST_TRANSACTION_ID": {
+    "description": "Id of the transaction in the host (back-end) system (from the name only)."
+   },
+   "ACCOUNT_REFERENCE": {
+    "description": "Account number the transaction is on. The trail views describe the same column name as the account number.",
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "INITIATING_IP_ADDRESS": {
+    "description": "IP address of the device from which the transaction was started.",
+    "synonyms": [
+     "IP address"
+    ]
+   },
+   "HOST_TRANSACTION_REF_NO": {
+    "description": "Reference number of the transaction in the host system. The same column name is in FINANCIAL_TRAIL_VIEW.",
+    "synonyms": [
+     "host reference",
+     "transaction reference"
+    ]
+   },
+   "PORTFOLIO_REFERENCE": {
+    "description": "Reference of a portfolio linked to the transaction. What a portfolio is here is not explained (from the name only)."
+   },
+   "TXN_AMT": {
+    "description": "Amount of the transaction, in the currency of TXN_CURR.",
+    "synonyms": [
+     "transaction amount",
+     "amount"
+    ]
+   },
+   "TXN_CURR": {
+    "description": "Currency of the transaction amount.",
+    "synonyms": [
+     "transaction currency",
+     "currency"
+    ]
+   },
+   "INITIATING_CHANNEL": {
+    "description": "Channel on which the transaction was started, kept as a number. No code list is joined for it.",
+    "synonyms": [
+     "channel",
+     "source channel"
+    ]
+   },
+   "INITIATING_MODE_ID": {
+    "description": "Id of the mode in which the transaction was started. How it differs from INITIATING_MODE_VAL is not known (from the name only)."
+   },
+   "INITIATING_MODE_VAL": {
+    "description": "Code value of the mode in which the transaction was started. Its text comes from SYSTEM_CODES_VIEW, joined with INITIATING_MODE_CODE.",
+    "synonyms": [
+     "initiating mode"
+    ]
+   },
+   "INITIATING_MODE_CODE": {
+    "description": "Id of the code list for the initiating mode. Join it together with INITIATING_MODE_VAL to SYSTEM_CODES_VIEW."
+   },
+   "INITIATED_PARTY_ID": {
+    "description": "Id of the party that started the transaction (from the name only).",
+    "synonyms": [
+     "initiator id"
+    ]
+   },
+   "INITIATED_PARTY_NAME": {
+    "description": "Name of the party that started the transaction (from the name only).",
+    "pii": true,
+    "synonyms": [
+     "initiator name"
+    ]
+   },
+   "REMARKS": {
+    "description": "Free text remark given with the transaction."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "MODIFIED_BY": {
+    "description": "Internal number of the user who last changed the transaction (from the name only)."
+   },
+   "MODIFIED_NAME": {
+    "description": "Name or login of the user who last changed the transaction (from the name only).",
+    "pii": true
+   },
+   "MODIFIED_DATE": {
+    "description": "Date and time of the last change to the transaction.",
+    "synonyms": [
+     "last changed on"
+    ]
+   },
+   "STATUS_VAL": {
+    "description": "Code value of the status of the transaction. Its text comes from SYSTEM_CODES_VIEW, joined with STATUS_CODE.",
+    "synonyms": [
+     "transaction status",
+     "status"
+    ]
+   },
+   "STATUS_CODE": {
+    "description": "Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "CUSTOMER_REFERENCE": {
+    "description": "Customer the transaction belongs to. The trail views describe the same column name as the customer CIF number.",
+    "synonyms": [
+     "CIF number",
+     "customer number"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No column has a description in the input, so all text here is from the names and from the same names in FINANCIAL_TRAIL_VIEW.",
+   "The meaning of HBC in the view name is not known.",
+   "INITIATING_MODE_ID and INITIATING_MODE_VAL look the same. INITIATING_CHANNEL has no code list.",
+   "CUSTOMER_REFERENCE and INITIATED_PARTY_ID may both be a customer. Which one is the owner of the transaction?",
+   "TRANSACTION_CODE has no declared join to PRD_TRANSACTION_SUBCLASS_VIEW, and ACCOUNT_REFERENCE none to ACCOUNT_VIEW.",
+   "INITIATING_IP_ADDRESS is not marked as personal data here, but it may be treated as such. Please decide."
+  ]
+ },
+ "PRD_CORP_PARAMETERS_VIEW": {
+  "use_when": "Use this view for the parameters (settings) that are kept for a channel customer, by the name of the view a corporate customer: the parameter type, name, value and a description. One row for each entity, channel customer and parameter type. For the payment types and their limits of a channel customer use PRD_PAYMENT_TYPE_MAPPING_VIEW.",
+  "synonyms": [
+   "corporate parameters",
+   "channel customer settings",
+   "corporate customer parameters",
+   "customer level settings"
+  ],
+  "fields": {
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "PARAM_TYPE": {
+    "description": "Type of the parameter. It is part of the key, so a channel customer has one row for each type. The list of types is not given in the input.",
+    "synonyms": [
+     "parameter type"
+    ]
+   },
+   "PARAM_NAME": {
+    "description": "Name of the parameter.",
+    "synonyms": [
+     "parameter",
+     "setting"
+    ]
+   },
+   "PARAM_VAL": {
+    "description": "Value set for the parameter. It is kept as text, so a number or a date in it may need a cast.",
+    "synonyms": [
+     "parameter value",
+     "setting value"
+    ]
+   },
+   "DESCRIPTION": {
+    "description": "Text that explains the parameter."
+   }
+  },
+  "notes_for_analyst": [
+   "PARAM_NAME is not in the key. Can there be only one parameter for each type and customer?",
+   "The list of parameter types and names is not known, so a question about one setting cannot be mapped without sample data.",
+   "No join is declared from CHANNEL_CUST_ID to UMS_USER_CHANNEL_VIEW, which has that id as its key."
+  ]
+ },
+ "PRD_PAYMENT_TYPE_MAPPING_VIEW": {
+  "use_when": "Use this view for the payment types that a channel customer may use on an account in a currency, with the limit for a day and the limit for one transaction. One row for each entity, payment type, channel customer, account number and currency. To see only which payment types an account has, CH_ACCNT_PYMNT_TYP_MPPNG_VIEW is enough. For the limits of one user use UMS_MAKER_LIMIT_DETAILS_VIEW or UMS_CHECKER_LIMIT_DETAILS_VIEW.",
+  "synonyms": [
+   "payment type limits",
+   "payment type mapping",
+   "customer payment limits",
+   "channel payment limits"
+  ],
+  "fields": {
+   "ENTITY": {
+    "description": "Id of the entity the row belongs to. In the other views of this family the column is named ENTITY_ID (from the name only)."
+   },
+   "PAYMENT_TYPE_CODE": {
+    "description": "Code of the payment type. It is part of the key. The text of the code is not in this view.",
+    "synonyms": [
+     "payment type"
+    ]
+   },
+   "SUB_PYMNT_TYPE": {
+    "description": "Sub type of the payment type, kept as a number. The values are not given in the input.",
+    "synonyms": [
+     "sub payment type"
+    ]
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "PER_DAY_LIMIT": {
+    "description": "Highest total amount allowed in one day for this payment type on the account (from the name only).",
+    "synonyms": [
+     "daily limit"
+    ]
+   },
+   "PER_TXN_LMT": {
+    "description": "Highest amount allowed for one transaction of this payment type on the account (from the name only).",
+    "synonyms": [
+     "per transaction limit",
+     "single transaction limit"
+    ]
+   },
+   "PRE_CLOSURE_PERIOD": {
+    "description": "A period that has to do with pre-closure. The unit and the exact meaning are not known (from the name only)."
+   },
+   "PRE_CLOSURE_REC_PER_FILE": {
+    "description": "Number of records allowed in one file, in the context of pre-closure. The exact meaning is not known (from the name only)."
+   },
+   "PRE_CLOSURE_FILE_LMT_PER_USER": {
+    "description": "Limit of files for one user, in the context of pre-closure. The exact meaning is not known (from the name only)."
+   },
+   "ACCNT_NMBR": {
+    "description": "Number of the account the payment type and its limits are set for.",
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "CURRENCY": {
+    "description": "Currency the row is for. It is part of the key, and the limit amounts are most likely in this currency."
+   }
+  },
+  "notes_for_analyst": [
+   "The three PRE_CLOSURE columns are not explained. They may be about bulk payment files; please give the meaning and units.",
+   "PAYMENT_TYPE_CODE is a Decimal with no text and no join. Is it the PYMNT_TYP_VAL of CH_ACCNT_PYMNT_TYP_MPPNG_VIEW?",
+   "The entity column is named ENTITY here and ENTITY_ID elsewhere.",
+   "It is not stated that the limits are in the currency of the CURRENCY column."
+  ]
+ },
+ "PRD_TRANSACTION_SUBCLASS_VIEW": {
+  "use_when": "Use this view for the list of channel transaction codes: for each code its class, sub class, short and long description, the channel, and flags such as whether authorisation is required. One row for each transaction code inside an entity. It is a reference list; for the transactions themselves use HBC_TXN_DTL_VIEW, and for the approval rules of a transaction code use TXN_AUTH_MATRIX_DETAILS_VIEW.",
+  "synonyms": [
+   "transaction codes",
+   "transaction sub class",
+   "transaction class list",
+   "transaction type master",
+   "channel transaction types"
+  ],
+  "fields": {
+   "TXN_CODE": {
+    "description": "Code of the transaction type. With ENTITY_ID it is the key of the view.",
+    "synonyms": [
+     "transaction code",
+     "transaction type"
+    ]
+   },
+   "SUB_CLASS_CODE": {
+    "description": "Code of the sub class the transaction type belongs to.",
+    "synonyms": [
+     "sub class"
+    ]
+   },
+   "CLASS_CODE": {
+    "description": "Code of the class the transaction type belongs to. A class is the level above the sub class (from the name only).",
+    "synonyms": [
+     "transaction class"
+    ]
+   },
+   "DESCRIPTION": {
+    "description": "Short description of the transaction type.",
+    "synonyms": [
+     "transaction name"
+    ]
+   },
+   "DETAILED_DESC": {
+    "description": "Longer description of the transaction type."
+   },
+   "TXN_CATEGORY_FLAG": {
+    "description": "Flag for the category of the transaction. The values and their meaning are not given (from the name only)."
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "CUST_IND": {
+    "description": "An indicator about the customer, kept as a number. The meaning is not known (from the name only)."
+   },
+   "PARAM3": {
+    "description": "A free parameter of the transaction type. The name gives no meaning."
+   },
+   "PARAM4": {
+    "description": "A second free parameter of the transaction type. The name gives no meaning."
+   },
+   "AUTHORISATION_REQUIRED": {
+    "description": "Flag that says if a transaction of this type needs authorisation (approval). It is kept as a number; which number means yes is not given.",
+    "synonyms": [
+     "needs approval",
+     "authorisation required"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "TXN_REVERSAL": {
+    "description": "Flag that has to do with reversal of the transaction, most likely if a reversal is allowed. The values are not given (from the name only)."
+   },
+   "TXN_TYPE_FLAG": {
+    "description": "Flag for the type of the transaction, kept as a number. The values and their meaning are not given (from the name only)."
+   },
+   "CHANNEL": {
+    "description": "Channel the transaction code is for, kept as a number. No code list is joined for it.",
+    "synonyms": [
+     "channel"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No column has a label or a description in the input.",
+   "All flags (TXN_CATEGORY_FLAG, CUST_IND, AUTHORISATION_REQUIRED, TXN_REVERSAL, TXN_TYPE_FLAG) and CHANNEL have no list of values.",
+   "PARAM3 and PARAM4 have no meaning that can be read from the name.",
+   "CHANNEL is not in the key. Is a transaction code used on one channel only?"
+  ]
+ },
+ "TXN_AUTH_MATRIX_DETAILS_VIEW": {
+  "use_when": "Use this view for the authorisation matrix of channel transactions: for a channel customer, a transaction code and an amount band, which approval level is needed at which stage and how many approvers. One row is one step of an approval path; the key is long (matrix, path, stage, stage link, level, the two approver counts and the repetition flag). For the amount limits of one user as an approver use UMS_CHECKER_LIMIT_DETAILS_VIEW. For the checker level of a user use UMS_USER_LEVEL_MAPPING_VIEW.",
+  "synonyms": [
+   "authorisation matrix",
+   "approval matrix",
+   "approval rules",
+   "transaction approval workflow",
+   "who must approve"
+  ],
+  "fields": {
+   "AUTHORISATION_LEVEL": {
+    "description": "Approval level that is needed at this step. It is most likely matched with the checker level of a user (from the name only).",
+    "synonyms": [
+     "approval level",
+     "checker level"
+    ]
+   },
+   "CHANNEL": {
+    "description": "Channel the matrix is for, kept as a number. No code list is joined for it.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "CURRENCY": {
+    "description": "Currency of the amount band in TXN_LOWER_LIMIT and TXN_UPPER_LIMIT (from the name only)."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "MATRIX_ID": {
+    "description": "Id of the authorisation matrix. One matrix has one or more paths.",
+    "synonyms": [
+     "matrix"
+    ]
+   },
+   "NO_OF_APPROVERS": {
+    "description": "Number of approvers that are needed. How it differs from NO_OF_LEVEL_APPROVERS is not stated; it may be the total for the path (from the name only).",
+    "synonyms": [
+     "number of approvers"
+    ]
+   },
+   "NO_OF_LEVEL_APPROVERS": {
+    "description": "Number of approvers that are needed at this authorisation level (from the name only)."
+   },
+   "PARTY_ID": {
+    "description": "Party id (CIF number) of the customer the matrix is for (from the name only).",
+    "synonyms": [
+     "CIF number",
+     "customer number"
+    ]
+   },
+   "PATH_ID": {
+    "description": "Id of one approval path inside the matrix. A path is one possible way to get the transaction approved (from the name only).",
+    "synonyms": [
+     "approval path"
+    ]
+   },
+   "REPETITION_ALLOWED_FLAG": {
+    "description": "Flag that says if repetition is allowed, most likely if the same approver may approve more than once. The values are not given (from the name only)."
+   },
+   "STAGE": {
+    "description": "Number of the stage in the path, that is the order of the approval step (from the name only).",
+    "synonyms": [
+     "approval stage",
+     "step"
+    ]
+   },
+   "STAGE_LINK_ID": {
+    "description": "Id that links the stages of a path to each other (from the name only)."
+   },
+   "TXN_CODE": {
+    "description": "Code of the transaction type the matrix is for. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW.",
+    "synonyms": [
+     "transaction code"
+    ]
+   },
+   "TXN_LOWER_LIMIT": {
+    "description": "Lower end of the amount band the rule is for.",
+    "synonyms": [
+     "from amount",
+     "minimum amount"
+    ]
+   },
+   "TXN_UPPER_LIMIT": {
+    "description": "Upper end of the amount band the rule is for.",
+    "synonyms": [
+     "to amount",
+     "maximum amount"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No column has a label or a description in the input, so all text here is from the names.",
+   "The primary key has eight columns and takes in counts and a flag. It reads like 'all columns that make the row unique' and not like a business key. Please say what one row is.",
+   "The difference between NO_OF_APPROVERS and NO_OF_LEVEL_APPROVERS is not known.",
+   "It is not known if the two limits are inclusive, and if CHANNEL_CUST_ID or PARTY_ID is the right column to find the matrix of a customer."
+  ]
+ },
+ "UMS_BCC_ACCOUNT_MASTER_VIEW": {
+  "use_when": "Use this view for the accounts that are registered for a channel customer: internal and external account number, account name, type, currency, country and status, with the host customer. One row for each internal account number and channel customer inside an entity. For the account itself (product, balance, status in the core system) use ACCOUNT_VIEW. For the payment types set on such an account use CH_ACCNT_PYMNT_TYP_MPPNG_VIEW.",
+  "synonyms": [
+   "channel accounts",
+   "accounts of a channel customer",
+   "accounts linked to online banking",
+   "channel account master"
+  ],
+  "fields": {
+   "INTRNL_ACCNT_NMBR": {
+    "description": "Internal number of the account. It is part of the key.",
+    "synonyms": [
+     "internal account number",
+     "account number"
+    ]
+   },
+   "EXTRNL_ACCNT_NMBR": {
+    "description": "External number of the account, that is the number shown outside the bank (from the name only).",
+    "synonyms": [
+     "external account number"
+    ]
+   },
+   "ACCNT_NM": {
+    "description": "Name of the account. For a personal account it is often the name of the holder.",
+    "pii": true,
+    "synonyms": [
+     "account name",
+     "account title"
+    ]
+   },
+   "PARTY_ID": {
+    "synonyms": [
+     "CIF number",
+     "host customer id",
+     "customer number"
+    ]
+   },
+   "HOST_CSTMR_NM": {
+    "description": "Name of the customer in the host system, that is the customer of PARTY_ID.",
+    "pii": true,
+    "synonyms": [
+     "customer name",
+     "host customer name"
+    ]
+   },
+   "ACCNT_TYP": {
+    "description": "Type of the account. It is a text; the possible values are not given in the input.",
+    "synonyms": [
+     "account type"
+    ]
+   },
+   "ACCNT_CRRNCY_CD": {
+    "description": "Currency code of the account.",
+    "synonyms": [
+     "account currency"
+    ]
+   },
+   "ACCNT_CNTRY_CD": {
+    "description": "Country code of the account, most likely the country where the account is held (from the name only).",
+    "synonyms": [
+     "account country"
+    ]
+   },
+   "STATUS_ID": {
+    "description": "Status of the account in the channel system. It is a text with no code list in the input.",
+    "synonyms": [
+     "account status"
+    ]
+   },
+   "CHNNL_CSTMR_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "The meaning of BCC in the view name is not known.",
+   "No join is declared. Which of INTRNL_ACCNT_NMBR and EXTRNL_ACCNT_NMBR matches the account number of ACCOUNT_VIEW?",
+   "STATUS_ID and ACCNT_TYP have no list of values.",
+   "The channel customer id is named CHNNL_CSTMR_ID here and CHANNEL_CUST_ID in other views."
+  ]
+ },
+ "UMS_CHECKER_LIMIT_DETAILS_VIEW": {
+  "use_when": "Use this view for the amount limits of a user as a checker, that is as the person who approves a transaction on a channel: lowest and highest amount of one transaction, limit for a day and limit for future-dated transactions. One row for each channel customer, user, DAP, transaction code, channel and frequency, inside an entity. For the limits of the person who enters the transaction use UMS_MAKER_LIMIT_DETAILS_VIEW. For the approval steps a transaction needs, use TXN_AUTH_MATRIX_DETAILS_VIEW.",
+  "synonyms": [
+   "checker limit",
+   "user checker limits",
+   "checker transaction limit",
+   "limit of a checker",
+   "channel user limits"
+  ],
+  "fields": {
+   "ACTIVATION_DATE": {
+    "description": "Date from which the limit is active (from the name only).",
+    "synonyms": [
+     "limit start date"
+    ]
+   },
+   "CHANNEL_CODE": {
+    "description": "Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW to get the name of the channel."
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "CHANNEL_VAL": {
+    "description": "Code value of the channel the limit is for. Its text comes from SYSTEM_CODES_VIEW, joined with CHANNEL_CODE.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CLASS_CODE": {
+    "description": "Class code of the transaction. The classes are listed in PRD_TRANSACTION_SUBCLASS_VIEW (from the name only).",
+    "synonyms": [
+     "transaction class"
+    ]
+   },
+   "CUST_ID": {
+    "description": "A customer id. How it differs from CHANNEL_CUST_ID and PARTY_ID is not known (from the name only)."
+   },
+   "CUST_NAME": {
+    "description": "Name of the customer the user belongs to (from the name only).",
+    "pii": true,
+    "synonyms": [
+     "customer name"
+    ]
+   },
+   "DAP_ID": {
+    "description": "Id of the DAP the limit is set for. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW a DAP holds the accounts a user may work on."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "FUTURE_TXN_LIMIT": {
+    "description": "Amount limit for transactions with a future date (from the name only).",
+    "synonyms": [
+     "future dated limit"
+    ]
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "PARTY_ID": {
+    "description": "Party id (CIF number) of the customer in the host system.",
+    "synonyms": [
+     "CIF number",
+     "customer number"
+    ]
+   },
+   "PER_DAY_LIMITS": {
+    "description": "Highest total amount the checker may reach in one day (from the name only).",
+    "synonyms": [
+     "daily limit",
+     "per day limit"
+    ]
+   },
+   "TXN_CATEGORY_FLAG": {
+    "description": "Flag for the category of the transaction. The values and their meaning are not given (from the name only)."
+   },
+   "TXN_CODE": {
+    "description": "Code of the transaction type the limit is for. The same code is in PRD_TRANSACTION_SUBCLASS_VIEW.",
+    "synonyms": [
+     "transaction code"
+    ]
+   },
+   "TXN_CURRENCY": {
+    "description": "Currency of the limit amounts.",
+    "synonyms": [
+     "limit currency"
+    ]
+   },
+   "TXN_DESCRIPTION": {
+    "description": "Description of the transaction type in TXN_CODE."
+   },
+   "TXN_GROUP_CODE": {
+    "description": "Code of the group that the transaction type belongs to (from the name only)."
+   },
+   "TXN_LOWER_LIMIT": {
+    "description": "Lowest amount of one transaction that the checker may handle (from the name only).",
+    "synonyms": [
+     "minimum amount"
+    ]
+   },
+   "TXN_NAME": {
+    "description": "Name of the transaction type in TXN_CODE.",
+    "synonyms": [
+     "transaction name"
+    ]
+   },
+   "TXN_TYPE_FLAG": {
+    "description": "Flag for the type of the transaction. The values and their meaning are not given (from the name only)."
+   },
+   "TXN_UPPER_LIMIT": {
+    "description": "Highest amount of one transaction that the checker may handle (from the name only).",
+    "synonyms": [
+     "maximum amount",
+     "per transaction limit"
+    ]
+   },
+   "USER_ID": {
+    "description": "Internal number of the user who has the limit. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "FREQUENCY": {
+    "description": "Period the limit counts for, kept as a number. It is part of the key; the values are not given in the input.",
+    "synonyms": [
+     "limit period"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "DAP is not spelled out and DAP_ID has no join. Is it the same DAP_ID as in UMS_DAP_GROUP_MAPPING_VIEW?",
+   "Three customer ids are in the view: CHANNEL_CUST_ID, CUST_ID and PARTY_ID. The difference between CUST_ID and the other two is not known.",
+   "FREQUENCY is in the key but has no code list. PER_DAY_LIMITS is named per day; does it change meaning with FREQUENCY?",
+   "UMS_MAKER_LIMIT_DETAILS_VIEW and UMS_CHECKER_LIMIT_DETAILS_VIEW have the same columns. The maker and checker meaning is taken from the view names.",
+   "The meaning of TXN_CATEGORY_FLAG and TXN_TYPE_FLAG is not known."
+  ]
+ },
+ "UMS_MAKER_LIMIT_DETAILS_VIEW": {
+  "use_when": "Use this view for the amount limits of a user as a maker, that is as the person who enters a transaction on a channel: lowest and highest amount of one transaction, limit for a day and limit for future-dated transactions. One row for each channel customer, user, DAP, transaction code, channel and frequency, inside an entity. For the limits of the person who approves the transaction use UMS_CHECKER_LIMIT_DETAILS_VIEW. For the approval steps a transaction needs, use TXN_AUTH_MATRIX_DETAILS_VIEW.",
+  "synonyms": [
+   "maker limit",
+   "user maker limits",
+   "maker transaction limit",
+   "limit of a maker",
+   "channel user limits"
+  ],
+  "fields": {
+   "ACTIVATION_DATE": {
+    "description": "Date from which the limit is active (from the name only).",
+    "synonyms": [
+     "limit start date"
+    ]
+   },
+   "CHANNEL_CODE": {
+    "description": "Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW to get the name of the channel."
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "CHANNEL_VAL": {
+    "description": "Code value of the channel the limit is for. Its text comes from SYSTEM_CODES_VIEW, joined with CHANNEL_CODE.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CLASS_CODE": {
+    "description": "Class code of the transaction. The classes are listed in PRD_TRANSACTION_SUBCLASS_VIEW (from the name only).",
+    "synonyms": [
+     "transaction class"
+    ]
+   },
+   "CUST_ID": {
+    "description": "A customer id. How it differs from CHANNEL_CUST_ID and PARTY_ID is not known (from the name only)."
+   },
+   "CUST_NAME": {
+    "description": "Name of the customer the user belongs to (from the name only).",
+    "pii": true,
+    "synonyms": [
+     "customer name"
+    ]
+   },
+   "DAP_ID": {
+    "description": "Id of the DAP the limit is set for. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW a DAP holds the accounts a user may work on."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "FUTURE_TXN_LIMIT": {
+    "description": "Amount limit for transactions with a future date (from the name only).",
+    "synonyms": [
+     "future dated limit"
+    ]
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "PARTY_ID": {
+    "description": "Party id (CIF number) of the customer in the host system.",
+    "synonyms": [
+     "CIF number",
+     "customer number"
+    ]
+   },
+   "PER_DAY_LIMITS": {
+    "description": "Highest total amount the maker may reach in one day (from the name only).",
+    "synonyms": [
+     "daily limit",
+     "per day limit"
+    ]
+   },
+   "TXN_CATEGORY_FLAG": {
+    "description": "Flag for the category of the transaction. The values and their meaning are not given (from the name only)."
+   },
+   "TXN_CODE": {
+    "description": "Code of the transaction type the limit is for. The same code is in PRD_TRANSACTION_SUBCLASS_VIEW.",
+    "synonyms": [
+     "transaction code"
+    ]
+   },
+   "TXN_CURRENCY": {
+    "description": "Currency of the limit amounts.",
+    "synonyms": [
+     "limit currency"
+    ]
+   },
+   "TXN_DESCRIPTION": {
+    "description": "Description of the transaction type in TXN_CODE."
+   },
+   "TXN_GROUP_CODE": {
+    "description": "Code of the group that the transaction type belongs to (from the name only)."
+   },
+   "TXN_LOWER_LIMIT": {
+    "description": "Lowest amount of one transaction that the maker may handle (from the name only).",
+    "synonyms": [
+     "minimum amount"
+    ]
+   },
+   "TXN_NAME": {
+    "description": "Name of the transaction type in TXN_CODE.",
+    "synonyms": [
+     "transaction name"
+    ]
+   },
+   "TXN_TYPE_FLAG": {
+    "description": "Flag for the type of the transaction. The values and their meaning are not given (from the name only)."
+   },
+   "TXN_UPPER_LIMIT": {
+    "description": "Highest amount of one transaction that the maker may handle (from the name only).",
+    "synonyms": [
+     "maximum amount",
+     "per transaction limit"
+    ]
+   },
+   "USER_ID": {
+    "description": "Internal number of the user who has the limit. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "FREQUENCY": {
+    "description": "Period the limit counts for, kept as a number. It is part of the key; the values are not given in the input.",
+    "synonyms": [
+     "limit period"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "DAP is not spelled out and DAP_ID has no join. Is it the same DAP_ID as in UMS_DAP_GROUP_MAPPING_VIEW?",
+   "Three customer ids are in the view: CHANNEL_CUST_ID, CUST_ID and PARTY_ID. The difference between CUST_ID and the other two is not known.",
+   "FREQUENCY is in the key but has no code list. PER_DAY_LIMITS is named per day; does it change meaning with FREQUENCY?",
+   "UMS_MAKER_LIMIT_DETAILS_VIEW and UMS_CHECKER_LIMIT_DETAILS_VIEW have the same columns. The maker and checker meaning is taken from the view names.",
+   "The meaning of TXN_CATEGORY_FLAG and TXN_TYPE_FLAG is not known."
+  ]
+ },
+ "UMS_CUST_ROLES_DETAILS_VIEW": {
+  "use_when": "Use this view for the roles given to a user: the group (role) the user is in, the role name, group type, status and the dates from when to when it is valid. One row for each user and group inside an entity. For what a role may do use ROLE_SERVICE_MAPPING_GBPBC. For the personal data of the user use UMS_USER_DETAILS_VIEW, and for past group assignments use UMS_USER_GROUP_HISTORY_VIEW.",
+  "synonyms": [
+   "user roles",
+   "roles of a user",
+   "user group assignment",
+   "customer user roles",
+   "role assignment"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user who has the role. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "LOGIN_ID": {
+    "description": "The name the user types to log in.",
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "GROUP_ID": {
+    "description": "Id of the group the user is in. In this view a group stands for a role; ROLE_NAME gives its name.",
+    "synonyms": [
+     "role id",
+     "user group"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "GROUP_TYPE_VAL": {
+    "description": "Code value of the type of the group. Its text comes from SYSTEM_CODES_VIEW, joined with GROUP_TYPE_CODE.",
+    "synonyms": [
+     "group type"
+    ]
+   },
+   "GROUP_TYPE_CODE": {
+    "description": "Id of the code list for the group type. Join it together with GROUP_TYPE_VAL to SYSTEM_CODES_VIEW."
+   },
+   "CREATED_BY": {
+    "description": "Internal number of the user who created the assignment (from the name only)."
+   },
+   "STATUS_VAL": {
+    "description": "Code value of the status of the role assignment. Its text comes from SYSTEM_CODES_VIEW, joined with STATUS_CODE.",
+    "synonyms": [
+     "role status",
+     "status"
+    ]
+   },
+   "STATUS_CODE": {
+    "description": "Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the role was given to the user.",
+    "synonyms": [
+     "assigned on"
+    ]
+   },
+   "PARENT_GROUP_ID": {
+    "description": "Id of the group that stands above this group (from the name only)."
+   },
+   "PARENT_ROLE_ID": {
+    "description": "Id of the role that stands above this role (from the name only)."
+   },
+   "ROLE_NAME": {
+    "synonyms": [
+     "role"
+    ]
+   },
+   "FROM_DATE": {
+    "synonyms": [
+     "valid from"
+    ]
+   },
+   "TO_DATE": {
+    "synonyms": [
+     "valid to",
+     "valid until"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "Is GROUP_ID the same as the ROLE_ID of USER_DETAILS_VIEW and ROLE_SERVICE_MAPPING_GBPBC? No join is declared.",
+   "PARENT_GROUP_ID and PARENT_ROLE_ID look alike. What is the difference?",
+   "It is not stated if STATUS is the status of the assignment, of the group or of the user.",
+   "The view name says CUST (customer). Does it hold only users of customers, or bank staff as well?"
+  ]
+ },
+ "UMS_DAP_GROUP_MAPPING_HISOTRY_VIEW": {
+  "use_when": "Use this view for the history of DAPs that were given to a user in a group and later removed: the DAP, the role, when it was given, when it was removed and by whom. One row for each serial number, that is for each history record. For the DAPs a user has now use UMS_DAP_GROUP_MAPPING_VIEW.",
+  "synonyms": [
+   "DAP history",
+   "removed data access",
+   "history of account access of a user",
+   "DAP mapping history"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user who had the DAP. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "GROUP_ID": {
+    "description": "Id of the group (role) through which the user had the DAP.",
+    "synonyms": [
+     "role id",
+     "user group"
+    ]
+   },
+   "DAP_ID": {
+    "description": "Id of the DAP. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW a DAP holds the accounts a user may work on.",
+    "synonyms": [
+     "DAP"
+    ]
+   },
+   "DAP_NAME": {
+    "description": "Name of the DAP that goes with DAP_ID."
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the DAP was given to the user in the group.",
+    "synonyms": [
+     "assigned on"
+    ]
+   },
+   "REMOVED_DATE": {
+    "description": "Date and time when the DAP was taken away from the user.",
+    "synonyms": [
+     "removed on"
+    ]
+   },
+   "ROLE_NAME": {
+    "description": "Name of the role that goes with the group.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "REMOVED_BY": {
+    "description": "The user who removed the DAP. It is a text, so it may be a login name and not a user number.",
+    "pii": true,
+    "synonyms": [
+     "removed by user"
+    ]
+   },
+   "SERIAL_NO": {
+    "description": "Running number of the history record. It is the key of the view."
+   }
+  },
+  "notes_for_analyst": [
+   "The view name has a spelling mistake (HISOTRY). It must be used as it is.",
+   "No column has a label or a description in the input.",
+   "Does the view hold only removed mappings, or also the ones that are still active (REMOVED_DATE empty)?",
+   "There is no ENTITY_ID here, but it is in the key of UMS_DAP_GROUP_MAPPING_VIEW.",
+   "REMOVED_BY is marked as personal data on the guess that it is a login name."
+  ]
+ },
+ "UMS_DAP_GROUP_MAPPING_VIEW": {
+  "use_when": "Use this view to see which data a user may work on: the DAPs given to a user in a group (role), with the DAP name, category and the account number that the DAP holds. One row for each user, group and DAP inside an entity. For DAPs that were removed use UMS_DAP_GROUP_MAPPING_HISOTRY_VIEW. For the functions a user may use, as opposed to the data, use UMS_FAP_VIEW and UMS_JOB_PROFILE_FAP_DETAILS_VIEW.",
+  "synonyms": [
+   "DAP mapping",
+   "data access of a user",
+   "accounts a user can access",
+   "user account access",
+   "DAP of a user"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user who has the DAP. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "GROUP_ID": {
+    "description": "Id of the group (role) through which the user has the DAP.",
+    "synonyms": [
+     "role id",
+     "user group"
+    ]
+   },
+   "DAP_ID": {
+    "description": "Id of the DAP. DAP is not spelled out in the input; by the columns here it is a set of data, such as accounts, that a user may work on.",
+    "synonyms": [
+     "DAP"
+    ]
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the DAP was given to the user in the group.",
+    "synonyms": [
+     "assigned on"
+    ]
+   },
+   "CREATED_BY": {
+    "description": "The user who made the mapping. It is a text, so it may be a login name and not a user number.",
+    "pii": true
+   },
+   "LOGIN_ID": {
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "USER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "user"
+    ]
+   },
+   "DAP_NAME": {
+    "synonyms": [
+     "DAP"
+    ]
+   },
+   "DAP_DESCRIPTION": {
+    "description": "Text that describes the DAP."
+   },
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer as it is registered in the channel system (the channel customer). It is not the CIF number; that one is in PARTY_ID where the view has it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "DAP_CATEGORY_VAL": {
+    "description": "Code value of the category of the DAP. Its text comes from SYSTEM_CODES_VIEW, joined with DAP_CATEGORY_CODE.",
+    "synonyms": [
+     "DAP category"
+    ]
+   },
+   "DAP_CATEGORY_CODE": {
+    "description": "Id of the code list for the DAP category. Join it together with DAP_CATEGORY_VAL to SYSTEM_CODES_VIEW."
+   },
+   "ROLE_NAME": {
+    "synonyms": [
+     "role"
+    ]
+   },
+   "ACCOUNT_NO": {
+    "synonyms": [
+     "account number",
+     "DAP value"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "ACCOUNT_NO is described as 'dap value'. Is it always an account number, or can a DAP hold other things?",
+   "ACCOUNT_NO is not in the key. If a DAP holds many accounts, the key (user, group, DAP, entity) would not be unique. Please check.",
+   "DAP is not spelled out in the input.",
+   "CREATED_BY is marked as personal data on the guess that it is a login name."
+  ]
+ },
+ "UMS_FAP_VIEW": {
+  "use_when": "Use this view for the list of FAPs: name, description, channel and type of each FAP. A FAP is a set of functions that can be given to a role or a job profile. One row for each FAP inside an entity. To see which job profile or group has a FAP use UMS_JOB_PROFILE_FAP_DETAILS_VIEW, and for the services a role gets through a FAP use ROLE_SERVICE_MAPPING_GBPBC.",
+  "synonyms": [
+   "FAP list",
+   "FAP master",
+   "function access profiles",
+   "access profiles"
+  ],
+  "fields": {
+   "FAP_ID": {
+    "description": "Id of the FAP. With ENTITY_ID it is the key of the view.",
+    "synonyms": [
+     "FAP"
+    ]
+   },
+   "FAP_NAME": {
+    "description": "Name of the FAP.",
+    "synonyms": [
+     "FAP",
+     "access profile name"
+    ]
+   },
+   "FAP_DESCRIPTION": {
+    "description": "Text that describes the FAP."
+   },
+   "CHANNEL": {
+    "description": "Code value of the channel the FAP is for. The label says 'channel val'; CODE_ID is most likely the code list that gives its text.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CODE_ID": {
+    "description": "Id of a code list. It is most likely the list for CHANNEL, to be joined to SYSTEM_CODES_VIEW, but no join is declared (from the name only)."
+   },
+   "CREATED_BY": {
+    "description": "Internal number of the user who created the FAP."
+   },
+   "FAP_TYPE_VAL": {
+    "description": "Code value of the type of the FAP. No column with the code list for it is in the view, so its text can not be looked up from here.",
+    "synonyms": [
+     "FAP type"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "FAP is not spelled out in the input. The text assumes it is a set of functions, as opposed to DAP for data.",
+   "CODE_ID stands alone. Does it belong to CHANNEL or to FAP_TYPE_VAL? No join to SYSTEM_CODES_VIEW is declared.",
+   "Is FAP_ID the same id as in ROLE_SERVICE_MAPPING_GBPBC and ROLE_TILE_MAPPING_GBPBC?"
+  ]
+ },
+ "UMS_JOB_PROFILE_FAP_DETAILS_VIEW": {
+  "use_when": "Use this view to see which FAPs a job profile has: the job profile with its department and status, the group it is tied to, and the FAP with name and description. One row for each group, job profile and department inside an entity. For the list of all FAPs use UMS_FAP_VIEW. For the job profile of one user use UMS_USER_DETAILS_VIEW.",
+  "synonyms": [
+   "job profile access",
+   "FAPs of a job profile",
+   "job profile to FAP mapping",
+   "job profile details"
+  ],
+  "fields": {
+   "GROUP_ID": {
+    "description": "Id of the group (role) that is tied to the job profile.",
+    "synonyms": [
+     "role id",
+     "user group"
+    ]
+   },
+   "GROUP_NAME": {
+    "description": "Name of the group that goes with GROUP_ID.",
+    "synonyms": [
+     "group",
+     "role name"
+    ]
+   },
+   "DESCRIPTION": {
+    "description": "Text that describes the group. The label says 'Group Name Description'.",
+    "synonyms": [
+     "group description"
+    ]
+   },
+   "JOB_PROFILE_ID": {
+    "description": "Id of the job profile. The same id is on the user in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "job profile"
+    ]
+   },
+   "DEPT_ID": {
+    "description": "Id of the department the job profile belongs to.",
+    "synonyms": [
+     "department"
+    ]
+   },
+   "JOB_PROFILE_NAME": {
+    "description": "Name of the job profile that goes with JOB_PROFILE_ID.",
+    "synonyms": [
+     "job profile",
+     "job role"
+    ]
+   },
+   "JOB_PROFILE_DESCRIPTION": {
+    "description": "Text that describes the job profile."
+   },
+   "STATUS": {
+    "description": "Status of the job profile. It is a text; the possible values are not given in the input.",
+    "synonyms": [
+     "job profile status"
+    ]
+   },
+   "FAP_ID": {
+    "description": "Id of the FAP that the job profile has. The FAP is in UMS_FAP_VIEW.",
+    "synonyms": [
+     "FAP"
+    ]
+   },
+   "FAP_NAME": {
+    "description": "Name of the FAP that goes with FAP_ID."
+   },
+   "FAP_DESCRIPTION": {
+    "description": "Text that describes the FAP."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "FAP_ID is not in the key. If a job profile has more than one FAP, the key (group, job profile, department, entity) would not be unique. Please check.",
+   "There is no department name here. USER_DETAILS_VIEW has DEPARTMENT_NAME; is DEPT_ID the same as USER_DEPARTMENT there?",
+   "The label of STATUS says 'Profile Name Status'. It is taken as the status of the job profile."
+  ]
+ },
+ "UMS_USER_AUDIT_LOG_VIEW": {
+  "use_when": "Use this view for the audit log of actions on users: which user was touched, what was done (action and service), who did it and when. One row for each audit sequence number, business key and business object name inside an entity. For the audit trail of customer transactions use FINANCIAL_TRAIL_VIEW or NON_FINANCIAL_TRAIL_VIEW. For the status changes of a user alone, UMS_USER_STATUS_HISTORY_VIEW is simpler.",
+  "synonyms": [
+   "user audit log",
+   "user maintenance audit",
+   "who changed a user",
+   "user change log",
+   "user administration audit"
+  ],
+  "fields": {
+   "LOGIN_ID": {
+    "description": "Login name of the user the action was done on.",
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "USER_ID": {
+    "description": "Id of the user the action was done on. It is a text here and a number in the other user views.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "ACTION_ID": {
+    "synonyms": [
+     "action"
+    ]
+   },
+   "ACTED_BY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "done by",
+     "changed by"
+    ]
+   },
+   "ACTED_BY": {
+    "description": "Internal number of the user who did the action. ACTED_BY_NAME gives the name.",
+    "synonyms": [
+     "done by id"
+    ]
+   },
+   "ACTED_ON": {
+    "synonyms": [
+     "action date",
+     "changed on"
+    ]
+   },
+   "SERVICE_DESCRIPTION": {
+    "synonyms": [
+     "service",
+     "what was done"
+    ]
+   },
+   "AUD_SEQ_NO": {
+    "description": "Sequence number of the audit record. It is part of the key and is also in CH_TXN_AUDIT_DETAILS_VIEW.",
+    "synonyms": [
+     "audit sequence number"
+    ]
+   },
+   "BUSSINESS_KEY": {
+    "description": "Key of the business record that the audit entry is about (from the name only)."
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "BUSSINESS_OBJECT_NAME": {
+    "description": "Name of the business object, that is the kind of record, that the audit entry is about (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "It is assumed that LOGIN_ID and USER_ID are the user who was acted on, and ACTED_BY the user who acted. Please confirm.",
+   "ACTED_ON is a date and time ('acted on' as in 'when'), not the object of the action.",
+   "ACTION_ID has no list of values.",
+   "USER_ID is a String here and a Decimal in UMS_USER_DETAILS_VIEW. A join may need a cast.",
+   "No join to CH_TXN_AUDIT_DETAILS_VIEW is declared though both have AUD_SEQ_NO, BUSSINESS_KEY and BUSSINESS_OBJECT_NAME."
+  ]
+ },
+ "UMS_USER_CHANNEL_VIEW": {
+  "use_when": "Use this view for the customers that are registered for the channels: the channel customer id, the party it stands for, its category, status and the date it was created. One row for each channel customer id. For the accounts of a channel customer use UMS_BCC_ACCOUNT_MASTER_VIEW. For the users and their login state on a channel use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW.",
+  "synonyms": [
+   "channel customer",
+   "channel registration",
+   "customers on online banking",
+   "channel customer master"
+  ],
+  "fields": {
+   "CHANNEL_CUST_ID": {
+    "description": "Id of the customer in the channel system. It is the key of the view, and many other views of this family point to it.",
+    "synonyms": [
+     "channel customer"
+    ]
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the channel customer was created, that is when the customer was registered for the channels.",
+    "synonyms": [
+     "registration date",
+     "created on"
+    ]
+   },
+   "CUSTOMER_CATEGORY": {
+    "description": "Category of the customer, kept as a number. The values are not given in the input (from the name only)."
+   },
+   "HOST_ID": {
+    "description": "Id of the host system, that is the back-end system that stands behind the channel (from the name only)."
+   },
+   "PARAM1": {
+    "description": "A free parameter of the channel customer. The name gives no meaning."
+   },
+   "PARTY_ID": {
+    "description": "Party id (CIF number) of the customer in the host system. It links the channel customer to PARTY_VIEW (from the name only).",
+    "synonyms": [
+     "CIF number",
+     "customer number"
+    ]
+   },
+   "STATUS_CODE": {
+    "description": "Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "STATUS_VAL": {
+    "description": "Code value of the status of the channel customer. Its text comes from SYSTEM_CODES_VIEW, joined with STATUS_CODE.",
+    "synonyms": [
+     "status",
+     "channel customer status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The view name says 'user channel' but there is no user and no channel column. By its columns it is a channel customer master. Please confirm.",
+   "No column has a label or a description in the input.",
+   "PARTY_ID is a String here and an Integer in USER_MASTER_VIEW, and no join to PARTY_VIEW is declared.",
+   "CUSTOMER_CATEGORY has no code list and PARAM1 has no meaning that can be read from the name."
+  ]
+ },
+ "UMS_USER_DETAILS_VIEW": {
+  "use_when": "Use this view for the master record of a user of the system: login, name, category, personal and contact data, job profile, unit, assigned branch, maker and checker level and the special access flags. One row for each user id. For the roles of a user use UMS_CUST_ROLES_DETAILS_VIEW, and for lock state and last login use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW. It is not for bank customers; for those use PARTY_VIEW.",
+  "synonyms": [
+   "user details",
+   "user master",
+   "user profile",
+   "system users",
+   "user list"
+  ],
+  "fields": {
+   "USER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "user"
+    ]
+   },
+   "MAKER_LEVEL": {
+    "synonyms": [
+     "maker level"
+    ]
+   },
+   "CHECKER_LEVEL": {
+    "synonyms": [
+     "checker level",
+     "approver level"
+    ]
+   },
+   "USER_CATEGORY_VAL": {
+    "synonyms": [
+     "user category",
+     "user type"
+    ]
+   },
+   "LOGIN_ID": {
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "USER_ID": {
+    "synonyms": [
+     "user number"
+    ]
+   },
+   "FIRST_NAME": {
+    "pii": true
+   },
+   "MIDDLE_NAME": {
+    "pii": true
+   },
+   "LAST_NAME": {
+    "pii": true,
+    "synonyms": [
+     "surname",
+     "family name"
+    ]
+   },
+   "DATE_OF_BIRTH": {
+    "pii": true,
+    "synonyms": [
+     "birth date"
+    ]
+   },
+   "NATIONAL_ID": {
+    "pii": true,
+    "synonyms": [
+     "national id number"
+    ]
+   },
+   "ADDRESS_LINE1": {
+    "pii": true
+   },
+   "ADDRESS_LINE2": {
+    "pii": true
+   },
+   "ADDRESS_LINE3": {
+    "pii": true
+   },
+   "ADDRESS_LINE4": {
+    "pii": true
+   },
+   "CITY": {
+    "pii": true
+   },
+   "STATE": {
+    "pii": true
+   },
+   "COUNTRY": {
+    "pii": true
+   },
+   "ZIP_CODE": {
+    "pii": true,
+    "synonyms": [
+     "postal code"
+    ]
+   },
+   "PHONE_NUMBER_OFFICE": {
+    "pii": true,
+    "synonyms": [
+     "office phone"
+    ]
+   },
+   "MOBILE_NUMBER_WORK": {
+    "pii": true,
+    "synonyms": [
+     "work mobile"
+    ]
+   },
+   "MOBILE_NUMBER_PRIVATE": {
+    "pii": true,
+    "synonyms": [
+     "private mobile",
+     "personal mobile"
+    ]
+   },
+   "EMAIL_ID": {
+    "pii": true,
+    "synonyms": [
+     "e-mail",
+     "email address"
+    ]
+   },
+   "EMPLOYEE_NUMBER": {
+    "synonyms": [
+     "staff number",
+     "employee id"
+    ]
+   },
+   "SPECIAL_PRIVILAGES_USER": {
+    "synonyms": [
+     "special privileges",
+     "privileged user"
+    ]
+   },
+   "ACCES_FOR_NOSTRO_ACCOUNTS": {
+    "synonyms": [
+     "nostro access"
+    ]
+   },
+   "ACCESS_TO_INTERNAL_EMPLOYEE_ACCOUNTS": {
+    "synonyms": [
+     "staff account access"
+    ]
+   },
+   "UNIT_CODE": {
+    "description": "Code of the unit the user belongs to. UNIT_NAME gives its name. A unit is most likely a branch or an office of the bank.",
+    "synonyms": [
+     "unit"
+    ]
+   },
+   "USER_DEPARTMENT": {
+    "description": "Department of the user. It is a text; it may be a department code or a name, the input does not say.",
+    "synonyms": [
+     "department"
+    ]
+   },
+   "UNIT_NAME": {
+    "description": "Name of the unit that goes with UNIT_CODE.",
+    "synonyms": [
+     "unit"
+    ]
+   },
+   "ASSIGNED_BRANCH_NO": {
+    "description": "Number of the branch the user is assigned to. The branch is in BRANCH_MASTER_VIEW.",
+    "synonyms": [
+     "branch number",
+     "user branch"
+    ]
+   },
+   "ASSIGNED_BRANCH_NAME": {
+    "description": "Name of the branch that goes with ASSIGNED_BRANCH_NO.",
+    "synonyms": [
+     "branch name"
+    ]
+   },
+   "CREATED_BY": {
+    "description": "The user who created this user. It is a text, so it may be a login name and not a user number.",
+    "pii": true
+   },
+   "CREATED_DATE": {
+    "description": "Date and time when the user was created.",
+    "synonyms": [
+     "user creation date",
+     "created on"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "UNIT_CODE and ASSIGNED_BRANCH_NO may be the same thing. What is the difference between the unit and the assigned branch?",
+   "USER_CATEGORY_VAL has a join to SYSTEM_CODES_VIEW, but CUSTOMER_CLASS_VAL and NATIONAL_ID_TYPE have no code column and no join.",
+   "This view, USER_DETAILS_VIEW and USER_MASTER_VIEW all hold users. Which one is the master, and do they hold the same users?",
+   "The view has no user status. It is in UMS_USER_LOGIN_SECURITY_DETAILS_VIEW; please confirm that is the right place.",
+   "Two column names carry spelling mistakes (SPECIAL_PRIVILAGES_USER, ACCES_FOR_NOSTRO_ACCOUNTS) and must be used as they are.",
+   "No join to BRANCH_MASTER_VIEW is declared for ASSIGNED_BRANCH_NO. CREATED_BY is marked as personal data on the guess that it is a login name."
+  ]
+ },
+ "UMS_USER_DEVICE_DETAILS_VIEW": {
+  "use_when": "Use this view for the devices (for example mobile phones) that a user has registered: device id, name, make, model, status, when it was registered and when it was last used. The primary key is the user id alone, so by the key it is one row for each user; a user with more than one device may still have more rows. For the lock state and last login of the user use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW.",
+  "synonyms": [
+   "user devices",
+   "registered devices",
+   "mobile device of a user",
+   "device registration"
+  ],
+  "fields": {
+   "LOGIN_ID": {
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "USER_ID": {
+    "synonyms": [
+     "user"
+    ]
+   },
+   "DEVICE_USER_REL_ID": {
+    "description": "Id of the link between a device and a user, that is of one registration of a device by a user.",
+    "synonyms": [
+     "device registration id"
+    ]
+   },
+   "APPLICATION_ID": {
+    "description": "Id of the application (app) that the device is registered for (from the name only).",
+    "synonyms": [
+     "app id"
+    ]
+   },
+   "DEVICE_ID": {
+    "synonyms": [
+     "device"
+    ]
+   },
+   "UNIQUE_DEVICE_ID": {
+    "synonyms": [
+     "device serial",
+     "hardware id"
+    ]
+   },
+   "DEVICE_NAME": {
+    "description": "Name of the device, as the device reports it (from the name only)."
+   },
+   "NICK_NAME": {
+    "synonyms": [
+     "device nick name"
+    ]
+   },
+   "DEVICE_MAKE": {
+    "synonyms": [
+     "device brand",
+     "manufacturer"
+    ]
+   },
+   "LAST_ACCESSED_TIME": {
+    "synonyms": [
+     "last used"
+    ]
+   },
+   "DEVICE_STATUS_VAL": {
+    "synonyms": [
+     "device status"
+    ]
+   },
+   "DEVICE_CREATED_DATE": {
+    "synonyms": [
+     "device registration date"
+    ]
+   },
+   "ID": {
+    "description": "A running id of the row. What it identifies, next to DEVICE_ID and DEVICE_USER_REL_ID, is not known (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "The primary key is USER_ID alone. A user can have many devices, so DEVICE_USER_REL_ID or DEVICE_ID looks like the real key. Please check.",
+   "Three ids are in the view: ID, DEVICE_ID and DEVICE_USER_REL_ID. The meaning of ID is not known.",
+   "UNIQUE_DEVICE_ID is not marked as personal data here, but a device id may be treated as such. Please decide."
+  ]
+ },
+ "UMS_USER_GROUP_HISTORY_VIEW": {
+  "use_when": "Use this view for the history of the groups (roles) a user was in, by unit: which group, in which unit, from which date to which date, and who made the entry. One row for each serial number, that is for each history record. For the roles a user has now use UMS_CUST_ROLES_DETAILS_VIEW. For moves of a user from one branch to another use UMS_USER_TRANSFER_HISTORY_VIEW.",
+  "synonyms": [
+   "user group history",
+   "role history of a user",
+   "past roles of a user",
+   "history of role assignment"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "UNIT_ID": {
+    "description": "Id of the unit (most likely a branch or office) in which the user had the group.",
+    "synonyms": [
+     "unit",
+     "branch"
+    ]
+   },
+   "GROUP_ID": {
+    "description": "Id of the group (role) the user was in.",
+    "synonyms": [
+     "role id",
+     "user group"
+    ]
+   },
+   "ENTITY_ID": {
+    "description": "Id of the entity the row belongs to. The input does not say what an entity is here; it may be the bank or a legal unit of it (from the name only)."
+   },
+   "END_DATE": {
+    "description": "Date and time when the user stopped being in the group.",
+    "synonyms": [
+     "valid until",
+     "removed on"
+    ]
+   },
+   "UNIT_SEQ": {
+    "description": "Sequence number of the unit. The label says 'unit sequence'; what it counts is not explained."
+   },
+   "SERIAL_NO": {
+    "description": "Running number of the history record. It is the key of the view."
+   },
+   "CREATED_BY": {
+    "description": "The user who made the entry. It is a text, so it may be a login name and not a user number.",
+    "pii": true
+   },
+   "START_DATE": {
+    "description": "Date and time from which the user was in the group.",
+    "synonyms": [
+     "valid from",
+     "assigned on"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "There is no group name or role name here, and no join is declared to get one.",
+   "Is a row with an empty END_DATE the current assignment, or does the view hold only closed ones?",
+   "The meaning of UNIT_SEQ is not known. Is UNIT_ID the same as UNIT_CODE of UMS_USER_DETAILS_VIEW?",
+   "CREATED_BY is marked as personal data on the guess that it is a login name."
+  ]
+ },
+ "UMS_USER_LOGIN_SECURITY_DETAILS_VIEW": {
+  "use_when": "Use this view for the login state of a user on a channel: status, if the user is locked, if transactions are locked, the number of login attempts, the last wrong attempt, the last login and the activation date. One row for each user and channel. For the history of status changes use UMS_USER_STATUS_HISTORY_VIEW. For name and contact data of the user use UMS_USER_DETAILS_VIEW.",
+  "synonyms": [
+   "user login details",
+   "locked users",
+   "user status",
+   "last login of a user",
+   "login security"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "NO_OF_ATTEMPTS": {
+    "description": "Number of login attempts counted for the user on this channel. It is most likely the count of wrong attempts that leads to a lock.",
+    "synonyms": [
+     "login attempts",
+     "failed attempts"
+    ]
+   },
+   "IS_LOCKED": {
+    "description": "Says if the user is locked on this channel. It is a text flag; the values are not given in the input.",
+    "synonyms": [
+     "locked",
+     "user locked"
+    ]
+   },
+   "IS_TXN_LOCKED": {
+    "description": "Says if the user is locked for transactions on this channel, which is a different lock from the login lock. It is a text flag; the values are not given.",
+    "synonyms": [
+     "transaction locked"
+    ]
+   },
+   "USER_STATUS_VAL": {
+    "description": "Code value of the status of the user. Its text comes from SYSTEM_CODES_VIEW, joined with USER_STATUS_CODE.",
+    "synonyms": [
+     "user status",
+     "status"
+    ]
+   },
+   "USER_STATUS_CODE": {
+    "description": "Id of the code list for the user status. Join it together with USER_STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "LAST_LOGIN_DATE": {
+    "description": "Date and time of the last login of the user on this channel.",
+    "synonyms": [
+     "last login",
+     "last logged in"
+    ]
+   },
+   "CHANNEL": {
+    "description": "The channel the row is for, kept as a number. It is part of the key. How it relates to CHANNEL_VAL is not stated.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CHANNEL_VAL": {
+    "description": "A second channel column; the label is also just 'channel'. By the pattern of the other views it would be the code value of the channel, and CHANNEL then the code list, but this is not stated."
+   },
+   "ACTIVATION_DATE": {
+    "description": "Date and time when the user was activated on this channel.",
+    "synonyms": [
+     "activated on"
+    ]
+   },
+   "INCORRECT_ATTEMPT_DATETIME": {
+    "description": "Date and time of the last wrong login attempt.",
+    "synonyms": [
+     "last failed login"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "CHANNEL (Integer) and CHANNEL_VAL (Decimal) have the same label. Which one is the channel value and which is the code list? No join to SYSTEM_CODES_VIEW is declared for the channel.",
+   "The values of IS_LOCKED and IS_TXN_LOCKED are not given (Y/N, 1/0 or other).",
+   "Does NO_OF_ATTEMPTS count wrong attempts only, and is it set back to zero after a good login?"
+  ]
+ },
+ "UMS_USER_TRANSFER_HISTORY_VIEW": {
+  "use_when": "Use this view for the transfers of a user from one branch (unit) to another: the two branches, the channel, who transferred the user and when, who approved it and when, and a comment. One row for each transfer sequence number. For the branch a user is assigned to now use UMS_USER_DETAILS_VIEW. For the history of the groups of a user use UMS_USER_GROUP_HISTORY_VIEW.",
+  "synonyms": [
+   "user transfer history",
+   "branch transfer of a user",
+   "staff transfer",
+   "user moved to another branch"
+  ],
+  "fields": {
+   "USER_ID": {
+    "description": "Internal number of the user who was transferred. The user is in UMS_USER_DETAILS_VIEW.",
+    "synonyms": [
+     "user"
+    ]
+   },
+   "CURRENT_UNIT_ID": {
+    "description": "Branch number of the user's current branch. The label says 'current branch no'; it is not stated if this is the branch before or after the transfer.",
+    "synonyms": [
+     "current branch"
+    ]
+   },
+   "TRANSFERRED_UNIT_ID": {
+    "description": "Branch number of the other branch of the transfer. The label says 'transferred branch no'; it is not stated if the user came from it or went to it.",
+    "synonyms": [
+     "transferred branch"
+    ]
+   },
+   "CHANNEL_VAL": {
+    "description": "Code value of the channel the transfer is for. Its text comes from SYSTEM_CODES_VIEW, joined with CHANNEL_CODE.",
+    "synonyms": [
+     "channel"
+    ]
+   },
+   "CHANNEL_CODE": {
+    "description": "Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW."
+   },
+   "TRANSFER_SEQ_NO": {
+    "description": "Running number of the transfer. It is the key of the view.",
+    "synonyms": [
+     "transfer number"
+    ]
+   },
+   "TRANSFERRED_BY": {
+    "description": "Internal number of the user who made the transfer.",
+    "synonyms": [
+     "transferred by user"
+    ]
+   },
+   "TRANSFERRED_ON": {
+    "description": "Date and time when the transfer was made.",
+    "synonyms": [
+     "transfer date"
+    ]
+   },
+   "APPROVED_BY": {
+    "description": "Internal number of the user who approved the transfer.",
+    "synonyms": [
+     "approver"
+    ]
+   },
+   "APPROVED_ON": {
+    "description": "Date and time when the transfer was approved.",
+    "synonyms": [
+     "approval date"
+    ]
+   },
+   "COMMENTS": {
+    "description": "Free text comment given with the transfer.",
+    "synonyms": [
+     "transfer comment",
+     "remarks"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The direction of the transfer is not clear: is CURRENT_UNIT_ID the old branch and TRANSFERRED_UNIT_ID the new one, or the other way?",
+   "The unit ids are Decimal here and the branch number is a String in UMS_USER_DETAILS_VIEW. No join to BRANCH_MASTER_VIEW is declared.",
+   "Is a row with an empty APPROVED_ON a transfer that is still waiting for approval?"
+  ]
+ },
+ "USER_MASTER_VIEW": {
+  "use_when": "Use this view for users that are tied to a business partner (party) and an employee reference: login, user name, party, department, user status, the dates the user is valid, the last login and the connect status. One row for each party and employee reference. For the personal data, job profile and branch of a user use UMS_USER_DETAILS_VIEW, and for the party behind the user use PARTY_VIEW.",
+  "synonyms": [
+   "user master",
+   "employee users",
+   "staff users",
+   "user and business partner",
+   "user validity"
+  ],
+  "fields": {
+   "LOGIN_ID": {
+    "description": "The name the user types to log in.",
+    "pii": true,
+    "synonyms": [
+     "login",
+     "username"
+    ]
+   },
+   "USER_NAME": {
+    "description": "Name of the user, that is of the person.",
+    "pii": true,
+    "synonyms": [
+     "user"
+    ]
+   },
+   "PARTY_ID": {
+    "description": "Party id (business partner number) of the user. It joins to PARTY_VIEW.",
+    "synonyms": [
+     "business partner",
+     "BP number"
+    ]
+   },
+   "PARTY_NAME": {
+    "description": "Name of the business partner, taken from the party record.",
+    "pii": true,
+    "synonyms": [
+     "business partner name",
+     "BP name"
+    ]
+   },
+   "USER_STATUS_VAL": {
+    "description": "Code value of the status of the user. Its text comes from SYSTEM_CODES_VIEW, joined with USER_STATUS_CODE.",
+    "synonyms": [
+     "user status",
+     "status"
+    ]
+   },
+   "USER_STATUS_CODE": {
+    "description": "Id of the code list for the user status. Join it together with USER_STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "CREATION_DATE": {
+    "description": "Date and time when the user was created.",
+    "synonyms": [
+     "created on"
+    ]
+   },
+   "USER_EFFECTIVE_DATE": {
+    "description": "Date from which the user is valid, that is may use the system.",
+    "synonyms": [
+     "valid from",
+     "effective date"
+    ]
+   },
+   "USER_VALIDITY_END_DATE": {
+    "description": "Date until which the user is valid.",
+    "synonyms": [
+     "valid until",
+     "expiry date"
+    ]
+   },
+   "EMPLOYEE_REF": {
+    "description": "Reference number of the employee behind the user. With PARTY_ID it is the key of the view.",
+    "synonyms": [
+     "employee number",
+     "staff number"
+    ]
+   },
+   "DEPARTMENT": {
+    "description": "Department of the user. It is a text; it may be a code or a name, the input does not say.",
+    "synonyms": [
+     "department"
+    ]
+   },
+   "LAST_LOGIN_DATE": {
+    "description": "Date of the last login of the user. It is kept as a whole number and not as a date; the number format is not given in the input.",
+    "synonyms": [
+     "last login"
+    ]
+   },
+   "LAST_LOGIN_TIME": {
+    "description": "Time of the last login of the user, kept as a whole number. The number format is not given in the input (from the name only)."
+   },
+   "CONNECT_STATUS_CODE": {
+    "description": "Id of the code list for the connect status. Join it together with CONNECT_STATUS_VAL to SYSTEM_CODES_VIEW."
+   },
+   "CONNECT_STATUS_VAL": {
+    "description": "Code value of the connect status of the user, most likely if the user is logged in now. Its text comes from SYSTEM_CODES_VIEW, joined with CONNECT_STATUS_CODE.",
+    "synonyms": [
+     "connect status",
+     "connection status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "LAST_LOGIN_DATE and LAST_LOGIN_TIME are Integers. The format (for example a number like YYYYMMDD) must be given before they can be used in a date filter.",
+   "The key is PARTY_ID and EMPLOYEE_REF, not a user id or LOGIN_ID. Can one party have more than one user?",
+   "This view has no USER_ID, so the link to UMS_USER_DETAILS_VIEW can only be LOGIN_ID or EMPLOYEE_REF to EMPLOYEE_NUMBER. Please confirm, and say if both views hold the same users.",
+   "The meaning of the connect status is not known."
+  ]
+ }
+}

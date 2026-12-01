@@ -1,0 +1,174 @@
+{
+  "ELC_BILL_LODGMENT_DETAILS_VIEW": {
+    "use_when": "Use this view for the main record of a bill lodged under an export letter of credit: bill reference, beneficiary, applicant, bill amount and currency, presentation date, discrepancies, charges, amount claimed and status. One row is one bill (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL in an entity). For the export letter of credit itself use ELC_DETAILS_VIEW, and for the payment received against the bill use ELC_BILL_PAYMENT_DETAILS_VIEW.",
+    "synonyms": [
+      "export LC bill",
+      "bill lodgment under export LC",
+      "export bill",
+      "ELC bill",
+      "documents presented under export LC"
+    ],
+    "fields": {
+      "DEBIT_ACCOUNT_NUMBER": {
+        "description": "Number of the account that is debited for the bill, most likely for charges. (from the name only)"
+      },
+      "PRESENTATION_DATE": {
+        "description": "Date on which the documents of the bill were presented. It looks the same as DATE_OF_PRESENTATION. (from the name only)"
+      },
+      "INCO_TERM": {
+        "description": "Incoterm (trade delivery term) of the shipment. It is a number here, so it is probably a code; the values are not known. (from the name only)",
+        "synonyms": [
+          "incoterms",
+          "delivery terms"
+        ]
+      },
+      "SEND_CLAIM_AMOUNT": {
+        "description": "The name suggests the amount of the claim that is sent, but the type is Integer, so it may be a flag. The meaning is not known. (from the name only)"
+      },
+      "DOCUMENT_DISPOSAL": {
+        "description": "Text that says what is done with the documents of the bill. (from the name only)",
+        "synonyms": [
+          "disposal of documents"
+        ]
+      },
+      "PRESENTING_BANK_REF_NUMBER": {
+        "description": "Reference number that the presenting bank gave to the bill. (from the name only)",
+        "synonyms": [
+          "presenting bank reference"
+        ]
+      },
+      "ACCT_WITH_BANK_NAME": {
+        "description": "Name of the account-with bank, the bank that holds the account to which the payment goes. (from the name only)",
+        "synonyms": [
+          "account with bank"
+        ]
+      },
+      "DISCREPANT_BILL": {
+        "description": "Flag that says whether the bill has discrepancies. The values are not known. (from the name only)",
+        "synonyms": [
+          "discrepant bill"
+        ]
+      },
+      "DISCREPANCY_CHARGES": {
+        "description": "Charges taken because the bill has discrepancies. (from the name only)",
+        "synonyms": [
+          "discrepancy fee"
+        ]
+      },
+      "DISCREPANY_CHARG_ON_ACCT_OF": {
+        "description": "Code that says who bears the discrepancy charges. The values are not known. (from the name only)"
+      },
+      "TRANSPORT_TYPE": {
+        "description": "Code for the kind of transport of the goods. The values are not known. (from the name only)",
+        "synonyms": [
+          "mode of transport"
+        ]
+      },
+      "ACCT_WITH_BANK_ADDRESS": {
+        "description": "Address of the account-with bank. The type is Decimal, which does not fit an address. (from the name only)"
+      },
+      "ORIGINAL_DOC_RECEIVED": {
+        "description": "Flag that says whether the original documents were received. The values are not known. (from the name only)"
+      },
+      "SOURCE_OF_DOCUMENTS": {
+        "description": "Code that says from where the documents came. The values are not known. (from the name only)"
+      },
+      "DELAY_PENALTY_FLAG": {
+        "description": "Flag that says whether a penalty for delay applies. The values are not known. (from the name only)"
+      },
+      "DELAY_PENALTY_AMOUNT": {
+        "description": "Amount of the penalty for delay. (from the name only)"
+      },
+      "AGENT_COMMISION_FLAG": {
+        "description": "Flag that says whether an agent commission applies. The values are not known. (from the name only)"
+      },
+      "AGENT_COMMISION_AMOUNT": {
+        "description": "Amount of the agent commission. (from the name only)"
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "exporter name"
+        ]
+      },
+      "BENEFICIARY_ADDRESS": {
+        "pii": true
+      },
+      "APPLICANT_NAME": {
+        "pii": true,
+        "synonyms": [
+          "importer name",
+          "buyer name"
+        ]
+      },
+      "BILL_REFERENCE": {
+        "synonyms": [
+          "bill number",
+          "bill ref"
+        ]
+      },
+      "DOCUMENTARY_CREDIT_NO": {
+        "synonyms": [
+          "LC number",
+          "DC number"
+        ]
+      },
+      "LC_BALANCE": {
+        "synonyms": [
+          "LC outstanding balance"
+        ]
+      },
+      "DISCREPENCIES": {
+        "synonyms": [
+          "discrepancy details"
+        ]
+      },
+      "DATE_OF_PRESENTATION": {
+        "synonyms": [
+          "presentation date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BILL_AMOUNT and EBL_AMOUNT both have the label 'Bill Amount', with BILL_AMOUNT_CURRENCY and EBL_CURRENCY. Which one is the amount of the bill for totals is not known.",
+      "PRESENTATION_DATE and DATE_OF_PRESENTATION look the same.",
+      "BILL_STATUS_CODE has no _VAL column, so the status of the bill cannot be turned into text through SYSTEM_CODES_VIEW. MASTER_LC_BILL_STATUS, CHARGE_TYPE and MODE_OF_PAYMENT are also numbers with no code list.",
+      "The join to ELC_DETAILS_VIEW uses TRANSACTION_ID and TRANSACTION_TYPE_VAL; the bill's own key is EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL.",
+      "Several child views join to this view without ENTITY_ID, while the key of this view has ENTITY_ID. With more than one entity the join may give extra rows.",
+      "ACCT_WITH_BANK_ADDRESS is Decimal and SEND_CLAIM_AMOUNT is Integer. The types do not fit the names.",
+      "Beneficiary and applicant are often companies. Their names and the address are marked as personal data to be safe.",
+      "START_DATE and END_DATE are not explained (dates of what)."
+    ]
+  },
+  "ELC_PRE_POST_SHIPMENT_LOAN_INT_DETAILS_VIEW": {
+    "use_when": "Use this view for the interest terms of a pre or post shipment loan given under an export letter of credit: rate category, rate type, reset type, reference basis and its period, base rate and margin rate. One row is one interest condition (INTEREST_CONDITION_NUMBER). For the loan itself use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW, and for its settlement use ELC_LOAN_SETTLEMENT_DETAILS_VIEW.",
+    "synonyms": [
+      "pre shipment loan interest",
+      "post shipment loan interest",
+      "export loan interest terms",
+      "packing credit interest"
+    ],
+    "fields": {
+      "INTEREST_CONDITION_NUMBER": {
+        "description": "Number of the interest condition. It is the primary key of the view, and most likely the link to the loan. (from the name only)"
+      },
+      "BASE_RATE": {
+        "synonyms": [
+          "base rate"
+        ]
+      },
+      "MARGIN_RATE": {
+        "synonyms": [
+          "margin",
+          "spread"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "No join is listed. How INTEREST_CONDITION_NUMBER links to ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW is not known, so the terms cannot be tied to a loan yet.",
+      "RATE_CATEGORY, RATE_TYPE, INTEREST_RESET_TYPE, REFERENCE_BASIS, SUB_CATEGORY and PRODUCT_OVERRIDE are numbers with no code list.",
+      "The view has no net rate. Whether the rate of the loan is BASE_RATE plus MARGIN_RATE is not stated.",
+      "EDC_LOAN_INTEREST_DETAILS_VIEW has the same kind of data for export collections. It is not known whether the two views show the same rows."
+    ]
+  }
+}

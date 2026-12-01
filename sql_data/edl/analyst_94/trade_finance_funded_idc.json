@@ -1,0 +1,36 @@
+{
+  "IDC_BILL_INVOICE_DETAILS_VIEW": {
+    "use_when": "Use this view for the invoices of a bill lodged under an import documentary collection: invoice number, invoice date, currency and amount. One row is one invoice (INVOICE_SEQ_ID) of one bill transaction and event leg. For the bill itself use IDC_BILL_LODGMENT_DETAILS_VIEW, and for the invoices linked to an AWB use IDC_AWB_INVOICE_DETAILS_VIEW.",
+    "synonyms": [
+      "import collection bill invoices",
+      "IDC bill invoice",
+      "invoice details of import bill",
+      "bill invoices"
+    ],
+    "fields": {
+      "INVOICE_SEQ_ID": {
+        "description": "Sequence number of the invoice within the bill. It is part of the key, so a bill with many invoices has many rows. (from the name only)"
+      },
+      "INVCMAUA_NUMBER": {
+        "synonyms": [
+          "invoice number"
+        ]
+      },
+      "INVCMAAA_DATE": {
+        "synonyms": [
+          "invoice date"
+        ]
+      },
+      "INVOICE_AMOUNT": {
+        "synonyms": [
+          "invoice value"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The names INVCMAUA_NUMBER and INVCMAAA_DATE look damaged. The labels say invoice number and invoice date.",
+      "BILL_TRANSACTION_TYPE_CODE is not in the join to IDC_BILL_LODGMENT_DETAILS_VIEW; only BILL_TRANSACTION_TYPE_VAL is.",
+      "It is not known whether the invoice amounts of a bill add up to the bill amount."
+    ]
+  }
+}

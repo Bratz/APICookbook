@@ -1,0 +1,250 @@
+{
+  "VAULT_CONTRACT_EVENTS_VIEW": {
+    "use_when": "Use this view for the events on a locker (safe deposit box) contract, such as a block or a break open of the locker: event date, purpose, status, rent, deposit, charges and tax, and the witnesses. One row is one event of one locker (entity, branch, VAULT_ID, size, unit number and EVENT_ID). For the locker contract itself use VAULT_CONTRACT_VIEW, and for the log of visits to a locker use VAULT_ACCESS_DETAILS_VIEW.",
+    "synonyms": [
+      "locker events",
+      "locker contract events",
+      "locker break open",
+      "locker block",
+      "safe deposit box events"
+    ],
+    "fields": {
+      "RMRKS_2": {
+        "description": "A second free text remarks column for the event. (from the name only)"
+      },
+      "VAULT_ID": {
+        "description": "Internal id of the locker. It is part of the key. (from the name only)",
+        "synonyms": [
+          "locker id"
+        ]
+      },
+      "VAULT_NUMBER": {
+        "description": "Locker number, the number by which the customer knows the locker. (from the name only)",
+        "synonyms": [
+          "locker number"
+        ]
+      },
+      "VAULT_SIZE_CODE": {
+        "description": "Id of the code list for the size of the locker. Join it with VAULT_SIZE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "VAULT_SIZE_VAL": {
+        "description": "Code value for the size of the locker. It is part of the key. Join it with VAULT_SIZE_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "locker size"
+        ]
+      },
+      "VAULT_UNIT_NUMBER": {
+        "description": "Number of the unit (cabinet) in which the locker sits. It is part of the key. (from the name only)",
+        "synonyms": [
+          "locker unit"
+        ]
+      },
+      "VENDOR_NAME": {
+        "description": "Name of a vendor linked to the event. The name suggests the firm that does the work, for example a break open; this is not confirmed. (from the name only)"
+      },
+      "WITNESS_NAME1": {
+        "description": "Name of the first witness of the event. (from the name only)",
+        "pii": true
+      },
+      "WITNESS_NAME2": {
+        "description": "Name of the second witness of the event. (from the name only)",
+        "pii": true
+      },
+      "WITNESS_ADDRESS1": {
+        "description": "Address of the first witness. (from the name only)",
+        "pii": true
+      },
+      "WITNESS_ADDRESS2": {
+        "description": "Address of the second witness. (from the name only)",
+        "pii": true
+      },
+      "WITNESS_CONTACT_N01": {
+        "description": "Contact (phone) number of the first witness, held as a number. (from the name only)",
+        "pii": true
+      },
+      "WITNESS_CONTACT_N02": {
+        "description": "Contact (phone) number of the second witness, held as a number. (from the name only)",
+        "pii": true
+      },
+      "VALUT_CONTRACT_REFERENCE": {
+        "description": "Reference of the locker contract to which the event belongs. The same column name is in VAULT_CONTRACT_VIEW. (from the name only)",
+        "synonyms": [
+          "locker contract reference"
+        ]
+      },
+      "EVENT_DATE": {
+        "synonyms": [
+          "date of event"
+        ]
+      },
+      "RENT_AMOUNT": {
+        "synonyms": [
+          "locker rent"
+        ]
+      },
+      "BREAK_OPEN_DATE": {
+        "synonyms": [
+          "locker break open date"
+        ]
+      },
+      "ORDER_BY_BP_ID": {
+        "synonyms": [
+          "customer id"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "No join to VAULT_CONTRACT_VIEW or VAULT_MASTER_VIEW is listed. VALUT_CONTRACT_REFERENCE or VAULT_ID may be the link; please confirm.",
+      "Some labels do not fit the names: BREAK_OPEN_TAX has the label 'break open charge', NET_TAX_AMOUNT 'next tax amount', PAYMENT_MODE 'payment move'.",
+      "MODE_OF_PAYMENT and PAYMENT_MODE look the same. Neither has a code list.",
+      "MODE_OF_ACTUAL_OPERATION is a DateTime, which does not fit the name.",
+      "VENDOR_NAME is not marked as personal data because it is probably a firm. Please decide.",
+      "WITNESS_CONTACT_N01 and WITNESS_CONTACT_N02 are Integer, so leading zeros of a phone number are lost.",
+      "In EVENT_PURPOSE, EVENT_STATUS and BLOCK_PURPOSE both columns of the pair are Integer, and the labels call the _VAL column 'code value'."
+    ]
+  },
+  "VAULT_CONTRACT_HOLDERS_VIEW": {
+    "use_when": "Use this view for the holders of a locker contract: customer number and name, holder type, the dates the holder right is valid from and till, and status. One row is one holder (PARTY_ID) of one locker contract, so a joint locker has many rows. For the contract itself use VAULT_CONTRACT_VIEW, and for nominees use VAULT_NOMINEE_DETAILS_VIEW.",
+    "synonyms": [
+      "locker holders",
+      "locker contract holders",
+      "joint locker holders",
+      "safe deposit box holders"
+    ],
+    "fields": {
+      "STATUS_VAL": {
+        "description": "Code value for the status of the holder record. Join it with STATUS_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "holder status"
+        ]
+      },
+      "STATUS_CODE": {
+        "description": "Id of the code list for the status of the holder record. Join it with STATUS_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "PARTY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "holder name",
+          "customer name"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "VALUT_CONTRACT_REFERENCE": {
+        "synonyms": [
+          "locker contract reference"
+        ]
+      },
+      "HOLDER_TYPE_VAL": {
+        "synonyms": [
+          "holder type"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "VALUT_CONTRACT_POS_TYP_CODE is in this view, but there is no join that uses it with VALUT_POS_TYPE_VAL.",
+      "The name parts VALUT and VAULT are both used in the model. VALUT is a spelling of the model and must be kept as it is.",
+      "No join to PARTY_VIEW is listed, though PARTY_ID is there.",
+      "The values of HOLDER_TYPE are not known, so it is not known how to tell the first holder from a joint holder."
+    ]
+  },
+  "VAULT_CONTRACT_VIEW": {
+    "use_when": "Use this view for the contract by which a locker (safe deposit box) is given to a customer: contract reference, customer, branch, locker number and size, start and closed dates, status, rent, rent due, security deposit and the account from which rent is collected. One row is one locker contract (VALUT_CONTRACT_POS_NUM and VALUT_CONTRACT_POS_TYP_VAL). For the locker itself use VAULT_MASTER_VIEW, for the holders use VAULT_CONTRACT_HOLDERS_VIEW, and for events such as block or break open use VAULT_CONTRACT_EVENTS_VIEW.",
+    "synonyms": [
+      "locker contract",
+      "safe deposit box contract",
+      "locker rental",
+      "locker allotment",
+      "locker agreement"
+    ],
+    "fields": {
+      "NET_BRKOPN_AMT": {
+        "description": "Net amount charged for breaking open the locker. (from the name only)",
+        "synonyms": [
+          "break open amount"
+        ]
+      },
+      "VLT_OUID": {
+        "description": "Id of the organisation unit (branch or entity) of the locker. (from the name only)"
+      },
+      "VLT_SZ": {
+        "description": "Size of the locker, as a number. It looks the same as VAULT_SIZE_VAL. (from the name only)"
+      },
+      "VLT_ID": {
+        "description": "Id of the locker. It looks the same as VAULT_ID. (from the name only)"
+      },
+      "UNIT_NO": {
+        "description": "Number of the unit in which the locker sits. It looks the same as VAULT_UNIT_REFERENCE. (from the name only)"
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "VALUT_CONTRACT_REFERENCE": {
+        "synonyms": [
+          "locker contract reference",
+          "contract number"
+        ]
+      },
+      "VAULT_NUMBER": {
+        "synonyms": [
+          "locker number"
+        ]
+      },
+      "RENT_AMOUNT": {
+        "synonyms": [
+          "locker rent"
+        ]
+      },
+      "RENT_DUE_AMOUNT": {
+        "synonyms": [
+          "rent due",
+          "rent arrears"
+        ]
+      },
+      "OUTSTANDING_RENT": {
+        "synonyms": [
+          "rent outstanding"
+        ]
+      },
+      "CONTRACT_START_DATE": {
+        "synonyms": [
+          "allotment date"
+        ]
+      },
+      "CONTRACT_CLOSED_DATE": {
+        "synonyms": [
+          "closure date",
+          "surrender date"
+        ]
+      },
+      "VAULT_CONTRACT_STATUS_VAL": {
+        "synonyms": [
+          "contract status",
+          "locker status"
+        ]
+      },
+      "SECURITY_DEPOSIT_AMOUNT": {
+        "synonyms": [
+          "security deposit"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "VLT_ID, VLT_SZ and UNIT_NO look the same as VAULT_ID, VAULT_SIZE_VAL and VAULT_UNIT_REFERENCE. There is also VLT_MASTER_ID. Which columns join to VAULT_MASTER_VIEW or VAULT_VIEW is not clear.",
+      "The join 'VAULT_MASTER_VIEW(VALUT_POS_NUM, VALUT_POS_TYPE_VAL) -> VAULT_CONTRACT_VIEW' looks odd: a locker is not expected to carry the position number of a contract. Please check.",
+      "RENT_DUE_AMOUNT and OUTSTANDING_RENT may be the same thing.",
+      "VAULT_SIZE_VAL has no VAULT_SIZE_CODE in this view, so the size cannot be turned into text from here. FACILITY_SECURITY_CODE also has no _VAL partner.",
+      "MODE_OF_PAYMENT_VAL, TYPE_OF_ACCOUNT_VAL and ADVANCE_RENT_ACCOUNT_TYPE_VAL are String while other _VAL columns are Integer.",
+      "The view has ACNT_POS_ID, ACCOUNT_SUB_ID and ACNT_POS_TYPE, but no join to ACCOUNT_VIEW and no text that says which account this is. A join to PARTY_VIEW is also not listed.",
+      "The description of SECURITY_DEPOSIT_REFERENCE_NUMBER says 'given as Security for this Deposit'; it should read for this locker.",
+      "INPUT_USER_REFERENCE and AUTHORIZER_REFERENCE are numeric user ids, not login names, so they are not marked as personal data."
+    ]
+  }
+}

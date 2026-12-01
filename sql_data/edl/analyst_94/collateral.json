@@ -1,0 +1,1351 @@
+{
+ "CLTRL_ADDITIONAL_DETAILS_VIEW": {
+  "use_when": "Use this view for the building project and land details of a property given as collateral: project, plot, land and plan numbers, construction licence, floors, units, completion date and what lies on each side of the plot. One row for each collateral number and sequence id, so a collateral can have more than one row. For the owner, address, costs and value of the property use CLTRL_PROPETY_DETAILS_VIEW. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "property additional details",
+   "project details of collateral",
+   "land and construction details",
+   "plot boundaries"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each sequence row of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "NUMBER_OF_UNITS": {
+    "synonyms": [
+     "saleable units",
+     "number of villas or plots"
+    ]
+   },
+   "HOUSING_READINESS": {
+    "synonyms": [
+     "construction status",
+     "readiness of the project"
+    ]
+   },
+   "LAND_NUMBER": {
+    "synonyms": [
+     "survey number"
+    ]
+   },
+   "CONSTRUCTION_LICENCE_NUMBER": {
+    "synonyms": [
+     "building licence number",
+     "construction permit number"
+    ]
+   },
+   "APARTMENT_NUMBER": {
+    "pii": true,
+    "synonyms": [
+     "flat number"
+    ]
+   },
+   "LAND_MARK": {
+    "pii": true,
+    "synonyms": [
+     "landmark"
+    ]
+   },
+   "GPS_COORDINATES": {
+    "pii": true,
+    "synonyms": [
+     "location coordinates"
+    ]
+   },
+   "NORTH": {
+    "synonyms": [
+     "north boundary"
+    ]
+   },
+   "SOUTH": {
+    "synonyms": [
+     "south boundary"
+    ]
+   },
+   "EAST": {
+    "synonyms": [
+     "east boundary"
+    ]
+   },
+   "WEST": {
+    "synonyms": [
+     "west boundary"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "What a new SEQ_ID row means is not stated: one row for each unit or tower of the project, or one for each change of the details.",
+   "SOUTH and BORDER_SOUTH both look like the south side of the plot. There is no BORDER_NORTH, BORDER_EAST or BORDER_WEST. Which one to use is not known.",
+   "The four _LENGTH columns are text and no unit is given.",
+   "APARTMENT_NUMBER, LAND_MARK and GPS_COORDINATES are marked as personal data because they are parts of the address of a property that may be a person's home. Please confirm.",
+   "PROPERTY_NUMBER here is text. CLTRL_PROPETY_DETAILS_VIEW has COLLATERAL_PROPERTY_NUMBER as a number. It is not known if they are the same thing."
+  ]
+ },
+ "CLTRL_APPRAISAL_DETAILS_VIEW": {
+  "use_when": "Use this view for the appraisals of a collateral: date of valuation, next appraisal date, the appraiser, and the appraiser, bank, government, distress and realisable values with the safe lending margin. One row for each collateral number and appraisal number, so a collateral that was appraised many times has many rows. CLTRL_VALUATION_DETAILS_VIEW holds valuations too, with the valuation type and the margin; see the note on which of the two to use. For the collateral itself use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "collateral appraisal",
+   "appraisal details",
+   "appraiser valuation",
+   "collateral revaluation"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each appraisal of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "DATE_OF_VALUATION": {
+    "synonyms": [
+     "appraisal date",
+     "valuation date"
+    ]
+   },
+   "APPRAISER_VALUATION": {
+    "synonyms": [
+     "appraised value",
+     "valuer's value"
+    ]
+   },
+   "REALISABLE_VALUE": {
+    "synonyms": [
+     "realizable value"
+    ]
+   },
+   "DISTRESS_VALUATION": {
+    "synonyms": [
+     "distress sale value",
+     "forced sale value"
+    ]
+   },
+   "GOVT_VALUATION": {
+    "synonyms": [
+     "government value",
+     "guideline value"
+    ]
+   },
+   "BANK_VALUATION": {
+    "synonyms": [
+     "bank value"
+    ]
+   },
+   "APPRAISER_NAME_VAL": {
+    "synonyms": [
+     "appraiser",
+     "valuer"
+    ]
+   },
+   "LEGAL_ADVISOR_VAL": {
+    "synonyms": [
+     "legal advisor",
+     "lawyer"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "This view and CLTRL_VALUATION_DETAILS_VIEW both hold appraiser, bank, government, distress and realisable values. Which one is the source for 'the value of a collateral' must be decided. CLTRL_VALUATION_DETAILS_VIEW has CLTRL_APRSL_ID, which may point to COLLATERAL_APRSL_NUMBER here, but no join says so.",
+   "The appraiser and the legal advisor are held as codes, not as names. The names come from SYSTEM_CODES_VIEW.",
+   "UPDATE_COLLATERAL_VAL and UPDATE_COLLATERAL_CODE are a code pair, not an amount. The meaning is not stated; it may say if the collateral value is to be updated from this appraisal.",
+   "The currency of the value columns is not in the view. SAFE_LENDING_MARGIN has no unit; it is probably a percent.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_ASSIGNMENT_PROCEEDS_VIEW": {
+  "use_when": "Use this view for collateral that is an assignment of proceeds to the bank, for example rentals or toll receivables: contract date, contract expiry date, percent assigned, assigned value and the market value. One row for each collateral number and version, so the same collateral can have several versions. For the type, group and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "assignment of proceeds",
+   "assigned receivables",
+   "assignment of rentals",
+   "proceeds collateral"
+  ],
+  "fields": {
+   "ACCOUNT_NUMBER": {
+    "description": "An account number that goes with the assignment, held as text. It may be the account that receives the assigned proceeds, but this is not stated (from the name only)",
+    "synonyms": [
+     "proceeds account"
+    ]
+   },
+   "STATUS_VAL": {
+    "description": "The status of this assignment record, as a code value. It goes with STATUS_CODE; the text of the status comes from SYSTEM_CODES_VIEW.",
+    "synonyms": [
+     "assignment status"
+    ]
+   },
+   "STATUS_CODE": {
+    "description": "The code list that STATUS_VAL belongs to. Use the two columns together to join SYSTEM_CODES_VIEW (CODE_ID, CODE_VAL) for the text of the status."
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each version of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "ASSIGNMENT_PERCENT": {
+    "synonyms": [
+     "assignment %",
+     "percent assigned"
+    ]
+   },
+   "ASSIGNED_VALUE": {
+    "synonyms": [
+     "assigned amount"
+    ]
+   },
+   "MARKET_VALUE_OF_TOTAL_COLLATERAL": {
+    "synonyms": [
+     "market value of proceeds"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key has VERSION. It is not known which version is the current one: the highest number, or the one with a given status. A sum over all versions would count a collateral more than once.",
+   "ACCOUNT_NUMBER has no description and no join. Whose account it is must be confirmed.",
+   "The description of MARKET_VALUE_OF_TOTAL_COLLATERAL names TDR as a kind of proceeds; the meaning of TDR here is not explained.",
+   "No currency column for the values.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_BASIC_DETAILS_VIEW": {
+  "use_when": "Use this view for the main record of a collateral: collateral number, type, group and sub-group, description, risk country, priority, start, review and expiry dates, and status. One row for each collateral number. All other collateral views join to it on COLLATERAL_NUMBER. It has no value or amount: for values use CLTRL_VALUATION_DETAILS_VIEW or the view of the asset kind, for the loan accounts a collateral secures use CLTRL_ENTITY_LINKAGE_VIEW, and for the owners use CLTRL_OWNER_DETAILS_VIEW.",
+  "synonyms": [
+   "collateral",
+   "collateral master",
+   "security",
+   "collateral basic details",
+   "collateral list"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. One per collateral here, so this is the place to look a collateral up by its external number. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "COLLATERAL_NUMBER": {
+    "synonyms": [
+     "collateral id",
+     "security number"
+    ]
+   },
+   "COLLATERAL_TYPE_VAL": {
+    "synonyms": [
+     "collateral type",
+     "type of security"
+    ]
+   },
+   "COLLATERAL_GROUP_VAL": {
+    "synonyms": [
+     "collateral group",
+     "collateral category"
+    ]
+   },
+   "COLLATERAL_SUB_GROUP_VAL": {
+    "synonyms": [
+     "collateral sub group"
+    ]
+   },
+   "RISK_COUNTRY": {
+    "synonyms": [
+     "country of the collateral",
+     "country of risk"
+    ]
+   },
+   "PRIORITY_VAL": {
+    "synonyms": [
+     "charge priority",
+     "ranking of charge"
+    ]
+   },
+   "EXPIRY_DATE": {
+    "synonyms": [
+     "collateral expiry"
+    ]
+   },
+   "REVIEW_DATE": {
+    "synonyms": [
+     "next review date",
+     "collateral review"
+    ]
+   },
+   "STATUS_VAL": {
+    "synonyms": [
+     "collateral status"
+    ]
+   },
+   "BUSINESS_STATUS_VAL": {
+    "synonyms": [
+     "business status"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "There are two statuses: STATUS_VAL / STATUS_CODE and BUSINESS_STATUS_VAL / BUSINESS_STATUS_CODE. Which one says that a collateral is active or released must be confirmed.",
+   "START_DATE (set up in the BaNCS system) and OPENING_DATE look alike. The difference is not stated.",
+   "REVIEW_DATE: it is not clear if this is the last review or the next review that is due.",
+   "DM_USERID is a number described only as 'dm user id'. It may be the user of a data migration. It is not marked as personal data because it is a number, not a login name. Please confirm.",
+   "RISK_COUNTRY is text; it is not known if it holds a country code or a country name.",
+   "PRIORITY_CODE and STATUS_CODE are Integer here, while the other _CODE columns are Decimal. Probably harmless for the join.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_DEED_REGISTRATION_DETAILS_VIEW": {
+  "use_when": "Use this view for the registration of the deed of a property given as collateral: registration id, office, date and value, document type, deed owner, property size and the lease agreement dates. One row for each collateral number and sequence id, so a collateral can have several deed records. For the registration at a sub-registrar office use CLTRL_SUB_REGISTRAR_VIEW. For the property itself use CLTRL_PROPETY_DETAILS_VIEW.",
+  "synonyms": [
+   "deed registration",
+   "title deed details",
+   "property registration",
+   "registered deed"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each deed record of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "REGISTRATION_ID": {
+    "synonyms": [
+     "deed registration number"
+    ]
+   },
+   "REGISTRATION_OFFICE": {
+    "synonyms": [
+     "land registry office"
+    ]
+   },
+   "REGISTRATION_VALUE": {
+    "synonyms": [
+     "registered value"
+    ]
+   },
+   "DEED_OWNER_ID": {
+    "pii": true,
+    "synonyms": [
+     "deed owner identification"
+    ]
+   },
+   "DOCUMENT_TYPE_VAL": {
+    "synonyms": [
+     "deed document type"
+    ]
+   },
+   "LEASE_AGREEMNT_DATE": {
+    "synonyms": [
+     "lease agreement date"
+    ]
+   },
+   "AGREEMNT_VALIDITY_DATE": {
+    "synonyms": [
+     "agreement valid until"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "DEED_OWNER_ID and DEED_OWNER_NUMBER are both text and look alike. DEED_OWNER_ID is marked as personal data on the guess that it is the identity number of the owner; DEED_OWNER_NUMBER is not marked. Please confirm what each one holds.",
+   "CLTRL_PROPETY_DETAILS_VIEW also has REGISTRATION_ID, lease agreement date, agreement validity and ASSET_REGISTRATION_PLACE. Which view is the source for these is not known.",
+   "PROPERTY_SIZE has no unit. REGISTRATION_VALUE has no currency.",
+   "The column names LEASE_AGREEMNT_DATE and AGREEMNT_VALIDITY_DATE are misspelled in the source; they are kept as they are.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_DEPOSITS_VIEW": {
+  "use_when": "Use this view for term deposits given as collateral: the term deposit reference, deposit type, maturity date, hold amount, margin, the kind of lien and the bank value. One row for each collateral number and collateral deposit id, so one collateral can cover several deposits. For the deposit itself (principal, interest, customer) use DEPOSIT_VIEW or DEPOSIT_BALANCES_VIEW. For deposits that cover a limit use LIMIT_TD_DETAILS_VIEW.",
+  "synonyms": [
+   "deposit collateral",
+   "lien on term deposit",
+   "term deposit pledged as security",
+   "cash collateral"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each deposit of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "TERM_DEPOSIT_REFERENCE": {
+    "synonyms": [
+     "term deposit account number",
+     "TD number",
+     "FD number"
+    ]
+   },
+   "HOLD_AMOUNT": {
+    "synonyms": [
+     "lien amount",
+     "amount held",
+     "blocked amount"
+    ]
+   },
+   "LIEN": {
+    "synonyms": [
+     "type of charge"
+    ]
+   },
+   "MATURITY_DATE": {
+    "synonyms": [
+     "deposit maturity"
+    ]
+   },
+   "EXTERNAL_INTERNAL_FLAG_VAL": {
+    "synonyms": [
+     "deposit with this bank or another bank"
+    ]
+   },
+   "TYPE_VAL": {
+    "synonyms": [
+     "deposit type"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "BANK_VALUE and BANK_VALUATION have almost the same description. Which one is the value the bank counts as cover is not known.",
+   "No join from TERM_DEPOSIT_REFERENCE or DEAL_ID to a term deposit view is given, so the link to DEPOSIT_VIEW is not confirmed.",
+   "HOLD_CURRENCY and BANK_CURRENCY: it is assumed that HOLD_AMOUNT is in HOLD_CURRENCY and the bank value in BANK_CURRENCY. Please confirm.",
+   "EXTERNAL_INTERNAL_FLAG probably says if the deposit is with this bank or with another bank. Not stated.",
+   "STATUS_CODE is Integer here while the join treats it like the other Decimal _CODE columns.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_ENTITY_LINKAGE_VIEW": {
+  "use_when": "Use this view to see what a collateral secures: the loan account or other entity it is linked to, the percent of the collateral given to it, the linked value, the collateral value, whether it is the primary collateral, and the start and end date of the link. One row for each collateral number and link id, so a collateral that secures three accounts has three rows. For the collateral as seen from the loan side use LINKED_COLLATERAL_DETAILS_VIEW. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "collateral linkage",
+   "collateral to loan link",
+   "collateral allocation",
+   "accounts secured by a collateral",
+   "collateral cover"
+  ],
+  "fields": {
+   "ACNT_POS_NUM": {
+    "description": "A number that points to the account position the collateral is linked to. It may be the internal id of the account, different from the loan account number in ACCOUNT_REFERENCE (from the name only)"
+   },
+   "ACNT_POS_TYP": {
+    "description": "The type of the account position in ACNT_POS_NUM, held as a number. The meaning of the numbers is not given (from the name only)"
+   },
+   "AVAILABLE_VALUE": {
+    "description": "The value of the collateral that is still available, probably the part not yet used by links to accounts. How it is worked out is not stated (from the name only)",
+    "synonyms": [
+     "available collateral value",
+     "free collateral value",
+     "unused collateral"
+    ]
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each link of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "ACCOUNT_REFERENCE": {
+    "synonyms": [
+     "loan account number",
+     "linked account"
+    ]
+   },
+   "PERCENT_ALLOCATION": {
+    "synonyms": [
+     "% allocation",
+     "allocation percent"
+    ]
+   },
+   "PRIMARY_FALG": {
+    "synonyms": [
+     "primary flag",
+     "primary or secondary collateral"
+    ]
+   },
+   "BORROWER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "borrower"
+    ]
+   },
+   "CURRENT_LINKED_VALUE": {
+    "synonyms": [
+     "linked amount",
+     "value linked now"
+    ]
+   },
+   "INITIAL_LINKED_VALUE": {
+    "synonyms": [
+     "original linked value"
+    ]
+   },
+   "ENTITY_TYPE_VAL": {
+    "synonyms": [
+     "linked entity type"
+    ]
+   },
+   "END_DATE": {
+    "synonyms": [
+     "link end date",
+     "delink date"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "COLLATERAL_VALUE and AVAILABLE_VALUE are values of the whole collateral, so they repeat on each link row. A sum over the links would count them more than once. Please confirm.",
+   "It is not stated how to find the links that are in force now: by END_DATE, by STATUS_VAL, or both.",
+   "ACNT_POS_NUM and ACNT_POS_TYP have no description and no join. They may be the way to join to account views; ACCOUNT_REFERENCE (Integer) has no join either.",
+   "ENTITY_TYPE says what kind of thing the collateral is linked to. When it is not a loan account, it is not known what ACCOUNT_REFERENCE holds.",
+   "PRIMARY_FALG is misspelled in the source and its values are not given.",
+   "BORROWER_NAME is marked as personal data; the borrower can also be a company. EXTERNAL_ORG_NAME is not marked.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_GUARANTEE_VIEW": {
+  "use_when": "Use this view for guarantees taken as collateral: guarantee number and type, issuer, issue date and validity, the guarantor with his identification, the notional, market and lendable values, the margin and the bank valuation. One row for each collateral number. This is a guarantee the bank RECEIVED as security, not a bank guarantee the bank issued for a customer. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "guarantee collateral",
+   "guarantee received",
+   "guarantor details",
+   "personal guarantee",
+   "corporate guarantee"
+  ],
+  "fields": {
+   "GUARANTEE_TYPE_VAL": {
+    "description": "The type of the guarantee, as a code value. It goes with GUARANTEE_TYPE_CODE; the text of the type comes from SYSTEM_CODES_VIEW.",
+    "synonyms": [
+     "guarantee type",
+     "kind of guarantee"
+    ]
+   },
+   "GUARANTEE_TYPE_CODE": {
+    "description": "The code list that GUARANTEE_TYPE_VAL belongs to. Use the two columns together to join SYSTEM_CODES_VIEW (CODE_ID, CODE_VAL) for the text of the guarantee type."
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "GUARANTOR_NAME": {
+    "pii": true,
+    "synonyms": [
+     "guarantor",
+     "name of guarantor"
+    ]
+   },
+   "IDENTIFICATION_REFERENCE": {
+    "pii": true,
+    "synonyms": [
+     "guarantor id number",
+     "identification number"
+    ]
+   },
+   "GUARANTOR_ID": {
+    "synonyms": [
+     "guarantor customer number"
+    ]
+   },
+   "GUARANTEE_VALID_UPTO": {
+    "synonyms": [
+     "guarantee expiry date",
+     "valid until"
+    ]
+   },
+   "GUARANTEE_DOCUMENT_ISSUED_DATE": {
+    "synonyms": [
+     "guarantee issue date"
+    ]
+   },
+   "GUARANTEE_ISSUER": {
+    "synonyms": [
+     "issuer of the guarantee",
+     "issuing bank"
+    ]
+   },
+   "LENDABLE_VALUE": {
+    "synonyms": [
+     "lendable amount"
+    ]
+   },
+   "GROSS_NOTIONAL_VALUE": {
+    "synonyms": [
+     "guarantee amount",
+     "notional value"
+    ]
+   },
+   "IN_FAVOUR_OF": {
+    "synonyms": [
+     "beneficiary of the guarantee"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key is COLLATERAL_NUMBER alone, so one collateral has one guarantee and one guarantor here. If a guarantee can have several guarantors (GUARANTOR_CONTRIBUTION_PERCENTAGE suggests it), the key may be incomplete.",
+   "GUARANTOR_ID is a number. It may be the customer number of the guarantor, but no join to a customer view is given.",
+   "LEGAL_STATUS is an Integer with no code pair and no join, so its meaning cannot be shown as text.",
+   "IDENTIFICATION_REFERENCE is marked as personal data. NATIONALITY is not marked; the list in the brief does not name it. GUARANTOR_NAME and IN_FAVOUR_OF can hold a company name.",
+   "Four value columns exist (GROSS_NOTIONAL_VALUE, MARKET_VALUE_OF_TOTAL_COLLATERAL, LENDABLE_VALUE, BANK_VALUATION) plus OVERRIDE_VALUE_OF_GUARANTOR. Which one is 'the value of the guarantee' must be decided. No currency column.",
+   "The labels of the two type columns say 'Guarant type'; the descriptions were empty in the source.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_INSURANCE_SECURITIES_VIEW": {
+  "use_when": "Use this view for insurance policies and government securities that are themselves the collateral: issuer, document number, units, surrender value, collateral value, bank valuation, premium, start and expiry dates. One row for each collateral number and insurance value id. Do not use it for the insurance that covers a collateral asset against damage or loss; that is CLTRL_INSURANCE_VIEW. For shares and bonds use CLTRL_SHARES_BONDS_VIEW.",
+  "synonyms": [
+   "insurance policy as collateral",
+   "life policy pledged",
+   "government securities collateral",
+   "surrender value of policy"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each policy or security of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "DATE_OF_BIRTH": {
+    "pii": true,
+    "synonyms": [
+     "date of birth of the insured"
+    ]
+   },
+   "DOC_NUMBER": {
+    "synonyms": [
+     "policy number",
+     "security document number"
+    ]
+   },
+   "ISSUER": {
+    "synonyms": [
+     "insurance company",
+     "issuer of the security"
+    ]
+   },
+   "SURRENDER_VALUE": {
+    "synonyms": [
+     "policy surrender value"
+    ]
+   },
+   "PREMIUM_AMT": {
+    "synonyms": [
+     "premium amount"
+    ]
+   },
+   "EXPIRY_DATE": {
+    "synonyms": [
+     "policy maturity date",
+     "policy expiry"
+    ]
+   },
+   "DOCUMENT_TYPE_VAL": {
+    "synonyms": [
+     "document type",
+     "policy or security"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "DATE_OF_BIRTH and MARITAL_STATUS are about a person, most likely the insured person, but the view has no name or customer number for that person.",
+   "INSURANCE_PERIOD is a number with no unit (months or years is not stated).",
+   "Three value columns: SURRENDER_VALUE, COLLATERAL_VALUE and BANK_VALUATION. Which one counts as cover is not stated. No currency column.",
+   "The key column CLTRL_INSRNC_VAL_ID is only an id. It is not known if it links to CLTRL_INSURANCE_VIEW.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_INSURANCE_VIEW": {
+  "use_when": "Use this view for the insurance cover taken on a collateral asset: policy number, insurance company, type of insurance and of cover, insured amount, premium and how often it is paid, cover start and end dates, and the name of the insured. One row for each collateral number and collateral insurance number, so a collateral can have several policies. When the policy itself is the collateral use CLTRL_INSURANCE_SECURITIES_VIEW. For insurance tied to a loan and not to a collateral use LOAN_INSURANCE_DETAILS_VIEW.",
+  "synonyms": [
+   "collateral insurance",
+   "insurance on security",
+   "insurance cover of collateral",
+   "insurance policy"
+  ],
+  "fields": {
+   "TYPE_OF_COVER_VAL": {
+    "description": "The type of cover of the policy, as a code value. It goes with TYPE_OF_COVER_CODE; the text comes from SYSTEM_CODES_VIEW.",
+    "synonyms": [
+     "type of cover",
+     "cover type"
+    ]
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each policy of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "NAME_OF_INSRED": {
+    "pii": true,
+    "synonyms": [
+     "name of insured",
+     "insured person",
+     "policy holder"
+    ]
+   },
+   "INSURNCE_POLICY_NUMBER": {
+    "synonyms": [
+     "insurance policy number",
+     "policy number"
+    ]
+   },
+   "INSURED_AMOUNT": {
+    "synonyms": [
+     "sum assured",
+     "sum insured",
+     "cover amount"
+    ]
+   },
+   "POLICY_PREMIUM_AMOUNT": {
+    "synonyms": [
+     "premium"
+    ]
+   },
+   "INSURANCE_COVER_END_DATE": {
+    "synonyms": [
+     "insurance expiry date",
+     "policy end date"
+    ]
+   },
+   "INSURANCE_COVER_START_DATE": {
+    "synonyms": [
+     "policy start date"
+    ]
+   },
+   "INSURANCE_COMPANY_NAME_VAL": {
+    "synonyms": [
+     "insurance company",
+     "insurer"
+    ]
+   },
+   "FREQUENCY_OF_PREMIUM_PAYMENT_VAL": {
+    "synonyms": [
+     "premium frequency"
+    ]
+   },
+   "TYPE_OF_INSURANCE_VAL": {
+    "synonyms": [
+     "type of insurance"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "Three code pairs look alike: TYPE_OF_INSURANCE, TYPE_OF_COVER and INSRNC_CVRGE (insurance coverage). The difference between them is not stated.",
+   "The insurance company is a code, not a name. The name comes from SYSTEM_CODES_VIEW.",
+   "COLLATERAL_TYPE_VAL / COLLATERAL_TYPE_CODE repeat the collateral type that is also in CLTRL_BASIC_DETAILS_VIEW.",
+   "To find policies that have run out, INSURANCE_COVER_END_DATE looks right, but STATUS_VAL may also matter. Not confirmed.",
+   "NAME_OF_INSRED and INSURNCE_POLICY_NUMBER are misspelled in the source. The insured can be a company.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_INVOICES_VIEW": {
+  "use_when": "Use this view for invoices or bills given as collateral: invoice number, document date, due date, bill period, amount, net amount, margin, liquidation amount and status. One row for each collateral number and collateral invoice number, so one collateral can hold many invoices. For stock statements use CLTRL_STOCK_VIEW. For the type and status of the collateral as a whole use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "invoice collateral",
+   "bills given as security",
+   "receivables collateral",
+   "invoice financing security"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each invoice of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "INVOICE_NUMBER_BILL_NO": {
+    "synonyms": [
+     "invoice number",
+     "bill number"
+    ]
+   },
+   "DOC_DATE": {
+    "synonyms": [
+     "invoice date",
+     "bill date"
+    ]
+   },
+   "DUE_DATE": {
+    "synonyms": [
+     "invoice due date"
+    ]
+   },
+   "AMOUNT": {
+    "synonyms": [
+     "invoice amount",
+     "bill amount"
+    ]
+   },
+   "NET_AMOUNT": {
+    "synonyms": [
+     "net invoice amount"
+    ]
+   },
+   "LIQUIDATION_AMOUNT": {
+    "synonyms": [
+     "amount liquidated",
+     "amount realised"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "COLLATERAL_INVC_NUMBER is the key of the row and INVOICE_NUMBER_BILL_NO is the number printed on the invoice. Other views call the key COLLATERAL_INVOICE_NUMBER; it is not confirmed that they are the same number.",
+   "INVOICE_DEDUCTION is text, not an amount. What it holds is not clear.",
+   "BILL_PERIOD is a number with no unit.",
+   "How NET_AMOUNT comes from AMOUNT (deduction, margin) is not stated. No currency column.",
+   "Two statuses (STATUS and BUSINESS_STATUS). Which one says that an invoice is paid or still open is not known.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_PRECIOUS_METALS_VIEW": {
+  "use_when": "Use this view for precious metals given as collateral, for example gold: item description, units, gross and net weight with the measuring unit, price for each unit, collateral value, margin and liquidation amount. One row for each collateral number and collateral invoice number, so each item of a collateral has its own row. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "gold collateral",
+   "precious metals",
+   "jewellery pledged",
+   "gold loan security",
+   "bullion"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each item of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "GROSS_WT": {
+    "synonyms": [
+     "gross weight"
+    ]
+   },
+   "NET_WT": {
+    "synonyms": [
+     "net weight"
+    ]
+   },
+   "PRICE_UNIT": {
+    "synonyms": [
+     "price per unit",
+     "rate per unit"
+    ]
+   },
+   "MEASURING_UNIT_VAL": {
+    "synonyms": [
+     "unit of weight",
+     "measuring unit"
+    ]
+   },
+   "ITEM_DESCRIPTION": {
+    "synonyms": [
+     "item",
+     "ornament description"
+    ]
+   },
+   "COLLATERAL_VALUE": {
+    "synonyms": [
+     "value of the metal"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key column is called COLLATERAL_INVOICE_NUMBER though the rows are metal items, not invoices. It seems to be only a line number.",
+   "The weights are in the unit of MEASURING_UNIT_VAL, a code. Weights of rows with different units must not be added.",
+   "No column says which metal it is or its purity; this may be inside ITEM_DESCRIPTION or PRICE_BASIS.",
+   "It is not stated if PRICE_UNIT is for one unit of weight or for one item (UNITS). No currency column.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_PROPETY_DETAILS_VIEW": {
+  "use_when": "Use this view for land and buildings given as collateral: owner and co-owner, property name, type and use, mortgage type, the address, area, deed number, registration id, purchase date, costs, gross, net and revalued value, and margin. One row for each collateral number. For project, plot and construction details use CLTRL_ADDITIONAL_DETAILS_VIEW, for the deed registration use CLTRL_DEED_REGISTRATION_DETAILS_VIEW, and for appraisals use CLTRL_APPRAISAL_DETAILS_VIEW. The view name is spelled PROPETY in the model.",
+  "synonyms": [
+   "property collateral",
+   "mortgaged property",
+   "real estate collateral",
+   "land and building",
+   "immovable property"
+  ],
+  "fields": {
+   "COLLATERAL_OWNER_SEQ": {
+    "description": "The sequence number of the owner of the collateral. It probably points to the owner row of CLTRL_OWNER_DETAILS_VIEW for the same collateral (from the name only)",
+    "synonyms": [
+     "owner sequence"
+    ]
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "OWNER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "property owner",
+     "owner of the collateral"
+    ]
+   },
+   "CO_OWNER": {
+    "pii": true,
+    "synonyms": [
+     "joint owner"
+    ]
+   },
+   "IDENTIFICATION_REFERENCE": {
+    "pii": true,
+    "synonyms": [
+     "owner id number"
+    ]
+   },
+   "HOUSE_NUMBER": {
+    "pii": true
+   },
+   "STREET_NAME": {
+    "pii": true,
+    "synonyms": [
+     "street"
+    ]
+   },
+   "MAIL_BOX": {
+    "pii": true,
+    "synonyms": [
+     "PO box"
+    ]
+   },
+   "BLOCK_NUMBER": {
+    "pii": true
+   },
+   "ZIP_CODE": {
+    "pii": true,
+    "synonyms": [
+     "postal code",
+     "pin code"
+    ]
+   },
+   "CITY": {
+    "synonyms": [
+     "city of the property"
+    ]
+   },
+   "CUSTOMER_REFERENCE": {
+    "synonyms": [
+     "customer number",
+     "CIF number"
+    ]
+   },
+   "SQUARE_METER_AREA": {
+    "synonyms": [
+     "area of the property",
+     "size in square meters"
+    ]
+   },
+   "PROPERTY_TYPE_VAL": {
+    "synonyms": [
+     "property type"
+    ]
+   },
+   "PROPERTY_USE_VAL": {
+    "synonyms": [
+     "use of the property",
+     "residential or commercial"
+    ]
+   },
+   "MORTGAGE_TYPE_VAL": {
+    "synonyms": [
+     "mortgage type",
+     "type of charge"
+    ]
+   },
+   "NET_VALUE": {
+    "synonyms": [
+     "net property value"
+    ]
+   },
+   "REVALUED_NET_AMOUNT": {
+    "synonyms": [
+     "revalued amount",
+     "value after revaluation"
+    ]
+   },
+   "DEED_NUMBER": {
+    "synonyms": [
+     "title deed number"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key is COLLATERAL_NUMBER alone, but the view has COLLATERAL_PROPERTY_NUMBER and COLLATERAL_OWNER_SEQ. If a collateral can have several properties or several owners, the view may give more than one row for a collateral. Please check.",
+   "No join to CLTRL_OWNER_DETAILS_VIEW is given, so the meaning of COLLATERAL_OWNER_SEQ is a guess. OWNER_NAME and IDENTIFICATION_REFERENCE here repeat what CLTRL_OWNER_DETAILS_VIEW holds.",
+   "The address parts (house number, street, block, mail box, zip code) are marked as personal data because the property can be a person's home. City, state, district and country are not marked. Please confirm.",
+   "ZIP_CODE is a postal code, not one side of a _CODE/_VAL pair.",
+   "AGREMENT_VALIDITY_PERIOD is a DateTime, so it is a date and not a length of time. TIME_AT_THIS_RESIDENCE and AGE_OF_PROPERTY have no unit.",
+   "Value columns: GROSS_VALUE, NET_VALUE, REVALUED_NET_AMOUNT, LAND_COST, DEED_COST. Which one is the collateral value of the property must be decided; CLTRL_VALUATION_DETAILS_VIEW has values too. No currency column.",
+   "DEED_NUMBER is a Decimal and IDENTIFICATION_REFERENCE is an Integer; leading zeros or letters would be lost.",
+   "LAST_APPROVAL_DATE: what is approved is not stated.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_SHARES_BONDS_VIEW": {
+  "use_when": "Use this view for shares, bonds and similar securities given as collateral: the description of the scrip, depository bank and account, units, face value and market value of one unit, total market value, margin and status. One row for each collateral number and share or bond id, so a collateral with five scrips has five rows. For insurance policies and government securities use CLTRL_INSURANCE_SECURITIES_VIEW. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "shares collateral",
+   "bonds collateral",
+   "pledged shares",
+   "securities pledged",
+   "mutual fund units pledged"
+  ],
+  "fields": {
+   "DESCRIPTION_SHARE_NAME_MUTUAL_NAME": {
+    "description": "The name of the share or of the mutual fund that is given as collateral, as free text (from the name only)",
+    "synonyms": [
+     "share name",
+     "mutual fund name",
+     "scrip name"
+    ]
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each share or bond line of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "ACCOUNT_NUMBER": {
+    "synonyms": [
+     "demat account number",
+     "depository account"
+    ]
+   },
+   "DEPOSITORY_BANK_NAME": {
+    "synonyms": [
+     "depository",
+     "custodian bank"
+    ]
+   },
+   "UNITS": {
+    "synonyms": [
+     "number of shares",
+     "quantity"
+    ]
+   },
+   "UNIT_MARKET_VALUE": {
+    "synonyms": [
+     "market price per share",
+     "share price"
+    ]
+   },
+   "UNIT_FACE_VALUE": {
+    "synonyms": [
+     "face value per share"
+    ]
+   },
+   "MARKET_VALUE": {
+    "synonyms": [
+     "market value of shares",
+     "portfolio value"
+    ]
+   },
+   "COLLATERAL_TO_VALUE": {
+    "synonyms": [
+     "collateral to value ratio"
+    ]
+   },
+   "DOCUMENT_TYPE_VAL": {
+    "synonyms": [
+     "share or bond",
+     "security type"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "SCRIPT_DESCRIPTION and DESCRIPTION_SHARE_NAME_MUTUAL_NAME both look like the name or description of the scrip. Which one is filled is not known.",
+   "It is assumed, not stated, that MARKET_VALUE is UNITS times UNIT_MARKET_VALUE.",
+   "There is no ISIN or other standard id of the security, and no currency column.",
+   "ACCOUNT_NUMBER is most likely the account at the depository where the securities are held, not a bank account of the customer. Please confirm.",
+   "MARGIN and COLLATERAL_TO_VALUE have no unit; they are probably percents.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_STOCK_VIEW": {
+  "use_when": "Use this view for stock and other current assets given as collateral, as declared in the stock statement of the borrower: date of the statement, type of current asset, description or bill number, days past, net amount, margin, liquidation amount and market value of the stock. One row for each collateral number, version and collateral invoice number, so each line of each version of a statement is a row. For single invoices given as collateral use CLTRL_INVOICES_VIEW. Stock here means goods, not shares; for shares use CLTRL_SHARES_BONDS_VIEW.",
+  "synonyms": [
+   "stock statement",
+   "inventory collateral",
+   "current assets collateral",
+   "stock and book debts",
+   "hypothecated stock"
+  ],
+  "fields": {
+   "CR_DR_FLAG": {
+    "description": "A flag that says if the line is a credit or a debit, held as a number. Which number means credit and which means debit is not given (from the name only)",
+    "synonyms": [
+     "credit debit flag"
+    ]
+   },
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each line and version of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "DATE": {
+    "synonyms": [
+     "stock statement date"
+    ]
+   },
+   "CAPTURE_DATE": {
+    "synonyms": [
+     "date of capture",
+     "date entered"
+    ]
+   },
+   "MARKET_VALUE_OF_STOCK": {
+    "synonyms": [
+     "stock value",
+     "value of inventory"
+    ]
+   },
+   "TYPE_VAL": {
+    "synonyms": [
+     "type of current asset",
+     "asset category"
+    ]
+   },
+   "DAYS_PAST": {
+    "synonyms": [
+     "age of the asset in days"
+    ]
+   },
+   "NET_AMOUNT": {
+    "synonyms": [
+     "net value of the line"
+    ]
+   },
+   "ASSETS_LIABILITY": {
+    "synonyms": [
+     "asset or liability"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The key has VERSION. Which version is the latest statement is not stated; adding all versions would count the same stock many times.",
+   "MARKET_VALUE_OF_STOCK may be a total of the whole statement that repeats on each line, while NET_AMOUNT is for the line. Please confirm before any sum.",
+   "ASSETS_LIABILITY (text) and CR_DR_FLAG (number) may say the same thing: a liability line is taken off the asset lines. The sign rule is not known.",
+   "The column DATE has a name that is a reserved word in SQL and may need quotes.",
+   "The key column COLLATERAL_INVOICE_NUMBER seems to be only the line number of the statement.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_SUB_REGISTRAR_VIEW": {
+  "use_when": "Use this view for the sub-registrar office where a property given as collateral was registered: document type, title or document number, name and pin code of the sub-registrar office, and registration date. One row for each collateral number and sub-registrar number. For the deed owner, registration value and lease dates use CLTRL_DEED_REGISTRATION_DETAILS_VIEW. For the property itself use CLTRL_PROPETY_DETAILS_VIEW.",
+  "synonyms": [
+   "sub-registrar details",
+   "registrar office of the property",
+   "title document registration",
+   "title deed number"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each sub-registrar record of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "TITLE_DOCUMENT_NUMBER": {
+    "synonyms": [
+     "title deed number",
+     "document number"
+    ]
+   },
+   "SUB_REGISTRAR": {
+    "synonyms": [
+     "sub-registrar office",
+     "registrar office"
+    ]
+   },
+   "PIN_CODE": {
+    "synonyms": [
+     "postal code of the office"
+    ]
+   },
+   "REGISTRATION_DATE": {
+    "synonyms": [
+     "date of registration"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "This view overlaps with CLTRL_DEED_REGISTRATION_DETAILS_VIEW (document type, registration date, office). When to use which is not stated; they may serve different countries or different document kinds.",
+   "PIN_CODE is the postal code of the office, not one side of a _CODE/_VAL pair and not personal data.",
+   "It is not known if TITLE_DOCUMENT_NUMBER is the same number as REGISTRATION_ID or DEED_NUMBER in the other property views.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_VALUATION_DETAILS_VIEW": {
+  "use_when": "Use this view for the valuation of a collateral: valuation amount and type, bank valuation and its date, market value date, margin, realizable, distress and government values, collateral to value ratio, and the appraiser with the appraisal value and status. One row for each collateral number, valuation number and collateral invoice number, so a collateral can have many valuation rows. CLTRL_APPRAISAL_DETAILS_VIEW holds appraisals with the next appraisal date and the legal advisor; see the note on which of the two to use. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.",
+  "synonyms": [
+   "collateral valuation",
+   "collateral value",
+   "value of security",
+   "bank valuation",
+   "market value of collateral"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. Here it repeats on each valuation row of the same collateral. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "VALUATION_AMOUNT": {
+    "synonyms": [
+     "valuation",
+     "valued amount"
+    ]
+   },
+   "BANK_VALUATION": {
+    "synonyms": [
+     "bank value",
+     "bank's own valuation"
+    ]
+   },
+   "MRKT_VAL_DATE": {
+    "synonyms": [
+     "market value date"
+    ]
+   },
+   "REALIZABLE_VALUE": {
+    "synonyms": [
+     "realisable value"
+    ]
+   },
+   "DISTRES_VALUATION": {
+    "synonyms": [
+     "distress sale value",
+     "forced sale value"
+    ]
+   },
+   "GOVT_VALUATION": {
+    "synonyms": [
+     "government value",
+     "guideline value"
+    ]
+   },
+   "COLLATERAL_TO_VALUE": {
+    "synonyms": [
+     "collateral to value ratio"
+    ]
+   },
+   "APPRSAL_VALUE": {
+    "synonyms": [
+     "appraisal value",
+     "appraised value"
+    ]
+   },
+   "DATE_OF_APPRSAL_VALUATION": {
+    "synonyms": [
+     "appraisal date",
+     "valuation date"
+    ]
+   },
+   "APPRAISER_NAME_VAL": {
+    "synonyms": [
+     "appraiser",
+     "valuer"
+    ]
+   },
+   "VALUATION_TYPE_VAL": {
+    "synonyms": [
+     "valuation type"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "This view and CLTRL_APPRAISAL_DETAILS_VIEW hold much of the same (appraiser, bank, government, distress, realizable values). Which one is the source for 'the value of a collateral' must be decided.",
+   "CLTRL_APRSL_ID may point to COLLATERAL_APRSL_NUMBER of CLTRL_APPRAISAL_DETAILS_VIEW, but no join is given.",
+   "The key has COLLATERAL_INVOICE_NUMBER, and the descriptions of MARKET_VALUE_OF_TOTAL_COLLATERAL and ADDRESS speak of invoices, while other descriptions speak of property. So the view seems to serve several collateral kinds, and it is not clear what the invoice number is for a property.",
+   "There is no flag for the latest valuation. To get the current value one must pick a row by date (BANK_VALUATION_DATE, MRKT_VAL_DATE or DATE_OF_APPRSAL_VALUATION); which date is right is not stated. A sum over all rows would count a collateral many times.",
+   "Two code pairs for a type: TYPE and VALUATION_TYPE. The difference is not stated.",
+   "ADDRESS is described as the place where the invoices are kept, so it is not marked as personal data. No currency column.",
+   "DISTRES_VALUATION and REALIZABLE_VALUE are spelled differently from DISTRESS_VALUATION and REALISABLE_VALUE in the appraisal view.",
+   "The _CODE and _VAL pairs have no text column in this view. The readable text comes only from SYSTEM_CODES_VIEW (join _CODE to CODE_ID and _VAL to CODE_VAL). Please confirm that _CODE is the code list and _VAL is the value in that list."
+  ]
+ },
+ "CLTRL_VEHICLE_MACHINERY_VIEW": {
+  "use_when": "Use this view for vehicles and machinery given as collateral: manufacturer, make, model, year of manufacture, engine and chassis number, registration number, date, city and country, invoice number and date, purchase cost, market value, safe lending margin and bank valuation. One row for each collateral number. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW, and for the owners use CLTRL_OWNER_DETAILS_VIEW.",
+  "synonyms": [
+   "vehicle collateral",
+   "machinery collateral",
+   "car pledged",
+   "equipment collateral",
+   "hypothecated vehicle"
+  ],
+  "fields": {
+   "EXTERNAL_COLLATERAL_NUMBER": {
+    "description": "The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER. (from the name only)",
+    "synonyms": [
+     "external collateral number",
+     "external collateral reference"
+    ]
+   },
+   "REGISTRATION_NUMBER": {
+    "synonyms": [
+     "vehicle registration number",
+     "plate number"
+    ]
+   },
+   "CHASSIS_NUMBER": {
+    "synonyms": [
+     "VIN",
+     "chassis no"
+    ]
+   },
+   "ENGINE_NO": {
+    "synonyms": [
+     "engine number"
+    ]
+   },
+   "TOTAL_PURCHASE_COST": {
+    "synonyms": [
+     "purchase price",
+     "cost of the vehicle"
+    ]
+   },
+   "MARKET_VALUE": {
+    "synonyms": [
+     "market value of the vehicle"
+    ]
+   },
+   "BANK_VALUATION": {
+    "synonyms": [
+     "bank value"
+    ]
+   },
+   "YEAR_OF_MANUFACTURE": {
+    "synonyms": [
+     "model year"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "REGISTRATION_NUMBER and REGISTRATION_ID both exist. REGISTRATION_NUMBER is the registration number of the vehicle; what REGISTRATION_ID holds is not stated.",
+   "The key is COLLATERAL_NUMBER alone, so one collateral is one vehicle or machine. A fleet under one collateral could not be held; please confirm.",
+   "No column tells a vehicle from a machine; the collateral type in CLTRL_BASIC_DETAILS_VIEW may do that.",
+   "Vehicle registration, chassis and engine numbers are not marked as personal data; the brief does not list them. Please decide.",
+   "SAFE_LENDING_MARGIN has no unit and the values have no currency column."
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+  "CASA_INTEREST_SUSPENSE_DETAILS_VIEW": {
+    "use_when": "Use this view for interest kept in suspense on a current or savings account: total, capitalized and accrued interest in suspense, credits received after the first interest posting, and the amount moved out of suspense, for a period from FROM_DATE to TO_DATE. The view has no primary key, so what one row is is not known. For the balance of the account use ACCOUNT_BALANCES_VIEW, and for interest calculated on an account use INTEREST_TRANSACTION_HISTORY_VIEW.",
+    "synonyms": [
+      "interest in suspense",
+      "CASA interest suspense",
+      "suspended interest",
+      "interest suspense details"
+    ],
+    "fields": {
+      "ACCOUNT_REF": {
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "TOTAL_INTEREST_IN_SUSPENSE": {
+        "synonyms": [
+          "interest in suspense",
+          "suspended interest"
+        ]
+      },
+      "ACCRUED_INTEREST_IN_SUSPENSE": {
+        "synonyms": [
+          "uncapitalized interest in suspense"
+        ]
+      },
+      "NET_CAPITALISED_INTEREST_IN_SUSPENSE": {
+        "synonyms": [
+          "net capitalized interest in suspense"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "No primary key and no join are given. The row looks like one account (ACNT_POS_ID, ACNT_POS_TYPE, ACCOUNT_SUB_ID) for one period (FROM_DATE, TO_DATE), but this is not confirmed.",
+      "The descriptions of ACNT_POS_ID and ACNT_POS_TYPE speak of ACNT_POS_TYPE_VAL, a column this view does not have. The join to ACCOUNT_VIEW is not listed.",
+      "INTEREST_CAPITALIZED_TILL_DATE is a date by its type, but its text reads like an amount. Please confirm that it is the date up to which interest was capitalized.",
+      "CREDIT_OUTSTANDING is described only as 'Credit Outstanding'. It is not clear how it differs from TOTAL_CREDIT_RECEIVED."
+    ]
+  }
+}

@@ -1588,12 +1588,22 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name when payment is external
     datatype: String
+    ai_context:
+      synonyms:
+      - beneficiary name
+      - payee
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DEBIT_CREDIT_FALG
     expression:
       sql: DEBIT_CREDIT_FALG
     label: Debit or Credit Flag
     description: Debit or Credit Flag (1 being credit 2 being debit)
     datatype: Integer
+    ai_context:
+      synonyms:
+      - debit credit flag
   - name: DISB_COMPONENT_TYPE_CODE
     expression:
       sql: DISB_COMPONENT_TYPE_CODE
@@ -1630,6 +1640,10 @@ datasets:
     label: Loan Account number
     description: Loan Account Number from which disbursement happened
     datatype: String
+    ai_context:
+      synonyms:
+      - loan account number
+      - loan number
   - name: MODE_OF_PAYMENT_CODE
     expression:
       sql: MODE_OF_PAYMENT_CODE
@@ -1642,10 +1656,14 @@ datasets:
     label: Mode of Payment Value
     description: Mode of Payment is applicable only for credit leg of transaction
     datatype: Integer
+    ai_context:
+      synonyms:
+      - payment mode
   - name: PRODUCT_NAME
     expression:
       sql: PRODUCT_NAME
     datatype: String
+    description: Name of the loan product of the loan account. (from the name only)
   - name: SUB_ACCOUNT_ID
     expression:
       sql: SUB_ACCOUNT_ID
@@ -1658,6 +1676,10 @@ datasets:
     label: Transaction Amount
     description: Transaction Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - disbursed amount
+      - disbursement amount
   - name: TRANSACTION_CURRENCY
     expression:
       sql: TRANSACTION_CURRENCY
@@ -1670,6 +1692,9 @@ datasets:
     label: Transaction Date
     description: Transaction Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - disbursement date
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
@@ -1700,6 +1725,20 @@ datasets:
     label: Reversal Indicator
     description: Reversal Indicator 1 means Yes, 2 means No
     datatype: String
+    ai_context:
+      synonyms:
+      - reversed
+  description: 'Use this view for the legs of a loan disbursement: for each disbursement instruction,
+    the debit or credit leg, component type, amount, currency, mode of payment and the beneficiary account
+    and bank. One row for each transaction (TXN_POS_ID with TXN_POS_TYP) and disbursement instruction
+    sequence number. For the disbursement transaction as a whole use LOAN_DISBURSEMENT_LIST_VIEW, and
+    for planned disbursements use LOAN_DISBURSEMENT_SCHEDULE_VIEW.'
+  ai_context:
+    synonyms:
+    - loan disbursement details
+    - disbursement legs
+    - disbursement breakup
+    - loan payout details
 - name: LOAN_DISBURSEMENT_LIST_VIEW
   source: edl.loan_disbursement_list_view
   primary_key:
@@ -4264,122 +4303,197 @@ datasets:
     expression:
       sql: LOAN_REF
     datatype: String
+    description: Loan account number on which the prepayment was made.
+    ai_context:
+      synonyms:
+      - loan account number
+      - loan number
   - name: SEQUENCE_ID
     expression:
       sql: SEQUENCE_ID
     datatype: Integer
+    description: Running number of the prepayment. It most likely counts the prepayments of one loan.
+      (from the name only)
   - name: EFFECTIVE_DATE
     expression:
       sql: EFFECTIVE_DATE
     datatype: DateTime
+    description: Date from which the prepayment takes effect. (from the name only)
+    ai_context:
+      synonyms:
+      - prepayment date
   - name: AMOUNT
     expression:
       sql: AMOUNT
     datatype: Decimal
+    description: Amount of the prepayment, in TRANSACTION_CURRENCY. (from the name only)
+    ai_context:
+      synonyms:
+      - prepayment amount
+      - prepaid amount
   - name: TRANSACTION_TYPE_VAL
     expression:
       sql: TRANSACTION_TYPE_VAL
     datatype: Integer
+    description: Code value of the type of the prepayment transaction. Join it with TRANSACTION_TYPE_CODE
+      to SYSTEM_CODES_VIEW for the text.
   - name: TRANSACTION_TYPE_CODE
     expression:
       sql: TRANSACTION_TYPE_CODE
     datatype: Integer
+    description: Id of the code list for TRANSACTION_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: Code value of the status of the prepayment record. Join it with STATUS_CODE to SYSTEM_CODES_VIEW
+      for the text.
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Integer
+    description: Id of the code list for STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: BUSINESS_STATUS_VAL
     expression:
       sql: BUSINESS_STATUS_VAL
     datatype: Integer
+    description: Code value of the business status of the prepayment. Join it with BUSINESS_STATUS_CODE
+      to SYSTEM_CODES_VIEW for the text.
   - name: BUSINESS_STATUS_CODE
     expression:
       sql: BUSINESS_STATUS_CODE
     datatype: Integer
+    description: Id of the code list for BUSINESS_STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: EXTRA_AMORTIZATION
     expression:
       sql: EXTRA_AMORTIZATION
     datatype: Decimal
+    description: Amount of extra amortization, that is principal paid on top of the schedule. (from the
+      name only)
   - name: REGENERATION_OPTION_VAL
     expression:
       sql: REGENERATION_OPTION_VAL
     datatype: Integer
+    description: Code value of the option chosen for rebuilding the repayment schedule after the prepayment.
+      Join it with REGENERATION_OPTION_CODE to SYSTEM_CODES_VIEW for the text.
   - name: REGENERATION_OPTION_CODE
     expression:
       sql: REGENERATION_OPTION_CODE
     datatype: Integer
+    description: Id of the code list for REGENERATION_OPTION_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: PAYMENT_APPROPRIATION_VAL
     expression:
       sql: PAYMENT_APPROPRIATION_VAL
     datatype: Integer
+    description: Code value of how the prepaid money is applied to the loan. Join it with PAYMENT_APPROPRIATION_CODE
+      to SYSTEM_CODES_VIEW for the text.
   - name: PAYMENT_APPROPRIATION_CODE
     expression:
       sql: PAYMENT_APPROPRIATION_CODE
     datatype: Integer
+    description: Id of the code list for PAYMENT_APPROPRIATION_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: OUTSTANDING_LOAN_BALANCE
     expression:
       sql: OUTSTANDING_LOAN_BALANCE
     datatype: Decimal
+    description: Outstanding balance of the loan. It is not stated if this is before or after the prepayment.
+      (from the name only)
   - name: REMAINING_PRINCIPAL
     expression:
       sql: REMAINING_PRINCIPAL
     datatype: Decimal
+    description: Principal that remains to be paid. It is not stated if this is before or after the prepayment.
+      (from the name only)
   - name: LOAN_TENOR
     expression:
       sql: LOAN_TENOR
     datatype: Integer
+    description: Tenor of the loan as a number. The unit is not given. (from the name only)
   - name: NEXT_REPAY_DAY
     expression:
       sql: NEXT_REPAY_DAY
     datatype: DateTime
+    description: Date of the next repayment. (from the name only)
+    ai_context:
+      synonyms:
+      - next installment date
   - name: INSTALLEMNT_AMOUNT
     expression:
       sql: INSTALLEMNT_AMOUNT
     datatype: Decimal
+    description: Installment amount of the loan. The column name has a spelling error. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - installment amount
+      - EMI
   - name: TRANSACTION_CURRENCY
     expression:
       sql: TRANSACTION_CURRENCY
     datatype: String
+    description: Currency of the prepayment transaction.
   - name: SETTLEMENT_ACCOUNT
     expression:
       sql: SETTLEMENT_ACCOUNT
     datatype: String
+    description: Number of the account from which the prepayment is paid. (from the name only)
   - name: EXTERNAL_FLAG
     expression:
       sql: EXTERNAL_FLAG
     datatype: String
+    description: Flag that most likely says if the settlement is external, that is from outside the bank.
+      (from the name only)
   - name: LOAN_POS_ID
     expression:
       sql: LOAN_POS_ID
     datatype: Integer
+    description: Internal position number of the loan. Used with LOAN_POS_TYP_VAL.
   - name: LOAN_POS_TYP_VAL
     expression:
       sql: LOAN_POS_TYP_VAL
     datatype: Integer
+    description: Internal position type of the loan, as a code value. Join it with LOAN_POS_TYP_CODE to
+      SYSTEM_CODES_VIEW for the text.
   - name: LOAN_POS_TYP_CODE
     expression:
       sql: LOAN_POS_TYP_CODE
     datatype: Integer
+    description: Id of the code list for LOAN_POS_TYP_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: REMARKS
     expression:
       sql: REMARKS
     datatype: String
+    description: Free text remarks on the prepayment.
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
     datatype: String
+    description: Reference of the prepayment transaction. (from the name only)
   - name: CHEQUE_REFERENCE
     expression:
       sql: CHEQUE_REFERENCE
     datatype: String
+    description: Reference number of the cheque, when the prepayment was paid by cheque. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - cheque number
   - name: CHEQUE_DATE
     expression:
       sql: CHEQUE_DATE
     datatype: DateTime
+    description: Date of the cheque, when the prepayment was paid by cheque. (from the name only)
+  description: 'Use this view for prepayments on a loan, that is money paid before it is due: effective
+    date, amount, transaction type, status, how the payment is applied, how the schedule is rebuilt, and
+    the balance, tenor and installment that go with it. The view has no primary key, so what one row is
+    is not known; LOAN_REF with SEQUENCE_ID looks like one prepayment. For normal repayments use REPAYMENT_MASTER_VIEW,
+    and for full early closure of a loan use LOAN_EARLY_SETTLEMENT_VIEW.'
+  ai_context:
+    synonyms:
+    - loan prepayment
+    - part prepayment
+    - advance payment on loan
+    - extra payment on loan
 - name: LOAN_PRE_NOTICE_VIEW
   source: edl.loan_pre_notice_view
   primary_key:
@@ -7015,6 +7129,9 @@ datasets:
     label: New limit amount
     description: New limit amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - new limit
   - name: LN_ROLLOVR_MODE_VAL
     expression:
       sql: LN_ROLLOVR_MODE_VAL
@@ -7033,6 +7150,9 @@ datasets:
     label: Account Number
     description: Account Number
     datatype: String
+    ai_context:
+      synonyms:
+      - loan account number
   - name: POS_NUM
     expression:
       sql: POS_NUM
@@ -7051,6 +7171,9 @@ datasets:
     label: Rollover Type value
     description: Rollover Type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - rollover type
   - name: ROLLOVER_TYPE_CODE
     expression:
       sql: ROLLOVER_TYPE_CODE
@@ -7087,6 +7210,9 @@ datasets:
     label: Execution Date
     description: Execution Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - rollover date
   - name: TXN_DETAILS
     expression:
       sql: TXN_DETAILS
@@ -7123,6 +7249,10 @@ datasets:
     label: Old Limit Amount
     description: Old Limit Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - old limit
+      - previous limit
   - name: LOAN_EVENT_ID
     expression:
       sql: LOAN_EVENT_ID
@@ -7219,6 +7349,12 @@ datasets:
     label: authorized by
     description: authorized by
     datatype: String
+    ai_context:
+      synonyms:
+      - approved by
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REINSTATE_INTEREST_FLAG
     expression:
       sql: REINSTATE_INTEREST_FLAG
@@ -7231,6 +7367,9 @@ datasets:
     label: fees amount
     description: fees amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - rollover fee
   - name: FEE_PAYMENT_MODE_VAL
     expression:
       sql: FEE_PAYMENT_MODE_VAL
@@ -7285,6 +7424,9 @@ datasets:
     label: Top Up amount
     description: Top Up amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - top-up amount
   - name: REM_TERM_VAL
     expression:
       sql: REM_TERM_VAL
@@ -7315,6 +7457,9 @@ datasets:
     label: Top Up sanctioned by
     description: Top Up sanctioned by
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TOP_UP_SNCTD_DATE
     expression:
       sql: TOP_UP_SNCTD_DATE
@@ -7333,6 +7478,9 @@ datasets:
     label: Created By
     description: Created By
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LN_ROLLOVER_OPTION_VAL
     expression:
       sql: LN_ROLLOVER_OPTION_VAL
@@ -7417,6 +7565,18 @@ datasets:
     label: Disbursement account number
     description: Disbursement account number
     datatype: String
+  description: 'Use this view for rollover, renewal and top-up instructions on a loan or limit account:
+    rollover type, mode and option, setup, value and execution dates, old and new limit amount, old and
+    new expiry date, top-up amount, fees and sanction details. The view has no primary key, so what one
+    row is is not known; INSTRUCTION_ID looks like one instruction. For the rollover rules of the product
+    use LOAN_ROLLOVER_PARAMETERS_VIEW, and for the loan itself use LOAN_ACCOUNT_VIEW.'
+  ai_context:
+    synonyms:
+    - loan rollover
+    - rollover instruction
+    - loan renewal
+    - loan top-up
+    - limit rollover
 description: Loan accounts, schedules, disbursements, repayments, NPA
 relationships:
 - name: application_details_view__loan_account_view

@@ -1,0 +1,737 @@
+{
+  "IBG_AMEND_VIEW": {
+    "use_when": "Use this view for the amendments of an incoming bank guarantee: amendment number and date, revised expiry date, revised amount, and the revised applicant bank, advising bank and issuer. One row for each guarantee (IBG_POS_ID) and amendment event (EVENT_LEG_ID). It is not for the guarantee as it stands (use IBG_DETAILS_VIEW), and not for amendments of guarantees issued by the bank (use BG_AMEND_DETAILS_VIEW).",
+    "synonyms": [
+      "incoming guarantee amendment",
+      "IBG amendment",
+      "inward bank guarantee amendment",
+      "amendment of received guarantee"
+    ],
+    "fields": {
+      "IBG_POS_ID": {
+        "description": "Internal number of the incoming bank guarantee that is amended. It links the row to IBG_DETAILS_VIEW.",
+        "synonyms": [
+          "guarantee internal id"
+        ]
+      },
+      "EVENT_LEG_ID": {
+        "description": "Internal number of the amendment event. With IBG_POS_ID it identifies one amendment of one guarantee. (from the name only)"
+      },
+      "IBG_PRODUCT_ID": {
+        "description": "Number of the product under which the guarantee is booked. (from the name only)"
+      },
+      "IBG_NOTES": {
+        "description": "Free text notes entered for the amendment. (from the name only)"
+      },
+      "REVISED_EXPIRY_DATE": {
+        "description": "The expiry date of the guarantee after this amendment.",
+        "synonyms": [
+          "new expiry date"
+        ]
+      },
+      "REVISED_EXPIRY_CONDITION": {
+        "description": "Text of the expiry condition after this amendment. (from the name only)"
+      },
+      "REVISED_APPLICABLE_RULE": {
+        "description": "Code value of the rule set that applies to the guarantee after this amendment. TF_APPLICABLE_RULE_CODE looks like its code list. (from the name only)"
+      },
+      "TF_APPLICABLE_RULE_CODE": {
+        "description": "Looks like the id of the code list for REVISED_APPLICABLE_RULE, to be used with SYSTEM_CODES_VIEW. No join is defined for it. (from the name only)"
+      },
+      "SENDER_TO_RECEIVER_INFO_OPTION": {
+        "description": "Code value of the option chosen for the sender to receiver information. TF_SENDER_RECEIVER_CODE looks like its code list. (from the name only)"
+      },
+      "TF_SENDER_RECEIVER_CODE": {
+        "description": "Looks like the id of the code list for SENDER_TO_RECEIVER_INFO_OPTION. No join is defined for it. (from the name only)"
+      },
+      "SENDER_TO_RECEIVER_INFORMATION2": {
+        "description": "Text of the sender to receiver information of the amendment message. (from the name only)"
+      },
+      "REVISED_GUARANTEE_AMOUNT_LCY": {
+        "description": "The guarantee amount after this amendment, in the local currency of the bank.",
+        "synonyms": [
+          "new guarantee amount in local currency"
+        ]
+      },
+      "REVISED_APPLICANT_BANK_TYPE": {
+        "description": "Code value that says how the applicant bank is given after the amendment. SETTLEMENT_TYPE_CODE stands next to it and may be its code list. (from the name only)"
+      },
+      "SETTLEMENT_TYPE_CODE": {
+        "description": "A code list id. It stands next to REVISED_APPLICANT_BANK_TYPE and may belong to it, but the name speaks of settlement type. (from the name only)"
+      },
+      "REVISED_APPLICANT_BANK_ID": {
+        "description": "Identifier of the applicant bank after this amendment. (from the name only)"
+      },
+      "REVISED_ADVISING_BANK_ADDRESS_TYPE": {
+        "description": "Code value that says how the advising bank is given after the amendment. (from the name only)"
+      },
+      "REVISED_ADVISING_BANK_ID": {
+        "description": "Identifier of the advising bank after this amendment. (from the name only)"
+      },
+      "REVISED_APPLICANT_BANK_ADDRESS": {
+        "description": "Address of the applicant bank after this amendment. (from the name only)"
+      },
+      "REVISED_APPLICANT_BANK_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the applicant bank after this amendment. (from the name only)"
+      },
+      "REVISED_APPLICANT_BANK_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the applicant bank after this amendment. (from the name only)"
+      },
+      "REVISED_ADVISING_BANK_NAME": {
+        "description": "Name of the advising bank after this amendment. (from the name only)"
+      },
+      "CNTR_BANK_NAME": {
+        "description": "Name of a bank; CNTR may mean counter bank. Which bank it is, is not known. (from the name only)"
+      },
+      "SDR_RCVR_INFO": {
+        "description": "Sender to receiver information text. (from the name only)"
+      },
+      "ADVISING_BANK_ADDRESS": {
+        "description": "Address of the advising bank. (from the name only)"
+      },
+      "ADVISING_BANK_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the advising bank. (from the name only)"
+      },
+      "ADVISING_BANK_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the advising bank. (from the name only)"
+      },
+      "ADVISING_THROUGH_BANK_ID": {
+        "description": "Identifier of the bank through which the guarantee is advised. (from the name only)"
+      },
+      "REVISED_EXPIRY_TYPE": {
+        "description": "Code value of the expiry type after this amendment. BG_EXPIRY_TYPE_CODE looks like its code list. (from the name only)"
+      },
+      "BG_EXPIRY_TYPE_CODE": {
+        "description": "Looks like the id of the code list for REVISED_EXPIRY_TYPE. No join is defined for it. (from the name only)"
+      },
+      "IBG_TYPE_CODE": {
+        "description": "Code of the type of the incoming guarantee. (from the name only)"
+      },
+      "IBG_START_DATTE": {
+        "description": "Start date of the guarantee. The column name has a spelling error (DATTE). (from the name only)"
+      },
+      "FRTHR_IDENTFCTN_23X": {
+        "description": "Code value of the file identification, SWIFT field 23X. BG_IDENTIFCATION_CODE looks like its code list. (from the name only)"
+      },
+      "BG_IDENTIFCATION_CODE": {
+        "description": "Looks like the id of the code list for FRTHR_IDENTFCTN_23X. No join is defined for it. (from the name only)"
+      },
+      "FRTHR_IDENTFCTN_1_23X": {
+        "description": "Text part of the file identification, SWIFT field 23X. (from the name only)"
+      },
+      "COMMUNICATION_MODE": {
+        "description": "Code value of the way the amendment is communicated. (from the name only)"
+      },
+      "IBG_PURPOSE": {
+        "description": "Text that says what the guarantee is for. (from the name only)"
+      },
+      "IBG_DTLS_SPCL_CONDITION": {
+        "description": "Text of the special conditions of the guarantee. (from the name only)"
+      },
+      "CRTN_DT": {
+        "description": "Date the record was created. (from the name only)"
+      },
+      "COUNTER_PARTY_NAME": {
+        "description": "Name of the counter party of the guarantee. Whether this is the beneficiary is not stated. (from the name only)",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE3": {
+        "description": "Line 3 of the address of the counter party.",
+        "pii": true
+      },
+      "CHARGE_ACCOUNT_NUMBER": {
+        "description": "Number of the account from which the charges are taken. (from the name only)"
+      },
+      "COUNTER_PARTY_ADDRESS_LINE4": {
+        "description": "Line 4 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE5": {
+        "description": "Line 5 of the address of the counter party.",
+        "pii": true
+      },
+      "PHONE_NUMBER": {
+        "description": "A phone number. It stands between the counter party columns, so it is likely the phone of the counter party. (from the name only)",
+        "pii": true
+      },
+      "COUNTER_PARTY_TYPE": {
+        "description": "Code value of the type of the counter party. (from the name only)"
+      },
+      "COUNTER_PARTY_EMAIL_ID": {
+        "description": "E-mail address of the counter party.",
+        "pii": true
+      },
+      "RULE_APLCBL": {
+        "description": "Code value of the applicable rule. TF_RULE_APPLICABLE_CODE looks like its code list. How it differs from REVISED_APPLICABLE_RULE is not known. (from the name only)"
+      },
+      "TF_RULE_APPLICABLE_CODE": {
+        "description": "Looks like the id of the code list for RULE_APLCBL. No join is defined for it. (from the name only)"
+      },
+      "STATUS": {
+        "description": "Code value of the status of the amendment. The meanings of the values are not known. (from the name only)"
+      },
+      "AMND_DT": {
+        "description": "Date of the amendment.",
+        "synonyms": [
+          "amendment date"
+        ]
+      },
+      "AMEND_NUMBER": {
+        "description": "Running number of the amendment of the guarantee. (from the name only)",
+        "synonyms": [
+          "amendment number"
+        ]
+      },
+      "WTHN_BANK": {
+        "description": "Flag or code that says if the other party is within our bank. TF_INTERNAL_EXTERNAL_BANK_CODE looks like its code list. (from the name only)"
+      },
+      "TF_INTERNAL_EXTERNAL_BANK_CODE": {
+        "description": "Looks like the id of the code list for WTHN_BANK (internal or external bank). No join is defined for it. (from the name only)"
+      },
+      "COUNTRY_CODE": {
+        "description": "A country code. The view does not say whose country it is. (from the name only)"
+      },
+      "STATE_CODE": {
+        "description": "A state code. The view does not say whose state it is. (from the name only)"
+      },
+      "IBG_REFERENCE_EXTERNAL": {
+        "description": "The guarantee reference number that is shown outside the system, for example to the customer or the other bank. (from the name only)",
+        "synonyms": [
+          "guarantee reference",
+          "IBG reference"
+        ]
+      },
+      "INCOMING_BG_MODE": {
+        "description": "Code value of the mode in which the incoming guarantee was received. (from the name only)"
+      },
+      "EXCHANGE_RATE": {
+        "description": "Exchange rate, most likely between the guarantee currency and the local currency. (from the name only)"
+      },
+      "APPLICANT_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_NAME": {
+        "description": "Name of the applicant of the guarantee.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE3": {
+        "description": "Line 3 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE4": {
+        "description": "Line 4 of the address of the applicant.",
+        "pii": true
+      },
+      "PRPS_OF_MSG_22A": {
+        "description": "Code value of the purpose of the message, SWIFT field 22A. BG_AMEND_PURPOSE_CODE looks like its code list. (from the name only)"
+      },
+      "BG_AMEND_PURPOSE_CODE": {
+        "description": "Looks like the id of the code list for PRPS_OF_MSG_22A. No join is defined for it. (from the name only)"
+      },
+      "APPLICANT_ADDRESS_LINE5": {
+        "description": "Line 5 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_PHONE_NUMBER": {
+        "description": "Phone number of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_COUNTRY": {
+        "description": "Country of the applicant."
+      },
+      "APPLICANT_CITY": {
+        "description": "City of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_EMAIL_ID": {
+        "description": "E-mail address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_STATE": {
+        "description": "State of the applicant."
+      },
+      "APPLICANT_POST_CODE": {
+        "description": "Post code of the applicant.",
+        "pii": true
+      },
+      "REVISED_ISSUER_NAME": {
+        "description": "Name of the issuer of the guarantee after this amendment. (from the name only)"
+      },
+      "VALID_TYPE": {
+        "description": "Code value of the validity type of the guarantee. (from the name only)"
+      },
+      "IBG_AMOUNT": {
+        "description": "Amount of the guarantee. It is not clear if this is the amount before the amendment or after it. (from the name only)",
+        "synonyms": [
+          "guarantee amount"
+        ]
+      },
+      "IBG_AMOUNT_LCY": {
+        "description": "Amount of the guarantee in the local currency of the bank. The type is text, not a number. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "No column of this view has a description in the input. All text here comes from the column names and must be checked.",
+      "IBG is read as incoming (inward) bank guarantee because of the column INCOMING_BG_MODE. Please confirm.",
+      "Columns such as TF_APPLICABLE_RULE_CODE, BG_EXPIRY_TYPE_CODE and BG_AMEND_PURPOSE_CODE look like code list ids for the column before them, but the view has no join to SYSTEM_CODES_VIEW. SETTLEMENT_TYPE_CODE stands after REVISED_APPLICANT_BANK_TYPE and the two names do not match.",
+      "REVISED_APPLICABLE_RULE and RULE_APLCBL look the same; so do SENDER_TO_RECEIVER_INFORMATION2 and SDR_RCVR_INFO. One of each pair may be the old value and one the new value.",
+      "IBG_AMOUNT_LCY has type String here and Decimal in IBG_DETAILS_VIEW. It is not clear if IBG_AMOUNT is the amount before or after the amendment; there is REVISED_GUARANTEE_AMOUNT_LCY but no revised amount in the guarantee currency.",
+      "There is no currency column. COUNTRY_CODE, STATE_CODE and PHONE_NUMBER do not say whose they are.",
+      "IBG_START_DATTE is misspelled in the source."
+    ]
+  },
+  "IBG_DETAILS_VIEW": {
+    "use_when": "Use this view for an incoming bank guarantee, that is a guarantee the bank has received from another bank: reference, status, type, amount, start and expiry dates, applicant, counter party, applicant bank, advising bank and issuer. One row for each guarantee (IBG_POS_ID). It is not for the changes made to the guarantee later (use IBG_AMEND_VIEW), and not for guarantees issued by the bank (use BG_DETAILS_VIEW).",
+    "synonyms": [
+      "incoming bank guarantee",
+      "IBG",
+      "inward bank guarantee",
+      "guarantee received",
+      "incoming guarantee details"
+    ],
+    "fields": {
+      "IBG_POS_ID": {
+        "description": "Internal number of the incoming bank guarantee. It is the key of this view.",
+        "synonyms": [
+          "guarantee internal id"
+        ]
+      },
+      "IBG_REFERRANCE_EXTERNAL": {
+        "description": "A reference number of the guarantee for use outside the system. The name is a misspelling of the same words as IBG_REFERENCE_EXTERNAL and the difference between the two is not known. (from the name only)"
+      },
+      "IBG_STATUS": {
+        "description": "Code value of the status of the guarantee. The meanings of the values are not known. (from the name only)",
+        "synonyms": [
+          "guarantee status"
+        ]
+      },
+      "INCOMING_BG_MODE": {
+        "description": "Code value of the mode in which the incoming guarantee was received. INCOMING_BG_MODE_CODE looks like its code list. (from the name only)"
+      },
+      "INCOMING_BG_MODE_CODE": {
+        "description": "Looks like the id of the code list for INCOMING_BG_MODE, to be used with SYSTEM_CODES_VIEW. No join is defined for it. (from the name only)"
+      },
+      "IBG_REFERENCE_EXTERNAL": {
+        "description": "The guarantee reference number that is shown outside the system, for example to the customer or the other bank. (from the name only)",
+        "synonyms": [
+          "guarantee reference",
+          "IBG reference"
+        ]
+      },
+      "IBG_PRODUCT_ID": {
+        "description": "Number of the product under which the guarantee is booked. (from the name only)"
+      },
+      "IBG_TYPE_CODE": {
+        "description": "Code of the type of the incoming guarantee. (from the name only)",
+        "synonyms": [
+          "guarantee type"
+        ]
+      },
+      "FORM_OF_UNDERTAKING": {
+        "description": "Code value of the form of the undertaking. BG_FORM_CODE looks like its code list. (from the name only)"
+      },
+      "BG_FORM_CODE": {
+        "description": "Looks like the id of the code list for FORM_OF_UNDERTAKING. No join is defined for it. (from the name only)"
+      },
+      "IBG_AMOUNT": {
+        "description": "Amount of the guarantee. The view has no currency column, so the currency is not known here.",
+        "synonyms": [
+          "guarantee amount"
+        ]
+      },
+      "VALIDITY_TYPE": {
+        "description": "Code value of the validity type of the guarantee. TF_VALIDITY_TYPE_CODE looks like its code list. (from the name only)"
+      },
+      "TF_VALIDITY_TYPE_CODE": {
+        "description": "Looks like the id of the code list for VALIDITY_TYPE. No join is defined for it. (from the name only)"
+      },
+      "START_DATE": {
+        "description": "Date from which the guarantee is valid. (from the name only)"
+      },
+      "EXPIRY_DT": {
+        "description": "Date on which the guarantee expires.",
+        "synonyms": [
+          "expiry date"
+        ]
+      },
+      "CREATION_DATE": {
+        "description": "Date the guarantee record was created. (from the name only)"
+      },
+      "APPLICABLE_RULE": {
+        "description": "Code value of the rule set that applies to the guarantee. TF_APPLICABLE_RULE_CODE looks like its code list. (from the name only)"
+      },
+      "TF_APPLICABLE_RULE_CODE": {
+        "description": "Looks like the id of the code list for APPLICABLE_RULE. No join is defined for it. (from the name only)"
+      },
+      "SENDER_TO_RECEIVER_INFORATION_OPTION": {
+        "description": "Code value of the option chosen for the sender to receiver information. TF_SENDER_RECEIVER_CODE looks like its code list. (from the name only)"
+      },
+      "TF_SENDER_RECEIVER_CODE": {
+        "description": "Looks like the id of the code list for SENDER_TO_RECEIVER_INFORATION_OPTION. No join is defined for it. (from the name only)"
+      },
+      "SENDER_TO_RECEIVER_INFORATION": {
+        "description": "Text of the sender to receiver information. (from the name only)"
+      },
+      "NOTES": {
+        "description": "Free text notes on the guarantee. (from the name only)"
+      },
+      "IBG_AMOUNT_LCY": {
+        "description": "Amount of the guarantee in the local currency of the bank.",
+        "synonyms": [
+          "guarantee amount in local currency"
+        ]
+      },
+      "EXCHANGE_RATE": {
+        "description": "Exchange rate, most likely between the guarantee currency and the local currency. (from the name only)"
+      },
+      "FILE_IDENTIFICATION": {
+        "description": "Code value of the file identification of the guarantee message. BG_IDENTIFCATION_CODE looks like its code list. (from the name only)"
+      },
+      "BG_IDENTIFCATION_CODE": {
+        "description": "Looks like the id of the code list for FILE_IDENTIFICATION. No join is defined for it. (from the name only)"
+      },
+      "FILE_IDENTIFICATION_DESCRIPTION": {
+        "description": "Text that goes with the file identification. (from the name only)"
+      },
+      "EXPIRY_TYPE_CODE": {
+        "description": "Code value of the expiry type of the guarantee. BG_EXPIRY_TYPE_CODE looks like its code list. (from the name only)"
+      },
+      "BG_EXPIRY_TYPE_CODE": {
+        "description": "Looks like the id of the code list for EXPIRY_TYPE_CODE. No join is defined for it. (from the name only)"
+      },
+      "EXPIRY_CONDITION": {
+        "description": "Text of the condition on which the guarantee expires. (from the name only)"
+      },
+      "APPLICANT_PARTY_ID": {
+        "description": "Customer number of the applicant, when the applicant is a customer of the bank. (from the name only)"
+      },
+      "APPLICANT_NAME": {
+        "description": "Name of the applicant of the guarantee.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE3": {
+        "description": "Line 3 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE4": {
+        "description": "Line 4 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_ADDRESS_LINE5": {
+        "description": "Line 5 of the address of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_PHONE_NUMBER": {
+        "description": "Phone number of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_COUNTRY": {
+        "description": "Country of the applicant."
+      },
+      "APPLICANT_STATE": {
+        "description": "State of the applicant."
+      },
+      "APPLICANT_CITY": {
+        "description": "City of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_POST_CODE": {
+        "description": "Post code of the applicant.",
+        "pii": true
+      },
+      "APPLICANT_EMAIL_ID": {
+        "description": "E-mail address of the applicant.",
+        "pii": true
+      },
+      "WITHIN_BANK": {
+        "description": "Flag or code that says if the other party is within our bank. (from the name only)"
+      },
+      "COUNTER_PARTY_NAME": {
+        "description": "Name of the counter party of the guarantee. Whether this is the beneficiary is not stated. (from the name only)",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE3": {
+        "description": "Line 3 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE4": {
+        "description": "Line 4 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_ADDRESS_LINE5": {
+        "description": "Line 5 of the address of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_PHONE_NUMBER": {
+        "description": "Phone number of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_COUNTRY": {
+        "description": "Country of the counter party."
+      },
+      "COUNTER_PARTY_STATE": {
+        "description": "State of the counter party."
+      },
+      "COUNTER_PARTY_CITY": {
+        "description": "City of the counter party.",
+        "pii": true
+      },
+      "COUNTER_PARTY_POST_CODE": {
+        "description": "Post code of the counter party. The type is a number.",
+        "pii": true
+      },
+      "COUNTER_PARTY_TYPE": {
+        "description": "Code value of the type of the counter party. (from the name only)"
+      },
+      "COUNTER_PARTY_EMAIL_ID": {
+        "description": "E-mail address of the counter party.",
+        "pii": true
+      },
+      "COMMUNICATION_MODE": {
+        "description": "Code value of the way the guarantee is communicated. (from the name only)"
+      },
+      "APPLICANT_BANLK_TYPE_CODE": {
+        "description": "Code value that says how the applicant bank is given. The column name has a spelling error (BANLK). (from the name only)"
+      },
+      "APPLICANT_BANK_ID": {
+        "description": "Identifier of the bank of the applicant. (from the name only)"
+      },
+      "APPLICANT_BANK_NAME": {
+        "description": "Name of the bank of the applicant."
+      },
+      "APPLICANT_BANK_ADDRESS": {
+        "description": "Address of the bank of the applicant."
+      },
+      "APPLICANT_BANK_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the bank of the applicant."
+      },
+      "APPLICANT_BANK_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the bank of the applicant."
+      },
+      "AVAILABLE_WITH": {
+        "description": "The bank with which the guarantee is available. (from the name only)"
+      },
+      "ADVISING_BANK_REFERENCE": {
+        "description": "Reference number given by the advising bank. (from the name only)"
+      },
+      "ADVISING_BANK_TYPE": {
+        "description": "Code value that says how the advising bank is given. (from the name only)"
+      },
+      "ADVISING_BANK_ID": {
+        "description": "Identifier of the advising bank. (from the name only)"
+      },
+      "ADVISING_BANK_NAME": {
+        "description": "Name of the advising bank."
+      },
+      "ADVISING_BANK_ADDRESS": {
+        "description": "Address of the advising bank."
+      },
+      "ADVISING_BANK_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the advising bank."
+      },
+      "ADVISING_BANK_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the advising bank."
+      },
+      "ADVISE_THROUHG_BANK_ID": {
+        "description": "Identifier of the bank through which the guarantee is advised. The column name has a spelling error (THROUHG). (from the name only)"
+      },
+      "ISSUED_FOR_OTHER_APPLICANT": {
+        "description": "Flag that says if the guarantee was issued on behalf of another applicant. (from the name only)"
+      },
+      "OTHER_APPLICANT_NAME": {
+        "description": "Name of the other applicant, when the guarantee was issued for another applicant. (from the name only)",
+        "pii": true
+      },
+      "OTHER_APPLICANT_ADDRESS_LINE1": {
+        "description": "Line 1 of the address of the other applicant.",
+        "pii": true
+      },
+      "OTHER_APPLICANT_ADDRESS_LINE2": {
+        "description": "Line 2 of the address of the other applicant.",
+        "pii": true
+      },
+      "OTHER_APPLICANT_ADDRESS_LINE3": {
+        "description": "Line 3 of the address of the other applicant.",
+        "pii": true
+      },
+      "IBG_PURPOSE": {
+        "description": "Text that says what the guarantee is for. (from the name only)"
+      },
+      "IBG_DTLS_TXT_SPECIAL_CONDITIONS": {
+        "description": "Text of the special conditions of the guarantee. (from the name only)"
+      },
+      "GENERATE_MESSAGE": {
+        "description": "Flag that says if a message is to be generated for the guarantee. (from the name only)"
+      },
+      "SENDER_TO_RECEIVER_MESSAGE": {
+        "description": "Text of the sender to receiver message. How it differs from SENDER_TO_RECEIVER_INFORATION is not known. (from the name only)"
+      },
+      "CHARGE_ACCOUNT_NUMBER": {
+        "description": "Number of the account from which the charges are taken. (from the name only)"
+      },
+      "NME_OF_INSR": {
+        "description": "A name; INSR may mean issuer or insurer, the name does not make it clear. (from the name only)"
+      },
+      "AUTO_EXTN_PERIOD": {
+        "description": "Code value of the automatic extension period of the guarantee. TF_BG_AUTO_EXT_TYP_CODE may be its code list. (from the name only)"
+      },
+      "AUTO_EXTN_PERIOD_DETAILS": {
+        "description": "Text with the details of the automatic extension period. (from the name only)"
+      },
+      "TF_BG_AUTO_EXT_TYP_CODE": {
+        "description": "Looks like the id of a code list for the automatic extension type, most likely for AUTO_EXTN_PERIOD. No join is defined for it. (from the name only)"
+      },
+      "AUTO_EXTN_NOTIFICATION": {
+        "description": "Text about the notice to be given for the automatic extension. (from the name only)"
+      },
+      "AUTO_EXTN_NOTIFICATION_DETAILS": {
+        "description": "Details of the notice for the automatic extension. The type is a number, so it may be a number of days or a code. (from the name only)"
+      },
+      "AUTO_EXTN_EXPIRY_DATE": {
+        "description": "The last date up to which the guarantee can be extended automatically. (from the name only)"
+      },
+      "DOC_PRESENTING_INSTRUCTIONS": {
+        "description": "Text of the instructions for presenting documents under the guarantee. (from the name only)"
+      },
+      "GRNT_BLCK_DTLS__1": {
+        "description": "First block of free text with guarantee details. The name has two underscores before the 1. (from the name only)"
+      },
+      "GRNT_BLCK_DTLS__2": {
+        "description": "Second block of free text with guarantee details. The name has two underscores before the 2. (from the name only)"
+      },
+      "GRNT_BLCK_DTLS_3": {
+        "description": "Third block of free text with guarantee details. (from the name only)"
+      },
+      "MESSAGE_PURPOSE": {
+        "description": "Code value of the purpose of the message. MESSAGE_PURPOSE_CODE looks like its code list. (from the name only)"
+      },
+      "MESSAGE_PURPOSE_CODE": {
+        "description": "Looks like the id of the code list for MESSAGE_PURPOSE. No join is defined for it. (from the name only)"
+      },
+      "CONFIRMATION_INSTRUCTIONS": {
+        "description": "Code value of the confirmation instructions. BG_CONFIRMATION_INSTRUCTIONS_CODE looks like its code list. (from the name only)"
+      },
+      "BG_CONFIRMATION_INSTRUCTIONS_CODE": {
+        "description": "Looks like the id of the code list for CONFIRMATION_INSTRUCTIONS. No join is defined for it. (from the name only)"
+      },
+      "TRANSFER_INDICATOR": {
+        "description": "Flag that says if the guarantee can be transferred. (from the name only)"
+      },
+      "DEL_ORG_UNDERTAKNG_24E": {
+        "description": "Code value of how the original undertaking is delivered, SWIFT field 24E. BG_ORG_UNDERTAKING_CODE looks like its code list. (from the name only)"
+      },
+      "BG_ORG_UNDERTAKING_CODE": {
+        "description": "Looks like the id of the code list for DEL_ORG_UNDERTAKNG_24E. No join is defined for it. (from the name only)"
+      },
+      "DEL_ORG_UNDERTAKNG_1_24E": {
+        "description": "Text part of the delivery of the original undertaking, SWIFT field 24E. (from the name only)"
+      },
+      "DLVR_TO_COLLTN_BY_CODE_24G": {
+        "description": "Code value of to whom the undertaking is delivered or by whom it is collected, SWIFT field 24G. BG_DELIVER_TO_COLL_CODE looks like its code list. (from the name only)"
+      },
+      "BG_DELIVER_TO_COLL_CODE": {
+        "description": "Looks like the id of the code list for DLVR_TO_COLLTN_BY_CODE_24G. No join is defined for it. (from the name only)"
+      },
+      "DLVR_TO_COLLTN_BY_1_24G": {
+        "description": "Text part of the deliver to or collection by field, SWIFT field 24G. (from the name only)"
+      },
+      "REQ_CONFR_PRTY_ID_58A": {
+        "description": "Identifier of the party that is asked to confirm the guarantee, SWIFT field 58A. (from the name only)"
+      },
+      "INSTRCTNG_PRTY_NAME_51": {
+        "description": "Name of the instructing party, SWIFT field 51. (from the name only)",
+        "pii": true
+      },
+      "INSTRCTNG_PRTY_ADRS1_51": {
+        "description": "Line 1 of the address of the instructing party.",
+        "pii": true
+      },
+      "INSTRCTNG_PRTY_ADRS2_51": {
+        "description": "Line 2 of the address of the instructing party.",
+        "pii": true
+      },
+      "INSTRCTNG_PRTY_ADRS3_51": {
+        "description": "Line 3 of the address of the instructing party.",
+        "pii": true
+      },
+      "ISSUER_52A": {
+        "description": "Identifier of the issuer of the guarantee, SWIFT field 52A. (from the name only)"
+      },
+      "ISSUER_52A_NAME": {
+        "description": "Name of the issuer of the guarantee. (from the name only)",
+        "synonyms": [
+          "issuing bank name"
+        ]
+      },
+      "ISSUER_52A_ADRESS": {
+        "description": "Address of the issuer of the guarantee. (from the name only)"
+      },
+      "UNDRTKNG_DT": {
+        "description": "Date of the undertaking. (from the name only)"
+      },
+      "UNDRTKNG_REF": {
+        "description": "Reference number of the undertaking. (from the name only)"
+      },
+      "CHRG_71D": {
+        "description": "Charges, SWIFT field 71D. The type is a number, so it may be a code and not the charge text. (from the name only)"
+      },
+      "GVRN_LAW_CNTRY_44H": {
+        "description": "Country whose law governs the guarantee, SWIFT field 44H. (from the name only)"
+      },
+      "DMD_IND_48B": {
+        "description": "Demand indicator, SWIFT field 48B, held as a code value. (from the name only)"
+      },
+      "TRNSFR_CNDT_39E": {
+        "description": "Text of the conditions for transfer of the guarantee, SWIFT field 39E. (from the name only)"
+      },
+      "UNDR_TRANS_DTLS_45L": {
+        "description": "Text with the details of the underlying transaction, SWIFT field 45L. (from the name only)"
+      },
+      "SUPPL_INFO_ABT_AMNT_39F": {
+        "description": "Supplementary information about the amount, SWIFT field 39F, held as a code value or flag. (from the name only)"
+      },
+      "SUPPL_INFO_ABT_AMNT_NARR_39F": {
+        "description": "Text of the supplementary information about the amount, SWIFT field 39F. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "No column of this view has a description in the input. All text here comes from the column names and must be checked.",
+      "IBG is read as incoming (inward) bank guarantee because of the column INCOMING_BG_MODE. Please confirm, and confirm if COUNTER_PARTY is the beneficiary.",
+      "IBG_REFERRANCE_EXTERNAL and IBG_REFERENCE_EXTERNAL look the same. Which one is the guarantee number a user would quote is not known.",
+      "There is no currency column for IBG_AMOUNT.",
+      "Many Integer columns stand next to a Decimal column whose name ends in _CODE (for example FORM_OF_UNDERTAKING and BG_FORM_CODE). They look like value and code list pairs, but the view has no join to SYSTEM_CODES_VIEW, so the meanings of the values cannot be read.",
+      "The meaning of the values of IBG_STATUS is not known.",
+      "NME_OF_INSR is not clear: issuer or insurer. ISSUER_52A_NAME also holds an issuer name.",
+      "Column names with spelling errors in the source: IBG_REFERRANCE_EXTERNAL, SENDER_TO_RECEIVER_INFORATION, APPLICANT_BANLK_TYPE_CODE, ADVISE_THROUHG_BANK_ID, ISSUER_52A_ADRESS."
+    ]
+  }
+}

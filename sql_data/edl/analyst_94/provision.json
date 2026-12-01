@@ -1,0 +1,199 @@
+{
+  "PROVISION_CLTRL_DATA_VIEW": {
+    "use_when": "Use this view for the collateral figures used in the provision run of a date: for a customer and a collateral, the type and sub type, currency, value, value in local currency, valuation date, the owner of the collateral and the eligible collateral totals. The view has no primary key, so what one row is is not known; it looks like one collateral of one customer on one provision date. For the collateral record itself use CLTRL_BASIC_DETAILS_VIEW, and for the facilities in the provision run use PROVISION_FACILITY_DATA_VIEW.",
+    "synonyms": [
+      "provision collateral data",
+      "collateral for provisioning",
+      "provision collateral report",
+      "eligible collateral for provision"
+    ],
+    "fields": {
+      "MODULE_VAL": {
+        "description": "Code value of the module the row comes from. Join it with MODULE_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "COLLATERAL_TYPE_VAL": {
+        "description": "Code value of the type of the collateral. Join it with COLLATERAL_TYPE_CODE to SYSTEM_CODES_VIEW for the text.",
+        "synonyms": [
+          "collateral type"
+        ]
+      },
+      "COLLATERAL_TYPE_CODE": {
+        "description": "Id of the code list for COLLATERAL_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "PARTY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "customer name"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      },
+      "PROVISION_DATE": {
+        "synonyms": [
+          "provisioning date",
+          "as of date"
+        ]
+      },
+      "COLLATERAL_VALUE_LCY": {
+        "synonyms": [
+          "collateral value in local currency"
+        ]
+      },
+      "CLTRL_VALUE_AFTER_HAIR_CUT": {
+        "synonyms": [
+          "collateral value after haircut",
+          "CVAHC"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no primary key and no join to PROVISION_FACILITY_DATA_VIEW or to the collateral views. PARTY_ID, COLLATERAL_NUMBER and PROVISION_DATE look like the link columns.",
+      "Several descriptions in the input are cut short and end with 'in Bank' (for example 'Collateral value in Bank'). They seem to mean 'in bank currency', as the labels say LCY.",
+      "CLTRL_VALUE_AFTER_HAIR_CUT and ELIGIBLE_COLLATERAL_CLASSIFICATION_TOTAL hold amounts by their name but have type String.",
+      "BANK_NAME_ISSUED_GUARANTEE_CLTRL has the label 'Collateral Owner Name' and the description 'Bank Name of the Guarantee Cltrl'; the two do not agree. The same holds for BANK_RATING_ISSUED_GUARANTEE_CLTRL.",
+      "EXPOSURE_STATUS has the label EXPIRY_STATUS; its description speaks of 'COL' joined with the module value.",
+      "COLLATERAL_SUB_TYPE_GROUP_DESCRIPTION has no type and its description is cut.",
+      "SCRT_CODE is described as the 'CBK secret code' of the customer. Please decide if it must be treated as sensitive."
+    ]
+  },
+  "PROVISION_FACILITY_DATA_VIEW": {
+    "use_when": "Use this view for the facilities (accounts) in the provision run of a date: customer, rating, sector and segment, product, balance in account currency and local currency, limit, overdue date and past due days, overdue amount, interest in suspense, write off and legal flags. The view has no primary key, so what one row is is not known; it looks like one account on one provision date. For the provision amounts and NPL status use PROVISION_FACILITY_TXN_DATA_VIEW, and for the collateral side use PROVISION_CLTRL_DATA_VIEW.",
+    "synonyms": [
+      "provision facility data",
+      "facilities for provisioning",
+      "provision base data",
+      "delinquency data for provision"
+    ],
+    "fields": {
+      "MODULE_VAL": {
+        "description": "Code value of the module the account comes from. Join it with MODULE_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "PRODUCT_TYPE_CODE": {
+        "description": "Id of the code list for PRODUCT_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "PARTY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "customer name"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      },
+      "PROVISION_DATE": {
+        "synonyms": [
+          "provisioning date",
+          "as of date"
+        ]
+      },
+      "PAST_DUE_DAYS": {
+        "synonyms": [
+          "days past due",
+          "DPD",
+          "delinquency days"
+        ]
+      },
+      "OVERDUE_AMOUNT": {
+        "synonyms": [
+          "past due amount",
+          "arrears"
+        ]
+      },
+      "NET_INTEREST_IN_SUSPENSE_AMOUNT": {
+        "synonyms": [
+          "interest in suspense",
+          "IIS"
+        ]
+      },
+      "ACCOUNT_BALANCE_LCY": {
+        "synonyms": [
+          "balance in local currency",
+          "outstanding in local currency"
+        ]
+      },
+      "CUST_RATING": {
+        "synonyms": [
+          "customer rating",
+          "internal rating"
+        ]
+      },
+      "WRITE_OFF_AMOUNT": {
+        "synonyms": [
+          "written off amount"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no primary key and no join to PROVISION_FACILITY_TXN_DATA_VIEW, which has no account or customer column at all. How the two are linked is not known.",
+      "Several descriptions end with 'in Bank' (for example 'Account Balance in Bank'). They seem to mean 'in bank currency', as the labels say LCY.",
+      "LIMIT_AMOUNT_BASE is described only as 'OD Limit'. What 'base' currency means is not stated.",
+      "The description of MODULE_CODE is cut ('module code values like').",
+      "ACCOUNT_STATUS_VAL is a code value with no _CODE column and no join, so its meaning cannot be read.",
+      "CUSTOMER_BRANCH_NUMBER is described as 'Profit Center' and PARTY_GDU / BSPL_CODE use short forms that are not explained.",
+      "SCRT_CODE is described as the 'CBK secret code' of the customer. Please decide if it must be treated as sensitive."
+    ]
+  },
+  "PROVISION_FACILITY_TXN_DATA_VIEW": {
+    "use_when": "Use this view for the result of the provision run: provision percentage, category, NPL status and rank, provision amount (net, previous quarter, general and specific, on cash and non-cash facilities), and the collateral values and outstanding balances used to work it out. The view has no primary key, and it has no date, account or customer column, so what one row is is not known. For the facility and customer facts use PROVISION_FACILITY_DATA_VIEW, and for the present NPA status of a loan use NPA_DETAILS_VIEW.",
+    "synonyms": [
+      "provision amount",
+      "loan loss provision",
+      "NPL provision",
+      "specific and general provision",
+      "provision calculation"
+    ],
+    "fields": {
+      "PROVISION_CATEGORY_CODE": {
+        "description": "Id of the code list for PROVISION_CATEGORY_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "NPL_STATUS_CODE": {
+        "description": "Id of the code list for NPL_STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "NPL_RANK_APL_CODE": {
+        "description": "Id of the code list for NPL_RANK_APL_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "PROVISION_AMOUNT": {
+        "synonyms": [
+          "provision",
+          "provision held"
+        ]
+      },
+      "NET_PROVISION_AMOUNT": {
+        "synonyms": [
+          "net provision"
+        ]
+      },
+      "PROVISION_PERCENTAGE": {
+        "synonyms": [
+          "provision rate"
+        ]
+      },
+      "NPL_STATUS_VAL": {
+        "synonyms": [
+          "NPL status",
+          "non-performing status"
+        ]
+      },
+      "PROVISION_AMOUNT_PRE_QUARTER": {
+        "synonyms": [
+          "last quarter provision"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no primary key and no provision date, account number or customer number. It cannot be linked to PROVISION_FACILITY_DATA_VIEW from the columns given. This must be solved before the view is used.",
+      "Customer-level totals (the CUSTOMER_... columns and NPL_RANK_PARTY_LEVEL) stand next to facility-level values. If a customer has many rows, a sum of the customer-level columns will count them more than once.",
+      "UNIQUE_PARTY_COUNT is a count by its name but has type String.",
+      "NOS_RATIO is not explained (label 'Nos RATION').",
+      "The values of ADJUSTMENT_FLAG are not known.",
+      "Several descriptions end with 'in Bank'; they seem to mean 'in bank currency'."
+    ]
+  }
+}

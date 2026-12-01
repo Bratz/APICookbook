@@ -1,0 +1,142 @@
+{
+  "CUSTOMER_FAMILY_DTLS_VIEW": {
+    "use_when": "Use this view for the family summary of a customer: number of spouses, number of children, a related customer and a family banking flag. The view has no primary key, so what one row is is not known. For each family member with name and nationality use CUSTOMER_FAMILY_MEMBER_DTLS_VIEW, and for the customer record use PARTY_VIEW.",
+    "synonyms": [
+      "family details",
+      "customer family",
+      "number of children",
+      "family banking"
+    ],
+    "fields": {
+      "PARTY_ID": {
+        "description": "Customer (party) number of the customer whose family details these are. (from the name only)",
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "RELATED_CUSTOMER": {
+        "description": "Customer number of another customer who is related to this customer. (from the name only)",
+        "synonyms": [
+          "related party"
+        ]
+      },
+      "NUMBER_OF_SPOUSES": {
+        "description": "How many spouses the customer has. (from the name only)"
+      },
+      "NUMBER_OF_CHILDREN": {
+        "description": "How many children the customer has. (from the name only)",
+        "synonyms": [
+          "children count"
+        ]
+      },
+      "FMLY_BANKING": {
+        "description": "Flag or code that says whether the customer is part of family banking. The values are not known. (from the name only)",
+        "synonyms": [
+          "family banking"
+        ]
+      },
+      "CRTN_DT": {
+        "description": "Date and time the record was created. (from the name only)",
+        "synonyms": [
+          "creation date"
+        ]
+      },
+      "DT_OF_ORGN": {
+        "description": "Date of origin. What origin means here is not known. (from the name only)"
+      },
+      "STATUS": {
+        "description": "Status of the family details record, as a number. The values are not known. (from the name only)"
+      },
+      "STATUS_CD": {
+        "description": "Looks like the id of the code list that belongs to STATUS. No join to SYSTEM_CODES_VIEW is listed. (from the name only)"
+      },
+      "LAST_MODIFIED_DATE": {
+        "description": "Date and time the record was last changed. (from the name only)",
+        "synonyms": [
+          "last updated date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "No primary key and no join. PARTY_ID most likely joins to PARTY_VIEW(PARTY_ID), but the model does not say so.",
+      "No column has a label or a description in the model.",
+      "STATUS and STATUS_CD look like a value and code-list pair, but the names do not follow the _VAL and _CODE pattern.",
+      "It is not known whether a customer has one row or one row for each RELATED_CUSTOMER."
+    ]
+  },
+  "SIGNATURE_CARD_VIEW": {
+    "use_when": "Use this view for the signature cards kept for a customer: card id, signature level, image type, the dates the signature is valid from and till, status and remarks. The view has no primary key, so what one row is is not known. It is not for who may sign and up to which amount on an account (use ACCOUNT_MANDATE_VIEW).",
+    "synonyms": [
+      "signature card",
+      "specimen signature",
+      "customer signature",
+      "signature record"
+    ],
+    "fields": {
+      "PARTY_ID": {
+        "description": "Customer (party) number of the customer whose signature card this is. (from the name only)",
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "SIGNATURE_VAL_FROM": {
+        "description": "Date from which the signature is valid. (from the name only)",
+        "synonyms": [
+          "valid from"
+        ]
+      },
+      "SIGNATURE_LEVEL_TYPE_VAL": {
+        "description": "Code value for the level at which the signature is kept. Join it with SIGNATURE_LEVEL_TYPE_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "signature level"
+        ]
+      },
+      "SIGNATURE_LEVEL_TYPE_CODE": {
+        "description": "Id of the code list for the signature level. Join it with SIGNATURE_LEVEL_TYPE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SIGNATURE_CREATION_TIME": {
+        "description": "Time the signature record was created, held as a number. The format is not known. (from the name only)"
+      },
+      "SIGNATURE_CARD_ID": {
+        "description": "Id of the signature card. (from the name only)",
+        "synonyms": [
+          "signature card number"
+        ]
+      },
+      "IMAGE_TYPE_VAL": {
+        "description": "Code value for the type of image kept on the card. Join it with IMAGE_TYPE_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "image type"
+        ]
+      },
+      "IMAGE_TYPE_CODE": {
+        "description": "Id of the code list for the image type. Join it with IMAGE_TYPE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "REMARKS": {
+        "description": "Free text remarks on the signature card. (from the name only)"
+      },
+      "SIGNATURE_VAL_TL": {
+        "description": "Date till which the signature is valid. (from the name only)",
+        "synonyms": [
+          "valid till",
+          "valid to"
+        ]
+      },
+      "STATUS": {
+        "description": "Status of the signature card, as text. The values are not known. (from the name only)"
+      },
+      "DM_USERID": {
+        "description": "Technical column of the data mart: id of the user who last changed the row. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "No primary key. SIGNATURE_CARD_ID looks like the key, alone or with PARTY_ID, but this is not confirmed.",
+      "No join to PARTY_VIEW is listed, though PARTY_ID is there.",
+      "No column has a label or a description in the model.",
+      "The view has no column for the signature image itself, so no column is marked as personal data. Please confirm that the image is not exposed.",
+      "It is not known whether the level in SIGNATURE_LEVEL_TYPE is customer or account. The view has no account column."
+    ]
+  }
+}

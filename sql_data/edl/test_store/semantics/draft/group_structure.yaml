@@ -13,60 +13,122 @@ datasets:
     label: group indicator as
     description: group indicator as 0, 1 or 2
     datatype: Integer
+    ai_context:
+      synonyms:
+      - group level indicator
   - name: NODE_ID
     expression:
       sql: NODE_ID
     label: BP id of the respective level of the group
     datatype: String
+    description: Id of this node in the group tree. The label says it is the BP (business partner) id
+      of that level of the group.
+    ai_context:
+      synonyms:
+      - node
+      - member id
+      - BP id of the level
   - name: PARENT_NODE_ID
     expression:
       sql: PARENT_NODE_ID
     label: parent node id
     datatype: String
+    description: NODE_ID of the node one level above this one in the group tree. It is how the tree is
+      built (from the name only).
+    ai_context:
+      synonyms:
+      - parent node
+      - parent member
   - name: LINKED_PARTY_ID
     expression:
       sql: LINKED_PARTY_ID
     label: linked party id
     datatype: Integer
+    description: Party id (customer number) of the customer that is linked to this node (from the name
+      only).
+    ai_context:
+      synonyms:
+      - linked customer
+      - member customer
   - name: OPERATIONAL_UNIT_ID
     expression:
       sql: OPERATIONAL_UNIT_ID
     label: operational unit id
     datatype: String
+    description: Id of the operational unit the node belongs to. It is part of the key, so the same node
+      can be there for more than one unit. What an operational unit is, is not explained in the input.
   - name: START_DATE
     expression:
       sql: START_DATE
     label: start date
     datatype: DateTime
+    description: Date from which the node is part of the group (from the name only).
+    ai_context:
+      synonyms:
+      - member since
   - name: END_DATE
     expression:
       sql: END_DATE
     label: end date
     datatype: DateTime
+    description: Date until which the node is part of the group (from the name only).
+    ai_context:
+      synonyms:
+      - member until
   - name: STATUS
     expression:
       sql: STATUS
     label: status value
     datatype: Integer
+    description: Status of the node, kept as a code value. STATUS_CODE is the other half of the pair that
+      gives the readable text.
+    ai_context:
+      synonyms:
+      - member status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     label: status code
     datatype: Decimal
+    description: Code that goes with STATUS. In this model a _CODE and value pair is looked up in SYSTEM_CODES_VIEW
+      to get the text, but no join is declared for this view.
   - name: MEMBER_TYPE
     expression:
       sql: MEMBER_TYPE
     label: member type
     datatype: Integer
+    description: Type of member this node is in the group, kept as a code value. MEMBER_TYPE_CODE is the
+      other half of the pair.
+    ai_context:
+      synonyms:
+      - type of member
   - name: MEMBER_TYPE_CODE
     expression:
       sql: MEMBER_TYPE_CODE
     label: member type code
     datatype: Decimal
+    description: Code that goes with MEMBER_TYPE. The pair is most likely looked up in SYSTEM_CODES_VIEW,
+      but no join is declared for this view.
   - name: GROUP_NAME
     expression:
       sql: GROUP_NAME
     datatype: String
+    description: Name of the group the node belongs to. GROUP_NAME is the key of GROUPS_VIEW, so it links
+      the two views.
+    ai_context:
+      synonyms:
+      - group
+  description: 'Use this view for the tree of a customer group: which node sits under which parent node,
+    the party linked to the node, and from when to when the node is in the group. One row for each node
+    and operational unit. For the group itself (name, type, status, purpose) use GROUPS_VIEW. For groups
+    of customers that share a credit limit use LIMIT_GROUP_VIEW.'
+  ai_context:
+    synonyms:
+    - group structure
+    - group hierarchy
+    - group members
+    - group tree
+    - parent and child of a group
 - name: GROUPS_VIEW
   source: edl.groups_view
   primary_key:
@@ -78,54 +140,100 @@ datasets:
     label: main group level cif number
     description: cif number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - group CIF
+      - CIF of the group
   - name: GROUP_DESCRIPTION
     expression:
       sql: GROUP_DESCRIPTION
     label: group description
     datatype: String
+    description: Free text that describes the group.
   - name: GROUP_NAME
     expression:
       sql: GROUP_NAME
     label: group Name (primary key
     datatype: String
+    description: Name of the group. It is the key of this view, so each name is there once.
+    ai_context:
+      synonyms:
+      - group
   - name: GROUP_TYPE
     expression:
       sql: GROUP_TYPE
     label: group type value
     datatype: Integer
+    description: Type of the group, kept as a code value. GROUP_TYPE_CODE is the other half of the pair
+      that gives the readable text.
+    ai_context:
+      synonyms:
+      - kind of group
   - name: GROUP_TYPE_CODE
     expression:
       sql: GROUP_TYPE_CODE
     label: group type code
     datatype: Decimal
+    description: Code that goes with GROUP_TYPE. The pair is most likely looked up in SYSTEM_CODES_VIEW,
+      but no join is declared for this view.
   - name: GROUP_STATUS
     expression:
       sql: GROUP_STATUS
     label: group status
     datatype: Integer
+    description: Status of the group, kept as a code value. GROUP_STATUS_CODE is the other half of the
+      pair.
+    ai_context:
+      synonyms:
+      - status of the group
   - name: GROUP_STATUS_CODE
     expression:
       sql: GROUP_STATUS_CODE
     label: group status code
     datatype: Decimal
+    description: Code that goes with GROUP_STATUS. The pair is most likely looked up in SYSTEM_CODES_VIEW,
+      but no join is declared for this view.
   - name: GROUP_PURPOSE
     expression:
       sql: GROUP_PURPOSE
     label: group purpose value
     datatype: Integer
+    description: Purpose for which the group was made, kept as a code value. GROUP_PURPOSE_CODE is the
+      other half of the pair.
+    ai_context:
+      synonyms:
+      - purpose of the group
   - name: GROUP_PURPOSE_CODE
     expression:
       sql: GROUP_PURPOSE_CODE
     label: group purpose code
     datatype: Decimal
+    description: Code that goes with GROUP_PURPOSE. The pair is most likely looked up in SYSTEM_CODES_VIEW,
+      but no join is declared for this view.
   - name: PRIMARY_PARTY_ID
     expression:
       sql: PRIMARY_PARTY_ID
     label: primary bp id
     datatype: Integer
+    description: Party id of the primary customer of the group. The label calls it the primary BP id.
+    ai_context:
+      synonyms:
+      - primary customer
+      - primary BP
   - name: EXTERNAL_GROUP_REFERENCE
     expression:
       sql: EXTERNAL_GROUP_REFERENCE
     label: external group reference
     datatype: String
+    description: Reference by which the group is known outside this system (from the name only).
+  description: 'Use this view for the list of customer groups: group name, description, type, status,
+    purpose and the main customer of the group. One row for each group name. For the members and the levels
+    inside a group use GROUPS_STRUCTURE_VIEW. For groups made to share a credit limit use LIMIT_GROUP_VIEW.'
+  ai_context:
+    synonyms:
+    - customer group
+    - group master
+    - corporate group
+    - group of companies
+    - group list
 description: Customer group structure

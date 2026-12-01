@@ -1,0 +1,129 @@
+{
+  "ACCOUNT_CHEQUE_DETAILS_VIEW": {
+    "use_when": "Use this view for the single cheques of the cheque books of an account: cheque number, its status and the date of that status, with the cheque request it came from. One row is one cheque of one cheque request of an account and customer. For the request for a cheque book use CHEQUE_REQUEST_VIEW, for stop payment orders use STOP_CHEQUE_VIEW, and for cheques issued by the bank itself use BANKER_CHEQUE_VIEW.",
+    "synonyms": [
+      "cheque details",
+      "cheque leaves of an account",
+      "cheque status",
+      "issued cheques",
+      "cheque book leaves"
+    ],
+    "fields": {
+      "LAST_MODIFIED_DATE": {
+        "description": "Date and time the cheque record was last changed. (from the name only)",
+        "synonyms": [
+          "last updated date"
+        ]
+      },
+      "ACCOUNT_REF": {
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "PARTY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "customer name",
+          "account owner name"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "CHEQUE_NUMBER": {
+        "synonyms": [
+          "cheque no",
+          "leaf number"
+        ]
+      },
+      "CHEQUE_STATUS_DATE": {
+        "synonyms": [
+          "status date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "From PARTY_ID to CHEQUE_STATUS_DATE the descriptions in the model are shifted by one column. PARTY_ID says 'Primary Owner Name', PARTY_NAME says 'Cheque_Request Reference number', CHEUQE_REQUEST_REFERENCE says 'Cheque Number', CHEQUE_NUMBER holds the text for the status, and CHEQUE_STATUS_DATE holds the text for the cheque book category. They should be corrected in the model; this draft may not overwrite them.",
+      "CHEQUES_STATUS_CODE and CHEQUE_STATUS_CODE_VAL look like the status pair, but the names do not follow the _CODE and _VAL pattern and no join to SYSTEM_CODES_VIEW is listed for them.",
+      "CHEQUE_NUMBER (Integer) and PK_CHEQUE_NUMBER (String) both look like the cheque number. Only PK_CHEQUE_NUMBER is in the key.",
+      "The join to ACCOUNT_VIEW names ACCOUNT_VIEW columns ACNT_SUB_ID and ACNT_POS_TYPE_VAL. Other views join to ACCOUNT_SUB_ID and ACNT_POS_TYPE. Please check.",
+      "The description of ACNT_POS_ID says 'Internal field for Account Type code'. It is more likely the internal account id."
+    ]
+  },
+  "VALUE_DATED_BALANCES_VIEW": {
+    "use_when": "Use this view for the balance of an account by value date: amount, currency and debit or credit sign on each value date, and for pooled accounts the pool, the master account and the average pool balance. One row is one account and product on one value date. For the current balance of an account use ACCOUNT_BALANCES_VIEW, and for the balance by balance date with its general ledger account use ACCOUNT_POSITION_VIEW.",
+    "synonyms": [
+      "value dated balance",
+      "balance by value date",
+      "value date balance",
+      "pool average balance"
+    ],
+    "fields": {
+      "ACNT_POS_TYP_VAL": {
+        "description": "Code value for the position type of the account, the kind of record the account is in the system. Join it with ACNT_POS_TYP_CODE to SYSTEM_CODES_VIEW to get the text."
+      },
+      "ACNT_POS_TYP_CODE": {
+        "description": "Id of the code list for the account position type. Join it with ACNT_POS_TYP_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "PRODUCT_NAME": {
+        "description": "Name of the product under which the account is held. (from the name only)",
+        "synonyms": [
+          "product"
+        ]
+      },
+      "ACNT_INSTRMNT_TYPE_VAL": {
+        "description": "Code value for the type of the account instrument. It goes with ACNT_INSTRMNT_ID. No code list is given for it. (from the name only)",
+        "synonyms": [
+          "instrument type"
+        ]
+      },
+      "PRODUCT_ID": {
+        "description": "Id of the product under which the account is held. It is part of the key. (from the name only)"
+      },
+      "ACNT_POS_TYPE": {
+        "description": "Position type of the account, used with ACNT_POS_ID and ACCOUNT_SUB_ID to identify the account. It is part of the key and looks the same as ACNT_POS_TYP_VAL. (from the name only)"
+      },
+      "ACCOUNT_REF": {
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "ACCOUNT_NAME": {
+        "pii": true
+      },
+      "AMOUNT": {
+        "synonyms": [
+          "balance",
+          "value dated balance"
+        ]
+      },
+      "VALUE_DATE_OF_BALANCE": {
+        "synonyms": [
+          "value date"
+        ]
+      },
+      "BALANCE_DEBIT_CREDIT_INDICATOR": {
+        "synonyms": [
+          "debit or credit",
+          "DR/CR"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "ACNT_POS_TYPE and ACNT_POS_TYP_VAL look like the same thing. The key uses ACNT_POS_TYPE and the join to SYSTEM_CODES_VIEW uses ACNT_POS_TYP_VAL.",
+      "The join to ACCOUNT_VIEW uses only ACCOUNT_SUB_ID and ACNT_POS_ID, without the position type. It may match more than one account.",
+      "The view is filed under the family cheques, but it holds balances.",
+      "It is not known whether AMOUNT is always positive with the sign in BALANCE_DEBIT_CREDIT_INDICATOR, or signed. The values of the indicator are not known.",
+      "ACCOUNT_NAME is marked as personal data because it can be the name of a person."
+    ]
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "LOAN_DISBURSEMENT_LIST_DETAILS_VIEW": {
+    "use_when": "Use this view for the legs of a loan disbursement: for each disbursement instruction, the debit or credit leg, component type, amount, currency, mode of payment and the beneficiary account and bank. One row for each transaction (TXN_POS_ID with TXN_POS_TYP) and disbursement instruction sequence number. For the disbursement transaction as a whole use LOAN_DISBURSEMENT_LIST_VIEW, and for planned disbursements use LOAN_DISBURSEMENT_SCHEDULE_VIEW.",
+    "synonyms": [
+      "loan disbursement details",
+      "disbursement legs",
+      "disbursement breakup",
+      "loan payout details"
+    ],
+    "fields": {
+      "PRODUCT_NAME": {
+        "description": "Name of the loan product of the loan account. (from the name only)"
+      },
+      "BEN_NAME": {
+        "pii": true,
+        "synonyms": [
+          "beneficiary name",
+          "payee"
+        ]
+      },
+      "LOAN_REF": {
+        "synonyms": [
+          "loan account number",
+          "loan number"
+        ]
+      },
+      "TRANSACTION_AMOUNT": {
+        "synonyms": [
+          "disbursed amount",
+          "disbursement amount"
+        ]
+      },
+      "TRANSACTION_DATE": {
+        "synonyms": [
+          "disbursement date"
+        ]
+      },
+      "DEBIT_CREDIT_FALG": {
+        "synonyms": [
+          "debit credit flag"
+        ]
+      },
+      "MODE_OF_PAYMENT_VAL": {
+        "synonyms": [
+          "payment mode"
+        ]
+      },
+      "REVERSAL_INDICATOR": {
+        "synonyms": [
+          "reversed"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no join to LOAN_DISBURSEMENT_LIST_VIEW or LOAN_ACCOUNT_VIEW in the input. LOAN_REF, or TXN_POS_ID with TXN_POS_TYP, looks like the link, but this is not confirmed.",
+      "A disbursement has debit and credit legs (DEBIT_CREDIT_FALG), so a sum of TRANSACTION_AMOUNT over all rows may count the money twice. Reversed rows (REVERSAL_INDICATOR) may also need to be left out.",
+      "DEBIT_CREDIT_FALG is misspelled in the source.",
+      "DISB_COMPONENT_TYPE_CODE is text and DISB_COMPONENT_TYPE_VAL is a number, the other way round from most pairs."
+    ]
+  },
+  "LOAN_PREPAYMENT_VIEW": {
+    "use_when": "Use this view for prepayments on a loan, that is money paid before it is due: effective date, amount, transaction type, status, how the payment is applied, how the schedule is rebuilt, and the balance, tenor and installment that go with it. The view has no primary key, so what one row is is not known; LOAN_REF with SEQUENCE_ID looks like one prepayment. For normal repayments use REPAYMENT_MASTER_VIEW, and for full early closure of a loan use LOAN_EARLY_SETTLEMENT_VIEW.",
+    "synonyms": [
+      "loan prepayment",
+      "part prepayment",
+      "advance payment on loan",
+      "extra payment on loan"
+    ],
+    "fields": {
+      "LOAN_REF": {
+        "description": "Loan account number on which the prepayment was made.",
+        "synonyms": [
+          "loan account number",
+          "loan number"
+        ]
+      },
+      "SEQUENCE_ID": {
+        "description": "Running number of the prepayment. It most likely counts the prepayments of one loan. (from the name only)"
+      },
+      "EFFECTIVE_DATE": {
+        "description": "Date from which the prepayment takes effect. (from the name only)",
+        "synonyms": [
+          "prepayment date"
+        ]
+      },
+      "AMOUNT": {
+        "description": "Amount of the prepayment, in TRANSACTION_CURRENCY. (from the name only)",
+        "synonyms": [
+          "prepayment amount",
+          "prepaid amount"
+        ]
+      },
+      "TRANSACTION_TYPE_VAL": {
+        "description": "Code value of the type of the prepayment transaction. Join it with TRANSACTION_TYPE_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "TRANSACTION_TYPE_CODE": {
+        "description": "Id of the code list for TRANSACTION_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "STATUS_VAL": {
+        "description": "Code value of the status of the prepayment record. Join it with STATUS_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "STATUS_CODE": {
+        "description": "Id of the code list for STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "BUSINESS_STATUS_VAL": {
+        "description": "Code value of the business status of the prepayment. Join it with BUSINESS_STATUS_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "BUSINESS_STATUS_CODE": {
+        "description": "Id of the code list for BUSINESS_STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "EXTRA_AMORTIZATION": {
+        "description": "Amount of extra amortization, that is principal paid on top of the schedule. (from the name only)"
+      },
+      "REGENERATION_OPTION_VAL": {
+        "description": "Code value of the option chosen for rebuilding the repayment schedule after the prepayment. Join it with REGENERATION_OPTION_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "REGENERATION_OPTION_CODE": {
+        "description": "Id of the code list for REGENERATION_OPTION_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "PAYMENT_APPROPRIATION_VAL": {
+        "description": "Code value of how the prepaid money is applied to the loan. Join it with PAYMENT_APPROPRIATION_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "PAYMENT_APPROPRIATION_CODE": {
+        "description": "Id of the code list for PAYMENT_APPROPRIATION_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "OUTSTANDING_LOAN_BALANCE": {
+        "description": "Outstanding balance of the loan. It is not stated if this is before or after the prepayment. (from the name only)"
+      },
+      "REMAINING_PRINCIPAL": {
+        "description": "Principal that remains to be paid. It is not stated if this is before or after the prepayment. (from the name only)"
+      },
+      "LOAN_TENOR": {
+        "description": "Tenor of the loan as a number. The unit is not given. (from the name only)"
+      },
+      "NEXT_REPAY_DAY": {
+        "description": "Date of the next repayment. (from the name only)",
+        "synonyms": [
+          "next installment date"
+        ]
+      },
+      "INSTALLEMNT_AMOUNT": {
+        "description": "Installment amount of the loan. The column name has a spelling error. (from the name only)",
+        "synonyms": [
+          "installment amount",
+          "EMI"
+        ]
+      },
+      "TRANSACTION_CURRENCY": {
+        "description": "Currency of the prepayment transaction."
+      },
+      "SETTLEMENT_ACCOUNT": {
+        "description": "Number of the account from which the prepayment is paid. (from the name only)"
+      },
+      "EXTERNAL_FLAG": {
+        "description": "Flag that most likely says if the settlement is external, that is from outside the bank. (from the name only)"
+      },
+      "LOAN_POS_ID": {
+        "description": "Internal position number of the loan. Used with LOAN_POS_TYP_VAL."
+      },
+      "LOAN_POS_TYP_VAL": {
+        "description": "Internal position type of the loan, as a code value. Join it with LOAN_POS_TYP_CODE to SYSTEM_CODES_VIEW for the text."
+      },
+      "LOAN_POS_TYP_CODE": {
+        "description": "Id of the code list for LOAN_POS_TYP_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "REMARKS": {
+        "description": "Free text remarks on the prepayment."
+      },
+      "TRANSACTION_ID": {
+        "description": "Reference of the prepayment transaction. (from the name only)"
+      },
+      "CHEQUE_REFERENCE": {
+        "description": "Reference number of the cheque, when the prepayment was paid by cheque. (from the name only)",
+        "synonyms": [
+          "cheque number"
+        ]
+      },
+      "CHEQUE_DATE": {
+        "description": "Date of the cheque, when the prepayment was paid by cheque. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no primary key and no column has a description in the input.",
+      "There is no join to LOAN_ACCOUNT_VIEW. LOAN_REF, or LOAN_POS_ID with LOAN_POS_TYP_VAL, looks like the link, but this is not confirmed.",
+      "STATUS_VAL and BUSINESS_STATUS_VAL both hold a status. Which one to use to keep only prepayments that were done is not known.",
+      "OUTSTANDING_LOAN_BALANCE, REMAINING_PRINCIPAL, LOAN_TENOR and INSTALLEMNT_AMOUNT may be values before or after the prepayment.",
+      "INSTALLEMNT_AMOUNT is misspelled in the source."
+    ]
+  },
+  "ROLLOVER_INSTRUCTION_DTL_VIEW": {
+    "use_when": "Use this view for rollover, renewal and top-up instructions on a loan or limit account: rollover type, mode and option, setup, value and execution dates, old and new limit amount, old and new expiry date, top-up amount, fees and sanction details. The view has no primary key, so what one row is is not known; INSTRUCTION_ID looks like one instruction. For the rollover rules of the product use LOAN_ROLLOVER_PARAMETERS_VIEW, and for the loan itself use LOAN_ACCOUNT_VIEW.",
+    "synonyms": [
+      "loan rollover",
+      "rollover instruction",
+      "loan renewal",
+      "loan top-up",
+      "limit rollover"
+    ],
+    "fields": {
+      "ACCOUNT_NUMBER": {
+        "synonyms": [
+          "loan account number"
+        ]
+      },
+      "CREATED_BY": {
+        "pii": true
+      },
+      "AUTHORIZED_BY": {
+        "pii": true,
+        "synonyms": [
+          "approved by"
+        ]
+      },
+      "TOP_UP_SNCTD_BY": {
+        "pii": true
+      },
+      "TOP_UP_AMT": {
+        "synonyms": [
+          "top-up amount"
+        ]
+      },
+      "NEW_LIMIT_AMT": {
+        "synonyms": [
+          "new limit"
+        ]
+      },
+      "OLD_LIMIT_AMT": {
+        "synonyms": [
+          "old limit",
+          "previous limit"
+        ]
+      },
+      "ROLLOVER_TYPE_VAL": {
+        "synonyms": [
+          "rollover type"
+        ]
+      },
+      "EXECUTION_DATE": {
+        "synonyms": [
+          "rollover date"
+        ]
+      },
+      "FEES": {
+        "synonyms": [
+          "rollover fee"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The view has no primary key. INSTRUCTION_ID is the likely key but this is not confirmed.",
+      "There is no join to LOAN_ACCOUNT_VIEW. ACCOUNT_NUMBER, or POS_NUM with POS_TYPE, looks like the link.",
+      "The status pair is STATUS_CODE_VAL and STATUS_CODE, and it has no join to SYSTEM_CODES_VIEW in the input, though the other pairs have one.",
+      "LN_ROLLOVR_MODE and LN_ROLLOVR_MODE_VAL look the same.",
+      "PREV_LMT_EXPIRY_DT and PRVS_EXPRY_DT look the same; EXPRY_DT and NEW_LMT_EXPIRY_DT may also be the same.",
+      "PARENT_INSTR_ID has the label 'Parent Instrument id' but the name suggests parent instruction id.",
+      "CUM_LOAN_PRD_FREQ and CUM_LOAN_PRD_VAL have only their name as description; they may be the total loan period and its unit.",
+      "The descriptions in the input mostly repeat the labels, so the meaning of flags such as SEND_BACK_FLAG, PARENT_ACNT_FLAG and LMT_DCRS_FLG is not known."
+    ]
+  }
+}

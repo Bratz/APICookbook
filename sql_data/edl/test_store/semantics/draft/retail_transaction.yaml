@@ -50,6 +50,9 @@ datasets:
     label: Transaction Branch Code
     description: Transaction Branch Code
     datatype: String
+    ai_context:
+      synonyms:
+      - issuing branch
   - name: BRANCH_NAME
     expression:
       sql: BRANCH_NAME
@@ -62,12 +65,18 @@ datasets:
     label: Banker Cheque Reference
     description: Banker Cheque Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - banker cheque number
   - name: BANKER_CHEQUE_AMOUNT
     expression:
       sql: BANKER_CHEQUE_AMOUNT
     label: Banker Cheque Amount
     description: Banker Cheque Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cheque amount
   - name: BANKER_CHEQUE_CURRENCY
     expression:
       sql: BANKER_CHEQUE_CURRENCY
@@ -80,6 +89,12 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    ai_context:
+      synonyms:
+      - payee name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BANKER_CHEQUE_STATUS_VAL
     expression:
       sql: BANKER_CHEQUE_STATUS_VAL
@@ -104,6 +119,12 @@ datasets:
     label: Purchaser Name
     description: Purchaser Name
     datatype: String
+    ai_context:
+      synonyms:
+      - buyer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MODE_OF_PURCHASE_VAL
     expression:
       sql: MODE_OF_PURCHASE_VAL
@@ -122,6 +143,9 @@ datasets:
     label: Account_Reference_for_Debit
     description: Account_Reference_for_Debit
     datatype: String
+    ai_context:
+      synonyms:
+      - debit account
   - name: ACNT_POS_TYP_VAL
     expression:
       sql: ACNT_POS_TYP_VAL
@@ -200,12 +224,22 @@ datasets:
     label: party id
     description: party id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: PARTY_NAME
     expression:
       sql: PARTY_NAME
     label: Party Name
     description: Party Name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BANKER_CHEUE_PRINTED_REFERENCE
     expression:
       sql: BANKER_CHEUE_PRINTED_REFERENCE
@@ -312,10 +346,25 @@ datasets:
     expression:
       sql: DATE_OF_DEAF_TRANSFER
     datatype: DateTime
+    description: Date on which the amount of the cheque was transferred to 'DEAF'. What DEAF stands for
+      is not known; it may be a fund for unclaimed amounts. (from the name only)
   - name: REVERSAL_REASON
     expression:
       sql: REVERSAL_REASON
     datatype: String
+    description: Text that gives the reason why the banker's cheque transaction was reversed. (from the
+      name only)
+  description: 'Use this view for banker''s cheques (cheques that the bank issues on itself for a customer):
+    amount, currency, beneficiary, purchaser, status, issue, paid, cancelled and revalidated dates, charges
+    and the account that was debited. One row is one banker''s cheque transaction of a customer. For the
+    cheques of a customer''s own cheque book use ACCOUNT_CHEQUE_DETAILS_VIEW or CHEQUE_ORDER_MANAGEMENT_VIEW.'
+  ai_context:
+    synonyms:
+    - banker's cheque
+    - manager's cheque
+    - pay order
+    - demand draft
+    - cashier's cheque
 - name: CARD_PAYMENTS_VIEW
   source: edl.card_payments_view
   primary_key:
@@ -688,150 +737,278 @@ datasets:
     expression:
       sql: ACCOUNT_NUMBER
     datatype: String
+    description: Number of the customer account on which the card transaction was posted. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - account number
   - name: CHANNEL_TYPE
     expression:
       sql: CHANNEL_TYPE
     datatype: String
+    description: Channel through which the transaction came, as text. The values are not known. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - channel
   - name: CR_DR_FLG
     expression:
       sql: CR_DR_FLG
     datatype: Integer
+    description: Flag that says whether the entry is a credit or a debit. The values are not known. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - debit or credit
+      - DR/CR
   - name: CR_DR_FLG_VAL
     expression:
       sql: CR_DR_FLG_VAL
     datatype: Integer
+    description: Second column for the credit or debit flag. It looks like the code value that goes with
+      CR_DR_FLG; which one to use is not known. (from the name only)
   - name: PARTICULARS
     expression:
       sql: PARTICULARS
     datatype: String
+    description: Text that describes the transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - narration
+      - transaction description
   - name: CBS_AMOUNT
     expression:
       sql: CBS_AMOUNT
     datatype: Decimal
+    description: Amount of the transaction as posted in the core banking system. (from the name only)
+    ai_context:
+      synonyms:
+      - posted amount
   - name: RRN
     expression:
       sql: RRN
     datatype: String
+    description: Retrieval reference number of the card transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - retrieval reference number
   - name: VALUE_DATE
     expression:
       sql: VALUE_DATE
     datatype: DateTime
+    description: Value date of the posting. (from the name only)
   - name: POST_DATE
     expression:
       sql: POST_DATE
     datatype: DateTime
+    description: Date on which the transaction was posted. (from the name only)
+    ai_context:
+      synonyms:
+      - posting date
   - name: ENTRY_DATE
     expression:
       sql: ENTRY_DATE
     datatype: DateTime
+    description: Date on which the entry was made in the system. (from the name only)
   - name: GL_ACNT
     expression:
       sql: GL_ACNT
     datatype: Integer
+    description: Number of the general ledger account that was hit by the transaction. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - GL account
   - name: GL_ACNT_NAME
     expression:
       sql: GL_ACNT_NAME
     datatype: String
+    description: Name of the general ledger account. (from the name only)
   - name: TXN_DT
     expression:
       sql: TXN_DT
     datatype: DateTime
+    description: Date of the card transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - transaction date
   - name: ATM_ID
     expression:
       sql: ATM_ID
     datatype: String
+    description: Id of the ATM at which the transaction was done. (from the name only)
   - name: TXN_TIME
     expression:
       sql: TXN_TIME
     datatype: String
+    description: Time of the card transaction, as text. The format is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - transaction time
   - name: STAN
     expression:
       sql: STAN
     datatype: String
+    description: System trace audit number of the card transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - trace number
   - name: AUTH_CD
     expression:
       sql: AUTH_CD
     datatype: String
+    description: Authorization code of the card transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - authorization code
+      - approval code
   - name: CARD_NO
     expression:
       sql: CARD_NO
     datatype: String
+    description: Number of the card used in the transaction. It may be masked; this is not known. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - card number
   - name: TXN_AMT
     expression:
       sql: TXN_AMT
     datatype: Decimal
+    description: Amount of the card transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - transaction amount
   - name: GL_ACNT_BLNC
     expression:
       sql: GL_ACNT_BLNC
     datatype: Decimal
+    description: Balance of the general ledger account. Whether it is the balance before or after the
+      entry is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - GL balance
   - name: EXCEPTION_REMARKS
     expression:
       sql: EXCEPTION_REMARKS
     datatype: String
+    description: Remarks entered when the transaction was handled as an exception. (from the name only)
   - name: CRNCY_CD
     expression:
       sql: CRNCY_CD
     datatype: String
+    description: Currency code of the transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - currency
   - name: CBS_UNIQUE_NO
     expression:
       sql: CBS_UNIQUE_NO
     datatype: String
+    description: Unique number that the core banking system gave to the transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - CBS reference
   - name: AUTO_REVERSAL_FLAG
     expression:
       sql: AUTO_REVERSAL_FLAG
     datatype: Decimal
+    description: Flag that says whether the transaction was reversed automatically. The values are not
+      known. (from the name only)
   - name: AUTO_REVERSAL_AMOUNT
     expression:
       sql: AUTO_REVERSAL_AMOUNT
     datatype: Decimal
+    description: Amount that was reversed automatically. (from the name only)
   - name: GL_BRANCH_CODE
     expression:
       sql: GL_BRANCH_CODE
     datatype: Decimal
+    description: Code of the branch of the general ledger account. (from the name only)
   - name: BR_CODE
     expression:
       sql: BR_CODE
     datatype: Decimal
+    description: Code of the branch of the transaction or of the customer account. Which one is not known.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - branch code
   - name: CHARGE_REF
     expression:
       sql: CHARGE_REF
     datatype: Integer
+    description: Reference of the charge linked to the transaction. (from the name only)
   - name: TID
     expression:
       sql: TID
     datatype: String
+    description: Id of the terminal at which the card was used. (from the name only)
+    ai_context:
+      synonyms:
+      - terminal id
   - name: DM_LSTUPDDT
     expression:
       sql: DM_LSTUPDDT
     datatype: DateTime
+    description: 'Technical column of the data mart: date and time the row was last updated. (from the
+      name only)'
+    ai_context:
+      synonyms:
+      - last updated date
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
     datatype: Integer
+    description: Internal id of the account. Used with ACNT_POS_TYPE and ACCOUNT_SUB_ID to identify the
+      account. (from the name only)
   - name: ACNT_POS_TYPE
     expression:
       sql: ACNT_POS_TYPE
     datatype: Integer
+    description: Internal position type of the account. Used with ACNT_POS_ID and ACCOUNT_SUB_ID. (from
+      the name only)
   - name: ACCOUNT_SUB_ID
     expression:
       sql: ACCOUNT_SUB_ID
     datatype: Integer
+    description: Internal sub id of the account. Used with ACNT_POS_ID and ACNT_POS_TYPE. (from the name
+      only)
   - name: GL_PRODUCT_ID
     expression:
       sql: GL_PRODUCT_ID
     datatype: Integer
+    description: Id of the product of the general ledger account. (from the name only)
   - name: GL_ACNT_1
     expression:
       sql: GL_ACNT_1
     datatype: String
+    description: A second general ledger account number, as text. How it differs from GL_ACNT is not known.
+      (from the name only)
   - name: MCC
     expression:
       sql: MCC
     datatype: String
+    description: Merchant category code of the merchant where the card was used. (from the name only)
+    ai_context:
+      synonyms:
+      - merchant category code
   - name: SEQ_ID
     expression:
       sql: SEQ_ID
     datatype: Integer
+    description: Running id of the row. It is the primary key of the view.
+  description: 'Use this view for card transactions as they were posted in the core banking system: card
+    number, account, amount, debit or credit, channel, ATM or terminal, dates, the GL account that was
+    hit and reversal data. One row is one card transaction entry, identified by SEQ_ID. For payments made
+    to a card account use CARD_PAYMENTS_VIEW, and for all postings on an account use MOVEMENT_VIEW.'
+  ai_context:
+    synonyms:
+    - card transactions
+    - ATM transactions
+    - debit card transactions
+    - POS transactions
+    - card postings
 - name: EXCEPTION_TRANSACTIONS_VIEW
   source: edl.exception_transactions_view
   primary_key:

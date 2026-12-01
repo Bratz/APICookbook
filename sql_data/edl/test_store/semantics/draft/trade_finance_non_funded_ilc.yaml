@@ -145,6 +145,9 @@ datasets:
     label: Amend LC Reference Internal
     description: Amend LC Reference Internal
     datatype: String
+    ai_context:
+      synonyms:
+      - amendment reference
   - name: AMEND_LC_REFERENCE_EXTERNAL
     expression:
       sql: AMEND_LC_REFERENCE_EXTERNAL
@@ -157,6 +160,10 @@ datasets:
     label: LC Reference Internal
     description: LC Reference Internal
     datatype: String
+    ai_context:
+      synonyms:
+      - LC number
+      - LC reference
   - name: LC_REFERENCE_EXTERNAL
     expression:
       sql: LC_REFERENCE_EXTERNAL
@@ -175,6 +182,10 @@ datasets:
     label: Amendment Number
     description: Amendment Number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - amendment sequence
+      - amendment count
   - name: AMENDMENT_DATE
     expression:
       sql: AMENDMENT_DATE
@@ -193,24 +204,46 @@ datasets:
     label: Customer Reference
     description: Customer Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - applicant number
   - name: CUSTOMER_NAME
     expression:
       sql: CUSTOMER_NAME
     label: Customer Name
     description: Customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - applicant name
+      - importer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_NAME
     expression:
       sql: BENEFICIARY_NAME
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    ai_context:
+      synonyms:
+      - exporter name
+      - supplier name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_DATE_OF_EXPIRY
     expression:
       sql: NEW_DATE_OF_EXPIRY
     label: New Date of Expiry
     description: New Date of Expiry
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new expiry date
+      - revised expiry date
   - name: NEW_CITY_OF_EXPIRY
     expression:
       sql: NEW_CITY_OF_EXPIRY
@@ -301,60 +334,90 @@ datasets:
     label: Customer New Address Line 1
     description: Customer New Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_ADDRESS_LINE_2
     expression:
       sql: CUST_NEW_ADDRESS_LINE_2
     label: Customer New Address Line 2
     description: Customer New Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_ADDRESS_LINE_3
     expression:
       sql: CUST_NEW_ADDRESS_LINE_3
     label: Customer New Address Line 3
     description: Customer New Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_ADDRESS_LINE_4
     expression:
       sql: CUST_NEW_ADDRESS_LINE_4
     label: Customer New Address Line 4
     description: Customer New Address Line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_ADDRESS_LINE_5
     expression:
       sql: CUST_NEW_ADDRESS_LINE_5
     label: Customer New Address Line 5
     description: Customer New Address Line 5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_CITY
     expression:
       sql: CUST_NEW_CITY
     label: Customer New City
     description: Customer New City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_STATE
     expression:
       sql: CUST_NEW_STATE
     label: Customer New State
     description: Customer New State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_COUNTRY
     expression:
       sql: CUST_NEW_COUNTRY
     label: Customer New Country
     description: Customer New Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_POSTAL_CODE
     expression:
       sql: CUST_NEW_POSTAL_CODE
     label: Customer New Postal Code
     description: Customer New Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_NEW_EMAIL_ID
     expression:
       sql: CUST_NEW_EMAIL_ID
     label: Customer New Email ID
     description: Customer New Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_TYPE_VAL
     expression:
       sql: BENEFICIARY_TYPE_VAL
@@ -391,72 +454,109 @@ datasets:
     label: New Beneficiary Name
     description: New Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE_1
     expression:
       sql: BEN_NEW_ADDRESS_LINE_1
     label: Beneficiary New Address Line 1
     description: Beneficiary New Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE_2
     expression:
       sql: BEN_NEW_ADDRESS_LINE_2
     label: Beneficiary New Address Line 2
     description: Beneficiary New Address Line 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE_3
     expression:
       sql: BEN_NEW_ADDRESS_LINE_3
     label: Beneficiary New Address Line 3
     description: Beneficiary New Address Line 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE_4
     expression:
       sql: BEN_NEW_ADDRESS_LINE_4
     label: Beneficiary New Address Line 4
     description: Beneficiary New Address Line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_ADDRESS_LINE_5
     expression:
       sql: BEN_NEW_ADDRESS_LINE_5
     label: Beneficiary New Address Line 5
     description: Beneficiary New Address Line 5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_CITY
     expression:
       sql: BEN_NEW_CITY
     label: Beneficiary New City
     description: Beneficiary New City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_STATE
     expression:
       sql: BEN_NEW_STATE
     label: Beneficiary New State
     description: Beneficiary New State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_COUNTRY
     expression:
       sql: BEN_NEW_COUNTRY
     label: Beneficiary New Country
     description: Beneficiary New Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_POSTAL_CODE
     expression:
       sql: BEN_NEW_POSTAL_CODE
     label: Beneficiary New Postal Code
     description: New Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_NEW_EMAIL_ID
     expression:
       sql: BEN_NEW_EMAIL_ID
     label: Beneficiary New Email ID
     description: New Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_LC_AMOUNT
     expression:
       sql: NEW_LC_AMOUNT
     label: New LC Amount
     description: New LC Amount (32B)
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - revised LC amount
+      - amended LC amount
   - name: NEW_DOMESTIC_LC_AMOUNT
     expression:
       sql: NEW_DOMESTIC_LC_AMOUNT
@@ -571,6 +671,9 @@ datasets:
     label: Other Applicant Identifier Number
     description: Other Applicant Identifier Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNKNG_REL
     expression:
       sql: BNKNG_REL
@@ -589,40 +692,79 @@ datasets:
     label: Other Applicant Name
     description: Other Applicant Name
     datatype: String
+    ai_context:
+      synonyms:
+      - other applicant name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS1
     expression:
       sql: OTHR_APLCNT_ADRS1
     label: Other Applicant Address 1
     description: Other Applicant Address 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS2
     expression:
       sql: OTHR_APLCNT_ADRS2
     label: Other Applicant Address 2
     description: Other Applicant Address 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS3
     expression:
       sql: OTHR_APLCNT_ADRS3
     label: Other Applicant Address 3
     description: Other Applicant Address 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_CITY
     expression:
       sql: OTHR_APLCNT_CITY
     label: Other Applicant City
     description: Other Applicant City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_CNTRY
     expression:
       sql: OTHR_APLCNT_CNTRY
     label: Other Applicant Country
     description: Other Applicant Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INTERNAL_AMENDMENT_FLAG
     expression:
       sql: INTERNAL_AMENDMENT_FLAG
     datatype: Integer
+    description: A flag that marks the amendment as internal, that is one made inside the bank and not
+      sent out as a normal amendment to the other parties. Which number means yes is not known (from the
+      name only).
+    ai_context:
+      synonyms:
+      - internal amendment
+  description: 'Use this view for the main record of an amendment to an import letter of credit (LC):
+    amendment number and date, new expiry date and place, new LC amount and tolerance, new beneficiary,
+    new customer address and the revised commission. One row is one amendment event of one LC transaction,
+    identified by entity, transaction id, transaction type and event leg. For the LC as it was issued
+    use ILC_DETAILS_VIEW. For the revised draft and payment terms use ILC_AMEND_DRAFT_DETAILS_VIEW, and
+    for revised shipment terms use ILC_AMEND_SHIPMENT_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - import LC amendment
+    - LC amendment
+    - amended letter of credit
+    - ILC amendment details
 - name: ILC_AMEND_DOC_DETAILS_VIEW
   source: edl.ilc_amend_doc_details_view
   primary_key:
@@ -760,6 +902,9 @@ datasets:
     label: Available with Bank Name
     description: Available with Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - nominated bank
   - name: AVAILABLE_WITH_BANK_ADDRESS
     expression:
       sql: AVAILABLE_WITH_BANK_ADDRESS
@@ -802,6 +947,10 @@ datasets:
     label: Tenor
     description: Tenor
     datatype: Integer
+    ai_context:
+      synonyms:
+      - usance period
+      - credit period
   - name: SIGHT_AMOUNT
     expression:
       sql: SIGHT_AMOUNT
@@ -844,6 +993,9 @@ datasets:
     label: Amendment Charges Payable by
     description: Amendment Charges Payable by (71N)
     datatype: Integer
+    ai_context:
+      synonyms:
+      - who pays amendment charges
   - name: REVISED_DRAFT_FOR_INTEREST_REQUIRED
     expression:
       sql: REVISED_DRAFT_FOR_INTEREST_REQUIRED
@@ -886,6 +1038,9 @@ datasets:
     label: Revised Drawee Name
     description: Revised Drawee Name
     datatype: String
+    ai_context:
+      synonyms:
+      - new drawee
   - name: REVISED_DRAWEE_ADDRESS
     expression:
       sql: REVISED_DRAWEE_ADDRESS
@@ -914,6 +1069,23 @@ datasets:
     expression:
       sql: LC_COMM_ON_BENEFICIARY
     datatype: Decimal
+    description: It looks like the LC commission amount that is charged to the beneficiary and not to
+      the applicant (from the name only).
+    ai_context:
+      synonyms:
+      - commission on beneficiary
+      - beneficiary commission
+  description: 'Use this view for the draft and payment terms that an amendment of an import LC has revised:
+    available with bank, available by, tenor, sight and usance amounts, interest rate, who pays the amendment
+    charges and the revised drawee. One row is one amendment event of one LC transaction (transaction
+    id, transaction type, event leg). For the draft terms of the LC as issued use ILC_DRAFT_DETAILS_VIEW.
+    For the amendment itself, with the new amount and expiry, use ILC_AMEND_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - LC amendment draft terms
+    - amended payment terms of import LC
+    - revised draft details
+    - amended tenor
 - name: ILC_AMEND_MARGIN_DETAILS_VIEW
   source: edl.ilc_amend_margin_details_view
   primary_key:
@@ -2135,6 +2307,10 @@ datasets:
     label: Bill Reference Internal
     description: Bill Reference Internal
     datatype: String
+    ai_context:
+      synonyms:
+      - bill number
+      - bill reference
   - name: BILL_REFERENCE_EXTERNAL
     expression:
       sql: BILL_REFERENCE_EXTERNAL
@@ -2195,12 +2371,22 @@ datasets:
     label: Applicant BP ID
     description: Applicant BP ID
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant customer id
   - name: CUSTOMER_NAME
     expression:
       sql: CUSTOMER_NAME
     label: Customer Name
     description: Customer Name (50)
     datatype: String
+    ai_context:
+      synonyms:
+      - applicant name
+      - importer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_WITHIN_OUTSIDE_VAL
     expression:
       sql: BENEFICIARY_WITHIN_OUTSIDE_VAL
@@ -2219,18 +2405,31 @@ datasets:
     label: Country
     description: Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_POSTAL_CODE
     expression:
       sql: CUST_POSTAL_CODE
     label: Postal Code
     description: Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_NAME
     expression:
       sql: BENEFICIARY_NAME
     label: Beneficiary Name(59)
     description: Beneficiary Name(59)
     datatype: String
+    ai_context:
+      synonyms:
+      - exporter name
+      - supplier name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_TYPE_VAL
     expression:
       sql: BENEFICIARY_TYPE_VAL
@@ -2249,102 +2448,154 @@ datasets:
     label: Beneficiary Country
     description: Beneficiary Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_STATE
     expression:
       sql: BEN_STATE
     label: Beneficiary State
     description: Beneficiary State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_CITY
     expression:
       sql: BEN_CITY
     label: Beneficiary City
     description: Beneficiary City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_POSTAL_CODE
     expression:
       sql: BEN_POSTAL_CODE
     label: Beneficiary Postal Code
     description: Beneficiary Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_STATE
     expression:
       sql: CUST_STATE
     label: Customer State
     description: Customer State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE1
     expression:
       sql: CUST_ADDRESS_LINE1
     label: Customer Address Line1
     description: Customer Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE2
     expression:
       sql: CUST_ADDRESS_LINE2
     label: Customer Address Line2
     description: Customer Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE3
     expression:
       sql: CUST_ADDRESS_LINE3
     label: Customer Address Line3
     description: Customer Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE4
     expression:
       sql: CUST_ADDRESS_LINE4
     label: Customer Address Line 4
     description: Customer Address Line 4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_ADDRESS_LINE5
     expression:
       sql: CUST_ADDRESS_LINE5
     label: Customer Address Line 5
     description: Customer Address Line 5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUST_EMAIL_ID
     expression:
       sql: CUST_EMAIL_ID
     label: Customer Email ID
     description: Customer Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE1
     expression:
       sql: BEN_ADDRESS_LINE1
     label: Beneficiary Address Line1
     description: Beneficiary Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE2
     expression:
       sql: BEN_ADDRESS_LINE2
     label: Beneficiary Address Line2
     description: Beneficiary Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE3
     expression:
       sql: BEN_ADDRESS_LINE3
     label: Beneficiary Address Line3
     description: Beneficiary Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE4
     expression:
       sql: BEN_ADDRESS_LINE4
     label: Beneficiary Address Line4
     description: Beneficiary Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE5
     expression:
       sql: BEN_ADDRESS_LINE5
     label: Beneficiary Address Line5
     description: Beneficiary Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BILL_BALANCE
     expression:
       sql: BILL_BALANCE
     label: LC Balance
     description: LC Balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bill outstanding
+      - bill amount outstanding
   - name: LC_PRESENTATION_BALANCE
     expression:
       sql: LC_PRESENTATION_BALANCE
@@ -2429,6 +2680,9 @@ datasets:
     label: Discrepant Bill
     description: Discrepant Bill
     datatype: Integer
+    ai_context:
+      synonyms:
+      - bill with discrepancy
   - name: CHARGES_CLAIMED_73A
     expression:
       sql: CHARGES_CLAIMED_73A
@@ -2441,6 +2695,9 @@ datasets:
     label: Presenting Bank Ref Num  4
     description: Presenting Bank Ref Num  4
     datatype: String
+    ai_context:
+      synonyms:
+      - presenting bank reference
   - name: DOCUMENT_DISPOSAL
     expression:
       sql: DOCUMENT_DISPOSAL
@@ -2535,18 +2792,52 @@ datasets:
     expression:
       sql: DELAY_PENALTY_FLAG
     datatype: Integer
+    description: A flag that says if a penalty for delay applies to this bill. What kind of delay is meant,
+      and which number means yes, is not known (from the name only).
+    ai_context:
+      synonyms:
+      - late penalty flag
   - name: DELAY_PENALTY_AMOUNT
     expression:
       sql: DELAY_PENALTY_AMOUNT
     datatype: String
+    description: The amount of the penalty for delay on this bill. It is kept as text, not as a number
+      (from the name only).
+    ai_context:
+      synonyms:
+      - late penalty amount
   - name: BL_AMOUNT
     expression:
       sql: BL_AMOUNT
     datatype: Decimal
+    description: It looks like the amount on the bill of lading that came with the bill, in the currency
+      of BL_CURRENCY (from the name only).
+    ai_context:
+      synonyms:
+      - bill of lading amount
   - name: LC_BALANCE
     expression:
       sql: LC_BALANCE
     datatype: Decimal
+    description: The balance of the LC that is still open, as seen on this bill. It is not known if this
+      is the balance before or after the bill was lodged (from the name only).
+    ai_context:
+      synonyms:
+      - LC outstanding balance
+      - undrawn LC amount
+  description: 'Use this view for a bill (a presentation of documents) lodged under an import LC: bill
+    references and date, status, applicant and beneficiary, bill balance, amount claimed, discrepancies,
+    charges claimed and the bill of lading amount. One row is one lodged bill, identified by entity, bill
+    transaction id and bill transaction type. TRANSACTION_ID and TRANSACTION_TYPE_VAL point to the LC
+    in ILC_DETAILS_VIEW. For the payment of the bill use ILC_BILL_PAYMENT_DETAILS_VIEW, and for its acceptance
+    or refusal use ILC_BILL_ACPT_RFSL_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - import LC bill
+    - bill lodgement
+    - import bill under LC
+    - document presentation under LC
+    - lodged bill
 - name: ILC_BILL_PARTY_DETAILS_VIEW
   source: edl.ilc_bill_party_details_view
   primary_key:
@@ -2856,6 +3147,10 @@ datasets:
     label: Bill Payment Reference Internal
     description: Bill Payment Reference Internal
     datatype: String
+    ai_context:
+      synonyms:
+      - payment reference
+      - bill payment number
   - name: BILL_PAYMENT_REFERENCE_EXTERNAL
     expression:
       sql: BILL_PAYMENT_REFERENCE_EXTERNAL
@@ -2868,6 +3163,9 @@ datasets:
     label: Net Amount Payable
     description: Net Amount Payable
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net payable
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
@@ -2886,6 +3184,9 @@ datasets:
     label: Payment Date
     description: Payment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - settlement date
   - name: RATE_REQUEST_STATUS
     expression:
       sql: RATE_REQUEST_STATUS
@@ -2910,6 +3211,9 @@ datasets:
     label: Deal Reference Number
     description: Dear Reference Number
     datatype: String
+    ai_context:
+      synonyms:
+      - FX deal reference
   - name: TRANSACTION_CURRENCY
     expression:
       sql: TRANSACTION_CURRENCY
@@ -2940,6 +3244,9 @@ datasets:
     label: Amount Equivalent in Settlement Currency
     description: Amount Equivalent in Settlement Currency
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - settlement amount
   - name: RATE_REQUEST
     expression:
       sql: RATE_REQUEST
@@ -2952,6 +3259,10 @@ datasets:
     label: Bill Settlement Account
     description: Bill Settlement Account
     datatype: String
+    ai_context:
+      synonyms:
+      - settlement account
+      - debit account
   - name: CHARGES_ACCOUNT_REFERENCE
     expression:
       sql: CHARGES_ACCOUNT_REFERENCE
@@ -2986,22 +3297,56 @@ datasets:
     expression:
       sql: CHARGES_FLAG
     datatype: String
+    description: A flag about the charges on this payment, most likely if charges apply or are collected.
+      The values are not known (from the name only).
   - name: LC_COMM_ON_BENEFICIARY
     expression:
       sql: LC_COMM_ON_BENEFICIARY
     datatype: Decimal
+    description: It looks like the LC commission amount that is charged to the beneficiary and not to
+      the applicant (from the name only).
+    ai_context:
+      synonyms:
+      - commission on beneficiary
+      - beneficiary commission
   - name: LC_COMM_COLL_ON_BENEFICIARY
     expression:
       sql: LC_COMM_COLL_ON_BENEFICIARY
     datatype: String
+    description: It looks like a marker for the LC commission that is collected from the beneficiary,
+      for example if it was collected. It is text, not an amount, and the values are not known (from the
+      name only).
   - name: COMM_TO_REVERSE
     expression:
       sql: COMM_TO_REVERSE
     datatype: Decimal
+    description: The commission amount that is to be reversed, that is given back, with this payment (from
+      the name only).
+    ai_context:
+      synonyms:
+      - commission reversal
+      - commission refund
   - name: COMM_BALANCE
     expression:
       sql: COMM_BALANCE
     datatype: Decimal
+    description: The commission amount that is left. It is not known if this is the part still to collect
+      or the part left after the reversal (from the name only).
+    ai_context:
+      synonyms:
+      - commission balance
+      - remaining commission
+  description: 'Use this view for the payment of a bill under an import LC: payment references and date,
+    status, transaction and settlement currency and amount, exchange rate, deal reference, net amount
+    payable, the settlement and charges accounts and the commission. One row is one payment line, identified
+    by entity, pay sequence, bill payment transaction id and its type. It points to the bill in ILC_BILL_LODGEMENT_DETAILS_VIEW
+    and to the LC in ILC_DETAILS_VIEW. For the corresponding bank of the payment use ILC_BILL_PAY_PRTY_DTLS_VIEW.'
+  ai_context:
+    synonyms:
+    - import LC bill payment
+    - bill settlement under LC
+    - LC bill payment
+    - import bill settlement
 - name: ILC_BILL_PAY_PRTY_DTLS_VIEW
   source: edl.ilc_bill_pay_prty_dtls_view
   primary_key:
@@ -3445,6 +3790,10 @@ datasets:
     label: LC Reference Internal
     description: The LC number Internal
     datatype: String
+    ai_context:
+      synonyms:
+      - LC number
+      - LC reference
   - name: LC_REFERENCE_EXTERNAL
     expression:
       sql: LC_REFERENCE_EXTERNAL
@@ -3457,18 +3806,28 @@ datasets:
     label: Issue Date
     description: The Issue date of the LC
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of issue
   - name: EXPIRY_DATE
     expression:
       sql: EXPIRY_DATE
     label: Expiry Date
     description: The Expiry date of the LC
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - LC expiry
+      - validity date
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     label: Status Value
     description: Status of the LC
     datatype: Integer
+    ai_context:
+      synonyms:
+      - LC status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
@@ -3601,6 +3960,9 @@ datasets:
     label: Type of LC Value
     description: Type of LC Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - LC type
   - name: TYPE_OF_LC_CODE
     expression:
       sql: TYPE_OF_LC_CODE
@@ -3619,72 +3981,113 @@ datasets:
     label: Customer Reference
     description: Customer Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - applicant number
   - name: CUSTOMER_NAME
     expression:
       sql: CUSTOMER_NAME
     label: Customer Name
     description: Customer Name(50)
     datatype: String
+    ai_context:
+      synonyms:
+      - applicant name
+      - importer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS_LINE1
     expression:
       sql: CUSTOMER_ADDRESS_LINE1
     label: Customer Address Line1
     description: Customer Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS_LINE2
     expression:
       sql: CUSTOMER_ADDRESS_LINE2
     label: Customer Address Line2
     description: Customer Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS_LINE3
     expression:
       sql: CUSTOMER_ADDRESS_LINE3
     label: Customer Address Line3
     description: Customer Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS_LINE4
     expression:
       sql: CUSTOMER_ADDRESS_LINE4
     label: Customer Address Line4
     description: Customer Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_ADDRESS_LINE5
     expression:
       sql: CUSTOMER_ADDRESS_LINE5
     label: Customer Address Line5
     description: Customer Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_CITY
     expression:
       sql: CUSTOMER_CITY
     label: Customer City
     description: Customer City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_STATE
     expression:
       sql: CUSTOMER_STATE
     label: Customer State
     description: Customer State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_COUNTRY
     expression:
       sql: CUSTOMER_COUNTRY
     label: Customer Country
     description: Customer Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_POSTAL_CODE
     expression:
       sql: CUSTOMER_POSTAL_CODE
     label: Customer Postal Code
     description: Customer Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_EMAIL_ID
     expression:
       sql: CUSTOMER_EMAIL_ID
     label: Customer Email ID
     description: Customer Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REPETITIVE_REFERENCE
     expression:
       sql: REPETITIVE_REFERENCE
@@ -3727,72 +4130,113 @@ datasets:
     label: Beneficiary Name(59)
     description: Beneficiary Name(59)
     datatype: String
+    ai_context:
+      synonyms:
+      - exporter name
+      - supplier name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE1
     expression:
       sql: BEN_ADDRESS_LINE1
     label: Beneficiary Address Line1
     description: Beneficiary Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE2
     expression:
       sql: BEN_ADDRESS_LINE2
     label: Beneficiary Address Line2
     description: Beneficiary Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE3
     expression:
       sql: BEN_ADDRESS_LINE3
     label: Beneficiary Address Line3
     description: Beneficiary Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE4
     expression:
       sql: BEN_ADDRESS_LINE4
     label: Beneficiary Address Line4
     description: Beneficiary Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_ADDRESS_LINE5
     expression:
       sql: BEN_ADDRESS_LINE5
     label: Beneficiary Address Line5
     description: Beneficiary Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_CITY
     expression:
       sql: BEN_CITY
     label: Beneficiary City
     description: Beneficiary City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_STATE
     expression:
       sql: BEN_STATE
     label: Beneficiary State
     description: Beneficiary State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_COUNTRY
     expression:
       sql: BEN_COUNTRY
     label: Beneficiary Country
     description: Beneficiary Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_POSTAL_CODE
     expression:
       sql: BEN_POSTAL_CODE
     label: Beneficiary Postal Code
     description: Beneficiary Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BEN_EMAIL_ID
     expression:
       sql: BEN_EMAIL_ID
     label: Beneficiary Email ID
     description: Beneficiary Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LC_AMOUNT
     expression:
       sql: LC_AMOUNT
     label: LC Amount(32B)
     description: LC Amount(32B)
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - LC value
+      - credit amount
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
@@ -3811,6 +4255,9 @@ datasets:
     label: '%age Credit amount Tolerance (+/-)(39A)'
     description: '%age Credit amount Tolerance (+/-)(39A)'
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tolerance percent
   - name: MAXIMUM_CREDIT_AMOUNT
     expression:
       sql: MAXIMUM_CREDIT_AMOUNT
@@ -3835,6 +4282,10 @@ datasets:
     label: LC Balance
     description: LC Balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - LC outstanding balance
+      - undrawn LC amount
   - name: LC_BALANCE_IN_DOMESTIC_CURRENCY
     expression:
       sql: LC_BALANCE_IN_DOMESTIC_CURRENCY
@@ -4027,6 +4478,9 @@ datasets:
     label: Other Applicant Identifier Number
     description: Other Applicant Identifier Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNKNG_REL
     expression:
       sql: BNKNG_REL
@@ -4045,44 +4499,89 @@ datasets:
     label: Other Applicant Name
     description: Other Applicant Name
     datatype: String
+    ai_context:
+      synonyms:
+      - other applicant name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS1
     expression:
       sql: OTHR_APLCNT_ADRS1
     label: Other Applicant Address 1
     description: Other Applicant Address 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS2
     expression:
       sql: OTHR_APLCNT_ADRS2
     label: Other Applicant Address 2
     description: Other Applicant Address 2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS3
     expression:
       sql: OTHR_APLCNT_ADRS3
     label: Other Applicant Address 3
     description: Other Applicant Address 3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_CITY
     expression:
       sql: OTHR_APLCNT_CITY
     label: Other Applicant City
     description: Other Applicant City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_CNTRY
     expression:
       sql: OTHR_APLCNT_CNTRY
     label: Other Applicant Country
     description: Other Applicant Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LC_BALANCE_LCY
     expression:
       sql: LC_BALANCE_LCY
     datatype: Decimal
+    description: The open balance of the LC in local currency, that is the domestic currency of the bank
+      (from the name only).
+    ai_context:
+      synonyms:
+      - LC balance in local currency
   - name: LC_OS_AMT_LCY
     expression:
       sql: LC_OS_AMT_LCY
     datatype: Decimal
+    description: The outstanding amount of the LC in local currency. How it differs from LC_BALANCE_LCY
+      is not known (from the name only).
+    ai_context:
+      synonyms:
+      - LC outstanding in local currency
+      - outstanding LC amount
+  description: 'Use this view for the main record of an import letter of credit (LC) that the bank issued
+    for its customer: LC references, issue and expiry dates, status, type of LC, applicant, beneficiary,
+    LC amount and balance, tolerance, limit used, revolving terms and commission. One row is one LC transaction,
+    identified by transaction id, transaction type and entity. It is the parent of the other ILC views.
+    For amendments use ILC_AMEND_DETAILS_VIEW, for bills lodged under the LC use ILC_BILL_LODGEMENT_DETAILS_VIEW,
+    and for export LCs use ELC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - import letter of credit
+    - import LC
+    - ILC
+    - LC issued
+    - documentary credit issued
 - name: ILC_DOCUMENT_DETAILS_VIEW
   source: edl.ilc_document_details_view
   primary_key:
@@ -4262,24 +4761,38 @@ datasets:
     label: Tenor
     description: Tenor
     datatype: Integer
+    ai_context:
+      synonyms:
+      - usance period
+      - credit period
   - name: AVAILABLE_WITH_BANK_NAME
     expression:
       sql: AVAILABLE_WITH_BANK_NAME
     label: Available with Bank Name
     description: Available with Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - nominated bank
   - name: SIGHT_AMOUNT
     expression:
       sql: SIGHT_AMOUNT
     label: Sight Amount
     description: Sight Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount payable at sight
   - name: USANCE_AMOUNT
     expression:
       sql: USANCE_AMOUNT
     label: Usance Amount
     description: Usance Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - deferred amount
+      - amount on credit terms
   - name: AVAILABLE_WITH_BANK_ADDRESS
     expression:
       sql: AVAILABLE_WITH_BANK_ADDRESS
@@ -4392,6 +4905,23 @@ datasets:
     expression:
       sql: LC_COMM_ON_BENEFICIARY
     datatype: Decimal
+    description: It looks like the LC commission amount that is charged to the beneficiary and not to
+      the applicant (from the name only).
+    ai_context:
+      synonyms:
+      - commission on beneficiary
+      - beneficiary commission
+  description: 'Use this view for the draft and payment terms of an import LC as issued: available with
+    bank, available by, tenor, sight and usance amounts, interest rate, mixed or deferred payment text,
+    charges narrative and the drawee. One row is one LC transaction, identified by entity, transaction
+    id and transaction type, so it goes one to one with ILC_DETAILS_VIEW. For terms changed by an amendment
+    use ILC_AMEND_DRAFT_DETAILS_VIEW. For the draft of a bill presented under the LC use ILC_BILL_DRAFT_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - import LC draft terms
+    - LC payment terms
+    - LC tenor details
+    - sight or usance terms of LC
 - name: ILC_LIABILITY_INFO_VIEW
   source: edl.ilc_liability_info_view
   primary_key:

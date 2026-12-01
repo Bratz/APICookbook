@@ -1,0 +1,156 @@
+{
+ "GROUPS_STRUCTURE_VIEW": {
+  "use_when": "Use this view for the tree of a customer group: which node sits under which parent node, the party linked to the node, and from when to when the node is in the group. One row for each node and operational unit. For the group itself (name, type, status, purpose) use GROUPS_VIEW. For groups of customers that share a credit limit use LIMIT_GROUP_VIEW.",
+  "synonyms": [
+   "group structure",
+   "group hierarchy",
+   "group members",
+   "group tree",
+   "parent and child of a group"
+  ],
+  "fields": {
+   "GROUP_INDICATOR": {
+    "synonyms": [
+     "group level indicator"
+    ]
+   },
+   "NODE_ID": {
+    "description": "Id of this node in the group tree. The label says it is the BP (business partner) id of that level of the group.",
+    "synonyms": [
+     "node",
+     "member id",
+     "BP id of the level"
+    ]
+   },
+   "PARENT_NODE_ID": {
+    "description": "NODE_ID of the node one level above this one in the group tree. It is how the tree is built (from the name only).",
+    "synonyms": [
+     "parent node",
+     "parent member"
+    ]
+   },
+   "LINKED_PARTY_ID": {
+    "description": "Party id (customer number) of the customer that is linked to this node (from the name only).",
+    "synonyms": [
+     "linked customer",
+     "member customer"
+    ]
+   },
+   "OPERATIONAL_UNIT_ID": {
+    "description": "Id of the operational unit the node belongs to. It is part of the key, so the same node can be there for more than one unit. What an operational unit is, is not explained in the input."
+   },
+   "START_DATE": {
+    "description": "Date from which the node is part of the group (from the name only).",
+    "synonyms": [
+     "member since"
+    ]
+   },
+   "END_DATE": {
+    "description": "Date until which the node is part of the group (from the name only).",
+    "synonyms": [
+     "member until"
+    ]
+   },
+   "STATUS": {
+    "description": "Status of the node, kept as a code value. STATUS_CODE is the other half of the pair that gives the readable text.",
+    "synonyms": [
+     "member status"
+    ]
+   },
+   "STATUS_CODE": {
+    "description": "Code that goes with STATUS. In this model a _CODE and value pair is looked up in SYSTEM_CODES_VIEW to get the text, but no join is declared for this view."
+   },
+   "MEMBER_TYPE": {
+    "description": "Type of member this node is in the group, kept as a code value. MEMBER_TYPE_CODE is the other half of the pair.",
+    "synonyms": [
+     "type of member"
+    ]
+   },
+   "MEMBER_TYPE_CODE": {
+    "description": "Code that goes with MEMBER_TYPE. The pair is most likely looked up in SYSTEM_CODES_VIEW, but no join is declared for this view."
+   },
+   "GROUP_NAME": {
+    "description": "Name of the group the node belongs to. GROUP_NAME is the key of GROUPS_VIEW, so it links the two views.",
+    "synonyms": [
+     "group"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No join is declared, but GROUP_NAME looks like the link to GROUPS_VIEW. Please confirm.",
+   "GROUP_INDICATOR is said to be 0, 1 or 2 but the meaning of each value is not given.",
+   "STATUS / STATUS_CODE and MEMBER_TYPE / MEMBER_TYPE_CODE look like value and code-list pairs for SYSTEM_CODES_VIEW, but which column is the list id and which is the value is not stated.",
+   "NODE_ID is a String and LINKED_PARTY_ID is an Integer. Are both a party id, and when do they differ?",
+   "The meaning of OPERATIONAL_UNIT_ID is not known."
+  ]
+ },
+ "GROUPS_VIEW": {
+  "use_when": "Use this view for the list of customer groups: group name, description, type, status, purpose and the main customer of the group. One row for each group name. For the members and the levels inside a group use GROUPS_STRUCTURE_VIEW. For groups made to share a credit limit use LIMIT_GROUP_VIEW.",
+  "synonyms": [
+   "customer group",
+   "group master",
+   "corporate group",
+   "group of companies",
+   "group list"
+  ],
+  "fields": {
+   "PARTY_ID": {
+    "synonyms": [
+     "group CIF",
+     "CIF of the group"
+    ]
+   },
+   "GROUP_DESCRIPTION": {
+    "description": "Free text that describes the group."
+   },
+   "GROUP_NAME": {
+    "description": "Name of the group. It is the key of this view, so each name is there once.",
+    "synonyms": [
+     "group"
+    ]
+   },
+   "GROUP_TYPE": {
+    "description": "Type of the group, kept as a code value. GROUP_TYPE_CODE is the other half of the pair that gives the readable text.",
+    "synonyms": [
+     "kind of group"
+    ]
+   },
+   "GROUP_TYPE_CODE": {
+    "description": "Code that goes with GROUP_TYPE. The pair is most likely looked up in SYSTEM_CODES_VIEW, but no join is declared for this view."
+   },
+   "GROUP_STATUS": {
+    "description": "Status of the group, kept as a code value. GROUP_STATUS_CODE is the other half of the pair.",
+    "synonyms": [
+     "status of the group"
+    ]
+   },
+   "GROUP_STATUS_CODE": {
+    "description": "Code that goes with GROUP_STATUS. The pair is most likely looked up in SYSTEM_CODES_VIEW, but no join is declared for this view."
+   },
+   "GROUP_PURPOSE": {
+    "description": "Purpose for which the group was made, kept as a code value. GROUP_PURPOSE_CODE is the other half of the pair.",
+    "synonyms": [
+     "purpose of the group"
+    ]
+   },
+   "GROUP_PURPOSE_CODE": {
+    "description": "Code that goes with GROUP_PURPOSE. The pair is most likely looked up in SYSTEM_CODES_VIEW, but no join is declared for this view."
+   },
+   "PRIMARY_PARTY_ID": {
+    "description": "Party id of the primary customer of the group. The label calls it the primary BP id.",
+    "synonyms": [
+     "primary customer",
+     "primary BP"
+    ]
+   },
+   "EXTERNAL_GROUP_REFERENCE": {
+    "description": "Reference by which the group is known outside this system (from the name only)."
+   }
+  },
+  "notes_for_analyst": [
+   "PARTY_ID (main group level CIF number) and PRIMARY_PARTY_ID (primary BP id) look alike. What is the difference?",
+   "The three pairs (type, status, purpose) have no join to SYSTEM_CODES_VIEW declared, and it is not stated which column of each pair is the code-list id.",
+   "A name as primary key is unusual. Is GROUP_NAME really unique, and is there no group id?"
+  ]
+ }
+}

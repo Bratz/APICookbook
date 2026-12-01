@@ -673,6 +673,9 @@ datasets:
     label: Minimum Amount
     description: The minimum deposit amount in the respective currency.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum deposit amount
   - name: INTEREST_APPLICATION_FREQUENCY_VAL
     expression:
       sql: INTEREST_APPLICATION_FREQUENCY_VAL
@@ -726,12 +729,20 @@ datasets:
       sql: MAXIMUM_AMOUNT
     label: Maximum Amount
     datatype: Decimal
+    description: The maximum deposit amount in the currency of the row. It is the upper limit that goes
+      with MINIMUM_AMOUNT.
+    ai_context:
+      synonyms:
+      - maximum deposit amount
   - name: MINIMUM_DEPOSIT_PERIOD
     expression:
       sql: MINIMUM_DEPOSIT_PERIOD
     label: Minimum Deposit Period
     description: The minimum deposit period for a deposit in the respective currency.
     datatype: Integer
+    ai_context:
+      synonyms:
+      - minimum tenor
   - name: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
     expression:
       sql: MINIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
@@ -750,6 +761,9 @@ datasets:
     label: Maximum Deposit Period
     description: The maximum deposit period for a deposit in the respective currency.
     datatype: Integer
+    ai_context:
+      synonyms:
+      - maximum tenor
   - name: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
     expression:
       sql: MAXIMUM_DEPOSIT_PERIOD_FREQUENCY_VAL
@@ -768,12 +782,18 @@ datasets:
     label: min_int_rate
     description: Minimum Interest rate that can be applied to the deposit account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - minimum interest rate
   - name: MAX_INT_RATE
     expression:
       sql: MAX_INT_RATE
     label: max_int_rate
     description: Maximum Interest rate that can be applied to the deposit account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maximum interest rate
   - name: INSURNCE_APPLICABILITY
     expression:
       sql: INSURNCE_APPLICABILITY
@@ -804,6 +824,18 @@ datasets:
     label: Currency
     description: Currency
     datatype: String
+  description: 'Use this view for the limits of a deposit product in a currency: minimum and maximum deposit
+    amount, minimum and maximum period, minimum and maximum interest rate, down payment limits, interest
+    application frequency, withholding tax flag and insurance. One row is one product in one entity and
+    one currency. For the other deposit settings of a product (interest type, renewal, partial withdrawal)
+    use DEPOSIT_PARAMETERS_VIEW, and for the rate by amount and period use DEPOSIT_INTEREST_MATRIX_VIEW.'
+  ai_context:
+    synonyms:
+    - deposit product limits
+    - deposit global data
+    - minimum deposit amount
+    - deposit period limits
+    - term deposit product settings
 - name: DEPOSIT_INTEREST_MATRIX_AMOUNT_VIEW
   source: edl.deposit_interest_matrix_amount_view
   primary_key:
@@ -1443,6 +1475,9 @@ datasets:
       on the instrument. Note: The ''Basis for WHT Calculation'' field is enabled when you select this
       field.'
     datatype: String
+    ai_context:
+      synonyms:
+      - WHT applicable
   - name: WHT_PERIOD_VAL
     expression:
       sql: WHT_PERIOD_VAL
@@ -1510,6 +1545,10 @@ datasets:
     label: Overdraft Allowed
     description: Select this check box if overdraft is allowed on the instrument
     datatype: String
+    ai_context:
+      synonyms:
+      - overdraft allowed
+      - OD allowed
   - name: RECEIPT_ALLOWED
     expression:
       sql: RECEIPT_ALLOWED
@@ -1528,6 +1567,9 @@ datasets:
     label: Cheque Book Allowed Flag
     description: Indicates whether the cheque book is allowed for the account under this product or not
     datatype: String
+    ai_context:
+      synonyms:
+      - cheque book allowed
   - name: MANUAL_ENTRIES_ALLOWED
     expression:
       sql: MANUAL_ENTRIES_ALLOWED
@@ -1573,6 +1615,10 @@ datasets:
     description: The account will be marked 'Inactive', if no transactions have taken place for the period
       specified in this field.
     datatype: Integer
+    ai_context:
+      synonyms:
+      - dormancy period
+      - inactive period
   - name: DORMANCY_PERIOD_VALUE
     expression:
       sql: DORMANCY_PERIOD_VALUE
@@ -1590,6 +1636,8 @@ datasets:
       sql: DORMANCY_NOTIFICATION_PERIOD_VALUE
     label: Dormancy Notification Period Value
     datatype: Integer
+    description: Goes with DORMANCY_NOTIFICATION_PERIOD. It looks like the unit of that period, as a code.
+      The values are not known.
   - name: INTEREST_COMPUTATION_METHOD_VAL
     expression:
       sql: INTEREST_COMPUTATION_METHOD_VAL
@@ -1652,6 +1700,9 @@ datasets:
     description: Select this check box if the product is not is use any more. System does not allow to
       open new account under thid product once the check box is selected
     datatype: String
+    ai_context:
+      synonyms:
+      - product closed
   - name: CASH_DEPOSIT_ALLOWED
     expression:
       sql: CASH_DEPOSIT_ALLOWED
@@ -1766,6 +1817,18 @@ datasets:
     label: abandoned period unit
     description: abandoned period unit
     datatype: Integer
+  description: 'Use this view for the general settings of an account product: what is allowed (overdraft,
+    cheque book, debit card, withdrawal, cash deposit, sweep, standing order, product switch), the dormancy,
+    inoperative, auto closure and abandoned periods, statement frequency and withholding tax settings.
+    One row is one product in one entity. For the settings of a product in a currency use PRODUCT_CURRENCY_VIEW,
+    and for the name and status of the product use PRODUCT_VIEW.'
+  ai_context:
+    synonyms:
+    - product parameters
+    - product settings
+    - global parameters
+    - product rules
+    - dormancy period of product
 - name: LOAN_INDEX_LINK_PARAMETERS_VIEW
   source: edl.loan_index_link_parameters_view
   primary_key:

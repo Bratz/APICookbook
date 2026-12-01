@@ -1,0 +1,100 @@
+{
+  "DEPOSIT_GLOBAL_DATA_VIEW": {
+    "use_when": "Use this view for the limits of a deposit product in a currency: minimum and maximum deposit amount, minimum and maximum period, minimum and maximum interest rate, down payment limits, interest application frequency, withholding tax flag and insurance. One row is one product in one entity and one currency. For the other deposit settings of a product (interest type, renewal, partial withdrawal) use DEPOSIT_PARAMETERS_VIEW, and for the rate by amount and period use DEPOSIT_INTEREST_MATRIX_VIEW.",
+    "synonyms": [
+      "deposit product limits",
+      "deposit global data",
+      "minimum deposit amount",
+      "deposit period limits",
+      "term deposit product settings"
+    ],
+    "fields": {
+      "MAXIMUM_AMOUNT": {
+        "description": "The maximum deposit amount in the currency of the row. It is the upper limit that goes with MINIMUM_AMOUNT.",
+        "synonyms": [
+          "maximum deposit amount"
+        ]
+      },
+      "MINIMUM_AMOUNT": {
+        "synonyms": [
+          "minimum deposit amount"
+        ]
+      },
+      "MINIMUM_DEPOSIT_PERIOD": {
+        "synonyms": [
+          "minimum tenor"
+        ]
+      },
+      "MAXIMUM_DEPOSIT_PERIOD": {
+        "synonyms": [
+          "maximum tenor"
+        ]
+      },
+      "MIN_INT_RATE": {
+        "synonyms": [
+          "minimum interest rate"
+        ]
+      },
+      "MAX_INT_RATE": {
+        "synonyms": [
+          "maximum interest rate"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "CURRENCY and CRNCY both hold a currency. CRNCY is in the key. It is not known whether they always hold the same value.",
+      "The unit of MINIMUM_DEPOSIT_PERIOD and MAXIMUM_DEPOSIT_PERIOD is in the _FREQUENCY_VAL columns next to them. The values of that code are not known.",
+      "The description of CURRENCY says 'The currency for which loc are defined', which looks copied from another view.",
+      "INSURNCE_APPLICABILITY and TYPE_OF_INSURANCE have no code list."
+    ]
+  },
+  "GLOBAL_PARAMETERS_VIEW": {
+    "use_when": "Use this view for the general settings of an account product: what is allowed (overdraft, cheque book, debit card, withdrawal, cash deposit, sweep, standing order, product switch), the dormancy, inoperative, auto closure and abandoned periods, statement frequency and withholding tax settings. One row is one product in one entity. For the settings of a product in a currency use PRODUCT_CURRENCY_VIEW, and for the name and status of the product use PRODUCT_VIEW.",
+    "synonyms": [
+      "product parameters",
+      "product settings",
+      "global parameters",
+      "product rules",
+      "dormancy period of product"
+    ],
+    "fields": {
+      "DORMANCY_NOTIFICATION_PERIOD_VALUE": {
+        "description": "Goes with DORMANCY_NOTIFICATION_PERIOD. It looks like the unit of that period, as a code. The values are not known."
+      },
+      "DORMANCY_PERIOD": {
+        "synonyms": [
+          "dormancy period",
+          "inactive period"
+        ]
+      },
+      "OVERDRAFT_ALLOWED": {
+        "synonyms": [
+          "overdraft allowed",
+          "OD allowed"
+        ]
+      },
+      "CHEQUE_BOOK_ALLOWED_FLAG": {
+        "synonyms": [
+          "cheque book allowed"
+        ]
+      },
+      "WITHHOLDING_TAX_APPLICABLE": {
+        "synonyms": [
+          "WHT applicable"
+        ]
+      },
+      "PRODUCT_CLOSURE": {
+        "synonyms": [
+          "product closed"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "Some labels and descriptions do not fit the column name and look copied from other columns: NEGATIVE_CR_INTEREST_ALLOWED ('Max. Retrospective Period_val'), PRE_MATURE_CLOSURE_PERIOD and PRE_MATURE_CLOSURE_PERIOD_UNIT ('Statement Print Frequency'), SPECIAL_REPORT_FLAG ('Overdraft Allowed'), and the label of CASH_DEPOSIT_ALLOWED.",
+      "The period columns have a partner that ends in _VALUE (or _UNIT). It looks like the unit of the period, but the model does not say so and gives no code list.",
+      "The values of the flag columns (String) are not known.",
+      "POINT_OF_SALE_APPLICABLE is described as an E-MoneyBox flag, and there is also E_MONEY_BOX_APPLICABLE. Please check which one is which.",
+      "STATEMENT_PRINT_FREQUENCY and STATEMENT_PRINT_FREQUENCY_VALUE: which one is the number and which one the unit is not clear."
+    ]
+  }
+}

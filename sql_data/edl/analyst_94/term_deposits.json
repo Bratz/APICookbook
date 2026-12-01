@@ -1,0 +1,188 @@
+{
+  "DEPOSIT_VIEW": {
+    "use_when": "Use this view for the main record of a term deposit: deposit account number, owner, product, type, currency, term, opening, value and maturity dates, status, deal amount, maturity and renewal instructions, tax flags and the deposit certificate. One row for each deposit (DEPOSIT_POS_ID with DEPOSIT_POS_TYPE_VAL). For balances and interest paid use DEPOSIT_BALANCES_VIEW, for events on the deposit use DEPOSIT_ACTIVITY_VIEW, and for the interest rate use DEP_INTEREST_CONDITIONS_VIEW.",
+    "synonyms": [
+      "term deposit",
+      "fixed deposit",
+      "time deposit",
+      "deposit account",
+      "recurring deposit"
+    ],
+    "fields": {
+      "NEW_CERTIFICATE_NUMBER": {
+        "description": "Number of the new deposit certificate, most likely the one issued when the certificate was printed again. (from the name only)"
+      },
+      "NEW_DATE_OF_PRINTING": {
+        "description": "Date on which the new deposit certificate was printed. (from the name only)"
+      },
+      "CERTIFICATE_NUMBER": {
+        "description": "Number of the deposit certificate given to the customer. (from the name only)",
+        "synonyms": [
+          "deposit certificate number",
+          "FD receipt number"
+        ]
+      },
+      "DATE_OF_PRINTING": {
+        "description": "Date on which the deposit certificate was printed. (from the name only)"
+      },
+      "DUPLICATE_PRINT": {
+        "description": "Flag that most likely says if a duplicate of the certificate was printed. (from the name only)"
+      },
+      "DEPOSIT_REF": {
+        "synonyms": [
+          "deposit account number",
+          "deposit number",
+          "FD number"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "CIF number",
+          "customer number",
+          "deposit owner"
+        ]
+      },
+      "DEAL_AMOUNT": {
+        "synonyms": [
+          "deposit amount",
+          "principal amount"
+        ]
+      },
+      "DEPOSIT_MATURITY_DATE": {
+        "synonyms": [
+          "maturity date"
+        ]
+      },
+      "DEPOSIT_OPEN_DATE": {
+        "synonyms": [
+          "opening date",
+          "booking date"
+        ]
+      },
+      "DEPOSIT_STATUS_VAL": {
+        "synonyms": [
+          "deposit status"
+        ]
+      },
+      "PROJECTED_MATURITY_VALUE": {
+        "synonyms": [
+          "maturity amount",
+          "maturity value"
+        ]
+      },
+      "DEPOSIT_TERM_PERIOD": {
+        "synonyms": [
+          "tenor",
+          "deposit term"
+        ]
+      },
+      "MATURITY_INSTRUCTION": {
+        "synonyms": [
+          "renew or close at maturity"
+        ]
+      },
+      "LIEN_MARKED": {
+        "synonyms": [
+          "lien",
+          "under lien"
+        ]
+      },
+      "DEPOSIT_PRE_CLOSED_DATE": {
+        "synonyms": [
+          "premature closure date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions in the input are shifted by one row from TAX_EXEMPT_FLAG to LAST_MODIFIED_DATE: TAX_EXEMPT_FLAG says 'Accrued interest regular deposits', DEAL_AMOUNT says 'Account Number', RLD_FROM_DEAL_ID says 'Deal Amount', and so on down to LAST_MODIFIED_DATE which says 'account sub id'. The labels look right. These descriptions should be corrected in the source; this draft could not replace them.",
+      "Some joins come in on DEPOSIT_INTERNAL_REFERENCE and DEPOSIT_INTERNAL_TYPE_VAL, but this view has no columns with these names. The label of DEPOSIT_POS_ID is 'Deposit_Internal_Reference', so the join columns are most likely DEPOSIT_POS_ID and DEPOSIT_POS_TYPE_VAL.",
+      "There are four opening dates: DEPOSIT_OPEN_DATE, TRAN_DATE_OF_OPENING, ORIGINAL_OPENING_DATE and OPENING_DATE, plus VALUE_DATE. Which one to use for 'deposits opened in a period' must be decided, mainly for renewed deposits.",
+      "TAX_APPLICABILITY and WHT_APPLICABLE both look like the withholding tax flag.",
+      "The descriptions of DEPOSIT_OPENED_CHANNEL_VAL and DEPOSIT_OPENED_CHANNEL_CODE, and of MODE_OF_OPERATION_VAL and MODE_OF_OPERATION_CODE, do not fit the usual rule that _VAL is the value and _CODE is the code list id.",
+      "DEPOSIT_TERM_PERIOD and DEPOSIT_TERM_PERIOD_1 (and the two renewal term columns) come with two units each; the term may be given in two parts, for example months and days. This is not stated.",
+      "The five certificate columns have no label, type or description.",
+      "DEPOSIT_OPEND_USERID, DEPOSIT_MANAGER and RELATIONSHIP_MANAGER hold staff numbers, not names.",
+      "There is no interest rate in this view."
+    ]
+  },
+  "DEPOST_DEAL_CASA_LINK_VIEW": {
+    "use_when": "Use this view to find the current or savings (CASA) account that is linked to a term deposit deal: deposit number, deal, customer, linked account number, status and dates. One row for each deposit deal (DEAL_ID with DEAL_POS_TYPE). For the deposit itself use DEPOSIT_VIEW, and for the linked account use ACCOUNT_VIEW.",
+    "synonyms": [
+      "deposit linked account",
+      "CASA linked to deposit",
+      "deposit and savings account link",
+      "linked account of term deposit"
+    ],
+    "fields": {
+      "PARTY_ID": {
+        "description": "Customer number of the owner of the deposit. (from the name only)",
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      },
+      "DEPOSIT_REF": {
+        "description": "Deposit account number. It has the same name as the deposit account column of DEPOSIT_VIEW.",
+        "synonyms": [
+          "deposit account number",
+          "deposit number"
+        ]
+      },
+      "DEAL_ID": {
+        "description": "Internal number of the deposit deal. With DEAL_POS_TYPE it is the key of this view."
+      },
+      "DEAL_POS_TYPE": {
+        "description": "Internal position type of the deposit deal. Used with DEAL_ID."
+      },
+      "ACNT_POS_ID": {
+        "description": "Internal position number of the linked account. Used with ACNT_POS_TYPE. (from the name only)"
+      },
+      "ACNT_POS_TYPE": {
+        "description": "Internal position type of the linked account. Used with ACNT_POS_ID. (from the name only)"
+      },
+      "LINKED_CASA_ACCOUNT_NUMBER": {
+        "description": "Account number of the current or savings account that is linked to the deposit.",
+        "synonyms": [
+          "linked account",
+          "linked savings account",
+          "CASA account number"
+        ]
+      },
+      "STATUS_VAL": {
+        "description": "Code value of the status. Join it with STATUS_CODE to SYSTEM_CODES_VIEW for the text. It is not stated if this is the status of the deposit or of the link."
+      },
+      "STATUS_CODE": {
+        "description": "Id of the code list for STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW."
+      },
+      "EVENT_DATE": {
+        "description": "Date of the event that the row records. (from the name only)"
+      },
+      "START_DATE": {
+        "description": "Start date, most likely of the deposit deal. (from the name only)"
+      },
+      "EXTERNAL_NUMBER": {
+        "description": "A number used outside the system for the deal or the event. What it refers to is not known. (from the name only)"
+      },
+      "EVENT_PUPOSE_VAL": {
+        "description": "Code value of the purpose of the event. EVENT_PURPOSE_CODE looks like its code list. The column name has a spelling error (PUPOSE). (from the name only)"
+      },
+      "EVENT_PURPOSE_CODE": {
+        "description": "Looks like the id of the code list for EVENT_PUPOSE_VAL, to be used with SYSTEM_CODES_VIEW. No join is defined for it. (from the name only)"
+      },
+      "OU_ID": {
+        "description": "Id of the organisation unit, most likely the branch or entity that holds the deal. (from the name only)"
+      },
+      "DM_LAST_UPDATED_DATE": {
+        "description": "Date the row was last updated in the data store. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "No column of this view has a description in the input.",
+      "The only join is the status pair to SYSTEM_CODES_VIEW. There is no join to DEPOSIT_VIEW or ACCOUNT_VIEW. DEAL_ID with DEAL_POS_TYPE most likely match DEPOSIT_POS_ID with DEPOSIT_POS_TYPE_VAL, and ACNT_POS_ID with ACNT_POS_TYPE match ACCOUNT_VIEW, but this is not confirmed.",
+      "What the link is used for (funding account, interest or maturity credit account, sweep) is not stated.",
+      "EVENT_DATE and EVENT_PUPOSE_VAL suggest that a row is an event, but the key is one row for each deal. This should be checked.",
+      "EVENT_PUPOSE_VAL and EVENT_PURPOSE_CODE are spelled differently and have no join.",
+      "The view name is misspelled in the source (DEPOST)."
+    ]
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "BANKER_CHEQUE_VIEW": {
+    "use_when": "Use this view for banker's cheques (cheques that the bank issues on itself for a customer): amount, currency, beneficiary, purchaser, status, issue, paid, cancelled and revalidated dates, charges and the account that was debited. One row is one banker's cheque transaction of a customer. For the cheques of a customer's own cheque book use ACCOUNT_CHEQUE_DETAILS_VIEW or CHEQUE_ORDER_MANAGEMENT_VIEW.",
+    "synonyms": [
+      "banker's cheque",
+      "manager's cheque",
+      "pay order",
+      "demand draft",
+      "cashier's cheque"
+    ],
+    "fields": {
+      "DATE_OF_DEAF_TRANSFER": {
+        "description": "Date on which the amount of the cheque was transferred to 'DEAF'. What DEAF stands for is not known; it may be a fund for unclaimed amounts. (from the name only)"
+      },
+      "REVERSAL_REASON": {
+        "description": "Text that gives the reason why the banker's cheque transaction was reversed. (from the name only)"
+      },
+      "BENEFICIARY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "payee name"
+        ]
+      },
+      "PURCHASER_NAME": {
+        "pii": true,
+        "synonyms": [
+          "buyer name"
+        ]
+      },
+      "PARTY_NAME": {
+        "pii": true,
+        "synonyms": [
+          "customer name"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      },
+      "BANKER_CHEQUE_AMOUNT": {
+        "synonyms": [
+          "cheque amount"
+        ]
+      },
+      "BANKER_CHEQUE_REFERENCE": {
+        "synonyms": [
+          "banker cheque number"
+        ]
+      },
+      "ACCOUNT_REFERENCE_FOR_DEBIT": {
+        "synonyms": [
+          "debit account"
+        ]
+      },
+      "BRANCH_NUMBER": {
+        "synonyms": [
+          "issuing branch"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "BANK_TYPE_CODE and ON_ACCOUNT_OF_CODE have no _VAL column, so they cannot be joined to SYSTEM_CODES_VIEW as the other pairs.",
+      "The view has ACNT_POS_ID and ACNT_POS_TYP_VAL but no join to ACCOUNT_VIEW is listed. A join to PARTY_VIEW is also not listed.",
+      "BANKER_CHEQUE_REFERENCE and BANKER_CHEUE_PRINTED_REFERENCE: which one is the number printed on the cheque needs to be confirmed.",
+      "INPUT_USER_REFERECE and AUTHORIZER_REFERENCE are numeric user ids. They are not marked as personal data because they are not login names; please confirm.",
+      "TRANSACTION_PURPOSE and KYC_REFERENCE are numbers with no code list or target view.",
+      "DATE_OF_DEAF_TRANSFER: the meaning of DEAF must come from the bank."
+    ]
+  },
+  "CAS_CARD_TRANSACTIONS_VIEW": {
+    "use_when": "Use this view for card transactions as they were posted in the core banking system: card number, account, amount, debit or credit, channel, ATM or terminal, dates, the GL account that was hit and reversal data. One row is one card transaction entry, identified by SEQ_ID. For payments made to a card account use CARD_PAYMENTS_VIEW, and for all postings on an account use MOVEMENT_VIEW.",
+    "synonyms": [
+      "card transactions",
+      "ATM transactions",
+      "debit card transactions",
+      "POS transactions",
+      "card postings"
+    ],
+    "fields": {
+      "ACCOUNT_NUMBER": {
+        "description": "Number of the customer account on which the card transaction was posted. (from the name only)",
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "CHANNEL_TYPE": {
+        "description": "Channel through which the transaction came, as text. The values are not known. (from the name only)",
+        "synonyms": [
+          "channel"
+        ]
+      },
+      "CR_DR_FLG": {
+        "description": "Flag that says whether the entry is a credit or a debit. The values are not known. (from the name only)",
+        "synonyms": [
+          "debit or credit",
+          "DR/CR"
+        ]
+      },
+      "CR_DR_FLG_VAL": {
+        "description": "Second column for the credit or debit flag. It looks like the code value that goes with CR_DR_FLG; which one to use is not known. (from the name only)"
+      },
+      "PARTICULARS": {
+        "description": "Text that describes the transaction. (from the name only)",
+        "synonyms": [
+          "narration",
+          "transaction description"
+        ]
+      },
+      "CBS_AMOUNT": {
+        "description": "Amount of the transaction as posted in the core banking system. (from the name only)",
+        "synonyms": [
+          "posted amount"
+        ]
+      },
+      "RRN": {
+        "description": "Retrieval reference number of the card transaction. (from the name only)",
+        "synonyms": [
+          "retrieval reference number"
+        ]
+      },
+      "VALUE_DATE": {
+        "description": "Value date of the posting. (from the name only)"
+      },
+      "POST_DATE": {
+        "description": "Date on which the transaction was posted. (from the name only)",
+        "synonyms": [
+          "posting date"
+        ]
+      },
+      "ENTRY_DATE": {
+        "description": "Date on which the entry was made in the system. (from the name only)"
+      },
+      "GL_ACNT": {
+        "description": "Number of the general ledger account that was hit by the transaction. (from the name only)",
+        "synonyms": [
+          "GL account"
+        ]
+      },
+      "GL_ACNT_NAME": {
+        "description": "Name of the general ledger account. (from the name only)"
+      },
+      "TXN_DT": {
+        "description": "Date of the card transaction. (from the name only)",
+        "synonyms": [
+          "transaction date"
+        ]
+      },
+      "ATM_ID": {
+        "description": "Id of the ATM at which the transaction was done. (from the name only)"
+      },
+      "TXN_TIME": {
+        "description": "Time of the card transaction, as text. The format is not known. (from the name only)",
+        "synonyms": [
+          "transaction time"
+        ]
+      },
+      "STAN": {
+        "description": "System trace audit number of the card transaction. (from the name only)",
+        "synonyms": [
+          "trace number"
+        ]
+      },
+      "AUTH_CD": {
+        "description": "Authorization code of the card transaction. (from the name only)",
+        "synonyms": [
+          "authorization code",
+          "approval code"
+        ]
+      },
+      "CARD_NO": {
+        "description": "Number of the card used in the transaction. It may be masked; this is not known. (from the name only)",
+        "synonyms": [
+          "card number"
+        ]
+      },
+      "TXN_AMT": {
+        "description": "Amount of the card transaction. (from the name only)",
+        "synonyms": [
+          "transaction amount"
+        ]
+      },
+      "GL_ACNT_BLNC": {
+        "description": "Balance of the general ledger account. Whether it is the balance before or after the entry is not known. (from the name only)",
+        "synonyms": [
+          "GL balance"
+        ]
+      },
+      "EXCEPTION_REMARKS": {
+        "description": "Remarks entered when the transaction was handled as an exception. (from the name only)"
+      },
+      "CRNCY_CD": {
+        "description": "Currency code of the transaction. (from the name only)",
+        "synonyms": [
+          "currency"
+        ]
+      },
+      "CBS_UNIQUE_NO": {
+        "description": "Unique number that the core banking system gave to the transaction. (from the name only)",
+        "synonyms": [
+          "CBS reference"
+        ]
+      },
+      "AUTO_REVERSAL_FLAG": {
+        "description": "Flag that says whether the transaction was reversed automatically. The values are not known. (from the name only)"
+      },
+      "AUTO_REVERSAL_AMOUNT": {
+        "description": "Amount that was reversed automatically. (from the name only)"
+      },
+      "GL_BRANCH_CODE": {
+        "description": "Code of the branch of the general ledger account. (from the name only)"
+      },
+      "BR_CODE": {
+        "description": "Code of the branch of the transaction or of the customer account. Which one is not known. (from the name only)",
+        "synonyms": [
+          "branch code"
+        ]
+      },
+      "CHARGE_REF": {
+        "description": "Reference of the charge linked to the transaction. (from the name only)"
+      },
+      "TID": {
+        "description": "Id of the terminal at which the card was used. (from the name only)",
+        "synonyms": [
+          "terminal id"
+        ]
+      },
+      "DM_LSTUPDDT": {
+        "description": "Technical column of the data mart: date and time the row was last updated. (from the name only)",
+        "synonyms": [
+          "last updated date"
+        ]
+      },
+      "ACNT_POS_ID": {
+        "description": "Internal id of the account. Used with ACNT_POS_TYPE and ACCOUNT_SUB_ID to identify the account. (from the name only)"
+      },
+      "ACNT_POS_TYPE": {
+        "description": "Internal position type of the account. Used with ACNT_POS_ID and ACCOUNT_SUB_ID. (from the name only)"
+      },
+      "ACCOUNT_SUB_ID": {
+        "description": "Internal sub id of the account. Used with ACNT_POS_ID and ACNT_POS_TYPE. (from the name only)"
+      },
+      "GL_PRODUCT_ID": {
+        "description": "Id of the product of the general ledger account. (from the name only)"
+      },
+      "GL_ACNT_1": {
+        "description": "A second general ledger account number, as text. How it differs from GL_ACNT is not known. (from the name only)"
+      },
+      "MCC": {
+        "description": "Merchant category code of the merchant where the card was used. (from the name only)",
+        "synonyms": [
+          "merchant category code"
+        ]
+      },
+      "SEQ_ID": {
+        "description": "Running id of the row. It is the primary key of the view."
+      }
+    },
+    "notes_for_analyst": [
+      "No column has a label or a description in the model, and no join is listed. The account columns (ACNT_POS_ID, ACNT_POS_TYPE, ACCOUNT_SUB_ID) most likely join to ACCOUNT_VIEW.",
+      "CARD_NO is a card number. The brief does not list card numbers as personal data, so it is not marked. Please decide, and check whether it is masked.",
+      "CBS_AMOUNT and TXN_AMT may differ (posted amount against card amount). Which one to use for totals needs a rule. It is also not known to which amount CRNCY_CD belongs.",
+      "CR_DR_FLG and CR_DR_FLG_VAL look the same. GL_ACNT and GL_ACNT_1 also look the same.",
+      "There are four dates (TXN_DT, POST_DATE, ENTRY_DATE, VALUE_DATE). Which one is the default date for questions is not decided.",
+      "What CAS in the view name stands for is not known."
+    ]
+  }
+}

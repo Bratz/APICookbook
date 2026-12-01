@@ -1,0 +1,657 @@
+{
+ "AMENDED_BG_MARGIN_DETAILS_VIEW": {
+  "use_when": "Use this view for the margin lines of a bank guarantee as they stand after an amendment: margin type, security type, percent, currency, amount and exchange rate. One row for each guarantee transaction, amendment event leg and margin sequence, so one amendment can have many margin lines. It is not for the margin taken when the guarantee was first issued (use TF_MARGIN_DETAILS_VIEW) and not for the other terms that the amendment changed (use BG_AMEND_DETAILS_VIEW).",
+  "synonyms": [
+   "amended guarantee margin",
+   "BG margin after amendment",
+   "margin on guarantee amendment",
+   "revised cash margin"
+  ],
+  "fields": {
+   "PRODUCT_MARGIN": {
+    "description": "The margin set on the guarantee product for this margin line. The name does not say if it is a percent or a rate spread (from the name only).",
+    "synonyms": [
+     "product margin"
+    ]
+   },
+   "CLIENT_RATE": {
+    "description": "The exchange rate given to the customer for this margin line, as different from EXCHANGE_RATE in the same row (from the name only).",
+    "synonyms": [
+     "customer rate"
+    ]
+   },
+   "DEBIT_ACCOUNT_REFERENCE": {
+    "description": "Reference of the account that is debited for the margin amount (from the name only).",
+    "synonyms": [
+     "margin debit account"
+    ]
+   },
+   "MARGIN_AMOUNT": {
+    "synonyms": [
+     "cash margin",
+     "margin held"
+    ]
+   },
+   "MARGIN_PERCENT": {
+    "synonyms": [
+     "margin percentage"
+    ]
+   },
+   "GUARANTEE_REFERENCE": {
+    "synonyms": [
+     "BG reference",
+     "guarantee number"
+    ]
+   },
+   "DOMESTIC_GUARANTEE_AMOUNT": {
+    "synonyms": [
+     "guarantee amount in local currency"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "ENTITY_ID is used in the join to BG_DETAILS_VIEW but it is not part of the primary key. Check if the key is unique across entities.",
+   "REFERENCE and REFERENCE_ID are both in the view with a description that only repeats the name. What each one points to is not known.",
+   "EXCHANGE_RATE and the new CLIENT_RATE are both rates. Which one turns MARGIN_AMOUNT into local currency is not known.",
+   "PRODUCT_MARGIN is Decimal here and Integer in TF_MARGIN_DETAILS_VIEW. Its unit is not known in either view.",
+   "It is not known if EVENT_LEG_ID here is the same EVENT_LEG_ID as in BG_AMEND_DETAILS_VIEW. No join between the two views is given."
+  ]
+ },
+ "BG_AMEND_DETAILS_VIEW": {
+  "use_when": "Use this view for amendments of a bank guarantee: the amendment number and date, its status, and the old and the revised value of the amount, period, expiry dates, grace periods, beneficiary, banks and guarantee text. One row for each guarantee transaction and amendment event leg in an entity, so a guarantee that was amended three times has three rows. It is not for the guarantee as issued (use BG_DETAILS_VIEW), and not for amendments of incoming counter guarantees (use IBG_AMEND_VIEW).",
+  "synonyms": [
+   "guarantee amendment",
+   "BG amendment",
+   "amended bank guarantee",
+   "guarantee extension",
+   "change of guarantee terms"
+  ],
+  "fields": {
+   "FUTURE_DATE_BG_FLAG": {
+    "description": "Flag that says if the guarantee starts on a future date and not on the day it is issued (from the name only).",
+    "synonyms": [
+     "future dated guarantee"
+    ]
+   },
+   "BG_EFFECTIVE_DATE": {
+    "description": "The date from which the guarantee is in force. It may be later than the issue date when the guarantee is future dated (from the name only).",
+    "synonyms": [
+     "effective date",
+     "guarantee effective date"
+    ]
+   },
+   "SETTLEMENT_IN_DIFF_CURRENCY_FLAG": {
+    "description": "Flag that says if the guarantee can be settled in a currency other than the guarantee currency (from the name only).",
+    "synonyms": [
+     "cross currency settlement"
+    ]
+   },
+   "AMEND_NUMBER": {
+    "synonyms": [
+     "amendment number",
+     "amendment sequence"
+    ]
+   },
+   "BG_AMENDEMENT_DATE": {
+    "synonyms": [
+     "amendment date"
+    ]
+   },
+   "AMEND_GURANTEE_REF": {
+    "synonyms": [
+     "amendment reference"
+    ]
+   },
+   "GUARANTEE_REFERENCE": {
+    "synonyms": [
+     "BG reference",
+     "guarantee number"
+    ]
+   },
+   "REVISED_GUARANTEE_AMOUNT": {
+    "synonyms": [
+     "new guarantee amount",
+     "amended amount"
+    ]
+   },
+   "REVISED_EXPIRY_DATE": {
+    "synonyms": [
+     "new expiry date",
+     "extended expiry"
+    ]
+   },
+   "AMEND_GUARANTEE_STATUS_VAL": {
+    "synonyms": [
+     "amendment status"
+    ]
+   },
+   "APLCNT_BP_ID": {
+    "synonyms": [
+     "applicant customer number",
+     "CIF number"
+    ]
+   },
+   "APLCNT_NAME": {
+    "pii": true
+   },
+   "NEW_APLCNT_ADRS1": {
+    "pii": true
+   },
+   "NEW_APLCNT_ADRS2": {
+    "pii": true
+   },
+   "NEW_APLCNT_ADRS3": {
+    "pii": true
+   },
+   "NEW_APLCNT_ADRS4": {
+    "pii": true
+   },
+   "NEW_APLCNT_ADRS5": {
+    "pii": true
+   },
+   "NEW_APLCNT_POST_CODE": {
+    "pii": true
+   },
+   "NEW_APLCNT_CONTACT": {
+    "pii": true
+   },
+   "NEW_APLCNT_EMAIL_ID": {
+    "pii": true
+   },
+   "NEW_BNFCRY_NAME": {
+    "pii": true
+   },
+   "REVISED_BEN_NAME": {
+    "pii": true
+   },
+   "NEW_BNFCRY_ADRS1": {
+    "pii": true
+   },
+   "NEW_BNFCRY_ADRS2": {
+    "pii": true
+   },
+   "NEW_BNFCRY_ADRS3": {
+    "pii": true
+   },
+   "NEW_BNFCRY_ADRS4": {
+    "pii": true
+   },
+   "NEW_BNFCRY_ADRS5": {
+    "pii": true
+   },
+   "NEW_BENE_POSTAL_CODE": {
+    "pii": true
+   },
+   "NEW_PHONE_NUMBER": {
+    "pii": true
+   },
+   "NEW_BENE_EMAIL_ID": {
+    "pii": true
+   },
+   "OTHR_APLCNT_NAME": {
+    "pii": true
+   },
+   "OTHR_APLCNT_ADRS1": {
+    "pii": true
+   },
+   "APLCNT_IDNTFR_NUM": {
+    "pii": true
+   }
+  },
+  "notes_for_analyst": [
+   "Many columns come in pairs, a plain one and a REVISED_ or NEW_ one. It looks like the plain one is the value before the amendment and the other the value after, but this is not confirmed.",
+   "RELATED_REF has the input description 'Beneficiary type code'. That looks like a copy mistake; the name suggests a related reference of the SWIFT message.",
+   "BG_TYPE is an Integer with no code list id beside it and no join, so its values cannot be read. BG_DETAILS_VIEW has BG_TYPE_VAL as text.",
+   "REVISED_BEN_NAME and NEW_BNFCRY_NAME both look like the beneficiary name after the amendment. Which one to show is not known.",
+   "SDR_RCVR_INFO_72Z is an Integer while REVISED_SDR_RCVR_INFO_72Z is a String. One of the two types may be wrong.",
+   "APPROXIMATE_EXPIRY_DATE and EXPIRY_DATE (and their REVISED_ pairs) are both in the view. The difference between them is not known.",
+   "VLDT_TYPE, WITHIN_BANK and LIMIT_ON have no join to SYSTEM_CODES_VIEW in the input, so their code text is not reachable from here.",
+   "BG_EFFECTIVE_DATE and BG_START_DATE may hold the same date for a guarantee that is not future dated. Not checked.",
+   "The applicant and the beneficiary can be a company. The name, address and contact columns are marked as personal data to be on the safe side."
+  ]
+ },
+ "BG_CLAIM_DETAILS_VIEW": {
+  "use_when": "Use this view for claims made by the beneficiary on a bank guarantee (also called invocation): claim reference, date, amount and currency, status, who received the claim and from whom, the claim letter and a withdrawal of the claim. The primary key is the guarantee transaction in an entity, so one row looks like one claim record for a guarantee transaction. It is not for the payment of the claim (use BG_CLAIM_SETTLEMENT_DETAILS_VIEW), not for the invoices sent with the claim (use BG_CLAIM_INVOICE_DETAILS_VIEW) and not for the guarantee itself (use BG_DETAILS_VIEW).",
+  "synonyms": [
+   "guarantee claim",
+   "BG claim",
+   "guarantee invocation",
+   "claim lodged on guarantee",
+   "invoked guarantee"
+  ],
+  "fields": {
+   "BG_CLAIM_AMOUNT_CURRENCY": {
+    "description": "Currency of the amount in BG_CLAIM_AMOUNT. It is probably the currency of the guarantee, which can differ from CLAIM_CURRENCY (from the name only).",
+    "synonyms": [
+     "claim amount currency"
+    ]
+   },
+   "BG_CLAIM_AMOUNT": {
+    "description": "The claim amount stated in the currency given in BG_CLAIM_AMOUNT_CURRENCY. It looks like the claim counted against the guarantee, next to CLAIM_AMOUNT which is in CLAIM_CURRENCY (from the name only).",
+    "synonyms": [
+     "claim amount in guarantee currency"
+    ]
+   },
+   "CLAIM_REFERENCE": {
+    "synonyms": [
+     "claim number",
+     "invocation reference"
+    ]
+   },
+   "CLAIM_AMOUNT": {
+    "synonyms": [
+     "claimed amount",
+     "invoked amount"
+    ]
+   },
+   "CLAIM_DATE": {
+    "synonyms": [
+     "invocation date",
+     "date of claim"
+    ]
+   },
+   "CLAIM_STATUS_VAL": {
+    "synonyms": [
+     "claim status"
+    ]
+   },
+   "GUARANTEE_REFERENCE": {
+    "synonyms": [
+     "BG reference",
+     "guarantee number"
+    ]
+   },
+   "DOMESTIC_CLAIM_AMOUNT": {
+    "synonyms": [
+     "claim amount in local currency"
+    ]
+   },
+   "WITHDRAWAL_DATE": {
+    "synonyms": [
+     "claim withdrawn on"
+    ]
+   },
+   "APLCNT_BP_ID": {
+    "synonyms": [
+     "applicant customer number",
+     "CIF number"
+    ]
+   },
+   "APLCNT_NAME": {
+    "pii": true
+   },
+   "BNFCRY_NAME": {
+    "pii": true
+   },
+   "BENF_EMAIL_ID": {
+    "pii": true
+   }
+  },
+  "notes_for_analyst": [
+   "The primary key has no claim id, but the view has CLAIM_POS_ID and CLAIM_REFERENCE. If a guarantee can have more than one claim, the key is not enough and CLAIM_POS_ID with CLAIM_POS_TYP_VAL may be the real key.",
+   "It is not sure that TRANSACTION_ID here is the transaction of the guarantee and not of the claim. The join to BG_DETAILS_VIEW uses it as the guarantee transaction.",
+   "BNFCRY_NAME has the input description 'Approximate Expiry Date'. That is a copy mistake; the column is the beneficiary name.",
+   "There are three claim amounts: CLAIM_AMOUNT (with CLAIM_CURRENCY), BG_CLAIM_AMOUNT (with BG_CLAIM_AMOUNT_CURRENCY) and DOMESTIC_CLAIM_AMOUNT. Which one a user means by 'claim amount' should be fixed.",
+   "CLAIM_GRACE_PRD_TYPE_VAL is Decimal here and Integer in the other guarantee views.",
+   "CLAIM_SPPRTNG_DOC and PAYMENT_MEDIUM are Integers with no code list id and no join, so their values cannot be read.",
+   "REMARKS and CLAIM_REMARKS are both in the view. The difference is not known.",
+   "CLAIM_EXPIRY_DATE, APPROXIMATE_EXPIRY_DATE and EXPIRY_DATE are all in the view. Which one is the last day to claim is not confirmed."
+  ]
+ },
+ "BG_CLAIM_SETTLEMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the payment of a claim on a bank guarantee: settlement date, status, settlement, interest and net amounts, exchange rate, charges, mode of payment, the accounts used and the bank of the beneficiary. One row for each settlement position in an entity, so a guarantee that is paid in parts has one row for each payment. It is not for the claim as it was lodged (use BG_CLAIM_DETAILS_VIEW) and not for the guarantee itself (use BG_DETAILS_VIEW).",
+  "synonyms": [
+   "claim settlement",
+   "guarantee claim payment",
+   "BG settlement",
+   "payout on invoked guarantee",
+   "guarantee honoured"
+  ],
+  "fields": {
+   "BG_CLAIM_AMOUNT_CURRENCY": {
+    "description": "Currency of the amount in BG_CLAIM_AMOUNT. It is probably the currency of the guarantee, which can differ from the settlement currency (from the name only).",
+    "synonyms": [
+     "claim amount currency"
+    ]
+   },
+   "BG_CLAIM_AMOUNT": {
+    "description": "The amount of the claim that this settlement pays, stated in the currency given in BG_CLAIM_AMOUNT_CURRENCY (from the name only).",
+    "synonyms": [
+     "claim amount in guarantee currency"
+    ]
+   },
+   "SETTLEMENT_AMOUNT": {
+    "synonyms": [
+     "amount paid on claim",
+     "claim payout"
+    ]
+   },
+   "NET_SETTLEMENT_AMOUNT": {
+    "synonyms": [
+     "net amount paid"
+    ]
+   },
+   "SETTLEMENT_DATE": {
+    "synonyms": [
+     "claim payment date"
+    ]
+   },
+   "CLAIM_SETTLEMENT_STATUS_VAL": {
+    "synonyms": [
+     "settlement status"
+    ]
+   },
+   "SETTLEMENT_REF_EXTRNL": {
+    "synonyms": [
+     "settlement reference"
+    ]
+   },
+   "GUARANTEE_REFERENCE": {
+    "synonyms": [
+     "BG reference",
+     "guarantee number"
+    ]
+   },
+   "DOMESTIC_SETTLEMENT_AMOUNT": {
+    "synonyms": [
+     "settlement amount in local currency"
+    ]
+   },
+   "OUTSTANDING_BG_AMOUNT": {
+    "synonyms": [
+     "guarantee balance",
+     "outstanding guarantee"
+    ]
+   },
+   "BKR_CHK_AMT": {
+    "synonyms": [
+     "banker's cheque amount"
+    ]
+   },
+   "APLCNT_BP_ID": {
+    "synonyms": [
+     "applicant customer number",
+     "CIF number"
+    ]
+   },
+   "APPLICANT_NAME": {
+    "pii": true
+   },
+   "BNFCRY_NAME": {
+    "pii": true
+   }
+  },
+  "notes_for_analyst": [
+   "The view has no claim reference and no CLAIM_POS_ID, so a settlement can be tied to the guarantee but not to one claim. Check how to link it to BG_CLAIM_DETAILS_VIEW when a guarantee has several claims.",
+   "SETTLEMENT_CURRENCY has type Decimal. A currency is normally text, so it may be a currency number or a wrong type.",
+   "PAY_TO_ACCOUNT has type Integer while the other account columns are String. It may be a flag or a code and not an account number.",
+   "TOTAL_CLAIM_AMOUNT, TOTAL_AMOUNT_CLAIMED and BG_CLAIM_AMOUNT all look like the claimed amount. The difference between them is not known.",
+   "INTEREST_AMOUNT and PAY_INTEREST_AMOUNT are both in the view. The difference is not known.",
+   "PAYMENT_MEDIUM, RATE_REQUEST_STATUS and TREASURY_REQUEST_TYPE are Integers with no code list id and no join, so their values cannot be read.",
+   "The applicant name column is APPLICANT_NAME here; the other guarantee views call it APLCNT_NAME.",
+   "The meaning of FCCT in FCCT_ACCOUNT_REFERENCE and FCCT_CHARGE_AMOUNT is not known."
+  ]
+ },
+ "BG_DETAILS_VIEW": {
+  "use_when": "Use this view for bank guarantees that the bank issued for a customer: reference, applicant, beneficiary, type, amount and currency, start and expiry dates, status, limit, commission, the banks involved and the closure or cancellation. One row for each guarantee transaction in an entity. It is the main view of the family; the other guarantee views join to it. For amendments use BG_AMEND_DETAILS_VIEW, for claims use BG_CLAIM_DETAILS_VIEW, and for incoming counter guarantees from another bank use IBG_DETAILS_VIEW.",
+  "synonyms": [
+   "bank guarantee",
+   "BG",
+   "guarantee issued",
+   "outward guarantee",
+   "letter of guarantee"
+  ],
+  "fields": {
+   "BG_TYPE_CODE": {
+    "description": "Number code of the guarantee type. Its text, for example domestic or foreign, is in BG_TYPE_VAL (from the name only).",
+    "synonyms": [
+     "guarantee type code"
+    ]
+   },
+   "GUARANTEE_REFERENCE": {
+    "synonyms": [
+     "BG reference",
+     "guarantee number",
+     "BG number"
+    ]
+   },
+   "GUARANTEE_AMOUNT": {
+    "synonyms": [
+     "BG amount",
+     "guarantee value"
+    ]
+   },
+   "GUARANTEE_STATUS_VAL": {
+    "synonyms": [
+     "BG status",
+     "guarantee status"
+    ]
+   },
+   "GURANTEE_TYPE_VAL": {
+    "synonyms": [
+     "guarantee type",
+     "kind of guarantee"
+    ]
+   },
+   "BG_START_DATE": {
+    "synonyms": [
+     "issue date",
+     "guarantee start date"
+    ]
+   },
+   "BG_EXPIRY_DATE": {
+    "synonyms": [
+     "guarantee expiry",
+     "BG maturity date"
+    ]
+   },
+   "CLAIM_EXPIRY_DATE": {
+    "synonyms": [
+     "last date to claim"
+    ]
+   },
+   "OUTSTANDING_BG_AMOUNT": {
+    "synonyms": [
+     "outstanding guarantee",
+     "guarantee balance"
+    ]
+   },
+   "DOMESTIC_GURANTEE_AMOUNT": {
+    "synonyms": [
+     "guarantee amount in local currency"
+    ]
+   },
+   "APLCNT_BP_ID": {
+    "synonyms": [
+     "applicant customer number",
+     "CIF number"
+    ]
+   },
+   "BNFCRY_REF": {
+    "synonyms": [
+     "beneficiary customer number"
+    ]
+   },
+   "TOT_COMM": {
+    "synonyms": [
+     "total commission",
+     "guarantee commission"
+    ]
+   },
+   "COMM_REC": {
+    "synonyms": [
+     "commission received"
+    ]
+   },
+   "COMM_REC_PEND": {
+    "synonyms": [
+     "commission pending"
+    ]
+   },
+   "LMT_AMT": {
+    "synonyms": [
+     "limit amount"
+    ]
+   },
+   "UTLSD_AMT": {
+    "synonyms": [
+     "utilised limit",
+     "limit used"
+    ]
+   },
+   "IBG_REF_INTRNL": {
+    "synonyms": [
+     "counter guarantee reference"
+    ]
+   },
+   "TENOR_MONTHS": {
+    "synonyms": [
+     "tenor",
+     "guarantee period in months"
+    ]
+   },
+   "DM_USERID": {
+    "pii": true
+   },
+   "APLCNT_NAME": {
+    "pii": true,
+    "synonyms": [
+     "applicant",
+     "customer name"
+    ]
+   },
+   "BNFCRY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "beneficiary"
+    ]
+   },
+   "APLCNT_ADRS1": {
+    "pii": true
+   },
+   "APLCNT_ADRS2": {
+    "pii": true
+   },
+   "APLCNT_ADRS3": {
+    "pii": true
+   },
+   "APLCNT_ADRS4": {
+    "pii": true
+   },
+   "APLCNT_ADRS5": {
+    "pii": true
+   },
+   "APLCNT_POST_CODE": {
+    "pii": true
+   },
+   "APLCNT_CONTACT": {
+    "pii": true
+   },
+   "APLCNT_EMAIL_ID": {
+    "pii": true
+   },
+   "BNFCRY_ADRS1": {
+    "pii": true
+   },
+   "BNFCRY_ADRS2": {
+    "pii": true
+   },
+   "BNFCRY_ADRS3": {
+    "pii": true
+   },
+   "BNFCRY_ADRS4": {
+    "pii": true
+   },
+   "BNFCRY_ADRS5": {
+    "pii": true
+   },
+   "BNFCRY_POSTAL_CODE": {
+    "pii": true
+   },
+   "BNFCRY_PHONE_NUMBER": {
+    "pii": true
+   },
+   "BNFCRY_EMAIL_ID": {
+    "pii": true
+   },
+   "OTHR_APLCNT_NAME": {
+    "pii": true
+   },
+   "OTHR_APLCNT_IDNTFR_NUM": {
+    "pii": true
+   },
+   "OTHR_APLCNT_ADRS_LINE1": {
+    "pii": true
+   },
+   "OTHR_APLCNT_ADRS_LINE2": {
+    "pii": true
+   },
+   "OTHR_APLCNT_ADRS_LINE3": {
+    "pii": true
+   }
+  },
+  "notes_for_analyst": [
+   "In most pairs of this model the _VAL column is the code value and the _CODE column is the id of the code list, and both join to SYSTEM_CODES_VIEW. BG_TYPE_VAL and BG_TYPE_CODE do not follow this: BG_TYPE_VAL is text and BG_TYPE_CODE is an Integer with no join. Check the pair.",
+   "Several columns look like the same thing twice: BNFCRY_CNSNT and BNFCRY_CONSENT, ORGNL_BG_SWFT_RCVD and ORIGINAL_SWIFT_RECEIVED, RESON_FOR_CLSR and REASON_FOR_CLOSURE, CHRG_ACNT_REF_NUM and CHARGES_ACCOUNT_REFERENCE, CNCL_CLS_RVL_DATE and DATE_CANCELLATION_CLOSURE, APLCNT_CITY and APPLICANT_CITY, APLCNT_CNTRY and APPLICANT_COUNTRY.",
+   "APPROXIMATE_EXPIRY_DATE and BG_EXPIRY_DATE both have the description 'Expiry Date of BG'. Which one to use for expiry questions should be fixed.",
+   "DOMESTIC_GURANTEE_AMOUNT and DOMESTIC_BG_AMT both look like the guarantee amount in local currency.",
+   "BG_CURRENCY has type Decimal here and String in BG_AMEND_DETAILS_VIEW. OUTSTANDING_BG_AMOUNT has type String here and Decimal in BG_CLAIM_SETTLEMENT_DETAILS_VIEW. CONTRACT_ID is Decimal here and String in the amend view.",
+   "RETROSPECTIVE_FLAG is String here and Integer in BG_AMEND_DETAILS_VIEW.",
+   "DM_USERID is marked as personal data because it looks like a user id, but it is an Integer and what DM means is not known.",
+   "LIMIT_ID has no join to a limit view in the input, so it is not known which limit view it points to.",
+   "The applicant and the beneficiary can be a company. The name, address and contact columns are marked as personal data to be on the safe side."
+  ]
+ },
+ "TF_MARGIN_DETAILS_VIEW": {
+  "use_when": "Use this view for the margin kept against a bank guarantee: margin type, margin account type, percent, currency and the amount in local currency. One row for each guarantee transaction and margin sequence, so a guarantee with more than one margin line has many rows. It is not for the margin after an amendment (use AMENDED_BG_MARGIN_DETAILS_VIEW) and not for the guarantee itself (use BG_DETAILS_VIEW).",
+  "synonyms": [
+   "guarantee margin",
+   "BG margin",
+   "cash margin on guarantee",
+   "margin details"
+  ],
+  "fields": {
+   "PRODUCT_MARGIN": {
+    "description": "The margin set on the guarantee product for this margin line. The name does not say if it is a percent or a rate spread (from the name only).",
+    "synonyms": [
+     "product margin"
+    ]
+   },
+   "EXCHANGE_RATE": {
+    "description": "The exchange rate between the margin currency (MARGIN_CRNCY) and the local currency (MARGIN_LCL_CRNCY) for this margin line (from the name only).",
+    "synonyms": [
+     "margin exchange rate"
+    ]
+   },
+   "MARGIN_PERCENTAGE": {
+    "synonyms": [
+     "margin percent"
+    ]
+   },
+   "MARGIN_LCL_AMT": {
+    "synonyms": [
+     "margin amount in local currency",
+     "cash margin"
+    ]
+   },
+   "MARGIN_CRNCY": {
+    "synonyms": [
+     "margin currency"
+    ]
+   },
+   "MARGIN_TYPE_VAL": {
+    "synonyms": [
+     "margin type"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "ENTITY_ID is used in the join to BG_DETAILS_VIEW but it is not part of the primary key. Check if the key is unique across entities.",
+   "The view has MARGIN_LCL_AMT but no margin amount in the margin currency. It is not known if the amount in MARGIN_CRNCY must be worked out with EXCHANGE_RATE.",
+   "The name starts with TF, not BG, so the view may also hold margins of other trade finance products. Its only join is to BG_DETAILS_VIEW.",
+   "REFRENCE_NUMBER and REF_ID have descriptions that only repeat the name. It is not confirmed that REFRENCE_NUMBER is the guarantee reference.",
+   "PRODUCT_MARGIN is Integer here and Decimal in AMENDED_BG_MARGIN_DETAILS_VIEW. MARGIN_TYPE_CODE is String here and Decimal there.",
+   "The input description of MARGIN_ACNT_TYPE_VAL is 'User Input', which does not say what the code means."
+  ]
+ }
+}

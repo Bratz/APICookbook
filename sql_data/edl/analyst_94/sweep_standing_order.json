@@ -1,0 +1,403 @@
+{
+  "ACCOUNT_SWEEP_DETAILS_VIEW": {
+    "use_when": "Use this view for the accounts that are linked to an account for sweep: the linked account, its order in the link list, sweep type and option, threshold amounts for sweep in and sweep out, priority, link status and channel. One row is one linked account (LINK_SEQ_NUMBER) of one account for one channel. For the sweep set-up of the account itself use ACCOUNT_SWEEP_VIEW, and for a sweep from an account into a term deposit use DEPOSIT_SWEEP_INSTRUCTION_VIEW.",
+    "synonyms": [
+      "sweep links",
+      "linked accounts for sweep",
+      "sweep details",
+      "sweep in and sweep out accounts"
+    ],
+    "fields": {
+      "SUB_ACNT_ID": {
+        "description": "Internal sub id of the account that has the sweep. Used with POS_ID and POS_TYPE to join to ACCOUNT_VIEW. (from the name only)"
+      },
+      "SWEEP_OUT_THRESHOLD_AMOUNT": {
+        "description": "Threshold amount for sweep out. The name suggests that money above this balance is moved out of the account; the exact rule is not known. (from the name only)",
+        "synonyms": [
+          "sweep out limit"
+        ]
+      },
+      "SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY": {
+        "description": "Currency of the sweep out threshold amount. (from the name only)"
+      },
+      "SWEEP_IN_THRESHOLD_AMOUNT": {
+        "description": "Threshold amount for sweep in. The name suggests that money is brought into the account when the balance is below it; the exact rule is not known. (from the name only)",
+        "synonyms": [
+          "sweep in limit"
+        ]
+      },
+      "SWEEP_IN_THRESHOLD_AMOUNT_CURRENCY": {
+        "description": "Currency of the sweep in threshold amount. (from the name only)"
+      },
+      "LINKED_ACCOUNT_NUMBER": {
+        "description": "Account number of the account that is linked for the sweep. (from the name only)",
+        "synonyms": [
+          "linked account"
+        ]
+      },
+      "LINKED_POS_ID": {
+        "description": "Internal id of the linked account. (from the name only)"
+      },
+      "LINKED_POS_TYPE": {
+        "description": "Internal position type of the linked account. (from the name only)"
+      },
+      "LINKED_SUB_ACCOUNT_ID": {
+        "description": "Internal sub id of the linked account. (from the name only)"
+      },
+      "LINK_SEQ_NUMBER": {
+        "description": "Sequence number of the linked account in the list of links of the account. It is part of the key. (from the name only)"
+      },
+      "SWEEP_TYPE_VAL": {
+        "description": "Code value for the type of sweep. Join it with SWEEP_TYPE_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "sweep type"
+        ]
+      },
+      "SWEEP_TYPE_CODE": {
+        "description": "Id of the code list for the sweep type. Join it with SWEEP_TYPE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SWEEP_OPTION_VAL": {
+        "description": "Code value for the sweep option. Join it with SWEEP_OPTION_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "sweep option"
+        ]
+      },
+      "SWEEP_OPTION_CODE": {
+        "description": "Id of the code list for the sweep option. Join it with SWEEP_OPTION_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "CHANNEL_TYPE": {
+        "description": "Code value for the channel through which the sweep link was set up. It is part of the key. (from the name only)",
+        "synonyms": [
+          "channel"
+        ]
+      },
+      "CHANNEL_TYPE_CD": {
+        "description": "Looks like the id of the code list that belongs to CHANNEL_TYPE. No join to SYSTEM_CODES_VIEW is listed. (from the name only)"
+      },
+      "MONTH_START_DATE": {
+        "description": "Start date of a month. Why the sweep link carries a month is not known. (from the name only)"
+      },
+      "MONTH_END_DATE": {
+        "description": "End date of a month. Why the sweep link carries a month is not known. (from the name only)"
+      },
+      "OU_ID": {
+        "description": "Id of the organisation unit (branch or entity) of the record. (from the name only)"
+      },
+      "FULL_SWEEP_FLG": {
+        "description": "Flag that says whether the full balance is swept. The values are not known. (from the name only)",
+        "synonyms": [
+          "full sweep"
+        ]
+      },
+      "FULL_SWEEP_FLG_CODE": {
+        "description": "Looks like the id of the code list that belongs to FULL_SWEEP_FLG. No join to SYSTEM_CODES_VIEW is listed. (from the name only)"
+      },
+      "SWEEP_IN_OUT_PRIORITY": {
+        "description": "Priority of this linked account when there are several links, as a number. Whether a low number comes first is not known. (from the name only)",
+        "synonyms": [
+          "sweep priority"
+        ]
+      },
+      "LNK_STAT": {
+        "description": "Status of the link between the two accounts, as a code value. The values are not known. (from the name only)",
+        "synonyms": [
+          "link status"
+        ]
+      },
+      "LNK_STAT_CD": {
+        "description": "Looks like the id of the code list that belongs to LNK_STAT. No join to SYSTEM_CODES_VIEW is listed. (from the name only)"
+      },
+      "UTILIZE_LIMIT_VAL": {
+        "description": "Code value that says whether the limit of the account may be used for the sweep. Join it with UTILIZE_LIMIT_CODE to SYSTEM_CODES_VIEW to get the text. The meaning is read from the name."
+      },
+      "UTILIZE_LIMIT_CODE": {
+        "description": "Id of the code list for the utilize limit option. Join it with UTILIZE_LIMIT_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "RMRKS_OF_SWEEP": {
+        "description": "Free text remarks on the sweep. (from the name only)",
+        "synonyms": [
+          "sweep remarks"
+        ]
+      },
+      "SWEEP_STAT_DESC": {
+        "description": "Status of the sweep as readable text. (from the name only)",
+        "synonyms": [
+          "sweep status"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "customer number",
+          "CIF number"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions of POS_ID and POS_TYPE speak of ACNT_POS_ID and ACNT_POS_TYPE_VAL, names this view does not have. In this view the account is POS_ID, POS_TYPE and SUB_ACNT_ID.",
+      "There are three sets of account columns: POS_*, TXN_POS_* and LINKED_*. What the TXN_POS_ID and TXN_POS_TYPE account is, and how SWEEP_ACCOUNT_NUMBER relates to POS_ID and to LINKED_ACCOUNT_NUMBER, needs to be confirmed.",
+      "CHANNEL_TYPE, FULL_SWEEP_FLG and LNK_STAT have code-list columns next to them but no join to SYSTEM_CODES_VIEW is listed.",
+      "The join to ACCOUNT_VIEW names ACCOUNT_VIEW columns ACNT_POS_TYPE_VAL and ACNT_SUB_ID. Other views join to ACNT_POS_TYPE and ACCOUNT_SUB_ID. Please check.",
+      "ACCOUNT_SWEEP_VIEW (family account) holds much the same data. Which of the two is the default for sweep questions is not decided.",
+      "SWEEP_STAT_DESC has no matching value column, and MONTH_START_DATE and MONTH_END_DATE are not explained."
+    ]
+  },
+  "AME_STANDING_ORDER_VIEW": {
+    "use_when": "Use this view for standing orders: reference number, type, amount and currency, the account the money goes from and the account it goes to, frequency, creation, activation, expiry and next payment dates, and status. One row is one standing order (SO_POS_NUMBER and SO_POS_TYPE_VAL). It is not for sweeps between linked accounts (use ACCOUNT_SWEEP_DETAILS_VIEW) and not for the payments that a standing order has made (use MOVEMENT_VIEW for postings).",
+    "synonyms": [
+      "standing order",
+      "standing instruction",
+      "recurring transfer",
+      "SO",
+      "recurring payment"
+    ],
+    "fields": {
+      "SO_REF_NUMBER": {
+        "description": "Reference number of the standing order.",
+        "synonyms": [
+          "standing order number",
+          "SO reference"
+        ]
+      },
+      "SO_TYPE_VAL": {
+        "description": "Code value for the type of standing order. Join it with SO_TYPE_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "standing order type"
+        ]
+      },
+      "SO_TYPE_CODE": {
+        "description": "Id of the code list for the standing order type. Join it with SO_TYPE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SO_POS_TYPE_CODE": {
+        "description": "Id of the code list for the position type of the standing order. Join it with SO_POS_TYPE_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SO_POS_NUMBER": {
+        "description": "Internal position number of the standing order. With SO_POS_TYPE_VAL it is the key of the view."
+      },
+      "SO_POS_TYPE_VAL": {
+        "description": "Code value for the position type of the standing order. It is part of the key. Join it with SO_POS_TYPE_CODE to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SO_AMOUNT": {
+        "description": "Amount of the standing order, in the currency of CURRENCY_CODE.",
+        "synonyms": [
+          "standing order amount",
+          "instruction amount"
+        ]
+      },
+      "CURRENCY_CODE": {
+        "description": "Currency of the standing order amount.",
+        "synonyms": [
+          "currency"
+        ]
+      },
+      "CREATION_DATE": {
+        "description": "Date on which the standing order was created.",
+        "synonyms": [
+          "created date"
+        ]
+      },
+      "EXPIRY_DATE": {
+        "description": "Date on which the standing order expires.",
+        "synonyms": [
+          "end date"
+        ]
+      },
+      "ACTIVATION_DATE": {
+        "description": "Date on which the standing order becomes active.",
+        "synonyms": [
+          "start date"
+        ]
+      },
+      "NEXT_PAYMENT_DATE": {
+        "description": "Date on which the next payment of the standing order is due.",
+        "synonyms": [
+          "next due date",
+          "next execution date"
+        ]
+      },
+      "SO_DATE": {
+        "description": "Date of the standing order. How it differs from the creation date and the activation date is not known."
+      },
+      "SO_FREQUENCY_CODE": {
+        "description": "Id of the code list for the frequency of the standing order. Join it with SO_FREQUENCY_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "SO_FREQUENCY_VAL": {
+        "description": "Code value for the frequency unit of the standing order, that is how often it runs. Join it with SO_FREQUENCY_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "frequency"
+        ]
+      },
+      "SO_FREQUENCY_NUM": {
+        "description": "Number that goes with the frequency. It looks like the count of frequency units between two payments; this is not confirmed."
+      },
+      "FROM_ACCOUNT_NUMBER": {
+        "description": "Account number from which the money is taken.",
+        "synonyms": [
+          "debit account",
+          "source account"
+        ]
+      },
+      "FROM_ACCOUNT_POS_NUMBER": {
+        "description": "Internal position number of the account from which the money is taken."
+      },
+      "FROM _ACCOUNT_POS_TYPE": {
+        "description": "Internal position type of the account from which the money is taken. Note that the column name has a space after FROM."
+      },
+      "TO_ACCOUNT_NUMBER": {
+        "description": "Account number to which the money is paid.",
+        "synonyms": [
+          "credit account",
+          "beneficiary account"
+        ]
+      },
+      "TO_ACCOUNT_POS_NUMBER": {
+        "description": "Internal position number of the account to which the money is paid."
+      },
+      "TO_ACCOUNT_POS_TYPE": {
+        "description": "Internal position type of the account to which the money is paid."
+      },
+      "REF_ACCOUNT_NUMBER": {
+        "description": "Account number of a reference account. The label says it is a deposit account; its role in the standing order is not known."
+      },
+      "REF_POS_NUMBER": {
+        "description": "Internal position number of the reference account."
+      },
+      "REF_POS_TYPE": {
+        "description": "Internal position type of the reference account."
+      },
+      "STATUS_CODE": {
+        "description": "Id of the code list for the status of the standing order. Join it with STATUS_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "STATUS_VAL": {
+        "description": "Code value for the status of the standing order. Join it with STATUS_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "standing order status"
+        ]
+      },
+      "TXN_DETAILS": {
+        "description": "Free text with the details of the transaction of the standing order.",
+        "synonyms": [
+          "narration"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The column name 'FROM _ACCOUNT_POS_TYPE' has a space after FROM in the model. It must be quoted in SQL, or it is a typing mistake in the model.",
+      "No join to ACCOUNT_VIEW is listed for the from, to and reference accounts, and the view has no customer (PARTY_ID) column.",
+      "What AME in the view name stands for is not known.",
+      "The role of the reference account (REF_*) is not known. The label only says 'deposit account'.",
+      "The descriptions here come from the labels of the model; the model had no description for any column."
+    ]
+  },
+  "DEPOSIT_SWEEP_INSTRUCTION_VIEW": {
+    "use_when": "Use this view for the instruction on an account to sweep money out into a term deposit: the account, threshold amount, the term deposit product, deposit amount and period, validity dates and status. One row is one sweep-out account (SWEEP_OUT_POS_ID, SWEEP_OUT_POS_TYPE, SWEEP_OUT_SUB_ACNT_ID). For the term deposits themselves use DEPOSIT_VIEW, and for sweeps between linked accounts use ACCOUNT_SWEEP_DETAILS_VIEW.",
+    "synonyms": [
+      "deposit sweep instruction",
+      "sweep to term deposit",
+      "auto sweep to fixed deposit",
+      "sweep out instruction"
+    ],
+    "fields": {
+      "SWEEP_OUT_ACCOUNT_NUMBER": {
+        "description": "Account number of the account from which money is swept out.",
+        "synonyms": [
+          "sweep out account",
+          "source account"
+        ]
+      },
+      "SWEEP_OUT_POS_ID": {
+        "description": "Internal id of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW."
+      },
+      "SWEEP_OUT_POS_TYPE": {
+        "description": "Internal position type of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW."
+      },
+      "SWEEP_OUT_SUB_ACNT_ID": {
+        "description": "Internal sub id of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW."
+      },
+      "STATUS_VAL": {
+        "description": "Code value for the status of the sweep out instruction record. Join it with STATUS_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "instruction status"
+        ]
+      },
+      "STATUS_CODE": {
+        "description": "Id of the code list for the status of the instruction. Join it with STATUS_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "VALID_FROM": {
+        "description": "Date from which the instruction is valid.",
+        "synonyms": [
+          "start date"
+        ]
+      },
+      "VALID_TILL": {
+        "description": "Date till which the instruction is valid.",
+        "synonyms": [
+          "end date",
+          "valid to"
+        ]
+      },
+      "MODIFIED_DT": {
+        "description": "Date on which the instruction was last changed.",
+        "synonyms": [
+          "last modified date"
+        ]
+      },
+      "TD_PRODUCT_ID": {
+        "description": "Id of the term deposit product in which the swept money is placed.",
+        "synonyms": [
+          "term deposit product"
+        ]
+      },
+      "TD_PRODUCT_NAME": {
+        "description": "Name of the term deposit product."
+      },
+      "SWEEP_OUT_THRESHOLD_AMOUNT": {
+        "description": "Threshold amount of the sweep out. The name suggests that a balance above it is swept into the term deposit; the exact rule is not known.",
+        "synonyms": [
+          "sweep out limit"
+        ]
+      },
+      "SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY": {
+        "description": "Currency of the sweep out threshold amount."
+      },
+      "TD_AMOUNT": {
+        "description": "Amount of the term deposit that the instruction creates.",
+        "synonyms": [
+          "term deposit amount",
+          "deposit amount"
+        ]
+      },
+      "TD_AMOUNT_CURRENCY": {
+        "description": "Currency of the term deposit amount."
+      },
+      "TD_PERIOD": {
+        "description": "Period (tenor) of the term deposit, as a number. Its unit is in TD_PERIOD_UNIT.",
+        "synonyms": [
+          "deposit tenor",
+          "deposit period"
+        ]
+      },
+      "TD_PERIOD_CODE": {
+        "description": "Looks like the id of the code list for the period unit, to be used with TD_PERIOD_UNIT. No join to SYSTEM_CODES_VIEW is listed."
+      },
+      "TD_PERIOD_UNIT": {
+        "description": "Unit of the term deposit period, as a code value. The values are not known."
+      },
+      "SHORT_NAME": {
+        "description": "A short name. Whether it is the short name of the customer, of the account or of the product is not known. (from the name only)"
+      },
+      "DEPOSIT_TYPE": {
+        "description": "Type of the deposit, as text. The values are not known. (from the name only)"
+      },
+      "TXN_DTL": {
+        "description": "Free text with details of the transaction. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "The key is only the sweep out account, so an account has one row. Yet the view has VALID_FROM and VALID_TILL; it is not known how past instructions are kept.",
+      "TD_PERIOD_CODE and TD_PERIOD_UNIT look like a code-list and value pair, but no join to SYSTEM_CODES_VIEW is listed for them.",
+      "SHORT_NAME may be a person's name. It is not marked as personal data because its meaning is not known. Please decide.",
+      "The join to ACCOUNT_VIEW names ACCOUNT_VIEW columns ACNT_POS_TYPE_VAL and ACNT_SUB_ID. Other views join to ACNT_POS_TYPE and ACCOUNT_SUB_ID. Please check.",
+      "The view has no customer (PARTY_ID) column and no link to the term deposits that were created."
+    ]
+  }
+}

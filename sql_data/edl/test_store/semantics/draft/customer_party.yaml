@@ -6022,42 +6022,85 @@ datasets:
     expression:
       sql: PARTY_ID
     datatype: Integer
+    description: Customer (party) number of the customer whose family details these are. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: RELATED_CUSTOMER
     expression:
       sql: RELATED_CUSTOMER
     datatype: Integer
+    description: Customer number of another customer who is related to this customer. (from the name only)
+    ai_context:
+      synonyms:
+      - related party
   - name: NUMBER_OF_SPOUSES
     expression:
       sql: NUMBER_OF_SPOUSES
     datatype: Integer
+    description: How many spouses the customer has. (from the name only)
   - name: NUMBER_OF_CHILDREN
     expression:
       sql: NUMBER_OF_CHILDREN
     datatype: Integer
+    description: How many children the customer has. (from the name only)
+    ai_context:
+      synonyms:
+      - children count
   - name: FMLY_BANKING
     expression:
       sql: FMLY_BANKING
     datatype: Integer
+    description: Flag or code that says whether the customer is part of family banking. The values are
+      not known. (from the name only)
+    ai_context:
+      synonyms:
+      - family banking
   - name: CRTN_DT
     expression:
       sql: CRTN_DT
     datatype: DateTime
+    description: Date and time the record was created. (from the name only)
+    ai_context:
+      synonyms:
+      - creation date
   - name: DT_OF_ORGN
     expression:
       sql: DT_OF_ORGN
     datatype: DateTime
+    description: Date of origin. What origin means here is not known. (from the name only)
   - name: STATUS
     expression:
       sql: STATUS
     datatype: Integer
+    description: Status of the family details record, as a number. The values are not known. (from the
+      name only)
   - name: STATUS_CD
     expression:
       sql: STATUS_CD
     datatype: Integer
+    description: Looks like the id of the code list that belongs to STATUS. No join to SYSTEM_CODES_VIEW
+      is listed. (from the name only)
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
     datatype: DateTime
+    description: Date and time the record was last changed. (from the name only)
+    ai_context:
+      synonyms:
+      - last updated date
+  description: 'Use this view for the family summary of a customer: number of spouses, number of children,
+    a related customer and a family banking flag. The view has no primary key, so what one row is is not
+    known. For each family member with name and nationality use CUSTOMER_FAMILY_MEMBER_DTLS_VIEW, and
+    for the customer record use PARTY_VIEW.'
+  ai_context:
+    synonyms:
+    - family details
+    - customer family
+    - number of children
+    - family banking
 - name: SIGNATURE_CARD_VIEW
   source: edl.signature_card_view
   fields:
@@ -6065,50 +6108,99 @@ datasets:
     expression:
       sql: PARTY_ID
     datatype: Integer
+    description: Customer (party) number of the customer whose signature card this is. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: SIGNATURE_VAL_FROM
     expression:
       sql: SIGNATURE_VAL_FROM
     datatype: DateTime
+    description: Date from which the signature is valid. (from the name only)
+    ai_context:
+      synonyms:
+      - valid from
   - name: SIGNATURE_LEVEL_TYPE_VAL
     expression:
       sql: SIGNATURE_LEVEL_TYPE_VAL
     datatype: Integer
+    description: Code value for the level at which the signature is kept. Join it with SIGNATURE_LEVEL_TYPE_CODE
+      to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - signature level
   - name: SIGNATURE_LEVEL_TYPE_CODE
     expression:
       sql: SIGNATURE_LEVEL_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for the signature level. Join it with SIGNATURE_LEVEL_TYPE_VAL to
+      SYSTEM_CODES_VIEW to get the text.
   - name: SIGNATURE_CREATION_TIME
     expression:
       sql: SIGNATURE_CREATION_TIME
     datatype: Integer
+    description: Time the signature record was created, held as a number. The format is not known. (from
+      the name only)
   - name: SIGNATURE_CARD_ID
     expression:
       sql: SIGNATURE_CARD_ID
     datatype: Integer
+    description: Id of the signature card. (from the name only)
+    ai_context:
+      synonyms:
+      - signature card number
   - name: IMAGE_TYPE_VAL
     expression:
       sql: IMAGE_TYPE_VAL
     datatype: Integer
+    description: Code value for the type of image kept on the card. Join it with IMAGE_TYPE_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - image type
   - name: IMAGE_TYPE_CODE
     expression:
       sql: IMAGE_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for the image type. Join it with IMAGE_TYPE_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: REMARKS
     expression:
       sql: REMARKS
     datatype: String
+    description: Free text remarks on the signature card. (from the name only)
   - name: SIGNATURE_VAL_TL
     expression:
       sql: SIGNATURE_VAL_TL
     datatype: DateTime
+    description: Date till which the signature is valid. (from the name only)
+    ai_context:
+      synonyms:
+      - valid till
+      - valid to
   - name: STATUS
     expression:
       sql: STATUS
     datatype: String
+    description: Status of the signature card, as text. The values are not known. (from the name only)
   - name: DM_USERID
     expression:
       sql: DM_USERID
     datatype: Integer
+    description: 'Technical column of the data mart: id of the user who last changed the row. (from the
+      name only)'
+  description: 'Use this view for the signature cards kept for a customer: card id, signature level, image
+    type, the dates the signature is valid from and till, status and remarks. The view has no primary
+    key, so what one row is is not known. It is not for who may sign and up to which amount on an account
+    (use ACCOUNT_MANDATE_VIEW).'
+  ai_context:
+    synonyms:
+    - signature card
+    - specimen signature
+    - customer signature
+    - signature record
 description: Customer and party (CIF)
 relationships:
 - name: account_beneficiary_dtls_view__party_view

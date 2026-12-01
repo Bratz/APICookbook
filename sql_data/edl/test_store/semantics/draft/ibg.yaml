@@ -11,314 +11,506 @@ datasets:
     expression:
       sql: IBG_POS_ID
     datatype: Integer
+    description: Internal number of the incoming bank guarantee that is amended. It links the row to IBG_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - guarantee internal id
   - name: EVENT_LEG_ID
     expression:
       sql: EVENT_LEG_ID
     datatype: Integer
+    description: Internal number of the amendment event. With IBG_POS_ID it identifies one amendment of
+      one guarantee. (from the name only)
   - name: IBG_PRODUCT_ID
     expression:
       sql: IBG_PRODUCT_ID
     datatype: Integer
+    description: Number of the product under which the guarantee is booked. (from the name only)
   - name: IBG_NOTES
     expression:
       sql: IBG_NOTES
     datatype: String
+    description: Free text notes entered for the amendment. (from the name only)
   - name: REVISED_EXPIRY_DATE
     expression:
       sql: REVISED_EXPIRY_DATE
     datatype: DateTime
+    description: The expiry date of the guarantee after this amendment.
+    ai_context:
+      synonyms:
+      - new expiry date
   - name: REVISED_EXPIRY_CONDITION
     expression:
       sql: REVISED_EXPIRY_CONDITION
     datatype: String
+    description: Text of the expiry condition after this amendment. (from the name only)
   - name: REVISED_APPLICABLE_RULE
     expression:
       sql: REVISED_APPLICABLE_RULE
     datatype: Integer
+    description: Code value of the rule set that applies to the guarantee after this amendment. TF_APPLICABLE_RULE_CODE
+      looks like its code list. (from the name only)
   - name: TF_APPLICABLE_RULE_CODE
     expression:
       sql: TF_APPLICABLE_RULE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for REVISED_APPLICABLE_RULE, to be used with SYSTEM_CODES_VIEW.
+      No join is defined for it. (from the name only)
   - name: SENDER_TO_RECEIVER_INFO_OPTION
     expression:
       sql: SENDER_TO_RECEIVER_INFO_OPTION
     datatype: Integer
+    description: Code value of the option chosen for the sender to receiver information. TF_SENDER_RECEIVER_CODE
+      looks like its code list. (from the name only)
   - name: TF_SENDER_RECEIVER_CODE
     expression:
       sql: TF_SENDER_RECEIVER_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for SENDER_TO_RECEIVER_INFO_OPTION. No join is defined
+      for it. (from the name only)
   - name: SENDER_TO_RECEIVER_INFORMATION2
     expression:
       sql: SENDER_TO_RECEIVER_INFORMATION2
     datatype: String
+    description: Text of the sender to receiver information of the amendment message. (from the name only)
   - name: REVISED_GUARANTEE_AMOUNT_LCY
     expression:
       sql: REVISED_GUARANTEE_AMOUNT_LCY
     datatype: Decimal
+    description: The guarantee amount after this amendment, in the local currency of the bank.
+    ai_context:
+      synonyms:
+      - new guarantee amount in local currency
   - name: REVISED_APPLICANT_BANK_TYPE
     expression:
       sql: REVISED_APPLICANT_BANK_TYPE
     datatype: Integer
+    description: Code value that says how the applicant bank is given after the amendment. SETTLEMENT_TYPE_CODE
+      stands next to it and may be its code list. (from the name only)
   - name: SETTLEMENT_TYPE_CODE
     expression:
       sql: SETTLEMENT_TYPE_CODE
     datatype: Decimal
+    description: A code list id. It stands next to REVISED_APPLICANT_BANK_TYPE and may belong to it, but
+      the name speaks of settlement type. (from the name only)
   - name: REVISED_APPLICANT_BANK_ID
     expression:
       sql: REVISED_APPLICANT_BANK_ID
     datatype: String
+    description: Identifier of the applicant bank after this amendment. (from the name only)
   - name: REVISED_ADVISING_BANK_ADDRESS_TYPE
     expression:
       sql: REVISED_ADVISING_BANK_ADDRESS_TYPE
     datatype: Integer
+    description: Code value that says how the advising bank is given after the amendment. (from the name
+      only)
   - name: REVISED_ADVISING_BANK_ID
     expression:
       sql: REVISED_ADVISING_BANK_ID
     datatype: String
+    description: Identifier of the advising bank after this amendment. (from the name only)
   - name: REVISED_APPLICANT_BANK_ADDRESS
     expression:
       sql: REVISED_APPLICANT_BANK_ADDRESS
     datatype: String
+    description: Address of the applicant bank after this amendment. (from the name only)
   - name: REVISED_APPLICANT_BANK_ADDRESS_LINE1
     expression:
       sql: REVISED_APPLICANT_BANK_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the applicant bank after this amendment. (from the name only)
   - name: REVISED_APPLICANT_BANK_ADDRESS_LINE2
     expression:
       sql: REVISED_APPLICANT_BANK_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the applicant bank after this amendment. (from the name only)
   - name: REVISED_ADVISING_BANK_NAME
     expression:
       sql: REVISED_ADVISING_BANK_NAME
     datatype: String
+    description: Name of the advising bank after this amendment. (from the name only)
   - name: CNTR_BANK_NAME
     expression:
       sql: CNTR_BANK_NAME
     datatype: String
+    description: Name of a bank; CNTR may mean counter bank. Which bank it is, is not known. (from the
+      name only)
   - name: SDR_RCVR_INFO
     expression:
       sql: SDR_RCVR_INFO
     datatype: String
+    description: Sender to receiver information text. (from the name only)
   - name: ADVISING_BANK_ADDRESS
     expression:
       sql: ADVISING_BANK_ADDRESS
     datatype: String
+    description: Address of the advising bank. (from the name only)
   - name: ADVISING_BANK_ADDRESS_LINE1
     expression:
       sql: ADVISING_BANK_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the advising bank. (from the name only)
   - name: ADVISING_BANK_ADDRESS_LINE2
     expression:
       sql: ADVISING_BANK_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the advising bank. (from the name only)
   - name: ADVISING_THROUGH_BANK_ID
     expression:
       sql: ADVISING_THROUGH_BANK_ID
     datatype: String
+    description: Identifier of the bank through which the guarantee is advised. (from the name only)
   - name: REVISED_EXPIRY_TYPE
     expression:
       sql: REVISED_EXPIRY_TYPE
     datatype: Integer
+    description: Code value of the expiry type after this amendment. BG_EXPIRY_TYPE_CODE looks like its
+      code list. (from the name only)
   - name: BG_EXPIRY_TYPE_CODE
     expression:
       sql: BG_EXPIRY_TYPE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for REVISED_EXPIRY_TYPE. No join is defined for it.
+      (from the name only)
   - name: IBG_TYPE_CODE
     expression:
       sql: IBG_TYPE_CODE
     datatype: Integer
+    description: Code of the type of the incoming guarantee. (from the name only)
   - name: IBG_START_DATTE
     expression:
       sql: IBG_START_DATTE
     datatype: DateTime
+    description: Start date of the guarantee. The column name has a spelling error (DATTE). (from the
+      name only)
   - name: FRTHR_IDENTFCTN_23X
     expression:
       sql: FRTHR_IDENTFCTN_23X
     datatype: Integer
+    description: Code value of the file identification, SWIFT field 23X. BG_IDENTIFCATION_CODE looks like
+      its code list. (from the name only)
   - name: BG_IDENTIFCATION_CODE
     expression:
       sql: BG_IDENTIFCATION_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for FRTHR_IDENTFCTN_23X. No join is defined for it.
+      (from the name only)
   - name: FRTHR_IDENTFCTN_1_23X
     expression:
       sql: FRTHR_IDENTFCTN_1_23X
     datatype: String
+    description: Text part of the file identification, SWIFT field 23X. (from the name only)
   - name: COMMUNICATION_MODE
     expression:
       sql: COMMUNICATION_MODE
     datatype: Integer
+    description: Code value of the way the amendment is communicated. (from the name only)
   - name: IBG_PURPOSE
     expression:
       sql: IBG_PURPOSE
     datatype: String
+    description: Text that says what the guarantee is for. (from the name only)
   - name: IBG_DTLS_SPCL_CONDITION
     expression:
       sql: IBG_DTLS_SPCL_CONDITION
     datatype: String
+    description: Text of the special conditions of the guarantee. (from the name only)
   - name: CRTN_DT
     expression:
       sql: CRTN_DT
     datatype: DateTime
+    description: Date the record was created. (from the name only)
   - name: COUNTER_PARTY_NAME
     expression:
       sql: COUNTER_PARTY_NAME
     datatype: String
+    description: Name of the counter party of the guarantee. Whether this is the beneficiary is not stated.
+      (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE1
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE2
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE3
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE3
     datatype: String
+    description: Line 3 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CHARGE_ACCOUNT_NUMBER
     expression:
       sql: CHARGE_ACCOUNT_NUMBER
     datatype: String
+    description: Number of the account from which the charges are taken. (from the name only)
   - name: COUNTER_PARTY_ADDRESS_LINE4
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE4
     datatype: String
+    description: Line 4 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE5
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE5
     datatype: String
+    description: Line 5 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PHONE_NUMBER
     expression:
       sql: PHONE_NUMBER
     datatype: Integer
+    description: A phone number. It stands between the counter party columns, so it is likely the phone
+      of the counter party. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_TYPE
     expression:
       sql: COUNTER_PARTY_TYPE
     datatype: Integer
+    description: Code value of the type of the counter party. (from the name only)
   - name: COUNTER_PARTY_EMAIL_ID
     expression:
       sql: COUNTER_PARTY_EMAIL_ID
     datatype: String
+    description: E-mail address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: RULE_APLCBL
     expression:
       sql: RULE_APLCBL
     datatype: Integer
+    description: Code value of the applicable rule. TF_RULE_APPLICABLE_CODE looks like its code list.
+      How it differs from REVISED_APPLICABLE_RULE is not known. (from the name only)
   - name: TF_RULE_APPLICABLE_CODE
     expression:
       sql: TF_RULE_APPLICABLE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for RULE_APLCBL. No join is defined for it. (from
+      the name only)
   - name: STATUS
     expression:
       sql: STATUS
     datatype: Integer
+    description: Code value of the status of the amendment. The meanings of the values are not known.
+      (from the name only)
   - name: AMND_DT
     expression:
       sql: AMND_DT
     datatype: DateTime
+    description: Date of the amendment.
+    ai_context:
+      synonyms:
+      - amendment date
   - name: AMEND_NUMBER
     expression:
       sql: AMEND_NUMBER
     datatype: Integer
+    description: Running number of the amendment of the guarantee. (from the name only)
+    ai_context:
+      synonyms:
+      - amendment number
   - name: WTHN_BANK
     expression:
       sql: WTHN_BANK
     datatype: Integer
+    description: Flag or code that says if the other party is within our bank. TF_INTERNAL_EXTERNAL_BANK_CODE
+      looks like its code list. (from the name only)
   - name: TF_INTERNAL_EXTERNAL_BANK_CODE
     expression:
       sql: TF_INTERNAL_EXTERNAL_BANK_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for WTHN_BANK (internal or external bank). No join
+      is defined for it. (from the name only)
   - name: COUNTRY_CODE
     expression:
       sql: COUNTRY_CODE
     datatype: String
+    description: A country code. The view does not say whose country it is. (from the name only)
   - name: STATE_CODE
     expression:
       sql: STATE_CODE
     datatype: String
+    description: A state code. The view does not say whose state it is. (from the name only)
   - name: IBG_REFERENCE_EXTERNAL
     expression:
       sql: IBG_REFERENCE_EXTERNAL
     datatype: String
+    description: The guarantee reference number that is shown outside the system, for example to the customer
+      or the other bank. (from the name only)
+    ai_context:
+      synonyms:
+      - guarantee reference
+      - IBG reference
   - name: INCOMING_BG_MODE
     expression:
       sql: INCOMING_BG_MODE
     datatype: Integer
+    description: Code value of the mode in which the incoming guarantee was received. (from the name only)
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
     datatype: Decimal
+    description: Exchange rate, most likely between the guarantee currency and the local currency. (from
+      the name only)
   - name: APPLICANT_ADDRESS_LINE1
     expression:
       sql: APPLICANT_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE2
     expression:
       sql: APPLICANT_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_NAME
     expression:
       sql: APPLICANT_NAME
     datatype: String
+    description: Name of the applicant of the guarantee.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE3
     expression:
       sql: APPLICANT_ADDRESS_LINE3
     datatype: String
+    description: Line 3 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE4
     expression:
       sql: APPLICANT_ADDRESS_LINE4
     datatype: String
+    description: Line 4 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PRPS_OF_MSG_22A
     expression:
       sql: PRPS_OF_MSG_22A
     datatype: Integer
+    description: Code value of the purpose of the message, SWIFT field 22A. BG_AMEND_PURPOSE_CODE looks
+      like its code list. (from the name only)
   - name: BG_AMEND_PURPOSE_CODE
     expression:
       sql: BG_AMEND_PURPOSE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for PRPS_OF_MSG_22A. No join is defined for it. (from
+      the name only)
   - name: APPLICANT_ADDRESS_LINE5
     expression:
       sql: APPLICANT_ADDRESS_LINE5
     datatype: String
+    description: Line 5 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_PHONE_NUMBER
     expression:
       sql: APPLICANT_PHONE_NUMBER
     datatype: String
+    description: Phone number of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_COUNTRY
     expression:
       sql: APPLICANT_COUNTRY
     datatype: String
+    description: Country of the applicant.
   - name: APPLICANT_CITY
     expression:
       sql: APPLICANT_CITY
     datatype: String
+    description: City of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_EMAIL_ID
     expression:
       sql: APPLICANT_EMAIL_ID
     datatype: String
+    description: E-mail address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_STATE
     expression:
       sql: APPLICANT_STATE
     datatype: String
+    description: State of the applicant.
   - name: APPLICANT_POST_CODE
     expression:
       sql: APPLICANT_POST_CODE
     datatype: String
+    description: Post code of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REVISED_ISSUER_NAME
     expression:
       sql: REVISED_ISSUER_NAME
     datatype: String
+    description: Name of the issuer of the guarantee after this amendment. (from the name only)
   - name: VALID_TYPE
     expression:
       sql: VALID_TYPE
     datatype: Integer
+    description: Code value of the validity type of the guarantee. (from the name only)
   - name: IBG_AMOUNT
     expression:
       sql: IBG_AMOUNT
     datatype: Decimal
+    description: Amount of the guarantee. It is not clear if this is the amount before the amendment or
+      after it. (from the name only)
+    ai_context:
+      synonyms:
+      - guarantee amount
   - name: IBG_AMOUNT_LCY
     expression:
       sql: IBG_AMOUNT_LCY
     datatype: String
+    description: Amount of the guarantee in the local currency of the bank. The type is text, not a number.
+      (from the name only)
+  description: 'Use this view for the amendments of an incoming bank guarantee: amendment number and date,
+    revised expiry date, revised amount, and the revised applicant bank, advising bank and issuer. One
+    row for each guarantee (IBG_POS_ID) and amendment event (EVENT_LEG_ID). It is not for the guarantee
+    as it stands (use IBG_DETAILS_VIEW), and not for amendments of guarantees issued by the bank (use
+    BG_AMEND_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - incoming guarantee amendment
+    - IBG amendment
+    - inward bank guarantee amendment
+    - amendment of received guarantee
 - name: IBG_DETAILS_VIEW
   source: edl.ibg_details_view
   primary_key:
@@ -328,490 +520,783 @@ datasets:
     expression:
       sql: IBG_POS_ID
     datatype: Integer
+    description: Internal number of the incoming bank guarantee. It is the key of this view.
+    ai_context:
+      synonyms:
+      - guarantee internal id
   - name: IBG_REFERRANCE_EXTERNAL
     expression:
       sql: IBG_REFERRANCE_EXTERNAL
     datatype: String
+    description: A reference number of the guarantee for use outside the system. The name is a misspelling
+      of the same words as IBG_REFERENCE_EXTERNAL and the difference between the two is not known. (from
+      the name only)
   - name: IBG_STATUS
     expression:
       sql: IBG_STATUS
     datatype: Integer
+    description: Code value of the status of the guarantee. The meanings of the values are not known.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - guarantee status
   - name: INCOMING_BG_MODE
     expression:
       sql: INCOMING_BG_MODE
     datatype: Integer
+    description: Code value of the mode in which the incoming guarantee was received. INCOMING_BG_MODE_CODE
+      looks like its code list. (from the name only)
   - name: INCOMING_BG_MODE_CODE
     expression:
       sql: INCOMING_BG_MODE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for INCOMING_BG_MODE, to be used with SYSTEM_CODES_VIEW.
+      No join is defined for it. (from the name only)
   - name: IBG_REFERENCE_EXTERNAL
     expression:
       sql: IBG_REFERENCE_EXTERNAL
     datatype: String
+    description: The guarantee reference number that is shown outside the system, for example to the customer
+      or the other bank. (from the name only)
+    ai_context:
+      synonyms:
+      - guarantee reference
+      - IBG reference
   - name: IBG_PRODUCT_ID
     expression:
       sql: IBG_PRODUCT_ID
     datatype: Integer
+    description: Number of the product under which the guarantee is booked. (from the name only)
   - name: IBG_TYPE_CODE
     expression:
       sql: IBG_TYPE_CODE
     datatype: Integer
+    description: Code of the type of the incoming guarantee. (from the name only)
+    ai_context:
+      synonyms:
+      - guarantee type
   - name: FORM_OF_UNDERTAKING
     expression:
       sql: FORM_OF_UNDERTAKING
     datatype: Integer
+    description: Code value of the form of the undertaking. BG_FORM_CODE looks like its code list. (from
+      the name only)
   - name: BG_FORM_CODE
     expression:
       sql: BG_FORM_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for FORM_OF_UNDERTAKING. No join is defined for it.
+      (from the name only)
   - name: IBG_AMOUNT
     expression:
       sql: IBG_AMOUNT
     datatype: Decimal
+    description: Amount of the guarantee. The view has no currency column, so the currency is not known
+      here.
+    ai_context:
+      synonyms:
+      - guarantee amount
   - name: VALIDITY_TYPE
     expression:
       sql: VALIDITY_TYPE
     datatype: Integer
+    description: Code value of the validity type of the guarantee. TF_VALIDITY_TYPE_CODE looks like its
+      code list. (from the name only)
   - name: TF_VALIDITY_TYPE_CODE
     expression:
       sql: TF_VALIDITY_TYPE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for VALIDITY_TYPE. No join is defined for it. (from
+      the name only)
   - name: START_DATE
     expression:
       sql: START_DATE
     datatype: DateTime
+    description: Date from which the guarantee is valid. (from the name only)
   - name: EXPIRY_DT
     expression:
       sql: EXPIRY_DT
     datatype: DateTime
+    description: Date on which the guarantee expires.
+    ai_context:
+      synonyms:
+      - expiry date
   - name: CREATION_DATE
     expression:
       sql: CREATION_DATE
     datatype: DateTime
+    description: Date the guarantee record was created. (from the name only)
   - name: APPLICABLE_RULE
     expression:
       sql: APPLICABLE_RULE
     datatype: Integer
+    description: Code value of the rule set that applies to the guarantee. TF_APPLICABLE_RULE_CODE looks
+      like its code list. (from the name only)
   - name: TF_APPLICABLE_RULE_CODE
     expression:
       sql: TF_APPLICABLE_RULE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for APPLICABLE_RULE. No join is defined for it. (from
+      the name only)
   - name: SENDER_TO_RECEIVER_INFORATION_OPTION
     expression:
       sql: SENDER_TO_RECEIVER_INFORATION_OPTION
     datatype: Integer
+    description: Code value of the option chosen for the sender to receiver information. TF_SENDER_RECEIVER_CODE
+      looks like its code list. (from the name only)
   - name: TF_SENDER_RECEIVER_CODE
     expression:
       sql: TF_SENDER_RECEIVER_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for SENDER_TO_RECEIVER_INFORATION_OPTION. No join
+      is defined for it. (from the name only)
   - name: SENDER_TO_RECEIVER_INFORATION
     expression:
       sql: SENDER_TO_RECEIVER_INFORATION
     datatype: String
+    description: Text of the sender to receiver information. (from the name only)
   - name: NOTES
     expression:
       sql: NOTES
     datatype: String
+    description: Free text notes on the guarantee. (from the name only)
   - name: IBG_AMOUNT_LCY
     expression:
       sql: IBG_AMOUNT_LCY
     datatype: Decimal
+    description: Amount of the guarantee in the local currency of the bank.
+    ai_context:
+      synonyms:
+      - guarantee amount in local currency
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
     datatype: Decimal
+    description: Exchange rate, most likely between the guarantee currency and the local currency. (from
+      the name only)
   - name: FILE_IDENTIFICATION
     expression:
       sql: FILE_IDENTIFICATION
     datatype: Integer
+    description: Code value of the file identification of the guarantee message. BG_IDENTIFCATION_CODE
+      looks like its code list. (from the name only)
   - name: BG_IDENTIFCATION_CODE
     expression:
       sql: BG_IDENTIFCATION_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for FILE_IDENTIFICATION. No join is defined for it.
+      (from the name only)
   - name: FILE_IDENTIFICATION_DESCRIPTION
     expression:
       sql: FILE_IDENTIFICATION_DESCRIPTION
     datatype: String
+    description: Text that goes with the file identification. (from the name only)
   - name: EXPIRY_TYPE_CODE
     expression:
       sql: EXPIRY_TYPE_CODE
     datatype: Integer
+    description: Code value of the expiry type of the guarantee. BG_EXPIRY_TYPE_CODE looks like its code
+      list. (from the name only)
   - name: BG_EXPIRY_TYPE_CODE
     expression:
       sql: BG_EXPIRY_TYPE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for EXPIRY_TYPE_CODE. No join is defined for it. (from
+      the name only)
   - name: EXPIRY_CONDITION
     expression:
       sql: EXPIRY_CONDITION
     datatype: String
+    description: Text of the condition on which the guarantee expires. (from the name only)
   - name: APPLICANT_PARTY_ID
     expression:
       sql: APPLICANT_PARTY_ID
     datatype: Integer
+    description: Customer number of the applicant, when the applicant is a customer of the bank. (from
+      the name only)
   - name: APPLICANT_NAME
     expression:
       sql: APPLICANT_NAME
     datatype: String
+    description: Name of the applicant of the guarantee.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE1
     expression:
       sql: APPLICANT_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE2
     expression:
       sql: APPLICANT_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE3
     expression:
       sql: APPLICANT_ADDRESS_LINE3
     datatype: String
+    description: Line 3 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE4
     expression:
       sql: APPLICANT_ADDRESS_LINE4
     datatype: String
+    description: Line 4 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_ADDRESS_LINE5
     expression:
       sql: APPLICANT_ADDRESS_LINE5
     datatype: String
+    description: Line 5 of the address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_PHONE_NUMBER
     expression:
       sql: APPLICANT_PHONE_NUMBER
     datatype: String
+    description: Phone number of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_COUNTRY
     expression:
       sql: APPLICANT_COUNTRY
     datatype: String
+    description: Country of the applicant.
   - name: APPLICANT_STATE
     expression:
       sql: APPLICANT_STATE
     datatype: String
+    description: State of the applicant.
   - name: APPLICANT_CITY
     expression:
       sql: APPLICANT_CITY
     datatype: String
+    description: City of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_POST_CODE
     expression:
       sql: APPLICANT_POST_CODE
     datatype: String
+    description: Post code of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APPLICANT_EMAIL_ID
     expression:
       sql: APPLICANT_EMAIL_ID
     datatype: String
+    description: E-mail address of the applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITHIN_BANK
     expression:
       sql: WITHIN_BANK
     datatype: Integer
+    description: Flag or code that says if the other party is within our bank. (from the name only)
   - name: COUNTER_PARTY_NAME
     expression:
       sql: COUNTER_PARTY_NAME
     datatype: String
+    description: Name of the counter party of the guarantee. Whether this is the beneficiary is not stated.
+      (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE1
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE2
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE3
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE3
     datatype: String
+    description: Line 3 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE4
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE4
     datatype: String
+    description: Line 4 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_ADDRESS_LINE5
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE5
     datatype: String
+    description: Line 5 of the address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_PHONE_NUMBER
     expression:
       sql: COUNTER_PARTY_PHONE_NUMBER
     datatype: Integer
+    description: Phone number of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_COUNTRY
     expression:
       sql: COUNTER_PARTY_COUNTRY
     datatype: String
+    description: Country of the counter party.
   - name: COUNTER_PARTY_STATE
     expression:
       sql: COUNTER_PARTY_STATE
     datatype: String
+    description: State of the counter party.
   - name: COUNTER_PARTY_CITY
     expression:
       sql: COUNTER_PARTY_CITY
     datatype: String
+    description: City of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_POST_CODE
     expression:
       sql: COUNTER_PARTY_POST_CODE
     datatype: Integer
+    description: Post code of the counter party. The type is a number.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTER_PARTY_TYPE
     expression:
       sql: COUNTER_PARTY_TYPE
     datatype: Integer
+    description: Code value of the type of the counter party. (from the name only)
   - name: COUNTER_PARTY_EMAIL_ID
     expression:
       sql: COUNTER_PARTY_EMAIL_ID
     datatype: String
+    description: E-mail address of the counter party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COMMUNICATION_MODE
     expression:
       sql: COMMUNICATION_MODE
     datatype: Integer
+    description: Code value of the way the guarantee is communicated. (from the name only)
   - name: APPLICANT_BANLK_TYPE_CODE
     expression:
       sql: APPLICANT_BANLK_TYPE_CODE
     datatype: Integer
+    description: Code value that says how the applicant bank is given. The column name has a spelling
+      error (BANLK). (from the name only)
   - name: APPLICANT_BANK_ID
     expression:
       sql: APPLICANT_BANK_ID
     datatype: String
+    description: Identifier of the bank of the applicant. (from the name only)
   - name: APPLICANT_BANK_NAME
     expression:
       sql: APPLICANT_BANK_NAME
     datatype: String
+    description: Name of the bank of the applicant.
   - name: APPLICANT_BANK_ADDRESS
     expression:
       sql: APPLICANT_BANK_ADDRESS
     datatype: String
+    description: Address of the bank of the applicant.
   - name: APPLICANT_BANK_ADDRESS_LINE1
     expression:
       sql: APPLICANT_BANK_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the bank of the applicant.
   - name: APPLICANT_BANK_ADDRESS_LINE2
     expression:
       sql: APPLICANT_BANK_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the bank of the applicant.
   - name: AVAILABLE_WITH
     expression:
       sql: AVAILABLE_WITH
     datatype: String
+    description: The bank with which the guarantee is available. (from the name only)
   - name: ADVISING_BANK_REFERENCE
     expression:
       sql: ADVISING_BANK_REFERENCE
     datatype: String
+    description: Reference number given by the advising bank. (from the name only)
   - name: ADVISING_BANK_TYPE
     expression:
       sql: ADVISING_BANK_TYPE
     datatype: Integer
+    description: Code value that says how the advising bank is given. (from the name only)
   - name: ADVISING_BANK_ID
     expression:
       sql: ADVISING_BANK_ID
     datatype: String
+    description: Identifier of the advising bank. (from the name only)
   - name: ADVISING_BANK_NAME
     expression:
       sql: ADVISING_BANK_NAME
     datatype: String
+    description: Name of the advising bank.
   - name: ADVISING_BANK_ADDRESS
     expression:
       sql: ADVISING_BANK_ADDRESS
     datatype: String
+    description: Address of the advising bank.
   - name: ADVISING_BANK_ADDRESS_LINE1
     expression:
       sql: ADVISING_BANK_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the advising bank.
   - name: ADVISING_BANK_ADDRESS_LINE2
     expression:
       sql: ADVISING_BANK_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the advising bank.
   - name: ADVISE_THROUHG_BANK_ID
     expression:
       sql: ADVISE_THROUHG_BANK_ID
     datatype: String
+    description: Identifier of the bank through which the guarantee is advised. The column name has a
+      spelling error (THROUHG). (from the name only)
   - name: ISSUED_FOR_OTHER_APPLICANT
     expression:
       sql: ISSUED_FOR_OTHER_APPLICANT
     datatype: Integer
+    description: Flag that says if the guarantee was issued on behalf of another applicant. (from the
+      name only)
   - name: OTHER_APPLICANT_NAME
     expression:
       sql: OTHER_APPLICANT_NAME
     datatype: String
+    description: Name of the other applicant, when the guarantee was issued for another applicant. (from
+      the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHER_APPLICANT_ADDRESS_LINE1
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE1
     datatype: String
+    description: Line 1 of the address of the other applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHER_APPLICANT_ADDRESS_LINE2
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE2
     datatype: String
+    description: Line 2 of the address of the other applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHER_APPLICANT_ADDRESS_LINE3
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE3
     datatype: String
+    description: Line 3 of the address of the other applicant.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: IBG_PURPOSE
     expression:
       sql: IBG_PURPOSE
     datatype: String
+    description: Text that says what the guarantee is for. (from the name only)
   - name: IBG_DTLS_TXT_SPECIAL_CONDITIONS
     expression:
       sql: IBG_DTLS_TXT_SPECIAL_CONDITIONS
     datatype: String
+    description: Text of the special conditions of the guarantee. (from the name only)
   - name: GENERATE_MESSAGE
     expression:
       sql: GENERATE_MESSAGE
     datatype: Integer
+    description: Flag that says if a message is to be generated for the guarantee. (from the name only)
   - name: SENDER_TO_RECEIVER_MESSAGE
     expression:
       sql: SENDER_TO_RECEIVER_MESSAGE
     datatype: String
+    description: Text of the sender to receiver message. How it differs from SENDER_TO_RECEIVER_INFORATION
+      is not known. (from the name only)
   - name: CHARGE_ACCOUNT_NUMBER
     expression:
       sql: CHARGE_ACCOUNT_NUMBER
     datatype: String
+    description: Number of the account from which the charges are taken. (from the name only)
   - name: NME_OF_INSR
     expression:
       sql: NME_OF_INSR
     datatype: String
+    description: A name; INSR may mean issuer or insurer, the name does not make it clear. (from the name
+      only)
   - name: AUTO_EXTN_PERIOD
     expression:
       sql: AUTO_EXTN_PERIOD
     datatype: Integer
+    description: Code value of the automatic extension period of the guarantee. TF_BG_AUTO_EXT_TYP_CODE
+      may be its code list. (from the name only)
   - name: AUTO_EXTN_PERIOD_DETAILS
     expression:
       sql: AUTO_EXTN_PERIOD_DETAILS
     datatype: String
+    description: Text with the details of the automatic extension period. (from the name only)
   - name: TF_BG_AUTO_EXT_TYP_CODE
     expression:
       sql: TF_BG_AUTO_EXT_TYP_CODE
     datatype: Decimal
+    description: Looks like the id of a code list for the automatic extension type, most likely for AUTO_EXTN_PERIOD.
+      No join is defined for it. (from the name only)
   - name: AUTO_EXTN_NOTIFICATION
     expression:
       sql: AUTO_EXTN_NOTIFICATION
     datatype: String
+    description: Text about the notice to be given for the automatic extension. (from the name only)
   - name: AUTO_EXTN_NOTIFICATION_DETAILS
     expression:
       sql: AUTO_EXTN_NOTIFICATION_DETAILS
     datatype: Integer
+    description: Details of the notice for the automatic extension. The type is a number, so it may be
+      a number of days or a code. (from the name only)
   - name: AUTO_EXTN_EXPIRY_DATE
     expression:
       sql: AUTO_EXTN_EXPIRY_DATE
     datatype: DateTime
+    description: The last date up to which the guarantee can be extended automatically. (from the name
+      only)
   - name: DOC_PRESENTING_INSTRUCTIONS
     expression:
       sql: DOC_PRESENTING_INSTRUCTIONS
     datatype: String
+    description: Text of the instructions for presenting documents under the guarantee. (from the name
+      only)
   - name: GRNT_BLCK_DTLS__1
     expression:
       sql: GRNT_BLCK_DTLS__1
     datatype: String
+    description: First block of free text with guarantee details. The name has two underscores before
+      the 1. (from the name only)
   - name: GRNT_BLCK_DTLS__2
     expression:
       sql: GRNT_BLCK_DTLS__2
     datatype: String
+    description: Second block of free text with guarantee details. The name has two underscores before
+      the 2. (from the name only)
   - name: GRNT_BLCK_DTLS_3
     expression:
       sql: GRNT_BLCK_DTLS_3
     datatype: String
+    description: Third block of free text with guarantee details. (from the name only)
   - name: MESSAGE_PURPOSE
     expression:
       sql: MESSAGE_PURPOSE
     datatype: Integer
+    description: Code value of the purpose of the message. MESSAGE_PURPOSE_CODE looks like its code list.
+      (from the name only)
   - name: MESSAGE_PURPOSE_CODE
     expression:
       sql: MESSAGE_PURPOSE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for MESSAGE_PURPOSE. No join is defined for it. (from
+      the name only)
   - name: CONFIRMATION_INSTRUCTIONS
     expression:
       sql: CONFIRMATION_INSTRUCTIONS
     datatype: Integer
+    description: Code value of the confirmation instructions. BG_CONFIRMATION_INSTRUCTIONS_CODE looks
+      like its code list. (from the name only)
   - name: BG_CONFIRMATION_INSTRUCTIONS_CODE
     expression:
       sql: BG_CONFIRMATION_INSTRUCTIONS_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for CONFIRMATION_INSTRUCTIONS. No join is defined
+      for it. (from the name only)
   - name: TRANSFER_INDICATOR
     expression:
       sql: TRANSFER_INDICATOR
     datatype: Integer
+    description: Flag that says if the guarantee can be transferred. (from the name only)
   - name: DEL_ORG_UNDERTAKNG_24E
     expression:
       sql: DEL_ORG_UNDERTAKNG_24E
     datatype: Integer
+    description: Code value of how the original undertaking is delivered, SWIFT field 24E. BG_ORG_UNDERTAKING_CODE
+      looks like its code list. (from the name only)
   - name: BG_ORG_UNDERTAKING_CODE
     expression:
       sql: BG_ORG_UNDERTAKING_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for DEL_ORG_UNDERTAKNG_24E. No join is defined for
+      it. (from the name only)
   - name: DEL_ORG_UNDERTAKNG_1_24E
     expression:
       sql: DEL_ORG_UNDERTAKNG_1_24E
     datatype: String
+    description: Text part of the delivery of the original undertaking, SWIFT field 24E. (from the name
+      only)
   - name: DLVR_TO_COLLTN_BY_CODE_24G
     expression:
       sql: DLVR_TO_COLLTN_BY_CODE_24G
     datatype: Integer
+    description: Code value of to whom the undertaking is delivered or by whom it is collected, SWIFT
+      field 24G. BG_DELIVER_TO_COLL_CODE looks like its code list. (from the name only)
   - name: BG_DELIVER_TO_COLL_CODE
     expression:
       sql: BG_DELIVER_TO_COLL_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for DLVR_TO_COLLTN_BY_CODE_24G. No join is defined
+      for it. (from the name only)
   - name: DLVR_TO_COLLTN_BY_1_24G
     expression:
       sql: DLVR_TO_COLLTN_BY_1_24G
     datatype: String
+    description: Text part of the deliver to or collection by field, SWIFT field 24G. (from the name only)
   - name: REQ_CONFR_PRTY_ID_58A
     expression:
       sql: REQ_CONFR_PRTY_ID_58A
     datatype: String
+    description: Identifier of the party that is asked to confirm the guarantee, SWIFT field 58A. (from
+      the name only)
   - name: INSTRCTNG_PRTY_NAME_51
     expression:
       sql: INSTRCTNG_PRTY_NAME_51
     datatype: String
+    description: Name of the instructing party, SWIFT field 51. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INSTRCTNG_PRTY_ADRS1_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS1_51
     datatype: String
+    description: Line 1 of the address of the instructing party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INSTRCTNG_PRTY_ADRS2_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS2_51
     datatype: String
+    description: Line 2 of the address of the instructing party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INSTRCTNG_PRTY_ADRS3_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS3_51
     datatype: String
+    description: Line 3 of the address of the instructing party.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ISSUER_52A
     expression:
       sql: ISSUER_52A
     datatype: String
+    description: Identifier of the issuer of the guarantee, SWIFT field 52A. (from the name only)
   - name: ISSUER_52A_NAME
     expression:
       sql: ISSUER_52A_NAME
     datatype: String
+    description: Name of the issuer of the guarantee. (from the name only)
+    ai_context:
+      synonyms:
+      - issuing bank name
   - name: ISSUER_52A_ADRESS
     expression:
       sql: ISSUER_52A_ADRESS
     datatype: String
+    description: Address of the issuer of the guarantee. (from the name only)
   - name: UNDRTKNG_DT
     expression:
       sql: UNDRTKNG_DT
     datatype: DateTime
+    description: Date of the undertaking. (from the name only)
   - name: UNDRTKNG_REF
     expression:
       sql: UNDRTKNG_REF
     datatype: String
+    description: Reference number of the undertaking. (from the name only)
   - name: CHRG_71D
     expression:
       sql: CHRG_71D
     datatype: Integer
+    description: Charges, SWIFT field 71D. The type is a number, so it may be a code and not the charge
+      text. (from the name only)
   - name: GVRN_LAW_CNTRY_44H
     expression:
       sql: GVRN_LAW_CNTRY_44H
     datatype: String
+    description: Country whose law governs the guarantee, SWIFT field 44H. (from the name only)
   - name: DMD_IND_48B
     expression:
       sql: DMD_IND_48B
     datatype: Integer
+    description: Demand indicator, SWIFT field 48B, held as a code value. (from the name only)
   - name: TRNSFR_CNDT_39E
     expression:
       sql: TRNSFR_CNDT_39E
     datatype: String
+    description: Text of the conditions for transfer of the guarantee, SWIFT field 39E. (from the name
+      only)
   - name: UNDR_TRANS_DTLS_45L
     expression:
       sql: UNDR_TRANS_DTLS_45L
     datatype: String
+    description: Text with the details of the underlying transaction, SWIFT field 45L. (from the name
+      only)
   - name: SUPPL_INFO_ABT_AMNT_39F
     expression:
       sql: SUPPL_INFO_ABT_AMNT_39F
     datatype: Integer
+    description: Supplementary information about the amount, SWIFT field 39F, held as a code value or
+      flag. (from the name only)
   - name: SUPPL_INFO_ABT_AMNT_NARR_39F
     expression:
       sql: SUPPL_INFO_ABT_AMNT_NARR_39F
     datatype: String
+    description: Text of the supplementary information about the amount, SWIFT field 39F. (from the name
+      only)
+  description: 'Use this view for an incoming bank guarantee, that is a guarantee the bank has received
+    from another bank: reference, status, type, amount, start and expiry dates, applicant, counter party,
+    applicant bank, advising bank and issuer. One row for each guarantee (IBG_POS_ID). It is not for the
+    changes made to the guarantee later (use IBG_AMEND_VIEW), and not for guarantees issued by the bank
+    (use BG_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - incoming bank guarantee
+    - IBG
+    - inward bank guarantee
+    - guarantee received
+    - incoming guarantee details
 description: Inward bank guarantees
 relationships:
 - name: ibg_amend_view__ibg_details_view

@@ -10,12 +10,20 @@ datasets:
     label: Transaction Description
     description: Transaction Description
     datatype: String
+    ai_context:
+      synonyms:
+      - transaction description
+      - what was done
   - name: HOST_TRANSACTION_REF_NO
     expression:
       sql: HOST_TRANSACTION_REF_NO
     label: Host Transaction Reference
     description: Host Transaction Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - host reference
+      - transaction reference
   - name: AUTH_UNIT
     expression:
       sql: AUTH_UNIT
@@ -28,36 +36,63 @@ datasets:
     label: Party id
     description: Customer CIF number
     datatype: String
+    ai_context:
+      synonyms:
+      - CIF number
+      - party id
+      - customer number
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
     label: Account Number
     description: Account Number
     datatype: String
+    ai_context:
+      synonyms:
+      - account number
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     label: Transaction created date and time
     description: Transaction created date and time
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - transaction date and time
+      - created on
   - name: CREATED_NAME
     expression:
       sql: CREATED_NAME
     label: Created Name
     description: Transaction Created Teller Id
     datatype: String
+    ai_context:
+      synonyms:
+      - teller id
+      - maker
+      - created by user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BRANCH_ID
     expression:
       sql: BRANCH_ID
     label: Branch Number
     description: Branch Number
     datatype: String
+    ai_context:
+      synonyms:
+      - branch number
+      - branch
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     label: Created By id
     description: Transaction Created by id number
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maker id
   - name: CREATE_DATE1
     expression:
       sql: CREATE_DATE1
@@ -70,6 +105,14 @@ datasets:
     label: Authorized Name
     description: Authorized Name
     datatype: String
+    ai_context:
+      synonyms:
+      - authorizer
+      - checker
+      - approved by
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MU
     expression:
       sql: MU
@@ -82,6 +125,12 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INIT
     expression:
       sql: INIT
@@ -106,6 +155,20 @@ datasets:
     label: Extract Date
     description: Extract Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - extract date
+  description: 'Use this view for the audit trail of financial transactions, that is actions that move
+    money: what was done, on which customer and account, in which branch, who created it and who authorized
+    it, and when. The view has no primary key, so what one row is is not known; it looks like one row
+    for each logged action. For actions that do not move money use NON_FINANCIAL_TRAIL_VIEW. For the audit
+    log of changes made to users use UMS_USER_AUDIT_LOG_VIEW.'
+  ai_context:
+    synonyms:
+    - financial audit trail
+    - financial trail
+    - audit of money transactions
+    - who posted and who authorized
 - name: NON_FINANCIAL_TRAIL_VIEW
   source: edl.non_financial_trail_view
   fields:
@@ -115,12 +178,20 @@ datasets:
     label: Transaction Description
     description: Transaction Description
     datatype: String
+    ai_context:
+      synonyms:
+      - transaction description
+      - what was done
   - name: HOST_TRANSACTION_REF_NO
     expression:
       sql: HOST_TRANSACTION_REF_NO
     label: Host Transaction Reference
     description: Host Transaction Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - host reference
+      - transaction reference
   - name: AUTH_UNIT
     expression:
       sql: AUTH_UNIT
@@ -133,36 +204,63 @@ datasets:
     label: Party id
     description: Customer CIF number
     datatype: String
+    ai_context:
+      synonyms:
+      - CIF number
+      - party id
+      - customer number
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
     label: Account Number
     description: Account Number
     datatype: String
+    ai_context:
+      synonyms:
+      - account number
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     label: Transaction created date and time
     description: Transaction created date and time
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - transaction date and time
+      - created on
   - name: CREATED_NAME
     expression:
       sql: CREATED_NAME
     label: Created Name
     description: Transaction Created Teller Id
     datatype: String
+    ai_context:
+      synonyms:
+      - teller id
+      - maker
+      - created by user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BRANCH_ID
     expression:
       sql: BRANCH_ID
     label: Branch Number
     description: Branch Number
     datatype: String
+    ai_context:
+      synonyms:
+      - branch number
+      - branch
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     label: Created By id
     description: Transaction Created by id number
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maker id
   - name: CREATE_DATE1
     expression:
       sql: CREATE_DATE1
@@ -175,6 +273,14 @@ datasets:
     label: Authorized Name
     description: Authorized Name
     datatype: String
+    ai_context:
+      synonyms:
+      - authorizer
+      - checker
+      - approved by
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MU
     expression:
       sql: MU
@@ -187,6 +293,12 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: INIT
     expression:
       sql: INIT
@@ -211,4 +323,18 @@ datasets:
     label: Extract Date
     description: Extract Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - extract date
+  description: 'Use this view for the audit trail of non-financial actions, that is actions that do not
+    move money, such as a change of data: what was done, on which customer and account, in which branch,
+    who created it and who authorized it, and when. The view has no primary key, so what one row is is
+    not known; it looks like one row for each logged action. For actions that move money use FINANCIAL_TRAIL_VIEW.
+    For the audit log of changes made to users use UMS_USER_AUDIT_LOG_VIEW.'
+  ai_context:
+    synonyms:
+    - non-financial audit trail
+    - non-financial trail
+    - audit of maintenance actions
+    - who changed and who authorized
 description: Audit trail

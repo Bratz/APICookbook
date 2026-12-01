@@ -1,0 +1,525 @@
+{
+ "ILC_AMEND_DETAILS_VIEW": {
+  "use_when": "Use this view for the main record of an amendment to an import letter of credit (LC): amendment number and date, new expiry date and place, new LC amount and tolerance, new beneficiary, new customer address and the revised commission. One row is one amendment event of one LC transaction, identified by entity, transaction id, transaction type and event leg. For the LC as it was issued use ILC_DETAILS_VIEW. For the revised draft and payment terms use ILC_AMEND_DRAFT_DETAILS_VIEW, and for revised shipment terms use ILC_AMEND_SHIPMENT_DETAILS_VIEW.",
+  "synonyms": [
+   "import LC amendment",
+   "LC amendment",
+   "amended letter of credit",
+   "ILC amendment details"
+  ],
+  "fields": {
+   "INTERNAL_AMENDMENT_FLAG": {
+    "description": "A flag that marks the amendment as internal, that is one made inside the bank and not sent out as a normal amendment to the other parties. Which number means yes is not known (from the name only).",
+    "synonyms": [
+     "internal amendment"
+    ]
+   },
+   "AMENDMENT_NUMBER": {
+    "synonyms": [
+     "amendment sequence",
+     "amendment count"
+    ]
+   },
+   "AMEND_LC_REFERENCE_INTERNAL": {
+    "synonyms": [
+     "amendment reference"
+    ]
+   },
+   "LC_REFERENCE_INTERNAL": {
+    "synonyms": [
+     "LC number",
+     "LC reference"
+    ]
+   },
+   "NEW_DATE_OF_EXPIRY": {
+    "synonyms": [
+     "new expiry date",
+     "revised expiry date"
+    ]
+   },
+   "NEW_LC_AMOUNT": {
+    "synonyms": [
+     "revised LC amount",
+     "amended LC amount"
+    ]
+   },
+   "CUSTOMER_REFERENCE": {
+    "synonyms": [
+     "CIF number",
+     "applicant number"
+    ]
+   },
+   "CUSTOMER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "applicant name",
+     "importer name"
+    ]
+   },
+   "BENEFICIARY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "exporter name",
+     "supplier name"
+    ]
+   },
+   "NEW_BENEFICIARY_NAME": {
+    "pii": true
+   },
+   "CUST_NEW_ADDRESS_LINE_1": {"pii": true},
+   "CUST_NEW_ADDRESS_LINE_2": {"pii": true},
+   "CUST_NEW_ADDRESS_LINE_3": {"pii": true},
+   "CUST_NEW_ADDRESS_LINE_4": {"pii": true},
+   "CUST_NEW_ADDRESS_LINE_5": {"pii": true},
+   "CUST_NEW_CITY": {"pii": true},
+   "CUST_NEW_STATE": {"pii": true},
+   "CUST_NEW_COUNTRY": {"pii": true},
+   "CUST_NEW_POSTAL_CODE": {"pii": true},
+   "CUST_NEW_EMAIL_ID": {"pii": true},
+   "BEN_NEW_ADDRESS_LINE_1": {"pii": true},
+   "BEN_NEW_ADDRESS_LINE_2": {"pii": true},
+   "BEN_NEW_ADDRESS_LINE_3": {"pii": true},
+   "BEN_NEW_ADDRESS_LINE_4": {"pii": true},
+   "BEN_NEW_ADDRESS_LINE_5": {"pii": true},
+   "BEN_NEW_CITY": {"pii": true},
+   "BEN_NEW_STATE": {"pii": true},
+   "BEN_NEW_COUNTRY": {"pii": true},
+   "BEN_NEW_POSTAL_CODE": {"pii": true},
+   "BEN_NEW_EMAIL_ID": {"pii": true},
+   "OTHR_APLCNT_IDNTFR_NUM": {"pii": true},
+   "OTHR_APLCNT_NAME": {
+    "pii": true,
+    "synonyms": [
+     "other applicant name"
+    ]
+   },
+   "OTHR_APLCNT_ADRS1": {"pii": true},
+   "OTHR_APLCNT_ADRS2": {"pii": true},
+   "OTHR_APLCNT_ADRS3": {"pii": true},
+   "OTHR_APLCNT_CITY": {"pii": true},
+   "OTHR_APLCNT_CNTRY": {"pii": true}
+  },
+  "notes_for_analyst": [
+   "Almost every input description only repeats the label, so the meaning of many columns (for example TOLERANCE_DEVIATION_APPROVED, REINSTATEMENT, BNKNG_REL, CUMMULATIVE_TYPE) is not explained.",
+   "LC_AMOUNT and EXPIRY_DATE stand next to NEW_LC_AMOUNT and NEW_DATE_OF_EXPIRY. It looks like the first pair is the value before the amendment, but the input does not say so.",
+   "LC_CURRENCY has type Decimal. It may be an internal currency id and not a currency code.",
+   "REVISED_TOTAL_COMMISSIO and CUMMULATIVE_TYPE are spelled this way in the model (the first looks cut short).",
+   "Each _VAL and _CODE pair joins to SYSTEM_CODES_VIEW as (CODE_ID = _CODE, CODE_VAL = _VAL). There is no text column for the codes in this view.",
+   "The join to ILC_DETAILS_VIEW does not use EVENT_LEG_ID, so one LC can have many amendment rows."
+  ]
+ },
+ "ILC_AMEND_DRAFT_DETAILS_VIEW": {
+  "use_when": "Use this view for the draft and payment terms that an amendment of an import LC has revised: available with bank, available by, tenor, sight and usance amounts, interest rate, who pays the amendment charges and the revised drawee. One row is one amendment event of one LC transaction (transaction id, transaction type, event leg). For the draft terms of the LC as issued use ILC_DRAFT_DETAILS_VIEW. For the amendment itself, with the new amount and expiry, use ILC_AMEND_DETAILS_VIEW.",
+  "synonyms": [
+   "LC amendment draft terms",
+   "amended payment terms of import LC",
+   "revised draft details",
+   "amended tenor"
+  ],
+  "fields": {
+   "LC_COMM_ON_BENEFICIARY": {
+    "description": "It looks like the LC commission amount that is charged to the beneficiary and not to the applicant (from the name only).",
+    "synonyms": [
+     "commission on beneficiary",
+     "beneficiary commission"
+    ]
+   },
+   "TENOR": {
+    "synonyms": [
+     "usance period",
+     "credit period"
+    ]
+   },
+   "AVAILABLE_WITH_BANK_NAME": {
+    "synonyms": [
+     "nominated bank"
+    ]
+   },
+   "AMENDMENT_CHARGES_PAYABLE_BY": {
+    "synonyms": [
+     "who pays amendment charges"
+    ]
+   },
+   "REVISED_DRAWEE_NAME": {
+    "synonyms": [
+     "new drawee"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "The primary key has no ENTITY_ID, but the view has the column and the join to ILC_DETAILS_VIEW uses it. Other views of this family have ENTITY_ID in the key.",
+   "The input description of REVISED_DRAWEE_ADDRESS is 'TF_LC_DRAFT_DTLS_AMEND', which looks like a source table name and not a meaning. Its label says 'Revised DRAWEE_ADRS1', so it may hold only the first address line.",
+   "The input description of REVISED_CHARGES_FLAG says 'Revised charges flat'. It is not clear if this is a typing error for 'flag'.",
+   "TENOR_TYPE_OR_DRAFT_AT is a String next to the code pair TENOR_TYPE_VAL / TENOR_TYPE_CODE. How the two differ is not known. The same column is named TENOR_TYPE_DRAFT_AT in ILC_DRAFT_DETAILS_VIEW.",
+   "The unit of TENOR (days or months) and of INTEREST_RATE is not stated.",
+   "LC_CURRENCY has type Decimal. It may be an internal currency id and not a currency code.",
+   "COUNTRY does not say whose country it is (the available with bank, the drawee or another party)."
+  ]
+ },
+ "ILC_BILL_LODGEMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for a bill (a presentation of documents) lodged under an import LC: bill references and date, status, applicant and beneficiary, bill balance, amount claimed, discrepancies, charges claimed and the bill of lading amount. One row is one lodged bill, identified by entity, bill transaction id and bill transaction type. TRANSACTION_ID and TRANSACTION_TYPE_VAL point to the LC in ILC_DETAILS_VIEW. For the payment of the bill use ILC_BILL_PAYMENT_DETAILS_VIEW, and for its acceptance or refusal use ILC_BILL_ACPT_RFSL_DETAILS_VIEW.",
+  "synonyms": [
+   "import LC bill",
+   "bill lodgement",
+   "import bill under LC",
+   "document presentation under LC",
+   "lodged bill"
+  ],
+  "fields": {
+   "DELAY_PENALTY_FLAG": {
+    "description": "A flag that says if a penalty for delay applies to this bill. What kind of delay is meant, and which number means yes, is not known (from the name only).",
+    "synonyms": [
+     "late penalty flag"
+    ]
+   },
+   "DELAY_PENALTY_AMOUNT": {
+    "description": "The amount of the penalty for delay on this bill. It is kept as text, not as a number (from the name only).",
+    "synonyms": [
+     "late penalty amount"
+    ]
+   },
+   "BL_AMOUNT": {
+    "description": "It looks like the amount on the bill of lading that came with the bill, in the currency of BL_CURRENCY (from the name only).",
+    "synonyms": [
+     "bill of lading amount"
+    ]
+   },
+   "LC_BALANCE": {
+    "description": "The balance of the LC that is still open, as seen on this bill. It is not known if this is the balance before or after the bill was lodged (from the name only).",
+    "synonyms": [
+     "LC outstanding balance",
+     "undrawn LC amount"
+    ]
+   },
+   "BILL_REFERENCE_INTERNAL": {
+    "synonyms": [
+     "bill number",
+     "bill reference"
+    ]
+   },
+   "BILL_BALANCE": {
+    "synonyms": [
+     "bill outstanding",
+     "bill amount outstanding"
+    ]
+   },
+   "DISCREPANT_BILL": {
+    "synonyms": [
+     "bill with discrepancy"
+    ]
+   },
+   "PRESENTING_BANK_REF_NUM": {
+    "synonyms": [
+     "presenting bank reference"
+    ]
+   },
+   "APPLICANT_BP_ID": {
+    "synonyms": [
+     "applicant customer id"
+    ]
+   },
+   "CUSTOMER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "applicant name",
+     "importer name"
+    ]
+   },
+   "BENEFICIARY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "exporter name",
+     "supplier name"
+    ]
+   },
+   "CUST_COUNTRY": {"pii": true},
+   "CUST_POSTAL_CODE": {"pii": true},
+   "CUST_STATE": {"pii": true},
+   "CUST_ADDRESS_LINE1": {"pii": true},
+   "CUST_ADDRESS_LINE2": {"pii": true},
+   "CUST_ADDRESS_LINE3": {"pii": true},
+   "CUST_ADDRESS_LINE4": {"pii": true},
+   "CUST_ADDRESS_LINE5": {"pii": true},
+   "CUST_EMAIL_ID": {"pii": true},
+   "BEN_COUNTRY": {"pii": true},
+   "BEN_STATE": {"pii": true},
+   "BEN_CITY": {"pii": true},
+   "BEN_POSTAL_CODE": {"pii": true},
+   "BEN_ADDRESS_LINE1": {"pii": true},
+   "BEN_ADDRESS_LINE2": {"pii": true},
+   "BEN_ADDRESS_LINE3": {"pii": true},
+   "BEN_ADDRESS_LINE4": {"pii": true},
+   "BEN_ADDRESS_LINE5": {"pii": true}
+  },
+  "notes_for_analyst": [
+   "The join to ILC_DETAILS_VIEW is given as BILL_TRANSACTION_ID, BILL_TRANSACTION_TYPE_VAL -> TRANSACTION_ID, TRANSACTION_TYPE_VAL. The view also has its own TRANSACTION_ID and TRANSACTION_TYPE_VAL, which look like the right columns for the LC. Please check which join is correct.",
+   "There is no column for the bill amount or the bill currency as such. Only BILL_BALANCE, DOMESTIC_BILL_AMOUNT, TOTAL_AMOUNT_CLAIMED and BL_AMOUNT / BL_CURRENCY are present.",
+   "LC_BALANCE, LC_PRESENTATION_BALANCE and BILL_BALANCE are three balances. How they differ is not explained.",
+   "DELAY_PENALTY_AMOUNT has type String though it is an amount.",
+   "TRANSACTION_TYPE_CODE is present, but there is no BILL_TRANSACTION_TYPE_CODE to pair with BILL_TRANSACTION_TYPE_VAL. TYPE_OF_LC_CODE has no _VAL column, and BENEFICIARY_WITHIN_OUTSIDE_VAL has no _CODE column, so these cannot be decoded through SYSTEM_CODES_VIEW from this view alone.",
+   "The joins name INCOTERM, ORIGINAL_DOCUMENTS_RECEIVED and SOURCE_OF_DOCUMENTS pairs for SYSTEM_CODES_VIEW. No text columns for them are in this view.",
+   "EXCHANG_RATE and SENDER_TO_RECEVIER_INFORMATION are spelled this way in the model.",
+   "CIF_COST_INSURANCE_AND_FREIGHT is an Integer. It may be a yes/no flag and not an amount.",
+   "Several descriptions carry SWIFT field tags such as (31D), (39A), (57A), (73A). These are kept from the source and were not checked."
+  ]
+ },
+ "ILC_BILL_PAYMENT_DETAILS_VIEW": {
+  "use_when": "Use this view for the payment of a bill under an import LC: payment references and date, status, transaction and settlement currency and amount, exchange rate, deal reference, net amount payable, the settlement and charges accounts and the commission. One row is one payment line, identified by entity, pay sequence, bill payment transaction id and its type. It points to the bill in ILC_BILL_LODGEMENT_DETAILS_VIEW and to the LC in ILC_DETAILS_VIEW. For the corresponding bank of the payment use ILC_BILL_PAY_PRTY_DTLS_VIEW.",
+  "synonyms": [
+   "import LC bill payment",
+   "bill settlement under LC",
+   "LC bill payment",
+   "import bill settlement"
+  ],
+  "fields": {
+   "CHARGES_FLAG": {
+    "description": "A flag about the charges on this payment, most likely if charges apply or are collected. The values are not known (from the name only)."
+   },
+   "LC_COMM_ON_BENEFICIARY": {
+    "description": "It looks like the LC commission amount that is charged to the beneficiary and not to the applicant (from the name only).",
+    "synonyms": [
+     "commission on beneficiary",
+     "beneficiary commission"
+    ]
+   },
+   "LC_COMM_COLL_ON_BENEFICIARY": {
+    "description": "It looks like a marker for the LC commission that is collected from the beneficiary, for example if it was collected. It is text, not an amount, and the values are not known (from the name only)."
+   },
+   "COMM_TO_REVERSE": {
+    "description": "The commission amount that is to be reversed, that is given back, with this payment (from the name only).",
+    "synonyms": [
+     "commission reversal",
+     "commission refund"
+    ]
+   },
+   "COMM_BALANCE": {
+    "description": "The commission amount that is left. It is not known if this is the part still to collect or the part left after the reversal (from the name only).",
+    "synonyms": [
+     "commission balance",
+     "remaining commission"
+    ]
+   },
+   "BILL_PAYMENT_REFERENCE_INTERNAL": {
+    "synonyms": [
+     "payment reference",
+     "bill payment number"
+    ]
+   },
+   "NET_AMOUNT_PAYABLE": {
+    "synonyms": [
+     "net payable"
+    ]
+   },
+   "PAYMENT_DATE": {
+    "synonyms": [
+     "settlement date"
+    ]
+   },
+   "DEAL_REFERENCE_NUMBER": {
+    "synonyms": [
+     "FX deal reference"
+    ]
+   },
+   "BILL_SETTLEMENT_ACCOUNT": {
+    "synonyms": [
+     "settlement account",
+     "debit account"
+    ]
+   },
+   "AMOUNT_EQUIVALENT_IN_SETTLEMENT_CURRENCY": {
+    "synonyms": [
+     "settlement amount"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "BILL_PAY_TRANSACTION_ID_TYPE_VAL (in the key, with a _CODE partner) and BILL_PAY_TRANSACTION_TYPE_VAL (no _CODE partner) look like the same thing. Please check which one to use.",
+   "PAY_CURRENCY has type Decimal while TRANSACTION_CURRENCY and SETTLEMENT_CURRENCY are String. PAY_CURRENCY may be an internal currency id.",
+   "DEVELOPMENT_OF_LC may mean 'devolvement' of the LC (the bank pays because the customer did not). The input only repeats the name.",
+   "The input description of DEAL_REFERENCE_NUMBER reads 'Dear Reference Number', a typing error.",
+   "RATE_REQUEST and RATE_REQUEST_STATUS are Integers with no code pair, so their values cannot be decoded here.",
+   "LC_COMM_COLL_ON_BENEFICIARY is a String next to the Decimal LC_COMM_ON_BENEFICIARY. What it holds is a guess.",
+   "The join to ILC_DETAILS_VIEW does not use ENTITY_ID, while the join to ILC_BILL_LODGEMENT_DETAILS_VIEW does."
+  ]
+ },
+ "ILC_DETAILS_VIEW": {
+  "use_when": "Use this view for the main record of an import letter of credit (LC) that the bank issued for its customer: LC references, issue and expiry dates, status, type of LC, applicant, beneficiary, LC amount and balance, tolerance, limit used, revolving terms and commission. One row is one LC transaction, identified by transaction id, transaction type and entity. It is the parent of the other ILC views. For amendments use ILC_AMEND_DETAILS_VIEW, for bills lodged under the LC use ILC_BILL_LODGEMENT_DETAILS_VIEW, and for export LCs use ELC_DETAILS_VIEW.",
+  "synonyms": [
+   "import letter of credit",
+   "import LC",
+   "ILC",
+   "LC issued",
+   "documentary credit issued"
+  ],
+  "fields": {
+   "LC_BALANCE_LCY": {
+    "description": "The open balance of the LC in local currency, that is the domestic currency of the bank (from the name only).",
+    "synonyms": [
+     "LC balance in local currency"
+    ]
+   },
+   "LC_OS_AMT_LCY": {
+    "description": "The outstanding amount of the LC in local currency. How it differs from LC_BALANCE_LCY is not known (from the name only).",
+    "synonyms": [
+     "LC outstanding in local currency",
+     "outstanding LC amount"
+    ]
+   },
+   "LC_REFERENCE_INTERNAL": {
+    "synonyms": [
+     "LC number",
+     "LC reference"
+    ]
+   },
+   "LC_AMOUNT": {
+    "synonyms": [
+     "LC value",
+     "credit amount"
+    ]
+   },
+   "LC_BALANCE": {
+    "synonyms": [
+     "LC outstanding balance",
+     "undrawn LC amount"
+    ]
+   },
+   "ISSUE_DATE": {
+    "synonyms": [
+     "date of issue"
+    ]
+   },
+   "EXPIRY_DATE": {
+    "synonyms": [
+     "LC expiry",
+     "validity date"
+    ]
+   },
+   "STATUS_VAL": {
+    "synonyms": [
+     "LC status"
+    ]
+   },
+   "TYPE_OF_LC_VAL": {
+    "synonyms": [
+     "LC type"
+    ]
+   },
+   "PERCENT_CREDIT_AMOUNT_TOLERANCE": {
+    "synonyms": [
+     "tolerance percent"
+    ]
+   },
+   "CUSTOMER_REFERENCE": {
+    "synonyms": [
+     "CIF number",
+     "applicant number"
+    ]
+   },
+   "CUSTOMER_NAME": {
+    "pii": true,
+    "synonyms": [
+     "applicant name",
+     "importer name"
+    ]
+   },
+   "CUSTOMER_ADDRESS_LINE1": {"pii": true},
+   "CUSTOMER_ADDRESS_LINE2": {"pii": true},
+   "CUSTOMER_ADDRESS_LINE3": {"pii": true},
+   "CUSTOMER_ADDRESS_LINE4": {"pii": true},
+   "CUSTOMER_ADDRESS_LINE5": {"pii": true},
+   "CUSTOMER_CITY": {"pii": true},
+   "CUSTOMER_STATE": {"pii": true},
+   "CUSTOMER_COUNTRY": {"pii": true},
+   "CUSTOMER_POSTAL_CODE": {"pii": true},
+   "CUSTOMER_EMAIL_ID": {"pii": true},
+   "BENEFICIARY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "exporter name",
+     "supplier name"
+    ]
+   },
+   "BEN_ADDRESS_LINE1": {"pii": true},
+   "BEN_ADDRESS_LINE2": {"pii": true},
+   "BEN_ADDRESS_LINE3": {"pii": true},
+   "BEN_ADDRESS_LINE4": {"pii": true},
+   "BEN_ADDRESS_LINE5": {"pii": true},
+   "BEN_CITY": {"pii": true},
+   "BEN_STATE": {"pii": true},
+   "BEN_COUNTRY": {"pii": true},
+   "BEN_POSTAL_CODE": {"pii": true},
+   "BEN_EMAIL_ID": {"pii": true},
+   "OTHR_APLCNT_IDNTFR_NUM": {"pii": true},
+   "OTHR_APLCNT_NAME": {
+    "pii": true,
+    "synonyms": [
+     "other applicant name"
+    ]
+   },
+   "OTHR_APLCNT_ADRS1": {"pii": true},
+   "OTHR_APLCNT_ADRS2": {"pii": true},
+   "OTHR_APLCNT_ADRS3": {"pii": true},
+   "OTHR_APLCNT_CITY": {"pii": true},
+   "OTHR_APLCNT_CNTRY": {"pii": true}
+  },
+  "notes_for_analyst": [
+   "LCY_AMOUNT has type DateTime though the name says it is an amount in local currency. This looks like an error in the model.",
+   "There are three local currency balances that look alike: LC_BALANCE_IN_DOMESTIC_CURRENCY, LC_BALANCE_LCY and LC_OS_AMT_LCY. Which one to use for the outstanding LC exposure must be confirmed.",
+   "LC_CURRENCY has type Decimal while LIMIT_CURRENCY is a String. LC_CURRENCY may be an internal currency id and not a currency code.",
+   "There are four dates near the start of the LC: ISSUE_DATE, OPENING_DATE, CREATE_DATE and REVOLVING_START_DATE. The difference between issue, opening and create date is not explained.",
+   "REVOLVING_AMOUNT is an Integer while the other amounts are Decimal. CUMULATIVE_TYPE, REINSTATEMENT, BACK_TO_BACK_LC, BNKNG_REL and TOLERANCE_DEVIATION_APPROVED are Integers with no code pair, so their values are not known.",
+   "CWT_AMOUNT is not explained. The meaning of CWT is not known.",
+   "The input description of INSTRUMENT_NAME says 'The Instrument number', which does not fit the name.",
+   "The joins from ILC_BILL_LODGEMENT_DETAILS_VIEW and ILC_BILL_INVOICE_DETAILS_VIEW map the bill transaction id to TRANSACTION_ID of this view. That looks doubtful, because a bill has its own id. The join from ILC_BILL_INVOICE_DETAILS_VIEW also names a column BILL_TRANSACTION_VAL.",
+   "Each _VAL and _CODE pair joins to SYSTEM_CODES_VIEW as (CODE_ID = _CODE, CODE_VAL = _VAL). There is no text column for the codes in this view."
+  ]
+ },
+ "ILC_DRAFT_DETAILS_VIEW": {
+  "use_when": "Use this view for the draft and payment terms of an import LC as issued: available with bank, available by, tenor, sight and usance amounts, interest rate, mixed or deferred payment text, charges narrative and the drawee. One row is one LC transaction, identified by entity, transaction id and transaction type, so it goes one to one with ILC_DETAILS_VIEW. For terms changed by an amendment use ILC_AMEND_DRAFT_DETAILS_VIEW. For the draft of a bill presented under the LC use ILC_BILL_DRAFT_DETAILS_VIEW.",
+  "synonyms": [
+   "import LC draft terms",
+   "LC payment terms",
+   "LC tenor details",
+   "sight or usance terms of LC"
+  ],
+  "fields": {
+   "LC_COMM_ON_BENEFICIARY": {
+    "description": "It looks like the LC commission amount that is charged to the beneficiary and not to the applicant (from the name only).",
+    "synonyms": [
+     "commission on beneficiary",
+     "beneficiary commission"
+    ]
+   },
+   "TENOR": {
+    "synonyms": [
+     "usance period",
+     "credit period"
+    ]
+   },
+   "AVAILABLE_WITH_BANK_NAME": {
+    "synonyms": [
+     "nominated bank"
+    ]
+   },
+   "SIGHT_AMOUNT": {
+    "synonyms": [
+     "amount payable at sight"
+    ]
+   },
+   "USANCE_AMOUNT": {
+    "synonyms": [
+     "deferred amount",
+     "amount on credit terms"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "There are three drawee address columns: DRAWEE_ADDRESS, DRAWEE_ADDRESS1 and DRAWEE_ADDRESS2. It is not clear if DRAWEE_ADDRESS is the full address or a first line.",
+   "TENOR_TYPE_DRAFT_AT is a String next to the code pair TENOR_TYPE_VAL / TENOR_TYPE_CODE. How the two differ is not known.",
+   "The unit of TENOR (days or months) and of INTEREST_RATE is not stated.",
+   "LC_CURRENCY has type Decimal. It may be an internal currency id and not a currency code.",
+   "COUNTRY does not say whose country it is (the available with bank, the drawee or another party).",
+   "CHARGES_FLAG is an Integer here and a String in ILC_BILL_PAYMENT_DETAILS_VIEW. Its values are not known."
+  ]
+ }
+}

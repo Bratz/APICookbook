@@ -16,6 +16,10 @@ datasets:
     label: Provision Date
     description: Provision Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - provisioning date
+      - as of date
   - name: MODULE_CODE
     expression:
       sql: MODULE_CODE
@@ -26,14 +30,22 @@ datasets:
     expression:
       sql: MODULE_VAL
     datatype: String
+    description: Code value of the module the row comes from. Join it with MODULE_CODE to SYSTEM_CODES_VIEW
+      for the text.
   - name: COLLATERAL_TYPE_VAL
     expression:
       sql: COLLATERAL_TYPE_VAL
     datatype: Integer
+    description: Code value of the type of the collateral. Join it with COLLATERAL_TYPE_CODE to SYSTEM_CODES_VIEW
+      for the text.
+    ai_context:
+      synonyms:
+      - collateral type
   - name: COLLATERAL_TYPE_CODE
     expression:
       sql: COLLATERAL_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for COLLATERAL_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: BRANCH_NUMBER
     expression:
       sql: BRANCH_NUMBER
@@ -46,6 +58,10 @@ datasets:
     label: customer number
     description: Customer ID
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: SCRT_CODE
     expression:
       sql: SCRT_CODE
@@ -58,6 +74,12 @@ datasets:
     label: Customer name
     description: Customer name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -99,6 +121,9 @@ datasets:
     label: collateral value in LCY
     description: Collateral value in Bank
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - collateral value in local currency
   - name: COLLATERAL_OWNER_BRANCH_NUMBER
     expression:
       sql: COLLATERAL_OWNER_BRANCH_NUMBER
@@ -165,12 +190,28 @@ datasets:
     label: CVAHC
     description: CVAHC
     datatype: String
+    ai_context:
+      synonyms:
+      - collateral value after haircut
+      - CVAHC
   - name: COLLATERAL_OWNER_SECTOR_CODE
     expression:
       sql: COLLATERAL_OWNER_SECTOR_CODE
     label: collateral owner sector code
     description: CLTRL_OWNR_SCTR_CD
     datatype: String
+  description: 'Use this view for the collateral figures used in the provision run of a date: for a customer
+    and a collateral, the type and sub type, currency, value, value in local currency, valuation date,
+    the owner of the collateral and the eligible collateral totals. The view has no primary key, so what
+    one row is is not known; it looks like one collateral of one customer on one provision date. For the
+    collateral record itself use CLTRL_BASIC_DETAILS_VIEW, and for the facilities in the provision run
+    use PROVISION_FACILITY_DATA_VIEW.'
+  ai_context:
+    synonyms:
+    - provision collateral data
+    - collateral for provisioning
+    - provision collateral report
+    - eligible collateral for provision
 - name: PROVISION_FACILITY_DATA_VIEW
   source: edl.provision_facility_data_view
   fields:
@@ -179,6 +220,10 @@ datasets:
       sql: PROVISION_DATE
     description: Provision Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - provisioning date
+      - as of date
   - name: ACCOUNT_NUMBER
     expression:
       sql: ACCOUNT_NUMBER
@@ -198,6 +243,8 @@ datasets:
     expression:
       sql: MODULE_VAL
     datatype: String
+    description: Code value of the module the account comes from. Join it with MODULE_CODE to SYSTEM_CODES_VIEW
+      for the text.
   - name: MODULE_CODE
     expression:
       sql: MODULE_CODE
@@ -221,6 +268,10 @@ datasets:
     label: CIF NUMBER
     description: Unique customer number in the bank
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: SCRT_CODE
     expression:
       sql: SCRT_CODE
@@ -233,6 +284,12 @@ datasets:
     label: Customer Name
     description: customer Name
     datatype: String
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCOUNT_NAME
     expression:
       sql: ACCOUNT_NAME
@@ -245,6 +302,10 @@ datasets:
     label: Customer Rating
     description: Customer Internal Rating
     datatype: String
+    ai_context:
+      synonyms:
+      - customer rating
+      - internal rating
   - name: CUST_BUSINESS_SECTOR_CODE
     expression:
       sql: CUST_BUSINESS_SECTOR_CODE
@@ -299,6 +360,10 @@ datasets:
     label: Account balance in LCY
     description: Account Balance in Bank
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - balance in local currency
+      - outstanding in local currency
   - name: INTEREST_RATE
     expression:
       sql: INTEREST_RATE
@@ -335,6 +400,11 @@ datasets:
     label: Past due days
     description: Delq Days as of Date
     datatype: Integer
+    ai_context:
+      synonyms:
+      - days past due
+      - DPD
+      - delinquency days
   - name: PAST_DUE_DAYS_QUARTER
     expression:
       sql: PAST_DUE_DAYS_QUARTER
@@ -365,6 +435,10 @@ datasets:
     label: over due amount
     description: Past Due Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - past due amount
+      - arrears
   - name: INSTALLMENT_AMOUNT
     expression:
       sql: INSTALLMENT_AMOUNT
@@ -389,6 +463,9 @@ datasets:
     label: Written off amount
     description: Written Off Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - written off amount
   - name: CUSTOMER_COUNTRY_CODE
     expression:
       sql: CUSTOMER_COUNTRY_CODE
@@ -431,6 +508,10 @@ datasets:
     label: Total IIS
     description: Total IIS
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest in suspense
+      - IIS
   - name: IIS_CAPITALIZED
     expression:
       sql: IIS_CAPITALIZED
@@ -465,12 +546,25 @@ datasets:
     expression:
       sql: PRODUCT_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for PRODUCT_TYPE_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: PRODUCT_TYPE_VAL
     expression:
       sql: PRODUCT_TYPE_VAL
     label: Product type value
     description: Product Type
     datatype: Integer
+  description: 'Use this view for the facilities (accounts) in the provision run of a date: customer,
+    rating, sector and segment, product, balance in account currency and local currency, limit, overdue
+    date and past due days, overdue amount, interest in suspense, write off and legal flags. The view
+    has no primary key, so what one row is is not known; it looks like one account on one provision date.
+    For the provision amounts and NPL status use PROVISION_FACILITY_TXN_DATA_VIEW, and for the collateral
+    side use PROVISION_CLTRL_DATA_VIEW.'
+  ai_context:
+    synonyms:
+    - provision facility data
+    - facilities for provisioning
+    - provision base data
+    - delinquency data for provision
 - name: PROVISION_FACILITY_TXN_DATA_VIEW
   source: edl.provision_facility_txn_data_view
   fields:
@@ -576,6 +670,9 @@ datasets:
     label: provision percentage
     description: Provision Percent
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - provision rate
   - name: PROVISION_CATEGORY_VAL
     expression:
       sql: PROVISION_CATEGORY_VAL
@@ -586,16 +683,22 @@ datasets:
     expression:
       sql: PROVISION_CATEGORY_CODE
     datatype: Decimal
+    description: Id of the code list for PROVISION_CATEGORY_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: NPL_STATUS_VAL
     expression:
       sql: NPL_STATUS_VAL
     label: NPL status
     description: NPL Status
     datatype: String
+    ai_context:
+      synonyms:
+      - NPL status
+      - non-performing status
   - name: NPL_STATUS_CODE
     expression:
       sql: NPL_STATUS_CODE
     datatype: Decimal
+    description: Id of the code list for NPL_STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: NPL_RANK_PARTY_LEVEL
     expression:
       sql: NPL_RANK_PARTY_LEVEL
@@ -612,24 +715,35 @@ datasets:
     expression:
       sql: NPL_RANK_APL_CODE
     datatype: Decimal
+    description: Id of the code list for NPL_RANK_APL_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: NET_PROVISION_AMOUNT
     expression:
       sql: NET_PROVISION_AMOUNT
     label: Provision Net balance
     description: Provision Net balance
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net provision
   - name: PROVISION_AMOUNT
     expression:
       sql: PROVISION_AMOUNT
     label: Provision Amount
     description: Provision amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - provision
+      - provision held
   - name: PROVISION_AMOUNT_PRE_QUARTER
     expression:
       sql: PROVISION_AMOUNT_PRE_QUARTER
     label: Previous quarter Provision Amount
     description: Prev qrtr Provision amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - last quarter provision
   - name: PROVISION_AMOUNT_CASH_FACILITY
     expression:
       sql: PROVISION_AMOUNT_CASH_FACILITY
@@ -684,6 +798,19 @@ datasets:
     label: Adjustment reason
     description: Adjustment reason
     datatype: String
+  description: 'Use this view for the result of the provision run: provision percentage, category, NPL
+    status and rank, provision amount (net, previous quarter, general and specific, on cash and non-cash
+    facilities), and the collateral values and outstanding balances used to work it out. The view has
+    no primary key, and it has no date, account or customer column, so what one row is is not known. For
+    the facility and customer facts use PROVISION_FACILITY_DATA_VIEW, and for the present NPA status of
+    a loan use NPA_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - provision amount
+    - loan loss provision
+    - NPL provision
+    - specific and general provision
+    - provision calculation
 description: Provisioning data
 relationships:
 - name: provision_cltrl_data_view__collateral_type__codes

@@ -1,0 +1,198 @@
+{
+  "EXCHANGE_RATE_VIEW": {
+    "use_when": "Use this view for exchange rates between two currencies: bid, ask and mid rate, with the purpose, the source and the status of the rate and the date it applies to. The view has no primary key, so what one row is is not known. It is not the list of currencies (use CURRENCY_DIRECTORY_VIEW).",
+    "synonyms": [
+      "exchange rate",
+      "FX rate",
+      "currency rate",
+      "bid and ask rate",
+      "conversion rate"
+    ],
+    "fields": {
+      "AMT_FROM": {
+        "description": "Lower end of the amount band for which this rate applies. (from the name only)"
+      },
+      "AMT_TO": {
+        "description": "Upper end of the amount band for which this rate applies. (from the name only)"
+      },
+      "ASK_RATE": {
+        "description": "Ask (selling) rate of the currency pair. (from the name only)",
+        "synonyms": [
+          "selling rate",
+          "offer rate"
+        ]
+      },
+      "BID_RATE": {
+        "description": "Bid (buying) rate of the currency pair. (from the name only)",
+        "synonyms": [
+          "buying rate"
+        ]
+      },
+      "CNSLDTD_FLAG": {
+        "description": "Flag that says whether the rate is a consolidated rate. The values are not known. (from the name only)"
+      },
+      "CNTR_CRNCY_ID": {
+        "description": "Counter currency of the rate, that is the currency quoted against the reference currency. (from the name only)",
+        "synonyms": [
+          "counter currency",
+          "quote currency"
+        ]
+      },
+      "DM_BTID": {
+        "description": "Technical column of the data mart: id of the load batch. (from the name only)"
+      },
+      "DM_BTNUMBER": {
+        "description": "Technical column of the data mart: number of the load batch. (from the name only)"
+      },
+      "DM_LSTUPDDT": {
+        "description": "Technical column of the data mart: date and time the row was last updated. (from the name only)",
+        "synonyms": [
+          "last updated date"
+        ]
+      },
+      "DM_USERID": {
+        "description": "Technical column of the data mart: id of the user who last changed the row. (from the name only)"
+      },
+      "DM_WSID": {
+        "description": "Technical column of the data mart: id of the workstation from which the row was changed. (from the name only)"
+      },
+      "ENTITY_CODE": {
+        "description": "Code of the bank entity to which the rate belongs. (from the name only)",
+        "synonyms": [
+          "entity"
+        ]
+      },
+      "EXCHANGE_RATE_VER": {
+        "description": "Version number of the exchange rate record. (from the name only)"
+      },
+      "MID_RATE1": {
+        "description": "Mid rate of the currency pair. Why the name ends in 1 is not known. (from the name only)",
+        "synonyms": [
+          "mid rate",
+          "middle rate"
+        ]
+      },
+      "PRC_DT": {
+        "description": "Date of the rate. PRC may stand for price or for processing; this is not known. (from the name only)",
+        "synonyms": [
+          "rate date"
+        ]
+      },
+      "PRC_TIME": {
+        "description": "Time of the rate, held as a number. The format is not known. (from the name only)"
+      },
+      "RATE_PRPS_CODE": {
+        "description": "Id of the code list for the purpose of the rate. Join it with RATE_PRPS_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "RATE_PRPS_VAL": {
+        "description": "Code value for the purpose of the rate, that is what the rate is used for. Join it with RATE_PRPS_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "rate purpose",
+          "rate type"
+        ]
+      },
+      "RATE_SRC_CODE": {
+        "description": "Id of the code list for the source of the rate. Join it with RATE_SRC_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "RATE_SRC_VAL": {
+        "description": "Code value for the source of the rate, that is where the rate comes from. Join it with RATE_SRC_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "rate source"
+        ]
+      },
+      "RATE_STAT_CODE": {
+        "description": "Id of the code list for the status of the rate. Join it with RATE_STAT_VAL to SYSTEM_CODES_VIEW to get the text."
+      },
+      "RATE_STAT_VAL": {
+        "description": "Code value for the status of the rate record. Join it with RATE_STAT_CODE to SYSTEM_CODES_VIEW to get the text.",
+        "synonyms": [
+          "rate status"
+        ]
+      },
+      "RATE_USED_FLAG": {
+        "description": "Flag that says whether the rate has been used. The values are not known. (from the name only)"
+      },
+      "REF_CURNCY": {
+        "description": "Reference currency of the rate, the currency against which the counter currency is quoted. It is a number here, while the counter currency is text. (from the name only)",
+        "synonyms": [
+          "reference currency",
+          "base currency"
+        ]
+      },
+      "TXN_DTL": {
+        "description": "Free text with details of the transaction or of the rate entry. (from the name only)"
+      }
+    },
+    "notes_for_analyst": [
+      "No primary key. No column has a label or a description in the model, so every description here is a reading of the name.",
+      "REF_CURNCY is an Integer and CNTR_CRNCY_ID is a String. It is not known how REF_CURNCY maps to a currency code.",
+      "Which currency is the unit of the rate (one unit of reference currency in counter currency, or the other way) is not known.",
+      "PRC_DT is taken as the rate date. Please confirm, and say how to pick the rate that is in force on a day (RATE_STAT, EXCHANGE_RATE_VER, RATE_USED_FLAG)."
+    ]
+  },
+  "INTEREST_TRANSACTION_HISTORY_VIEW": {
+    "use_when": "Use this view for the interest that was calculated on an account for a period: base amount, rate, number of days, interest amount, withholding tax, additional tax and penal interest, with the date of application. One row is one interest calculation record, identified by INTERNAL_REFERNCE_FOR_BANK. For the interest terms that are set on an account use ACCOUNT_INTEREST_CONDITION_VIEW, and for interest posted on a loan use INTEREST_RECORD_VIEW.",
+    "synonyms": [
+      "interest history",
+      "interest calculation history",
+      "interest transactions",
+      "interest paid or charged on account",
+      "withholding tax on interest"
+    ],
+    "fields": {
+      "INTEREST_TXN_HISTORY_VER": {
+        "description": "Version number of the interest history record. (from the name only)"
+      },
+      "ACCOUNT_REF": {
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      },
+      "INTEREST_CALCULATED_AMOUNT": {
+        "synonyms": [
+          "interest amount"
+        ]
+      },
+      "INTEREST_RATE_USED_FOR_CALCULATION": {
+        "synonyms": [
+          "interest rate"
+        ]
+      },
+      "WITH_HOLIDING_TAX_CALCULATED": {
+        "synonyms": [
+          "withholding tax amount",
+          "WHT amount"
+        ]
+      },
+      "WITH_HOLIDING_TAX_RATE": {
+        "synonyms": [
+          "withholding tax rate",
+          "WHT rate"
+        ]
+      },
+      "PERIOD_STARTE_DATE": {
+        "synonyms": [
+          "period start date"
+        ]
+      },
+      "DATE_OF_APPLICATION": {
+        "synonyms": [
+          "interest application date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "The descriptions of ACCOUNT_BBAN and ACCOUNT_IBAN are swapped in the model: ACCOUNT_BBAN says 'IBAN number' and ACCOUNT_IBAN says 'BBAN NUMBER'.",
+      "The join to ACCOUNT_VIEW uses ACCOUNT_VIEW columns ACNT_POS_TYPE and ACCOUNT_SUB_ID, while other views of the model join to ACNT_POS_TYPE_VAL and ACNT_SUB_ID. Please check which names ACCOUNT_VIEW has.",
+      "ACCOUNT_TYPE_VAL is a String while the other _VAL columns are Integer.",
+      "The view is filed under the family bank_structure_and_it, but its content is account interest.",
+      "It is not said whether the row is credit interest, debit interest or both. INTEREST_CATEGORY and TYPE_OF_RECORD probably tell this, but their values are not known."
+    ]
+  }
+}

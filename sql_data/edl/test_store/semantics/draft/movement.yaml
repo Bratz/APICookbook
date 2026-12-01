@@ -587,110 +587,217 @@ datasets:
     expression:
       sql: SEQUENCE_NUMBER
     datatype: Integer
+    description: Running number of the feed entry. (from the name only)
+    ai_context:
+      synonyms:
+      - sequence no
   - name: GLIF_TYPE_VAL
     expression:
       sql: GLIF_TYPE_VAL
     datatype: Integer
+    description: Code value for the type of feed entry. Join it with GLIF_TYPE_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - feed type
   - name: GLIF_TYPE_CODE
     expression:
       sql: GLIF_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for the type of feed entry. Join it with GLIF_TYPE_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: BOOKING_DATE
     expression:
       sql: BOOKING_DATE
     datatype: DateTime
+    description: Date on which the entry was booked. (from the name only)
+    ai_context:
+      synonyms:
+      - posting date
+      - book date
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
     datatype: Integer
+    description: Id of the product to which the entry belongs. (from the name only)
   - name: EXTERNAL_BUSINESS_EVENT_ID
     expression:
       sql: EXTERNAL_BUSINESS_EVENT_ID
     datatype: Integer
+    description: Id of the business event as it is known outside the system, held as a number. How it
+      differs from BUSINESS_EVENT_ID is not known. (from the name only)
   - name: VALUE_DATE
     expression:
       sql: VALUE_DATE
     datatype: DateTime
+    description: Value date of the entry. (from the name only)
   - name: TXN_CURRENCY
     expression:
       sql: TXN_CURRENCY
     datatype: String
+    description: Currency of the transaction amount. (from the name only)
+    ai_context:
+      synonyms:
+      - transaction currency
   - name: DR_CR_CODE
     expression:
       sql: DR_CR_CODE
     datatype: Integer
+    description: Code that says whether the entry is a debit or a credit. The values are not known. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - debit or credit
+      - DR/CR
   - name: PARTY_SUB_CTGRY_VAL
     expression:
       sql: PARTY_SUB_CTGRY_VAL
     datatype: String
+    description: Code value for the sub category of the customer of the entry. It is text here. Join it
+      with PARTY_SUB_CTGRY_CODE to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - customer sub category
   - name: PARTY_SUB_CTGRY_CODE
     expression:
       sql: PARTY_SUB_CTGRY_CODE
     datatype: Decimal
+    description: Id of the code list for the customer sub category. Join it with PARTY_SUB_CTGRY_VAL to
+      SYSTEM_CODES_VIEW to get the text.
   - name: DEPARTMENT_ID
     expression:
       sql: DEPARTMENT_ID
     datatype: String
+    description: Id of the department to which the entry is booked. (from the name only)
+    ai_context:
+      synonyms:
+      - department
   - name: BSPL_CODE_REF
     expression:
       sql: BSPL_CODE_REF
     datatype: String
+    description: BSPL (balance sheet or profit and loss) code to which the entry is posted. (from the
+      name only)
+    ai_context:
+      synonyms:
+      - BSPL code
+      - GL code
   - name: PRODUCT_DESCRIPTION
     expression:
       sql: PRODUCT_DESCRIPTION
     datatype: String
+    description: Description of the product. (from the name only)
   - name: TXN_NARRATION
     expression:
       sql: TXN_NARRATION
     datatype: String
+    description: Narration text of the transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - narration
+      - description of entry
   - name: DM_LASTUPDATED_DATE
     expression:
       sql: DM_LASTUPDATED_DATE
     datatype: DateTime
+    description: 'Technical column of the data mart: date and time the row was last updated. (from the
+      name only)'
+    ai_context:
+      synonyms:
+      - last updated date
   - name: ORDERING_SYSTEM_ID
     expression:
       sql: ORDERING_SYSTEM_ID
     datatype: Integer
+    description: Id of the system or module that sent the entry. (from the name only)
+    ai_context:
+      synonyms:
+      - source system
   - name: PRODUCT_NAME
     expression:
       sql: PRODUCT_NAME
     datatype: String
+    description: Name of the product. (from the name only)
   - name: BUSINESS_EVENT_ID
     expression:
       sql: BUSINESS_EVENT_ID
     datatype: String
+    description: Id of the business event that caused the entry, as text. (from the name only)
+    ai_context:
+      synonyms:
+      - event id
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
     datatype: String
+    description: Internal id of the account or position behind the entry. It is text here, while other
+      views hold it as a number. (from the name only)
   - name: DM_BTID
     expression:
       sql: DM_BTID
     datatype: Integer
+    description: 'Technical column of the data mart: id of the load batch. (from the name only)'
   - name: DM_BTNUMBER
     expression:
       sql: DM_BTNUMBER
     datatype: Integer
+    description: 'Technical column of the data mart: number of the load batch. (from the name only)'
   - name: TXN_DATE
     expression:
       sql: TXN_DATE
     datatype: DateTime
+    description: Date of the transaction. (from the name only)
+    ai_context:
+      synonyms:
+      - transaction date
   - name: BRANCH_NUMBER
     expression:
       sql: BRANCH_NUMBER
     datatype: String
+    description: Number of the branch to which the entry belongs. (from the name only)
+    ai_context:
+      synonyms:
+      - branch code
+      - branch
   - name: TRANSACTION_AMOUNT
     expression:
       sql: TRANSACTION_AMOUNT
     datatype: Decimal
+    description: Amount of the entry in the transaction currency. (from the name only)
+    ai_context:
+      synonyms:
+      - amount
+      - entry amount
   - name: BASE_CURRENCY_EQVLNT_AMOUNT
     expression:
       sql: BASE_CURRENCY_EQVLNT_AMOUNT
     datatype: Decimal
+    description: Amount of the entry converted to the base currency of the bank. (from the name only)
+    ai_context:
+      synonyms:
+      - base currency amount
+      - local currency amount
   - name: MOVEMENT_ID
     expression:
       sql: MOVEMENT_ID
     datatype: String
+    description: Id of the movement behind the entry. It may point to MOVEMENT_VIEW, but no join is listed.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - movement reference
+  description: 'Use this view for the entries that the core system sends to the general ledger (the GL
+    interface feed): booking date, value date, branch, department, BSPL code, product, debit or credit,
+    amount in transaction currency and in base currency, and narration. The view has no primary key, so
+    what one row is is not known. For the postings on a customer account use MOVEMENT_VIEW, and to look
+    up a BSPL code use BSPL_CODE_VIEW.'
+  ai_context:
+    synonyms:
+    - GL feed
+    - GL interface feed
+    - general ledger entries
+    - GLIF
+    - accounting entries
 description: Accounting movements and GL interface feed
 relationships:
 - name: movement_view__account_view

@@ -1,0 +1,98 @@
+{
+  "LIMIT_DETAILS_VIEW": {
+    "use_when": "Use this view for the main record of a credit limit: customer, account, type, status, nature and purpose, limit amount, utilised and available amount, start, expiry and review dates, and the sanction details. One row for each limit (LIMIT_REF); PARENT_LIMIT_REF points to the limit above it. It is not for each single use of a limit (use LIMIT_UTILISATION_HISTORY_VIEW), not for the day-end figures (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) and not for planned changes (use LIMIT_CHANGE_SCHEDULE_VIEW).",
+    "synonyms": [
+      "credit limit",
+      "limit",
+      "facility limit",
+      "sanctioned limit",
+      "overdraft limit"
+    ],
+    "fields": {
+      "EXT_LIMIT_REF": {
+        "description": "The limit reference in its external form, as text. LIMIT_REF is the internal number. (from the name only)",
+        "synonyms": [
+          "external limit reference"
+        ]
+      },
+      "POS_TYPE": {
+        "description": "Internal position type of the account or deal the limit belongs to. With POS_ID it points to one position. (from the name only)"
+      },
+      "POS_ID": {
+        "description": "Internal position number of the account or deal the limit belongs to. Used with POS_TYPE. (from the name only)"
+      },
+      "LIMIT_REF": {
+        "synonyms": [
+          "limit id",
+          "limit reference"
+        ]
+      },
+      "PARTY_ID": {
+        "synonyms": [
+          "CIF number",
+          "customer number"
+        ]
+      },
+      "ACCOUNT_REF": {
+        "synonyms": [
+          "account number"
+        ]
+      },
+      "LIMIT_AMOUNT": {
+        "synonyms": [
+          "sanctioned amount",
+          "limit value"
+        ]
+      },
+      "UTILIZED_AMOUNT": {
+        "synonyms": [
+          "used amount",
+          "utilisation",
+          "drawn amount"
+        ]
+      },
+      "AVAILABLE_LIMIT": {
+        "synonyms": [
+          "available amount",
+          "undrawn limit",
+          "headroom"
+        ]
+      },
+      "EXPIRY_DATE": {
+        "synonyms": [
+          "limit expiry"
+        ]
+      },
+      "NEXT_REVIEW_DATE": {
+        "synonyms": [
+          "review date"
+        ]
+      },
+      "LIMIT_STATUS_VAL": {
+        "synonyms": [
+          "limit status"
+        ]
+      },
+      "LIMIT_TYPE_VAL": {
+        "synonyms": [
+          "limit type"
+        ]
+      },
+      "DATE_OF_SANCTION": {
+        "synonyms": [
+          "sanction date",
+          "approval date"
+        ]
+      }
+    },
+    "notes_for_analyst": [
+      "LIMIT_AMOUNT has no currency column next to it. LIMIT_AMOUNT_IN_BASE_CURRENCY and UTILIZED_AMOUNT_IN_BASE_CURRENCY exist, but what 'base currency' means here (limit currency or bank currency) is not stated.",
+      "VALID_FROM / VALID_TILL, START_DATE / EXPIRY_DATE and LEGAL_VALID_FROM_DATE are all validity dates. Which pair to use for 'active limits' is not known.",
+      "PARTY_ID is text in this view and Integer in other views; a join on it may need a cast.",
+      "LIMIT_INDICCATOR has the label 'collateral Indicator'; the name and the label do not agree.",
+      "TENURE_TYPE_VALUE and LIMIT_TEMPLATE hold code values but have no _CODE column and no join, so their meanings cannot be read.",
+      "The joins use _CODE as the code list id and _VAL as the value, also for FACILITY_KEYWORD_VAL which is text.",
+      "POS_TYPE and POS_ID have no description and no join; what they point to is a guess."
+    ]
+  }
+}

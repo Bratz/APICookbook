@@ -1,0 +1,245 @@
+{
+ "ROLE_SERVICE_MAPPING_GBPBC": {
+  "use_when": "Use this view to see which services a role may use: for a role and one of its FAPs, the service that is allowed. It is the base for segregation-of-duties checks, for example to find a role that can both enter and approve. The view has no primary key, so what one row is is not known; it looks like one row for each role, FAP and service. For the action behind a service use SERVICE_DEFINITION_GBPBC, and for the screen tiles of a role use ROLE_TILE_MAPPING_GBPBC.",
+  "synonyms": [
+   "role to service mapping",
+   "role access matrix",
+   "SoD matrix",
+   "what a role can do",
+   "role permissions"
+  ],
+  "fields": {
+   "ROLE_ID": {
+    "description": "Id of the role. A role is what a user is given to get access.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "ROLE_NAME": {
+    "description": "Name of the role that goes with ROLE_ID.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "FAP_ID": {
+    "description": "Id of the FAP that is part of the role. FAP is not spelled out in the input; it is a set of functions that a role may use.",
+    "synonyms": [
+     "FAP",
+     "access profile"
+    ]
+   },
+   "FAP_NAME": {
+    "description": "Name of the FAP that goes with FAP_ID.",
+    "synonyms": [
+     "FAP",
+     "access profile name"
+    ]
+   },
+   "SERVICE_ID": {
+    "description": "Id of the service that the role may use through this FAP. The same id is in SERVICE_DEFINITION_GBPBC.",
+    "synonyms": [
+     "service"
+    ]
+   },
+   "SERVICE_NAME": {
+    "description": "Name of the service that goes with SERVICE_ID.",
+    "synonyms": [
+     "service",
+     "function"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key and no join is given. SERVICE_ID looks like the link to SERVICE_DEFINITION_GBPBC, and ROLE_ID like the link to USER_DETAILS_VIEW. Please confirm.",
+   "FAP is not spelled out anywhere in the input. UMS_FAP_VIEW has the list of FAPs; is FAP_ID the same id there?",
+   "The meaning of the suffix GBPBC in the view name is not known."
+  ]
+ },
+ "ROLE_TILE_MAPPING_GBPBC": {
+  "use_when": "Use this view to see which tiles (the entry points on the screen) a role can see: for a role and one of its FAPs, the name of the tile. The view has no primary key, so what one row is is not known; it looks like one row for each role, FAP and tile. For the services a role may use, use ROLE_SERVICE_MAPPING_GBPBC.",
+  "synonyms": [
+   "role to tile mapping",
+   "tiles of a role",
+   "screen access of a role",
+   "menu access"
+  ],
+  "fields": {
+   "ROLE_ID": {
+    "description": "Id of the role. A role is what a user is given to get access.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "ROLE_NAME": {
+    "description": "Name of the role that goes with ROLE_ID.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "FAP_ID": {
+    "description": "Id of the FAP that is part of the role. FAP is not spelled out in the input; it is a set of functions that a role may use.",
+    "synonyms": [
+     "FAP",
+     "access profile"
+    ]
+   },
+   "FAP_NAME": {
+    "description": "Name of the FAP that goes with FAP_ID.",
+    "synonyms": [
+     "FAP",
+     "access profile name"
+    ]
+   },
+   "TILE_NAME": {
+    "description": "Name of the tile that the role gets through this FAP. A tile is most likely a box on the home screen that opens a function (from the name only).",
+    "synonyms": [
+     "tile",
+     "screen",
+     "menu item"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key and no join is given.",
+   "There is no tile id and no link from a tile to a service, so it is not known which services stand behind a tile.",
+   "The meaning of the suffix GBPBC in the view name is not known."
+  ]
+ },
+ "SERVICE_DEFINITION_GBPBC": {
+  "use_when": "Use this view for the list of services and the user action each one stands for. The view has no primary key, so what one row is is not known; it looks like one row for each service, or for each service and action. To see which role may use a service, use ROLE_SERVICE_MAPPING_GBPBC.",
+  "synonyms": [
+   "service definition",
+   "service list",
+   "service and action",
+   "list of functions"
+  ],
+  "fields": {
+   "SERVICE_ID": {
+    "description": "Id of the service. The same id is in ROLE_SERVICE_MAPPING_GBPBC.",
+    "synonyms": [
+     "service"
+    ]
+   },
+   "SERVICE_NAME": {
+    "description": "Name of the service that goes with SERVICE_ID.",
+    "synonyms": [
+     "service",
+     "function"
+    ]
+   },
+   "ACTION": {
+    "description": "The user action that the service allows. The label says 'User Action'; the possible values are not given in the input.",
+    "synonyms": [
+     "user action",
+     "activity"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key is given. Can one service have more than one action?",
+   "The values of ACTION are not listed, so it is not known how a maker action and a checker action are told apart.",
+   "SERVICE_ID is an Integer here and a String in CHANNEL_SERVICE_DETAILS_VIEW. Are they the same services?"
+  ]
+ },
+ "USER_DETAILS_VIEW": {
+  "use_when": "Use this view to see which role a user has, together with the job profile, department, assigned branch and the maker and checker level of the user; it is the user side of the segregation-of-duties matrix. The view has no primary key, so what one row is is not known; it looks like one row for each user and role. For what the role may do use ROLE_SERVICE_MAPPING_GBPBC. For the personal and contact data of a user use UMS_USER_DETAILS_VIEW.",
+  "synonyms": [
+   "user roles",
+   "user access",
+   "users and their roles",
+   "role of a user",
+   "user job profile"
+  ],
+  "fields": {
+   "LOGIN_ID": {
+    "description": "The name the user types to log in.",
+    "pii": true,
+    "synonyms": [
+     "login",
+     "user login",
+     "username"
+    ]
+   },
+   "USER_NAME": {
+    "description": "Name of the user, that is of the person.",
+    "pii": true,
+    "synonyms": [
+     "user",
+     "staff name"
+    ]
+   },
+   "USER_ID": {
+    "description": "Internal number of the user. It is not the login name; that one is in LOGIN_ID.",
+    "synonyms": [
+     "user number"
+    ]
+   },
+   "JOB_PROFILE_ID": {
+    "description": "Id of the job profile given to the user."
+   },
+   "JOB_PROFILE": {
+    "description": "Name of the job profile that goes with JOB_PROFILE_ID.",
+    "synonyms": [
+     "job profile",
+     "job role"
+    ]
+   },
+   "USER_DEPARTMENT": {
+    "description": "Department of the user. DEPARTMENT_NAME is its name, so this column is most likely the department code or id.",
+    "synonyms": [
+     "department code"
+    ]
+   },
+   "DEPARTMENT_NAME": {
+    "description": "Name of the department that goes with USER_DEPARTMENT.",
+    "synonyms": [
+     "department"
+    ]
+   },
+   "ASSIGNED_BRANCH": {
+    "description": "Id of the branch the user is assigned to.",
+    "synonyms": [
+     "branch",
+     "branch number",
+     "user branch"
+    ]
+   },
+   "ASSIGNED_BRANCH_NAME": {
+    "description": "Name of the branch that goes with ASSIGNED_BRANCH.",
+    "synonyms": [
+     "branch name"
+    ]
+   },
+   "ROLE_ID": {
+    "description": "Id of the role given to the user. The same id is in ROLE_SERVICE_MAPPING_GBPBC and ROLE_TILE_MAPPING_GBPBC.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "ROLE_NAME": {
+    "description": "Name of the role that goes with ROLE_ID.",
+    "synonyms": [
+     "role"
+    ]
+   },
+   "USER_MAKER_LEVEL": {
+    "description": "Level of the user as a maker, that is as the person who enters a transaction. The possible levels are not given in the input.",
+    "synonyms": [
+     "maker level"
+    ]
+   },
+   "USER_CHECKER_LEVEL": {
+    "description": "Level of the user as a checker, that is as the person who approves a transaction. The possible levels are not given in the input.",
+    "synonyms": [
+     "checker level",
+     "approver level"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key and no join is given. Can a user have more than one role, and so more than one row?",
+   "This view and UMS_USER_DETAILS_VIEW have many of the same columns. Which one is the right source for the job profile, branch and levels of a user?",
+   "The maker and checker levels are also in UMS_USER_LEVEL_MAPPING_VIEW. Are they the same values?"
+  ]
+ }
+}

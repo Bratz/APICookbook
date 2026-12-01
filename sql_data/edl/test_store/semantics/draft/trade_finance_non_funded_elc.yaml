@@ -2162,6 +2162,10 @@ datasets:
     label: Bill Reference
     description: Bill Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - bill number
+      - bill ref
   - name: BENEFICIARY_ID
     expression:
       sql: BENEFICIARY_ID
@@ -2174,6 +2178,12 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    ai_context:
+      synonyms:
+      - exporter name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ELC_ADVISING_REFERENCE
     expression:
       sql: ELC_ADVISING_REFERENCE
@@ -2216,6 +2226,9 @@ datasets:
     label: Date of Presentation
     description: Date of Presentation
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - presentation date
   - name: EXPIRY_DATE
     expression:
       sql: EXPIRY_DATE
@@ -2228,6 +2241,10 @@ datasets:
     label: Documentary Credit Number
     description: Documentary Credit Number
     datatype: String
+    ai_context:
+      synonyms:
+      - LC number
+      - DC number
   - name: BILL_REFERENCE_INTERNAL
     expression:
       sql: BILL_REFERENCE_INTERNAL
@@ -2264,12 +2281,22 @@ datasets:
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    ai_context:
+      synonyms:
+      - importer name
+      - buyer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_ADDRESS
     expression:
       sql: BENEFICIARY_ADDRESS
     label: Beneficiary Address
     description: Beneficiary Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BENEFICIARY_COUNTRY
     expression:
       sql: BENEFICIARY_COUNTRY
@@ -2294,6 +2321,9 @@ datasets:
     label: Balance in Export LC
     description: Balance in Export LC
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - LC outstanding balance
   - name: CONFIRMATION_TYPE_VAL
     expression:
       sql: CONFIRMATION_TYPE_VAL
@@ -2366,6 +2396,9 @@ datasets:
     label: Discrepancy Details
     description: Discrepancy Details
     datatype: String
+    ai_context:
+      synonyms:
+      - discrepancy details
   - name: APPLICANT_BANK_CHARGE_AMOUNT
     expression:
       sql: APPLICANT_BANK_CHARGE_AMOUNT
@@ -2424,74 +2457,139 @@ datasets:
     expression:
       sql: DEBIT_ACCOUNT_NUMBER
     datatype: String
+    description: Number of the account that is debited for the bill, most likely for charges. (from the
+      name only)
   - name: PRESENTATION_DATE
     expression:
       sql: PRESENTATION_DATE
     datatype: DateTime
+    description: Date on which the documents of the bill were presented. It looks the same as DATE_OF_PRESENTATION.
+      (from the name only)
   - name: INCO_TERM
     expression:
       sql: INCO_TERM
     datatype: Decimal
+    description: Incoterm (trade delivery term) of the shipment. It is a number here, so it is probably
+      a code; the values are not known. (from the name only)
+    ai_context:
+      synonyms:
+      - incoterms
+      - delivery terms
   - name: SEND_CLAIM_AMOUNT
     expression:
       sql: SEND_CLAIM_AMOUNT
     datatype: Integer
+    description: The name suggests the amount of the claim that is sent, but the type is Integer, so it
+      may be a flag. The meaning is not known. (from the name only)
   - name: DOCUMENT_DISPOSAL
     expression:
       sql: DOCUMENT_DISPOSAL
     datatype: String
+    description: Text that says what is done with the documents of the bill. (from the name only)
+    ai_context:
+      synonyms:
+      - disposal of documents
   - name: PRESENTING_BANK_REF_NUMBER
     expression:
       sql: PRESENTING_BANK_REF_NUMBER
     datatype: String
+    description: Reference number that the presenting bank gave to the bill. (from the name only)
+    ai_context:
+      synonyms:
+      - presenting bank reference
   - name: ACCT_WITH_BANK_NAME
     expression:
       sql: ACCT_WITH_BANK_NAME
     datatype: String
+    description: Name of the account-with bank, the bank that holds the account to which the payment goes.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - account with bank
   - name: DISCREPANT_BILL
     expression:
       sql: DISCREPANT_BILL
     datatype: Integer
+    description: Flag that says whether the bill has discrepancies. The values are not known. (from the
+      name only)
+    ai_context:
+      synonyms:
+      - discrepant bill
   - name: DISCREPANCY_CHARGES
     expression:
       sql: DISCREPANCY_CHARGES
     datatype: Decimal
+    description: Charges taken because the bill has discrepancies. (from the name only)
+    ai_context:
+      synonyms:
+      - discrepancy fee
   - name: DISCREPANY_CHARG_ON_ACCT_OF
     expression:
       sql: DISCREPANY_CHARG_ON_ACCT_OF
     datatype: Integer
+    description: Code that says who bears the discrepancy charges. The values are not known. (from the
+      name only)
   - name: TRANSPORT_TYPE
     expression:
       sql: TRANSPORT_TYPE
     datatype: Integer
+    description: Code for the kind of transport of the goods. The values are not known. (from the name
+      only)
+    ai_context:
+      synonyms:
+      - mode of transport
   - name: ACCT_WITH_BANK_ADDRESS
     expression:
       sql: ACCT_WITH_BANK_ADDRESS
     datatype: Decimal
+    description: Address of the account-with bank. The type is Decimal, which does not fit an address.
+      (from the name only)
   - name: ORIGINAL_DOC_RECEIVED
     expression:
       sql: ORIGINAL_DOC_RECEIVED
     datatype: Integer
+    description: Flag that says whether the original documents were received. The values are not known.
+      (from the name only)
   - name: SOURCE_OF_DOCUMENTS
     expression:
       sql: SOURCE_OF_DOCUMENTS
     datatype: Integer
+    description: Code that says from where the documents came. The values are not known. (from the name
+      only)
   - name: DELAY_PENALTY_FLAG
     expression:
       sql: DELAY_PENALTY_FLAG
     datatype: Integer
+    description: Flag that says whether a penalty for delay applies. The values are not known. (from the
+      name only)
   - name: DELAY_PENALTY_AMOUNT
     expression:
       sql: DELAY_PENALTY_AMOUNT
     datatype: Decimal
+    description: Amount of the penalty for delay. (from the name only)
   - name: AGENT_COMMISION_FLAG
     expression:
       sql: AGENT_COMMISION_FLAG
     datatype: Integer
+    description: Flag that says whether an agent commission applies. The values are not known. (from the
+      name only)
   - name: AGENT_COMMISION_AMOUNT
     expression:
       sql: AGENT_COMMISION_AMOUNT
     datatype: Decimal
+    description: Amount of the agent commission. (from the name only)
+  description: 'Use this view for the main record of a bill lodged under an export letter of credit: bill
+    reference, beneficiary, applicant, bill amount and currency, presentation date, discrepancies, charges,
+    amount claimed and status. One row is one bill (EBILL_TRANSACTION_ID and EBILL_TRANSACTION_TYPE_VAL
+    in an entity). For the export letter of credit itself use ELC_DETAILS_VIEW, and for the payment received
+    against the bill use ELC_BILL_PAYMENT_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - export LC bill
+    - bill lodgment under export LC
+    - export bill
+    - ELC bill
+    - documents presented under export LC
 - name: ELC_BILL_PARTY_DETAILS_VIEW
   source: edl.elc_bill_party_details_view
   primary_key:
@@ -5478,12 +5576,19 @@ datasets:
     label: Base Rate (%)
     description: Base Rate (%)
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - base rate
   - name: MARGIN_RATE
     expression:
       sql: MARGIN_RATE
     label: Margin Rate (%)
     description: Margin Rate (%)
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin
+      - spread
   - name: SUB_CATEGORY
     expression:
       sql: SUB_CATEGORY
@@ -5500,6 +5605,18 @@ datasets:
     expression:
       sql: INTEREST_CONDITION_NUMBER
     datatype: Integer
+    description: Number of the interest condition. It is the primary key of the view, and most likely
+      the link to the loan. (from the name only)
+  description: 'Use this view for the interest terms of a pre or post shipment loan given under an export
+    letter of credit: rate category, rate type, reset type, reference basis and its period, base rate
+    and margin rate. One row is one interest condition (INTEREST_CONDITION_NUMBER). For the loan itself
+    use ELC_PRE_POST_SHIPMENT_LOAN_DETAILS_VIEW, and for its settlement use ELC_LOAN_SETTLEMENT_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - pre shipment loan interest
+    - post shipment loan interest
+    - export loan interest terms
+    - packing credit interest
 - name: ELC_SHIPMENT_DETAILS_VIEW
   source: edl.elc_shipment_details_view
   primary_key:

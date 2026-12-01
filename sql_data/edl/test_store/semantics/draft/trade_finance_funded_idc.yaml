@@ -979,12 +979,18 @@ datasets:
     label: Invoice Number
     description: Invoice Number
     datatype: String
+    ai_context:
+      synonyms:
+      - invoice number
   - name: INVCMAAA_DATE
     expression:
       sql: INVCMAAA_DATE
     label: Invoice Date
     description: Invoice Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - invoice date
   - name: INVOICE_CURRENCY
     expression:
       sql: INVOICE_CURRENCY
@@ -997,10 +1003,25 @@ datasets:
     label: Invoice Amount
     description: Invoice Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - invoice value
   - name: INVOICE_SEQ_ID
     expression:
       sql: INVOICE_SEQ_ID
     datatype: Integer
+    description: Sequence number of the invoice within the bill. It is part of the key, so a bill with
+      many invoices has many rows. (from the name only)
+  description: 'Use this view for the invoices of a bill lodged under an import documentary collection:
+    invoice number, invoice date, currency and amount. One row is one invoice (INVOICE_SEQ_ID) of one
+    bill transaction and event leg. For the bill itself use IDC_BILL_LODGMENT_DETAILS_VIEW, and for the
+    invoices linked to an AWB use IDC_AWB_INVOICE_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - import collection bill invoices
+    - IDC bill invoice
+    - invoice details of import bill
+    - bill invoices
 - name: IDC_BILL_LODGMENT_DETAILS_VIEW
   source: edl.idc_bill_lodgment_details_view
   primary_key:

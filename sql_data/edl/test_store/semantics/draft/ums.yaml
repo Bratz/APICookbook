@@ -12,41 +12,76 @@ datasets:
       sql: SERVICE_DETAIL_ID
     label: SERVICE_DETAIL_ID
     datatype: Integer
+    description: Running id of the row. With ENTITY_ID it is the key of the view.
   - name: SERVICE_ID
     expression:
       sql: SERVICE_ID
     label: SERVICE_ID
     datatype: String
+    description: Id of the service. It is a text here, so it may be a short code and not a number.
+    ai_context:
+      synonyms:
+      - service
   - name: ACTIVITY_DESCRIPTION
     expression:
       sql: ACTIVITY_DESCRIPTION
     label: DESCRIPTION
     datatype: String
+    description: Text that says what the service or activity does.
+    ai_context:
+      synonyms:
+      - service description
+      - activity
   - name: SERVICE_TYPE
     expression:
       sql: SERVICE_TYPE
     label: SERVICE_TYPE
     datatype: Integer
+    description: Type of the service, kept as a number. The values are not given in the input (from the
+      name only).
   - name: CHANNEL
     expression:
       sql: CHANNEL
     label: CHANNEL
     datatype: Integer
+    description: Channel on which the service is offered, kept as a number. No code list is joined, so
+      the name of the channel is not in this view.
+    ai_context:
+      synonyms:
+      - channel
   - name: HOST_ID
     expression:
       sql: HOST_ID
     label: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: TXN_CODE
     expression:
       sql: TXN_CODE
     label: transaction code
     datatype: String
+    description: Transaction code that the service runs. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW.
+    ai_context:
+      synonyms:
+      - transaction code
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view for the services that are offered on a channel (for example internet or
+    mobile banking): the service, what it does, its type, the channel and the transaction code it runs.
+    One row for each service detail id inside an entity. For the class and sub class of a transaction
+    code use PRD_TRANSACTION_SUBCLASS_VIEW. For which role may use a service use ROLE_SERVICE_MAPPING_GBPBC.'
+  ai_context:
+    synonyms:
+    - channel services
+    - services of a channel
+    - channel activity list
+    - service catalogue of the channels
 - name: CH_ACCNT_PYMNT_TYP_MPPNG_VIEW
   source: edl.ch_accnt_pymnt_typ_mppng_view
   primary_key:
@@ -59,25 +94,56 @@ datasets:
       sql: ACCNT_NUMBER
     label: ACCNT_NUMBER
     datatype: String
+    description: Number of the account that the payment type is set up for.
+    ai_context:
+      synonyms:
+      - account number
   - name: PYMNT_TYP
     expression:
       sql: PYMNT_TYP
     datatype: String
+    description: The payment type as text. It is most likely the readable form of PYMNT_TYP_VAL (from
+      the name only).
+    ai_context:
+      synonyms:
+      - payment type
   - name: PYMNT_TYP_VAL
     expression:
       sql: PYMNT_TYP_VAL
     label: PYMNT_TYP_VAL
     datatype: Integer
+    description: Code value of the payment type. It is part of the key. PYMNT_TYP_CD is the other half
+      of the pair.
+    ai_context:
+      synonyms:
+      - payment type code
   - name: PYMNT_TYP_CD
     expression:
       sql: PYMNT_TYP_CD
     label: PYMNT_TYP_CD
     datatype: Integer
+    description: Code that goes with PYMNT_TYP_VAL. The pair is most likely looked up in SYSTEM_CODES_VIEW,
+      but no join is declared for this view.
   - name: CHNNL_CSTMR_ID
     expression:
       sql: CHNNL_CSTMR_ID
     label: CHNNL_CSTMR_ID
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
+  description: Use this view to see which payment types are set up for an account of a channel customer.
+    One row for each account number, payment type and channel customer. For the limits of a payment type
+    (per day, per transaction) use PRD_PAYMENT_TYPE_MAPPING_VIEW. For the list of accounts of a channel
+    customer use UMS_BCC_ACCOUNT_MASTER_VIEW.
+  ai_context:
+    synonyms:
+    - account payment type mapping
+    - payment types of an account
+    - allowed payment types
+    - channel account payment types
 - name: CH_TXN_AUDIT_DETAILS_VIEW
   source: edl.ch_txn_audit_details_view
   primary_key:
@@ -89,30 +155,57 @@ datasets:
     expression:
       sql: TXN_CODE
     datatype: Decimal
+    description: Code of the transaction type that was audited. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW
+      (from the name only).
+    ai_context:
+      synonyms:
+      - transaction code
   - name: AUD_SEQ_NO
     expression:
       sql: AUD_SEQ_NO
     datatype: Decimal
+    description: Sequence number of the audit record. It is part of the key and is also in UMS_USER_AUDIT_LOG_VIEW.
+    ai_context:
+      synonyms:
+      - audit sequence number
   - name: BUSSINESS_KEY
     expression:
       sql: BUSSINESS_KEY
     datatype: String
+    description: Key of the business record that the audit entry is about, for example the id of the changed
+      record (from the name only).
   - name: BUSSINESS_OBJECT_NAME
     expression:
       sql: BUSSINESS_OBJECT_NAME
     datatype: String
+    description: Name of the business object, that is the kind of record, that the audit entry is about
+      (from the name only).
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     datatype: Decimal
+    description: Id of a group. In the other user views GROUP_ID is the user group or role, but here that
+      is not sure (from the name only).
   - name: STATUS
     expression:
       sql: STATUS
     datatype: Integer
+    description: Status of the audit record, kept as a number. The values are not given in the input.
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view for the audit records of channel transactions: the audit sequence number,
+    the business object and its key, the transaction code, a group id and a status. One row for each audit
+    sequence number, business key and business object name. For who did the action and when, use UMS_USER_AUDIT_LOG_VIEW,
+    which has the same key columns. For the transaction itself use HBC_TXN_DTL_VIEW.'
+  ai_context:
+    synonyms:
+    - channel transaction audit
+    - channel audit details
+    - transaction audit record
 - name: HBC_TXN_DTL_VIEW
   source: edl.hbc_txn_dtl_view
   primary_key:
@@ -123,123 +216,241 @@ datasets:
       sql: TRANSACTION_CODE
     label: TRANSACTION_CODE
     datatype: Integer
+    description: Code of the transaction type. It looks like the TXN_CODE of PRD_TRANSACTION_SUBCLASS_VIEW
+      (from the name only).
+    ai_context:
+      synonyms:
+      - transaction code
+      - transaction type
   - name: CHNL_TRANSACTION_ID
     expression:
       sql: CHNL_TRANSACTION_ID
     datatype: Integer
+    description: Id of the transaction in the channel system. It is the key of the view.
+    ai_context:
+      synonyms:
+      - channel transaction id
+      - transaction id
   - name: CREATED_NAME
     expression:
       sql: CREATED_NAME
     datatype: String
+    description: Name or login of the user who created the transaction (from the name only).
+    ai_context:
+      synonyms:
+      - created by user
+      - maker
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     datatype: Decimal
+    description: Internal number of the user who created the transaction (from the name only).
+    ai_context:
+      synonyms:
+      - maker id
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     datatype: DateTime
+    description: Date and time when the transaction was created.
+    ai_context:
+      synonyms:
+      - transaction date
+      - created on
   - name: HOST_TRANSACTION_ID
     expression:
       sql: HOST_TRANSACTION_ID
     label: HOST_TRANSACTION_ID
     datatype: String
+    description: Id of the transaction in the host (back-end) system (from the name only).
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
     label: ACCOUNT_REFERENCE
     datatype: String
+    description: Account number the transaction is on. The trail views describe the same column name as
+      the account number.
+    ai_context:
+      synonyms:
+      - account number
   - name: INITIATING_IP_ADDRESS
     expression:
       sql: INITIATING_IP_ADDRESS
     label: INITIATING_IP_ADDRESS
     datatype: String
+    description: IP address of the device from which the transaction was started.
+    ai_context:
+      synonyms:
+      - IP address
   - name: HOST_TRANSACTION_REF_NO
     expression:
       sql: HOST_TRANSACTION_REF_NO
     label: HOST_TRANSACTION_REF_NO
     datatype: String
+    description: Reference number of the transaction in the host system. The same column name is in FINANCIAL_TRAIL_VIEW.
+    ai_context:
+      synonyms:
+      - host reference
+      - transaction reference
   - name: PORTFOLIO_REFERENCE
     expression:
       sql: PORTFOLIO_REFERENCE
     label: PORTFOLIO_REFERENCE
     datatype: String
+    description: Reference of a portfolio linked to the transaction. What a portfolio is here is not explained
+      (from the name only).
   - name: TXN_AMT
     expression:
       sql: TXN_AMT
     label: TXN_AMT
     datatype: Decimal
+    description: Amount of the transaction, in the currency of TXN_CURR.
+    ai_context:
+      synonyms:
+      - transaction amount
+      - amount
   - name: TXN_CURR
     expression:
       sql: TXN_CURR
     label: TXN_CURR
     datatype: String
+    description: Currency of the transaction amount.
+    ai_context:
+      synonyms:
+      - transaction currency
+      - currency
   - name: INITIATING_CHANNEL
     expression:
       sql: INITIATING_CHANNEL
     label: INITIATING_CHANNEL
     datatype: Integer
+    description: Channel on which the transaction was started, kept as a number. No code list is joined
+      for it.
+    ai_context:
+      synonyms:
+      - channel
+      - source channel
   - name: INITIATING_MODE_ID
     expression:
       sql: INITIATING_MODE_ID
     label: INITIATING_MODE_ID
     datatype: Integer
+    description: Id of the mode in which the transaction was started. How it differs from INITIATING_MODE_VAL
+      is not known (from the name only).
   - name: INITIATING_MODE_VAL
     expression:
       sql: INITIATING_MODE_VAL
     label: INITIATING_MODE_VAL
     datatype: Integer
+    description: Code value of the mode in which the transaction was started. Its text comes from SYSTEM_CODES_VIEW,
+      joined with INITIATING_MODE_CODE.
+    ai_context:
+      synonyms:
+      - initiating mode
   - name: INITIATING_MODE_CODE
     expression:
       sql: INITIATING_MODE_CODE
     datatype: Decimal
+    description: Id of the code list for the initiating mode. Join it together with INITIATING_MODE_VAL
+      to SYSTEM_CODES_VIEW.
   - name: INITIATED_PARTY_ID
     expression:
       sql: INITIATED_PARTY_ID
     label: INITIATED_PARTY_ID
     datatype: String
+    description: Id of the party that started the transaction (from the name only).
+    ai_context:
+      synonyms:
+      - initiator id
   - name: INITIATED_PARTY_NAME
     expression:
       sql: INITIATED_PARTY_NAME
     label: INITIATED_PARTY_NAME
     datatype: String
+    description: Name of the party that started the transaction (from the name only).
+    ai_context:
+      synonyms:
+      - initiator name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
     label: REMARKS
     datatype: String
+    description: Free text remark given with the transaction.
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: MODIFIED_BY
     expression:
       sql: MODIFIED_BY
     label: MODIFIED_BY
     datatype: Decimal
+    description: Internal number of the user who last changed the transaction (from the name only).
   - name: MODIFIED_NAME
     expression:
       sql: MODIFIED_NAME
     label: MODIFIED_NAME
     datatype: String
+    description: Name or login of the user who last changed the transaction (from the name only).
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MODIFIED_DATE
     expression:
       sql: MODIFIED_DATE
     label: MODIFIED_DATE
     datatype: DateTime
+    description: Date and time of the last change to the transaction.
+    ai_context:
+      synonyms:
+      - last changed on
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: Code value of the status of the transaction. Its text comes from SYSTEM_CODES_VIEW, joined
+      with STATUS_CODE.
+    ai_context:
+      synonyms:
+      - transaction status
+      - status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Integer
+    description: Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW.
   - name: CUSTOMER_REFERENCE
     expression:
       sql: CUSTOMER_REFERENCE
     datatype: String
+    description: Customer the transaction belongs to. The trail views describe the same column name as
+      the customer CIF number.
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
+  description: 'Use this view for transactions that were started on a channel: transaction code, amount
+    and currency, account, customer, the channel and mode it came from, the IP address, the status, and
+    who created and changed it. One row for each channel transaction id. For the audit trail of who entered
+    and who authorized a transaction use FINANCIAL_TRAIL_VIEW. For the meaning of a transaction code use
+    PRD_TRANSACTION_SUBCLASS_VIEW.'
+  ai_context:
+    synonyms:
+    - channel transactions
+    - online banking transactions
+    - channel transaction details
+    - transactions by channel
+    - internet banking transactions
 - name: PRD_CORP_PARAMETERS_VIEW
   source: edl.prd_corp_parameters_view
   primary_key:
@@ -252,31 +463,65 @@ datasets:
       sql: ENTITY_ID
     label: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: CHANNEL_CUST_ID
     expression:
       sql: CHANNEL_CUST_ID
     label: Channel customer id
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: PARAM_TYPE
     expression:
       sql: PARAM_TYPE
     label: PARAM_TYPE
     datatype: String
+    description: Type of the parameter. It is part of the key, so a channel customer has one row for each
+      type. The list of types is not given in the input.
+    ai_context:
+      synonyms:
+      - parameter type
   - name: PARAM_NAME
     expression:
       sql: PARAM_NAME
     label: PARAM_NAME
     datatype: String
+    description: Name of the parameter.
+    ai_context:
+      synonyms:
+      - parameter
+      - setting
   - name: PARAM_VAL
     expression:
       sql: PARAM_VAL
     label: PARAM_VAL
     datatype: String
+    description: Value set for the parameter. It is kept as text, so a number or a date in it may need
+      a cast.
+    ai_context:
+      synonyms:
+      - parameter value
+      - setting value
   - name: DESCRIPTION
     expression:
       sql: DESCRIPTION
     label: DESCRIPTION
     datatype: String
+    description: Text that explains the parameter.
+  description: 'Use this view for the parameters (settings) that are kept for a channel customer, by the
+    name of the view a corporate customer: the parameter type, name, value and a description. One row
+    for each entity, channel customer and parameter type. For the payment types and their limits of a
+    channel customer use PRD_PAYMENT_TYPE_MAPPING_VIEW.'
+  ai_context:
+    synonyms:
+    - corporate parameters
+    - channel customer settings
+    - corporate customer parameters
+    - customer level settings
 - name: PRD_PAYMENT_TYPE_MAPPING_VIEW
   source: edl.prd_payment_type_mapping_view
   primary_key:
@@ -291,55 +536,105 @@ datasets:
       sql: ENTITY
     label: ENTITY
     datatype: Decimal
+    description: Id of the entity the row belongs to. In the other views of this family the column is
+      named ENTITY_ID (from the name only).
   - name: PAYMENT_TYPE_CODE
     expression:
       sql: PAYMENT_TYPE_CODE
     label: PAYMENT_TYPE_CODE
     datatype: Decimal
+    description: Code of the payment type. It is part of the key. The text of the code is not in this
+      view.
+    ai_context:
+      synonyms:
+      - payment type
   - name: SUB_PYMNT_TYPE
     expression:
       sql: SUB_PYMNT_TYPE
     label: SUB_PYMNT_TYPE
     datatype: Integer
+    description: Sub type of the payment type, kept as a number. The values are not given in the input.
+    ai_context:
+      synonyms:
+      - sub payment type
   - name: CHANNEL_CUST_ID
     expression:
       sql: CHANNEL_CUST_ID
     label: Channel customer id
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: PER_DAY_LIMIT
     expression:
       sql: PER_DAY_LIMIT
     label: PER_DAY_LIMIT
     datatype: Decimal
+    description: Highest total amount allowed in one day for this payment type on the account (from the
+      name only).
+    ai_context:
+      synonyms:
+      - daily limit
   - name: PER_TXN_LMT
     expression:
       sql: PER_TXN_LMT
     label: PER_TXN_LMT
     datatype: Decimal
+    description: Highest amount allowed for one transaction of this payment type on the account (from
+      the name only).
+    ai_context:
+      synonyms:
+      - per transaction limit
+      - single transaction limit
   - name: PRE_CLOSURE_PERIOD
     expression:
       sql: PRE_CLOSURE_PERIOD
     label: PRE_CLOSURE_PERIOD
     datatype: Decimal
+    description: A period that has to do with pre-closure. The unit and the exact meaning are not known
+      (from the name only).
   - name: PRE_CLOSURE_REC_PER_FILE
     expression:
       sql: PRE_CLOSURE_REC_PER_FILE
     label: PRE_CLOSURE_REC_PER_FILE
     datatype: Decimal
+    description: Number of records allowed in one file, in the context of pre-closure. The exact meaning
+      is not known (from the name only).
   - name: PRE_CLOSURE_FILE_LMT_PER_USER
     expression:
       sql: PRE_CLOSURE_FILE_LMT_PER_USER
     label: PRE_CLOSURE_FILE_LMT_PER_USER
     datatype: Decimal
+    description: Limit of files for one user, in the context of pre-closure. The exact meaning is not
+      known (from the name only).
   - name: ACCNT_NMBR
     expression:
       sql: ACCNT_NMBR
     label: ACCNT_NMBR
     datatype: String
+    description: Number of the account the payment type and its limits are set for.
+    ai_context:
+      synonyms:
+      - account number
   - name: CURRENCY
     expression:
       sql: CURRENCY
     datatype: String
+    description: Currency the row is for. It is part of the key, and the limit amounts are most likely
+      in this currency.
+  description: Use this view for the payment types that a channel customer may use on an account in a
+    currency, with the limit for a day and the limit for one transaction. One row for each entity, payment
+    type, channel customer, account number and currency. To see only which payment types an account has,
+    CH_ACCNT_PYMNT_TYP_MPPNG_VIEW is enough. For the limits of one user use UMS_MAKER_LIMIT_DETAILS_VIEW
+    or UMS_CHECKER_LIMIT_DETAILS_VIEW.
+  ai_context:
+    synonyms:
+    - payment type limits
+    - payment type mapping
+    - customer payment limits
+    - channel payment limits
 - name: PRD_TRANSACTION_SUBCLASS_VIEW
   source: edl.prd_transaction_subclass_view
   primary_key:
@@ -350,62 +645,116 @@ datasets:
     expression:
       sql: TXN_CODE
     datatype: Integer
+    description: Code of the transaction type. With ENTITY_ID it is the key of the view.
+    ai_context:
+      synonyms:
+      - transaction code
+      - transaction type
   - name: SUB_CLASS_CODE
     expression:
       sql: SUB_CLASS_CODE
     datatype: String
+    description: Code of the sub class the transaction type belongs to.
+    ai_context:
+      synonyms:
+      - sub class
   - name: CLASS_CODE
     expression:
       sql: CLASS_CODE
     datatype: String
+    description: Code of the class the transaction type belongs to. A class is the level above the sub
+      class (from the name only).
+    ai_context:
+      synonyms:
+      - transaction class
   - name: DESCRIPTION
     expression:
       sql: DESCRIPTION
     datatype: String
+    description: Short description of the transaction type.
+    ai_context:
+      synonyms:
+      - transaction name
   - name: DETAILED_DESC
     expression:
       sql: DETAILED_DESC
     datatype: String
+    description: Longer description of the transaction type.
   - name: TXN_CATEGORY_FLAG
     expression:
       sql: TXN_CATEGORY_FLAG
     datatype: String
+    description: Flag for the category of the transaction. The values and their meaning are not given
+      (from the name only).
   - name: HOST_ID
     expression:
       sql: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: CUST_IND
     expression:
       sql: CUST_IND
     datatype: Integer
+    description: An indicator about the customer, kept as a number. The meaning is not known (from the
+      name only).
   - name: PARAM3
     expression:
       sql: PARAM3
     datatype: String
+    description: A free parameter of the transaction type. The name gives no meaning.
   - name: PARAM4
     expression:
       sql: PARAM4
     datatype: String
+    description: A second free parameter of the transaction type. The name gives no meaning.
   - name: AUTHORISATION_REQUIRED
     expression:
       sql: AUTHORISATION_REQUIRED
     datatype: Integer
+    description: Flag that says if a transaction of this type needs authorisation (approval). It is kept
+      as a number; which number means yes is not given.
+    ai_context:
+      synonyms:
+      - needs approval
+      - authorisation required
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: TXN_REVERSAL
     expression:
       sql: TXN_REVERSAL
     datatype: Integer
+    description: Flag that has to do with reversal of the transaction, most likely if a reversal is allowed.
+      The values are not given (from the name only).
   - name: TXN_TYPE_FLAG
     expression:
       sql: TXN_TYPE_FLAG
     datatype: Integer
+    description: Flag for the type of the transaction, kept as a number. The values and their meaning
+      are not given (from the name only).
   - name: CHANNEL
     expression:
       sql: CHANNEL
     datatype: Integer
+    description: Channel the transaction code is for, kept as a number. No code list is joined for it.
+    ai_context:
+      synonyms:
+      - channel
+  description: 'Use this view for the list of channel transaction codes: for each code its class, sub
+    class, short and long description, the channel, and flags such as whether authorisation is required.
+    One row for each transaction code inside an entity. It is a reference list; for the transactions themselves
+    use HBC_TXN_DTL_VIEW, and for the approval rules of a transaction code use TXN_AUTH_MATRIX_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - transaction codes
+    - transaction sub class
+    - transaction class list
+    - transaction type master
+    - channel transaction types
 - name: TXN_AUTH_MATRIX_DETAILS_VIEW
   source: edl.txn_auth_matrix_details_view
   primary_key:
@@ -422,70 +771,145 @@ datasets:
     expression:
       sql: AUTHORISATION_LEVEL
     datatype: String
+    description: Approval level that is needed at this step. It is most likely matched with the checker
+      level of a user (from the name only).
+    ai_context:
+      synonyms:
+      - approval level
+      - checker level
   - name: CHANNEL
     expression:
       sql: CHANNEL
     datatype: Integer
+    description: Channel the matrix is for, kept as a number. No code list is joined for it.
+    ai_context:
+      synonyms:
+      - channel
   - name: CHANNEL_CUST_ID
     expression:
       sql: CHANNEL_CUST_ID
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: CURRENCY
     expression:
       sql: CURRENCY
     datatype: String
+    description: Currency of the amount band in TXN_LOWER_LIMIT and TXN_UPPER_LIMIT (from the name only).
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: HOST_ID
     expression:
       sql: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: MATRIX_ID
     expression:
       sql: MATRIX_ID
     datatype: Decimal
+    description: Id of the authorisation matrix. One matrix has one or more paths.
+    ai_context:
+      synonyms:
+      - matrix
   - name: NO_OF_APPROVERS
     expression:
       sql: NO_OF_APPROVERS
     datatype: Integer
+    description: Number of approvers that are needed. How it differs from NO_OF_LEVEL_APPROVERS is not
+      stated; it may be the total for the path (from the name only).
+    ai_context:
+      synonyms:
+      - number of approvers
   - name: NO_OF_LEVEL_APPROVERS
     expression:
       sql: NO_OF_LEVEL_APPROVERS
     datatype: Integer
+    description: Number of approvers that are needed at this authorisation level (from the name only).
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     datatype: String
+    description: Party id (CIF number) of the customer the matrix is for (from the name only).
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: PATH_ID
     expression:
       sql: PATH_ID
     datatype: Decimal
+    description: Id of one approval path inside the matrix. A path is one possible way to get the transaction
+      approved (from the name only).
+    ai_context:
+      synonyms:
+      - approval path
   - name: REPETITION_ALLOWED_FLAG
     expression:
       sql: REPETITION_ALLOWED_FLAG
     datatype: String
+    description: Flag that says if repetition is allowed, most likely if the same approver may approve
+      more than once. The values are not given (from the name only).
   - name: STAGE
     expression:
       sql: STAGE
     datatype: Integer
+    description: Number of the stage in the path, that is the order of the approval step (from the name
+      only).
+    ai_context:
+      synonyms:
+      - approval stage
+      - step
   - name: STAGE_LINK_ID
     expression:
       sql: STAGE_LINK_ID
     datatype: Decimal
+    description: Id that links the stages of a path to each other (from the name only).
   - name: TXN_CODE
     expression:
       sql: TXN_CODE
     datatype: Integer
+    description: Code of the transaction type the matrix is for. The codes are listed in PRD_TRANSACTION_SUBCLASS_VIEW.
+    ai_context:
+      synonyms:
+      - transaction code
   - name: TXN_LOWER_LIMIT
     expression:
       sql: TXN_LOWER_LIMIT
     datatype: Decimal
+    description: Lower end of the amount band the rule is for.
+    ai_context:
+      synonyms:
+      - from amount
+      - minimum amount
   - name: TXN_UPPER_LIMIT
     expression:
       sql: TXN_UPPER_LIMIT
     datatype: Decimal
+    description: Upper end of the amount band the rule is for.
+    ai_context:
+      synonyms:
+      - to amount
+      - maximum amount
+  description: 'Use this view for the authorisation matrix of channel transactions: for a channel customer,
+    a transaction code and an amount band, which approval level is needed at which stage and how many
+    approvers. One row is one step of an approval path; the key is long (matrix, path, stage, stage link,
+    level, the two approver counts and the repetition flag). For the amount limits of one user as an approver
+    use UMS_CHECKER_LIMIT_DETAILS_VIEW. For the checker level of a user use UMS_USER_LEVEL_MAPPING_VIEW.'
+  ai_context:
+    synonyms:
+    - authorisation matrix
+    - approval matrix
+    - approval rules
+    - transaction approval workflow
+    - who must approve
 - name: UMS_BCC_ACCOUNT_MASTER_VIEW
   source: edl.ums_bcc_account_master_view
   primary_key:
@@ -498,55 +922,121 @@ datasets:
       sql: INTRNL_ACCNT_NMBR
     label: INTRNL_ACCNT_NMBR
     datatype: String
+    description: Internal number of the account. It is part of the key.
+    ai_context:
+      synonyms:
+      - internal account number
+      - account number
   - name: EXTRNL_ACCNT_NMBR
     expression:
       sql: EXTRNL_ACCNT_NMBR
     label: EXTRNL_ACCNT_NMBR
     datatype: String
+    description: External number of the account, that is the number shown outside the bank (from the name
+      only).
+    ai_context:
+      synonyms:
+      - external account number
   - name: ACCNT_NM
     expression:
       sql: ACCNT_NM
     label: ACCNT_NM
     datatype: String
+    description: Name of the account. For a personal account it is often the name of the holder.
+    ai_context:
+      synonyms:
+      - account name
+      - account title
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     label: Host customer id or party id
     description: Host customer id or party id
     datatype: String
+    ai_context:
+      synonyms:
+      - CIF number
+      - host customer id
+      - customer number
   - name: HOST_CSTMR_NM
     expression:
       sql: HOST_CSTMR_NM
     label: HOST_CSTMR_NM
     datatype: String
+    description: Name of the customer in the host system, that is the customer of PARTY_ID.
+    ai_context:
+      synonyms:
+      - customer name
+      - host customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACCNT_TYP
     expression:
       sql: ACCNT_TYP
     label: ACCNT_TYP
     datatype: String
+    description: Type of the account. It is a text; the possible values are not given in the input.
+    ai_context:
+      synonyms:
+      - account type
   - name: ACCNT_CRRNCY_CD
     expression:
       sql: ACCNT_CRRNCY_CD
     label: ACCNT_CRRNCY_CD
     datatype: String
+    description: Currency code of the account.
+    ai_context:
+      synonyms:
+      - account currency
   - name: ACCNT_CNTRY_CD
     expression:
       sql: ACCNT_CNTRY_CD
     label: ACCNT_CNTRY_CD
     datatype: String
+    description: Country code of the account, most likely the country where the account is held (from
+      the name only).
+    ai_context:
+      synonyms:
+      - account country
   - name: STATUS_ID
     expression:
       sql: STATUS_ID
     label: STTUS_ID
     datatype: String
+    description: Status of the account in the channel system. It is a text with no code list in the input.
+    ai_context:
+      synonyms:
+      - account status
   - name: CHNNL_CSTMR_ID
     expression:
       sql: CHNNL_CSTMR_ID
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view for the accounts that are registered for a channel customer: internal and
+    external account number, account name, type, currency, country and status, with the host customer.
+    One row for each internal account number and channel customer inside an entity. For the account itself
+    (product, balance, status in the core system) use ACCOUNT_VIEW. For the payment types set on such
+    an account use CH_ACCNT_PYMNT_TYP_MPPNG_VIEW.'
+  ai_context:
+    synonyms:
+    - channel accounts
+    - accounts of a channel customer
+    - accounts linked to online banking
+    - channel account master
 - name: UMS_CHECKER_LIMIT_DETAILS_VIEW
   source: edl.ums_checker_limit_details_view
   primary_key:
@@ -562,98 +1052,196 @@ datasets:
     expression:
       sql: ACTIVATION_DATE
     datatype: DateTime
+    description: Date from which the limit is active (from the name only).
+    ai_context:
+      synonyms:
+      - limit start date
   - name: CHANNEL_CODE
     expression:
       sql: CHANNEL_CODE
     datatype: Decimal
+    description: Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW
+      to get the name of the channel.
   - name: CHANNEL_CUST_ID
     expression:
       sql: CHANNEL_CUST_ID
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: CHANNEL_VAL
     expression:
       sql: CHANNEL_VAL
     datatype: Decimal
+    description: Code value of the channel the limit is for. Its text comes from SYSTEM_CODES_VIEW, joined
+      with CHANNEL_CODE.
+    ai_context:
+      synonyms:
+      - channel
   - name: CLASS_CODE
     expression:
       sql: CLASS_CODE
     datatype: String
+    description: Class code of the transaction. The classes are listed in PRD_TRANSACTION_SUBCLASS_VIEW
+      (from the name only).
+    ai_context:
+      synonyms:
+      - transaction class
   - name: CUST_ID
     expression:
       sql: CUST_ID
     datatype: Integer
+    description: A customer id. How it differs from CHANNEL_CUST_ID and PARTY_ID is not known (from the
+      name only).
   - name: CUST_NAME
     expression:
       sql: CUST_NAME
     datatype: String
+    description: Name of the customer the user belongs to (from the name only).
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DAP_ID
     expression:
       sql: DAP_ID
     datatype: Decimal
+    description: Id of the DAP the limit is set for. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW
+      a DAP holds the accounts a user may work on.
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: FUTURE_TXN_LIMIT
     expression:
       sql: FUTURE_TXN_LIMIT
     datatype: Decimal
+    description: Amount limit for transactions with a future date (from the name only).
+    ai_context:
+      synonyms:
+      - future dated limit
   - name: HOST_ID
     expression:
       sql: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     datatype: String
+    description: Party id (CIF number) of the customer in the host system.
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: PER_DAY_LIMITS
     expression:
       sql: PER_DAY_LIMITS
     datatype: Decimal
+    description: Highest total amount the checker may reach in one day (from the name only).
+    ai_context:
+      synonyms:
+      - daily limit
+      - per day limit
   - name: TXN_CATEGORY_FLAG
     expression:
       sql: TXN_CATEGORY_FLAG
     datatype: String
+    description: Flag for the category of the transaction. The values and their meaning are not given
+      (from the name only).
   - name: TXN_CODE
     expression:
       sql: TXN_CODE
     datatype: Integer
+    description: Code of the transaction type the limit is for. The same code is in PRD_TRANSACTION_SUBCLASS_VIEW.
+    ai_context:
+      synonyms:
+      - transaction code
   - name: TXN_CURRENCY
     expression:
       sql: TXN_CURRENCY
     datatype: String
+    description: Currency of the limit amounts.
+    ai_context:
+      synonyms:
+      - limit currency
   - name: TXN_DESCRIPTION
     expression:
       sql: TXN_DESCRIPTION
     datatype: String
+    description: Description of the transaction type in TXN_CODE.
   - name: TXN_GROUP_CODE
     expression:
       sql: TXN_GROUP_CODE
     datatype: String
+    description: Code of the group that the transaction type belongs to (from the name only).
   - name: TXN_LOWER_LIMIT
     expression:
       sql: TXN_LOWER_LIMIT
     datatype: Decimal
+    description: Lowest amount of one transaction that the checker may handle (from the name only).
+    ai_context:
+      synonyms:
+      - minimum amount
   - name: TXN_NAME
     expression:
       sql: TXN_NAME
     datatype: String
+    description: Name of the transaction type in TXN_CODE.
+    ai_context:
+      synonyms:
+      - transaction name
   - name: TXN_TYPE_FLAG
     expression:
       sql: TXN_TYPE_FLAG
     datatype: Integer
+    description: Flag for the type of the transaction. The values and their meaning are not given (from
+      the name only).
   - name: TXN_UPPER_LIMIT
     expression:
       sql: TXN_UPPER_LIMIT
     datatype: Decimal
+    description: Highest amount of one transaction that the checker may handle (from the name only).
+    ai_context:
+      synonyms:
+      - maximum amount
+      - per transaction limit
   - name: USER_ID
     expression:
       sql: USER_ID
     datatype: Decimal
+    description: Internal number of the user who has the limit. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: FREQUENCY
     expression:
       sql: FREQUENCY
     datatype: Integer
+    description: Period the limit counts for, kept as a number. It is part of the key; the values are
+      not given in the input.
+    ai_context:
+      synonyms:
+      - limit period
+  description: 'Use this view for the amount limits of a user as a checker, that is as the person who
+    approves a transaction on a channel: lowest and highest amount of one transaction, limit for a day
+    and limit for future-dated transactions. One row for each channel customer, user, DAP, transaction
+    code, channel and frequency, inside an entity. For the limits of the person who enters the transaction
+    use UMS_MAKER_LIMIT_DETAILS_VIEW. For the approval steps a transaction needs, use TXN_AUTH_MATRIX_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - checker limit
+    - user checker limits
+    - checker transaction limit
+    - limit of a checker
+    - channel user limits
 - name: UMS_CUST_ROLES_DETAILS_VIEW
   source: edl.ums_cust_roles_details_view
   primary_key:
@@ -666,78 +1254,139 @@ datasets:
       sql: USER_ID
     label: USER_ID
     datatype: Decimal
+    description: Internal number of the user who has the role. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: LOGIN_ID
     expression:
       sql: LOGIN_ID
     label: Login ID
     datatype: String
+    description: The name the user types to log in.
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     label: GROUP_ID
     datatype: Decimal
+    description: Id of the group the user is in. In this view a group stands for a role; ROLE_NAME gives
+      its name.
+    ai_context:
+      synonyms:
+      - role id
+      - user group
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: GROUP_TYPE_VAL
     expression:
       sql: GROUP_TYPE_VAL
     label: group type
     datatype: Integer
+    description: Code value of the type of the group. Its text comes from SYSTEM_CODES_VIEW, joined with
+      GROUP_TYPE_CODE.
+    ai_context:
+      synonyms:
+      - group type
   - name: GROUP_TYPE_CODE
     expression:
       sql: GROUP_TYPE_CODE
     label: group type
     datatype: Decimal
+    description: Id of the code list for the group type. Join it together with GROUP_TYPE_VAL to SYSTEM_CODES_VIEW.
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     datatype: Decimal
+    description: Internal number of the user who created the assignment (from the name only).
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     label: STATUS
     datatype: Integer
+    description: Code value of the status of the role assignment. Its text comes from SYSTEM_CODES_VIEW,
+      joined with STATUS_CODE.
+    ai_context:
+      synonyms:
+      - role status
+      - status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     label: STATUS
     datatype: Decimal
+    description: Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW.
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     label: created date
     datatype: DateTime
+    description: Date and time when the role was given to the user.
+    ai_context:
+      synonyms:
+      - assigned on
   - name: PARENT_GROUP_ID
     expression:
       sql: PARENT_GROUP_ID
     label: Parent group id
     datatype: Decimal
+    description: Id of the group that stands above this group (from the name only).
   - name: PARENT_ROLE_ID
     expression:
       sql: PARENT_ROLE_ID
     label: parent role id
     datatype: Decimal
+    description: Id of the role that stands above this role (from the name only).
   - name: ROLE_NAME
     expression:
       sql: ROLE_NAME
     label: Role Name
     description: Role Name
     datatype: String
+    ai_context:
+      synonyms:
+      - role
   - name: FROM_DATE
     expression:
       sql: FROM_DATE
     label: From date
     description: From date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - valid from
   - name: TO_DATE
     expression:
       sql: TO_DATE
     label: To Date
     description: To Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - valid to
+      - valid until
+  description: 'Use this view for the roles given to a user: the group (role) the user is in, the role
+    name, group type, status and the dates from when to when it is valid. One row for each user and group
+    inside an entity. For what a role may do use ROLE_SERVICE_MAPPING_GBPBC. For the personal data of
+    the user use UMS_USER_DETAILS_VIEW, and for past group assignments use UMS_USER_GROUP_HISTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - user roles
+    - roles of a user
+    - user group assignment
+    - customer user roles
+    - role assignment
 - name: UMS_DAP_GROUP_MAPPING_HISOTRY_VIEW
   source: edl.ums_dap_group_mapping_hisotry_view
   primary_key:
@@ -747,38 +1396,83 @@ datasets:
     expression:
       sql: USER_ID
     datatype: Decimal
+    description: Internal number of the user who had the DAP. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     datatype: Decimal
+    description: Id of the group (role) through which the user had the DAP.
+    ai_context:
+      synonyms:
+      - role id
+      - user group
   - name: DAP_ID
     expression:
       sql: DAP_ID
     datatype: Decimal
+    description: Id of the DAP. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW a DAP
+      holds the accounts a user may work on.
+    ai_context:
+      synonyms:
+      - DAP
   - name: DAP_NAME
     expression:
       sql: DAP_NAME
     datatype: String
+    description: Name of the DAP that goes with DAP_ID.
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     datatype: DateTime
+    description: Date and time when the DAP was given to the user in the group.
+    ai_context:
+      synonyms:
+      - assigned on
   - name: REMOVED_DATE
     expression:
       sql: REMOVED_DATE
     datatype: DateTime
+    description: Date and time when the DAP was taken away from the user.
+    ai_context:
+      synonyms:
+      - removed on
   - name: ROLE_NAME
     expression:
       sql: ROLE_NAME
     datatype: String
+    description: Name of the role that goes with the group.
+    ai_context:
+      synonyms:
+      - role
   - name: REMOVED_BY
     expression:
       sql: REMOVED_BY
     datatype: String
+    description: The user who removed the DAP. It is a text, so it may be a login name and not a user
+      number.
+    ai_context:
+      synonyms:
+      - removed by user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SERIAL_NO
     expression:
       sql: SERIAL_NO
     datatype: Decimal
+    description: Running number of the history record. It is the key of the view.
+  description: 'Use this view for the history of DAPs that were given to a user in a group and later removed:
+    the DAP, the role, when it was given, when it was removed and by whom. One row for each serial number,
+    that is for each history record. For the DAPs a user has now use UMS_DAP_GROUP_MAPPING_VIEW.'
+  ai_context:
+    synonyms:
+    - DAP history
+    - removed data access
+    - history of account access of a user
+    - DAP mapping history
 - name: UMS_DAP_GROUP_MAPPING_VIEW
   source: edl.ums_dap_group_mapping_view
   primary_key:
@@ -791,76 +1485,147 @@ datasets:
     expression:
       sql: USER_ID
     datatype: Decimal
+    description: Internal number of the user who has the DAP. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     datatype: Decimal
+    description: Id of the group (role) through which the user has the DAP.
+    ai_context:
+      synonyms:
+      - role id
+      - user group
   - name: DAP_ID
     expression:
       sql: DAP_ID
     datatype: Decimal
+    description: Id of the DAP. DAP is not spelled out in the input; by the columns here it is a set of
+      data, such as accounts, that a user may work on.
+    ai_context:
+      synonyms:
+      - DAP
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     datatype: DateTime
+    description: Date and time when the DAP was given to the user in the group.
+    ai_context:
+      synonyms:
+      - assigned on
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     datatype: String
+    description: The user who made the mapping. It is a text, so it may be a login name and not a user
+      number.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LOGIN_ID
     expression:
       sql: LOGIN_ID
     label: Login ID
     description: Login ID
     datatype: String
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_NAME
     expression:
       sql: USER_NAME
     label: User Name
     description: User Name
     datatype: String
+    ai_context:
+      synonyms:
+      - user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: DAP_NAME
     expression:
       sql: DAP_NAME
     label: DAP Name
     description: DAP Name
     datatype: String
+    ai_context:
+      synonyms:
+      - DAP
   - name: DAP_DESCRIPTION
     expression:
       sql: DAP_DESCRIPTION
     label: DAP_DESCRIPTION
     datatype: String
+    description: Text that describes the DAP.
   - name: CHANNEL_CUST_ID
     expression:
       sql: CHANNEL_CUST_ID
     label: Channel customer id
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: DAP_CATEGORY_VAL
     expression:
       sql: DAP_CATEGORY_VAL
     label: DAP_CATEGORY_VAL
     datatype: Integer
+    description: Code value of the category of the DAP. Its text comes from SYSTEM_CODES_VIEW, joined
+      with DAP_CATEGORY_CODE.
+    ai_context:
+      synonyms:
+      - DAP category
   - name: DAP_CATEGORY_CODE
     expression:
       sql: DAP_CATEGORY_CODE
     label: DAP_CATEGORY_CODE
     datatype: Decimal
+    description: Id of the code list for the DAP category. Join it together with DAP_CATEGORY_VAL to SYSTEM_CODES_VIEW.
   - name: ROLE_NAME
     expression:
       sql: ROLE_NAME
     label: Role Name
     description: Role Name
     datatype: String
+    ai_context:
+      synonyms:
+      - role
   - name: ACCOUNT_NO
     expression:
       sql: ACCOUNT_NO
     label: DAP value
     description: dap value
     datatype: String
+    ai_context:
+      synonyms:
+      - account number
+      - DAP value
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view to see which data a user may work on: the DAPs given to a user in a group
+    (role), with the DAP name, category and the account number that the DAP holds. One row for each user,
+    group and DAP inside an entity. For DAPs that were removed use UMS_DAP_GROUP_MAPPING_HISOTRY_VIEW.
+    For the functions a user may use, as opposed to the data, use UMS_FAP_VIEW and UMS_JOB_PROFILE_FAP_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - DAP mapping
+    - data access of a user
+    - accounts a user can access
+    - user account access
+    - DAP of a user
 - name: UMS_FAP_VIEW
   source: edl.ums_fap_view
   primary_key:
@@ -872,40 +1637,75 @@ datasets:
       sql: FAP_ID
     label: FAP_ID
     datatype: Decimal
+    description: Id of the FAP. With ENTITY_ID it is the key of the view.
+    ai_context:
+      synonyms:
+      - FAP
   - name: FAP_NAME
     expression:
       sql: FAP_NAME
     label: FAP name
     datatype: String
+    description: Name of the FAP.
+    ai_context:
+      synonyms:
+      - FAP
+      - access profile name
   - name: FAP_DESCRIPTION
     expression:
       sql: FAP_DESCRIPTION
     label: FAP description
     datatype: String
+    description: Text that describes the FAP.
   - name: CHANNEL
     expression:
       sql: CHANNEL
     label: channel val
     datatype: Decimal
+    description: Code value of the channel the FAP is for. The label says 'channel val'; CODE_ID is most
+      likely the code list that gives its text.
+    ai_context:
+      synonyms:
+      - channel
   - name: CODE_ID
     expression:
       sql: CODE_ID
     datatype: Decimal
+    description: Id of a code list. It is most likely the list for CHANNEL, to be joined to SYSTEM_CODES_VIEW,
+      but no join is declared (from the name only).
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     label: created by
     datatype: Decimal
+    description: Internal number of the user who created the FAP.
   - name: FAP_TYPE_VAL
     expression:
       sql: FAP_TYPE_VAL
     label: fap type val
     datatype: Decimal
+    description: Code value of the type of the FAP. No column with the code list for it is in the view,
+      so its text can not be looked up from here.
+    ai_context:
+      synonyms:
+      - FAP type
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: ENTITY ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view for the list of FAPs: name, description, channel and type of each FAP. A
+    FAP is a set of functions that can be given to a role or a job profile. One row for each FAP inside
+    an entity. To see which job profile or group has a FAP use UMS_JOB_PROFILE_FAP_DETAILS_VIEW, and for
+    the services a role gets through a FAP use ROLE_SERVICE_MAPPING_GBPBC.'
+  ai_context:
+    synonyms:
+    - FAP list
+    - FAP master
+    - function access profiles
+    - access profiles
 - name: UMS_JOB_PROFILE_FAP_DETAILS_VIEW
   source: edl.ums_job_profile_fap_details_view
   primary_key:
@@ -919,60 +1719,110 @@ datasets:
       sql: GROUP_ID
     label: group id
     datatype: Decimal
+    description: Id of the group (role) that is tied to the job profile.
+    ai_context:
+      synonyms:
+      - role id
+      - user group
   - name: GROUP_NAME
     expression:
       sql: GROUP_NAME
     label: group name
     datatype: String
+    description: Name of the group that goes with GROUP_ID.
+    ai_context:
+      synonyms:
+      - group
+      - role name
   - name: DESCRIPTION
     expression:
       sql: DESCRIPTION
     label: Group Name Description
     datatype: String
+    description: Text that describes the group. The label says 'Group Name Description'.
+    ai_context:
+      synonyms:
+      - group description
   - name: JOB_PROFILE_ID
     expression:
       sql: JOB_PROFILE_ID
     label: Job Profile id
     datatype: Decimal
+    description: Id of the job profile. The same id is on the user in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - job profile
   - name: DEPT_ID
     expression:
       sql: DEPT_ID
     label: dept id
     datatype: Decimal
+    description: Id of the department the job profile belongs to.
+    ai_context:
+      synonyms:
+      - department
   - name: JOB_PROFILE_NAME
     expression:
       sql: JOB_PROFILE_NAME
     label: Job Profile name
     datatype: String
+    description: Name of the job profile that goes with JOB_PROFILE_ID.
+    ai_context:
+      synonyms:
+      - job profile
+      - job role
   - name: JOB_PROFILE_DESCRIPTION
     expression:
       sql: JOB_PROFILE_DESCRIPTION
     label: Job Profile description
     datatype: String
+    description: Text that describes the job profile.
   - name: STATUS
     expression:
       sql: STATUS
     label: Profile Name Status
     datatype: String
+    description: Status of the job profile. It is a text; the possible values are not given in the input.
+    ai_context:
+      synonyms:
+      - job profile status
   - name: FAP_ID
     expression:
       sql: FAP_ID
     label: fap id
     datatype: Decimal
+    description: Id of the FAP that the job profile has. The FAP is in UMS_FAP_VIEW.
+    ai_context:
+      synonyms:
+      - FAP
   - name: FAP_NAME
     expression:
       sql: FAP_NAME
     label: fap name
     datatype: String
+    description: Name of the FAP that goes with FAP_ID.
   - name: FAP_DESCRIPTION
     expression:
       sql: FAP_DESCRIPTION
     label: fap description
     datatype: String
+    description: Text that describes the FAP.
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
+  description: 'Use this view to see which FAPs a job profile has: the job profile with its department
+    and status, the group it is tied to, and the FAP with name and description. One row for each group,
+    job profile and department inside an entity. For the list of all FAPs use UMS_FAP_VIEW. For the job
+    profile of one user use UMS_USER_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - job profile access
+    - FAPs of a job profile
+    - job profile to FAP mapping
+    - job profile details
 - name: UMS_MAKER_LIMIT_DETAILS_VIEW
   source: edl.ums_maker_limit_details_view
   primary_key:
@@ -988,98 +1838,196 @@ datasets:
     expression:
       sql: CHANNEL_CUST_ID
     datatype: Decimal
+    description: Id of the customer as it is registered in the channel system (the channel customer).
+      It is not the CIF number; that one is in PARTY_ID where the view has it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: TXN_UPPER_LIMIT
     expression:
       sql: TXN_UPPER_LIMIT
     datatype: Decimal
+    description: Highest amount of one transaction that the maker may handle (from the name only).
+    ai_context:
+      synonyms:
+      - maximum amount
+      - per transaction limit
   - name: TXN_LOWER_LIMIT
     expression:
       sql: TXN_LOWER_LIMIT
     datatype: Decimal
+    description: Lowest amount of one transaction that the maker may handle (from the name only).
+    ai_context:
+      synonyms:
+      - minimum amount
   - name: FUTURE_TXN_LIMIT
     expression:
       sql: FUTURE_TXN_LIMIT
     datatype: Decimal
+    description: Amount limit for transactions with a future date (from the name only).
+    ai_context:
+      synonyms:
+      - future dated limit
   - name: TXN_CURRENCY
     expression:
       sql: TXN_CURRENCY
     datatype: String
+    description: Currency of the limit amounts.
+    ai_context:
+      synonyms:
+      - limit currency
   - name: ACTIVATION_DATE
     expression:
       sql: ACTIVATION_DATE
     datatype: DateTime
+    description: Date from which the limit is active (from the name only).
+    ai_context:
+      synonyms:
+      - limit start date
   - name: PER_DAY_LIMITS
     expression:
       sql: PER_DAY_LIMITS
     datatype: Decimal
+    description: Highest total amount the maker may reach in one day (from the name only).
+    ai_context:
+      synonyms:
+      - daily limit
+      - per day limit
   - name: DAP_ID
     expression:
       sql: DAP_ID
     datatype: Decimal
+    description: Id of the DAP the limit is set for. DAP is not spelled out in the input; in UMS_DAP_GROUP_MAPPING_VIEW
+      a DAP holds the accounts a user may work on.
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     datatype: String
+    description: Party id (CIF number) of the customer in the host system.
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: CUST_NAME
     expression:
       sql: CUST_NAME
     datatype: String
+    description: Name of the customer the user belongs to (from the name only).
+    ai_context:
+      synonyms:
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_ID
     expression:
       sql: USER_ID
     datatype: Decimal
+    description: Internal number of the user who has the limit. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: TXN_CODE
     expression:
       sql: TXN_CODE
     datatype: Integer
+    description: Code of the transaction type the limit is for. The same code is in PRD_TRANSACTION_SUBCLASS_VIEW.
+    ai_context:
+      synonyms:
+      - transaction code
   - name: CLASS_CODE
     expression:
       sql: CLASS_CODE
     datatype: String
+    description: Class code of the transaction. The classes are listed in PRD_TRANSACTION_SUBCLASS_VIEW
+      (from the name only).
+    ai_context:
+      synonyms:
+      - transaction class
   - name: TXN_DESCRIPTION
     expression:
       sql: TXN_DESCRIPTION
     datatype: String
+    description: Description of the transaction type in TXN_CODE.
   - name: TXN_CATEGORY_FLAG
     expression:
       sql: TXN_CATEGORY_FLAG
     datatype: String
+    description: Flag for the category of the transaction. The values and their meaning are not given
+      (from the name only).
   - name: CUST_ID
     expression:
       sql: CUST_ID
     datatype: Integer
+    description: A customer id. How it differs from CHANNEL_CUST_ID and PARTY_ID is not known (from the
+      name only).
   - name: HOST_ID
     expression:
       sql: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: TXN_TYPE_FLAG
     expression:
       sql: TXN_TYPE_FLAG
     datatype: Integer
+    description: Flag for the type of the transaction. The values and their meaning are not given (from
+      the name only).
   - name: TXN_NAME
     expression:
       sql: TXN_NAME
     datatype: String
+    description: Name of the transaction type in TXN_CODE.
+    ai_context:
+      synonyms:
+      - transaction name
   - name: TXN_GROUP_CODE
     expression:
       sql: TXN_GROUP_CODE
     datatype: String
+    description: Code of the group that the transaction type belongs to (from the name only).
   - name: CHANNEL_VAL
     expression:
       sql: CHANNEL_VAL
     datatype: Integer
+    description: Code value of the channel the limit is for. Its text comes from SYSTEM_CODES_VIEW, joined
+      with CHANNEL_CODE.
+    ai_context:
+      synonyms:
+      - channel
   - name: CHANNEL_CODE
     expression:
       sql: CHANNEL_CODE
     datatype: Decimal
+    description: Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW
+      to get the name of the channel.
   - name: FREQUENCY
     expression:
       sql: FREQUENCY
     datatype: Integer
+    description: Period the limit counts for, kept as a number. It is part of the key; the values are
+      not given in the input.
+    ai_context:
+      synonyms:
+      - limit period
+  description: 'Use this view for the amount limits of a user as a maker, that is as the person who enters
+    a transaction on a channel: lowest and highest amount of one transaction, limit for a day and limit
+    for future-dated transactions. One row for each channel customer, user, DAP, transaction code, channel
+    and frequency, inside an entity. For the limits of the person who approves the transaction use UMS_CHECKER_LIMIT_DETAILS_VIEW.
+    For the approval steps a transaction needs, use TXN_AUTH_MATRIX_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - maker limit
+    - user maker limits
+    - maker transaction limit
+    - limit of a maker
+    - channel user limits
 - name: UMS_USER_AUDIT_LOG_VIEW
   source: edl.ums_user_audit_log_view
   primary_key:
@@ -1093,56 +2041,112 @@ datasets:
       sql: LOGIN_ID
     label: Login ID
     datatype: String
+    description: Login name of the user the action was done on.
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_ID
     expression:
       sql: USER_ID
     label: USER ID
     datatype: String
+    description: Id of the user the action was done on. It is a text here and a number in the other user
+      views.
+    ai_context:
+      synonyms:
+      - user
   - name: ACTION_ID
     expression:
       sql: ACTION_ID
     label: Action id
     description: Action id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - action
   - name: ACTED_BY_NAME
     expression:
       sql: ACTED_BY_NAME
     label: acted by NAME
     description: acted by
     datatype: String
+    ai_context:
+      synonyms:
+      - done by
+      - changed by
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACTED_BY
     expression:
       sql: ACTED_BY
     label: acted by
     datatype: Decimal
+    description: Internal number of the user who did the action. ACTED_BY_NAME gives the name.
+    ai_context:
+      synonyms:
+      - done by id
   - name: ACTED_ON
     expression:
       sql: ACTED_ON
     label: acted on
     description: acted on
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - action date
+      - changed on
   - name: SERVICE_DESCRIPTION
     expression:
       sql: SERVICE_DESCRIPTION
     label: Service Description
     description: Service Description
     datatype: String
+    ai_context:
+      synonyms:
+      - service
+      - what was done
   - name: AUD_SEQ_NO
     expression:
       sql: AUD_SEQ_NO
     datatype: Decimal
+    description: Sequence number of the audit record. It is part of the key and is also in CH_TXN_AUDIT_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - audit sequence number
   - name: BUSSINESS_KEY
     expression:
       sql: BUSSINESS_KEY
     datatype: String
+    description: Key of the business record that the audit entry is about (from the name only).
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: BUSSINESS_OBJECT_NAME
     expression:
       sql: BUSSINESS_OBJECT_NAME
     datatype: String
+    description: Name of the business object, that is the kind of record, that the audit entry is about
+      (from the name only).
+  description: 'Use this view for the audit log of actions on users: which user was touched, what was
+    done (action and service), who did it and when. One row for each audit sequence number, business key
+    and business object name inside an entity. For the audit trail of customer transactions use FINANCIAL_TRAIL_VIEW
+    or NON_FINANCIAL_TRAIL_VIEW. For the status changes of a user alone, UMS_USER_STATUS_HISTORY_VIEW
+    is simpler.'
+  ai_context:
+    synonyms:
+    - user audit log
+    - user maintenance audit
+    - who changed a user
+    - user change log
+    - user administration audit
 - name: UMS_USER_CHANNEL_VIEW
   source: edl.ums_user_channel_view
   primary_key:
@@ -1152,34 +2156,73 @@ datasets:
     expression:
       sql: CHANNEL_CUST_ID
     datatype: Decimal
+    description: Id of the customer in the channel system. It is the key of the view, and many other views
+      of this family point to it.
+    ai_context:
+      synonyms:
+      - channel customer
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     datatype: DateTime
+    description: Date and time when the channel customer was created, that is when the customer was registered
+      for the channels.
+    ai_context:
+      synonyms:
+      - registration date
+      - created on
   - name: CUSTOMER_CATEGORY
     expression:
       sql: CUSTOMER_CATEGORY
     datatype: Integer
+    description: Category of the customer, kept as a number. The values are not given in the input (from
+      the name only).
   - name: HOST_ID
     expression:
       sql: HOST_ID
     datatype: Decimal
+    description: Id of the host system, that is the back-end system that stands behind the channel (from
+      the name only).
   - name: PARAM1
     expression:
       sql: PARAM1
     datatype: String
+    description: A free parameter of the channel customer. The name gives no meaning.
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     datatype: String
+    description: Party id (CIF number) of the customer in the host system. It links the channel customer
+      to PARTY_VIEW (from the name only).
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Decimal
+    description: Id of the code list for the status. Join it together with STATUS_VAL to SYSTEM_CODES_VIEW.
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: Code value of the status of the channel customer. Its text comes from SYSTEM_CODES_VIEW,
+      joined with STATUS_CODE.
+    ai_context:
+      synonyms:
+      - status
+      - channel customer status
+  description: 'Use this view for the customers that are registered for the channels: the channel customer
+    id, the party it stands for, its category, status and the date it was created. One row for each channel
+    customer id. For the accounts of a channel customer use UMS_BCC_ACCOUNT_MASTER_VIEW. For the users
+    and their login state on a channel use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - channel customer
+    - channel registration
+    - customers on online banking
+    - channel customer master
 - name: UMS_USER_DETAILS_VIEW
   source: edl.ums_user_details_view
   primary_key:
@@ -1191,24 +2234,41 @@ datasets:
     label: User Name
     description: User Name
     datatype: String
+    ai_context:
+      synonyms:
+      - user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MAKER_LEVEL
     expression:
       sql: MAKER_LEVEL
     label: Maker Level
     description: Maker Level
     datatype: String
+    ai_context:
+      synonyms:
+      - maker level
   - name: CHECKER_LEVEL
     expression:
       sql: CHECKER_LEVEL
     label: Checker Level
     description: Checker Level
     datatype: String
+    ai_context:
+      synonyms:
+      - checker level
+      - approver level
   - name: USER_CATEGORY_VAL
     expression:
       sql: USER_CATEGORY_VAL
     label: User Category val
     description: User category as Customer Admin, Customer User
     datatype: Integer
+    ai_context:
+      synonyms:
+      - user category
+      - user type
   - name: USER_CATEGORY_CODE
     expression:
       sql: USER_CATEGORY_CODE
@@ -1221,30 +2281,53 @@ datasets:
     label: Login ID
     description: Login ID
     datatype: String
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_ID
     expression:
       sql: USER_ID
     label: User ID
     description: User ID
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - user number
   - name: FIRST_NAME
     expression:
       sql: FIRST_NAME
     label: First Name
     description: First Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MIDDLE_NAME
     expression:
       sql: MIDDLE_NAME
     label: Middle Name
     description: Middle Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: LAST_NAME
     expression:
       sql: LAST_NAME
     label: Last Name
     description: Last Name
     datatype: String
+    ai_context:
+      synonyms:
+      - surname
+      - family name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GENDER
     expression:
       sql: GENDER
@@ -1257,6 +2340,12 @@ datasets:
     label: Date of Birth
     description: Date of Birth
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - birth date
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NATIONAL_ID_TYPE
     expression:
       sql: NATIONAL_ID_TYPE
@@ -1269,84 +2358,147 @@ datasets:
     label: National ID
     description: National ID
     datatype: String
+    ai_context:
+      synonyms:
+      - national id number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMPLOYEE_NUMBER
     expression:
       sql: EMPLOYEE_NUMBER
     label: Employee Number
     description: Employee Number
     datatype: String
+    ai_context:
+      synonyms:
+      - staff number
+      - employee id
   - name: ADDRESS_LINE1
     expression:
       sql: ADDRESS_LINE1
     label: Address Line1
     description: Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE2
     expression:
       sql: ADDRESS_LINE2
     label: Address Line2
     description: Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE3
     expression:
       sql: ADDRESS_LINE3
     label: Address Line3
     description: Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ADDRESS_LINE4
     expression:
       sql: ADDRESS_LINE4
     label: Address Line4
     description: Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COUNTRY
     expression:
       sql: COUNTRY
     label: Country
     description: Country
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CITY
     expression:
       sql: CITY
     label: City
     description: City
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ZIP_CODE
     expression:
       sql: ZIP_CODE
     label: ZIP Code
     description: ZIP Code
     datatype: String
+    ai_context:
+      synonyms:
+      - postal code
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PHONE_NUMBER_OFFICE
     expression:
       sql: PHONE_NUMBER_OFFICE
     label: Phone Number (Office )
     description: Phone Number (Office )
     datatype: String
+    ai_context:
+      synonyms:
+      - office phone
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MOBILE_NUMBER_WORK
     expression:
       sql: MOBILE_NUMBER_WORK
     label: Mobile Number (Work)
     description: Mobile Number (Work)
     datatype: String
+    ai_context:
+      synonyms:
+      - work mobile
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MOBILE_NUMBER_PRIVATE
     expression:
       sql: MOBILE_NUMBER_PRIVATE
     label: Mobile Number (Private)
     description: Mobile Number (Private)
     datatype: String
+    ai_context:
+      synonyms:
+      - private mobile
+      - personal mobile
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: EMAIL_ID
     expression:
       sql: EMAIL_ID
     label: Email ID
     description: Email ID
     datatype: String
+    ai_context:
+      synonyms:
+      - e-mail
+      - email address
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: E_MAIL_ALERT_REQUIRED
     expression:
       sql: E_MAIL_ALERT_REQUIRED
@@ -1359,18 +2511,28 @@ datasets:
     label: Special Privilages User
     description: Yes Or NO
     datatype: String
+    ai_context:
+      synonyms:
+      - special privileges
+      - privileged user
   - name: ACCESS_TO_INTERNAL_EMPLOYEE_ACCOUNTS
     expression:
       sql: ACCESS_TO_INTERNAL_EMPLOYEE_ACCOUNTS
     label: Access to Internal Employee Accounts
     description: Yes Or NO
     datatype: String
+    ai_context:
+      synonyms:
+      - staff account access
   - name: ACCES_FOR_NOSTRO_ACCOUNTS
     expression:
       sql: ACCES_FOR_NOSTRO_ACCOUNTS
     label: Acces for NOSTRO accounts
     description: Yes Or NO
     datatype: String
+    ai_context:
+      synonyms:
+      - nostro access
   - name: ACCESS_FOR_SENSITIVE_DATA
     expression:
       sql: ACCESS_FOR_SENSITIVE_DATA
@@ -1388,11 +2550,21 @@ datasets:
       sql: UNIT_CODE
     label: Unit code
     datatype: String
+    description: Code of the unit the user belongs to. UNIT_NAME gives its name. A unit is most likely
+      a branch or an office of the bank.
+    ai_context:
+      synonyms:
+      - unit
   - name: USER_DEPARTMENT
     expression:
       sql: USER_DEPARTMENT
     label: user department
     datatype: String
+    description: Department of the user. It is a text; it may be a department code or a name, the input
+      does not say.
+    ai_context:
+      synonyms:
+      - department
   - name: JOB_PROFILE_NAME
     expression:
       sql: JOB_PROFILE_NAME
@@ -1404,6 +2576,10 @@ datasets:
       sql: UNIT_NAME
     label: Unit Name
     datatype: String
+    description: Name of the unit that goes with UNIT_CODE.
+    ai_context:
+      synonyms:
+      - unit
   - name: JOB_PROFILE_ID
     expression:
       sql: JOB_PROFILE_ID
@@ -1415,19 +2591,50 @@ datasets:
       sql: ASSIGNED_BRANCH_NO
     label: assigned branch no
     datatype: String
+    description: Number of the branch the user is assigned to. The branch is in BRANCH_MASTER_VIEW.
+    ai_context:
+      synonyms:
+      - branch number
+      - user branch
   - name: ASSIGNED_BRANCH_NAME
     expression:
       sql: ASSIGNED_BRANCH_NAME
     label: assigned branch name
     datatype: String
+    description: Name of the branch that goes with ASSIGNED_BRANCH_NO.
+    ai_context:
+      synonyms:
+      - branch name
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     datatype: String
+    description: The user who created this user. It is a text, so it may be a login name and not a user
+      number.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CREATED_DATE
     expression:
       sql: CREATED_DATE
     datatype: DateTime
+    description: Date and time when the user was created.
+    ai_context:
+      synonyms:
+      - user creation date
+      - created on
+  description: 'Use this view for the master record of a user of the system: login, name, category, personal
+    and contact data, job profile, unit, assigned branch, maker and checker level and the special access
+    flags. One row for each user id. For the roles of a user use UMS_CUST_ROLES_DETAILS_VIEW, and for
+    lock state and last login use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW. It is not for bank customers;
+    for those use PARTY_VIEW.'
+  ai_context:
+    synonyms:
+    - user details
+    - user master
+    - user profile
+    - system users
+    - user list
 - name: UMS_USER_DEVICE_DETAILS_VIEW
   source: edl.ums_user_device_details_view
   primary_key:
@@ -1439,34 +2646,60 @@ datasets:
     label: Login ID
     description: Login ID
     datatype: String
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_ID
     expression:
       sql: USER_ID
     label: User id
     description: User id
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - user
   - name: DEVICE_USER_REL_ID
     expression:
       sql: DEVICE_USER_REL_ID
     label: Device user relationship id
     datatype: Integer
+    description: Id of the link between a device and a user, that is of one registration of a device by
+      a user.
+    ai_context:
+      synonyms:
+      - device registration id
   - name: APPLICATION_ID
     expression:
       sql: APPLICATION_ID
     label: application id
     datatype: Integer
+    description: Id of the application (app) that the device is registered for (from the name only).
+    ai_context:
+      synonyms:
+      - app id
   - name: DEVICE_ID
     expression:
       sql: DEVICE_ID
     label: Device Id
     description: Device Id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - device
   - name: UNIQUE_DEVICE_ID
     expression:
       sql: UNIQUE_DEVICE_ID
     label: unique device id
     description: unique device id
     datatype: String
+    ai_context:
+      synonyms:
+      - device serial
+      - hardware id
   - name: UNIQUE_ID_TYPE
     expression:
       sql: UNIQUE_ID_TYPE
@@ -1478,18 +2711,26 @@ datasets:
       sql: DEVICE_NAME
     label: Device name
     datatype: String
+    description: Name of the device, as the device reports it (from the name only).
   - name: NICK_NAME
     expression:
       sql: NICK_NAME
     label: Nick Name
     description: Nick Name
     datatype: String
+    ai_context:
+      synonyms:
+      - device nick name
   - name: DEVICE_MAKE
     expression:
       sql: DEVICE_MAKE
     label: Device Make
     description: Device Make
     datatype: String
+    ai_context:
+      synonyms:
+      - device brand
+      - manufacturer
   - name: DEVICE_MODEL
     expression:
       sql: DEVICE_MODEL
@@ -1502,12 +2743,18 @@ datasets:
     label: Last Accessed Time
     description: Last Accessed Time
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last used
   - name: DEVICE_STATUS_VAL
     expression:
       sql: DEVICE_STATUS_VAL
     label: Device Status
     description: Device Status
     datatype: Integer
+    ai_context:
+      synonyms:
+      - device status
   - name: DEVICE_STATUS_CODE
     expression:
       sql: DEVICE_STATUS_CODE
@@ -1520,10 +2767,25 @@ datasets:
     label: created date
     description: created date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - device registration date
   - name: ID
     expression:
       sql: ID
     datatype: Integer
+    description: A running id of the row. What it identifies, next to DEVICE_ID and DEVICE_USER_REL_ID,
+      is not known (from the name only).
+  description: 'Use this view for the devices (for example mobile phones) that a user has registered:
+    device id, name, make, model, status, when it was registered and when it was last used. The primary
+    key is the user id alone, so by the key it is one row for each user; a user with more than one device
+    may still have more rows. For the lock state and last login of the user use UMS_USER_LOGIN_SECURITY_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - user devices
+    - registered devices
+    - mobile device of a user
+    - device registration
 - name: UMS_USER_GROUP_HISTORY_VIEW
   source: edl.ums_user_group_history_view
   primary_key:
@@ -1534,46 +2796,88 @@ datasets:
       sql: USER_ID
     label: USER ID
     datatype: Decimal
+    description: Internal number of the user. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: UNIT_ID
     expression:
       sql: UNIT_ID
     label: unit id
     datatype: String
+    description: Id of the unit (most likely a branch or office) in which the user had the group.
+    ai_context:
+      synonyms:
+      - unit
+      - branch
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     label: group id
     datatype: Decimal
+    description: Id of the group (role) the user was in.
+    ai_context:
+      synonyms:
+      - role id
+      - user group
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
     label: entity id
     datatype: Decimal
+    description: Id of the entity the row belongs to. The input does not say what an entity is here; it
+      may be the bank or a legal unit of it (from the name only).
   - name: END_DATE
     expression:
       sql: END_DATE
     label: end date
     datatype: DateTime
+    description: Date and time when the user stopped being in the group.
+    ai_context:
+      synonyms:
+      - valid until
+      - removed on
   - name: UNIT_SEQ
     expression:
       sql: UNIT_SEQ
     label: unit sequence
     datatype: Decimal
+    description: Sequence number of the unit. The label says 'unit sequence'; what it counts is not explained.
   - name: SERIAL_NO
     expression:
       sql: SERIAL_NO
     label: serial no
     datatype: Decimal
+    description: Running number of the history record. It is the key of the view.
   - name: CREATED_BY
     expression:
       sql: CREATED_BY
     label: created by
     datatype: String
+    description: The user who made the entry. It is a text, so it may be a login name and not a user number.
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: START_DATE
     expression:
       sql: START_DATE
     label: start date
     datatype: DateTime
+    description: Date and time from which the user was in the group.
+    ai_context:
+      synonyms:
+      - valid from
+      - assigned on
+  description: 'Use this view for the history of the groups (roles) a user was in, by unit: which group,
+    in which unit, from which date to which date, and who made the entry. One row for each serial number,
+    that is for each history record. For the roles a user has now use UMS_CUST_ROLES_DETAILS_VIEW. For
+    moves of a user from one branch to another use UMS_USER_TRANSFER_HISTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - user group history
+    - role history of a user
+    - past roles of a user
+    - history of role assignment
 - name: UMS_USER_LEVEL_MAPPING_VIEW
   source: edl.ums_user_level_mapping_view
   primary_key:
@@ -1671,55 +2975,115 @@ datasets:
       sql: USER_ID
     label: User id
     datatype: Decimal
+    description: Internal number of the user. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: NO_OF_ATTEMPTS
     expression:
       sql: NO_OF_ATTEMPTS
     label: no of login attempts
     datatype: Integer
+    description: Number of login attempts counted for the user on this channel. It is most likely the
+      count of wrong attempts that leads to a lock.
+    ai_context:
+      synonyms:
+      - login attempts
+      - failed attempts
   - name: IS_LOCKED
     expression:
       sql: IS_LOCKED
     label: is user locked
     datatype: String
+    description: Says if the user is locked on this channel. It is a text flag; the values are not given
+      in the input.
+    ai_context:
+      synonyms:
+      - locked
+      - user locked
   - name: IS_TXN_LOCKED
     expression:
       sql: IS_TXN_LOCKED
     label: is transaction locked
     datatype: String
+    description: Says if the user is locked for transactions on this channel, which is a different lock
+      from the login lock. It is a text flag; the values are not given.
+    ai_context:
+      synonyms:
+      - transaction locked
   - name: USER_STATUS_VAL
     expression:
       sql: USER_STATUS_VAL
     label: user status
     datatype: Integer
+    description: Code value of the status of the user. Its text comes from SYSTEM_CODES_VIEW, joined with
+      USER_STATUS_CODE.
+    ai_context:
+      synonyms:
+      - user status
+      - status
   - name: USER_STATUS_CODE
     expression:
       sql: USER_STATUS_CODE
     datatype: Decimal
+    description: Id of the code list for the user status. Join it together with USER_STATUS_VAL to SYSTEM_CODES_VIEW.
   - name: LAST_LOGIN_DATE
     expression:
       sql: LAST_LOGIN_DATE
     label: last login date
     datatype: DateTime
+    description: Date and time of the last login of the user on this channel.
+    ai_context:
+      synonyms:
+      - last login
+      - last logged in
   - name: CHANNEL
     expression:
       sql: CHANNEL
     label: channel
     datatype: Integer
+    description: The channel the row is for, kept as a number. It is part of the key. How it relates to
+      CHANNEL_VAL is not stated.
+    ai_context:
+      synonyms:
+      - channel
   - name: CHANNEL_VAL
     expression:
       sql: CHANNEL_VAL
     label: channel
     datatype: Decimal
+    description: A second channel column; the label is also just 'channel'. By the pattern of the other
+      views it would be the code value of the channel, and CHANNEL then the code list, but this is not
+      stated.
   - name: ACTIVATION_DATE
     expression:
       sql: ACTIVATION_DATE
     label: activation date
     datatype: DateTime
+    description: Date and time when the user was activated on this channel.
+    ai_context:
+      synonyms:
+      - activated on
   - name: INCORRECT_ATTEMPT_DATETIME
     expression:
       sql: INCORRECT_ATTEMPT_DATETIME
     label: incorrect attemt date and time
     datatype: DateTime
+    description: Date and time of the last wrong login attempt.
+    ai_context:
+      synonyms:
+      - last failed login
+  description: 'Use this view for the login state of a user on a channel: status, if the user is locked,
+    if transactions are locked, the number of login attempts, the last wrong attempt, the last login and
+    the activation date. One row for each user and channel. For the history of status changes use UMS_USER_STATUS_HISTORY_VIEW.
+    For name and contact data of the user use UMS_USER_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - user login details
+    - locked users
+    - user status
+    - last login of a user
+    - login security
 - name: UMS_USER_STATUS_HISTORY_VIEW
   source: edl.ums_user_status_history_view
   primary_key:
@@ -1816,56 +3180,111 @@ datasets:
       sql: USER_ID
     label: User id
     datatype: Decimal
+    description: Internal number of the user who was transferred. The user is in UMS_USER_DETAILS_VIEW.
+    ai_context:
+      synonyms:
+      - user
   - name: CURRENT_UNIT_ID
     expression:
       sql: CURRENT_UNIT_ID
     label: current branch no
     datatype: Decimal
+    description: Branch number of the user's current branch. The label says 'current branch no'; it is
+      not stated if this is the branch before or after the transfer.
+    ai_context:
+      synonyms:
+      - current branch
   - name: TRANSFERRED_UNIT_ID
     expression:
       sql: TRANSFERRED_UNIT_ID
     label: transferred branch no
     datatype: Decimal
+    description: Branch number of the other branch of the transfer. The label says 'transferred branch
+      no'; it is not stated if the user came from it or went to it.
+    ai_context:
+      synonyms:
+      - transferred branch
   - name: CHANNEL_VAL
     expression:
       sql: CHANNEL_VAL
     label: channel
     datatype: Integer
+    description: Code value of the channel the transfer is for. Its text comes from SYSTEM_CODES_VIEW,
+      joined with CHANNEL_CODE.
+    ai_context:
+      synonyms:
+      - channel
   - name: CHANNEL_CODE
     expression:
       sql: CHANNEL_CODE
     label: channel
     datatype: Decimal
+    description: Id of the code list for the channel. Join it together with CHANNEL_VAL to SYSTEM_CODES_VIEW.
   - name: TRANSFER_SEQ_NO
     expression:
       sql: TRANSFER_SEQ_NO
     label: Transfer sequence no
     datatype: Decimal
+    description: Running number of the transfer. It is the key of the view.
+    ai_context:
+      synonyms:
+      - transfer number
   - name: TRANSFERRED_BY
     expression:
       sql: TRANSFERRED_BY
     label: transferred by
     datatype: Decimal
+    description: Internal number of the user who made the transfer.
+    ai_context:
+      synonyms:
+      - transferred by user
   - name: TRANSFERRED_ON
     expression:
       sql: TRANSFERRED_ON
     label: transferred on
     datatype: DateTime
+    description: Date and time when the transfer was made.
+    ai_context:
+      synonyms:
+      - transfer date
   - name: APPROVED_BY
     expression:
       sql: APPROVED_BY
     label: approved by
     datatype: Decimal
+    description: Internal number of the user who approved the transfer.
+    ai_context:
+      synonyms:
+      - approver
   - name: APPROVED_ON
     expression:
       sql: APPROVED_ON
     label: approved on
     datatype: DateTime
+    description: Date and time when the transfer was approved.
+    ai_context:
+      synonyms:
+      - approval date
   - name: COMMENTS
     expression:
       sql: COMMENTS
     label: transfer comments
     datatype: String
+    description: Free text comment given with the transfer.
+    ai_context:
+      synonyms:
+      - transfer comment
+      - remarks
+  description: 'Use this view for the transfers of a user from one branch (unit) to another: the two branches,
+    the channel, who transferred the user and when, who approved it and when, and a comment. One row for
+    each transfer sequence number. For the branch a user is assigned to now use UMS_USER_DETAILS_VIEW.
+    For the history of the groups of a user use UMS_USER_GROUP_HISTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - user transfer history
+    - branch transfer of a user
+    - staff transfer
+    - user moved to another branch
 - name: USER_MASTER_VIEW
   source: edl.user_master_view
   primary_key:
@@ -1877,73 +3296,159 @@ datasets:
       sql: LOGIN_ID
     label: Login
     datatype: String
+    description: The name the user types to log in.
+    ai_context:
+      synonyms:
+      - login
+      - username
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_NAME
     expression:
       sql: USER_NAME
     label: User Name
     datatype: String
+    description: Name of the user, that is of the person.
+    ai_context:
+      synonyms:
+      - user
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     label: Business Partner
     datatype: Integer
+    description: Party id (business partner number) of the user. It joins to PARTY_VIEW.
+    ai_context:
+      synonyms:
+      - business partner
+      - BP number
   - name: PARTY_NAME
     expression:
       sql: PARTY_NAME
     label: BP name From BP table
     datatype: String
+    description: Name of the business partner, taken from the party record.
+    ai_context:
+      synonyms:
+      - business partner name
+      - BP name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: USER_STATUS_VAL
     expression:
       sql: USER_STATUS_VAL
     label: User Status value
     datatype: Integer
+    description: Code value of the status of the user. Its text comes from SYSTEM_CODES_VIEW, joined with
+      USER_STATUS_CODE.
+    ai_context:
+      synonyms:
+      - user status
+      - status
   - name: USER_STATUS_CODE
     expression:
       sql: USER_STATUS_CODE
     label: User Status code
     datatype: Integer
+    description: Id of the code list for the user status. Join it together with USER_STATUS_VAL to SYSTEM_CODES_VIEW.
   - name: CREATION_DATE
     expression:
       sql: CREATION_DATE
     label: Creation Date
     datatype: DateTime
+    description: Date and time when the user was created.
+    ai_context:
+      synonyms:
+      - created on
   - name: USER_EFFECTIVE_DATE
     expression:
       sql: USER_EFFECTIVE_DATE
     label: User Effective Date
     datatype: DateTime
+    description: Date from which the user is valid, that is may use the system.
+    ai_context:
+      synonyms:
+      - valid from
+      - effective date
   - name: USER_VALIDITY_END_DATE
     expression:
       sql: USER_VALIDITY_END_DATE
     label: User Validity End Date
     datatype: DateTime
+    description: Date until which the user is valid.
+    ai_context:
+      synonyms:
+      - valid until
+      - expiry date
   - name: EMPLOYEE_REF
     expression:
       sql: EMPLOYEE_REF
     label: Employee Ref.
     datatype: Integer
+    description: Reference number of the employee behind the user. With PARTY_ID it is the key of the
+      view.
+    ai_context:
+      synonyms:
+      - employee number
+      - staff number
   - name: DEPARTMENT
     expression:
       sql: DEPARTMENT
     label: Department
     datatype: String
+    description: Department of the user. It is a text; it may be a code or a name, the input does not
+      say.
+    ai_context:
+      synonyms:
+      - department
   - name: LAST_LOGIN_DATE
     expression:
       sql: LAST_LOGIN_DATE
     label: Last Login Date
     datatype: Integer
+    description: Date of the last login of the user. It is kept as a whole number and not as a date; the
+      number format is not given in the input.
+    ai_context:
+      synonyms:
+      - last login
   - name: LAST_LOGIN_TIME
     expression:
       sql: LAST_LOGIN_TIME
     datatype: Integer
+    description: Time of the last login of the user, kept as a whole number. The number format is not
+      given in the input (from the name only).
   - name: CONNECT_STATUS_CODE
     expression:
       sql: CONNECT_STATUS_CODE
     datatype: Integer
+    description: Id of the code list for the connect status. Join it together with CONNECT_STATUS_VAL
+      to SYSTEM_CODES_VIEW.
   - name: CONNECT_STATUS_VAL
     expression:
       sql: CONNECT_STATUS_VAL
     datatype: Integer
+    description: Code value of the connect status of the user, most likely if the user is logged in now.
+      Its text comes from SYSTEM_CODES_VIEW, joined with CONNECT_STATUS_CODE.
+    ai_context:
+      synonyms:
+      - connect status
+      - connection status
+  description: 'Use this view for users that are tied to a business partner (party) and an employee reference:
+    login, user name, party, department, user status, the dates the user is valid, the last login and
+    the connect status. One row for each party and employee reference. For the personal data, job profile
+    and branch of a user use UMS_USER_DETAILS_VIEW, and for the party behind the user use PARTY_VIEW.'
+  ai_context:
+    synonyms:
+    - user master
+    - employee users
+    - staff users
+    - user and business partner
+    - user validity
 description: Users, roles and entitlements
 relationships:
 - name: user_master_view__party_view

@@ -1132,6 +1132,11 @@ datasets:
     label: Deposit account
     description: Deposit account
     datatype: String
+    ai_context:
+      synonyms:
+      - deposit account number
+      - deposit number
+      - FD number
   - name: OLD_ACNT_NO
     expression:
       sql: OLD_ACNT_NO
@@ -1186,6 +1191,10 @@ datasets:
     label: deposit term period
     description: deposit term period
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tenor
+      - deposit term
   - name: DEPOSIT_TERM_PERIOD_1
     expression:
       sql: DEPOSIT_TERM_PERIOD_1
@@ -1222,6 +1231,9 @@ datasets:
     label: Deposit Maturity Date as per Opening Terms
     description: Deposit Maturity Date as per Opening Terms
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - maturity date
   - name: BSPL_CODE_REF
     expression:
       sql: BSPL_CODE_REF
@@ -1252,18 +1264,30 @@ datasets:
     label: Deposit Opened Date
     description: Date of Deposit Opening
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - opening date
+      - booking date
   - name: DEPOSIT_PRE_CLOSED_DATE
     expression:
       sql: DEPOSIT_PRE_CLOSED_DATE
     label: Deposit Pre closed date
     description: Date of Pre-closure (applicable only for Pre-closed Deposits)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - premature closure date
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     label: Party id of the primary owner of the deposit
     description: Primary Owner of the Deposit
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
+      - deposit owner
   - name: DEPOSIT_STATUS_CODE
     expression:
       sql: DEPOSIT_STATUS_CODE
@@ -1276,6 +1300,9 @@ datasets:
     label: Deposit Status code val
     description: Deposit Status code val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - deposit status
   - name: DEPOSIT_OWNER_SHIP_TYPE
     expression:
       sql: DEPOSIT_OWNER_SHIP_TYPE
@@ -1408,12 +1435,19 @@ datasets:
     label: Maturity instruction
     description: Matuity_instruction_type like Close or Renew
     datatype: String
+    ai_context:
+      synonyms:
+      - renew or close at maturity
   - name: PROJECTED_MATURITY_VALUE
     expression:
       sql: PROJECTED_MATURITY_VALUE
     label: Projected Maturity Amount
     description: Projected Maturity Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - maturity amount
+      - maturity value
   - name: PRE_CLOSURE_APPLICABLE
     expression:
       sql: PRE_CLOSURE_APPLICABLE
@@ -1432,6 +1466,10 @@ datasets:
     label: Lien Marked on Deposit
     description: Lien Marked on Deposit
     datatype: String
+    ai_context:
+      synonyms:
+      - lien
+      - under lien
   - name: TRAN_DATE_OF_OPENING
     expression:
       sql: TRAN_DATE_OF_OPENING
@@ -1594,6 +1632,10 @@ datasets:
     label: Deal Amount
     description: Account Number
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - deposit amount
+      - principal amount
   - name: RLD_FROM_DEAL_ID
     expression:
       sql: RLD_FROM_DEAL_ID
@@ -1711,18 +1753,41 @@ datasets:
   - name: NEW_CERTIFICATE_NUMBER
     expression:
       sql: NEW_CERTIFICATE_NUMBER
+    description: Number of the new deposit certificate, most likely the one issued when the certificate
+      was printed again. (from the name only)
   - name: NEW_DATE_OF_PRINTING
     expression:
       sql: NEW_DATE_OF_PRINTING
+    description: Date on which the new deposit certificate was printed. (from the name only)
   - name: CERTIFICATE_NUMBER
     expression:
       sql: CERTIFICATE_NUMBER
+    description: Number of the deposit certificate given to the customer. (from the name only)
+    ai_context:
+      synonyms:
+      - deposit certificate number
+      - FD receipt number
   - name: DATE_OF_PRINTING
     expression:
       sql: DATE_OF_PRINTING
+    description: Date on which the deposit certificate was printed. (from the name only)
   - name: DUPLICATE_PRINT
     expression:
       sql: DUPLICATE_PRINT
+    description: Flag that most likely says if a duplicate of the certificate was printed. (from the name
+      only)
+  description: 'Use this view for the main record of a term deposit: deposit account number, owner, product,
+    type, currency, term, opening, value and maturity dates, status, deal amount, maturity and renewal
+    instructions, tax flags and the deposit certificate. One row for each deposit (DEPOSIT_POS_ID with
+    DEPOSIT_POS_TYPE_VAL). For balances and interest paid use DEPOSIT_BALANCES_VIEW, for events on the
+    deposit use DEPOSIT_ACTIVITY_VIEW, and for the interest rate use DEP_INTEREST_CONDITIONS_VIEW.'
+  ai_context:
+    synonyms:
+    - term deposit
+    - fixed deposit
+    - time deposit
+    - deposit account
+    - recurring deposit
 - name: DEPOST_DEAL_CASA_LINK_VIEW
   source: edl.depost_deal_casa_link_view
   primary_key:
@@ -1733,66 +1798,111 @@ datasets:
     expression:
       sql: PARTY_ID
     datatype: Integer
+    description: Customer number of the owner of the deposit. (from the name only)
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: DEPOSIT_REF
     expression:
       sql: DEPOSIT_REF
     datatype: String
+    description: Deposit account number. It has the same name as the deposit account column of DEPOSIT_VIEW.
+    ai_context:
+      synonyms:
+      - deposit account number
+      - deposit number
   - name: DEAL_ID
     expression:
       sql: DEAL_ID
     datatype: Integer
+    description: Internal number of the deposit deal. With DEAL_POS_TYPE it is the key of this view.
   - name: DEAL_POS_TYPE
     expression:
       sql: DEAL_POS_TYPE
     datatype: Integer
+    description: Internal position type of the deposit deal. Used with DEAL_ID.
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
     datatype: Integer
+    description: Internal position number of the linked account. Used with ACNT_POS_TYPE. (from the name
+      only)
   - name: ACNT_POS_TYPE
     expression:
       sql: ACNT_POS_TYPE
     datatype: Integer
+    description: Internal position type of the linked account. Used with ACNT_POS_ID. (from the name only)
   - name: LINKED_CASA_ACCOUNT_NUMBER
     expression:
       sql: LINKED_CASA_ACCOUNT_NUMBER
     datatype: String
+    description: Account number of the current or savings account that is linked to the deposit.
+    ai_context:
+      synonyms:
+      - linked account
+      - linked savings account
+      - CASA account number
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: Code value of the status. Join it with STATUS_CODE to SYSTEM_CODES_VIEW for the text.
+      It is not stated if this is the status of the deposit or of the link.
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Decimal
+    description: Id of the code list for STATUS_VAL. It is used only for the join to SYSTEM_CODES_VIEW.
   - name: EVENT_DATE
     expression:
       sql: EVENT_DATE
     datatype: DateTime
+    description: Date of the event that the row records. (from the name only)
   - name: START_DATE
     expression:
       sql: START_DATE
     datatype: DateTime
+    description: Start date, most likely of the deposit deal. (from the name only)
   - name: EXTERNAL_NUMBER
     expression:
       sql: EXTERNAL_NUMBER
     datatype: Integer
+    description: A number used outside the system for the deal or the event. What it refers to is not
+      known. (from the name only)
   - name: EVENT_PUPOSE_VAL
     expression:
       sql: EVENT_PUPOSE_VAL
     datatype: Integer
+    description: Code value of the purpose of the event. EVENT_PURPOSE_CODE looks like its code list.
+      The column name has a spelling error (PUPOSE). (from the name only)
   - name: EVENT_PURPOSE_CODE
     expression:
       sql: EVENT_PURPOSE_CODE
     datatype: Decimal
+    description: Looks like the id of the code list for EVENT_PUPOSE_VAL, to be used with SYSTEM_CODES_VIEW.
+      No join is defined for it. (from the name only)
   - name: OU_ID
     expression:
       sql: OU_ID
     datatype: String
+    description: Id of the organisation unit, most likely the branch or entity that holds the deal. (from
+      the name only)
   - name: DM_LAST_UPDATED_DATE
     expression:
       sql: DM_LAST_UPDATED_DATE
     datatype: DateTime
+    description: Date the row was last updated in the data store. (from the name only)
+  description: 'Use this view to find the current or savings (CASA) account that is linked to a term deposit
+    deal: deposit number, deal, customer, linked account number, status and dates. One row for each deposit
+    deal (DEAL_ID with DEAL_POS_TYPE). For the deposit itself use DEPOSIT_VIEW, and for the linked account
+    use ACCOUNT_VIEW.'
+  ai_context:
+    synonyms:
+    - deposit linked account
+    - CASA linked to deposit
+    - deposit and savings account link
+    - linked account of term deposit
 - name: DEP_ACC_ADDRESS_VIEW
   source: edl.dep_acc_address_view
   primary_key:

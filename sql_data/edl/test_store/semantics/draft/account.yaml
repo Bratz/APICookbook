@@ -5386,6 +5386,9 @@ datasets:
     label: ACCOUNT NUMBER
     description: Account Number   (Provided to Customer based on Account Number Scheme)
     datatype: String
+    ai_context:
+      synonyms:
+      - account number
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
@@ -5422,6 +5425,10 @@ datasets:
     label: Total Interest In suspense
     description: Total Interest in Suspense
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest in suspense
+      - suspended interest
   - name: CAPITALIZED_INTEREST_IN_SUSPENSE
     expression:
       sql: CAPITALIZED_INTEREST_IN_SUSPENSE
@@ -5434,6 +5441,9 @@ datasets:
     label: accured interest in suspense
     description: Un-capitalized Interest In Suspense
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - uncapitalized interest in suspense
   - name: TOTAL_CREDIT_RECEIVED
     expression:
       sql: TOTAL_CREDIT_RECEIVED
@@ -5446,6 +5456,9 @@ datasets:
     label: Net Capitalized Interest in suspense after credit
     description: Net Capitalized Interest In Suspense after considering Credits
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net capitalized interest in suspense
   - name: CREDIT_OUTSTANDING
     expression:
       sql: CREDIT_OUTSTANDING
@@ -5470,6 +5483,17 @@ datasets:
     label: dm lastupdated date
     description: dm last updated date
     datatype: DateTime
+  description: 'Use this view for interest kept in suspense on a current or savings account: total, capitalized
+    and accrued interest in suspense, credits received after the first interest posting, and the amount
+    moved out of suspense, for a period from FROM_DATE to TO_DATE. The view has no primary key, so what
+    one row is is not known. For the balance of the account use ACCOUNT_BALANCES_VIEW, and for interest
+    calculated on an account use INTEREST_TRANSACTION_HISTORY_VIEW.'
+  ai_context:
+    synonyms:
+    - interest in suspense
+    - CASA interest suspense
+    - suspended interest
+    - interest suspense details
 description: Current and savings accounts, balances, mandates, sweeps, blocks
 relationships:
 - name: account_address_view__party_view

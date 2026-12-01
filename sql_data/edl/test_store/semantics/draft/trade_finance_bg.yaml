@@ -15,6 +15,10 @@ datasets:
     label: Guarantee Reference
     description: Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - BG reference
+      - guarantee number
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
@@ -75,6 +79,9 @@ datasets:
     label: Margin Percent
     description: Margin Percent
     datatype: Integer
+    ai_context:
+      synonyms:
+      - margin percentage
   - name: MARGIN_CURRENCY
     expression:
       sql: MARGIN_CURRENCY
@@ -87,6 +94,10 @@ datasets:
     label: Margin Amount
     description: Margin Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - cash margin
+      - margin held
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
@@ -99,6 +110,9 @@ datasets:
     label: Domestic Guarantee Amount
     description: Domestic Guarantee Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - guarantee amount in local currency
   - name: SEQUENCE_ID
     expression:
       sql: SEQUENCE_ID
@@ -127,14 +141,39 @@ datasets:
     expression:
       sql: PRODUCT_MARGIN
     datatype: Decimal
+    description: The margin set on the guarantee product for this margin line. The name does not say if
+      it is a percent or a rate spread (from the name only).
+    ai_context:
+      synonyms:
+      - product margin
   - name: CLIENT_RATE
     expression:
       sql: CLIENT_RATE
     datatype: Decimal
+    description: The exchange rate given to the customer for this margin line, as different from EXCHANGE_RATE
+      in the same row (from the name only).
+    ai_context:
+      synonyms:
+      - customer rate
   - name: DEBIT_ACCOUNT_REFERENCE
     expression:
       sql: DEBIT_ACCOUNT_REFERENCE
     datatype: String
+    description: Reference of the account that is debited for the margin amount (from the name only).
+    ai_context:
+      synonyms:
+      - margin debit account
+  description: 'Use this view for the margin lines of a bank guarantee as they stand after an amendment:
+    margin type, security type, percent, currency, amount and exchange rate. One row for each guarantee
+    transaction, amendment event leg and margin sequence, so one amendment can have many margin lines.
+    It is not for the margin taken when the guarantee was first issued (use TF_MARGIN_DETAILS_VIEW) and
+    not for the other terms that the amendment changed (use BG_AMEND_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - amended guarantee margin
+    - BG margin after amendment
+    - margin on guarantee amendment
+    - revised cash margin
 - name: BG_AMEND_DETAILS_VIEW
   source: edl.bg_amend_details_view
   primary_key:
@@ -167,6 +206,10 @@ datasets:
     label: Customer Reference
     description: Customer Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant customer number
+      - CIF number
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
@@ -209,6 +252,9 @@ datasets:
     label: Amend Guarantee status Value
     description: Amend Guarantee status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - amendment status
   - name: AMEND_GUARANTEE_STATUS_CODE
     expression:
       sql: AMEND_GUARANTEE_STATUS_CODE
@@ -221,24 +267,38 @@ datasets:
     label: Guarantee Reference
     description: Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - BG reference
+      - guarantee number
   - name: AMEND_GURANTEE_REF
     expression:
       sql: AMEND_GURANTEE_REF
     label: Amend Guarantee Reference
     description: Amend Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - amendment reference
   - name: AMEND_NUMBER
     expression:
       sql: AMEND_NUMBER
     label: Amendment Number (20E)
     description: Amendment Number (20E)
     datatype: Integer
+    ai_context:
+      synonyms:
+      - amendment number
+      - amendment sequence
   - name: BG_AMENDEMENT_DATE
     expression:
       sql: BG_AMENDEMENT_DATE
     label: Amendment date
     description: Amendment Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - amendment date
   - name: CONTRACT_ID
     expression:
       sql: CONTRACT_ID
@@ -287,12 +347,19 @@ datasets:
     label: Revised Guarantee Amount
     description: Revised Guarantee Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - new guarantee amount
+      - amended amount
   - name: REVISED_BEN_NAME
     expression:
       sql: REVISED_BEN_NAME
     label: Revised Beneficiary Name
     description: Revised Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BG_SCOPE_VAL
     expression:
       sql: BG_SCOPE_VAL
@@ -575,36 +642,54 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_ADRS1
     expression:
       sql: NEW_APLCNT_ADRS1
     label: New Address Line1
     description: Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_ADRS5
     expression:
       sql: NEW_APLCNT_ADRS5
     label: New Address Line5
     description: Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_POST_CODE
     expression:
       sql: NEW_APLCNT_POST_CODE
     label: New Postal Code
     description: New Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_CONTACT
     expression:
       sql: NEW_APLCNT_CONTACT
     label: New Phone Number
     description: New Phone Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_EMAIL_ID
     expression:
       sql: NEW_APLCNT_EMAIL_ID
     label: New Email ID
     description: New Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITHIN_BANK_VAL
     expression:
       sql: WITHIN_BANK_VAL
@@ -647,36 +732,54 @@ datasets:
     label: New Beneficiary Name
     description: New Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BNFCRY_ADRS1
     expression:
       sql: NEW_BNFCRY_ADRS1
     label: New Address Line1
     description: New Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BNFCRY_ADRS2
     expression:
       sql: NEW_BNFCRY_ADRS2
     label: New Address Line2
     description: New Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BNFCRY_ADRS3
     expression:
       sql: NEW_BNFCRY_ADRS3
     label: New Address Line3
     description: New Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BNFCRY_ADRS4
     expression:
       sql: NEW_BNFCRY_ADRS4
     label: New Address Line4
     description: New Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BNFCRY_ADRS5
     expression:
       sql: NEW_BNFCRY_ADRS5
     label: New Address Line5
     description: New Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BEN_CONSENT_FLG
     expression:
       sql: NEW_BEN_CONSENT_FLG
@@ -707,18 +810,27 @@ datasets:
     label: New Postal Code
     description: New Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_PHONE_NUMBER
     expression:
       sql: NEW_PHONE_NUMBER
     label: New Phone Number
     description: New Phone Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BENE_EMAIL_ID
     expression:
       sql: NEW_BENE_EMAIL_ID
     label: New Email ID
     description: New Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_BENF_GROUP
     expression:
       sql: NEW_BENF_GROUP
@@ -833,18 +945,27 @@ datasets:
     label: ID Number
     description: ID Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS1
     expression:
       sql: OTHR_APLCNT_ADRS1
     label: Address
     description: Address
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_NAME
     expression:
       sql: OTHR_APLCNT_NAME
     label: Name
     description: Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BG_PRPS
     expression:
       sql: BG_PRPS
@@ -1061,6 +1182,10 @@ datasets:
     label: Revised Expiry Date
     description: Revised Expiry Date (31E)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - new expiry date
+      - extended expiry
   - name: TENOR_MONTHS
     expression:
       sql: TENOR_MONTHS
@@ -1121,18 +1246,27 @@ datasets:
     label: New Address Line2
     description: Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_ADRS3
     expression:
       sql: NEW_APLCNT_ADRS3
     label: New Address Line3
     description: Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_ADRS4
     expression:
       sql: NEW_APLCNT_ADRS4
     label: New Address Line4
     description: Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: NEW_APLCNT_CITY
     expression:
       sql: NEW_APLCNT_CITY
@@ -1173,14 +1307,42 @@ datasets:
     expression:
       sql: FUTURE_DATE_BG_FLAG
     datatype: Integer
+    description: Flag that says if the guarantee starts on a future date and not on the day it is issued
+      (from the name only).
+    ai_context:
+      synonyms:
+      - future dated guarantee
   - name: BG_EFFECTIVE_DATE
     expression:
       sql: BG_EFFECTIVE_DATE
     datatype: DateTime
+    description: The date from which the guarantee is in force. It may be later than the issue date when
+      the guarantee is future dated (from the name only).
+    ai_context:
+      synonyms:
+      - effective date
+      - guarantee effective date
   - name: SETTLEMENT_IN_DIFF_CURRENCY_FLAG
     expression:
       sql: SETTLEMENT_IN_DIFF_CURRENCY_FLAG
     datatype: Integer
+    description: Flag that says if the guarantee can be settled in a currency other than the guarantee
+      currency (from the name only).
+    ai_context:
+      synonyms:
+      - cross currency settlement
+  description: 'Use this view for amendments of a bank guarantee: the amendment number and date, its status,
+    and the old and the revised value of the amount, period, expiry dates, grace periods, beneficiary,
+    banks and guarantee text. One row for each guarantee transaction and amendment event leg in an entity,
+    so a guarantee that was amended three times has three rows. It is not for the guarantee as issued
+    (use BG_DETAILS_VIEW), and not for amendments of incoming counter guarantees (use IBG_AMEND_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee amendment
+    - BG amendment
+    - amended bank guarantee
+    - guarantee extension
+    - change of guarantee terms
 - name: BG_CLAIM_DETAILS_VIEW
   source: edl.bg_claim_details_view
   primary_key:
@@ -1212,24 +1374,39 @@ datasets:
     label: Claim Reference
     description: Claim Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - claim number
+      - invocation reference
   - name: GUARANTEE_REFERENCE
     expression:
       sql: GUARANTEE_REFERENCE
     label: Guarantee Reference
     description: Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - BG reference
+      - guarantee number
   - name: APLCNT_BP_ID
     expression:
       sql: APLCNT_BP_ID
     label: Applicant Reference
     description: Applicant Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant customer number
+      - CIF number
   - name: APLCNT_NAME
     expression:
       sql: APLCNT_NAME
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GURANTEE_TYPE_VAL
     expression:
       sql: GURANTEE_TYPE_VAL
@@ -1248,12 +1425,19 @@ datasets:
     label: Claim Amount
     description: Claim Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - claimed amount
+      - invoked amount
   - name: CLAIM_STATUS_VAL
     expression:
       sql: CLAIM_STATUS_VAL
     label: claim status code val
     description: claim status code val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - claim status
   - name: CLAIM_STATUS_CODE
     expression:
       sql: CLAIM_STATUS_CODE
@@ -1278,6 +1462,10 @@ datasets:
     label: Claim Date
     description: Claim Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - invocation date
+      - date of claim
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
@@ -1326,6 +1514,9 @@ datasets:
     label: Name
     description: Approximate Expiry Date
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_TYPE_CODE
     expression:
       sql: BNFCRY_TYPE_CODE
@@ -1344,6 +1535,9 @@ datasets:
     label: Email ID
     description: Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CLIAM_RCVD_BY_VAL
     expression:
       sql: CLIAM_RCVD_BY_VAL
@@ -1440,6 +1634,9 @@ datasets:
     label: Withdrawal Date
     description: Withdrawal Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - claim withdrawn on
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -1512,6 +1709,9 @@ datasets:
     label: Domestic Claim Amount
     description: Domestic Claim Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - claim amount in local currency
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
@@ -1558,10 +1758,34 @@ datasets:
     expression:
       sql: BG_CLAIM_AMOUNT_CURRENCY
     datatype: String
+    description: Currency of the amount in BG_CLAIM_AMOUNT. It is probably the currency of the guarantee,
+      which can differ from CLAIM_CURRENCY (from the name only).
+    ai_context:
+      synonyms:
+      - claim amount currency
   - name: BG_CLAIM_AMOUNT
     expression:
       sql: BG_CLAIM_AMOUNT
     datatype: Decimal
+    description: The claim amount stated in the currency given in BG_CLAIM_AMOUNT_CURRENCY. It looks like
+      the claim counted against the guarantee, next to CLAIM_AMOUNT which is in CLAIM_CURRENCY (from the
+      name only).
+    ai_context:
+      synonyms:
+      - claim amount in guarantee currency
+  description: 'Use this view for claims made by the beneficiary on a bank guarantee (also called invocation):
+    claim reference, date, amount and currency, status, who received the claim and from whom, the claim
+    letter and a withdrawal of the claim. The primary key is the guarantee transaction in an entity, so
+    one row looks like one claim record for a guarantee transaction. It is not for the payment of the
+    claim (use BG_CLAIM_SETTLEMENT_DETAILS_VIEW), not for the invoices sent with the claim (use BG_CLAIM_INVOICE_DETAILS_VIEW)
+    and not for the guarantee itself (use BG_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee claim
+    - BG claim
+    - guarantee invocation
+    - claim lodged on guarantee
+    - invoked guarantee
 - name: BG_CLAIM_INVOICE_DETAILS_VIEW
   source: edl.bg_claim_invoice_details_view
   primary_key:
@@ -1656,12 +1880,20 @@ datasets:
     label: Outsanding Gurantee Amount
     description: Outsanding Gurantee Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - guarantee balance
+      - outstanding guarantee
   - name: APLCNT_BP_ID
     expression:
       sql: APLCNT_BP_ID
     label: Applicant Reference
     description: Applicant Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant customer number
+      - CIF number
   - name: APPLICANT_PORTFOLIO
     expression:
       sql: APPLICANT_PORTFOLIO
@@ -1710,6 +1942,9 @@ datasets:
     label: Claim settlement Status val
     description: Claim settlement Status val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - settlement status
   - name: CLAIM_SETTLEMENT_STATUS_CODE
     expression:
       sql: CLAIM_SETTLEMENT_STATUS_CODE
@@ -1722,18 +1957,28 @@ datasets:
     label: Guarantee Reference
     description: Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - BG reference
+      - guarantee number
   - name: SETTLEMENT_REF_EXTRNL
     expression:
       sql: SETTLEMENT_REF_EXTRNL
     label: SettlementReference
     description: SettlementReference
     datatype: String
+    ai_context:
+      synonyms:
+      - settlement reference
   - name: SETTLEMENT_DATE
     expression:
       sql: SETTLEMENT_DATE
     label: Settlement Date
     description: Settlement Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - claim payment date
   - name: GUARANTEE_AMOUNT
     expression:
       sql: GUARANTEE_AMOUNT
@@ -1764,6 +2009,10 @@ datasets:
     label: Settlement Amount
     description: Settlement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount paid on claim
+      - claim payout
   - name: PAY_INTEREST_AMOUNT
     expression:
       sql: PAY_INTEREST_AMOUNT
@@ -1776,12 +2025,18 @@ datasets:
     label: Net Settlement Amount
     description: Net Settlement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net amount paid
   - name: DOMESTIC_SETTLEMENT_AMOUNT
     expression:
       sql: DOMESTIC_SETTLEMENT_AMOUNT
     label: Domestic Settlement Amount
     description: Domestic Settlement Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - settlement amount in local currency
   - name: START_DATE
     expression:
       sql: START_DATE
@@ -1866,12 +2121,18 @@ datasets:
     label: Applicant Name
     description: Applicant Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_NAME
     expression:
       sql: BNFCRY_NAME
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMIT_TRANSACTION_ID
     expression:
       sql: REMIT_TRANSACTION_ID
@@ -2046,6 +2307,9 @@ datasets:
     label: Banker cheque Amount
     description: Banker cheque Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - banker's cheque amount
   - name: ENTITY_ID
     expression:
       sql: ENTITY_ID
@@ -2062,10 +2326,32 @@ datasets:
     expression:
       sql: BG_CLAIM_AMOUNT_CURRENCY
     datatype: String
+    description: Currency of the amount in BG_CLAIM_AMOUNT. It is probably the currency of the guarantee,
+      which can differ from the settlement currency (from the name only).
+    ai_context:
+      synonyms:
+      - claim amount currency
   - name: BG_CLAIM_AMOUNT
     expression:
       sql: BG_CLAIM_AMOUNT
     datatype: Decimal
+    description: The amount of the claim that this settlement pays, stated in the currency given in BG_CLAIM_AMOUNT_CURRENCY
+      (from the name only).
+    ai_context:
+      synonyms:
+      - claim amount in guarantee currency
+  description: 'Use this view for the payment of a claim on a bank guarantee: settlement date, status,
+    settlement, interest and net amounts, exchange rate, charges, mode of payment, the accounts used and
+    the bank of the beneficiary. One row for each settlement position in an entity, so a guarantee that
+    is paid in parts has one row for each payment. It is not for the claim as it was lodged (use BG_CLAIM_DETAILS_VIEW)
+    and not for the guarantee itself (use BG_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - claim settlement
+    - guarantee claim payment
+    - BG settlement
+    - payout on invoked guarantee
+    - guarantee honoured
 - name: BG_DETAILS_VIEW
   source: edl.bg_details_view
   primary_key:
@@ -2109,24 +2395,44 @@ datasets:
     label: CUSTOMER PARTY ID
     description: Customer Number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - applicant customer number
+      - CIF number
   - name: APLCNT_NAME
     expression:
       sql: APLCNT_NAME
     label: Customer Name
     description: Name of the Customer
     datatype: String
+    ai_context:
+      synonyms:
+      - applicant
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: GUARANTEE_REFERENCE
     expression:
       sql: GUARANTEE_REFERENCE
     label: Guarantee Reference(20)
     description: BG reference ID
     datatype: String
+    ai_context:
+      synonyms:
+      - BG reference
+      - guarantee number
+      - BG number
   - name: GURANTEE_TYPE_VAL
     expression:
       sql: GURANTEE_TYPE_VAL
     label: Guarantee Type Val
     description: Guarantee Type Val
     datatype: Integer
+    ai_context:
+      synonyms:
+      - guarantee type
+      - kind of guarantee
   - name: GURANTEE_TYPE_CODE
     expression:
       sql: GURANTEE_TYPE_CODE
@@ -2139,24 +2445,41 @@ datasets:
     label: Beneficiary Name
     description: Name of Beneficiary
     datatype: String
+    ai_context:
+      synonyms:
+      - beneficiary
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_REF
     expression:
       sql: BNFCRY_REF
     label: Beneficiary reference
     description: Beneficiary reference - Customer reference (of Beneficiary) if within Bank
     datatype: Integer
+    ai_context:
+      synonyms:
+      - beneficiary customer number
   - name: GUARANTEE_AMOUNT
     expression:
       sql: GUARANTEE_AMOUNT
     label: Guarantee Amount
     description: Amount of BG
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - BG amount
+      - guarantee value
   - name: BG_START_DATE
     expression:
       sql: BG_START_DATE
     label: Start Date
     description: Start date of the bak guarantee
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - issue date
+      - guarantee start date
   - name: APPROXIMATE_EXPIRY_DATE
     expression:
       sql: APPROXIMATE_EXPIRY_DATE
@@ -2169,6 +2492,10 @@ datasets:
     label: bg status
     description: Status of BG
     datatype: Integer
+    ai_context:
+      synonyms:
+      - BG status
+      - guarantee status
   - name: GUARANTEE_STATUS_CODE
     expression:
       sql: GUARANTEE_STATUS_CODE
@@ -2205,12 +2532,19 @@ datasets:
     label: Limit Amount
     description: Limit Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - limit amount
   - name: UTLSD_AMT
     expression:
       sql: UTLSD_AMT
     label: Utilized Amount
     description: Utitlized Limit Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - utilised limit
+      - limit used
   - name: GURANTEE_SCOPE_VAL
     expression:
       sql: GURANTEE_SCOPE_VAL
@@ -2253,6 +2587,9 @@ datasets:
     label: Claim Expiry Date
     description: Claim Expiry Date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - last date to claim
   - name: CLAIM_GRACE_PRD_VAL
     expression:
       sql: CLAIM_GRACE_PRD_VAL
@@ -2349,6 +2686,9 @@ datasets:
     label: Domestic Guarantee Amount
     description: Domestic Guarantee Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - guarantee amount in local currency
   - name: EXCH_RT
     expression:
       sql: EXCH_RT
@@ -2397,18 +2737,27 @@ datasets:
     label: Applicant Address Line3
     description: Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_ADRS4
     expression:
       sql: APLCNT_ADRS4
     label: Applicant Address Line4
     description: Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_ADRS5
     expression:
       sql: APLCNT_ADRS5
     label: Applicant Address Line5
     description: Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_CITY
     expression:
       sql: APLCNT_CITY
@@ -2433,18 +2782,27 @@ datasets:
     label: Postal Code
     description: Postal Code
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_CONTACT
     expression:
       sql: APLCNT_CONTACT
     label: Phone Number
     description: Phone Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_EMAIL_ID
     expression:
       sql: APLCNT_EMAIL_ID
     label: Email ID
     description: Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WTHN_BANK
     expression:
       sql: WTHN_BANK
@@ -2457,30 +2815,45 @@ datasets:
     label: Beneficiary Address Line1
     description: Beneficiary Address Line 1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_ADRS2
     expression:
       sql: BNFCRY_ADRS2
     label: Beneficiary Address Line2
     description: Beneficiary Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_ADRS3
     expression:
       sql: BNFCRY_ADRS3
     label: Beneficiary Address Line3
     description: Beneficiary Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_ADRS4
     expression:
       sql: BNFCRY_ADRS4
     label: Beneficiary Address Line4
     description: Beneficiary Address Line4
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_ADRS5
     expression:
       sql: BNFCRY_ADRS5
     label: Beneficiary Address Line5
     description: Beneficiary Address Line5
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_CITY
     expression:
       sql: BNFCRY_CITY
@@ -2505,18 +2878,27 @@ datasets:
     label: Beneficiary Postal Code
     description: Beneficiary Postal Code
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_PHONE_NUMBER
     expression:
       sql: BNFCRY_PHONE_NUMBER
     label: Beneficiary Phone Number
     description: Beneficiary Phone Number
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_EMAIL_ID
     expression:
       sql: BNFCRY_EMAIL_ID
     label: Beneficiary Email ID
     description: Beneficiary Email ID
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BNFCRY_TYPE_VAL
     expression:
       sql: BNFCRY_TYPE_VAL
@@ -2677,30 +3059,45 @@ datasets:
     description: Other Applicant ID Number - Other Customer ( Applicant) Identifier Value i.e.Identification
       number of the Identification document given by another applicant
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_NAME
     expression:
       sql: OTHR_APLCNT_NAME
     label: Other Applicant Name
     description: Other Applicant Name
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS_LINE1
     expression:
       sql: OTHR_APLCNT_ADRS_LINE1
     label: Other Applicant Address Line1
     description: Other Applicant Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS_LINE2
     expression:
       sql: OTHR_APLCNT_ADRS_LINE2
     label: Other Applicant Address Line2
     description: Other Applicant Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_ADRS_LINE3
     expression:
       sql: OTHR_APLCNT_ADRS_LINE3
     label: Other Applicant Address Line3
     description: Other Applicant Address Line3
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: OTHR_APLCNT_MINI_KYC_REF
     expression:
       sql: OTHR_APLCNT_MINI_KYC_REF
@@ -2767,18 +3164,28 @@ datasets:
     label: Total Commision
     description: Total Commision
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - total commission
+      - guarantee commission
   - name: COMM_REC
     expression:
       sql: COMM_REC
     label: Commission Recovered
     description: Commission Recovered
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - commission received
   - name: COMM_REC_PEND
     expression:
       sql: COMM_REC_PEND
     label: Commission Recovery Pending
     description: Commission Recovery Pending
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - commission pending
   - name: BUSINESS_AREA
     expression:
       sql: BUSINESS_AREA
@@ -2845,6 +3252,9 @@ datasets:
     label: Dm user id
     description: Dm user id
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TRANSACTION_DATE
     expression:
       sql: TRANSACTION_DATE
@@ -2923,6 +3333,10 @@ datasets:
     label: Outstanding BG Amount
     description: Outstanding BG Amount
     datatype: String
+    ai_context:
+      synonyms:
+      - outstanding guarantee
+      - guarantee balance
   - name: ORIGINAL_BG_AMOUNT
     expression:
       sql: ORIGINAL_BG_AMOUNT
@@ -2971,6 +3385,10 @@ datasets:
     label: Expiry Date
     description: Expiry Date of BG
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - guarantee expiry
+      - BG maturity date
   - name: BG_TYPE_VAL
     expression:
       sql: BG_TYPE_VAL
@@ -2981,12 +3399,21 @@ datasets:
     expression:
       sql: BG_TYPE_CODE
     datatype: Integer
+    description: Number code of the guarantee type. Its text, for example domestic or foreign, is in BG_TYPE_VAL
+      (from the name only).
+    ai_context:
+      synonyms:
+      - guarantee type code
   - name: TENOR_MONTHS
     expression:
       sql: TENOR_MONTHS
     label: Tenor Months
     description: Tenor Months
     datatype: Integer
+    ai_context:
+      synonyms:
+      - tenor
+      - guarantee period in months
   - name: MIRRORING_TXN
     expression:
       sql: MIRRORING_TXN
@@ -3053,6 +3480,9 @@ datasets:
     label: IBG reference Internal
     description: Incoming Counter Guarantee Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - counter guarantee reference
   - name: APPLICANT_CITY
     expression:
       sql: APPLICANT_CITY
@@ -3071,12 +3501,18 @@ datasets:
     label: Applicant Address Line1
     description: Address Line1
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: APLCNT_ADRS2
     expression:
       sql: APLCNT_ADRS2
     label: Applicant Address Line2
     description: Address Line2
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: ACK_FLAG
     expression:
       sql: ACK_FLAG
@@ -3089,6 +3525,18 @@ datasets:
     label: Response Value
     description: Response Value
     datatype: Integer
+  description: 'Use this view for bank guarantees that the bank issued for a customer: reference, applicant,
+    beneficiary, type, amount and currency, start and expiry dates, status, limit, commission, the banks
+    involved and the closure or cancellation. One row for each guarantee transaction in an entity. It
+    is the main view of the family; the other guarantee views join to it. For amendments use BG_AMEND_DETAILS_VIEW,
+    for claims use BG_CLAIM_DETAILS_VIEW, and for incoming counter guarantees from another bank use IBG_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - bank guarantee
+    - BG
+    - guarantee issued
+    - outward guarantee
+    - letter of guarantee
 - name: BG_DOCUMENT_DETAILS_VIEW
   source: edl.bg_document_details_view
   primary_key:
@@ -3575,6 +4023,9 @@ datasets:
     label: Margin percentage
     description: Margin percentage
     datatype: Integer
+    ai_context:
+      synonyms:
+      - margin percent
   - name: TRANSACTION_ID
     expression:
       sql: TRANSACTION_ID
@@ -3593,6 +4044,9 @@ datasets:
     label: Margin Type Code value
     description: MRGN_TYPE Code Value  AddsOnPrd 1 AddsOnCcy 2 FixedMargin 3
     datatype: Integer
+    ai_context:
+      synonyms:
+      - margin type
   - name: MARGIN_TYPE_CODE
     expression:
       sql: MARGIN_TYPE_CODE
@@ -3617,12 +4071,19 @@ datasets:
     label: Margin Currency
     description: Margin Currency
     datatype: String
+    ai_context:
+      synonyms:
+      - margin currency
   - name: MARGIN_LCL_AMT
     expression:
       sql: MARGIN_LCL_AMT
     label: Domestic Margin Amount
     description: Domestic Margin Amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - margin amount in local currency
+      - cash margin
   - name: MARGIN_LCL_CRNCY
     expression:
       sql: MARGIN_LCL_CRNCY
@@ -3651,10 +4112,30 @@ datasets:
     expression:
       sql: PRODUCT_MARGIN
     datatype: Integer
+    description: The margin set on the guarantee product for this margin line. The name does not say if
+      it is a percent or a rate spread (from the name only).
+    ai_context:
+      synonyms:
+      - product margin
   - name: EXCHANGE_RATE
     expression:
       sql: EXCHANGE_RATE
     datatype: Decimal
+    description: The exchange rate between the margin currency (MARGIN_CRNCY) and the local currency (MARGIN_LCL_CRNCY)
+      for this margin line (from the name only).
+    ai_context:
+      synonyms:
+      - margin exchange rate
+  description: 'Use this view for the margin kept against a bank guarantee: margin type, margin account
+    type, percent, currency and the amount in local currency. One row for each guarantee transaction and
+    margin sequence, so a guarantee with more than one margin line has many rows. It is not for the margin
+    after an amendment (use AMENDED_BG_MARGIN_DETAILS_VIEW) and not for the guarantee itself (use BG_DETAILS_VIEW).'
+  ai_context:
+    synonyms:
+    - guarantee margin
+    - BG margin
+    - cash margin on guarantee
+    - margin details
 - name: TF_NOTES_MEMO_VIEW
   source: edl.tf_notes_memo_view
   primary_key:

@@ -351,102 +351,189 @@ datasets:
     expression:
       sql: AMT_FROM
     datatype: Decimal
+    description: Lower end of the amount band for which this rate applies. (from the name only)
   - name: AMT_TO
     expression:
       sql: AMT_TO
     datatype: Decimal
+    description: Upper end of the amount band for which this rate applies. (from the name only)
   - name: ASK_RATE
     expression:
       sql: ASK_RATE
     datatype: Decimal
+    description: Ask (selling) rate of the currency pair. (from the name only)
+    ai_context:
+      synonyms:
+      - selling rate
+      - offer rate
   - name: BID_RATE
     expression:
       sql: BID_RATE
     datatype: Decimal
+    description: Bid (buying) rate of the currency pair. (from the name only)
+    ai_context:
+      synonyms:
+      - buying rate
   - name: CNSLDTD_FLAG
     expression:
       sql: CNSLDTD_FLAG
     datatype: Integer
+    description: Flag that says whether the rate is a consolidated rate. The values are not known. (from
+      the name only)
   - name: CNTR_CRNCY_ID
     expression:
       sql: CNTR_CRNCY_ID
     datatype: String
+    description: Counter currency of the rate, that is the currency quoted against the reference currency.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - counter currency
+      - quote currency
   - name: DM_BTID
     expression:
       sql: DM_BTID
     datatype: Integer
+    description: 'Technical column of the data mart: id of the load batch. (from the name only)'
   - name: DM_BTNUMBER
     expression:
       sql: DM_BTNUMBER
     datatype: Integer
+    description: 'Technical column of the data mart: number of the load batch. (from the name only)'
   - name: DM_LSTUPDDT
     expression:
       sql: DM_LSTUPDDT
     datatype: DateTime
+    description: 'Technical column of the data mart: date and time the row was last updated. (from the
+      name only)'
+    ai_context:
+      synonyms:
+      - last updated date
   - name: DM_USERID
     expression:
       sql: DM_USERID
     datatype: Integer
+    description: 'Technical column of the data mart: id of the user who last changed the row. (from the
+      name only)'
   - name: DM_WSID
     expression:
       sql: DM_WSID
     datatype: Integer
+    description: 'Technical column of the data mart: id of the workstation from which the row was changed.
+      (from the name only)'
   - name: ENTITY_CODE
     expression:
       sql: ENTITY_CODE
     datatype: String
+    description: Code of the bank entity to which the rate belongs. (from the name only)
+    ai_context:
+      synonyms:
+      - entity
   - name: EXCHANGE_RATE_VER
     expression:
       sql: EXCHANGE_RATE_VER
     datatype: Integer
+    description: Version number of the exchange rate record. (from the name only)
   - name: MID_RATE1
     expression:
       sql: MID_RATE1
     datatype: Decimal
+    description: Mid rate of the currency pair. Why the name ends in 1 is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - mid rate
+      - middle rate
   - name: PRC_DT
     expression:
       sql: PRC_DT
     datatype: DateTime
+    description: Date of the rate. PRC may stand for price or for processing; this is not known. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - rate date
   - name: PRC_TIME
     expression:
       sql: PRC_TIME
     datatype: Integer
+    description: Time of the rate, held as a number. The format is not known. (from the name only)
   - name: RATE_PRPS_CODE
     expression:
       sql: RATE_PRPS_CODE
     datatype: Integer
+    description: Id of the code list for the purpose of the rate. Join it with RATE_PRPS_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: RATE_PRPS_VAL
     expression:
       sql: RATE_PRPS_VAL
     datatype: Integer
+    description: Code value for the purpose of the rate, that is what the rate is used for. Join it with
+      RATE_PRPS_CODE to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - rate purpose
+      - rate type
   - name: RATE_SRC_CODE
     expression:
       sql: RATE_SRC_CODE
     datatype: Integer
+    description: Id of the code list for the source of the rate. Join it with RATE_SRC_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: RATE_SRC_VAL
     expression:
       sql: RATE_SRC_VAL
     datatype: Integer
+    description: Code value for the source of the rate, that is where the rate comes from. Join it with
+      RATE_SRC_CODE to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - rate source
   - name: RATE_STAT_CODE
     expression:
       sql: RATE_STAT_CODE
     datatype: Integer
+    description: Id of the code list for the status of the rate. Join it with RATE_STAT_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: RATE_STAT_VAL
     expression:
       sql: RATE_STAT_VAL
     datatype: Integer
+    description: Code value for the status of the rate record. Join it with RATE_STAT_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - rate status
   - name: RATE_USED_FLAG
     expression:
       sql: RATE_USED_FLAG
     datatype: Integer
+    description: Flag that says whether the rate has been used. The values are not known. (from the name
+      only)
   - name: REF_CURNCY
     expression:
       sql: REF_CURNCY
     datatype: Integer
+    description: Reference currency of the rate, the currency against which the counter currency is quoted.
+      It is a number here, while the counter currency is text. (from the name only)
+    ai_context:
+      synonyms:
+      - reference currency
+      - base currency
   - name: TXN_DTL
     expression:
       sql: TXN_DTL
     datatype: String
+    description: Free text with details of the transaction or of the rate entry. (from the name only)
+  description: 'Use this view for exchange rates between two currencies: bid, ask and mid rate, with the
+    purpose, the source and the status of the rate and the date it applies to. The view has no primary
+    key, so what one row is is not known. It is not the list of currencies (use CURRENCY_DIRECTORY_VIEW).'
+  ai_context:
+    synonyms:
+    - exchange rate
+    - FX rate
+    - currency rate
+    - bid and ask rate
+    - conversion rate
 - name: INTEREST_TRANSACTION_HISTORY_VIEW
   source: edl.interest_transaction_history_view
   primary_key:
@@ -458,6 +545,9 @@ datasets:
     label: Account Number
     description: Account Number  (Provided to Customer based on Account Number Scheme)
     datatype: String
+    ai_context:
+      synonyms:
+      - account number
   - name: ACCOUNT_BBAN
     expression:
       sql: ACCOUNT_BBAN
@@ -476,6 +566,10 @@ datasets:
     label: Party id
     description: Customer CIF number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - CIF number
+      - customer number
   - name: ACNT_POS_TYP_VAL
     expression:
       sql: ACNT_POS_TYP_VAL
@@ -518,6 +612,9 @@ datasets:
     label: Period Start Date
     description: Interest period start date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - period start date
   - name: PERIOD_END_DATE
     expression:
       sql: PERIOD_END_DATE
@@ -572,30 +669,47 @@ datasets:
     label: Date of Application
     description: Interest application date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - interest application date
   - name: INTEREST_RATE_USED_FOR_CALCULATION
     expression:
       sql: INTEREST_RATE_USED_FOR_CALCULATION
     label: Interest Rate Used for Calculation
     description: Interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest rate
   - name: WITH_HOLIDING_TAX_RATE
     expression:
       sql: WITH_HOLIDING_TAX_RATE
     label: With Holiding Tax Rate
     description: Rate at which with holding tax is applied
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - withholding tax rate
+      - WHT rate
   - name: INTEREST_CALCULATED_AMOUNT
     expression:
       sql: INTEREST_CALCULATED_AMOUNT
     label: Interest Calculated Amount
     description: Calculated amount with interest rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - interest amount
   - name: WITH_HOLIDING_TAX_CALCULATED
     expression:
       sql: WITH_HOLIDING_TAX_CALCULATED
     label: With Holiding Tax Calculated
     description: Amount calculated for with holding tax rate
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - withholding tax amount
+      - WHT amount
   - name: ADDITIONA_TAX_RATE_USED
     expression:
       sql: ADDITIONA_TAX_RATE_USED
@@ -678,6 +792,19 @@ datasets:
     expression:
       sql: INTEREST_TXN_HISTORY_VER
     datatype: Integer
+    description: Version number of the interest history record. (from the name only)
+  description: 'Use this view for the interest that was calculated on an account for a period: base amount,
+    rate, number of days, interest amount, withholding tax, additional tax and penal interest, with the
+    date of application. One row is one interest calculation record, identified by INTERNAL_REFERNCE_FOR_BANK.
+    For the interest terms that are set on an account use ACCOUNT_INTEREST_CONDITION_VIEW, and for interest
+    posted on a loan use INTEREST_RECORD_VIEW.'
+  ai_context:
+    synonyms:
+    - interest history
+    - interest calculation history
+    - interest transactions
+    - interest paid or charged on account
+    - withholding tax on interest
 - name: SUBSIDIARY_DTLS_VIEW
   source: edl.subsidiary_dtls_view
   primary_key:

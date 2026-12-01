@@ -31,6 +31,10 @@ datasets:
     label: Number of Units
     description: No of salable units like no fo Villas or No of Plots etc
     datatype: Integer
+    ai_context:
+      synonyms:
+      - saleable units
+      - number of villas or plots
   - name: CONSTRUCTION_TYPE
     expression:
       sql: CONSTRUCTION_TYPE
@@ -73,12 +77,19 @@ datasets:
     label: Land number
     description: Land No like survey no
     datatype: String
+    ai_context:
+      synonyms:
+      - survey number
   - name: HOUSING_READINESS
     expression:
       sql: HOUSING_READINESS
     label: Housing readiness
     description: Status of the construction of the project
     datatype: String
+    ai_context:
+      synonyms:
+      - construction status
+      - readiness of the project
   - name: CONSTRUCTION_LICENCE_ISSUE_DATE
     expression:
       sql: CONSTRUCTION_LICENCE_ISSUE_DATE
@@ -91,6 +102,12 @@ datasets:
     label: Apartment number
     description: Apartment no
     datatype: String
+    ai_context:
+      synonyms:
+      - flat number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PLAN_NUMBER
     expression:
       sql: PLAN_NUMBER
@@ -103,6 +120,12 @@ datasets:
     label: Land Mark
     description: Land Mark for postal address
     datatype: String
+    ai_context:
+      synonyms:
+      - landmark
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PROJECT_MANAGEMENT
     expression:
       sql: PROJECT_MANAGEMENT
@@ -121,12 +144,19 @@ datasets:
     label: Construction Licence Number
     description: Construction Licence Nunber
     datatype: String
+    ai_context:
+      synonyms:
+      - building licence number
+      - construction permit number
   - name: NORTH
     expression:
       sql: NORTH
     label: North
     description: Location details what is there on north of the plot
     datatype: String
+    ai_context:
+      synonyms:
+      - north boundary
   - name: NORTH_LENGTH
     expression:
       sql: NORTH_LENGTH
@@ -139,6 +169,9 @@ datasets:
     label: South
     description: what is there on the south of the plot
     datatype: String
+    ai_context:
+      synonyms:
+      - south boundary
   - name: SOUTH_LENGTH
     expression:
       sql: SOUTH_LENGTH
@@ -151,6 +184,9 @@ datasets:
     label: East
     description: what is there on the east of the plot
     datatype: String
+    ai_context:
+      synonyms:
+      - east boundary
   - name: EAST_LENGTH
     expression:
       sql: EAST_LENGTH
@@ -163,6 +199,9 @@ datasets:
     label: West
     description: what is there on the west side of the plot
     datatype: String
+    ai_context:
+      synonyms:
+      - west boundary
   - name: WEST_LENGTH
     expression:
       sql: WEST_LENGTH
@@ -175,6 +214,12 @@ datasets:
     label: GPS coordinates
     description: GPS coordinates
     datatype: String
+    ai_context:
+      synonyms:
+      - location coordinates
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: BORDER_SOUTH
     expression:
       sql: BORDER_SOUTH
@@ -185,6 +230,23 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each sequence row of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the building project and land details of a property given as collateral:
+    project, plot, land and plan numbers, construction licence, floors, units, completion date and what
+    lies on each side of the plot. One row for each collateral number and sequence id, so a collateral
+    can have more than one row. For the owner, address, costs and value of the property use CLTRL_PROPETY_DETAILS_VIEW.
+    For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - property additional details
+    - project details of collateral
+    - land and construction details
+    - plot boundaries
 - name: CLTRL_APPRAISAL_DETAILS_VIEW
   source: edl.cltrl_appraisal_details_view
   primary_key:
@@ -209,6 +271,10 @@ datasets:
     label: Date of Valuation
     description: date of valuation of the propert
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - appraisal date
+      - valuation date
   - name: NEXT_APPRAISAL_DATE
     expression:
       sql: NEXT_APPRAISAL_DATE
@@ -221,12 +287,20 @@ datasets:
     label: Appraiser Valuation
     description: Appraiser Valuation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - appraised value
+      - valuer's value
   - name: LEGAL_ADVISOR_VAL
     expression:
       sql: LEGAL_ADVISOR_VAL
     label: Legal advisor value
     description: Legal advisor value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - legal advisor
+      - lawyer
   - name: LEGAL_ADVISOR_CODE
     expression:
       sql: LEGAL_ADVISOR_CODE
@@ -257,24 +331,38 @@ datasets:
     label: Realizable value
     description: Realizable value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - realizable value
   - name: DISTRESS_VALUATION
     expression:
       sql: DISTRESS_VALUATION
     label: Distres Valuation
     description: Distres Valuation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - distress sale value
+      - forced sale value
   - name: GOVT_VALUATION
     expression:
       sql: GOVT_VALUATION
     label: Govt. Valuation
     description: Govt. Valuation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - government value
+      - guideline value
   - name: BANK_VALUATION
     expression:
       sql: BANK_VALUATION
     label: BANK VALUATION
     description: BANK VALUATION
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bank value
   - name: SAFE_LENDING_MARGIN
     expression:
       sql: SAFE_LENDING_MARGIN
@@ -287,6 +375,10 @@ datasets:
     label: appraiser name value
     description: appraiser name value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - appraiser
+      - valuer
   - name: APPRAISER_NAME_CODE
     expression:
       sql: APPRAISER_NAME_CODE
@@ -297,6 +389,23 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each appraisal of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the appraisals of a collateral: date of valuation, next appraisal date,
+    the appraiser, and the appraiser, bank, government, distress and realisable values with the safe lending
+    margin. One row for each collateral number and appraisal number, so a collateral that was appraised
+    many times has many rows. CLTRL_VALUATION_DETAILS_VIEW holds valuations too, with the valuation type
+    and the margin; see the note on which of the two to use. For the collateral itself use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - collateral appraisal
+    - appraisal details
+    - appraiser valuation
+    - collateral revaluation
 - name: CLTRL_ASSIGNMENT_PROCEEDS_VIEW
   source: edl.cltrl_assignment_proceeds_view
   primary_key:
@@ -309,6 +418,9 @@ datasets:
     label: Market Value of Total Collateral
     description: Market value of total collateral of proceeds like Rentals, TDR, Toll receivables
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - market value of proceeds
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -339,28 +451,63 @@ datasets:
     label: Assignment %
     description: percentage of proceeds assigned as collateral to the bank
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - assignment %
+      - percent assigned
   - name: ASSIGNED_VALUE
     expression:
       sql: ASSIGNED_VALUE
     label: assigned value
     description: assigned value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - assigned amount
   - name: ACCOUNT_NUMBER
     expression:
       sql: ACCOUNT_NUMBER
     datatype: String
+    description: An account number that goes with the assignment, held as text. It may be the account
+      that receives the assigned proceeds, but this is not stated (from the name only)
+    ai_context:
+      synonyms:
+      - proceeds account
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: The status of this assignment record, as a code value. It goes with STATUS_CODE; the
+      text of the status comes from SYSTEM_CODES_VIEW.
+    ai_context:
+      synonyms:
+      - assignment status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Decimal
+    description: The code list that STATUS_VAL belongs to. Use the two columns together to join SYSTEM_CODES_VIEW
+      (CODE_ID, CODE_VAL) for the text of the status.
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each version of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for collateral that is an assignment of proceeds to the bank, for example
+    rentals or toll receivables: contract date, contract expiry date, percent assigned, assigned value
+    and the market value. One row for each collateral number and version, so the same collateral can have
+    several versions. For the type, group and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - assignment of proceeds
+    - assigned receivables
+    - assignment of rentals
+    - proceeds collateral
 - name: CLTRL_BASIC_DETAILS_VIEW
   source: edl.cltrl_basic_details_view
   primary_key:
@@ -372,12 +519,20 @@ datasets:
     label: Collateral Number
     description: Collateral Number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - collateral id
+      - security number
   - name: COLLATERAL_TYPE_VAL
     expression:
       sql: COLLATERAL_TYPE_VAL
     label: collateral Type Value
     description: collateral type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - collateral type
+      - type of security
   - name: COLLATERAL_TYPE_CODE
     expression:
       sql: COLLATERAL_TYPE_CODE
@@ -390,6 +545,10 @@ datasets:
     label: Collateral Group Value
     description: Collateral Group value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - collateral group
+      - collateral category
   - name: COLLATERAL_GROUP_CODE
     expression:
       sql: COLLATERAL_GROUP_CODE
@@ -402,6 +561,9 @@ datasets:
     label: Collateral Sub Group value
     description: Collateral Sub Group value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - collateral sub group
   - name: COLLATERAL_SUB_GROUP_CODE
     expression:
       sql: COLLATERAL_SUB_GROUP_CODE
@@ -420,6 +582,10 @@ datasets:
     label: Review date
     description: the date when the collateral value is reviewed
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - next review date
+      - collateral review
   - name: SHORT_DESCRIPTION
     expression:
       sql: SHORT_DESCRIPTION
@@ -432,6 +598,10 @@ datasets:
     label: Risk country
     description: country where the security is located
     datatype: String
+    ai_context:
+      synonyms:
+      - country of the collateral
+      - country of risk
   - name: DESCRIPTION
     expression:
       sql: DESCRIPTION
@@ -444,6 +614,10 @@ datasets:
     label: priority value
     description: priority value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - charge priority
+      - ranking of charge
   - name: PRIORITY_CODE
     expression:
       sql: PRIORITY_CODE
@@ -456,6 +630,9 @@ datasets:
     label: expiry date
     description: Expiry date of the collateral
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - collateral expiry
   - name: DEFERRED_TILL_DATE
     expression:
       sql: DEFERRED_TILL_DATE
@@ -480,6 +657,9 @@ datasets:
     label: business status value
     description: business status value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - business status
   - name: BUSINESS_STATUS_CODE
     expression:
       sql: BUSINESS_STATUS_CODE
@@ -498,6 +678,9 @@ datasets:
     label: status value
     description: status value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - collateral status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
@@ -508,6 +691,25 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      One per collateral here, so this is the place to look a collateral up by its external number. (from
+      the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the main record of a collateral: collateral number, type, group and
+    sub-group, description, risk country, priority, start, review and expiry dates, and status. One row
+    for each collateral number. All other collateral views join to it on COLLATERAL_NUMBER. It has no
+    value or amount: for values use CLTRL_VALUATION_DETAILS_VIEW or the view of the asset kind, for the
+    loan accounts a collateral secures use CLTRL_ENTITY_LINKAGE_VIEW, and for the owners use CLTRL_OWNER_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - collateral
+    - collateral master
+    - security
+    - collateral basic details
+    - collateral list
 - name: CLTRL_DEED_REGISTRATION_DETAILS_VIEW
   source: edl.cltrl_deed_registration_details_view
   primary_key:
@@ -526,6 +728,9 @@ datasets:
     label: document type value
     description: document type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - deed document type
   - name: DOCUMENT_TYPE_CODE
     expression:
       sql: DOCUMENT_TYPE_CODE
@@ -538,12 +743,18 @@ datasets:
     label: registration id
     description: registration id
     datatype: String
+    ai_context:
+      synonyms:
+      - deed registration number
   - name: REGISTRATION_OFFICE
     expression:
       sql: REGISTRATION_OFFICE
     label: registration office
     description: registration office
     datatype: String
+    ai_context:
+      synonyms:
+      - land registry office
   - name: PROPERTY_SIZE
     expression:
       sql: PROPERTY_SIZE
@@ -562,6 +773,9 @@ datasets:
     label: lease agreement date
     description: lease agreement date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - lease agreement date
   - name: REGISTRATION_DATE
     expression:
       sql: REGISTRATION_DATE
@@ -574,6 +788,9 @@ datasets:
     label: agrement validity date
     description: agrement validity date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - agreement valid until
   - name: ASSET_REGISTRATION_PLACE_VAL
     expression:
       sql: ASSET_REGISTRATION_PLACE_VAL
@@ -592,12 +809,21 @@ datasets:
     label: registration value
     description: registration value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - registered value
   - name: DEED_OWNER_ID
     expression:
       sql: DEED_OWNER_ID
     label: deed owner id
     description: deed owner id
     datatype: String
+    ai_context:
+      synonyms:
+      - deed owner identification
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SEQUENCE_ID
     expression:
       sql: SEQUENCE_ID
@@ -620,6 +846,23 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each deed record of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the registration of the deed of a property given as collateral: registration
+    id, office, date and value, document type, deed owner, property size and the lease agreement dates.
+    One row for each collateral number and sequence id, so a collateral can have several deed records.
+    For the registration at a sub-registrar office use CLTRL_SUB_REGISTRAR_VIEW. For the property itself
+    use CLTRL_PROPETY_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - deed registration
+    - title deed details
+    - property registration
+    - registered deed
 - name: CLTRL_DEPOSITS_VIEW
   source: edl.cltrl_deposits_view
   primary_key:
@@ -632,6 +875,9 @@ datasets:
     label: Deposit type value
     description: Deposit type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - deposit type
   - name: TYPE_CODE
     expression:
       sql: TYPE_CODE
@@ -656,6 +902,11 @@ datasets:
     label: Term Deposit Reference
     description: term deposit account no
     datatype: String
+    ai_context:
+      synonyms:
+      - term deposit account number
+      - TD number
+      - FD number
   - name: DEAL_ID
     expression:
       sql: DEAL_ID
@@ -668,12 +919,20 @@ datasets:
     label: Maturity date
     description: maturity date of the term deposit
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - deposit maturity
   - name: HOLD_AMOUNT
     expression:
       sql: HOLD_AMOUNT
     label: Hold Amount
     description: amount for which hold is created on the deposit account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - lien amount
+      - amount held
+      - blocked amount
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -686,6 +945,9 @@ datasets:
     label: Lien
     description: kind of charge noted on the deposit
     datatype: String
+    ai_context:
+      synonyms:
+      - type of charge
   - name: BANK_VALUE
     expression:
       sql: BANK_VALUE
@@ -728,6 +990,9 @@ datasets:
     label: external internal flag value
     description: external internal flag value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - deposit with this bank or another bank
   - name: EXTERNAL_INTERNAL_FLAG_CODE
     expression:
       sql: EXTERNAL_INTERNAL_FLAG_CODE
@@ -738,6 +1003,23 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each deposit of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for term deposits given as collateral: the term deposit reference, deposit
+    type, maturity date, hold amount, margin, the kind of lien and the bank value. One row for each collateral
+    number and collateral deposit id, so one collateral can cover several deposits. For the deposit itself
+    (principal, interest, customer) use DEPOSIT_VIEW or DEPOSIT_BALANCES_VIEW. For deposits that cover
+    a limit use LIMIT_TD_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - deposit collateral
+    - lien on term deposit
+    - term deposit pledged as security
+    - cash collateral
 - name: CLTRL_ENTITY_LINKAGE_VIEW
   source: edl.cltrl_entity_linkage_view
   primary_key:
@@ -768,6 +1050,10 @@ datasets:
     label: End Date
     description: end date of the collateral linkage to the borrower account
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - link end date
+      - delink date
   - name: MORTGAGE_TYPE_VAL
     expression:
       sql: MORTGAGE_TYPE_VAL
@@ -792,6 +1078,9 @@ datasets:
     label: entity type value
     description: entity type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - linked entity type
   - name: ENTITY_TYPE_CODE
     expression:
       sql: ENTITY_TYPE_CODE
@@ -804,18 +1093,30 @@ datasets:
     label: Account Reference
     description: loan account number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - loan account number
+      - linked account
   - name: PERCENT_ALLOCATION
     expression:
       sql: PERCENT_ALLOCATION
     label: '%Allocation'
     description: percent of the collateral value assigned to the loan account
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - '% allocation'
+      - allocation percent
   - name: PRIMARY_FALG
     expression:
       sql: PRIMARY_FALG
     label: Primary Flag
     description: collateral is primary or secondary
     datatype: String
+    ai_context:
+      synonyms:
+      - primary flag
+      - primary or secondary collateral
   - name: RELATIONSHIP_TYPE_VAL
     expression:
       sql: RELATIONSHIP_TYPE_VAL
@@ -840,18 +1141,31 @@ datasets:
     label: Borrower Name
     description: Borrower name
     datatype: String
+    ai_context:
+      synonyms:
+      - borrower
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CURRENT_LINKED_VALUE
     expression:
       sql: CURRENT_LINKED_VALUE
     label: current linked value
     description: current linked value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - linked amount
+      - value linked now
   - name: INITIAL_LINKED_VALUE
     expression:
       sql: INITIAL_LINKED_VALUE
     label: initial linked value
     description: initial linked value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - original linked value
   - name: COLLATERAL_VALUE
     expression:
       sql: COLLATERAL_VALUE
@@ -874,18 +1188,49 @@ datasets:
     expression:
       sql: ACNT_POS_NUM
     datatype: Integer
+    description: A number that points to the account position the collateral is linked to. It may be the
+      internal id of the account, different from the loan account number in ACCOUNT_REFERENCE (from the
+      name only)
   - name: ACNT_POS_TYP
     expression:
       sql: ACNT_POS_TYP
     datatype: Integer
+    description: The type of the account position in ACNT_POS_NUM, held as a number. The meaning of the
+      numbers is not given (from the name only)
   - name: AVAILABLE_VALUE
     expression:
       sql: AVAILABLE_VALUE
     datatype: Decimal
+    description: The value of the collateral that is still available, probably the part not yet used by
+      links to accounts. How it is worked out is not stated (from the name only)
+    ai_context:
+      synonyms:
+      - available collateral value
+      - free collateral value
+      - unused collateral
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each link of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view to see what a collateral secures: the loan account or other entity it is
+    linked to, the percent of the collateral given to it, the linked value, the collateral value, whether
+    it is the primary collateral, and the start and end date of the link. One row for each collateral
+    number and link id, so a collateral that secures three accounts has three rows. For the collateral
+    as seen from the loan side use LINKED_COLLATERAL_DETAILS_VIEW. For the type and status of the collateral
+    use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - collateral linkage
+    - collateral to loan link
+    - collateral allocation
+    - accounts secured by a collateral
+    - collateral cover
 - name: CLTRL_GUARANTEE_VIEW
   source: edl.cltrl_guarantee_view
   primary_key:
@@ -903,6 +1248,9 @@ datasets:
     label: Lendable Value
     description: Lendable value of the guarantee
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - lendable amount
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -914,11 +1262,19 @@ datasets:
       sql: GUARANTEE_TYPE_VAL
     label: Guarant type value
     datatype: Integer
+    description: The type of the guarantee, as a code value. It goes with GUARANTEE_TYPE_CODE; the text
+      of the type comes from SYSTEM_CODES_VIEW.
+    ai_context:
+      synonyms:
+      - guarantee type
+      - kind of guarantee
   - name: GUARANTEE_TYPE_CODE
     expression:
       sql: GUARANTEE_TYPE_CODE
     label: Guarant type code
     datatype: Decimal
+    description: The code list that GUARANTEE_TYPE_VAL belongs to. Use the two columns together to join
+      SYSTEM_CODES_VIEW (CODE_ID, CODE_VAL) for the text of the guarantee type.
   - name: GUARANTEE_NUMBER
     expression:
       sql: GUARANTEE_NUMBER
@@ -931,18 +1287,29 @@ datasets:
     label: Document Issue Date
     description: gurantee document issued date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - guarantee issue date
   - name: GUARANTEE_VALID_UPTO
     expression:
       sql: GUARANTEE_VALID_UPTO
     label: Valid upto
     description: guarantee valid upto
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - guarantee expiry date
+      - valid until
   - name: GROSS_NOTIONAL_VALUE
     expression:
       sql: GROSS_NOTIONAL_VALUE
     label: Gross Notional Value
     description: Gross Notional Value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - guarantee amount
+      - notional value
   - name: GUARANTEE_MARGIN
     expression:
       sql: GUARANTEE_MARGIN
@@ -961,6 +1328,10 @@ datasets:
     label: Guarantee Issuer
     description: Guarantee issuer
     datatype: String
+    ai_context:
+      synonyms:
+      - issuer of the guarantee
+      - issuing bank
   - name: GUARANTOR_CONTRIBUTION_PERCENTAGE
     expression:
       sql: GUARANTOR_CONTRIBUTION_PERCENTAGE
@@ -979,12 +1350,22 @@ datasets:
     label: Guarantor ID
     description: Guarantor ID
     datatype: Integer
+    ai_context:
+      synonyms:
+      - guarantor customer number
   - name: GUARANTOR_NAME
     expression:
       sql: GUARANTOR_NAME
     label: Gurantor Name
     description: Gurantor Name
     datatype: String
+    ai_context:
+      synonyms:
+      - guarantor
+      - name of guarantor
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: IDENTIFICATION_TYPE_VAL
     expression:
       sql: IDENTIFICATION_TYPE_VAL
@@ -1003,6 +1384,13 @@ datasets:
     label: Identification Reference
     description: Identification Reference
     datatype: String
+    ai_context:
+      synonyms:
+      - guarantor id number
+      - identification number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CUSTOMER_TYPE_VAL
     expression:
       sql: CUSTOMER_TYPE_VAL
@@ -1033,6 +1421,9 @@ datasets:
     label: In favour of
     description: In favour of
     datatype: String
+    ai_context:
+      synonyms:
+      - beneficiary of the guarantee
   - name: LOCATION
     expression:
       sql: LOCATION
@@ -1067,6 +1458,24 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for guarantees taken as collateral: guarantee number and type, issuer, issue
+    date and validity, the guarantor with his identification, the notional, market and lendable values,
+    the margin and the bank valuation. One row for each collateral number. This is a guarantee the bank
+    RECEIVED as security, not a bank guarantee the bank issued for a customer. For the type and status
+    of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - guarantee collateral
+    - guarantee received
+    - guarantor details
+    - personal guarantee
+    - corporate guarantee
 - name: CLTRL_INSURANCE_SECURITIES_VIEW
   source: edl.cltrl_insurance_securities_view
   primary_key:
@@ -1079,6 +1488,10 @@ datasets:
     label: document type value
     description: document type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - document type
+      - policy or security
   - name: DOCUMENT_TYPE_CODE
     expression:
       sql: DOCUMENT_TYPE_CODE
@@ -1103,12 +1516,20 @@ datasets:
     label: Issuer
     description: issuer who issued the insurance policy or security document
     datatype: String
+    ai_context:
+      synonyms:
+      - insurance company
+      - issuer of the security
   - name: DOC_NUMBER
     expression:
       sql: DOC_NUMBER
     label: Doc. Number
     description: insurance policy document or governament security document number
     datatype: String
+    ai_context:
+      synonyms:
+      - policy number
+      - security document number
   - name: UNITS
     expression:
       sql: UNITS
@@ -1121,6 +1542,9 @@ datasets:
     label: Surrender Value
     description: surrender value of the insurance policy
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - policy surrender value
   - name: COLLATERAL_VALUE
     expression:
       sql: COLLATERAL_VALUE
@@ -1145,6 +1569,9 @@ datasets:
     label: premium amount
     description: premium amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - premium amount
   - name: INSURANCE_PERIOD
     expression:
       sql: INSURANCE_PERIOD
@@ -1163,12 +1590,22 @@ datasets:
     label: expiry date
     description: expiry date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - policy maturity date
+      - policy expiry
   - name: DATE_OF_BIRTH
     expression:
       sql: DATE_OF_BIRTH
     label: date of birth
     description: date of birth
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of birth of the insured
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -1203,6 +1640,23 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each policy or security of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for insurance policies and government securities that are themselves the
+    collateral: issuer, document number, units, surrender value, collateral value, bank valuation, premium,
+    start and expiry dates. One row for each collateral number and insurance value id. Do not use it for
+    the insurance that covers a collateral asset against damage or loss; that is CLTRL_INSURANCE_VIEW.
+    For shares and bonds use CLTRL_SHARES_BONDS_VIEW.'
+  ai_context:
+    synonyms:
+    - insurance policy as collateral
+    - life policy pledged
+    - government securities collateral
+    - surrender value of policy
 - name: CLTRL_INSURANCE_VIEW
   source: edl.cltrl_insurance_view
   primary_key:
@@ -1239,12 +1693,19 @@ datasets:
     label: Insurance Policy Number
     description: Insurance policy Number
     datatype: String
+    ai_context:
+      synonyms:
+      - insurance policy number
+      - policy number
   - name: FREQUENCY_OF_PREMIUM_PAYMENT_VAL
     expression:
       sql: FREQUENCY_OF_PREMIUM_PAYMENT_VAL
     label: frequency of premium payment value
     description: frequency of premium payment value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - premium frequency
   - name: FREQUENCY_OF_PREMIUM_PAYMENT_CODE
     expression:
       sql: FREQUENCY_OF_PREMIUM_PAYMENT_CODE
@@ -1257,30 +1718,48 @@ datasets:
     label: Policy Premium Amount
     description: Premium amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - premium
   - name: INSURED_AMOUNT
     expression:
       sql: INSURED_AMOUNT
     label: Insured Amount
     description: Sum assured
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - sum assured
+      - sum insured
+      - cover amount
   - name: INSURANCE_COVER_START_DATE
     expression:
       sql: INSURANCE_COVER_START_DATE
     label: Insurance Cover Start date
     description: Insurance Policy start date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - policy start date
   - name: INSURANCE_COVER_END_DATE
     expression:
       sql: INSURANCE_COVER_END_DATE
     label: Insurance Cover End date
     description: Insureance Policy end date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - insurance expiry date
+      - policy end date
   - name: TYPE_OF_INSURANCE_VAL
     expression:
       sql: TYPE_OF_INSURANCE_VAL
     label: Type of Insurance Cover value
     description: Type of Insurance Cover value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - type of insurance
   - name: TYPE_OF_INSURANCE_CODE
     expression:
       sql: TYPE_OF_INSURANCE_CODE
@@ -1299,6 +1778,14 @@ datasets:
     label: name of insured
     description: name of insured
     datatype: String
+    ai_context:
+      synonyms:
+      - name of insured
+      - insured person
+      - policy holder
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: REMARKS
     expression:
       sql: REMARKS
@@ -1341,6 +1828,10 @@ datasets:
     label: insurance company name value
     description: insurance company name value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - insurance company
+      - insurer
   - name: INSURANCE_COMPANY_NAME_CODE
     expression:
       sql: INSURANCE_COMPANY_NAME_CODE
@@ -1351,10 +1842,33 @@ datasets:
     expression:
       sql: TYPE_OF_COVER_VAL
     datatype: Integer
+    description: The type of cover of the policy, as a code value. It goes with TYPE_OF_COVER_CODE; the
+      text comes from SYSTEM_CODES_VIEW.
+    ai_context:
+      synonyms:
+      - type of cover
+      - cover type
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each policy of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the insurance cover taken on a collateral asset: policy number, insurance
+    company, type of insurance and of cover, insured amount, premium and how often it is paid, cover start
+    and end dates, and the name of the insured. One row for each collateral number and collateral insurance
+    number, so a collateral can have several policies. When the policy itself is the collateral use CLTRL_INSURANCE_SECURITIES_VIEW.
+    For insurance tied to a loan and not to a collateral use LOAN_INSURANCE_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - collateral insurance
+    - insurance on security
+    - insurance cover of collateral
+    - insurance policy
 - name: CLTRL_INVOICES_VIEW
   source: edl.cltrl_invoices_view
   primary_key:
@@ -1367,6 +1881,10 @@ datasets:
     label: Doc. Date
     description: Invoice document date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - invoice date
+      - bill date
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -1391,6 +1909,9 @@ datasets:
     label: Due date
     description: due date as per Invoice or bill submitted as collateral
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - invoice due date
   - name: UNITS
     expression:
       sql: UNITS
@@ -1403,12 +1924,19 @@ datasets:
     label: Amount
     description: amount of the value of the bill or invoice
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - invoice amount
+      - bill amount
   - name: NET_AMOUNT
     expression:
       sql: NET_AMOUNT
     label: Net Amount
     description: Net amount of the invoice or bill
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net invoice amount
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -1421,6 +1949,10 @@ datasets:
     label: Liquidation Amount
     description: Liquidation amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - amount liquidated
+      - amount realised
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
@@ -1457,10 +1989,30 @@ datasets:
     label: Invoice Number / Bill No
     description: Invoice Number / Bill No
     datatype: String
+    ai_context:
+      synonyms:
+      - invoice number
+      - bill number
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each invoice of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for invoices or bills given as collateral: invoice number, document date,
+    due date, bill period, amount, net amount, margin, liquidation amount and status. One row for each
+    collateral number and collateral invoice number, so one collateral can hold many invoices. For stock
+    statements use CLTRL_STOCK_VIEW. For the type and status of the collateral as a whole use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - invoice collateral
+    - bills given as security
+    - receivables collateral
+    - invoice financing security
 - name: CLTRL_OWNER_DETAILS_VIEW
   source: edl.cltrl_owner_details_view
   primary_key:
@@ -1570,12 +2122,19 @@ datasets:
     label: Gross wt.
     description: Gross wt.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - gross weight
   - name: MEASURING_UNIT_VAL
     expression:
       sql: MEASURING_UNIT_VAL
     label: Measuring unit value
     description: Measuring unit value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - unit of weight
+      - measuring unit
   - name: MEASURING_UNIT_CODE
     expression:
       sql: MEASURING_UNIT_CODE
@@ -1588,18 +2147,28 @@ datasets:
     label: Net Wt.
     description: Net Wt.
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net weight
   - name: PRICE_UNIT
     expression:
       sql: PRICE_UNIT
     label: Price / Unit
     description: Price / Unit
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - price per unit
+      - rate per unit
   - name: COLLATERAL_VALUE
     expression:
       sql: COLLATERAL_VALUE
     label: Collateral Value
     description: Collateral Value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - value of the metal
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -1630,10 +2199,31 @@ datasets:
     label: item description
     description: item description
     datatype: String
+    ai_context:
+      synonyms:
+      - item
+      - ornament description
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each item of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for precious metals given as collateral, for example gold: item description,
+    units, gross and net weight with the measuring unit, price for each unit, collateral value, margin
+    and liquidation amount. One row for each collateral number and collateral invoice number, so each
+    item of a collateral has its own row. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - gold collateral
+    - precious metals
+    - jewellery pledged
+    - gold loan security
+    - bullion
 - name: CLTRL_PROPETY_DETAILS_VIEW
   source: edl.cltrl_propety_details_view
   primary_key:
@@ -1645,6 +2235,13 @@ datasets:
     label: Owner Name
     description: name of the customer who owns the collateral
     datatype: String
+    ai_context:
+      synonyms:
+      - property owner
+      - owner of the collateral
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -1663,12 +2260,24 @@ datasets:
     label: Identification Reference
     description: owner identification no
     datatype: Integer
+    ai_context:
+      synonyms:
+      - owner id number
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CO_OWNER
     expression:
       sql: CO_OWNER
     label: Co-owner
     description: joint owner name of the collateral
     datatype: String
+    ai_context:
+      synonyms:
+      - joint owner
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: PROPERTY_NAME
     expression:
       sql: PROPERTY_NAME
@@ -1681,6 +2290,10 @@ datasets:
     label: property use value
     description: property use value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - use of the property
+      - residential or commercial
   - name: PROPERTY_USE_CODE
     expression:
       sql: PROPERTY_USE_CODE
@@ -1693,6 +2306,9 @@ datasets:
     label: property type value
     description: property type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - property type
   - name: PROPERTY_TYPE_CODE
     expression:
       sql: PROPERTY_TYPE_CODE
@@ -1705,12 +2321,19 @@ datasets:
     label: Deed Number
     description: Property Deed Number
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - title deed number
   - name: MORTGAGE_TYPE_VAL
     expression:
       sql: MORTGAGE_TYPE_VAL
     label: Mortgage type value
     description: Mortgage type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - mortgage type
+      - type of charge
   - name: MORTGAGE_TYPE_CODE
     expression:
       sql: MORTGAGE_TYPE_CODE
@@ -1741,30 +2364,55 @@ datasets:
     label: zip code
     description: postal zip code of the place where the property located
     datatype: String
+    ai_context:
+      synonyms:
+      - postal code
+      - pin code
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: MAIL_BOX
     expression:
       sql: MAIL_BOX
     label: Mail Box
     description: mail box id.no of the customer with address of the property
     datatype: String
+    ai_context:
+      synonyms:
+      - PO box
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: CITY
     expression:
       sql: CITY
     label: City
     description: city name in which the property located
     datatype: String
+    ai_context:
+      synonyms:
+      - city of the property
   - name: HOUSE_NUMBER
     expression:
       sql: HOUSE_NUMBER
     label: House Number
     description: no of the house that indicates the address of the property
     datatype: String
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: STREET_NAME
     expression:
       sql: STREET_NAME
     label: Street
     description: street name of the place where the property located
     datatype: String
+    ai_context:
+      synonyms:
+      - street
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: TIME_AT_THIS_RESIDENCE
     expression:
       sql: TIME_AT_THIS_RESIDENCE
@@ -1783,12 +2431,19 @@ datasets:
     label: Block Number
     description: Block number as part of property address
     datatype: Integer
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: SQUARE_METER_AREA
     expression:
       sql: SQUARE_METER_AREA
     label: Square Meter Area
     description: are of the proprty in square meters
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - area of the property
+      - size in square meters
   - name: OWNERSHIP_TYPE_VAL
     expression:
       sql: OWNERSHIP_TYPE_VAL
@@ -1879,12 +2534,19 @@ datasets:
     label: Net value
     description: net value of the property after adjusting the applicable fringes
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net property value
   - name: REVALUED_NET_AMOUNT
     expression:
       sql: REVALUED_NET_AMOUNT
     label: Revalued Net Amount
     description: Value of the property after revaluaation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - revalued amount
+      - value after revaluation
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -1921,14 +2583,41 @@ datasets:
     label: customer number
     description: customer number
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: COLLATERAL_OWNER_SEQ
     expression:
       sql: COLLATERAL_OWNER_SEQ
     datatype: Integer
+    description: The sequence number of the owner of the collateral. It probably points to the owner row
+      of CLTRL_OWNER_DETAILS_VIEW for the same collateral (from the name only)
+    ai_context:
+      synonyms:
+      - owner sequence
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for land and buildings given as collateral: owner and co-owner, property
+    name, type and use, mortgage type, the address, area, deed number, registration id, purchase date,
+    costs, gross, net and revalued value, and margin. One row for each collateral number. For project,
+    plot and construction details use CLTRL_ADDITIONAL_DETAILS_VIEW, for the deed registration use CLTRL_DEED_REGISTRATION_DETAILS_VIEW,
+    and for appraisals use CLTRL_APPRAISAL_DETAILS_VIEW. The view name is spelled PROPETY in the model.'
+  ai_context:
+    synonyms:
+    - property collateral
+    - mortgaged property
+    - real estate collateral
+    - land and building
+    - immovable property
 - name: CLTRL_SHARES_BONDS_VIEW
   source: edl.cltrl_shares_bonds_view
   primary_key:
@@ -1941,6 +2630,10 @@ datasets:
     label: Documet type value
     description: Documet type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - share or bond
+      - security type
   - name: DOCUMENT_TYPE_CODE
     expression:
       sql: DOCUMENT_TYPE_CODE
@@ -1965,18 +2658,29 @@ datasets:
     label: Account Number
     description: Account Number
     datatype: String
+    ai_context:
+      synonyms:
+      - demat account number
+      - depository account
   - name: DEPOSITORY_BANK_NAME
     expression:
       sql: DEPOSITORY_BANK_NAME
     label: Depository Bank Name
     description: Depository Bank Name
     datatype: String
+    ai_context:
+      synonyms:
+      - depository
+      - custodian bank
   - name: COLLATERAL_TO_VALUE
     expression:
       sql: COLLATERAL_TO_VALUE
     label: Collateral To Value
     description: collateral to value ratio
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - collateral to value ratio
   - name: SCRIPT_DESCRIPTION
     expression:
       sql: SCRIPT_DESCRIPTION
@@ -1989,24 +2693,39 @@ datasets:
     label: Units
     description: No of units of the shares taken as collateral
     datatype: Integer
+    ai_context:
+      synonyms:
+      - number of shares
+      - quantity
   - name: UNIT_FACE_VALUE
     expression:
       sql: UNIT_FACE_VALUE
     label: Unit Face Value
     description: face value of individual unit of the script
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - face value per share
   - name: UNIT_MARKET_VALUE
     expression:
       sql: UNIT_MARKET_VALUE
     label: Unit Market Value
     description: Market value of the individual unit of the share
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - market price per share
+      - share price
   - name: MARKET_VALUE
     expression:
       sql: MARKET_VALUE
     label: Market Value
     description: Market value of the shares taken as collateral
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - market value of shares
+      - portfolio value
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -2029,10 +2748,35 @@ datasets:
     expression:
       sql: DESCRIPTION_SHARE_NAME_MUTUAL_NAME
     datatype: String
+    description: The name of the share or of the mutual fund that is given as collateral, as free text
+      (from the name only)
+    ai_context:
+      synonyms:
+      - share name
+      - mutual fund name
+      - scrip name
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each share or bond line of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for shares, bonds and similar securities given as collateral: the description
+    of the scrip, depository bank and account, units, face value and market value of one unit, total market
+    value, margin and status. One row for each collateral number and share or bond id, so a collateral
+    with five scrips has five rows. For insurance policies and government securities use CLTRL_INSURANCE_SECURITIES_VIEW.
+    For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - shares collateral
+    - bonds collateral
+    - pledged shares
+    - securities pledged
+    - mutual fund units pledged
 - name: CLTRL_STOCK_VIEW
   source: edl.cltrl_stock_view
   primary_key:
@@ -2046,6 +2790,10 @@ datasets:
     label: Date of Capture
     description: Date of capturing the stock statement details
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of capture
+      - date entered
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -2070,6 +2818,10 @@ datasets:
     label: Market value of the stock
     description: Market value of he stock as per the stock statement
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - stock value
+      - value of inventory
   - name: COLLATERAL_TO_VALUE
     expression:
       sql: COLLATERAL_TO_VALUE
@@ -2082,6 +2834,10 @@ datasets:
     label: type value
     description: type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - type of current asset
+      - asset category
   - name: TYPE_CODE
     expression:
       sql: TYPE_CODE
@@ -2094,6 +2850,9 @@ datasets:
     label: Date of stock statement
     description: date of stock statement
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - stock statement date
   - name: DESCRIPTION_OR_BILL_NO
     expression:
       sql: DESCRIPTION_OR_BILL_NO
@@ -2106,12 +2865,18 @@ datasets:
     label: Days Past
     description: no of days past from the acquiring of the current asset
     datatype: Integer
+    ai_context:
+      synonyms:
+      - age of the asset in days
   - name: NET_AMOUNT
     expression:
       sql: NET_AMOUNT
     label: Net amount
     description: net amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - net value of the line
   - name: LIQUIDATION_AMOUNT
     expression:
       sql: LIQUIDATION_AMOUNT
@@ -2142,14 +2907,41 @@ datasets:
     label: asset lieability
     description: asset lieability
     datatype: String
+    ai_context:
+      synonyms:
+      - asset or liability
   - name: CR_DR_FLAG
     expression:
       sql: CR_DR_FLAG
     datatype: Integer
+    description: A flag that says if the line is a credit or a debit, held as a number. Which number means
+      credit and which means debit is not given (from the name only)
+    ai_context:
+      synonyms:
+      - credit debit flag
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each line and version of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for stock and other current assets given as collateral, as declared in the
+    stock statement of the borrower: date of the statement, type of current asset, description or bill
+    number, days past, net amount, margin, liquidation amount and market value of the stock. One row for
+    each collateral number, version and collateral invoice number, so each line of each version of a statement
+    is a row. For single invoices given as collateral use CLTRL_INVOICES_VIEW. Stock here means goods,
+    not shares; for shares use CLTRL_SHARES_BONDS_VIEW.'
+  ai_context:
+    synonyms:
+    - stock statement
+    - inventory collateral
+    - current assets collateral
+    - stock and book debts
+    - hypothecated stock
 - name: CLTRL_SUB_REGISTRAR_VIEW
   source: edl.cltrl_sub_registrar_view
   primary_key:
@@ -2186,28 +2978,58 @@ datasets:
     label: Title / Document number
     description: title deed or document number
     datatype: String
+    ai_context:
+      synonyms:
+      - title deed number
+      - document number
   - name: SUB_REGISTRAR
     expression:
       sql: SUB_REGISTRAR
     label: Sub-registrar
     description: name of the sub-registrar office where the property got registered
     datatype: String
+    ai_context:
+      synonyms:
+      - sub-registrar office
+      - registrar office
   - name: PIN_CODE
     expression:
       sql: PIN_CODE
     label: Pin code
     description: pin code of the sub-registrar office where the property got registered
     datatype: String
+    ai_context:
+      synonyms:
+      - postal code of the office
   - name: REGISTRATION_DATE
     expression:
       sql: REGISTRATION_DATE
     label: Registration Date
     description: date of registration of the property
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of registration
   - name: EXTERNAL_COLLATERAL_NUMBER
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each sub-registrar record of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the sub-registrar office where a property given as collateral was registered:
+    document type, title or document number, name and pin code of the sub-registrar office, and registration
+    date. One row for each collateral number and sub-registrar number. For the deed owner, registration
+    value and lease dates use CLTRL_DEED_REGISTRATION_DETAILS_VIEW. For the property itself use CLTRL_PROPETY_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - sub-registrar details
+    - registrar office of the property
+    - title document registration
+    - title deed number
 - name: CLTRL_VALUATION_DETAILS_VIEW
   source: edl.cltrl_valuation_details_view
   primary_key:
@@ -2221,6 +3043,10 @@ datasets:
     label: Valuation Amount
     description: Amount of valueation of the property
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - valuation
+      - valued amount
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -2245,6 +3071,10 @@ datasets:
     label: Bank Valuation
     description: Amount of the value of the property as per banks own valuation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bank value
+      - bank's own valuation
   - name: BANK_VALUATION_DATE
     expression:
       sql: BANK_VALUATION_DATE
@@ -2257,6 +3087,9 @@ datasets:
     label: market value date
     description: market value date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - market value date
   - name: MARGIN
     expression:
       sql: MARGIN
@@ -2269,6 +3102,9 @@ datasets:
     label: Valuation type value
     description: Valuation type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - valuation type
   - name: VALUATION_TYPE_CODE
     expression:
       sql: VALUATION_TYPE_CODE
@@ -2281,18 +3117,29 @@ datasets:
     label: Realizable value
     description: Value of the property that can be realized in cased of appropriation
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - realisable value
   - name: DISTRES_VALUATION
     expression:
       sql: DISTRES_VALUATION
     label: Distres Valuation
     description: value fo the property that can be realized in case of distress sale
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - distress sale value
+      - forced sale value
   - name: GOVT_VALUATION
     expression:
       sql: GOVT_VALUATION
     label: Govt. Valuation
     description: value of the proerty as per governament guidelines
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - government value
+      - guideline value
   - name: MARKET_VALUE_OF_TOTAL_COLLATERAL
     expression:
       sql: MARKET_VALUE_OF_TOTAL_COLLATERAL
@@ -2305,6 +3152,9 @@ datasets:
     label: Collateral To Value
     description: collateral to value ratio
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - collateral to value ratio
   - name: ADDRESS
     expression:
       sql: ADDRESS
@@ -2329,12 +3179,20 @@ datasets:
     label: date of appraisal or valuation
     description: date of appraisal or valuation
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - appraisal date
+      - valuation date
   - name: APPRAISER_NAME_VAL
     expression:
       sql: APPRAISER_NAME_VAL
     label: appraiser name value
     description: appraiser name value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - appraiser
+      - valuer
   - name: APPRAISER_NAME_CODE
     expression:
       sql: APPRAISER_NAME_CODE
@@ -2347,6 +3205,10 @@ datasets:
     label: appraisal value
     description: appraisal value
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - appraisal value
+      - appraised value
   - name: CLTRL_APRSL_ID
     expression:
       sql: CLTRL_APRSL_ID
@@ -2369,6 +3231,25 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      Here it repeats on each valuation row of the same collateral. (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for the valuation of a collateral: valuation amount and type, bank valuation
+    and its date, market value date, margin, realizable, distress and government values, collateral to
+    value ratio, and the appraiser with the appraisal value and status. One row for each collateral number,
+    valuation number and collateral invoice number, so a collateral can have many valuation rows. CLTRL_APPRAISAL_DETAILS_VIEW
+    holds appraisals with the next appraisal date and the legal advisor; see the note on which of the
+    two to use. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - collateral valuation
+    - collateral value
+    - value of security
+    - bank valuation
+    - market value of collateral
 - name: CLTRL_VEHICLE_MACHINERY_VIEW
   source: edl.cltrl_vehicle_machinery_view
   primary_key:
@@ -2404,18 +3285,29 @@ datasets:
     label: engine No
     description: engine no
     datatype: String
+    ai_context:
+      synonyms:
+      - engine number
   - name: CHASSIS_NUMBER
     expression:
       sql: CHASSIS_NUMBER
     label: Chassis Number
     description: chassis number
     datatype: String
+    ai_context:
+      synonyms:
+      - VIN
+      - chassis no
   - name: REGISTRATION_NUMBER
     expression:
       sql: REGISTRATION_NUMBER
     label: Registration number
     description: registration no of the vehicle
     datatype: String
+    ai_context:
+      synonyms:
+      - vehicle registration number
+      - plate number
   - name: REGISTRATION_DATE
     expression:
       sql: REGISTRATION_DATE
@@ -2446,6 +3338,9 @@ datasets:
     label: Market Value
     description: market value of the vehicle or machinery
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - market value of the vehicle
   - name: INVOICE_NUMBER
     expression:
       sql: INVOICE_NUMBER
@@ -2458,6 +3353,9 @@ datasets:
     label: Year of Manufacture
     description: Year of manufacture
     datatype: Integer
+    ai_context:
+      synonyms:
+      - model year
   - name: INVOICE_DATE
     expression:
       sql: INVOICE_DATE
@@ -2470,6 +3368,10 @@ datasets:
     label: Total Purchase Cost
     description: Total Purchase cost
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - purchase price
+      - cost of the vehicle
   - name: SAFE_LENDING_MARGIN
     expression:
       sql: SAFE_LENDING_MARGIN
@@ -2482,6 +3384,9 @@ datasets:
     label: Bank Valuation
     description: Bank valuation of the vehicle or machinery
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - bank value
   - name: REGISTRATION_ID
     expression:
       sql: REGISTRATION_ID
@@ -2492,6 +3397,24 @@ datasets:
     expression:
       sql: EXTERNAL_COLLATERAL_NUMBER
     datatype: String
+    description: The number of the collateral in another system, held as text next to the bank's own COLLATERAL_NUMBER.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - external collateral number
+      - external collateral reference
+  description: 'Use this view for vehicles and machinery given as collateral: manufacturer, make, model,
+    year of manufacture, engine and chassis number, registration number, date, city and country, invoice
+    number and date, purchase cost, market value, safe lending margin and bank valuation. One row for
+    each collateral number. For the type and status of the collateral use CLTRL_BASIC_DETAILS_VIEW, and
+    for the owners use CLTRL_OWNER_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - vehicle collateral
+    - machinery collateral
+    - car pledged
+    - equipment collateral
+    - hypothecated vehicle
 description: Collateral master, valuation, linkage
 relationships:
 - name: cltrl_additional_details_view__cltrl_basic_details_view

@@ -1,9 +1,11 @@
 """Apply the model's drafts for more views to the test store's drafts (2026-11-30). It calls no model.
 
-    python sql_data/edl/apply_more.py        (from the repo root)
+    python sql_data/edl/apply_more.py [folder]        (from the repo root)
 
-analyst_more/<family>.json holds, for each view, a drafted "use when" note, other names, marks for
-personal data and notes for an analyst. This script writes them into the draft of each view, as the
+The folder is analyst_more, or analyst_94 for the 94 views that had no text at all (2026-12-01).
+<folder>/<family>.json holds, for each view, a drafted "use when" note, other names, marks for
+personal data and notes for an analyst. A file of analyst_94 also holds a meaning for each column
+that had none: a column that has a meaning keeps it. This script writes them into the draft of each view, as the
 user "model-draft". It publishes nothing and confirms no join.
 It never replaces a "use when" note that is there already, so an analyst's text is safe and a second
 run changes nothing. Everything it wrote is listed in drafted_by_model_more.json.
@@ -25,7 +27,8 @@ def main() -> None:
     record_path = HERE / "drafted_by_model_more.json"
     drafted = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else {"use_when": [], "pii": [], "notes_for_analyst": {}}
     applied = skipped = 0
-    for path in sorted((HERE / "analyst_more").glob("*.json")):
+    drafted.setdefault("descriptions", [])
+    for path in sorted((HERE / (sys.argv[1] if len(sys.argv) > 1 else "analyst_more")).glob("*.json")):
         for view, edit in json.loads(path.read_text(encoding="utf-8")).items():
             dataset = known.get(view)
             if dataset is None:
@@ -34,13 +37,16 @@ def main() -> None:
             if dataset.get("description", "").strip():
                 skipped += 1  # it has a note already: an analyst's, or this script's from an earlier run
                 continue
-            names = {f["name"] for f in dataset["fields"]}
+            names = {f["name"]: f for f in dataset["fields"]}
             fields = {}
             for name, change in (edit.get("fields") or {}).items():
                 if name not in names:
                     print(f"  skipped, {view} has no attribute {name}")
                     continue
                 keep = {}
+                if str(change.get("description", "")).strip() and not names[name].get("description", "").strip():
+                    keep["description"] = str(change["description"]).strip()
+                    drafted["descriptions"].append(f"{view}.{name}")
                 if change.get("pii"):
                     keep["pii"] = True
                     drafted["pii"].append(f"{view}.{name}")

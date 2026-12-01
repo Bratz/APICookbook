@@ -1,0 +1,176 @@
+{
+ "FINANCIAL_TRAIL_VIEW": {
+  "use_when": "Use this view for the audit trail of financial transactions, that is actions that move money: what was done, on which customer and account, in which branch, who created it and who authorized it, and when. The view has no primary key, so what one row is is not known; it looks like one row for each logged action. For actions that do not move money use NON_FINANCIAL_TRAIL_VIEW. For the audit log of changes made to users use UMS_USER_AUDIT_LOG_VIEW.",
+  "synonyms": [
+   "financial audit trail",
+   "financial trail",
+   "audit of money transactions",
+   "who posted and who authorized"
+  ],
+  "fields": {
+   "TRANSACTION": {
+    "synonyms": [
+     "transaction description",
+     "what was done"
+    ]
+   },
+   "HOST_TRANSACTION_REF_NO": {
+    "synonyms": [
+     "host reference",
+     "transaction reference"
+    ]
+   },
+   "CUSTOMER_REFERENCE": {
+    "synonyms": [
+     "CIF number",
+     "party id",
+     "customer number"
+    ]
+   },
+   "ACCOUNT_REFERENCE": {
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "CREATED_DATE": {
+    "synonyms": [
+     "transaction date and time",
+     "created on"
+    ]
+   },
+   "CREATED_NAME": {
+    "pii": true,
+    "synonyms": [
+     "teller id",
+     "maker",
+     "created by user"
+    ]
+   },
+   "BRANCH_ID": {
+    "synonyms": [
+     "branch number",
+     "branch"
+    ]
+   },
+   "CREATED_BY": {
+    "synonyms": [
+     "maker id"
+    ]
+   },
+   "AUTH_NAME": {
+    "pii": true,
+    "synonyms": [
+     "authorizer",
+     "checker",
+     "approved by"
+    ]
+   },
+   "PARTY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "customer name"
+    ]
+   },
+   "EXTRACTDATE": {
+    "synonyms": [
+     "extract date"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key and no join is given. Please say what one row is and how it links to ACCOUNT_VIEW, PARTY_VIEW and BRANCH_MASTER_VIEW.",
+   "FINANCIAL_TRAIL_VIEW and NON_FINANCIAL_TRAIL_VIEW have the same columns. The split between financial and non-financial is taken from the view names only.",
+   "MU and INIT are described only by their own names. Their meaning is not known.",
+   "CREATED_DATE and CREATE_DATE1 look the same. What is the difference?",
+   "ACTION_ID and ACTION_VAL are both there with no list of values and no join to SYSTEM_CODES_VIEW.",
+   "CREATED_NAME is called a name in the label but a teller id in the description. AUTH_UNIT is not explained."
+  ]
+ },
+ "NON_FINANCIAL_TRAIL_VIEW": {
+  "use_when": "Use this view for the audit trail of non-financial actions, that is actions that do not move money, such as a change of data: what was done, on which customer and account, in which branch, who created it and who authorized it, and when. The view has no primary key, so what one row is is not known; it looks like one row for each logged action. For actions that move money use FINANCIAL_TRAIL_VIEW. For the audit log of changes made to users use UMS_USER_AUDIT_LOG_VIEW.",
+  "synonyms": [
+   "non-financial audit trail",
+   "non-financial trail",
+   "audit of maintenance actions",
+   "who changed and who authorized"
+  ],
+  "fields": {
+   "TRANSACTION": {
+    "synonyms": [
+     "transaction description",
+     "what was done"
+    ]
+   },
+   "HOST_TRANSACTION_REF_NO": {
+    "synonyms": [
+     "host reference",
+     "transaction reference"
+    ]
+   },
+   "CUSTOMER_REFERENCE": {
+    "synonyms": [
+     "CIF number",
+     "party id",
+     "customer number"
+    ]
+   },
+   "ACCOUNT_REFERENCE": {
+    "synonyms": [
+     "account number"
+    ]
+   },
+   "CREATED_DATE": {
+    "synonyms": [
+     "transaction date and time",
+     "created on"
+    ]
+   },
+   "CREATED_NAME": {
+    "pii": true,
+    "synonyms": [
+     "teller id",
+     "maker",
+     "created by user"
+    ]
+   },
+   "BRANCH_ID": {
+    "synonyms": [
+     "branch number",
+     "branch"
+    ]
+   },
+   "CREATED_BY": {
+    "synonyms": [
+     "maker id"
+    ]
+   },
+   "AUTH_NAME": {
+    "pii": true,
+    "synonyms": [
+     "authorizer",
+     "checker",
+     "approved by"
+    ]
+   },
+   "PARTY_NAME": {
+    "pii": true,
+    "synonyms": [
+     "customer name"
+    ]
+   },
+   "EXTRACTDATE": {
+    "synonyms": [
+     "extract date"
+    ]
+   }
+  },
+  "notes_for_analyst": [
+   "No primary key and no join is given. Please say what one row is and how it links to ACCOUNT_VIEW, PARTY_VIEW and BRANCH_MASTER_VIEW.",
+   "FINANCIAL_TRAIL_VIEW and NON_FINANCIAL_TRAIL_VIEW have the same columns. The split between financial and non-financial is taken from the view names only.",
+   "MU and INIT are described only by their own names. Their meaning is not known.",
+   "CREATED_DATE and CREATE_DATE1 look the same. What is the difference?",
+   "ACTION_ID and ACTION_VAL are both there with no list of values and no join to SYSTEM_CODES_VIEW.",
+   "CREATED_NAME is called a name in the label but a teller id in the description. AUTH_UNIT is not explained."
+  ]
+ }
+}

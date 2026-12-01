@@ -16,6 +16,10 @@ datasets:
     label: customer number
     description: Unique number of the customer for the bank generated while onboarding the customer.
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: SWEEP_ACCOUNT_NUMBER
     expression:
       sql: SWEEP_ACCOUNT_NUMBER
@@ -36,6 +40,8 @@ datasets:
     expression:
       sql: SUB_ACNT_ID
     datatype: Integer
+    description: Internal sub id of the account that has the sweep. Used with POS_ID and POS_TYPE to join
+      to ACCOUNT_VIEW. (from the name only)
   - name: TXN_POS_TYPE
     expression:
       sql: TXN_POS_TYPE
@@ -52,110 +58,199 @@ datasets:
     expression:
       sql: SWEEP_OUT_THRESHOLD_AMOUNT
     datatype: Decimal
+    description: Threshold amount for sweep out. The name suggests that money above this balance is moved
+      out of the account; the exact rule is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - sweep out limit
   - name: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
     expression:
       sql: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
     datatype: String
+    description: Currency of the sweep out threshold amount. (from the name only)
   - name: SWEEP_IN_THRESHOLD_AMOUNT
     expression:
       sql: SWEEP_IN_THRESHOLD_AMOUNT
     datatype: Decimal
+    description: Threshold amount for sweep in. The name suggests that money is brought into the account
+      when the balance is below it; the exact rule is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - sweep in limit
   - name: SWEEP_IN_THRESHOLD_AMOUNT_CURRENCY
     expression:
       sql: SWEEP_IN_THRESHOLD_AMOUNT_CURRENCY
     datatype: String
+    description: Currency of the sweep in threshold amount. (from the name only)
   - name: LINKED_ACCOUNT_NUMBER
     expression:
       sql: LINKED_ACCOUNT_NUMBER
     datatype: String
+    description: Account number of the account that is linked for the sweep. (from the name only)
+    ai_context:
+      synonyms:
+      - linked account
   - name: LINKED_POS_ID
     expression:
       sql: LINKED_POS_ID
     datatype: Integer
+    description: Internal id of the linked account. (from the name only)
   - name: LINKED_POS_TYPE
     expression:
       sql: LINKED_POS_TYPE
     datatype: Integer
+    description: Internal position type of the linked account. (from the name only)
   - name: LINKED_SUB_ACCOUNT_ID
     expression:
       sql: LINKED_SUB_ACCOUNT_ID
     datatype: Integer
+    description: Internal sub id of the linked account. (from the name only)
   - name: LINK_SEQ_NUMBER
     expression:
       sql: LINK_SEQ_NUMBER
     datatype: Integer
+    description: Sequence number of the linked account in the list of links of the account. It is part
+      of the key. (from the name only)
   - name: SWEEP_TYPE_VAL
     expression:
       sql: SWEEP_TYPE_VAL
     datatype: Integer
+    description: Code value for the type of sweep. Join it with SWEEP_TYPE_CODE to SYSTEM_CODES_VIEW to
+      get the text.
+    ai_context:
+      synonyms:
+      - sweep type
   - name: SWEEP_TYPE_CODE
     expression:
       sql: SWEEP_TYPE_CODE
     datatype: Decimal
+    description: Id of the code list for the sweep type. Join it with SWEEP_TYPE_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: SWEEP_OPTION_VAL
     expression:
       sql: SWEEP_OPTION_VAL
     datatype: Integer
+    description: Code value for the sweep option. Join it with SWEEP_OPTION_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - sweep option
   - name: SWEEP_OPTION_CODE
     expression:
       sql: SWEEP_OPTION_CODE
     datatype: Decimal
+    description: Id of the code list for the sweep option. Join it with SWEEP_OPTION_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: CHANNEL_TYPE
     expression:
       sql: CHANNEL_TYPE
     datatype: Integer
+    description: Code value for the channel through which the sweep link was set up. It is part of the
+      key. (from the name only)
+    ai_context:
+      synonyms:
+      - channel
   - name: CHANNEL_TYPE_CD
     expression:
       sql: CHANNEL_TYPE_CD
     datatype: Decimal
+    description: Looks like the id of the code list that belongs to CHANNEL_TYPE. No join to SYSTEM_CODES_VIEW
+      is listed. (from the name only)
   - name: MONTH_START_DATE
     expression:
       sql: MONTH_START_DATE
     datatype: DateTime
+    description: Start date of a month. Why the sweep link carries a month is not known. (from the name
+      only)
   - name: MONTH_END_DATE
     expression:
       sql: MONTH_END_DATE
     datatype: DateTime
+    description: End date of a month. Why the sweep link carries a month is not known. (from the name
+      only)
   - name: OU_ID
     expression:
       sql: OU_ID
     datatype: String
+    description: Id of the organisation unit (branch or entity) of the record. (from the name only)
   - name: FULL_SWEEP_FLG
     expression:
       sql: FULL_SWEEP_FLG
     datatype: Integer
+    description: Flag that says whether the full balance is swept. The values are not known. (from the
+      name only)
+    ai_context:
+      synonyms:
+      - full sweep
   - name: FULL_SWEEP_FLG_CODE
     expression:
       sql: FULL_SWEEP_FLG_CODE
     datatype: Decimal
+    description: Looks like the id of the code list that belongs to FULL_SWEEP_FLG. No join to SYSTEM_CODES_VIEW
+      is listed. (from the name only)
   - name: SWEEP_IN_OUT_PRIORITY
     expression:
       sql: SWEEP_IN_OUT_PRIORITY
     datatype: Integer
+    description: Priority of this linked account when there are several links, as a number. Whether a
+      low number comes first is not known. (from the name only)
+    ai_context:
+      synonyms:
+      - sweep priority
   - name: LNK_STAT
     expression:
       sql: LNK_STAT
     datatype: Integer
+    description: Status of the link between the two accounts, as a code value. The values are not known.
+      (from the name only)
+    ai_context:
+      synonyms:
+      - link status
   - name: LNK_STAT_CD
     expression:
       sql: LNK_STAT_CD
     datatype: Decimal
+    description: Looks like the id of the code list that belongs to LNK_STAT. No join to SYSTEM_CODES_VIEW
+      is listed. (from the name only)
   - name: UTILIZE_LIMIT_VAL
     expression:
       sql: UTILIZE_LIMIT_VAL
     datatype: Decimal
+    description: Code value that says whether the limit of the account may be used for the sweep. Join
+      it with UTILIZE_LIMIT_CODE to SYSTEM_CODES_VIEW to get the text. The meaning is read from the name.
   - name: UTILIZE_LIMIT_CODE
     expression:
       sql: UTILIZE_LIMIT_CODE
     datatype: Decimal
+    description: Id of the code list for the utilize limit option. Join it with UTILIZE_LIMIT_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: RMRKS_OF_SWEEP
     expression:
       sql: RMRKS_OF_SWEEP
     datatype: String
+    description: Free text remarks on the sweep. (from the name only)
+    ai_context:
+      synonyms:
+      - sweep remarks
   - name: SWEEP_STAT_DESC
     expression:
       sql: SWEEP_STAT_DESC
     datatype: String
+    description: Status of the sweep as readable text. (from the name only)
+    ai_context:
+      synonyms:
+      - sweep status
+  description: 'Use this view for the accounts that are linked to an account for sweep: the linked account,
+    its order in the link list, sweep type and option, threshold amounts for sweep in and sweep out, priority,
+    link status and channel. One row is one linked account (LINK_SEQ_NUMBER) of one account for one channel.
+    For the sweep set-up of the account itself use ACCOUNT_SWEEP_VIEW, and for a sweep from an account
+    into a term deposit use DEPOSIT_SWEEP_INSTRUCTION_VIEW.'
+  ai_context:
+    synonyms:
+    - sweep links
+    - linked accounts for sweep
+    - sweep details
+    - sweep in and sweep out accounts
 - name: AME_STANDING_ORDER_VIEW
   source: edl.ame_standing_order_view
   primary_key:
@@ -167,141 +262,238 @@ datasets:
       sql: SO_REF_NUMBER
     label: Standing order reference number
     datatype: Integer
+    description: Reference number of the standing order.
+    ai_context:
+      synonyms:
+      - standing order number
+      - SO reference
   - name: SO_TYPE_VAL
     expression:
       sql: SO_TYPE_VAL
     label: standing order type value
     datatype: Integer
+    description: Code value for the type of standing order. Join it with SO_TYPE_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - standing order type
   - name: SO_TYPE_CODE
     expression:
       sql: SO_TYPE_CODE
     label: standing order type code
     datatype: Decimal
+    description: Id of the code list for the standing order type. Join it with SO_TYPE_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: SO_POS_TYPE_CODE
     expression:
       sql: SO_POS_TYPE_CODE
     label: standing order pos type code
     datatype: Decimal
+    description: Id of the code list for the position type of the standing order. Join it with SO_POS_TYPE_VAL
+      to SYSTEM_CODES_VIEW to get the text.
   - name: SO_POS_NUMBER
     expression:
       sql: SO_POS_NUMBER
     label: standing order pos number
     datatype: Integer
+    description: Internal position number of the standing order. With SO_POS_TYPE_VAL it is the key of
+      the view.
   - name: SO_POS_TYPE_VAL
     expression:
       sql: SO_POS_TYPE_VAL
     label: standing order pos type value
     datatype: Integer
+    description: Code value for the position type of the standing order. It is part of the key. Join it
+      with SO_POS_TYPE_CODE to SYSTEM_CODES_VIEW to get the text.
   - name: SO_AMOUNT
     expression:
       sql: SO_AMOUNT
     label: standing order amount
     datatype: Decimal
+    description: Amount of the standing order, in the currency of CURRENCY_CODE.
+    ai_context:
+      synonyms:
+      - standing order amount
+      - instruction amount
   - name: CURRENCY_CODE
     expression:
       sql: CURRENCY_CODE
     label: currency code
     datatype: String
+    description: Currency of the standing order amount.
+    ai_context:
+      synonyms:
+      - currency
   - name: CREATION_DATE
     expression:
       sql: CREATION_DATE
     label: standing order creation date
     datatype: DateTime
+    description: Date on which the standing order was created.
+    ai_context:
+      synonyms:
+      - created date
   - name: EXPIRY_DATE
     expression:
       sql: EXPIRY_DATE
     label: standing order expiry date
     datatype: DateTime
+    description: Date on which the standing order expires.
+    ai_context:
+      synonyms:
+      - end date
   - name: ACTIVATION_DATE
     expression:
       sql: ACTIVATION_DATE
     label: standing order activation date
     datatype: DateTime
+    description: Date on which the standing order becomes active.
+    ai_context:
+      synonyms:
+      - start date
   - name: NEXT_PAYMENT_DATE
     expression:
       sql: NEXT_PAYMENT_DATE
     label: Next Payment Date
     datatype: DateTime
+    description: Date on which the next payment of the standing order is due.
+    ai_context:
+      synonyms:
+      - next due date
+      - next execution date
   - name: SO_DATE
     expression:
       sql: SO_DATE
     label: standing order date
     datatype: DateTime
+    description: Date of the standing order. How it differs from the creation date and the activation
+      date is not known.
   - name: SO_FREQUENCY_CODE
     expression:
       sql: SO_FREQUENCY_CODE
     label: standing order frequency code
     datatype: Decimal
+    description: Id of the code list for the frequency of the standing order. Join it with SO_FREQUENCY_VAL
+      to SYSTEM_CODES_VIEW to get the text.
   - name: SO_FREQUENCY_VAL
     expression:
       sql: SO_FREQUENCY_VAL
     label: standing order freqncy value
     datatype: Integer
+    description: Code value for the frequency unit of the standing order, that is how often it runs. Join
+      it with SO_FREQUENCY_CODE to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - frequency
   - name: SO_FREQUENCY_NUM
     expression:
       sql: SO_FREQUENCY_NUM
     label: standing order frequency number
     datatype: Integer
+    description: Number that goes with the frequency. It looks like the count of frequency units between
+      two payments; this is not confirmed.
   - name: FROM_ACCOUNT_NUMBER
     expression:
       sql: FROM_ACCOUNT_NUMBER
     label: from account number
     datatype: String
+    description: Account number from which the money is taken.
+    ai_context:
+      synonyms:
+      - debit account
+      - source account
   - name: FROM_ACCOUNT_POS_NUMBER
     expression:
       sql: FROM_ACCOUNT_POS_NUMBER
     label: from account pos number
     datatype: Integer
+    description: Internal position number of the account from which the money is taken.
   - name: FROM _ACCOUNT_POS_TYPE
     expression:
       sql: FROM _ACCOUNT_POS_TYPE
     label: from account pos type
     datatype: Integer
+    description: Internal position type of the account from which the money is taken. Note that the column
+      name has a space after FROM.
   - name: TO_ACCOUNT_NUMBER
     expression:
       sql: TO_ACCOUNT_NUMBER
     label: to account number
     datatype: String
+    description: Account number to which the money is paid.
+    ai_context:
+      synonyms:
+      - credit account
+      - beneficiary account
   - name: TO_ACCOUNT_POS_NUMBER
     expression:
       sql: TO_ACCOUNT_POS_NUMBER
     label: to account pos number
     datatype: Integer
+    description: Internal position number of the account to which the money is paid.
   - name: TO_ACCOUNT_POS_TYPE
     expression:
       sql: TO_ACCOUNT_POS_TYPE
     label: to account pos type
     datatype: Integer
+    description: Internal position type of the account to which the money is paid.
   - name: REF_ACCOUNT_NUMBER
     expression:
       sql: REF_ACCOUNT_NUMBER
     label: reference account number (deposit account)
     datatype: String
+    description: Account number of a reference account. The label says it is a deposit account; its role
+      in the standing order is not known.
   - name: REF_POS_NUMBER
     expression:
       sql: REF_POS_NUMBER
     label: reference account pos number
     datatype: Integer
+    description: Internal position number of the reference account.
   - name: REF_POS_TYPE
     expression:
       sql: REF_POS_TYPE
     label: reference account pos type
     datatype: Integer
+    description: Internal position type of the reference account.
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     label: status code
     datatype: Decimal
+    description: Id of the code list for the status of the standing order. Join it with STATUS_VAL to
+      SYSTEM_CODES_VIEW to get the text.
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     label: status value
     datatype: Integer
+    description: Code value for the status of the standing order. Join it with STATUS_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - standing order status
   - name: TXN_DETAILS
     expression:
       sql: TXN_DETAILS
     label: transaciton details
     datatype: String
+    description: Free text with the details of the transaction of the standing order.
+    ai_context:
+      synonyms:
+      - narration
+  description: 'Use this view for standing orders: reference number, type, amount and currency, the account
+    the money goes from and the account it goes to, frequency, creation, activation, expiry and next payment
+    dates, and status. One row is one standing order (SO_POS_NUMBER and SO_POS_TYPE_VAL). It is not for
+    sweeps between linked accounts (use ACCOUNT_SWEEP_DETAILS_VIEW) and not for the payments that a standing
+    order has made (use MOVEMENT_VIEW for postings).'
+  ai_context:
+    synonyms:
+    - standing order
+    - standing instruction
+    - recurring transfer
+    - SO
+    - recurring payment
 - name: DEPOSIT_SWEEP_INSTRUCTION_VIEW
   source: edl.deposit_sweep_instruction_view
   primary_key:
@@ -314,106 +506,173 @@ datasets:
       sql: SWEEP_OUT_ACCOUNT_NUMBER
     label: sweep out account number
     datatype: String
+    description: Account number of the account from which money is swept out.
+    ai_context:
+      synonyms:
+      - sweep out account
+      - source account
   - name: SWEEP_OUT_POS_ID
     expression:
       sql: SWEEP_OUT_POS_ID
     label: sweep out account pos id
     datatype: Integer
+    description: Internal id of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW.
   - name: SWEEP_OUT_POS_TYPE
     expression:
       sql: SWEEP_OUT_POS_TYPE
     label: sweep out account pos type
     datatype: Integer
+    description: Internal position type of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW.
   - name: SWEEP_OUT_SUB_ACNT_ID
     expression:
       sql: SWEEP_OUT_SUB_ACNT_ID
     label: sweep out sub account id
     datatype: Integer
+    description: Internal sub id of the sweep out account. Part of the key and of the join to ACCOUNT_VIEW.
   - name: STATUS_VAL
     expression:
       sql: STATUS_VAL
     label: sweep out instruction record status value
     datatype: Integer
+    description: Code value for the status of the sweep out instruction record. Join it with STATUS_CODE
+      to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - instruction status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     label: sweep out instruction record status code
     datatype: Decimal
+    description: Id of the code list for the status of the instruction. Join it with STATUS_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: VALID_FROM
     expression:
       sql: VALID_FROM
     label: valid from
     datatype: DateTime
+    description: Date from which the instruction is valid.
+    ai_context:
+      synonyms:
+      - start date
   - name: VALID_TILL
     expression:
       sql: VALID_TILL
     label: valid till
     datatype: DateTime
+    description: Date till which the instruction is valid.
+    ai_context:
+      synonyms:
+      - end date
+      - valid to
   - name: MODIFIED_DT
     expression:
       sql: MODIFIED_DT
     label: modified date
     datatype: DateTime
+    description: Date on which the instruction was last changed.
+    ai_context:
+      synonyms:
+      - last modified date
   - name: TD_PRODUCT_ID
     expression:
       sql: TD_PRODUCT_ID
     label: term deposit product number
     datatype: Integer
+    description: Id of the term deposit product in which the swept money is placed.
+    ai_context:
+      synonyms:
+      - term deposit product
   - name: TD_PRODUCT_NAME
     expression:
       sql: TD_PRODUCT_NAME
     label: term deposit product name
     datatype: String
+    description: Name of the term deposit product.
   - name: SWEEP_OUT_THRESHOLD_AMOUNT
     expression:
       sql: SWEEP_OUT_THRESHOLD_AMOUNT
     label: sweep out threshhold amount
     datatype: Decimal
+    description: Threshold amount of the sweep out. The name suggests that a balance above it is swept
+      into the term deposit; the exact rule is not known.
+    ai_context:
+      synonyms:
+      - sweep out limit
   - name: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
     expression:
       sql: SWEEP_OUT_THRESHOLD_AMOUNT_CURRENCY
     label: sweep out threshhold amount currency
     datatype: String
+    description: Currency of the sweep out threshold amount.
   - name: TD_AMOUNT
     expression:
       sql: TD_AMOUNT
     label: term deposit amount
     datatype: Decimal
+    description: Amount of the term deposit that the instruction creates.
+    ai_context:
+      synonyms:
+      - term deposit amount
+      - deposit amount
   - name: TD_AMOUNT_CURRENCY
     expression:
       sql: TD_AMOUNT_CURRENCY
     label: term deposit amount currency
     datatype: String
+    description: Currency of the term deposit amount.
   - name: TD_PERIOD
     expression:
       sql: TD_PERIOD
     label: term deposit period
     datatype: Integer
+    description: Period (tenor) of the term deposit, as a number. Its unit is in TD_PERIOD_UNIT.
+    ai_context:
+      synonyms:
+      - deposit tenor
+      - deposit period
   - name: TD_PERIOD_CODE
     expression:
       sql: TD_PERIOD_CODE
     label: term deposit period code
     datatype: Decimal
+    description: Looks like the id of the code list for the period unit, to be used with TD_PERIOD_UNIT.
+      No join to SYSTEM_CODES_VIEW is listed.
   - name: TD_PERIOD_UNIT
     expression:
       sql: TD_PERIOD_UNIT
     label: term deposit period unit
     datatype: Integer
+    description: Unit of the term deposit period, as a code value. The values are not known.
   - name: SHORT_NAME
     expression:
       sql: SHORT_NAME
     label: short name
     datatype: String
+    description: A short name. Whether it is the short name of the customer, of the account or of the
+      product is not known. (from the name only)
   - name: DEPOSIT_TYPE
     expression:
       sql: DEPOSIT_TYPE
     label: Deposit type
     datatype: String
+    description: Type of the deposit, as text. The values are not known. (from the name only)
   - name: TXN_DTL
     expression:
       sql: TXN_DTL
     label: txn dtl
     datatype: String
+    description: Free text with details of the transaction. (from the name only)
+  description: 'Use this view for the instruction on an account to sweep money out into a term deposit:
+    the account, threshold amount, the term deposit product, deposit amount and period, validity dates
+    and status. One row is one sweep-out account (SWEEP_OUT_POS_ID, SWEEP_OUT_POS_TYPE, SWEEP_OUT_SUB_ACNT_ID).
+    For the term deposits themselves use DEPOSIT_VIEW, and for sweeps between linked accounts use ACCOUNT_SWEEP_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - deposit sweep instruction
+    - sweep to term deposit
+    - auto sweep to fixed deposit
+    - sweep out instruction
 description: Sweeps and standing orders
 relationships:
 - name: account_sweep_details_view__account_view

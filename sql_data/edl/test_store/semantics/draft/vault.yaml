@@ -171,6 +171,9 @@ datasets:
     label: event order by customer id
     description: event order by customer id
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer id
   - name: CONTRACT_DATE
     expression:
       sql: CONTRACT_DATE
@@ -195,6 +198,9 @@ datasets:
     label: rent amount
     description: rent amount
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - locker rent
   - name: RENT_CURRENCY
     expression:
       sql: RENT_CURRENCY
@@ -279,6 +285,9 @@ datasets:
     label: break open date
     description: break open date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - locker break open date
   - name: BREAK_OPEN_CHARGE
     expression:
       sql: BREAK_OPEN_CHARGE
@@ -327,6 +336,9 @@ datasets:
     label: event date
     description: event date
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - date of event
   - name: ACCOUNT_REFERENCE
     expression:
       sql: ACCOUNT_REFERENCE
@@ -337,58 +349,122 @@ datasets:
     expression:
       sql: RMRKS_2
     datatype: String
+    description: A second free text remarks column for the event. (from the name only)
   - name: VAULT_ID
     expression:
       sql: VAULT_ID
     datatype: Integer
+    description: Internal id of the locker. It is part of the key. (from the name only)
+    ai_context:
+      synonyms:
+      - locker id
   - name: VAULT_NUMBER
     expression:
       sql: VAULT_NUMBER
     datatype: String
+    description: Locker number, the number by which the customer knows the locker. (from the name only)
+    ai_context:
+      synonyms:
+      - locker number
   - name: VAULT_SIZE_CODE
     expression:
       sql: VAULT_SIZE_CODE
     datatype: Integer
+    description: Id of the code list for the size of the locker. Join it with VAULT_SIZE_VAL to SYSTEM_CODES_VIEW
+      to get the text.
   - name: VAULT_SIZE_VAL
     expression:
       sql: VAULT_SIZE_VAL
     datatype: Integer
+    description: Code value for the size of the locker. It is part of the key. Join it with VAULT_SIZE_CODE
+      to SYSTEM_CODES_VIEW to get the text.
+    ai_context:
+      synonyms:
+      - locker size
   - name: VAULT_UNIT_NUMBER
     expression:
       sql: VAULT_UNIT_NUMBER
     datatype: Integer
+    description: Number of the unit (cabinet) in which the locker sits. It is part of the key. (from the
+      name only)
+    ai_context:
+      synonyms:
+      - locker unit
   - name: VENDOR_NAME
     expression:
       sql: VENDOR_NAME
     datatype: String
+    description: Name of a vendor linked to the event. The name suggests the firm that does the work,
+      for example a break open; this is not confirmed. (from the name only)
   - name: WITNESS_NAME1
     expression:
       sql: WITNESS_NAME1
     datatype: String
+    description: Name of the first witness of the event. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITNESS_NAME2
     expression:
       sql: WITNESS_NAME2
     datatype: String
+    description: Name of the second witness of the event. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITNESS_ADDRESS1
     expression:
       sql: WITNESS_ADDRESS1
     datatype: String
+    description: Address of the first witness. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITNESS_ADDRESS2
     expression:
       sql: WITNESS_ADDRESS2
     datatype: String
+    description: Address of the second witness. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITNESS_CONTACT_N01
     expression:
       sql: WITNESS_CONTACT_N01
     datatype: Integer
+    description: Contact (phone) number of the first witness, held as a number. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: WITNESS_CONTACT_N02
     expression:
       sql: WITNESS_CONTACT_N02
     datatype: Integer
+    description: Contact (phone) number of the second witness, held as a number. (from the name only)
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: VALUT_CONTRACT_REFERENCE
     expression:
       sql: VALUT_CONTRACT_REFERENCE
     datatype: String
+    description: Reference of the locker contract to which the event belongs. The same column name is
+      in VAULT_CONTRACT_VIEW. (from the name only)
+    ai_context:
+      synonyms:
+      - locker contract reference
+  description: 'Use this view for the events on a locker (safe deposit box) contract, such as a block
+    or a break open of the locker: event date, purpose, status, rent, deposit, charges and tax, and the
+    witnesses. One row is one event of one locker (entity, branch, VAULT_ID, size, unit number and EVENT_ID).
+    For the locker contract itself use VAULT_CONTRACT_VIEW, and for the log of visits to a locker use
+    VAULT_ACCESS_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - locker events
+    - locker contract events
+    - locker break open
+    - locker block
+    - safe deposit box events
 - name: VAULT_CONTRACT_HOLDERS_VIEW
   source: edl.vault_contract_holders_view
   primary_key:
@@ -402,6 +478,9 @@ datasets:
     label: Locker Contract Reference
     description: Contract reference generted  / Provided  to customer on  Locker contract
     datatype: String
+    ai_context:
+      synonyms:
+      - locker contract reference
   - name: VALUT_POS_NUM
     expression:
       sql: VALUT_POS_NUM
@@ -426,18 +505,32 @@ datasets:
     label: Party id
     description: Party/Custmer Reference
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: PARTY_NAME
     expression:
       sql: PARTY_NAME
     label: Party Name
     description: Name of the party/Customer
     datatype: String
+    ai_context:
+      synonyms:
+      - holder name
+      - customer name
+    custom_extensions:
+    - vendor_name: APICOOKBOOK_SQL
+      data: '{"pii": true}'
   - name: HOLDER_TYPE_VAL
     expression:
       sql: HOLDER_TYPE_VAL
     label: Holder type value
     description: Holder type value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - holder type
   - name: HOLDER_TYPE_CODE
     expression:
       sql: HOLDER_TYPE_CODE
@@ -460,10 +553,27 @@ datasets:
     expression:
       sql: STATUS_VAL
     datatype: Integer
+    description: Code value for the status of the holder record. Join it with STATUS_CODE to SYSTEM_CODES_VIEW
+      to get the text.
+    ai_context:
+      synonyms:
+      - holder status
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
     datatype: Integer
+    description: Id of the code list for the status of the holder record. Join it with STATUS_VAL to SYSTEM_CODES_VIEW
+      to get the text.
+  description: 'Use this view for the holders of a locker contract: customer number and name, holder type,
+    the dates the holder right is valid from and till, and status. One row is one holder (PARTY_ID) of
+    one locker contract, so a joint locker has many rows. For the contract itself use VAULT_CONTRACT_VIEW,
+    and for nominees use VAULT_NOMINEE_DETAILS_VIEW.'
+  ai_context:
+    synonyms:
+    - locker holders
+    - locker contract holders
+    - joint locker holders
+    - safe deposit box holders
 - name: VAULT_CONTRACT_VIEW
   source: edl.vault_contract_view
   primary_key:
@@ -476,6 +586,10 @@ datasets:
     label: Locker Contract Reference
     description: Contract reference generted  / Provided  to customer on  Locker contract
     datatype: String
+    ai_context:
+      synonyms:
+      - locker contract reference
+      - contract number
   - name: VALUT_CONTRACT_POS_NUM
     expression:
       sql: VALUT_CONTRACT_POS_NUM
@@ -524,12 +638,20 @@ datasets:
     label: Party id
     description: Customer Reference to whom  this  Locker is allocated
     datatype: Integer
+    ai_context:
+      synonyms:
+      - customer number
+      - CIF number
   - name: VAULT_CONTRACT_STATUS_VAL
     expression:
       sql: VAULT_CONTRACT_STATUS_VAL
     label: Locker Contract Status Value
     description: Locker Contract Status Value
     datatype: Integer
+    ai_context:
+      synonyms:
+      - contract status
+      - locker status
   - name: VAULT_CONTRACT_STATUS_CODE
     expression:
       sql: VAULT_CONTRACT_STATUS_CODE
@@ -554,6 +676,9 @@ datasets:
     label: Locker number
     description: Locker Number given to customer
     datatype: String
+    ai_context:
+      synonyms:
+      - locker number
   - name: MASTER_KEY_NUMBER
     expression:
       sql: MASTER_KEY_NUMBER
@@ -572,12 +697,19 @@ datasets:
     label: contract Start Date
     description: Date on Which the  Locker contract created/alloted
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - allotment date
   - name: CONTRACT_CLOSED_DATE
     expression:
       sql: CONTRACT_CLOSED_DATE
     label: Contract Closed Date
     description: date of contract closed (applicable only for the Contract which was closed)
     datatype: DateTime
+    ai_context:
+      synonyms:
+      - closure date
+      - surrender date
   - name: MODE_OF_OPERATION_VAL
     expression:
       sql: MODE_OF_OPERATION_VAL
@@ -620,6 +752,9 @@ datasets:
     label: Security Deposit Amount
     description: Deposit Amount which was given as Security
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - security deposit
   - name: SECURITY_DEPOSIT_AMOUNT_CURRENCY
     expression:
       sql: SECURITY_DEPOSIT_AMOUNT_CURRENCY
@@ -632,6 +767,9 @@ datasets:
     label: Rent amount
     description: Rent Amount as Per agreement
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - locker rent
   - name: RENT_AMOUNT_CURRENCY
     expression:
       sql: RENT_AMOUNT_CURRENCY
@@ -681,6 +819,10 @@ datasets:
     label: Rent Due Amount
     description: Rent Due from the customer , if any
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - rent due
+      - rent arrears
   - name: RENT_DUE_FROM_DATE
     expression:
       sql: RENT_DUE_FROM_DATE
@@ -765,6 +907,9 @@ datasets:
     label: outstanding rent
     description: outstanding rent
     datatype: Decimal
+    ai_context:
+      synonyms:
+      - rent outstanding
   - name: FACILITY_SECURITY_CODE
     expression:
       sql: FACILITY_SECURITY_CODE
@@ -847,22 +992,44 @@ datasets:
     expression:
       sql: NET_BRKOPN_AMT
     datatype: Decimal
+    description: Net amount charged for breaking open the locker. (from the name only)
+    ai_context:
+      synonyms:
+      - break open amount
   - name: VLT_OUID
     expression:
       sql: VLT_OUID
     datatype: String
+    description: Id of the organisation unit (branch or entity) of the locker. (from the name only)
   - name: VLT_SZ
     expression:
       sql: VLT_SZ
     datatype: Integer
+    description: Size of the locker, as a number. It looks the same as VAULT_SIZE_VAL. (from the name
+      only)
   - name: VLT_ID
     expression:
       sql: VLT_ID
     datatype: Integer
+    description: Id of the locker. It looks the same as VAULT_ID. (from the name only)
   - name: UNIT_NO
     expression:
       sql: UNIT_NO
     datatype: Integer
+    description: Number of the unit in which the locker sits. It looks the same as VAULT_UNIT_REFERENCE.
+      (from the name only)
+  description: 'Use this view for the contract by which a locker (safe deposit box) is given to a customer:
+    contract reference, customer, branch, locker number and size, start and closed dates, status, rent,
+    rent due, security deposit and the account from which rent is collected. One row is one locker contract
+    (VALUT_CONTRACT_POS_NUM and VALUT_CONTRACT_POS_TYP_VAL). For the locker itself use VAULT_MASTER_VIEW,
+    for the holders use VAULT_CONTRACT_HOLDERS_VIEW, and for events such as block or break open use VAULT_CONTRACT_EVENTS_VIEW.'
+  ai_context:
+    synonyms:
+    - locker contract
+    - safe deposit box contract
+    - locker rental
+    - locker allotment
+    - locker agreement
 - name: VAULT_MASTER_VIEW
   source: edl.vault_master_view
   primary_key:
