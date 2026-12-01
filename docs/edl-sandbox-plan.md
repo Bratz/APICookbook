@@ -148,7 +148,7 @@ E0 to E3 were built on a developer machine. Their files are under `sql_data/edl/
 |---|---|---|---|
 | E0. Field map | Draft | Six maps, for 92 views in all: the five core views, 13 more (see "The second load"), 14 for loans and the BSPL code list (see "The third load"), 9 reference lists, 10 term deposit views and 41 trade finance views (see "The fourth load"). 30 of the 92 hold no row: they have no source, or were left out by a decision. All were checked against real answers of the demo bank, and the owner answered the questions they raised | A review, column by column, by a person who knows the bank. Most columns have no API source (see the table below). About 25 views have no API operation at all |
 | E1. Database and load job | Partly done | One command fills 62 views in a local PostgreSQL. A second run makes no call and gives the same checksum for every table | Rows for the other 284 views of the workbook: they are empty. Import trade finance, collateral, cards, payments and the rest are not loaded. Three operations of the first map for each account |
-| E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. Since 2026-12-01 the layer also holds metrics: three are published (see "Metrics"). On the same day 197 more views were published with their joins, so 252 views of 20 families are live (see "The publish of the drafts"); 34 joins stay unconfirmed |
+| E2. Semantic layer | Draft | All 346 views of the workbook are in the draft store, in 26 families. 55 views of four families are published. 196 more have a drafted note and are ready for a publish; 95 are held back by rule errors (see "The semantic layer: all views as drafts") | A model drafted the analyst text. No analyst has reviewed it. Since 2026-12-01 the layer also holds metrics: three are published (see "Metrics"). On the same day 197 more views were published with their joins, so 252 views of 20 families are live (see "The publish of the drafts"); 34 joins stay unconfirmed. The last 94 views have a model's draft of their text too: 77 are ready for a publish and 17 are held back (see "The texts of the last 94 views") |
 | E3. Test set | Done for the core views, started for the others | 20 questions on the core views: each of the 18 expected statements passes checks 1 to 10 and returns rows, with no model. 20 more questions on the views loaded later, checked the same way on a temporary publish | The later views are live since 2026-12-01, and the gate on the VM still carries only the 20 questions on the core views. No question comes from a real user |
 | E4. Deploy on OCI | Done | The agent answers a signed-in user on the EDL model, in the browser | The proxy's probes were run on the sample schema only |
 | E5. Gate | Met once locally | The local `family` gate, three runs for each question: 42 of 45 answers right, 13 of 15 questions right in all three runs, no wrong answer (see "Measured and changed on 2026-12-01"). The deployed agent is checked by hand after each deploy, a few questions at a time | The full gate on the deployed agent. Questions on the views loaded later. No real-model test starts by itself: each needs a spending limit from the owner |
@@ -444,6 +444,22 @@ Measured on a copy of the store, each question asked once:
 - **On the VM after the publish:** 18 of 18 expected statements return rows with no model, and five questions through the deployed agent were all correct, for 10.1 cents each. The first cost 24 cents, most likely to store the larger prompt; this was not confirmed.
 - **These are single runs.** Three runs for each question did not fit the spending limits.
 
+### The texts of the last 94 views
+
+After the publish, 94 views were left as drafts with no "use when" note, and 885 of their columns had no meaning. On 2026-12-01 a model drafted both (`sql_data/edl/analyst_94/`, applied by `sql_data/edl/apply_more.py`). Nothing was published.
+
+| | Before | After |
+|---|---|---|
+| Drafts ready for a publish | 0 | 77 |
+| Drafts held back by rule errors | 94 | 17 |
+
+- **A meaning was written only where a column had none.** No text of the workbook was replaced.
+- **487 of the 885 meanings rest on the column's name alone,** and each says so. Some views have no label and no description in the workbook, for example both IBG views.
+- **17 views stay held back.** 16 have no primary key, so what one row is is not known. DEPOSIT_VIEW has five columns with no data type.
+- **The drafting found errors in the workbook's text, and left them.** In DEPOSIT_VIEW and ACCOUNT_CHEQUE_DETAILS_VIEW a run of descriptions is shifted by one column. In INTEREST_TRANSACTION_HISTORY_VIEW two are swapped. Several primary keys look incomplete. Every doubt is listed for an analyst in `sql_data/edl/drafted_by_model_more.json`.
+- **On the VM the texts were written view by view,** with the new mode `texts` of the data model workflow. The `drafts` mode replaces whole files, and the files on the VM hold the joins that the publish confirmed.
+- **The repository's store and the VM's store differ since the publish.** The VM has version 8 and the confirmed joins. The repository's published version is 6, and its drafts hold the rewritten meanings of two views.
+
 ### An MCP server on the stand-in: judged and not built
 
 A service that lets other agents read the view cards, the joins and the metrics was proposed for the stand-in, and judged on two tests.
@@ -469,7 +485,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 How it is run, all by hand from GitHub Actions:
 
 - **"SQL agent: image and deploy"** builds the image on both machine types, tests it, and deploys it. A push never deploys.
-- **"SQL agent: data model"** switches between `edl` and `demo`. It restores the dump in one transaction, checks that the database holds exactly the rows of the dump and that the read-only user cannot write, and swaps the semantic store. No restart is needed, and users and logs stay. Two more modes: `drafts` brings the draft files up to the repository's and publishes nothing; `metrics` adds the confirmed metrics and publishes them, and stops when anything else would change; `publish` publishes every draft view with no rule error, with its joins.
+- **"SQL agent: data model"** switches between `edl` and `demo`. It restores the dump in one transaction, checks that the database holds exactly the rows of the dump and that the read-only user cannot write, and swaps the semantic store. No restart is needed, and users and logs stay. Two more modes: `drafts` brings the draft files up to the repository's and publishes nothing; `metrics` adds the confirmed metrics and publishes them, and stops when anything else would change; `publish` publishes every draft view with no rule error, with its joins; `texts` writes the drafted texts of the last 94 views into the drafts, only where a view or a column has none.
 - **"SQL agent: runner setup"** brings the runner on the sandbox host to the repository's code.
 - **"SQL agent: gate"** asks test questions of the deployed agent, with a spending limit. It can also run with no model, to check that the expected statements return rows.
 
@@ -504,6 +520,8 @@ Since 2026-12-01:
 - **What the sandbox team plans.** This plan does not assume that they will provide any of the five items.
 - **Why one run on the deployed agent stopped at the step limit after 50 seconds.** The limit there is 40 requests. Since 2026-12-01 a stopped run records how many requests it made.
 - **How well the agent answers on the 197 new views in use.** One run of 18 questions on a copy is the only evidence, and the texts of these views were drafted by a model and not read by anyone.
+- **What one row is in the 16 views with no primary key.** Without it they cannot be published.
+- **If the 77 drafts that are ready are right enough to publish.** More than half of their new meanings are guesses from a name, and two views carry shifted descriptions.
 - **If the 34 joins that were left unconfirmed can be repaired.** Each needs a look at the workbook and at the rows.
 - **How many of a real user's questions a metric can answer.** The saving of the metric path depends on it, and no real question is in the tests.
 - **If the two metrics that were left out can be defined.** It needs a person who knows the grain of the balance views.
