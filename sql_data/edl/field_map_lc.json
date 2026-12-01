@@ -1,0 +1,1297 @@
+{
+ "generated": "2026-12-01",
+ "status": "a model's draft; nobody who knows the bank has read it",
+ "evidence": "the answers of 2 list calls and 302 detail calls of 2026-12-01, saved in api_cache/",
+ "detail_operations": {
+  "14": {
+   "operation": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET",
+   "path": "/collateral/realEstate/{collateralReference}"
+  },
+  "15": {
+   "operation": "CRET1809FetchVehicleCltrlDtlsGETUsingGET",
+   "path": "/collateral/vehicleAndHeavyMachinery/{collateralReference}"
+  },
+  "17": {
+   "operation": "CRET1995FetchBankDepCltrl_POSTUsingGET",
+   "path": "/collateral/collateral/bankdeposit/{collateralReference}"
+  },
+  "24": {
+   "operation": "CRET1815ViewGrnteCltrlUsingGET",
+   "path": "/collateral/guarantee/{collateralReference}"
+  },
+  "21": {
+   "operation": "CRET2019FetchInsrncCltrlUsingGET",
+   "path": "/collateral/insuranceAndValueDoc/{collateralReference}"
+  },
+  "22": {
+   "operation": "CRET1808FetchInvoiceCltrlUsingGET",
+   "path": "/collateral/agreementOfProceed/{collateralReference}"
+  }
+ },
+ "aliases": {
+  "COLM": {
+   "_object": [
+    "collateralMasterDetails",
+    "collateralMaster"
+   ],
+   "shortDescription": [
+    "shortDescription",
+    "shortDescrption"
+   ],
+   "description": [
+    "description"
+   ],
+   "riskCountry": [
+    "riskCountry"
+   ],
+   "startDate": [
+    "startDate",
+    "deedStartDate",
+    "validFrom"
+   ],
+   "expiryDate": [
+    "expiryDate"
+   ],
+   "reviewDate": [
+    "reviewDate",
+    "nextReviewDate"
+   ],
+   "priority": [
+    "priority"
+   ],
+   "deferredTillDate": [
+    "deferredTillDate"
+   ]
+  },
+  "COLO": {
+   "_list": [
+    "collateralOwnerDetails"
+   ],
+   "customerReference": [
+    "customerReference"
+   ],
+   "name": [
+    "customerName",
+    "collateralOwnerName",
+    "customerNameInEnglish",
+    "customerNameinEnglish",
+    "ownerName"
+   ],
+   "nameLocal": [
+    "ownerNameInLocalLanguage",
+    "collateralOwnerNameLocal",
+    "customerNamelocal",
+    "ownerNameinLocalLang"
+   ],
+   "identificationReference": [
+    "identificationReference"
+   ]
+  },
+  "COLL": {
+   "_list": [
+    "collateralLoanLink",
+    "collateralLink",
+    "collateralLoanLinkDetails",
+    "collateralLinkDetails"
+   ],
+   "entityType": [
+    "entityType"
+   ],
+   "accountReference": [
+    "accountReference"
+   ],
+   "percent": [
+    "allocationPercentage",
+    "percentageAllocation"
+   ],
+   "primary": [
+    "primaryFlag",
+    "isPrimary"
+   ],
+   "startDate": [
+    "startDate",
+    "linkStartDate"
+   ],
+   "endDate": [
+    "linkEndDate"
+   ],
+   "externalOrgName": [
+    "externalOrgName",
+    "externalBankName"
+   ],
+   "status": [
+    "linkStatus"
+   ]
+  }
+ },
+ "not_loaded": {
+  "CLTRL_VALUATION_DETAILS_VIEW": "Its key has a valuation number and an invoice number, and the bank gives neither.",
+  "CLTRL_APPRAISAL_DETAILS_VIEW": "Its key has an appraisal number, and the bank gives none.",
+  "CLTRL_SHARES_BONDS_VIEW": "No detail operation for shares and bonds (21 collaterals). They are in CLTRL_BASIC_DETAILS_VIEW.",
+  "CLTRL_PRECIOUS_METALS_VIEW": "No detail operation for precious metals (6 collaterals). They are in CLTRL_BASIC_DETAILS_VIEW.",
+  "LIMIT_THRESHOLD_DETAILS_VIEW": "The threshold part of the answer (alert percentage, overnight amounts) has none of this view's columns."
+ },
+ "views": {
+  "CLTRL_BASIC_DETAILS_VIEW": {
+   "one_row_is": "One collateral. Every collateral of the bank's list, also the kinds that have no detail operation.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER"
+   ],
+   "code_pairs": [
+    {
+     "value_column": "COLLATERAL_TYPE_VAL",
+     "code_column": "COLLATERAL_TYPE_CODE",
+     "system_code_name": "d_CollateralType"
+    }
+   ],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "COLLATERAL_TYPE_VAL",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralType",
+     "confidence": "sure",
+     "note": "All 8 values are in the code list d_CollateralType.",
+     "primary_key": false
+    },
+    {
+     "column": "COLLATERAL_TYPE_CODE",
+     "source": "QZET0403FtchSysCodes_POSTUsingGET.data[].codeId",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "COLLATERAL_GROUP_VAL",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralGroup",
+     "confidence": "sure",
+     "note": "No code id: d_CollateralGrp holds 12 of the 18 values.",
+     "primary_key": false
+    },
+    {
+     "column": "COLLATERAL_SUB_GROUP_VAL",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralSubGroup",
+     "confidence": "sure",
+     "note": "No code id: d_CollateralSubGrp holds 17 of the 25 values.",
+     "primary_key": false
+    },
+    {
+     "column": "BUSINESS_STATUS_VAL",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].businessStatus",
+     "confidence": "likely",
+     "note": "No code id: the texts of d_Status do not fit a collateral.",
+     "primary_key": false
+    },
+    {
+     "column": "START_DATE",
+     "source": "COLM.startDate",
+     "confidence": "likely",
+     "note": "Named startDate, deedStartDate or validFrom, by kind.",
+     "primary_key": false
+    },
+    {
+     "column": "REVIEW_DATE",
+     "source": "COLM.reviewDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "SHORT_DESCRIPTION",
+     "source": "COLM.shortDescription",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "RISK_COUNTRY",
+     "source": "COLM.riskCountry",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DESCRIPTION",
+     "source": "COLM.description",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PRIORITY_VAL",
+     "source": "COLM.priority",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXPIRY_DATE",
+     "source": "COLM.expiryDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DEFERRED_TILL_DATE",
+     "source": "COLM.deferredTillDate",
+     "confidence": "sure",
+     "note": "Only the invoice kind gives it.",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_OWNER_DETAILS_VIEW": {
+   "one_row_is": "One owner of a collateral.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER",
+    "CLTRL_OWNR_SEQ"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "CLTRL_OWNR_SEQ",
+     "source": "$invented.row_number",
+     "confidence": "likely",
+     "note": "Invented: the owner's number in the bank's answer. Only one kind gives a sequence id.",
+     "primary_key": true
+    },
+    {
+     "column": "CUSTOMER_REFERENCE",
+     "source": "COLO.customerReference",
+     "confidence": "sure",
+     "note": "The vehicle kind does not give it.",
+     "primary_key": false
+    },
+    {
+     "column": "CUSTOMER_NAME",
+     "source": "COLO.name",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "IDENTIFICATION_REFERENCE",
+     "source": "COLO.identificationReference",
+     "confidence": "likely",
+     "note": "The demo rows hold the kind of document here ('Aadhar'), not a number.",
+     "primary_key": false
+    },
+    {
+     "column": "CUSTOMER_NAME_LOCAL_LANGUAGE",
+     "source": "COLO.nameLocal",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_ENTITY_LINKAGE_VIEW": {
+   "one_row_is": "One link of a collateral to an account or a loan.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER",
+    "COLLATERAL_LINK_ID"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "COLLATERAL_LINK_ID",
+     "source": "$invented.row_number",
+     "confidence": "likely",
+     "note": "Invented: the link's number in the bank's answer.",
+     "primary_key": true
+    },
+    {
+     "column": "START_DATE",
+     "source": "COLL.startDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "END_DATE",
+     "source": "COLL.endDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ENTITY_TYPE_VAL",
+     "source": "COLL.entityType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ACCOUNT_REFERENCE",
+     "source": "COLL.accountReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PERCENT_ALLOCATION",
+     "source": "COLL.percent",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PRIMARY_FALG",
+     "source": "COLL.primary",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXTERNAL_ORG_NAME",
+     "source": "COLL.externalOrgName",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": "COLL.status",
+     "confidence": "likely",
+     "note": "Only the bank deposit kind gives it.",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_PROPETY_DETAILS_VIEW": {
+   "one_row_is": "One land or building collateral.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "CUSTOMER_REFERENCE",
+     "source": "COLO.customerReference",
+     "confidence": "likely",
+     "note": "The first owner of the answer.",
+     "primary_key": false
+    },
+    {
+     "column": "OWNER_NAME",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.owner",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "CO_OWNER",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.coOwner",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PROPERTY_NAME",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.propertyName",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PROPERTY_USE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.propertyUsage",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PROPERTY_TYPE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.propertyType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MORTGAGE_TYPE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.mortgageType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MORTGAGE_SUB_TYPE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.mortgageSubType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "COUNTRY",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.country",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ZIP_CODE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.zipCode",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MAIL_BOX",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.mailBox",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "CITY",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.city",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "HOUSE_NUMBER",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.houseNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "STREET_NAME",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.street",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "STATE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.state",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BLOCK_NUMBER",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.blockNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "SQUARE_METER_AREA",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.squareMeterArea",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "OWNERSHIP_TYPE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.ownershipType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LEASE_AGREEMENT_DATE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.leaseAgreementDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ASSET_REGISTRATION_PLACE_VAL",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.agreementRegistrationPlace",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "HOUSING_COMPANY",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.housingCompany",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PURCHASE_DATE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.purchaseDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LAST_APPROVAL_DATE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.lastApprovalDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LAND_COST",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.landCost",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DEED_COST",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.deedCost",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MAINTENANCE_COST",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.maintenanceCost",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "OTHER_MISC_COST",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.otherMiscellaneousCost",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "GROSS_VALUE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.grossValue",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "NET_VALUE",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.netValue",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REVALUED_NET_AMOUNT",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.revaluedNetAmount",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MARGIN",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.margin",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DISTRICT",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.district",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "NUMBER_OF_ROOMS",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.noOfRooms",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "AGE_OF_PROPERTY",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.ageOfProperty",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "AGREMENT_VALIDITY_PERIOD",
+     "source": "CRET1802FetchPrprtyMortgageDeedsCltrlWrapperUsingGET.collateralLandAndProperty.agreementValidityDay",
+     "confidence": "guess",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_VEHICLE_MACHINERY_VIEW": {
+   "one_row_is": "One vehicle or machine collateral.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "MANUFACTURER",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.manufacturer",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MAKE",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.make",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MODEL",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.model",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ENGINE_NO",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.engineNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "CHASSIS_NUMBER",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.chassisNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REGISTRATION_NUMBER",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.registrationNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REGISTRATION_DATE",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.registrationDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REGISTERED_CITY",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.registeredCity",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REGISTRATION_COUNTRY",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.registrationCountry",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MARKET_VALUE",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.marketValue",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "INVOICE_NUMBER",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.invoiceNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "YEAR_OF_MANUFACTURE",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.yearOfManufacturer",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "INVOICE_DATE",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.invoiceDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "TOTAL_PURCHASE_COST",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.totalPurchaseCost",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "SAFE_LENDING_MARGIN",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.margin",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BANK_VALUATION",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.bankValuation",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REGISTRATION_ID",
+     "source": "CRET1809FetchVehicleCltrlDtlsGETUsingGET.collateralVehicleMachinery.registrationId",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_DEPOSITS_VIEW": {
+   "one_row_is": "One deposit that is held as a collateral.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER",
+    "CLTRL_DEP_ID"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "CLTRL_DEP_ID",
+     "source": "$invented.row_number",
+     "confidence": "likely",
+     "note": "Invented: the deposit's number in the bank's answer.",
+     "primary_key": true
+    },
+    {
+     "column": "TYPE_VAL",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].accountType",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "TERM_DEPOSIT_REFERENCE",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].accountReference",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MATURITY_DATE",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].maturityDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "HOLD_AMOUNT",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].holdAmount",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MARGIN",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].margin",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BANK_VALUATION",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].bankValuation",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "HOLD_CURRENCY",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].holdAmountCurrency",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BANK_CURRENCY",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].bankValuationCurrency",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "STATUS_VAL",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].status",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXTERNAL_INTERNAL_FLAG_VAL",
+     "source": "CRET1995FetchBankDepCltrl_POSTUsingGET.collateralBankDepositDetails[].extInt",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_GUARANTEE_VIEW": {
+   "one_row_is": "One guarantee collateral. The first guarantee of the answer, because the key is the collateral alone.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "GUARANTEE_NUMBER",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].guaranteeNumber",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "GUARANTEE_MARGIN",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].margin",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "GUARANTEE_DOCUMENT_ISSUED_DATE",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].documentIssuedate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "GUARANTEE_TYPE_VAL",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].guaranteeType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "GUARANTEE_ISSUER",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].issuerName",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MARKET_VALUE_OF_TOTAL_COLLATERAL",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].marketValuation",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BANK_VALUATION",
+     "source": "CRET1815ViewGrnteCltrlUsingGET.collateralGuarantee[].bankValuation",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_INSURANCE_SECURITIES_VIEW": {
+   "one_row_is": "One insurance or value document of a collateral.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER",
+    "CLTRL_INSRNC_VAL_ID"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "CLTRL_INSRNC_VAL_ID",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].collateralInsuranceValId",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "DOCUMENT_TYPE_VAL",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].documentType",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "ISSUER",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].issuer",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DOC_NUMBER",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].documentNumberFrom",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "UNITS",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].units",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "SURRENDER_VALUE",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].surrenderValue",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "COLLATERAL_VALUE",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].collateralValue",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PREMIUM_AMT",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].premiumAmount",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "START_DATE",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].startDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXPIRY_DATE",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].expiryDate",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DATE_OF_BIRTH",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].dateOfBirth",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "MARGIN",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].margin",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "BANK_VALUATION",
+     "source": "CRET2019FetchInsrncCltrlUsingGET.collateralInsuranceAndValueDoc[].liquidationValue",
+     "confidence": "guess",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "CLTRL_INVOICES_VIEW": {
+   "one_row_is": "One invoice of a collateral. The demo bank gives little more than its id.",
+   "load": "yes",
+   "primary_key": [
+    "COLLATERAL_NUMBER",
+    "COLLATERAL_INVC_NUMBER"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "COLLATERAL_NUMBER",
+     "source": "CRET1803FetchCltrlMrtrLstUsingGET.collateralListDetails[].collateralReference",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "COLLATERAL_INVC_NUMBER",
+     "source": "CRET1808FetchInvoiceCltrlUsingGET.collateralInvoiceReceivable[].collateralInvoiceId",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "AMOUNT",
+     "source": "CRET1808FetchInvoiceCltrlUsingGET.collateralInvoiceReceivable[].assignedValue",
+     "confidence": "guess",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  },
+  "LIMIT_DETAILS_VIEW": {
+   "one_row_is": "One limit.",
+   "load": "yes",
+   "primary_key": [
+    "LIMIT_REF"
+   ],
+   "code_pairs": [],
+   "columns": [
+    {
+     "column": "LIMIT_REF",
+     "source": "RMET2020FtchLmtDtlsRestAPIUsingGET.limitDetails[].limitref",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": true
+    },
+    {
+     "column": "LIMIT_STATUS_VAL",
+     "source": "RMET2020FtchLmtDtlsRestAPIUsingGET.limitDetails[].limitstatus",
+     "confidence": "sure",
+     "note": "No code id: no code list was found that fits.",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_AMOUNT",
+     "source": "RMET2020FtchLmtDtlsRestAPIUsingGET.limitDetails[].limitAmt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "PARTY_ID",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.limitonno",
+     "confidence": "likely",
+     "note": "Only when limitontyp is 1: the value is then a customer id. Read from the values, not from a document.",
+     "primary_key": false
+    },
+    {
+     "column": "ACCOUNT_REF",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.limitonno",
+     "confidence": "likely",
+     "note": "Only when limitontyp is 4: the value is then an account reference. Read from the values.",
+     "primary_key": false
+    },
+    {
+     "column": "PARENT_LIMIT_REF",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.parentlimitRef",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_TYPE_VAL",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.limittyp",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "NO_LIMIT_CHECK",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.nolimitchk",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "REVOLVING",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.rvlvng",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "INTRADAY_LIMIT_AMOUNT",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.intradaylmtamt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EFF_INTRADAY_LIMIT_AMOUNT",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.effIntradaylmtamt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "START_DATE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.strtdt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "NEXT_REVIEW_DATE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.nxtReviewdt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXPIRY_DATE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.expirydt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "UTILIZED_AMOUNT",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.utilisedAmount",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "UTILIZED_AMOUNT_IN_BASE_CURRENCY",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.utilisedAmountLcy",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_AMOUNT_IN_BASE_CURRENCY",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.limitLcy",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "TENURE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.tenure",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "TENURE_START_DATE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.tenurestartdt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "TENURE_TYPE_VALUE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.tenurebasis",
+     "confidence": "likely",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_VALUATION_VAL",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.limitvaluation",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "CURRENCY_RESTRICTION",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.curRestrction",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_COUNTER_PARTY_RESTRICTION",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.counterpartyrestriction",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_AMENDMENT_DATE",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.lastAmndmtdt",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "UFN",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.ufn",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "DOCUMENT_COMPLETED",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.documentcmpltd",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "FACILITY_KEYWORD_VAL",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.facilityKeyword",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "EXT_LIMIT_REF",
+     "source": "RMET1234GetLmtDtlsUsingGET.limit.externalReference2",
+     "confidence": "guess",
+     "note": "",
+     "primary_key": false
+    },
+    {
+     "column": "LIMIT_ALERT_PRECENTAGE",
+     "source": "RMET1234GetLmtDtlsUsingGET.threshold.alertprcntg",
+     "confidence": "sure",
+     "note": "",
+     "primary_key": false
+    }
+   ]
+  }
+ }
+}

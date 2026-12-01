@@ -23,6 +23,8 @@
 - With --tf the trade finance views of field_map_tf.json are filled too: bank guarantees (three calls
   for each), export letters of credit (three calls), their bills (five calls) and export collection
   bills (five calls, and one for each payment). Only deals of our entity are loaded.
+- With --lc the limit and collateral views of field_map_lc.json are filled too: one list call for
+  each, one call for each limit, and one call for each collateral of a kind that has a detail operation.
 - The movement id is invented (owner's decision, 2026-11-30): account position id * 1,000,000 + the
   row's number in the account, oldest first.
 """
@@ -79,6 +81,11 @@ DEP_LIST, DEP_DETAILS, DEP_MATURED = "DEPET0203GetDealLst_POSTUsingGET_1", "DEPE
 DEP_EVENTS, DEP_STATEMENT, DEP_RELATIONS = "DEPET0401GetDealEvntLst_POSTUsingGET", "AMET8290AcntBalStatmntUsingGET_1", "DEPET0316GetNomineeRlts_GETUsingGET"
 DEPOSIT_MOVEMENTS = "MOVEMENT_VIEW/deposits"
 LOAN_MOVEMENTS = "MOVEMENT_VIEW/loans"  # the loan map's rows for the movement view; merged into MOVEMENT_VIEW before it is written
+# The operations of field_map_lc.json, and the view that each kind of collateral fills (with the list of its answer).
+LC_LIST, LIMIT_LIST, LIMIT_VIEW = "CRET1803FetchCltrlMrtrLstUsingGET", "RMET2020FtchLmtDtlsRestAPIUsingGET", "RMET1234GetLmtDtlsUsingGET"
+LC_KIND = {14: ("CLTRL_PROPETY_DETAILS_VIEW", None), 15: ("CLTRL_VEHICLE_MACHINERY_VIEW", None),
+           17: ("CLTRL_DEPOSITS_VIEW", "collateralBankDepositDetails"), 24: ("CLTRL_GUARANTEE_VIEW", "collateralGuarantee"),
+           21: ("CLTRL_INSURANCE_SECURITIES_VIEW", "collateralInsuranceAndValueDoc"), 22: ("CLTRL_INVOICES_VIEW", "collateralInvoiceReceivable")}
 STATEMENT_OP, HISTORY_OP, CODES_OP = "AMET8290AcntBalStatmntUsingGET", "CBCET2001CalcRNGBalUsingGET", "QZET0403FtchSysCodes_POSTUsingGET"
 
 
@@ -421,6 +428,49 @@ def load_tf(bank: Bank, views: dict, ops: dict) -> None:
             put("EDC_BILL_PAYMENT_CREDIT_DETAILS_VIEW", ctx, C + "/payments/view", "edcBillPayCreditDtls")
 
 
+def load_lc(bank: Bank, views: dict, lc: dict) -> None:
+    """Limits and collateral. Six operations give a collateral's details, one for each kind, and name the
+    same thing in different ways: lc["aliases"] says which names are one thing (see fm_lc.py)."""
+    aliases = lc["aliases"]
+
+    def first(node, names):
+        return next((node[n] for n in names if isinstance(node, dict) and node.get(n) is not None), None)
+
+    def named(node, alias: str) -> dict:
+        return {name: first(node, real) for name, real in aliases[alias].items() if not name.startswith("_")}
+
+    for item in bank.pages("col_list", "/collateral/list", {"BusinessStatus": "1"}, "collateralListDetails"):
+        ref, kind = item["collateralReference"], lc["detail_operations"].get(str(item["collateralType"]))
+        detail = bank.get(f"col_{ref}", kind["path"].replace("{collateralReference}", str(ref)), {}) if kind else {}
+        if detail.get("_failed") or detail.get("errorDetails"):
+            detail = {}
+        owners = [named(o, "COLO") for o in first(detail, aliases["COLO"]["_list"]) or []]
+        ctx = {LC_LIST: {}, (LC_LIST, "collateralListDetails[]"): item, "COLO": owners[0] if owners else {}, "COLL": {},
+               "COLM": named(first(detail, aliases["COLM"]["_object"]) or {}, "COLM")}
+        views["CLTRL_BASIC_DETAILS_VIEW"].add(ctx)
+        for number, owner in enumerate(owners, start=1):
+            views["CLTRL_OWNER_DETAILS_VIEW"].add({**ctx, "COLO": owner, "row_number": number})
+        for number, link in enumerate(first(detail, aliases["COLL"]["_list"]) or [], start=1):
+            views["CLTRL_ENTITY_LINKAGE_VIEW"].add({**ctx, "COLL": named(link, "COLL"), "row_number": number})
+        if not detail:
+            continue
+        view, list_name = LC_KIND[item["collateralType"]]
+        ctx[kind["operation"]] = detail
+        if list_name is None:
+            views[view].add(ctx)
+        for number, part in enumerate(detail.get(list_name) or [] if list_name else [], start=1):
+            views[view].add({**ctx, (kind["operation"], list_name + "[]"): part, "row_number": number})
+
+    for item in bank.pages("lim_list", "/riskManagement/limit/details", {}, "limitDetails"):
+        view = bank.get(f"lim_{item['limitref']}", f"/riskManagement/limit/details/{item['limitref']}", {})
+        if view.get("_failed") or view.get("errorDetails"):
+            view = {}
+        limit = view.get("limit") or {}
+        on, on_kind = limit.get("limitonno"), limit.get("limitontyp")  # 1: the limit is on a customer; 4: on an account
+        views["LIMIT_DETAILS_VIEW"].add({LIMIT_LIST: {}, (LIMIT_LIST, "limitDetails[]"): item, LIMIT_VIEW: view},
+                                        {"PARTY_ID": on if on_kind == 1 else None, "ACCOUNT_REF": on if on_kind == 4 else None})
+
+
 def load_reference(bank: Bank, views: dict, branches: dict) -> None:
     """Banks, products with their currencies and interest conditions, exchange rates, and the branches
     that the loaded accounts and loans name. Owner's decision: the product id is the instrument id."""
@@ -516,6 +566,7 @@ def main() -> None:
     parser.add_argument("--tf", action="store_true", help="also load the trade finance views of field_map_tf.json")
     parser.add_argument("--deposits", action="store_true", help="also load the term deposit views of field_map_deposits.json")
     parser.add_argument("--reference", action="store_true", help="also load the reference lists of field_map_reference.json")
+    parser.add_argument("--lc", action="store_true", help="also load the limit and collateral views of field_map_lc.json")
     parser.add_argument("--loans-per-customer", type=int, default=10, help="fetch at most this many loans for a customer; saved loans are always loaded")
     parser.add_argument("--more", action="store_true", help="also load the six views of field_map_more.json that need calls of their own")
     args = parser.parse_args()
@@ -546,6 +597,10 @@ def main() -> None:
     if args.reference:
         reference = json.loads((HERE / "field_map_reference.json").read_text(encoding="utf-8"))["views"]
         spec.update({name: view for name, view in reference.items() if view["load"] == "yes"})
+    lc: dict = {}
+    if args.lc:
+        lc = json.loads((HERE / "field_map_lc.json").read_text(encoding="utf-8"))
+        spec.update(lc["views"])
     views = {name: View(name.split("/")[0], spec[name], conn, code_ids, code_values) for name in spec}
     branches: dict = {}  # branch id -> the account answer and the loan answer that name it
     for row in codes:
@@ -659,6 +714,8 @@ def main() -> None:
         load_reference(bank, views, branches)
     if args.tf:
         load_tf(bank, views, tf_ops)
+    if args.lc:
+        load_lc(bank, views, lc)
     if args.loans:
         for item in bank.pages("bspl", "/financialAccounting/bsplList", {}, "bsplList"):
             views["BSPL_CODE_VIEW"].add({BSPL: {}, (BSPL, "bsplList[]"): item})
