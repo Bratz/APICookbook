@@ -316,7 +316,7 @@ The database now holds 131,123 rows in 72 views. The 62 tables that held rows be
 - **The field map is a model's draft** (`sql_data/edl/field_map_lc.json`, made by `fm_lc.py`; the load step is the flag `--lc` of `load_edl.py`). Nobody who knows the bank has read it.
 - **Six operations give a collateral's details, one for each kind,** and they name the same thing in different ways. The map lists which names are one thing.
 - **Shares and bonds (21) and precious metals (6) have no detail operation.** Only their list fields are loaded.
-- **Most rows do not join to a loaded customer or account.** Of 107 limits on a customer, 22 find their customer; of 71 limits on an account, 17 find their account; of 122 collateral owners, 5 find their customer. About 50 customers are loaded, and the bank has many more.
+- **Most rows do not join to a loaded customer or account.** Of 107 limits on a customer, 22 find their customer; of 71 limits on an account, 17 find their account; of 122 collateral owners, 5 find their customer. 17 customers are loaded, and the bank has many more.
 - **Only the collateral type has a code list that fits.** For the group, the sub-group, the status and the limit codes no list holds all the values, so those columns hold a number with no text.
 - **Three key columns are invented:** the sequence number of an owner, of a link and of a deposit is the item's place in the bank's answer.
 - **12 account references of collateral links did not fit** their column, which is a 32-bit integer in the workbook. They are empty.
