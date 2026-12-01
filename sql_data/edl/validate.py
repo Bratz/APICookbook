@@ -4,6 +4,9 @@ and the database, with no model.
     python sql_data/edl/validate.py
     python sql_data/edl/validate.py api    (the test set on the rows loaded from the demo bank)
     python sql_data/edl/validate.py new    (the questions on the views loaded later, most of them drafts)
+    python sql_data/edl/validate.py lc     (the questions on limits and collateral; with EDL_STORE_DIR)
+
+EDL_STORE_DIR names another store, such as a copy where the views of the questions are published.
 
 "new" publishes the views of the questions in a temporary copy of the store, so the real store
 stays as it is. EDL_PG_PORT names the port of the local test cluster (default 54330).
@@ -38,10 +41,11 @@ ADMIN = f"postgresql://postgres@127.0.0.1:{PORT}/postgres"
 READER = f"postgresql://edl_reader:reader@127.0.0.1:{PORT}/postgres"
 # "python sql_data/edl/validate.py api": the E3 test set on the rows loaded from the demo bank.
 NEW = sys.argv[1:] == ["new"]
-API = sys.argv[1:] == ["api"] or NEW
+LC = sys.argv[1:] == ["lc"]
+API = sys.argv[1:] == ["api"] or NEW or LC
 if API:
     ADMIN, READER = ADMIN.rsplit("/", 1)[0] + "/edl_api", READER.rsplit("/", 1)[0] + "/edl_api"
-TESTSET = "testset_new.py" if NEW else "testset_api.py" if API else "testset.py"
+TESTSET = "testset_lc.py" if LC else "testset_new.py" if NEW else "testset_api.py" if API else "testset.py"
 
 
 def load_testset():
@@ -66,7 +70,7 @@ def main() -> int:
             "SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE schemaname = 'edl' AND n_live_tup > 0 ORDER BY 1"
         ).fetchall()
     testset = load_testset()
-    store = SemanticStore(HERE / "test_store")
+    store = SemanticStore(Path(os.environ.get("EDL_STORE_DIR", HERE / "test_store")))
     if NEW:  # what the index would be if the views of the questions were published
         copy = Path(tempfile.mkdtemp()) / "store"
         shutil.copytree(HERE / "test_store", copy)
