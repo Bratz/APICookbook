@@ -1613,6 +1613,12 @@ async def main(argv: Optional[list[str]] = None) -> int:
                             if e.get("step") == "static_check"
                         ],
                         "by_metric": bool(s.run.result.get("by_metric")),  # built by code, no writer
+                        # Why the metric path was or was not taken: without it a "no" cannot be explained.
+                        "metric_plan": [
+                            {k: e.get(k) for k in ("used", "why", "metrics") if k in e}
+                            for e in s.run.events
+                            if e.get("step") in ("metric_plan", "metric_fallback")
+                        ],
                         "status": s.run.result.get("status"),
                         "tag": s.run.result.get("tag"),
                         "sql": s.run.result.get("sql"),

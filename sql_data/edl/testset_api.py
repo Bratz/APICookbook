@@ -178,6 +178,33 @@ QUESTIONS: tuple[Question, ...] = (
     ),
     # Two fair readings: the account status Inactive (7) or a business status.
     Question("a17", UNCLEAR, "Show the account numbers of the inactive accounts.", expect=CLARIFY),
+    # Three counts with a filter on a code column (2026-12-01): a metric answers them, when code finds
+    # the code value of the words. "Active" is a value of the account status AND of the business
+    # status, so each question says which one it means.
+    Question(
+        "a18",
+        AGGREGATE,
+        "How many accounts whose account status is Active are there in each account currency? Show the currency and the count.",
+        views=("ACCOUNT_VIEW",),
+        sql="SELECT a.ACCOUNT_CURRENCY, COUNT(*) AS accounts FROM ACCOUNT_VIEW a WHERE a.ACCOUNT_STATUS_VAL = 2 GROUP BY a.ACCOUNT_CURRENCY",
+    ),
+    Question(
+        "a19",
+        AGGREGATE,
+        "For the movements whose originating transaction type is Interest Application, how many are there and what is the sum of the movement amount in each movement currency? Show the currency, the count and the sum.",
+        views=("MOVEMENT_VIEW",),
+        sql=(
+            "SELECT m.MOVEMENT_CRNCY, COUNT(*) AS movements, SUM(m.MOVEMENT_AMT) AS total FROM MOVEMENT_VIEW m "
+            "WHERE m.TXN_POS_TYPE_VAL = 55 GROUP BY m.MOVEMENT_CRNCY"
+        ),
+    ),
+    Question(
+        "a20",
+        AGGREGATE,
+        "How many accounts are there whose business status is not Active? Show the count.",
+        views=("ACCOUNT_VIEW",),
+        sql="SELECT COUNT(*) AS accounts FROM ACCOUNT_VIEW a WHERE a.BUSINESS_STATUS_VAL <> 11",
+    ),
 )
 
 SMOKE_IDS = tuple(q.id for q in QUESTIONS)
