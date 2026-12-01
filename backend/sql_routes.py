@@ -300,6 +300,28 @@ def _refuse(exc: StoreError) -> HTTPException:
     return HTTPException(status_code=409, detail=str(exc))
 
 
+def _metrics_payload(semantic_store: SemanticStore, dataset: dict[str, Any]) -> list[dict[str, Any]]:
+    """The metrics of one view as the form shows them: the draft, its rule errors, and whether the
+    published version holds the same expression (``live``)."""
+    view = dataset["name"]
+    errors = semantic_store._metric_rules(semantic_store.models())[0]
+    live = {}
+    if semantic_store.current_version():
+        published = semantic_store.index().views.get(view)
+        live = {m.name: m.expression for m in published.metrics} if published else {}
+    out = []
+    for metric in dataset.get("metrics", []):
+        name, expression = metric["name"], (metric.get("expression") or {}).get("sql", "")
+        head = f"metric {name} of {view}: "
+        out.append({
+            "name": name, "expression": expression, "description": metric.get("description", ""),
+            "datatype": metric.get("datatype", ""),
+            "errors": [e[len(head):] for e in errors if e.startswith(head)],
+            "live": live.get(name) == expression,
+        })
+    return out
+
+
 def _view_payload(view: str) -> dict[str, Any]:
     """One view as the form shows it: the dataset, its pre-filled joins, who holds the lock."""
     semantic_store = store()
@@ -322,6 +344,7 @@ def _view_payload(view: str) -> dict[str, Any]:
                         "fixed": ossie.get_ext(r).get("fixed", {}), "confirmed": ossie.get_ext(r).get("confirmed"),
                     } for m in semantic_store.models().values() for r in m.get("relationships", []) if r["from"] == dataset["name"]],
                     "locked_by": semantic_store.lock_owner(dataset["name"]),
+                    "metrics": _metrics_payload(semantic_store, dataset),
                 }
     raise HTTPException(status_code=404, detail=f"No view named {view}.")
 
@@ -375,6 +398,28 @@ async def save_view(view: str, request: Request, user: User = Depends(semantic_e
         store().save_view(view, user.name, edit)
     except (StoreError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=409, detail=str(exc) or "The edit is not valid.") from None
+    return _view_payload(view)
+
+
+@app.put("/sql/semantics/views/{view}/metrics/{name}")
+async def save_metric(view: str, name: str, request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """Add or replace one metric of a view. It is a draft until a publish, and a publish leaves it
+    out while it has a rule error. The caller must hold the lock of the view."""
+    data = await _json(request)
+    try:
+        store().save_metric(view, user.name, name, str(data.get("expression", "")),
+                            str(data.get("description", "")), str(data.get("datatype", "")))
+    except StoreError as exc:
+        raise _refuse(exc) from None
+    return _view_payload(view)
+
+
+@app.delete("/sql/semantics/views/{view}/metrics/{name}")
+def delete_metric(view: str, name: str, user: User = Depends(semantic_editor)) -> Any:
+    try:
+        store().save_metric(view, user.name, name)  # an empty expression removes the draft
+    except StoreError as exc:
+        raise _refuse(exc) from None
     return _view_payload(view)
 
 

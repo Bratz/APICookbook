@@ -275,6 +275,23 @@ def static_checks(
     return report
 
 
+_METRIC_NAME = re.compile(r"[A-Z][A-Z0-9_]{0,62}")
+
+
+def metric_name_problem(name: str) -> str:
+    """Why ``name`` cannot be the name of a metric (empty: it can). The name becomes a column name
+    of the answer, so it must be a plain SQL name and not a reserved word."""
+    if not _METRIC_NAME.fullmatch(name):
+        return "use capital letters, digits and _, and start with a letter"
+    try:
+        tree = sqlglot.parse_one(f"SELECT 1 AS {name.lower()}", read="postgres")
+    except SqlglotError:
+        tree = None
+    if not isinstance(tree, exp.Select) or tree.expressions[0].alias != name.lower():
+        return "it is a reserved word of SQL"
+    return ""
+
+
 def _metric_tree(expression: str) -> exp.Expression | None:
     """A metric's expression as a tree, or ``None`` when the text is not exactly one SQL expression."""
     try:

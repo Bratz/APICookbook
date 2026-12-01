@@ -185,6 +185,10 @@ function draw(view, mine) {
       <td class="narrow"><input class="pii" type="checkbox" style="width:auto" ${off} ${f.pii ? "checked" : ""} aria-label="${esc(f.name)} is personal data"></td></tr>`).join("")}
     </tbody></table></div>
     <p><button id="save" class="primary" ${off}>Save</button></p>
+    <h3>Metrics of this view</h3>
+    <p class="soft">A metric is a named measure with one fixed expression over this view's columns, such as SUM(AMOUNT) or COUNT(*). The agent must use it as written. Check that the view has one row for the thing you count or add up. A metric is saved by its own button and goes live at the next publish. Save your other edits first: saving a metric reloads this view.</p>
+    ${view.metrics.map((m) => metricRow(m, off)).join("") || (mine ? "" : "<p class='soft'>None.</p>")}
+    ${mine ? metricRow({name: "", expression: "", description: "", datatype: "", errors: [], fresh: true}, off) : ""}
     <h3>Joins from this view</h3>
     <p class="soft">Only confirmed joins are published.</p>
     <div class="scroll"><table><tbody>${view.joins.map((j) => `<tr><td>${esc(view.name)} (${esc(j.from_columns.join(", "))}) → ${esc(j.to)} (${esc(j.to_columns.join(", "))})${Object.entries(j.fixed).map(([k, v]) => `, ${esc(k)} = '${esc(v)}'`).join("")}</td>
@@ -195,6 +199,13 @@ const filterRow = (f) => `<div class="row filter" style="margin-bottom:6px"><inp
   <select class="fo" aria-label="Filter operator">${["=", "<>", ">", ">=", "<", "<="].map((o) => `<option ${o === f.op ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
   <input class="fv" placeholder="Value" aria-label="Filter value" value="${esc(f.value || "")}"><input class="fn" placeholder="Note" aria-label="Filter note" value="${esc(f.note || "")}">
   <button class="del" aria-label="Remove this filter">×</button></div>`;
+const metricRow = (m, off) => { const who = esc(m.name || "the new metric"); return `<div class="metric" data-m="${esc(m.name)}" style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px">
+  <div class="row">${m.fresh ? `<input class="mn" ${off} placeholder="Name of a new metric, such as TOTAL_AMOUNT" aria-label="Name of the new metric" maxlength="63">` : `<strong>${esc(m.name)}</strong>`}
+    ${m.fresh ? "" : m.errors.length ? `<span class="bad">${m.errors.map(esc).join("; ")}</span>` : m.live ? `<span class="ok">live</span>` : `<span class="soft">draft, ready to publish</span>`}</div>
+  <label>Expression</label><input class="me" ${off} value="${esc(m.expression)}" placeholder="SUM(COLUMN)" aria-label="Expression of ${who}">
+  <label>What it measures</label><textarea class="md" ${off} aria-label="What ${who} measures">${esc(m.description)}</textarea>
+  <div class="row" style="margin-top:8px"><select class="mt" ${off} aria-label="Type of ${who}" style="max-width:160px">${["", "Integer", "Decimal", "Float", "String", "Date"].map((t) => `<option value="${t}" ${t === m.datatype ? "selected" : ""}>${t || "No type"}</option>`).join("")}</select>
+    <button class="msave primary" style="white-space:nowrap; flex:none" ${off}>${m.fresh ? "Add the metric" : "Save the metric"}</button>${m.fresh ? "" : `<button class="mdel" style="white-space:nowrap; flex:none" ${off}>Remove</button>`}</div></div>`; };
 const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 
 $("editor").addEventListener("click", async (e) => {
@@ -202,6 +213,15 @@ $("editor").addEventListener("click", async (e) => {
   try {
     if (t.id === "addFilter") $("filters").insertAdjacentHTML("beforeend", filterRow({}));
     else if (t.classList.contains("del")) t.closest(".filter").remove();
+    else if (t.classList.contains("msave") || t.classList.contains("mdel")) {
+      const row = t.closest(".metric");
+      const name = (row.dataset.m || row.querySelector(".mn").value).trim().toUpperCase();
+      if (!name) { say("Give the metric a name.", true); return; }
+      const path = `/semantics/views/${current}/metrics/${encodeURIComponent(name)}`;
+      if (t.classList.contains("mdel")) { if (!confirm("Remove the metric " + name + "?")) return; draw(await api("DELETE", path), true); say("Removed " + name + ". It leaves the agent at the next publish."); }
+      else { draw(await api("PUT", path, {expression: row.querySelector(".me").value, description: row.querySelector(".md").value, datatype: row.querySelector(".mt").value}), true); say("Saved the metric " + name + ". It goes live at the next publish."); }
+      loadViews();
+    }
     else if (t.dataset.j) { await api("POST", `/semantics/joins/${t.dataset.j}`, {confirmed: t.dataset.c === "1"}); draw(await api("GET", `/semantics/views/${current}`), true); loadViews(); }
     else if (t.id === "save") {
       const fields = {};

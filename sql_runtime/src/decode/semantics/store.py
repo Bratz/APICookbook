@@ -200,6 +200,9 @@ class SemanticStore:
             raise StoreError("a metric needs a name")
         metrics = [m for m in dataset.get("metrics", []) if m.get("name") != name]
         if expression.strip():
+            problem = checks.metric_name_problem(name)
+            if problem:
+                raise StoreError(f"{name} cannot be the name of a metric: {problem}")
             metric: dict[str, Any] = {"name": name, "expression": {"sql": expression.strip()}}
             if description.strip():
                 metric["description"] = description.strip()

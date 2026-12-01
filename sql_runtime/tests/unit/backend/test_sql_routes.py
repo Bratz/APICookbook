@@ -254,3 +254,34 @@ def test_the_page_publishes_a_chosen_set_of_views(client, tmp_path):
     # With no list, every view with no rule error is published.
     everything = client.post("/sql/semantics/publish", json={}).json()
     assert everything["views"] == len(sample.ANALYST_EDITS)
+
+
+def test_an_analyst_adds_edits_and_removes_a_metric_on_the_form(client, tmp_path):
+    sign_in(client, "bea")
+    path = "/sql/semantics/views/TXN_JOURNAL_V/metrics"
+    body = {"expression": "SUM(AMOUNT)", "description": "The sum of the amounts.", "datatype": "Decimal"}
+    assert client.put(f"{path}/TOTAL_AMOUNT", json=body).status_code == 409  # no lock yet
+    for view, edit in sample.ANALYST_EDITS.items():
+        client.post(f"/sql/semantics/views/{view}/lock")
+        client.put(f"/sql/semantics/views/{view}", json=edit)
+    saved = client.put(f"{path}/total_amount", json=body).json()
+    assert saved["metrics"] == [{**body, "name": "TOTAL_AMOUNT", "errors": [], "live": False}]
+    # A name that cannot be a column name, and a type Ossie does not have, are refused and nothing is saved.
+    for name, change in (("select", {}), ("1X", {}), ("A B", {}), ("OK_NAME", {"datatype": "Money"})):
+        assert client.put(f"{path}/{name}", json={**body, **change}).status_code == 409, name
+    # A metric with a rule error is saved, shown with its error, and left out of the publish.
+    wrong = client.put(f"{path}/WRONG", json={**body, "expression": "SUM(NOT_THERE)"}).json()
+    assert wrong["metrics"][1]["errors"] == ["TXN_JOURNAL_V has no attribute NOT_THERE"]
+    assert client.post("/sql/semantics/publish", json={}).status_code == 200
+    shown = client.get("/sql/semantics/views/TXN_JOURNAL_V").json()["metrics"]
+    assert [(m["name"], m["live"]) for m in shown] == [("TOTAL_AMOUNT", True), ("WRONG", False)]
+    assert [m.name for m in SemanticStore(tmp_path).index().views["TXN_JOURNAL_V"].metrics] == ["TOTAL_AMOUNT"]
+    # A changed expression is a draft again until the next publish; a removed one is gone from the form.
+    changed = client.put(f"{path}/TOTAL_AMOUNT", json={**body, "expression": "SUM(AMOUNT) + 0"}).json()
+    assert changed["metrics"][0]["live"] is False
+    gone = client.delete(f"{path}/WRONG").json()
+    assert [m["name"] for m in gone["metrics"]] == ["TOTAL_AMOUNT"]
+    # Another role cannot touch metrics.
+    sign_in(client, "ana")
+    assert client.put(f"{path}/X", json=body).status_code == 403
+    assert client.delete(f"{path}/TOTAL_AMOUNT").status_code == 403
