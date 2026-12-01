@@ -3641,45 +3641,51 @@ datasets:
     expression:
       sql: ACCOUNT_BBAN
     label: BBAN number
-    description: Basic Bank Account Number specific to country
+    description: The basic bank account number, the national form that an IBAN is built from. Empty here.
     datatype: String
   - name: ACCOUNT_IBAN
     expression:
       sql: ACCOUNT_IBAN
     label: IBAN NUMBER
-    description: International Bank Account Number
+    description: The account's IBAN. In the loaded data it is almost always the plain account number over
+      again, so don't expect a country code and check digits. If someone asks for an account by number,
+      ACCOUNT_REF is the column.
     datatype: String
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
     label: PRODUCT ID
-    description: Product Number instrument numer, saving account product, loans products
+    description: The product the account was opened under, as an id. The owner settled that this is the
+      instrument id. For the product's name, read ACCOUNT_PRODUCT on the same row.
     datatype: Integer
   - name: BSPL_ID
     expression:
       sql: BSPL_ID
     label: bspl id
-    description: General Ledger Account ID OR Internal Account Id
+    description: The id of the ledger account this account is booked under. Filled on about a quarter
+      of the rows, all with one value, so it tells you little here.
     datatype: String
   - name: ACCOUNT_TYPE_VAL
     expression:
       sql: ACCOUNT_TYPE_VAL
     label: account type code
-    description: Account type is the number each indicate what type of the account it is like saving account,
-      cash account, Internal Account etc.
+    description: 'The type of account as a code: 40 is a savings account and 48 a current account. A few
+      rows carry 0, which nobody has explained. No code list is loaded for it, so the names cannot be
+      looked up; filter on the numbers.'
     datatype: String
   - name: ACCOUNT_TYPE_CODE
     expression:
       sql: ACCOUNT_TYPE_CODE
     label: account type code val
-    description: CODE ID a numeric value is used to get the descripion for ACCOUNT_TYPE_VAL from system
-      codes view
+    description: Meant to be the code list id for ACCOUNT_TYPE_VAL. It is empty, which is why that column's
+      names cannot be joined.
     datatype: Integer
   - name: ACCOUNT_REF
     expression:
       sql: ACCOUNT_REF
     label: account reference
-    description: Account Number   (Provided to Customer based on Account Number Scheme)
+    description: 'The account number, the one printed for the customer. Every account has its own. It
+      is text: quote it, and keep any leading digits as they are.'
     datatype: String
     ai_context:
       synonyms:
@@ -3688,7 +3694,8 @@ datasets:
     expression:
       sql: ACCOUNT_NAME
     label: account name
-    description: Account Name mostly name of the customer who opened the account
+    description: The name on the account. Usually the customer's own name, and on most rows it matches
+      PARTY_NAME. It is a person's name, so treat it as personal data.
     datatype: String
     custom_extensions:
     - vendor_name: APICOOKBOOK_SQL
@@ -3697,20 +3704,22 @@ datasets:
     expression:
       sql: ACCOUNT_USAGE_VAL
     label: account usage code val
-    description: Account Usage number that indicates Normal, nostro, Vostro, current etc.
+    description: What the account is used for. Nearly every loaded account is 1, General. The list also
+      has values for a bank's own accounts with other banks, such as 7 for a nostro account.
     datatype: Integer
   - name: ACCOUNT_USAGE_CODE
     expression:
       sql: ACCOUNT_USAGE_CODE
     label: account usage code
-    description: Code id to use along with ACCOUNT_USAGE_VAL to get description from SYSTEM_CODES_VEW
+    description: The id of the code list behind ACCOUNT_USAGE_VAL. For the join to the codes view only.
     datatype: Integer
   - name: ACCOUNT_PRODUCT
     expression:
       sql: ACCOUNT_PRODUCT
     label: account product
-    description: Instrument or Product name like Savings Account IND, Savings Account Staff, Housing loans-Equal
-      Instalment etc.
+    description: The product's short name, such as "Saving- Individual" or "A_SB_Salary". This is what
+      to show when someone asks which product an account is. The names are the bank's own labels, underscores
+      and all.
     datatype: String
     ai_context:
       synonyms:
@@ -3720,13 +3729,16 @@ datasets:
     expression:
       sql: ACCOUNT_CURRENCY
     label: account currency
-    description: Currency code in which the account is opened values like Bank, USD, QAR, BHD, INR etc
+    description: The currency the account is held in, as a three-letter code. Most loaded accounts are
+      in USD, a few in KWD. Group by this when a question says "per currency" and is about accounts.
     datatype: String
   - name: ACCOUNT_STATUS_VAL
     expression:
       sql: ACCOUNT_STATUS_VAL
     label: account status codeval
-    description: Account Status value in Numbers whose value like 1 = Onhold, 2= Active, 7= Inactive etc
+    description: 'Where the account record stands in the bank''s own process: 1 on hold, 2 active, 4 verified,
+      7 inactive, and several "modified" states in between. It is not the same thing as BUSINESS_STATUS_VAL.
+      An account can be active here and still wait for its first deposit there.'
     datatype: Integer
     ai_context:
       synonyms:
@@ -3735,35 +3747,36 @@ datasets:
     expression:
       sql: ACCOUNT_STATUS_CODE
     label: account status code
-    description: Code in number together with ACCOUNT_STATUS_VAL is used to get the descriptions from
-      SYSTEM CODES VIEW
+    description: The id of the code list behind ACCOUNT_STATUS_VAL. It joins to the codes view and does
+      nothing else.
     datatype: Integer
   - name: PRODUCT_TYPE_VAL
     expression:
       sql: PRODUCT_TYPE_VAL
     label: acnt instrmnt type val
-    description: Product type val is the number used to categories the each product as 34=cash accounts,
-      37 = Internal Accounts, 221 = Term deposit account etc.
+    description: 'The broad kind of product: 34 is a cash account, 401 a line of credit. The same list
+      has 221 for a term deposit and 247 for a recurring deposit, though none of those is in this view''s
+      rows.'
     datatype: Integer
   - name: PRODUCT_TYPE_CODE
     expression:
       sql: PRODUCT_TYPE_CODE
     label: account instrument type code
-    description: This is the code together with PRODUCT TYPE VAL used establish relation with System Codes
-      view to get description for the values under column PRODUCT TYPE VAL
+    description: The id of the code list behind PRODUCT_TYPE_VAL.
     datatype: Integer
   - name: BSPL_CODE_REF
     expression:
       sql: BSPL_CODE_REF
     label: chart of account reference
-    description: Interanl or General Ledger account no to which the respective accounts are linked to
+    description: The reference of the ledger account that this account is linked to, by the workbook the
+      chart of accounts reference. Empty. BSPL_ID is the one that carries a value.
     datatype: String
   - name: PARTY_ID
     expression:
       sql: PARTY_ID
     label: customer number
-    description: Unique Customer reference number for the entire bank. one customer will have one customer
-      number for entire bank
+    description: The customer number of the account's owner. One customer can hold many accounts; one
+      in the loaded data has 61. This is the column for "the accounts of customer 146020".
     datatype: Integer
     ai_context:
       synonyms:
@@ -3773,7 +3786,8 @@ datasets:
     expression:
       sql: PARTY_NAME
     label: primary owner name
-    description: Customer Name in whose name the account is opened
+    description: The name of the customer who owns the account. On a handful of rows the bank sent the
+      customer number in place of a name, so don't rely on it to find a customer. Use PARTY_ID.
     datatype: String
     ai_context:
       synonyms:
@@ -3786,13 +3800,15 @@ datasets:
     expression:
       sql: ENTITY_ID
     label: account bank
-    description: BANK ID value is GBRGNKWTOU
+    description: The bank entity the account belongs to. The loaded rows all say GPRDTTSTOU. The workbook's
+      note names another entity, which was true of some other installation.
     datatype: String
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
     label: branch id
-    description: Branch number with which the account or customer belongs
+    description: The branch the account belongs to, as its number. Every loaded account sits in branch
+      101.
     datatype: String
     ai_context:
       synonyms:
@@ -3802,26 +3818,28 @@ datasets:
     expression:
       sql: BRANCH_NAME
     label: branch name
-    description: Name of the branch to which the account is attached
+    description: The name of that branch. "Branch1" throughout the loaded data.
     datatype: String
   - name: USER_BRANCH_ID
     expression:
       sql: USER_BRANCH_ID
     label: user baranch id
-    description: User Branch number to whcih the user or teller belongs
+    description: The branch of the teller or user, as opposed to the account's branch. Empty.
     datatype: String
   - name: USER_BRANCH_NAME
     expression:
       sql: USER_BRANCH_NAME
     label: user baranch name
-    description: User or teller Branch name
+    description: The name that goes with USER_BRANCH_ID. Empty too.
     datatype: String
   - name: BUSINESS_STATUS_VAL
     expression:
       sql: BUSINESS_STATUS_VAL
     label: business status value
-    description: Business Status of the account values are in numbers each number indicates a business
-      status of the account as 11=Active, 8=Inactive, 6=Dormant etc.
+    description: 'The state of the account as the business sees it: 11 active, 23 pending first deposit,
+      2 debit freeze, 3 credit freeze, 20 blocked. The list also has 8 for inactive and 6 for dormant.
+      When someone says an account is "frozen", "dormant" or "blocked", they mean this column, not ACCOUNT_STATUS_VAL.
+      A few rows have no value.'
     datatype: Integer
     ai_context:
       synonyms:
@@ -3831,38 +3849,41 @@ datasets:
     expression:
       sql: BUSINESS_STATUS_CODE
     label: business status code
-    description: code value together with BUSINESS STATUS VALUE used as key to join system codes view
-      to get description for the number under column BUSINESS STATUS VAL
+    description: The id of the code list behind BUSINESS_STATUS_VAL.
     datatype: Decimal
   - name: TAX_APPLICABILITY
     expression:
       sql: TAX_APPLICABILITY
     label: with holding tax applicability
-    description: With holding Tax applicability value Yes OR No
+    description: Whether withholding tax applies to the account. The workbook calls it a yes or no flag.
+      Empty, so which values stand for yes and no is unconfirmed.
     datatype: String
   - name: NEGATIVE_CREDT_APPL
     expression:
       sql: NEGATIVE_CREDT_APPL
     label: negative credit interest applicability
-    description: Negative Credit Interest applicability value Yes or No
+    description: Whether negative credit interest can apply, meaning the customer pays to hold a balance.
+      A yes or no flag by the workbook. Empty.
     datatype: String
   - name: NETTING_FLAG
     expression:
       sql: NETTING_FLAG
     label: neting flag for limits
-    description: Neting flag for Limits values Yes or NO
+    description: A flag for netting under limits. The workbook says no more than that, and the column
+      is empty.
     datatype: String
   - name: SUSPEND_INT_APLCTN_FLG
     expression:
       sql: SUSPEND_INT_APLCTN_FLG
     label: intrest stopped flag
-    description: Intrest stopped flag values Yes or No
+    description: Set when interest has been stopped on the account. Empty in the loaded data.
     datatype: String
   - name: OD_ALLOWED
     expression:
       sql: OD_ALLOWED
     label: od allowed flag
-    description: Overdraft is permitted on this account values as YES or No
+    description: Whether the account may go overdrawn. This would answer "which accounts have an overdraft",
+      but nothing is loaded into it.
     datatype: String
     ai_context:
       synonyms:
@@ -3871,43 +3892,50 @@ datasets:
     expression:
       sql: POOLING_PARTICIPANT
     label: pooling participant flag
-    description: Flag indicating the account is in Pooling of the balances with values like YES or NO
+    description: Whether the account takes part in balance pooling. Empty.
     datatype: String
   - name: SALARTY_ACCOUNT_FLAG
     expression:
       sql: SALARTY_ACCOUNT_FLAG
     label: salary account flag
-    description: Flag as Yer or No the account is a Salary account of the customer
+    description: 'Marks a salary account. Empty: the bank''s API has no yes or no field for it, only a
+      sub-type from which it could be guessed, and a guess was not loaded. The name is misspelt in the
+      model.'
     datatype: String
   - name: CARD_LINKED_FLAG
     expression:
       sql: CARD_LINKED_FLAG
     label: debit card flag
-    description: Flag as Yes or No if the Debit card is linked to this account
+    description: Whether a debit card is linked to the account. Empty.
     datatype: String
   - name: CHEQUEBOOK_ALLOWED
     expression:
       sql: CHEQUEBOOK_ALLOWED
     label: cheque book allowed
-    description: Cheque Book Allowed flag as Yes or No
+    description: Whether the account may have a cheque book. Read 1 as yes and 2 as no. Some rows hold
+      0, which is neither, and a few are empty. The workbook promises the words yes and no; the data holds
+      numbers.
     datatype: String
   - name: OFFSET_IND
     expression:
       sql: OFFSET_IND
     label: interest offset indicator flag
-    description: Interest Offset indicator flag as yes or no
+    description: An indicator for interest offset. Empty, and the workbook does not say what is offset
+      against what.
     datatype: String
   - name: STATUS_CHANGE_DATE
     expression:
       sql: STATUS_CHANGE_DATE
     label: account status changed date
-    description: Account status changed date in date formate
+    description: When the account's status last changed. Empty. There is a second column with nearly the
+      same name, STATUS_CHANGED_ON, and no note says how the two differ.
     datatype: DateTime
   - name: ACCOUNT_OPEN_DATE
     expression:
       sql: ACCOUNT_OPEN_DATE
     label: account opened date
-    description: Date on which account is opened
+    description: The day the account was opened, in the bank's calendar. The loaded accounts were opened
+      between 2020 and 2031 by that calendar. This is the date for "accounts opened in" questions.
     datatype: DateTime
     ai_context:
       synonyms:
@@ -3917,7 +3945,8 @@ datasets:
     expression:
       sql: ACCOUNT_CLOSE_DATE
     label: account closed date
-    description: Date of account closed in the books
+    description: The day the account was closed in the books. The bank's API has the field and sends nothing,
+      so no loaded account shows as closed. An empty value here does not prove an account is open.
     datatype: DateTime
     ai_context:
       synonyms:
@@ -3927,86 +3956,90 @@ datasets:
     expression:
       sql: LAST_CREDIT_INT_DATE
     label: last credit interest date
-    description: Latest date on which interest is credited to the account
+    description: The last day interest was credited to the account. Empty.
     datatype: DateTime
   - name: NEXT_CREDIT_INT_DATE
     expression:
       sql: NEXT_CREDIT_INT_DATE
     label: next credit interest date
-    description: Next date on which Interest will be credited to the account
+    description: 'The next day interest will be credited. Left empty on purpose: the API gives one "next
+      interest date" and does not say whether it is credit or debit.'
     datatype: DateTime
   - name: LAST_DEBIT_INT_DATE
     expression:
       sql: LAST_DEBIT_INT_DATE
     label: last debit interest date
-    description: Latest date on which interest is debited to the account
+    description: The last day interest was charged to the account. Empty.
     datatype: DateTime
   - name: NEXT_DEBIT_INT_DATE
     expression:
       sql: NEXT_DEBIT_INT_DATE
     label: next debit interest date
-    description: Next date on which Interest will be debited to the account
+    description: The next day interest will be charged. Empty.
     datatype: DateTime
   - name: LAST_PENAL_INT_DATE
     expression:
       sql: LAST_PENAL_INT_DATE
     label: last penal interest application date
-    description: Last Penal Interest application date
+    description: The last day penal interest was applied. Empty.
     datatype: DateTime
   - name: NEXT_PENAL_INT_DATE
     expression:
       sql: NEXT_PENAL_INT_DATE
     label: next penal interest application date
-    description: Next Penal Interest application date
+    description: The next day penal interest is due to be applied. Empty.
     datatype: DateTime
   - name: DORMANT_STATUS_CHANGED_ON
     expression:
       sql: DORMANT_STATUS_CHANGED_ON
     label: dormancy status changed date
-    description: Dormancy Status changed date
+    description: The day the account's dormancy status changed. Empty. Whether an account is dormant now
+      is in BUSINESS_STATUS_VAL.
     datatype: DateTime
   - name: STATUS_CHANGED_ON
     expression:
       sql: STATUS_CHANGED_ON
     label: status changed date
-    description: date on which status is changed
+    description: The date on which the status changed. Empty, and a near twin of STATUS_CHANGE_DATE.
     datatype: DateTime
   - name: ACCOUNT_OPEND_USERID
     expression:
       sql: ACCOUNT_OPEND_USERID
     label: account opened bank user
-    description: bank user who opened the Account
+    description: The bank user who opened the account. Empty.
     datatype: String
   - name: ACCOUNT_OPENED_CHANNEL_VAL
     expression:
       sql: ACCOUNT_OPENED_CHANNEL_VAL
     label: channel code val
-    description: Cannel number through wich the account is opened
+    description: The channel the account was opened through, as a code value. Empty, so "accounts opened
+      online" cannot be answered.
     datatype: Integer
   - name: ACCOUNT_OPENED_CHANNEL_CODE
     expression:
       sql: ACCOUNT_OPENED_CHANNEL_CODE
     label: channel code
-    description: Code id to be used along with value under ACCOUNT OPENED CHANNEL VAL to join with system
-      codes view for getting description for the channel value
+    description: The code list id for ACCOUNT_OPENED_CHANNEL_VAL. Empty.
     datatype: Integer
   - name: ACCOUNT_PORTFOLIONUMBER
     expression:
       sql: ACCOUNT_PORTFOLIONUMBER
     label: portfolio number
-    description: Account Portfolio Number
+    description: The portfolio the account sits in. It is 1 on every row that has a value, so it separates
+      nothing in this data.
     datatype: Integer
   - name: OLD_ACCOUNT_NUMBER
     expression:
       sql: OLD_ACCOUNT_NUMBER
     label: old account number
-    description: Old account number migrated from legacy system
+    description: The account's number in the system the bank moved from. Empty; nothing here was migrated.
     datatype: String
   - name: ACCOUNT_MANAGER
     expression:
       sql: ACCOUNT_MANAGER
     label: account manager
-    description: Account Manager linked to the account
+    description: The account manager linked to the account. Empty. The API's relation manager field was
+      not trusted for it, as it is 0 on the sample account.
     datatype: Integer
     ai_context:
       synonyms:
@@ -4015,78 +4048,77 @@ datasets:
     expression:
       sql: ACCOUNT_BOOK_REF
     label: accounting book_ref
-    description: Book id used in respect of more than one book id is used for same branch.
+    description: A book id, used when one branch keeps more than one book. Empty.
     datatype: Integer
   - name: INTEREST_APPLICABLE
     expression:
       sql: INTEREST_APPLICABLE
     label: interest applicable flag
-    description: Interest Applicable for the account flag values are yes or no
+    description: Whether interest applies to the account at all. Empty.
     datatype: String
   - name: INTEREST_COMPUTATION_METHOD_VAL
     expression:
       sql: INTEREST_COMPUTATION_METHOD_VAL
     label: Interest Computation Method value
-    description: Interest Computation Method value like 1 = Daily Value Balance, 9=Cr Minimum Monthly
-      Balance and Dr Daily Value Balance and Cr and Dr Minimum Monthly Balance = Cr and Dr Minimum Monthly
-      Balance
+    description: 'How interest is worked out, as a code: the workbook gives 1 for daily value balance,
+      among others. Empty.'
     datatype: Integer
   - name: INTEREST_COMPUTATION_METHOD_CODE
     expression:
       sql: INTEREST_COMPUTATION_METHOD_CODE
     label: Interest computation method code
-    description: code id to be used along with value under interest computation method val to link system
-      codes view for getting the description
+    description: The code list id for INTEREST_COMPUTATION_METHOD_VAL. Empty.
     datatype: Decimal
   - name: TAX_CNTRY
     expression:
       sql: TAX_CNTRY
     label: tax country
-    description: country of risk and tax applicable country code
+    description: The country whose tax applies, which the workbook also calls the country of risk. Empty.
     datatype: String
   - name: FEE_PCKG_ID
     expression:
       sql: FEE_PCKG_ID
     label: fee package/price contract reference (internal)
-    description: Fee Package/Price contract reference (internal) applicable to the account
+    description: The internal reference of the fee package or price contract on the account. Empty.
     datatype: Integer
   - name: CREDIT_RISK_RATING
     expression:
       sql: CREDIT_RISK_RATING
     label: credit risk rating of the account
-    description: Credit Risk Rating of the account
+    description: A credit risk rating for the account. Empty. A customer's risk rating is a different
+      thing and lives with the customer.
     datatype: Integer
   - name: LAST_STATEMENT_DATE
     expression:
       sql: LAST_STATEMENT_DATE
     label: last statement date
-    description: date on which account statement last generated
+    description: The day the last account statement was produced. Empty.
     datatype: DateTime
   - name: STMNT_FREQENCY
     expression:
       sql: STMNT_FREQENCY
     label: statement frequency
-    description: Account Statement generation Frequency
+    description: How often a statement is produced. Empty. It has a sibling, STMNT_FREQENCY_VAL, that
+      would hold the same thing as a code.
     datatype: Integer
   - name: STMNT_FREQENCY_VAL
     expression:
       sql: STMNT_FREQENCY_VAL
     label: statement frequency value
-    description: Account Statement Frequency Value in number
+    description: The statement frequency as a code value. Empty.
     datatype: Integer
   - name: STMNT_FREQENCY_CODE
     expression:
       sql: STMNT_FREQENCY_CODE
     label: statement frequency code
-    description: Statement Frequency code used to get the description from system codes view for the value
-      under STMNT_FREQENCY_VAL column
+    description: The code list id for STMNT_FREQENCY_VAL. Empty.
     datatype: Integer
   - name: NPA_STATUS_VAL
     expression:
       sql: NPA_STATUS_VAL
     label: npa status value
-    description: asset classification code value recorded as number 1=standard, 30 = sub-standard, 9=
-      doubtful etc.
+    description: 'The asset classification of the account: the workbook lists 1 standard, 30 sub-standard,
+      9 doubtful. This is the non-performing asset status. Empty for these accounts.'
     datatype: Integer
     ai_context:
       synonyms:
@@ -4096,79 +4128,84 @@ datasets:
     expression:
       sql: NPA_STATUS_CODE
     label: npa status code
-    description: Code id to be used along with nap_status val to link system codes view for getting description
-      of status val
+    description: The code list id for NPA_STATUS_VAL. Empty.
     datatype: Decimal
   - name: GROUP_ID
     expression:
       sql: GROUP_ID
     label: group id
-    description: Group ID of the customer if the customer is part of any defined group
+    description: 'The workbook calls this the group a customer belongs to. What is loaded does not look
+      like that: it is filled on a few rows only, with a different value each time, and on some it is
+      the account number. Don''t group by it until an analyst has looked.'
     datatype: String
   - name: SOURCE_OF_ACCOUNT_VAL
     expression:
       sql: SOURCE_OF_ACCOUNT_VAL
     label: Source of account value
-    description: this number indicate the source through wich account is sourced values like 1= Employee,
-      2=Business correspondent, 4 =Call center etc.
+    description: 'How the account was sourced, as a code: 1 an employee, 2 a business correspondent, 4
+      a call centre, by the workbook. Empty.'
     datatype: Integer
   - name: SOURCE_OF_ACCOUNT_CODE
     expression:
       sql: SOURCE_OF_ACCOUNT_CODE
     label: source of account code
-    description: Code id to be used along with source of account val as key to link with system codes
-      vaue to get the descriptions
+    description: The code list id for SOURCE_OF_ACCOUNT_VAL. Empty.
     datatype: Decimal
   - name: EXTERNAL_REFERENCE_1
     expression:
       sql: EXTERNAL_REFERENCE_1
     label: external ref 1
-    description: Account number for customer accounts
+    description: An outside reference for the account. For customer accounts the workbook says it is simply
+      the account number. Empty here.
     datatype: String
   - name: ACNT_POS_TYPE_VAL
     expression:
       sql: ACNT_POS_TYPE_VAL
     label: account pos type
-    description: Number together with ACNT_POS_ID to join with other related tables
+    description: The kind of position this account is. It is 1, Cash, on every row of this view. With
+      ACNT_POS_ID and ACNT_SUB_ID it makes the key, and other views join on all three.
     datatype: Integer
   - name: ACNT_POS_ID
     expression:
       sql: ACNT_POS_ID
     label: account pos id
-    description: No together with ACNT_POS_TYPE_VAL to join with other related tables
+    description: The internal id of the account, unique on every row. It is what the other account views
+      carry to point back here. Customers never see it; they know ACCOUNT_REF.
     datatype: Integer
   - name: ACNT_SUB_ID
     expression:
       sql: ACNT_SUB_ID
     label: account sub id
-    description: Applicable for Internal accounts if more than one account is present for same account
-      on account of currency and branch
+    description: The sub-account number, the third part of the key. The workbook says it matters for internal
+      accounts held in several currencies or branches. It is 1 on every loaded row. Keep it in a join
+      all the same.
     datatype: Integer
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
     label: last modified date
-    description: Last modified date of the account record
+    description: When the account record was last changed. The API has a field for it and sends nothing.
+      Empty.
     datatype: DateTime
   - name: FA_CLASSIFICATION_VAL
     expression:
       sql: FA_CLASSIFICATION_VAL
     label: FA classfification value
-    description: Classification of the general ledger account as 1 = Assets, 2 = Liabilities, 3= income,
-      4=expenditure etc.
+    description: 'The accounting class of a ledger account: 1 assets, 2 liabilities, 3 income, 4 expenditure.
+      It applies to the bank''s own ledger and nostro accounts, not to a customer''s. Empty.'
     datatype: Integer
   - name: FA_CLASSIFICATION_CODE
     expression:
       sql: FA_CLASSIFICATION_CODE
     label: FA classification code
-    description: FA classification code together with FA_CLASSIFIATION_VAL as key to join system codes
-      view to get the description
+    description: The code list id for FA_CLASSIFICATION_VAL. Empty.
     datatype: Decimal
   - name: LAST_CSTMR_INTD_TXN_DT
     expression:
       sql: LAST_CSTMR_INTD_TXN_DT
     label: last customer induced transaction date
-    description: last customer Induced transaction date
+    description: The date of the last transaction the customer started, as opposed to one the bank booked,
+      such as interest. A bank uses it to judge dormancy. Empty.
     datatype: DateTime
     ai_context:
       synonyms:
@@ -4177,62 +4214,65 @@ datasets:
     expression:
       sql: DM_USERID
     label: DM USER ID
-    description: user id created or updated the record
+    description: The user who created or last updated the record. Empty.
     datatype: Integer
   - name: REF_POS_ID
     expression:
       sql: REF_POS_ID
     label: REF pos id
-    description: No together with REF_POS_TYPE_VAL to join with other related tables
+    description: The id of another position this account refers to. The workbook says only that it joins
+      to related tables with REF_POS_TYPE_VAL. Empty.
     datatype: Integer
   - name: REF_POS_TYPE_VAL
     expression:
       sql: REF_POS_TYPE_VAL
     label: ref post type value
-    description: Number together with REF_POS_ID to join with other related tables
+    description: The type that goes with REF_POS_ID. Empty.
     datatype: Integer
   - name: REF_POS_TYPE_CODE
     expression:
       sql: REF_POS_TYPE_CODE
     label: ref post type code
-    description: Internal code id used to get the descriptions from system codes view
+    description: The code list id for REF_POS_TYPE_VAL. Empty.
     datatype: Integer
   - name: BSPL_DESCRIPTION
     expression:
       sql: BSPL_DESCRIPTION
     label: BSPL Description
-    description: BSPL Description
+    description: The description of the ledger account, going by the name. The workbook only repeats the
+      name. Empty.
     datatype: String
   - name: CNTR_BOOK_ID
     expression:
       sql: CNTR_BOOK_ID
     label: Cntr book id
-    description: Contra Book id is the id applicable to GL accounts to identify the correct GL account
-      in respect of interbranch transactions together iwth BOOK ID
+    description: A contra book id, used on ledger accounts to find the right account in bookings between
+      branches. Empty.
     datatype: Integer
   - name: ACNT_POS_TYPE_CODE
     expression:
       sql: ACNT_POS_TYPE_CODE
     label: account pos type code
-    description: Internal code id used to get the descriptions from system codes view
+    description: The id of the code list behind ACNT_POS_TYPE_VAL.
     datatype: Integer
   - name: REASON_REQUIRED_VAL
     expression:
       sql: REASON_REQUIRED_VAL
     label: Reason required value
-    description: Reason required value
+    description: A code that says a reason is required. For what action, nobody has written down. Empty.
     datatype: Integer
   - name: REASON_REQUIRED_CODE
     expression:
       sql: REASON_REQUIRED_CODE
     label: reason required code
-    description: reason required code
+    description: The code list id for REASON_REQUIRED_VAL. Empty.
     datatype: Decimal
   - name: GST_NUMBER
     expression:
       sql: GST_NUMBER
     label: gst number
-    description: GST Number
+    description: A goods and services tax number tied to the account. Empty. A tax number identifies a
+      person or a firm, so treat it as personal data if it is ever filled.
     datatype: String
     ai_context:
       synonyms:
@@ -4244,19 +4284,20 @@ datasets:
     expression:
       sql: ACCOUNT_NICK_NAME
     label: Account nick name
-    description: Account nick name
+    description: A nickname the owner gave the account to tell it from their others. Empty in the loaded
+      data.
     datatype: String
   - name: ADD_ON_CARD
     expression:
       sql: ADD_ON_CARD
     label: add on card
-    description: add on card issued 1= YES 2 = NO
+    description: 'Whether an add-on card was issued: 1 yes, 2 no, by the workbook. Empty.'
     datatype: Integer
   - name: FIRST_NAME_ON_ADDON_CARD
     expression:
       sql: FIRST_NAME_ON_ADDON_CARD
     label: first name on add on card
-    description: first name on add on card
+    description: The first name printed on the add-on card. Empty. Personal data when filled.
     datatype: String
     custom_extensions:
     - vendor_name: APICOOKBOOK_SQL
@@ -4265,7 +4306,7 @@ datasets:
     expression:
       sql: LAST_NAME_ON_ADDON_CARD
     label: last name on add on card
-    description: last name on add on card
+    description: The last name printed on the add-on card. Empty. Personal data when filled.
     datatype: String
     custom_extensions:
     - vendor_name: APICOOKBOOK_SQL
@@ -4274,61 +4315,64 @@ datasets:
     expression:
       sql: SELLER_ID
     label: seller id
-    description: seller id
+    description: An id of a seller. Who counts as a seller of an account is not documented. Empty.
     datatype: String
   - name: RESTRICTED_ACCESS_VAL
     expression:
       sql: RESTRICTED_ACCESS_VAL
     label: Restricted access val
-    description: access to the account is restrictired value can be 1 = Yes 2 = No
+    description: 'Whether access to the account is restricted: 1 yes, 2 no. Empty.'
     datatype: Integer
   - name: RESTRICTED_ACCESS_CODE
     expression:
       sql: RESTRICTED_ACCESS_CODE
     label: restricted access code
-    description: Code id to be used to get descriptions from SYSTEM CODES VIEW
+    description: The code list id for RESTRICTED_ACCESS_VAL. Empty.
     datatype: Decimal
   - name: NEGATIVE_BALANCE_BSPL_CODE
     expression:
       sql: NEGATIVE_BALANCE_BSPL_CODE
     label: negative balance BSPL code
-    description: General Ledger account id for negative balance in the account
+    description: The ledger account that takes the balance when this account goes negative. Empty.
     datatype: String
   - name: BRANCH_NUMBER
     expression:
       sql: BRANCH_NUMBER
     datatype: String
-    description: Branch number of the account.
+    description: A branch number for the account. It looks like a double of BRANCH_CODE, and the workbook
+      has no text of its own for it. Empty; use BRANCH_CODE.
   - name: SOURCE_OF_REFERRED_BY
     expression:
       sql: SOURCE_OF_REFERRED_BY
     datatype: String
-    description: Source that referred the account, taken from the column name.
+    description: Who or what referred the account to the bank, by the name alone. Empty.
   - name: ADDRESS_LVL_IND
     expression:
       sql: ADDRESS_LVL_IND
     datatype: String
-    description: Address level indicator of the account.
+    description: An indicator of the level the account's address is kept at, the account's own or the
+      customer's. That reading comes from the name and one sample value. Empty.
   - name: CUSTOMER_ADDRESS_VAL
     expression:
       sql: CUSTOMER_ADDRESS_VAL
     datatype: Integer
-    description: Customer address value of the account, expressed as a number.
+    description: A code about the customer's address for this account. The workbook has nothing on it.
+      Empty.
   - name: CUSTOMER_ADDRESS_CODE
     expression:
       sql: CUSTOMER_ADDRESS_CODE
     datatype: Decimal
-    description: Code id used with CUSTOMER_ADDRESS_VAL to get the description from the system codes view.
+    description: The code list id for CUSTOMER_ADDRESS_VAL. Empty.
   - name: RELATIONSHIP_MANAGER
     expression:
       sql: RELATIONSHIP_MANAGER
     datatype: Integer
-    description: Relationship manager linked to the account, held as a number.
-  description: 'Use this view for the master data of an account: account number, name, product, currency,
-    branch, customer, status, open date, close date and flags such as overdraft allowed or salary account.
-    One row for each account (ACNT_POS_TYPE_VAL, ACNT_POS_ID and ACNT_SUB_ID). It is the main view of
-    this family for counts and lists of accounts. It is not for balance amounts (use ACCOUNT_BALANCES_VIEW
-    or ACCOUNT_POSITION_VIEW) and not for addresses and phone numbers (use ACCOUNT_ADDRESS_VIEW).'
+    description: The relationship manager for the account, as a number. Empty. ACCOUNT_MANAGER sits beside
+      it, and the difference between the two is not documented.
+  description: 'One row for each account the bank holds for a customer: what it is, whose it is, and what
+    state it is in. Start here for counts and lists of accounts, and for an account''s product, currency,
+    branch and status. The money is elsewhere. Balances live in ACCOUNT_BALANCES_VIEW and postings in
+    MOVEMENT_VIEW; addresses are in ACCOUNT_ADDRESS_VIEW.'
   ai_context:
     synonyms:
     - account
