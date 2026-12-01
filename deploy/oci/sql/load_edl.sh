@@ -8,6 +8,7 @@
 #   bash deploy/oci/sql/load_edl.sh drafts bring the EDL store's draft files up to the repository's
 #   bash deploy/oci/sql/load_edl.sh metrics add the confirmed metrics to the EDL store and publish them
 #   bash deploy/oci/sql/load_edl.sh publish publish every draft view with no rule error, with its joins
+#   bash deploy/oci/sql/load_edl.sh texts   write the model's drafted texts of sql_data/edl/analyst_94 into the drafts
 #
 # "publish" is the owner's decision of 2026-12-01 (deploy/oci/sql/publish_drafts.py): the draft views
 # that pass the rules go live, and the joins between live views are confirmed when they pass the
@@ -30,7 +31,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl, demo, drafts, metrics or publish}
+MODE=${1:?say edl, demo, drafts, metrics, publish or texts}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -123,7 +124,17 @@ publish)
   $DOCKER cp deploy/oci/sql/publish_drafts.py cookbook-sql-app:/tmp/publish_drafts.py
   $DOCKER exec cookbook-sql-app python /tmp/publish_drafts.py /data
   ;;
-*) echo "say edl, demo, drafts, metrics or publish"; exit 1 ;;
+texts)
+  # View by view, and only where a view has no note and a column no meaning: "drafts" replaces whole
+  # files, and the files on this machine hold the joins that a publish confirmed. It publishes nothing.
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  $DOCKER exec cookbook-sql-app rm -rf /tmp/texts
+  $DOCKER exec cookbook-sql-app mkdir /tmp/texts
+  $DOCKER cp sql_data/edl/apply_more.py cookbook-sql-app:/tmp/texts/apply_more.py
+  $DOCKER cp sql_data/edl/analyst_94 cookbook-sql-app:/tmp/texts/analyst_94
+  $DOCKER exec cookbook-sql-app python /tmp/texts/apply_more.py analyst_94 /data
+  ;;
+*) echo "say edl, demo, drafts, metrics, publish or texts"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "
