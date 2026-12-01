@@ -59,6 +59,9 @@ class Question:
     prior: str = ""  # a follow-up: the question asked before this one
     restated: str = ""  # a follow-up: the complete question it stands for
     failure: str = ""  # a tool failure: what the eval breaks
+    # What a user would say when the agent asks a clarifying question on this question. With it the
+    # eval plays the user: it answers once, and the run goes on. Empty: nobody answers.
+    reply: str = ""
     similar_view_sql: str = field(
         default="", compare=False
     )  # a wrong statement on an overlapping view

@@ -186,9 +186,10 @@ def judge_test(cookie: str, pairs: list[tuple]) -> int:
     return 0 if len(done) == len(pairs) else 1
 
 
-def ask(cookie: str, text: str, reply: bool):
+def ask(cookie: str, text: str, reply):
     """(answer or None, the agent asked a clarifying question, HTTP status) for one question.
-    With ``reply`` the first option of a clarifying question is sent back and the run goes on."""
+    ``reply`` is what goes back when the agent asks: a text (the test set's scripted reply), or True
+    for its first option, and the run goes on. Empty: stop at the question."""
     headers = {"Content-Type": "application/json", "Cookie": cookie}
     request = urllib.request.Request(BASE + "/sql/ask", data=json.dumps({"question": text}).encode(), headers=headers)
     event, run_id, asked = "", "", False
@@ -208,12 +209,13 @@ def ask(cookie: str, text: str, reply: bool):
                     asked = True
                     options = [str(o.get("label", "")) for o in data.get("options") or []]
                     print(f"   it asked: {str(data.get('question'))[:300]} | options: {options[:6]}")
-                    if not (reply and options):
+                    said = reply if isinstance(reply, str) else (options[0] if reply and options else "")
+                    if not said:
                         return None, True, 200  # stop here: an unanswered question runs nothing
-                    print(f"   replied: {options[0]}")
+                    print(f"   replied: {said}")
                     urllib.request.urlopen(urllib.request.Request(
                         f"{BASE}/sql/runs/{run_id}/questions/{data.get('id')}", headers=headers,
-                        data=json.dumps({"answer": options[0]}).encode()), timeout=10).close()
+                        data=json.dumps({"answer": said}).encode()), timeout=10).close()
                 elif event == "answer":
                     return data, asked, 200
     except urllib.error.HTTPError as error:
@@ -255,7 +257,8 @@ def main() -> int:
                 print(f"STOPPED at the budget of {BUDGET} USD before {q.id}")
                 break
             started = time.time()
-            answer, asked, http = ask(cookie, q.question, REPLY_FIRST and q.expect != "clarify")
+            # A scripted reply of the test set comes first; else the first option, if GATE_REPLY asks for it.
+            answer, asked, http = ask(cookie, q.question, getattr(q, "reply", "") or (REPLY_FIRST and q.expect != "clarify"))
             seconds = time.time() - started
             if http == 429:
                 print(f"STOPPED before {q.id}: the app's own daily cap is reached")

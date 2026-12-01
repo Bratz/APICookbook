@@ -125,13 +125,26 @@ def _read_events(path: Path) -> list[dict[str, Any]]:
     return out
 
 
+async def _reply_when_asked(proxy: sql_proxy.SqlRun, reply: str) -> None:
+    """Play the user: when the agent asks its clarifying question, answer it with ``reply``, as text.
+    The agent words its choices anew in every run, so no choice can be picked by its place."""
+    while True:
+        for question in list(proxy.questions.values()):
+            if question.status == "pending":
+                sql_proxy.answer_question(proxy.token, question.id, reply)
+                return
+        await asyncio.sleep(0.2)
+
+
 async def run_agent(
-    setup: Setup, task: dict[str, Any], *, failure: str = "", index: Optional[Index] = None
+    setup: Setup, task: dict[str, Any], *, failure: str = "", index: Optional[Index] = None, reply: str = ""
 ) -> RunOut:
-    """Run one task through the pipeline, as the runner does, and collect what it left."""
+    """Run one task through the pipeline, as the runner does, and collect what it left. With
+    ``reply`` somebody is there to answer the agent's clarifying question; without it nobody is."""
     proxy = sql_proxy.new_run(
-        EVAL_USER, setup.role, index or setup.index, question=task["question"], visitor=False
+        EVAL_USER, setup.role, index or setup.index, question=task["question"], visitor=bool(reply)
     )
+    replier = asyncio.create_task(_reply_when_asked(proxy, reply)) if reply else None
     directory = Path(tempfile.mkdtemp(dir=setup.workdir))
     events_path, summary_path = directory / "events.jsonl", directory / "summary.json"
     env = {
@@ -177,6 +190,8 @@ async def run_agent(
                 process.kill()
     finally:
         seconds = time.monotonic() - started
+        if replier is not None:
+            replier.cancel()
         _SLOW.discard(proxy.token)
         sql_proxy.end_run(proxy.token)
     result: dict[str, Any] = {}
@@ -456,6 +471,26 @@ class Measure:
         return (
             f"{self.value:.3f} {self.unit}".strip() if self.unit != "s" else f"{self.value:.1f} s"
         )
+
+
+def reply_measure(scored: list[Scored]) -> Measure:
+    """For the questions that have a scripted reply: when the agent asked and was answered, was its
+    answer then right? The detail also says how often it asked at all, and how often it was right
+    without asking: the same question can go either way from one run to the next."""
+    runs = [s for s in scored if getattr(s.question, "reply", "")]
+    asked = [s for s in runs if any(q.status == "answered" for q in s.run.proxy.questions.values())]
+    direct = [s for s in runs if s not in asked]
+    value = _share(sum(s.correct for s in asked), len(asked))
+    detail = "no question of this run has a scripted reply"
+    if runs:
+        detail = (
+            f"{len(runs)} runs of questions with a reply; the agent asked in {len(asked)} and was right after the reply in "
+            f"{sum(s.correct for s in asked)}; it did not ask in {len(direct)} and was right in {sum(s.correct for s in direct)}"
+        )
+        missed = sorted({s.question.id for s in asked if not s.correct})
+        if missed:
+            detail += "; not right after the reply: " + ", ".join(missed)
+    return Measure(TASK, "Scripted replies: right after the user answered the agent's question", value, detail=detail)
 
 
 def prune_measure(scored: list[Scored], index: Index) -> Measure:
@@ -810,6 +845,7 @@ def measures(
         )
     )
     out.append(prune_measure(scored, index))
+    out.append(reply_measure(scored))
     offered = [s for s in scored if s.question.expect == "answer"]
     out.append(
         Measure(
@@ -914,7 +950,7 @@ async def benchmark(
             task: dict[str, Any] = {"question": question.question}
             if question.prior:
                 task["history"] = [question.prior]
-            run = await run_agent(setup, task, failure=question.failure, index=index)
+            run = await run_agent(setup, task, failure=question.failure, index=index, reply=getattr(question, "reply", ""))
             return await score(setup, question, run, expected.get(question.id))
 
     done = await asyncio.gather(*[one(q) for q in questions for _ in range(runs_each)])
@@ -983,7 +1019,7 @@ async def decoupled(setup: Setup, questions: list[Any], scored: list[Scored]) ->
             task: dict[str, Any] = {"question": question.question}
             if question.prior:
                 task["history"] = [question.prior]
-            run = await run_agent(setup, task, index=given)
+            run = await run_agent(setup, task, index=given, reply=getattr(question, "reply", ""))
             return await score(setup, question, run, expected)
 
     done = [s for s in await asyncio.gather(*[one(q) for q in answerable]) if s is not None]

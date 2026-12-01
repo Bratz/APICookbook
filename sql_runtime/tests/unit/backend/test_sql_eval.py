@@ -1,8 +1,10 @@
 """The eval harness, with the scripted model (a dry run). No real model is called."""
 
+import asyncio
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -193,3 +195,31 @@ def test_the_prune_measure_says_when_a_needed_column_was_dropped(index):
     # what a rule saved is named with the kind of rule: here the key column that the agent left out
     assert "kept by a rule, not by the agent:" in measure.detail and "ACCT_MASTER_V.INST_ID (key) x2" in measure.detail
     assert sql_eval.prune_measure([other], index).value is None  # nothing was cut: no number, not 100%
+
+
+async def test_the_eval_plays_the_user_when_a_question_has_a_scripted_reply(index):
+    run = sql_proxy.new_run("eval", sql_proxy.Role(views=frozenset({"*"})), index, question="q", visitor=True)
+    held = sql_proxy.HeldQuestion(id="h1", question="Which account number?", options=[])
+    run.questions[held.id] = held
+    await asyncio.wait_for(sql_eval._reply_when_asked(run, "The one on the movement."), 2)
+    assert held.status == "answered" and held.answer == "The one on the movement."
+    sql_proxy.end_run(run.token)
+
+
+def test_the_reply_measure_tells_asked_and_answered_from_right_without_asking(index):
+    question = SimpleNamespace(id="x1", reply="The balance's currency.")
+    plain = SimpleNamespace(id="x2", reply="")
+
+    def scored(q, correct, asked):
+        held = sql_proxy.HeldQuestion(id="h", question="?", options=[])
+        held.status = "answered" if asked else "pending"
+        proxy = SimpleNamespace(questions={"h": held} if asked else {})
+        return sql_eval.Scored(q, sql_eval.RunOut({}, [], proxy, 0.0), correct, True)  # type: ignore[arg-type]
+
+    measure = sql_eval.reply_measure([scored(question, True, True), scored(question, False, True),
+                                      scored(question, True, False), scored(plain, True, False)])  # fmt: skip
+    assert measure.value == 0.5 and measure.ok is None  # reported, no target
+    assert "3 runs of questions with a reply" in measure.detail
+    assert "asked in 2 and was right after the reply in 1" in measure.detail
+    assert "did not ask in 1 and was right in 1" in measure.detail and "not right after the reply: x1" in measure.detail
+    assert sql_eval.reply_measure([scored(plain, True, False)]).value is None

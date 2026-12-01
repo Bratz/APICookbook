@@ -105,6 +105,8 @@ QUESTIONS: tuple[Question, ...] = (
             f"SELECT b.ACCOUNT_REF, a.ACCOUNT_PRODUCT, b.TOTAL_BALANCE, p.NTNLTY1 FROM ACCOUNT_BALANCES_VIEW b {B_A} {B_P} "
             "WHERE b.CURRENCY = 'KWD' LIMIT 1000"
         ),
+        # The agent may ask which of two columns is meant. A user would say this.
+        reply="The customer is the owner of the account. The currency is the one on the balance.",
     ),
     Question(
         "a10",
@@ -115,6 +117,8 @@ QUESTIONS: tuple[Question, ...] = (
             f"SELECT m.ACCOUNT_REF, m.MOVEMENT_AMT, s.DSCRPTN FROM MOVEMENT_VIEW m {M_A} {codes('m', 'TXN_POS_TYPE')} "
             "WHERE a.PARTY_ID = 146020 AND m.TRANSACTION_DT >= DATE '2031-09-01' AND m.TRANSACTION_DT < DATE '2031-10-01' LIMIT 1000"
         ),
+        # The agent may ask which of two columns is meant. A user would say this.
+        reply="Show the account number as it is on the movement. The transaction type is the movement's originating transaction type.",
     ),
     Question(
         "a11",
@@ -141,6 +145,8 @@ QUESTIONS: tuple[Question, ...] = (
         "For the accounts whose account status is Active, what is the sum of the total balance in each currency? Show the currency and the sum.",
         views=("ACCOUNT_BALANCES_VIEW", "ACCOUNT_VIEW"),
         sql=f"SELECT b.CURRENCY, SUM(b.TOTAL_BALANCE) AS total FROM ACCOUNT_BALANCES_VIEW b {B_A} WHERE a.ACCOUNT_STATUS_VAL = 2 GROUP BY b.CURRENCY",
+        # The agent may ask which of two columns is meant. A user would say this.
+        reply="Group by the currency of the balance.",
     ),
     Question(
         "a14",
