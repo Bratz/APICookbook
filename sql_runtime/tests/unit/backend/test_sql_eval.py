@@ -190,4 +190,6 @@ def test_the_prune_measure_says_when_a_needed_column_was_dropped(index):
     assert measure.value == 0.5 and measure.ok is False
     assert "1 of 2 cut views" in measure.detail and "the agent's own pick held them in 0" in measure.detail
     assert "q01 ACCT_MASTER_V.OPEN_DT (x1)" in measure.detail
+    # what a rule saved is named with the kind of rule: here the key column that the agent left out
+    assert "kept by a rule, not by the agent:" in measure.detail and "ACCT_MASTER_V.INST_ID (key) x2" in measure.detail
     assert sql_eval.prune_measure([other], index).value is None  # nothing was cut: no number, not 100%

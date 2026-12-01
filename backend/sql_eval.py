@@ -465,6 +465,21 @@ def prune_measure(scored: list[Scored], index: Index) -> Measure:
     how the agent's own pick did, and names what was dropped."""
     cases = by_rules = by_pick = 0
     dropped: Counter[str] = Counter()
+    saved: Counter[str] = Counter()  # needed, not picked by the agent, kept by a rule: with the rule's kind
+
+    def kind(view_name: str, column: str) -> str:
+        view = index.views[view_name]
+        if column in view.primary_key:
+            return "key"
+        if any(column == f.column for f in view.default_filters):
+            return "default filter"
+        if any(not j.fixed and ((j.from_view == view_name and column in j.from_columns)
+                                or (j.to_view == view_name and column in j.to_columns)) for j in index.joins):  # fmt: skip
+            return "join"
+        if any(p.view == view_name and column in (p.val_column, p.code_column) for p in index.code_pairs):
+            return "code pair"
+        return "other"
+
     sizes: list[int] = []
     for item in scored:
         question = item.question
@@ -485,6 +500,8 @@ def prune_measure(scored: list[Scored], index: Index) -> Measure:
             by_pick += needed <= picked
             for column in sorted(needed - kept):
                 dropped[f"{question.id} {line.get('view')}.{column}"] += 1
+            for column in sorted((needed & kept) - picked):
+                saved[f"{line.get('view')}.{column} ({kind(str(line.get('view')), column)})"] += 1
     value = _share(by_rules, cases)
     detail = "the column prune agent cut no view of an expected statement"
     if cases:
@@ -492,6 +509,8 @@ def prune_measure(scored: list[Scored], index: Index) -> Measure:
             f"{by_rules} of {cases} cut views; the agent's own pick held them in {by_pick}; "
             f"median {statistics.median(sizes):.0f} columns kept"
         )
+        if saved:
+            detail += "; kept by a rule, not by the agent: " + ", ".join(f"{name} x{count}" for name, count in saved.most_common(8))
         if dropped:
             detail += "; dropped: " + ", ".join(f"{name} (x{count})" for name, count in dropped.most_common(6))
     return Measure(
