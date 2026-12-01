@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "8"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "9"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -158,6 +158,15 @@ def intent_prompt(question: str, index: Index) -> str:
     return f"Question:\n{question}\n\nFamilies:\n" + "\n".join(lines)
 
 
+def _meaning(label: str, description: str) -> str:
+    """A column's meaning for the metric agent, cut to 160 characters. Nothing when it only repeats
+    the business name: many meanings do, and they would double the prompt for no gain."""
+    text = " ".join(description.split())
+    if not text or text.lower().rstrip(".") == label.strip().lower().rstrip("."):
+        return ""
+    return f" | {text[:160]}"
+
+
 def metric_prompt(question: str, index: Index) -> list[Any]:
     """The metric agent's prompt: every view that has metrics, with its metrics and its columns, then
     the question. The first part is the same for every question of a role, so it ends at a cache point."""
@@ -167,9 +176,10 @@ def metric_prompt(question: str, index: Index) -> list[Any]:
             continue
         lines = [f"## {view.name}: {view.use_when}", "Metrics:"]
         lines += [f"- {m.name}: {m.description}" for m in view.metrics]
-        lines.append("Columns (name | type | business name):")
+        lines.append("Columns (name | type | business name | meaning):")
         lines += [
             f"- {f.name} | {f.datatype} | {f.label}"
+            + _meaning(f.label, f.description)
             + (" | code column" if index.code_pair(view.name, f.name) else "")
             for f in view.fields.values()
         ]

@@ -7,7 +7,8 @@ mode: default
 ---
 You get the metrics of a bank's data model and a question. A metric is a fixed measure of ONE view,
 for example the number of accounts. Each view with metrics is listed with its metrics and its
-columns. Decide whether the question can be answered completely by one statement of this shape:
+columns. A column has a business name and, where an analyst wrote one, a meaning: use the meaning
+to tell which column the words of the question name. Decide whether the question can be answered completely by one statement of this shape:
 the metrics of one view, shown for each value of some columns of that view, with conditions
 `column operator value` on columns of that view, all joined by AND.
 

@@ -661,3 +661,19 @@ async def test_a_metric_filter_on_a_code_column_takes_its_value_from_the_code_li
         assert result["sql"] == DORMANT and "by_metric" not in result, words
         plans = [u for u in lines if u.get("step") == "metric_plan"]  # the log holds the earlier runs too
         assert plans[-1]["used"] is False and "no single code value" in plans[-1]["why"]
+
+
+def test_the_metric_agent_sees_a_columns_meaning_unless_it_only_repeats_the_name(index: Index) -> None:
+    from dataclasses import replace
+
+    from sqlcheck.index import Field, Metric
+
+    view = index.views["TXN_JOURNAL_V"]
+    fields = dict(view.fields)
+    fields["AMOUNT"] = replace(fields["AMOUNT"], label="Amount", description="The posted amount, " + "x" * 300)
+    fields["TXN_ID"] = Field("TXN_ID", "String", "transaction number", "Transaction number.")
+    view = replace(view, fields=fields, metrics=(Metric("TOTAL_AMOUNT", "SUM(AMOUNT)", "The sum."),))
+    text = sql_pipeline.metric_prompt("How much?", replace(index, views={**index.views, view.name: view}))[0]
+    lines = {line.split(" | ")[0][2:]: line for line in text.splitlines() if line.startswith("- ")}
+    assert " | The posted amount, x" in lines["AMOUNT"] and len(lines["AMOUNT"]) < 220  # cut at 160
+    assert lines["TXN_ID"] == "- TXN_ID | String | transaction number"  # a meaning that says nothing new
