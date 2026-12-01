@@ -247,6 +247,9 @@ class Settings(BaseSettings):
     sql_intent_min_views: int = Field(40, ge=0)
     # The column prune agent: for a wide view, one model call picks the columns the question needs.
     sql_column_prune: bool = True
+    # A question that is a published metric, grouped and filtered on its own view, gets its statement
+    # built by code from one small model call, with no writer. Off: every question goes to the writer.
+    sql_metric_answers: bool = True
     # What the writer is shown of a view. A view with more columns than the first number is "wide":
     # its columns are listed by name, and the meaning is given only for the key, the searched and
     # the pruned ones, for at most the second number of columns. The third is the most views that

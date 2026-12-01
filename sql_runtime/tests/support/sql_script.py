@@ -45,8 +45,10 @@ class Script:
             "question": [],
             "intent": [],
             "prune": [],
+            "metric": [],
         }
         self.instructions: list[str] = []
+        self.metric_plan: dict[str, Any] = {"use": False}  # what the metric agent answers
         self.families: list[str] | None = (
             None  # what the intent agent answers; None = every family listed
         )
@@ -97,6 +99,15 @@ class Script:
             yield {
                 0: DeltaToolCall(
                     name=info.output_tools[0].name, json_args=json.dumps({"families": families})
+                )
+            }
+        elif "You get the metrics of a bank's data model" in instructions:
+            self.prompts["metric"].append(prompt)
+            if isinstance(self.metric_plan, Exception):
+                raise self.metric_plan
+            yield {
+                0: DeltaToolCall(
+                    name=info.output_tools[0].name, json_args=json.dumps(self.metric_plan)
                 )
             }
         elif "Pick the columns that a query for this question" in instructions:

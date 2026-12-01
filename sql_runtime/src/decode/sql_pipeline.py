@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "6"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "7"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -93,6 +93,23 @@ class WriterOutput(BaseModel):
     failure_tag: Literal["", "view not found", "meaning missing", "data"] = Field(
         "", description="When answerable is false: which kind of refusal it is."
     )
+
+
+class MetricFilter(BaseModel):
+    column: str = Field(description="A column of the metric's view, exactly as listed.")
+    op: Literal["=", "<>", ">", ">=", "<", "<="]
+    value: str = Field(description="The value as the question writes it; a date as YYYY-MM-DD.")
+
+
+class MetricPlan(BaseModel):
+    """The metric agent's answer: whether listed metrics answer the whole question, and how."""
+
+    use: bool = Field(description="True only when the rules allow it. When in doubt: false.")
+    metrics: list[str] = Field(default_factory=list, description="Metric names, in the order asked.")
+    group_by: list[str] = Field(
+        default_factory=list, description="Columns of the metric's view to show, in the order asked."
+    )
+    filters: list[MetricFilter] = Field(default_factory=list)
 
 
 class Intent(BaseModel):
@@ -139,6 +156,25 @@ def intent_prompt(question: str, index: Index) -> str:
         about = index.families[family] or "no description"
         lines.append(f"- {family}: {about} Views: {', '.join(views)}.")
     return f"Question:\n{question}\n\nFamilies:\n" + "\n".join(lines)
+
+
+def metric_prompt(question: str, index: Index) -> list[Any]:
+    """The metric agent's prompt: every view that has metrics, with its metrics and its columns, then
+    the question. The first part is the same for every question of a role, so it ends at a cache point."""
+    blocks = []
+    for view in sorted(index.views.values(), key=lambda v: v.name):
+        if not view.metrics:
+            continue
+        lines = [f"## {view.name}: {view.use_when}", "Metrics:"]
+        lines += [f"- {m.name}: {m.description}" for m in view.metrics]
+        lines.append("Columns (name | type | business name):")
+        lines += [
+            f"- {f.name} | {f.datatype} | {f.label}"
+            + (" | code column" if index.code_pair(view.name, f.name) else "")
+            for f in view.fields.values()
+        ]
+        blocks.append("\n".join(lines))
+    return ["Views with metrics:\n\n" + "\n\n".join(blocks), CachePoint(), f"Question:\n{question}"]
 
 
 def describe_prompt(sql: str, semantics: str, code_meanings: str) -> str:
@@ -286,6 +322,44 @@ class Pipeline:
         chosen = frozenset(name for name in answer.families if name in index.families)
         self.log("intent", families=sorted(chosen), asked_for=answer.families[:20])
         return chosen or None
+
+    async def from_metric(self, question: str) -> WriterOutput | None:
+        """The metric path: one model call says whether published metrics answer the whole question,
+        and code builds the statement. ``None`` means that the writer must answer: there is no
+        metric, the agent said no or failed, or what it chose cannot be built or fails a check.
+        A statement from here goes through the database checks and the judge like any other."""
+        index = self.index
+        assert index is not None
+        if not settings.sql_metric_answers or not any(v.metrics for v in index.views.values()):
+            return None
+        try:
+            plan: MetricPlan = await self._child(
+                "sql-metric", metric_prompt(question, index), output_type=MetricPlan
+            )
+        except Exception:  # a failed side step must not cost the user the answer
+            logger.warning("the metric agent failed; the writer answers", exc_info=True)
+            self.log("metric_plan", used=False, why="the metric agent failed")
+            return None
+        if not plan.use or not plan.metrics:
+            self.log("metric_plan", used=False, why="the agent said no")
+            return None
+        try:
+            sql = checks.metric_statement(
+                index, plan.metrics, plan.group_by, [(f.column, f.op, f.value) for f in plan.filters]
+            )
+        except ValueError as exc:
+            self.log("metric_plan", used=False, why=str(exc))
+            return None
+        report = checks.static_checks(sql, index, max_rows=settings.sql_max_rows)
+        if report.ok:
+            report.failures += checks.check_metrics(report, index, plan.metrics)
+        names = [m.upper() for m in plan.metrics]
+        self.log("static_check", ok=report.ok, failed=report.failed(), sql=sql, metrics=names)
+        if not report.ok:
+            self.log("metric_plan", used=False, why="the built statement failed a check")
+            return None
+        self.log("metric_plan", used=True, metrics=names, group_by=plan.group_by)
+        return WriterOutput(answerable=True, sql=sql, views_used=report.views, metrics_used=names)
 
     # steps 2 to 6
     async def write(
@@ -529,12 +603,30 @@ class Pipeline:
                     out.update(status="queued", lane="long", job_id=hit.get("job_id", ""))
                 return out
 
-            # The intent agent narrows the view cards, and the tools learn the question (the column
-            # prune agent needs it).
-            tools.set_question(restated, await self.choose_families(restated))
-            written, messages = await self.write(restated)
-            self.log_pruned()
-            for attempt in (1, 2):
+            # First the metric path: when published metrics answer the whole question, code builds
+            # the statement and the writer is not called. The judge must pass it, or the writer
+            # starts from the question as if this path was never tried.
+            by_metric = await self.from_metric(restated)
+            if by_metric is not None:
+                verdict = await self.record(
+                    by_metric.sql, [], await self.evaluate(restated, by_metric.sql, [])
+                )
+                self.log("verdict", attempt=0, sql=by_metric.sql, **asdict(verdict))
+                if verdict.verdict != "pass":
+                    self.log("metric_fallback", verdict=verdict.verdict, reason=verdict.reason[:300])
+                    by_metric = None
+            if by_metric is not None:
+                written = by_metric
+                out.update(
+                    sql=written.sql, views=written.views_used, verdict=asdict(verdict), by_metric=True
+                )
+            else:
+                # The intent agent narrows the view cards, and the tools learn the question (the
+                # column prune agent needs it).
+                tools.set_question(restated, await self.choose_families(restated))
+                written, messages = await self.write(restated)
+                self.log_pruned()
+            for attempt in (1, 2) if by_metric is None else ():
                 if not written.answerable:
                     return refuse(written.reason.strip(), written.failure_tag or TAG_MEANING)
                 out.update(

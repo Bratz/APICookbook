@@ -373,3 +373,44 @@ def test_the_index_keeps_metrics_and_reads_an_index_that_has_none(index: Index) 
     for view_data in data["views"].values():  # an index published before metrics existed
         view_data.pop("metrics", None)
     assert Index.from_json(data).metric("TOTAL_AMOUNT") is None
+
+
+def test_a_metric_statement_is_built_by_code_and_passes_the_checks(index: Index) -> None:
+    index = with_metric(index, "TXN_JOURNAL_V", "TOTAL_AMOUNT", "sum(amount)")
+    sql = checks.metric_statement(
+        index, ["total_amount"], ["INST_ID"], [("AMOUNT", ">=", "100"), ("TXN_ID", "<>", "O'Hara")]
+    )
+    assert sql == (
+        "SELECT m.INST_ID, SUM(m.AMOUNT) AS total_amount FROM TXN_JOURNAL_V m "
+        "WHERE m.AMOUNT >= 100 AND m.TXN_ID <> 'O''Hara' GROUP BY m.INST_ID"
+    )
+    report = checks.static_checks(sql, index)
+    assert report.ok and checks.check_metrics(report, index, ["TOTAL_AMOUNT"]) == []
+    assert checks.metric_statement(index, ["TOTAL_AMOUNT"]) == (
+        "SELECT SUM(m.AMOUNT) AS total_amount FROM TXN_JOURNAL_V m"
+    )
+    # A view's default filter is always in the statement.
+    accounts = with_metric(index, "ACCT_MASTER_V", "ACCOUNTS", "COUNT(*)")
+    sql = checks.metric_statement(accounts, ["ACCOUNTS"], ["INST_ID"])
+    assert "WHERE m.ACCT_STATUS_VAL <> 'C'" in sql and checks.static_checks(sql, accounts).ok
+
+
+@pytest.mark.parametrize(
+    ("metrics", "group_by", "filters", "why"),
+    [
+        ([], [], [], "no metric"),
+        (["NOPE"], [], [], "does not exist"),
+        (["TOTAL_AMOUNT", "ACCOUNTS"], [], [], "different views"),
+        (["TOTAL_AMOUNT"], ["NOT_THERE"], [], "has no attribute"),
+        (["TOTAL_AMOUNT"], [], [("AMOUNT", "LIKE", "1")], "operator"),
+        (["TOTAL_AMOUNT"], [], [("AMOUNT", "=", "1 OR 1=1")], "not a number"),
+        (["TOTAL_AMOUNT"], [], [("DRCR_VAL", "=", "D")], "code column"),
+    ],
+)
+def test_what_cannot_be_built_from_a_metric_goes_to_the_writer(
+    index: Index, metrics: list[str], group_by: list[str], filters: list[Any], why: str
+) -> None:
+    index = with_metric(index, "TXN_JOURNAL_V", "TOTAL_AMOUNT", "SUM(AMOUNT)")
+    index = with_metric(index, "ACCT_MASTER_V", "ACCOUNTS", "COUNT(*)")
+    with pytest.raises(ValueError, match=why):
+        checks.metric_statement(index, metrics, group_by, filters)

@@ -93,3 +93,17 @@ Build & run must keep working as it does today.
    not hold its expression. The check cannot see a metric that the writer uses and does not name.
 5. Not done: a page for analysts to edit metrics (the store method is `save_metric`), and answers
    built from a metric by code with no writer (stage 2).
+
+## Amendment, 2026-12-01 (metrics, stage 2; prompt version 7)
+
+1. When the store has a published metric, one model call (`sql-metric`, no tools) says whether
+   metrics of ONE view answer the whole question, with which grouping columns and which filters.
+   Code then builds the statement (`checks.metric_statement`): the model writes no SQL on this path.
+2. The built statement goes through the static checks, the database checks, the judge and the
+   proxy, like a statement of the writer. Nothing is trusted because code built it.
+3. The writer answers, from the question, whenever this path does not hold: the agent says no or
+   fails, a column does not exist, a filter is on a code column, a value is not a plain number,
+   date or text, a check fails, or the judge does not pass the statement. That fallback is not
+   counted as a repair.
+4. Not built here: a join, a filter on a code column, a sort, a top-N.
+5. `SQL_METRIC_ANSWERS=false` turns the path off. With no published metric it makes no model call.

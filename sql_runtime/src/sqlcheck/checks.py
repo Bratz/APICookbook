@@ -11,6 +11,7 @@ subquery, no CTE, no set operation, no ``*``. What cannot be checked is not acce
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -352,6 +353,76 @@ def check_metrics(report: Report, index: Index, names: Iterable[str]) -> list[Fa
                 )
             )
     return failures
+
+
+METRIC_OPS = ("=", "<>", ">", ">=", "<", "<=")
+_NUMBER = re.compile(r"-?\d+(\.\d+)?")
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _metric_literal(datatype: str, value: str) -> str:
+    """``value`` as a literal for a column of ``datatype``. The text comes from a model, so only a
+    plain number, a plain date or a quoted string can come out of this."""
+    value = value.strip()
+    if datatype in ("Integer", "Decimal", "Float"):
+        if not _NUMBER.fullmatch(value):
+            raise ValueError(f"{value!r} is not a number")
+        return value
+    if datatype in ("Date", "DateTime", "DateTimeTz"):
+        if not _DATE.fullmatch(value):
+            raise ValueError(f"{value!r} is not a date written as YYYY-MM-DD")
+        return f"DATE '{value}'"
+    if datatype == "String":
+        return "'" + value.replace("'", "''") + "'"
+    raise ValueError(f"a filter on a column of type {datatype or 'unknown'} is not built here")
+
+
+def metric_statement(
+    index: Index,
+    metrics: Sequence[str],
+    group_by: Sequence[str] = (),
+    filters: Sequence[tuple[str, str, str]] = (),
+) -> str:
+    """The one statement for ``metrics`` of ONE view, grouped by ``group_by`` and filtered by
+    ``filters`` (column, operator, value), all columns of that view. The view's default filters are
+    always added. Raises :class:`ValueError` when this cannot be built: the caller then lets the
+    writer answer. The result still goes through every check, like a statement of the writer.
+
+    ponytail: one view, AND filters on plain columns. A filter on a code column, a join, a sort or
+    a top-N goes to the writer; build it here when the metric path proves its worth."""
+    found = [index.metric(name) for name in dict.fromkeys(m.upper() for m in metrics)]
+    if not found or any(hit is None for hit in found):
+        raise ValueError("no metric, or a metric that does not exist")
+    view = found[0][0]  # type: ignore[index]
+    if any(hit[0].name != view.name for hit in found):  # type: ignore[index]
+        raise ValueError("the metrics are of different views")
+    alias = "m"
+
+    def column(name: str) -> str:
+        if name.upper() not in view.fields:
+            raise ValueError(f"{view.name} has no attribute {name}")
+        return f"{alias}.{name.upper()}"
+
+    select = [column(name) for name in dict.fromkeys(group_by)]
+    groups = list(select)
+    for _, metric in found:  # type: ignore[misc]
+        tree = _metric_tree(metric.expression)
+        if tree is None:
+            raise ValueError(f"the expression of {metric.name} is not valid")
+        select.append(f"{_on_view(tree, alias).sql(dialect='postgres')} AS {metric.name.lower()}")
+    where = [flt.sql(alias) for flt in view.default_filters]
+    for name, op, value in filters:
+        if op not in METRIC_OPS:
+            raise ValueError(f"the operator {op!r} is not one of {' '.join(METRIC_OPS)}")
+        if index.code_pair(view.name, name.upper()):
+            raise ValueError(f"{name} is a code column: its values need a lookup")
+        where.append(f"{column(name)} {op} {_metric_literal(view.fields[name.upper()].datatype, value)}")
+    sql = f"SELECT {', '.join(select)} FROM {view.name} {alias}"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    if groups:
+        sql += " GROUP BY " + ", ".join(groups)
+    return sql
 
 
 def is_plain_read(sql: str) -> bool:

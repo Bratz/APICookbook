@@ -1071,7 +1071,8 @@ def limits_stamp() -> str:
         f"wide view over {sql_tools.WIDE_VIEW_COLUMNS} columns; {sql_tools.MAX_DETAILED_COLUMNS} detailed columns; "
         f"{sql_tools.MAX_VIEWS} views; {sql_proxy.LIMITS.code_rows} code values; intent over {settings.sql_intent_min_views} views; "
         f"{settings.sql_writer_max_requests} writer requests; enhancer {'on' if settings.sql_enhancer else 'off'}; "
-        f"column prune {'on' if settings.sql_column_prune else 'off'}"
+        f"column prune {'on' if settings.sql_column_prune else 'off'}; "
+        f"metric answers {'on' if settings.sql_metric_answers else 'off'}"
     )
 
 
@@ -1611,6 +1612,7 @@ async def main(argv: Optional[list[str]] = None) -> int:
                             for e in s.run.events
                             if e.get("step") == "static_check"
                         ],
+                        "by_metric": bool(s.run.result.get("by_metric")),  # built by code, no writer
                         "status": s.run.result.get("status"),
                         "tag": s.run.result.get("tag"),
                         "sql": s.run.result.get("sql"),

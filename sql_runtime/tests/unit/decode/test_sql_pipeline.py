@@ -567,3 +567,65 @@ async def test_a_run_that_stops_at_the_step_limit_still_counts_its_model_calls(
     assert result["status"] == "refused" and "too many steps" in result["message"]
     writer = [u for u in lines if u.get("step") == "usage" and u["stage"] == "sql-writer"]
     assert len(writer) == 1 and writer[0]["requests"] == 2  # the two it made before the stop
+
+
+# --- the metric path -----------------------------------------------------------------------------------
+
+METRIC_SQL = "SELECT m.INST_ID, SUM(m.AMOUNT) AS total_amount FROM TXN_JOURNAL_V m GROUP BY m.INST_ID"
+PLAN = {"use": True, "metrics": ["TOTAL_AMOUNT"], "group_by": ["INST_ID"], "filters": []}
+
+
+def give_a_metric(run: sql_proxy.SqlRun) -> None:
+    from dataclasses import replace
+
+    from sqlcheck.index import Metric
+
+    view = run.index.views["TXN_JOURNAL_V"]
+    metric = Metric("TOTAL_AMOUNT", "SUM(AMOUNT)", "The sum of the amounts.")
+    run.index = replace(run.index, views={**run.index.views, view.name: replace(view, metrics=(metric,))})
+
+
+async def test_a_metric_question_is_answered_by_code_with_no_writer(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    give_a_metric(run)
+    script = Script([], [PASS])  # an empty writer script: a call of the writer would fail the test
+    script.metric_plan = PLAN
+    result, lines = await ask(script, tmp_path)
+    assert result["status"] == "answered" and result["by_metric"] is True
+    assert result["sql"] == METRIC_SQL and result["views"] == ["TXN_JOURNAL_V"]
+    assert run.result is not None and run.result["rows"]  # it ran, through the proxy
+    stages = [u["stage"] for u in lines if u.get("step") == "usage"]
+    assert stages == ["sql-enhancer", "sql-metric", "sql-evaluator", "sql-evaluator"]
+    assert "TOTAL_AMOUNT: The sum of the amounts." in script.prompts["metric"][0]
+
+
+async def test_a_metric_statement_that_the_judge_rejects_falls_back_to_the_writer(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    give_a_metric(run)
+    script = Script([SEMANTICS, CODES, answer(DORMANT)], [FAIL, PASS])
+    script.metric_plan = PLAN
+    result, lines = await ask(script, tmp_path)
+    assert result["status"] == "answered" and result["sql"] == DORMANT and "by_metric" not in result
+    assert result["repairs"] == 0  # the writer started fresh: the fallback is not a repair
+    assert "metric_fallback" in steps(lines)
+
+
+async def test_a_metric_plan_that_cannot_be_built_or_fails_goes_to_the_writer(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    give_a_metric(run)
+    for plan in ({**PLAN, "group_by": ["NOT_A_COLUMN"]}, {"use": False}, RuntimeError("down")):
+        script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
+        script.metric_plan = plan  # type: ignore[assignment]
+        result, _ = await ask(script, tmp_path)
+        assert result["status"] == "answered" and result["sql"] == DORMANT, plan
+
+
+async def test_without_a_published_metric_no_metric_agent_is_called(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
+    await ask(script, tmp_path)
+    assert script.prompts["metric"] == []
