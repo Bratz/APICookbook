@@ -51,10 +51,26 @@ _PICKED: dict[str, set[str]] = {}  # view -> the prune agent's own answer, befor
 _PRUNE_MESSAGES: list[Any] = []  # the prune agent's model messages, until the pipeline takes them
 
 
+class Stop(Exception):
+    """A tool found that the run cannot go on. The pipeline ends the run and gives ``message`` to
+    the user. Telling the writer in words to stop was not enough: on 2026-12-02 a run searched one
+    empty code list 25 times and asked the user three times. It used all 40 model requests, cost
+    30 cents and gave no answer."""
+
+    def __init__(self, message: str, tag: str = "meaning missing") -> None:
+        super().__init__(message)
+        self.tag = tag
+
+
+MAX_CODE_MISSES = 3  # searches of one code column with no match, in one run, before the run ends
+_CODE_MISSES: dict[tuple[str, str], list[str]] = {}  # (view, column) -> the words that found nothing
+
+
 def set_question(question: str, families: frozenset[str] | None = None) -> None:
     """Tell the tools which question this run answers, and which families its view cards show."""
     global _QUESTION, _FAMILIES
     _QUESTION, _FAMILIES = question, families
+    _CODE_MISSES.clear()
     _PRUNED.clear()
     _PICKED.clear()
     _PRUNE_MESSAGES.clear()
@@ -500,9 +516,28 @@ async def lookup_codes(ctx: RunContext[AgentDeps], view: str, column: str, searc
             return f"{view}.{column} is not a code column. Check the column name with get_view_semantics."
         return UNAVAILABLE.format(why=exc)
     if not data["codes"]:
+        where = f"{data['view']}.{data['column']}"
+        field = _INDEX.views[data["view"]].fields.get(data["column"]) if _INDEX and data["view"] in _INDEX.views else None
+        name = f'"{field.label}" ({where})' if field and field.label else where
+        # Is the whole list empty? Then no word can match, and no condition on this column can be built.
+        everything = data if not search.strip() else None
+        if everything is None:
+            with contextlib.suppress(ProxyError):
+                everything = await proxy_get("codes", {"view": view, "column": column, "q": ""})
+        if everything is not None and not everything["codes"]:
+            raise Stop(
+                f"The data holds no list of values for {name}, so a condition on it cannot be built. "
+                "Ask the question again without that condition."
+            )
+        tried = _CODE_MISSES.setdefault((data["view"], data["column"]), [])
+        tried.append(search)
+        if len(tried) >= MAX_CODE_MISSES:
+            words = ", ".join(repr(w) for w in dict.fromkeys(tried))
+            raise Stop(f"No value of {name} matches {words}. Ask again with the value as the data names it.")
         return (
-            f"No code value of {data['view']}.{data['column']} matches {search!r}. Do not guess a value. "
-            "Search again with other words or with no search text; if nothing fits, say that the question cannot be answered."
+            f"No code value of {where} matches {search!r}. Do not guess a value. "
+            "Search once more with another word or with no search text; if nothing fits, answer with "
+            "answerable false and say which word has no code value."
         )
     text = json.dumps(data, ensure_ascii=False)
     if data.get("more"):  # the proxy cut the list: a value that is not shown may still exist

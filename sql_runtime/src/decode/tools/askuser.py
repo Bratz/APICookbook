@@ -151,9 +151,10 @@ async def ask_through_proxy(
 ) -> str:
     """The ``ask_user`` resolver of a run with a proxy: the question goes to the user's page.
 
-    It is sent to the run's proxy (``SQL_PROXY_URL``, POST ``/_ask``). Always text for the model,
-    never an exception: an answer, or why there is none (skipped, no answer in time, the question
-    limit, no proxy), so a run never fails on a question.
+    It is sent to the run's proxy (``SQL_PROXY_URL``, POST ``/_ask``). Text for the model: an answer,
+    or why there is none (skipped, no answer in time, no proxy), so a run never fails on its one
+    question. A SECOND question in a run raises :class:`decode.tools.sql.Stop`: the pipeline ends
+    the run and the user reads what was still open.
     """
     base = settings.sql_proxy_url.rstrip("/")
     if not base:
@@ -174,6 +175,14 @@ async def ask_through_proxy(
             "Do not ask again; finish with it open."
         )
     data = response.json() if response.status_code == 200 else {}
+    if data.get("stop"):
+        # A second question in one run. The pipeline ends the run and tells the user what was open.
+        from decode.tools.sql import Stop
+
+        raise Stop(
+            "The agent needed a second answer from you, and it may ask only once for each question. "
+            f"It wanted to know: {question.strip()[:300]}"
+        )
     answer = str(data.get("answer") or "").strip()
     if answer:
         return f"The user answered: {answer}"

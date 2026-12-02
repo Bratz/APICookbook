@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "11"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "12"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -781,6 +781,9 @@ class Pipeline:
         except Unavailable as exc:
             logger.warning("the proxy did not answer: %s", exc)
             return refuse(NOT_AVAILABLE, TAG_DATA)
+        except tools.Stop as stop:
+            # A tool ended the run: a code list with no value for the words, or a second question.
+            return refuse(f"{stop} Nothing was run.", stop.tag)
         except UsageLimitExceeded:
             return refuse("The question needed too many steps. Nothing was run.", TAG_WRITER)
         except Exception:

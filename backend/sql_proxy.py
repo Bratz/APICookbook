@@ -138,6 +138,7 @@ class SqlRun:
     verdicts: dict[str, dict[str, Any]] = field(default_factory=dict)  # rebuilt statement -> verdict
     checks_log: list[dict[str, Any]] = field(default_factory=list)  # every check, verdict and run, in order
     questions: dict[str, HeldQuestion] = field(default_factory=dict)
+    asks: int = 0  # how often the agent called its question tool in this run, answered or not
     result: Optional[dict[str, Any]] = None  # the short-lane answer for the user: columns, rows, sql, ...
     job_id: str = ""
     cached: bool = False  # the answer came from the verified statement cache
@@ -599,10 +600,14 @@ async def ask(token: str, request: Request) -> Any:
                for o in (data.get("options") or []) if isinstance(o, dict)][:4]
     if not text:
         raise HTTPException(status_code=400, detail="The question is empty.")
+    run.asks += 1
+    if run.asks > 1:
+        # "stop" ends the run on the agent's side. Words alone did not: a run of 2026-12-02 was told
+        # this twice, went on, and used all 40 of its model requests.
+        return {"answer": "", "stop": True,
+                "message": "One clarifying question for each run. Do not guess: say what is still unclear."}
     if not run.visitor:
         return {"answer": "", "message": "Nobody can answer in this run. Do not guess: say that the question is unclear."}
-    if run.questions:
-        return {"answer": "", "message": "One clarifying question for each run. Do not guess: say what is still unclear."}
     question = HeldQuestion(id=uuid.uuid4().hex[:12], question=text, options=options)
     run.questions[question.id] = question
     with contextlib.suppress(asyncio.TimeoutError):

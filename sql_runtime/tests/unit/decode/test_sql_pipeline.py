@@ -290,6 +290,44 @@ async def test_a_clarifying_question_reaches_the_proxy_and_nobody_answers_in_an_
     assert "Do not guess" in script.prompts["writer"][-1]  # what the tool told the writer
 
 
+async def test_a_second_clarifying_question_ends_the_run_and_tells_the_user_what_was_open(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    first = ("ask_user", {"question": "Which balance?", "options": [{"label": "Ledger"}, {"label": "Available"}]})
+    second = ("ask_user", {"question": "Then which status means active?"})
+    # A writer that asks again, and would go on asking: the run of 2026-12-02 used 40 requests this way.
+    script = Script([first, second, second, second, answer(DORMANT)], [PASS])
+    result, _ = await ask(script, tmp_path, "What is the balance of the active accounts?")
+    assert result["status"] == "refused" and result["tag"] == "meaning missing" and result["sql"] == ""
+    assert "may ask only once" in result["message"] and "Then which status means active?" in result["message"]
+    assert len(script.writer) == 3  # it stopped at the second question: three scripted steps were never used
+
+
+async def test_three_searches_of_a_code_list_with_no_match_end_the_run(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    def search(word: str) -> tuple[str, dict[str, str]]:
+        return ("lookup_codes", {"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": word})
+
+    script = Script([search("sleeping"), search("asleep"), search("resting"), search("idle"), answer(DORMANT)], [PASS])
+    result, _ = await ask(script, tmp_path, "Which accounts are sleeping?")
+    assert result["status"] == "refused" and result["tag"] == "meaning missing"
+    assert "'sleeping', 'asleep', 'resting'" in result["message"] and len(script.writer) == 2
+
+
+async def test_a_code_column_with_an_empty_code_list_ends_the_run_at_the_first_search(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from decode.tools import sql as tools
+
+    async def no_codes(path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
+        return {"view": "LIMIT_V", "column": "STATUS_VAL", "codes": []}
+
+    monkeypatch.setattr(tools, "proxy_get", no_codes)
+    with pytest.raises(tools.Stop, match="holds no list of values for"):
+        await tools.lookup_codes(None, "LIMIT_V", "STATUS_VAL", "active")  # type: ignore[arg-type]
+
+
 async def test_a_proxy_that_is_down_fails_closed_before_any_model_call(
     run: sql_proxy.SqlRun, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

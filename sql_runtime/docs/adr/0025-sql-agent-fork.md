@@ -162,3 +162,25 @@ Build & run must keep working as it does today.
    minutes it costs about 3 cents, which is MORE than before. With nothing in the cache it costs
    about 8 cents by the token counts (16 before). So the change helps questions that come far
    apart, and can cost a little when many different questions come close together.
+
+## Amendment, 2026-12-02 (a tool can end a run; prompt version 12)
+
+1. The first question a person asked on the newly published views ended at the step limit: 44 model
+   requests, 69 seconds, 30.5 cents, no answer. The steps, read from the runner's run directory:
+   the writer asked "all limits or only active ones", the user answered "Active limits only", and
+   the code list of the limit status has no value in the data. The writer searched that list 25
+   times with other words and called the question tool twice more. Each tool answered with words
+   that said stop, and the writer went on.
+2. A tool can now END the run: it raises `tools.Stop` with a message for the user, and the pipeline
+   refuses with that message. Two cases raise it:
+   - `lookup_codes` when the whole code list of the column is empty, at the first search; and when
+     three searches of one column in a run found nothing.
+   - `ask_user` when it is called a second time in a run. The proxy counts the calls and answers
+     with `stop`; the message tells the user what the agent still wanted to know.
+3. The cause under it is in the data and the layer, not in the agent: the layer marks a column as
+   coded when the workbook gives it a code pair, and the publish confirmed those joins in bulk. In
+   the loaded rows, 59 code pairs on views with rows find their code list, and 111 hold values with
+   no code list behind them (the API gives the value and no code id, or the value is in no list).
+   A condition by a word on one of the 111 cannot be built. Now it is refused at once with the
+   reason; before, it could run to the step limit.
+4. Not changed: the page shows the step "Asking you a question" for a call that is refused.
