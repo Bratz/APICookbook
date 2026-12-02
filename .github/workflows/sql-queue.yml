@@ -1,0 +1,54 @@
+# ============================================================================
+# Read-only: the newest lines of the SQL app's queue on the main VM. The app adds a line when a user
+# marks an answer as wrong, and when the agent refuses a question. Save the printed lines in a file
+# and run  python sql_data/edl/from_queue.py <file>  to turn them into draft test questions.
+#
+# What it prints, one JSON line each: the time, why the line is there, the question, how the agent
+# restated it, the views and the statement it ran, the judge's verdict, and the user's note (cut at
+# 300 characters). Never rows and never the user's name. The log of this run is public, like the
+# repository. It changes nothing.
+# Secrets: VM_HOST, VM_USER, VM_SSH_KEY (the ones deploy-oci.yml uses).
+# ============================================================================
+name: "SQL agent: feedback queue"
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many of the newest lines to print"
+        type: string
+        default: "50"
+
+jobs:
+  show:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Queue (read-only)
+        uses: appleboy/ssh-action@v1
+        env:
+          LIMIT: ${{ inputs.limit }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: LIMIT
+          script: |
+            case "$LIMIT" in ''|*[!0-9]*) LIMIT=50 ;; esac
+            # The app's own Python reads the file inside its container: nothing is installed on the VM.
+            sudo docker exec -e LIMIT="$LIMIT" cookbook-sql-app python -c '
+            import json, os
+            path = "/data/logs/queue.jsonl"
+            if not os.path.exists(path):
+                print("the queue is empty: no answer was marked as wrong, and nothing was refused")
+                raise SystemExit(0)
+            lines = open(path, encoding="utf-8").read().splitlines()
+            print("lines in the queue:", len(lines))
+            for line in lines[-int(os.environ["LIMIT"]):]:
+                e = json.loads(line)
+                v = e.get("verdict") if isinstance(e.get("verdict"), dict) else {"verdict": e.get("verdict")}
+                keep = {k: e.get(k) for k in ("at", "source", "tag", "status", "question", "restated", "views", "sql")}
+                keep["verdict"] = {"verdict": v.get("verdict"), "reason": str(v.get("reason") or "")[:300]}
+                keep["note"] = str(e.get("note") or "")[:300]
+                print(json.dumps(keep, ensure_ascii=False))
+            '

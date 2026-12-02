@@ -115,6 +115,9 @@ def main() -> int:
                 if q.sql:
                     problems.append(f"{q.id}: a question that expects no answer must have no SQL")
                 continue
+            if not q.sql:
+                problems.append(f"{q.id}: a draft with no expected SQL yet")
+                continue
             report = checks.static_checks(q.sql, index, dropped_filters=q.dropped_filters)
             if report.failures:
                 problems.append(f"{q.id}: static checks fail: " + "; ".join(f"{f.check}: {f.message}" for f in report.failures))
