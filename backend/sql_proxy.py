@@ -112,6 +112,7 @@ class Job:
     row_count: int = 0
     error: str = ""
     created: float = field(default_factory=time.time)
+    role: Optional[Role] = None  # the user's role when the job was queued: its masking applies to the rows
     task: Optional[asyncio.Task] = field(default=None, repr=False)
     connection: Any = field(default=None, repr=False)
 
@@ -522,12 +523,73 @@ def _fetch(statement: str, timeout_s: int, max_rows: int) -> list[tuple[Any, ...
 
 
 # ---------------------------------------------------------------- the long lane
+#
+# The DungBeetle pattern (Zerodha): a slow statement becomes a job, its rows go into a result table of
+# their own, and the page polls by job id. Since 2026-12-02 the jobs are durable: every job and each
+# change of its status is written to one SQLite file, and a start of the app reads it back. Queued
+# jobs, and jobs that were running when the app stopped, run again (a statement only reads, so a
+# second run is safe); finished jobs stay readable until their results expire.
+# ponytail: one process and one SQLite file, no broker and no separate worker. Add a worker when a
+# slow statement must not share the app's process, or the jobs outgrow one file.
+
+def _jobs_db() -> Path:
+    return DATA_DIR / "data" / "jobs.sqlite"
+
+
+def _jobs_connection() -> sqlite3.Connection:
+    path = _jobs_db()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, user TEXT, statement TEXT, columns TEXT, "
+                "answer TEXT, views TEXT, pii INTEGER, status TEXT, row_count INTEGER, error TEXT, created REAL)")
+    return db
+
+
+def _save(job: Job) -> None:
+    """Write the job as it is now. A job that cannot be written still runs: the file is a record, and a
+    failed write is logged, never a reason to lose the user's answer."""
+    role = job.role or Role(views=frozenset())
+    try:
+        with contextlib.closing(_jobs_connection()) as db, db:
+            db.execute("INSERT OR REPLACE INTO jobs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
+                job.id, job.user, job.statement, json.dumps(job.columns), json.dumps(job.answer, default=str),
+                json.dumps(sorted(role.views)), int(role.pii), job.status, job.row_count, job.error, job.created))
+    except (sqlite3.Error, OSError):
+        logger.warning("could not record the job %s", job.id, exc_info=True)
+
+
+async def restore_jobs() -> int:
+    """At the app's start: read the jobs back. Queued and cut-off jobs are queued again. How many were
+    queued again."""
+    try:
+        with contextlib.closing(_jobs_connection()) as db:
+            rows = db.execute("SELECT * FROM jobs").fetchall()
+    except (sqlite3.Error, OSError):
+        logger.warning("could not read the jobs; none are restored", exc_info=True)
+        return 0
+    again = 0
+    for (job_id, user, statement, columns, answer, views, pii, status, row_count, error, created) in rows:
+        if job_id in JOBS:
+            continue
+        job = Job(id=job_id, user=user, statement=statement, columns=[tuple(c) for c in json.loads(columns)],
+                  answer=json.loads(answer), status=status, row_count=row_count, error=error, created=created,
+                  role=Role(views=frozenset(json.loads(views)), pii=bool(pii)))
+        JOBS[job_id] = job
+        if status in ("queued", "running"):
+            job.status = "queued"
+            _save(job)
+            job.task = asyncio.create_task(_work(job, job.role))
+            again += 1
+    _purge_jobs()
+    return again
+
 
 def _submit(run: SqlRun, statement: str, columns: list[tuple[str, bool]], answer: dict[str, Any]) -> Job:
     _purge_jobs()
     job = Job(id=uuid.uuid4().hex[:16], user=run.user, statement=statement, columns=columns,
-              answer={**answer, "lane": "long"})
+              answer={**answer, "lane": "long"}, role=run.role)
     JOBS[job.id] = job
+    _save(job)
     job.task = asyncio.create_task(_work(job, run.role))
     return job
 
@@ -537,6 +599,7 @@ async def _work(job: Job, role: Role) -> None:
         if job.status == "cancelled":
             return
         job.status = "running"
+        _save(job)
         try:
             rows = await asyncio.to_thread(_fetch_job, job)
             await asyncio.to_thread(_store, job, _masked(rows, job.columns, role))
@@ -545,6 +608,7 @@ async def _work(job: Job, role: Role) -> None:
         except Exception as exc:
             if job.status != "cancelled":
                 job.status, job.error = "failed", _first_line(exc)
+        _save(job)
 
 
 def _fetch_job(job: Job) -> list[tuple[Any, ...]]:
@@ -559,6 +623,7 @@ def _fetch_job(job: Job) -> list[tuple[Any, ...]]:
 def _store(job: Job, rows: list[list[Any]]) -> None:
     """One result table per job, in its own SQLite file: the database user can only read."""
     job.path.parent.mkdir(parents=True, exist_ok=True)
+    job.path.unlink(missing_ok=True)  # a job that runs again after a restart starts from an empty table
     names = [f"c{i}" for i in range(len(job.columns))]
     with contextlib.closing(sqlite3.connect(job.path)) as db, db:
         db.execute(f"CREATE TABLE result ({', '.join(names)})")
@@ -585,6 +650,7 @@ def cancel_job(job_id: str, user: str) -> bool:
     if job is None or job.user != user or job.status not in ("queued", "running"):
         return False
     job.status = "cancelled"
+    _save(job)
     if job.connection is not None:
         with contextlib.suppress(Exception):
             job.connection.cancel()
@@ -597,6 +663,8 @@ def _purge_jobs() -> None:
         job = JOBS.pop(job_id)
         with contextlib.suppress(OSError):
             job.path.unlink()
+        with contextlib.suppress(sqlite3.Error, OSError), contextlib.closing(_jobs_connection()) as db, db:
+            db.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
 
 
 # ---------------------------------------------------------------- the clarifying question

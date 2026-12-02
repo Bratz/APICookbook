@@ -249,6 +249,37 @@ def test_a_costly_statement_goes_through_the_queue(proxy, index, monkeypatch):
     assert sql_proxy.cancel_job(job_id, "ana") is False  # it is finished
 
 
+def test_jobs_survive_a_restart_of_the_app(proxy, index, monkeypatch):
+    """A finished job stays readable, and a queued job runs, after the app starts again."""
+    monkeypatch.setattr(sql_proxy.LIMITS, "cost_limit", 0.0)  # every statement is "long"
+    run = start(index)
+    passed(proxy, run)
+    done_id = proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["job_id"]
+    wait_for(proxy, run, done_id)
+    # A job that was waiting when the app stopped: only its record is left.
+    queued = sql_proxy.Job(id="waiting", user="ana", statement=sql_proxy.JOBS[done_id].statement,
+                           columns=sql_proxy.JOBS[done_id].columns, answer={"lane": "long"}, role=ANALYST)
+    sql_proxy._save(queued)
+
+    sql_proxy.JOBS.clear()  # the restart: nothing is left in memory
+    assert proxy.portal.call(sql_proxy.restore_jobs) == 1  # the waiting job is queued again
+    assert sql_proxy.job_status(done_id, "ana")["status"] == "done"
+    assert sql_proxy.job_rows(done_id, "ana")["rows"][0] == ["A1001", "***"]  # masked as for the user's role
+    assert wait_for(proxy, run, "waiting")["row_count"] == 6
+    assert sql_proxy.job_rows("waiting", "ana")["rows"][0] == ["A1001", "***"]
+    assert sql_proxy.job_status("waiting", "ben") is None  # still only for its owner
+
+
+def wait_for(proxy, run, job_id):
+    for _ in range(100):
+        status = sql_proxy.job_status(job_id, "ana")
+        if status["status"] in ("done", "failed"):
+            return status
+        time.sleep(0.1)
+        proxy.get(f"/r/{run.token}/index")  # lets the proxy's event loop run the job
+    raise AssertionError(f"the job {job_id} did not finish: {status}")
+
+
 def tmp_path_of(job_id):
     return sql_proxy.JOBS[job_id].path
 

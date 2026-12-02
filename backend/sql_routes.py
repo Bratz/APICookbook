@@ -199,6 +199,9 @@ async def lifespan(app: FastAPI):
     port = int(os.environ.get("SQL_PROXY_PORT", "0") or 0)
     proxy = sql_proxy.server(port, os.environ.get("SQL_PROXY_HOST", "127.0.0.1")) if port else None
     task = asyncio.create_task(proxy.serve()) if proxy else None
+    again = await sql_proxy.restore_jobs()  # the long lane's jobs from before this start
+    if again:
+        logger.info("queued again after the start: %d long-lane job(s)", again)
     yield
     if proxy and task:
         proxy.should_exit = True
