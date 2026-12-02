@@ -472,7 +472,25 @@ A metric is a named measure of one view with one fixed expression, for example `
 - **The largest cost of a first question is the judge.** Its second call holds the cards of all 329 views, 63,000 tokens. Storing them costs 16 cents; reading them from the cache costs about 1.3 cents.
 - **The old metric prompt with eleven views was about 10 cents of the 36,** by an estimate from its length.
 - **So a first question cost 24 to 27 cents already after the two publishes,** before any new metric. Each of those costs was reported at the time with "cause not confirmed".
-- **Not fixed.** The judge could get only the cards of the families in play, as the writer does. That change is not made.
+- **Changed on 2026-12-02 (prompt version 11), see "The judge's view cards" below.**
+
+**The judge's view cards.** The judge got the full card of every view on purpose: it must be able to say that a view in a family the writer never saw fits the question better. It is the one check on a wrong choice of the intent step. So the cards were not cut down to the families in play. On a store larger than the intent step's threshold the judge now gets:
+
+1. One line for every view, under its family: the view's name and the start of its "use when" note, cut at 110 characters. 46,000 characters against 164,000 for all full cards.
+2. The full cards of the families in play: those of the views the statement reads, and those the intent step chose.
+
+- **What is given up.** For a view outside the families in play the judge reads one line, not the whole note, the other names and the metrics.
+- **Tested locally with the model** on five pairs made for it (`sql_data/edl/testset_judge.py`). In four the wrong statement reads a view of another family than the right one. 5 of 5 wrong statements were stopped, 10 of 10 correct rewrites accepted, and the verdict was the same five times out of five. Five pairs cannot show a rare miss.
+- **Cost of the judge's second call:**
+
+| State of the cache | Before | Now |
+|---|---|---|
+| Nothing stored | 16 cents | about 8 cents, from the token counts |
+| Everything stored | 1.3 cents | 0.5 cents |
+| The lines stored, a set of families not seen in the last minutes | 1.3 cents | about 3 cents |
+
+- **So it helps questions that come far apart, and can cost a little more when different questions come close together.** The saving was first estimated at 10 cents and is about 8.
+- **On the VM after the deploy:** three questions, all correct, with prompt version 11. The first cost 17.8 cents against 25.5 that morning; the second, on another family, 4.1 against 3.4.
 
 **The gate's daily cap.** A gate run stopped once at the app's cap of 2 USD for a user in a day, and the owner decided to clear the gate user's spend of that day (the option `reset` of the gate).
 
@@ -602,7 +620,8 @@ Since 2026-12-01:
 - **How well the agent answers on the 197 new views in use.** One run of 18 questions on a copy is the only evidence, and the texts of these views were drafted by a model and not read by anyone.
 - **What one row is in the 16 views with no primary key.** Without it they cannot be published.
 - **If the texts of the 77 views of the second publish are right.** They are live. More than half of their new meanings are guesses from a name, and one of the views carries shifted descriptions.
-- **What a question costs on 329 views, over many questions.** About twenty single questions are the only measurement. The first of each run cost 19 to 36 cents and the others 2 to 13. The cause of the high first cost is known since 2026-12-02 (the judge stores the cards of all views) and is not fixed.
+- **What a question costs on 329 views, over many questions.** About twenty single questions are the only measurement. The first of each run cost 19 to 36 cents and the others 2 to 13. The cause of the high first cost is known since 2026-12-02 (the judge stored the cards of all views). It was reduced the same day: a first question cost 17.8 cents on the VM, once.
+- **If the judge misses a better view in another family more often with one line than with a full card.** Five pairs showed no miss.
 - **If the nine count metrics count each thing once in real data.** It was read from the keys and the demo rows.
 - **If the field map of limits and collateral is right.** Four questions on columns mapped as sure were answered correctly. Nothing tests the columns mapped as likely, or the codes with no code list.
 - **If payments, transfers and cheque requests are worth a load.** Their lists answer for one account at a time, and it was not counted how many loaded accounts return anything.
