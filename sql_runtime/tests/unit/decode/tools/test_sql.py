@@ -110,10 +110,13 @@ async def test_run_sql_passes_on_no_rows_and_an_empty_code_lookup_says_do_not_gu
                     "rows": [["secret"]],
                 },
             )
+        # The list has values; the word that is searched for matches none of them.
+        codes = [] if request.url.params.get("q") or empty_list else [{"value": "D", "description": "Dormant"}]
         return httpx.Response(
-            200, json={"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "codes": []}
+            200, json={"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "codes": codes}
         )
 
+    empty_list = False
     real = httpx.AsyncClient
     monkeypatch.setattr(
         sql.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(proxy), **kw)
@@ -124,8 +127,14 @@ async def test_run_sql_passes_on_no_rows_and_an_empty_code_lookup_says_do_not_gu
         json.loads(out) == {"status": "ok", "row_count": 3, "error": "", "lane": "short"}
         and "secret" not in out
     )
+    sql.set_question("")  # a new run: no search has missed yet
     text = await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
     assert "Do not guess a value" in text
+    # A code list with no value at all: no word can match, so the tool ends the run at once.
+    empty_list = True
+    with pytest.raises(sql.Stop, match="holds no list of values"):
+        await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
+    sql.set_question("")
 
 
 def _wide_index() -> Index:
