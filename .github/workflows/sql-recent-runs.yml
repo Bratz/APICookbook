@@ -1,0 +1,62 @@
+# ============================================================================
+# Read-only: the SQL runner's recent runs on the sandbox host, newest first: how each ended, its
+# steps, and for ONE run every tool call with what the tool answered. For finding out why a question
+# went wrong. The runner keeps a run for a day. It changes nothing.
+#
+# What it prints: tool names, the arguments the model gave (cut at 300 characters) and what each tool
+# answered (cut at 300). The SQL tools answer with view and column texts, join paths and code values,
+# never with result rows. The log of this run is public, like the repository.
+# Secrets: SANDBOX_HOST, SANDBOX_USER, SANDBOX_SSH_KEY (the Build & run runner's host).
+# ============================================================================
+name: "SQL agent: recent runs"
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many runs to list"
+        type: string
+        default: "8"
+      detail:
+        description: "Show every tool call of the run with the most model requests among those listed"
+        type: boolean
+        default: true
+
+jobs:
+  show:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Recent runs (read-only)
+        uses: appleboy/ssh-action@v1
+        env:
+          LIMIT: ${{ inputs.limit }}
+          DETAIL: ${{ inputs.detail && '1' || '0' }}
+        with:
+          host: ${{ secrets.SANDBOX_HOST }}
+          username: ${{ secrets.SANDBOX_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          envs: LIMIT,DETAIL
+          script: |
+            case "$LIMIT" in ''|*[!0-9]*) LIMIT=8 ;; esac
+            sudo -n true 2>/dev/null || { echo "this user cannot use sudo without a password"; exit 1; }
+            RUNS=/var/lib/decode-sql/runs
+            most=""; most_n=-1
+            for d in $(sudo ls -1t "$RUNS" | head -n "$LIMIT"); do
+              echo "=================== $d ($(sudo date -r "$RUNS/$d" -u +%m-%d\ %H:%M) UTC)"
+              sudo jq -c '{exit_reason, requests, cost_usd}' "$RUNS/$d/summary.json" 2>/dev/null
+              echo "--- steps: $(sudo jq -r 'select(.type=="tool_call") | .tool' "$RUNS/$d/events.jsonl" 2>/dev/null | tr '\n' ' ')"
+              echo "--- answer: $(sudo head -c 400 "$RUNS/$d/answer.txt" 2>/dev/null)"
+              n=$(sudo jq -r '.requests // 0' "$RUNS/$d/summary.json" 2>/dev/null || echo 0)
+              case "$n" in ''|*[!0-9]*) n=0 ;; esac
+              if [ "$n" -gt "$most_n" ]; then most_n=$n; most=$d; fi
+            done
+            [ "$DETAIL" = 1 ] && [ -n "$most" ] || exit 0
+            echo
+            echo "################### every tool call of $most ($most_n requests)"
+            sudo jq -r '
+              if .type == "tool_call" then "CALL   \(.tool)  \((.args // "" | tostring)[0:300])"
+              elif .type == "tool_result" then "ANSWER \(.tool // "")  ok=\(.ok)  \((.output // "" | tostring | gsub("\n"; " "))[0:300])"
+              elif .type == "pipeline" then "STEP   \(.step)  \(del(.type, .step) | tostring | .[0:200])"
+              else empty end' "$RUNS/$most/events.jsonl" 2>/dev/null
+            echo "--- stderr (last lines)"; sudo tail -n 8 "$RUNS/$most/stderr.txt" 2>/dev/null | cut -c1-300
