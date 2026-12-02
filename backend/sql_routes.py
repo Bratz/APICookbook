@@ -34,7 +34,7 @@ import httpx
 from decode.semantics import ossie
 from decode.semantics.store import SemanticStore, StoreError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 
 from backend import sql_proxy
 
@@ -286,11 +286,7 @@ def delete_user(name: str, user: User = Depends(user_manager)) -> Any:
 
 @app.get("/sql/")
 def chat_page() -> Any:
-    """The chat is the "Build with data" path of the cookbook's Build & run page. This address had a
-    page of its own until 2026-12-02: a second copy of the same screen, in another design. An old
-    link lands on the cookbook's page. SQL_CHAT_URL names it where the app has an address of its
-    own, on which "/" is not the cookbook."""
-    return RedirectResponse(os.environ.get("SQL_CHAT_URL", "/#/build/data"), headers=_NO_CACHE)
+    return FileResponse(STATIC / "chat.html", headers=_NO_CACHE)
 
 
 @app.get("/sql/ba")
