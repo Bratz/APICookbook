@@ -576,8 +576,8 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 | Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables; 131,123 rows since 2026-12-01) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
-| Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
-| Page | The cookbook's Build & run page | Two paths: "Build with APIs" and "Build with data" |
+| Site | `sql.161-33-9-182.sslip.io`. Its chat page is at `/sql/` and its meanings page at `/sql/ba` | Open to the internet, with sign-in as the barrier. The cookbook's address does NOT reach the SQL app: `/sql/...` answers 404 there (checked 2026-12-02; this row said otherwise until then) |
+| Page | The cookbook's Build & run page | Two paths: "Build with APIs" and "Build with data". On the VM the second shows "not available on this address", because the cookbook's address does not reach the SQL app. The working chat screen is the SQL app's own page at `/sql/`. On 2026-12-02 that page was removed as a spare copy, which took the chat down for about half an hour, and was put back |
 
 How it is run, all by hand from GitHub Actions:
 
