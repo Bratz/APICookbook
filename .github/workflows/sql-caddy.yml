@@ -59,6 +59,9 @@ jobs:
                   echo "the cookbook's address, a call with no session: $on_cookbook"
                   [ "$on_cookbook" = 401 ] || { echo "the cookbook's address does not reach the SQL app"; exit 1; }
                   curl -fsS -m 10 -o /dev/null -w "the cookbook's page still answers: %{http_code}\n" https://cookbook.161-33-9-182.sslip.io/
+                  kb=$(curl -s -m 10 -o /dev/null -w "%{http_code}" https://cookbook.161-33-9-182.sslip.io/api/knowledge/add)
+                  echo "a knowledge-base write from outside answers: $kb"
+                  [ "$kb" = 403 ] || { echo "knowledge-base writes are no longer blocked"; exit 1; }
                 else
                   echo "the cookbook's block has no /sql/ rule yet: only the SQL app's own address was checked"
                 fi

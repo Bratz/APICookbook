@@ -20,7 +20,16 @@ cookbook.161-33-9-182.sslip.io {
 		}
 	}
 	# Everything else, including the app's own UI and /ws (Caddy proxies WebSockets as-is).
+	# The app has no sign-in. Knowledge-base writes stay local-only: the public can search, not edit.
+	# These lines sit inside handle: Caddy runs handle before a top-level respond, so outside it
+	# they would never fire.
 	handle {
+		respond /api/knowledge/add 403
+		@kbdelete {
+			method DELETE
+			path /api/knowledge/*
+		}
+		respond @kbdelete 403
 		reverse_proxy cookbook-api:7600
 	}
 	log {
