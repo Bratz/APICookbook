@@ -12,6 +12,7 @@
 #   mode = edits  apply the analyst's edits of sql_data/edl/ba_edits.py and publish them alone.
 #   mode = texts  write the drafted notes and column meanings of sql_data/edl/analyst_94 into the
 #                 drafts on the VM, only where a view or a column has none. It publishes nothing.
+#   mode = coverage  read-only: how much of the published store the EDL test sets cover. It changes nothing.
 # It runs deploy/oci/sql/load_edl.sh, which the image test of sql-deploy.yml also runs on a GitHub
 # runner. Users, the spend ledger and the logs are not touched, and no container restarts.
 # It prints counts only.
@@ -25,7 +26,7 @@ on:
       mode:
         description: "Which data model the SQL agent answers on"
         type: choice
-        options: [edl, demo, drafts, metrics, publish, texts, edits]
+        options: [edl, demo, drafts, metrics, publish, texts, edits, coverage]
         required: true
 
 concurrency:

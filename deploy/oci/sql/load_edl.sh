@@ -31,7 +31,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl, demo, drafts, metrics, publish, texts or edits}
+MODE=${1:?say edl, demo, drafts, metrics, publish, texts, edits or coverage}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -141,7 +141,20 @@ edits)
   $DOCKER cp deploy/oci/sql/publish_edits.py cookbook-sql-app:/tmp/publish_edits.py
   $DOCKER exec cookbook-sql-app python /tmp/publish_edits.py /data /tmp/ba_edits.py
   ;;
-*) echo "say edl, demo, drafts, metrics, publish, texts or edits"; exit 1 ;;
+coverage)
+  # Read-only: how much of the published store the EDL test sets cover (deploy/oci/sql/coverage.py).
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  $DOCKER exec cookbook-sql-app rm -rf /tmp/coverage
+  $DOCKER exec cookbook-sql-app mkdir /tmp/coverage
+  # exact counts: the table statistics can be stale after a load
+  db "SELECT table_name || '|' || (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM edl.%I', table_name), false, true, '')))[1]::text FROM information_schema.tables WHERE table_schema = 'edl'" > /tmp/coverage_rows.txt
+  $DOCKER cp /tmp/coverage_rows.txt cookbook-sql-app:/tmp/coverage/rows.txt
+  rm -f /tmp/coverage_rows.txt
+  for f in sql_data/edl/testset*.py; do $DOCKER cp "$f" cookbook-sql-app:/tmp/coverage/; done
+  $DOCKER cp deploy/oci/sql/coverage.py cookbook-sql-app:/tmp/coverage_main.py
+  $DOCKER exec cookbook-sql-app sh -c 'python /tmp/coverage_main.py /data /tmp/coverage/rows.txt /tmp/coverage/testset*.py'
+  ;;
+*) echo "say edl, demo, drafts, metrics, publish, texts, edits or coverage"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "
