@@ -143,9 +143,10 @@ function drawQuestion(card, runId, q) {
     <input aria-label="Your own answer" placeholder="Or type an answer" style="flex:1;min-width:140px"><button class="primary go">Answer</button></div>`;
   box.addEventListener("click", async (e) => {
     const answer = e.target.dataset.a || (e.target.classList.contains("go") ? box.querySelector("input").value.trim() : "");
-    if (!answer) return;
+    if (!answer || box.dataset.sent) return;
+    box.dataset.sent = "1";  // one answer: a second click would be refused as "not open any more"
     try { await api("POST", `/runs/${runId}/questions/${q.id}`, {answer}); box.innerHTML = `<p class="soft">You answered: ${esc(answer)}</p>`; }
-    catch (error) { box.insertAdjacentHTML("beforeend", `<p class="bad">${esc(error.message)}</p>`); }
+    catch (error) { delete box.dataset.sent; box.insertAdjacentHTML("beforeend", `<p class="bad">${esc(error.message)}</p>`); }
   });
   card.querySelector(".steps").after(box);
 }

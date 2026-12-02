@@ -3925,11 +3925,12 @@
            box.addEventListener('click', async (event) => {
                const button = event.target.closest('button'); if (!button) return;
                const answer = button.dataset.answer || (button.hasAttribute('data-answer-typed') ? box.querySelector('input').value.trim() : '');
-               if (!answer) return;
+               if (!answer || box.dataset.sent) return;
+               box.dataset.sent = '1';  // one answer: a second click would be refused as "not open any more"
                try {
                    await dataApi('POST', `/runs/${runId}/questions/${q.id}`, { answer });
                    box.innerHTML = `<p class="text-muted text-small">You answered: ${escapeHtml(answer)}</p>`;
-               } catch (error) { box.insertAdjacentHTML('beforeend', `<p class="data-refusal text-small">${escapeHtml(error.message)}</p>`); }
+               } catch (error) { delete box.dataset.sent; box.insertAdjacentHTML('beforeend', `<p class="data-refusal text-small">${escapeHtml(error.message)}</p>`); }
            });
            el.querySelector('.build-log').after(box);
        }
