@@ -4,7 +4,6 @@ enforces the role's scope and masking, and runs long statements through the queu
 Needs the SQL agent's packages (sql_runtime) and a PostgreSQL; skipped where they are missing.
 """
 
-import sqlite3
 import sys
 import time
 from pathlib import Path
@@ -38,8 +37,18 @@ def database(database_url):
 
 
 @pytest.fixture
-def proxy(reader_url, index, tmp_path, monkeypatch):
+def proxy(reader_url, database_url, index, tmp_path, monkeypatch):
+    from fixtures.sample_schema import pg
+
     monkeypatch.setattr(sql_proxy, "DATABASE_URL", reader_url)
+    monkeypatch.setattr(sql_proxy, "RESULTS_URL", pg.results_url(database_url))
+    import psycopg
+
+    from fixtures.sample_schema import sample
+
+    with psycopg.connect(database_url, autocommit=True) as admin:  # every test starts with an empty results database
+        admin.execute("DROP SCHEMA IF EXISTS results CASCADE")
+        admin.execute(sample.RESULTS_SQL)
     monkeypatch.setattr(sql_proxy, "DATA_DIR", tmp_path)
     monkeypatch.setattr(sql_proxy, "LIMITS", sql_proxy.Limits())
     sql_proxy.RUNS.clear(), sql_proxy.JOBS.clear(), sql_proxy._ROWS_TODAY.clear()
@@ -244,8 +253,12 @@ def test_a_costly_statement_goes_through_the_queue(proxy, index, monkeypatch):
     assert sql_proxy.job_status(job_id, "ben") is None  # another user cannot see the job
     page = sql_proxy.job_rows(job_id, "ana")
     assert page["rows"][0] == ["A1001", "***"] and page["columns"] == ["ACCT_NO", "FULL_NAME"]
-    with sqlite3.connect(tmp_path_of(job_id)) as db:  # one result table per job
-        assert db.execute("SELECT name FROM sqlite_master").fetchall() == [("result",)]
+    tables = result_tables()  # one table for the job, beside the list of jobs, in the results database
+    assert tables == ["jobs", f"job_{job_id}"]
+    with sql_proxy._results() as db:  # the masked column is text; the rows are numbered
+        kinds = dict(db.execute("SELECT column_name, data_type FROM information_schema.columns "
+                                "WHERE table_schema = 'results' AND table_name = %s", (f"job_{job_id}",)).fetchall())
+    assert kinds == {"row_no": "bigint", "ACCT_NO": "character varying", "FULL_NAME": "text"}
     assert sql_proxy.cancel_job(job_id, "ana") is False  # it is finished
 
 
@@ -280,20 +293,42 @@ def wait_for(proxy, run, job_id):
     raise AssertionError(f"the job {job_id} did not finish: {status}")
 
 
-def tmp_path_of(job_id):
-    return sql_proxy.JOBS[job_id].path
+def result_tables():
+    with sql_proxy._results() as db:
+        return [r[0] for r in db.execute("SELECT table_name FROM information_schema.tables "
+                                         "WHERE table_schema = 'results' ORDER BY table_name DESC").fetchall()]
 
 
 def test_old_job_results_are_removed(proxy, index, monkeypatch):
     job = sql_proxy.Job(
-        id="old", user="ana", statement="", columns=[], answer={}, created=time.time() - 10
+        id="old", user="ana", statement="", columns=[("A", False)], answer={}, created=time.time() - 10
     )
-    job.path.parent.mkdir(parents=True)
-    job.path.write_bytes(b"")
+    sql_proxy._save(job)
+    with sql_proxy._results() as db:
+        db.execute("CREATE TABLE results.job_old (row_no bigint)")
     sql_proxy.JOBS["old"] = job
     monkeypatch.setattr(sql_proxy.LIMITS, "result_ttl_s", 5)
     sql_proxy._purge_jobs()
-    assert "old" not in sql_proxy.JOBS and not job.path.exists()
+    assert "old" not in sql_proxy.JOBS and result_tables() == ["jobs"]
+    with sql_proxy._results() as db:
+        assert db.execute("SELECT count(*) FROM results.jobs").fetchone()[0] == 0
+
+
+def test_the_read_only_user_cannot_see_the_results(proxy, reader_url, index, monkeypatch):
+    import psycopg
+
+    sql_proxy._save(sql_proxy.Job(id="x", user="ana", statement="", columns=[], answer={}))
+    with psycopg.connect(reader_url) as db, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        db.execute("SELECT * FROM results.jobs")
+
+
+def test_with_no_results_database_the_long_lane_refuses(proxy, index, monkeypatch):
+    monkeypatch.setattr(sql_proxy, "RESULTS_URL", "")
+    monkeypatch.setattr(sql_proxy.LIMITS, "cost_limit", 0.0)
+    run = start(index)
+    passed(proxy, run)
+    job_id = proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["job_id"]
+    assert wait_for(proxy, run, job_id)["status"] == "failed"  # nothing is stored anywhere else
 
 
 def test_a_database_that_is_down_fails_closed(proxy, index, monkeypatch):

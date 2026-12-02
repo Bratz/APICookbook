@@ -215,3 +215,20 @@ Build & run must keep working as it does today.
    totalled over limits, and points to LIMIT_AMOUNT_IN_BASE_CURRENCY for a total.
 4. Three expected statements of the test sets added amounts with no currency (a12, b16, b18). They now
    group by the currency column too; each still returns rows.
+
+## Amendment, 2026-12-02 (the long lane's results database)
+
+1. The long lane follows Zerodha's DungBeetle pattern: a slow statement becomes a job, its rows go
+   into a result table of their own, and the page polls by job id. Until now each result table was a
+   SQLite file on the app's disk, and the jobs lived in memory, so a restart lost them.
+2. The results database is now the schema `results` of the SQL agent's PostgreSQL, owned by its own
+   user `sql_results` (SQL_RESULTS_URL; its password is made on the VM like the others). It holds
+   `results.jobs`, one row for each job, and `results.job_<id>`, one table for each finished job:
+   `row_no`, then one typed column for each output column; a masked column is text.
+3. Security: `sql_results` can write only that schema. The read-only user `edl_reader` gets no right
+   on it, and a statement of the agent cannot name it, since every statement is checked against the
+   semantic layer.
+4. A start of the app reads `results.jobs` back: queued jobs, and jobs that were running, run again;
+   finished jobs stay readable until their results expire (24 hours), when the row and the table go.
+5. With no SQL_RESULTS_URL the long lane fails closed: the job fails, and nothing is stored elsewhere.
+6. Not changed: one process, no broker and no separate worker.

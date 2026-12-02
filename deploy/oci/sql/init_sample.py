@@ -8,6 +8,8 @@ that it sets the read-only user's password to the one in the environment.
 
   SQL_ADMIN_DATABASE_URL   the superuser of the database container
   SQL_READER_PASSWORD      the password for the read-only user (edl_reader)
+  SQL_RESULTS_PASSWORD     the password for the results user (sql_results), which writes only the
+                           schema `results`: the long lane's result tables
   SQL_DATA_DIR             where the semantic store goes (the app's data volume)
 """
 
@@ -32,6 +34,9 @@ def main() -> int:
             connection.execute(sample.database_sql())
         connection.execute(sample.READER_SQL)  # creates the role if missing, read-only, select on the schema
         connection.execute(sql.SQL("ALTER ROLE edl_reader PASSWORD {}").format(sql.Literal(password)))
+        connection.execute(sample.RESULTS_SQL)  # creates the role and the schema if missing
+        connection.execute(sql.SQL("ALTER ROLE sql_results PASSWORD {}").format(
+            sql.Literal(os.environ["SQL_RESULTS_PASSWORD"])))
     print("sample schema:", "already there" if exists else "created")
     published = root / "semantics" / "published"
     if published.exists():

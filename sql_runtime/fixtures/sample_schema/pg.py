@@ -57,12 +57,20 @@ def sample_database(directory: Path) -> Iterator[str]:
         with psycopg.connect(url, autocommit=True) as connection:
             connection.execute(sample.database_sql())
             connection.execute(sample.READER_SQL)
+            connection.execute(sample.RESULTS_SQL)
         yield url
     finally:
         if cluster is not None:
             subprocess.run(
                 ["pg_ctl", "-D", str(cluster), "-m", "immediate", "stop"], check=False, **_QUIET
             )
+
+
+def results_url(url: str) -> str:
+    """The URL of the results role, which can write only the schema ``results``."""
+    info = psycopg.conninfo.conninfo_to_dict(url)
+    info["user"], info["password"] = "sql_results", "results"
+    return psycopg.conninfo.make_conninfo(**info)
 
 
 def reader_url(url: str) -> str:

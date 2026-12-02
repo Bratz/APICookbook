@@ -48,6 +48,7 @@ services:
     environment:
       SQL_ADMIN_DATABASE_URL: postgresql://postgres:${SQL_DB_PASSWORD}@sql-db:5432/postgres
       SQL_READER_PASSWORD: ${SQL_READER_PASSWORD:?set SQL_READER_PASSWORD in .env}
+      SQL_RESULTS_PASSWORD: ${SQL_RESULTS_PASSWORD:?set SQL_RESULTS_PASSWORD in .env}
       SQL_DATA_DIR: /data
     volumes: [sql_data:/data]
     networks: [sql_private]
@@ -73,6 +74,8 @@ services:
       SQL_PROXY_URL_FOR_RUNS: ${SQL_PROXY_URL_FOR_RUNS:-http://10.0.0.49:7801}
       SQL_DATA_DIR: /data
       SQL_DATABASE_URL: postgresql://edl_reader:${SQL_READER_PASSWORD}@sql-db:5432/postgres
+      # The long lane's results database: the schema `results`, written only by its own user.
+      SQL_RESULTS_URL: postgresql://sql_results:${SQL_RESULTS_PASSWORD}@sql-db:5432/postgres
       SQL_SESSION_SECRET: ${SQL_SESSION_SECRET:?set SQL_SESSION_SECRET in .env}
       SQL_RUNNER_URL: ${SQL_RUNNER_URL:-http://10.0.0.223:7800}
       SQL_RUNNER_TOKEN: ${SQL_RUNNER_TOKEN:-}  # empty: a question gets no answer, sign-in and the BA form still work

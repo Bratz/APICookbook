@@ -349,6 +349,19 @@ GRANT SELECT ON ALL TABLES IN SCHEMA {SCHEMA} TO edl_reader;
 """
 
 
+# The results database of the long lane: a schema of its own, owned by a user of its own that can
+# write there and nowhere else. The read-only user gets nothing on it.
+RESULTS_SQL = """
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sql_results') THEN
+    CREATE ROLE sql_results LOGIN PASSWORD 'results';
+  END IF;
+END $$;
+CREATE SCHEMA IF NOT EXISTS results AUTHORIZATION sql_results;
+REVOKE ALL ON SCHEMA results FROM PUBLIC;
+"""
+
+
 def write_workbook(path: Path) -> None:
     """Write the sample data-model workbook, in the layout the loader reads."""
     book = openpyxl.Workbook()

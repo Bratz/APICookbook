@@ -57,8 +57,8 @@ jobs:
           set -e
           docker network create oci_default
           ( umask 077
-            printf 'SQL_DB_PASSWORD=%s\nSQL_READER_PASSWORD=%s\nSQL_SESSION_SECRET=%s\n' \
-              "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
+            printf 'SQL_DB_PASSWORD=%s\nSQL_READER_PASSWORD=%s\nSQL_SESSION_SECRET=%s\nSQL_RESULTS_PASSWORD=%s\n' \
+              "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > .env
             printf 'SQL_PROXY_BIND=127.0.0.1\nSQL_COOKIE_SECURE=0\n' >> .env )
           docker compose up -d --build
           docker compose ps -a
@@ -148,7 +148,7 @@ jobs:
             cd deploy/oci/sql
             # The secrets that only this VM needs are made here once and kept. Never echoed.
             ( umask 077; touch .env
-              for name in SQL_DB_PASSWORD SQL_READER_PASSWORD SQL_SESSION_SECRET; do
+              for name in SQL_DB_PASSWORD SQL_READER_PASSWORD SQL_SESSION_SECRET SQL_RESULTS_PASSWORD; do
                 grep -q "^$name=" .env || printf '%s=%s\n' "$name" "$(openssl rand -hex 24)" >> .env
               done
               sed -i '/^SQL_RUNNER_TOKEN=/d' .env

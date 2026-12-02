@@ -29,7 +29,6 @@ import json
 import logging
 import os
 import secrets
-import sqlite3
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -37,6 +36,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 import psycopg
+from psycopg import sql
+from psycopg.types.json import Jsonb
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from sqlcheck import checks
@@ -115,10 +116,6 @@ class Job:
     role: Optional[Role] = None  # the user's role when the job was queued: its masking applies to the rows
     task: Optional[asyncio.Task] = field(default=None, repr=False)
     connection: Any = field(default=None, repr=False)
-
-    @property
-    def path(self) -> Path:
-        return DATA_DIR / "data" / "jobs" / f"{self.id}.sqlite"
 
     def public(self) -> dict[str, Any]:
         return {"id": self.id, "status": self.status, "row_count": self.row_count, "error": self.error,
@@ -525,55 +522,69 @@ def _fetch(statement: str, timeout_s: int, max_rows: int) -> list[tuple[Any, ...
 # ---------------------------------------------------------------- the long lane
 #
 # The DungBeetle pattern (Zerodha): a slow statement becomes a job, its rows go into a result table of
-# their own, and the page polls by job id. Since 2026-12-02 the jobs are durable: every job and each
-# change of its status is written to one SQLite file, and a start of the app reads it back. Queued
-# jobs, and jobs that were running when the app stopped, run again (a statement only reads, so a
-# second run is safe); finished jobs stay readable until their results expire.
-# ponytail: one process and one SQLite file, no broker and no separate worker. Add a worker when a
-# slow statement must not share the app's process, or the jobs outgrow one file.
+# their own in a results database, and the page polls by job id. The results database is the schema
+# `results` of the SQL agent's PostgreSQL, owned by its own user (SQL_RESULTS_URL). That user can
+# write only there; the agent's read-only user cannot see it, and the agent cannot name it, because
+# every statement is checked against the semantic layer.
+#   results.jobs          one row for each job: owner, statement, columns, status, row count
+#   results.job_<id>      one table for each finished job: row_no, then one column for each output column
+# A start of the app reads results.jobs back: queued jobs, and jobs that were running when the app
+# stopped, run again (a statement only reads, so a second run is safe); finished jobs stay readable
+# until their results expire. With no SQL_RESULTS_URL the long lane refuses: fail closed.
+# ponytail: one process, no broker and no separate worker. Add a worker when a slow statement must
+# not share the app's process.
 
-def _jobs_db() -> Path:
-    return DATA_DIR / "data" / "jobs.sqlite"
+RESULTS_URL = _env("SQL_RESULTS_URL", "")  # the results user: it writes only the schema `results`
+_JOBS_TABLE = """CREATE TABLE IF NOT EXISTS results.jobs (
+    id text PRIMARY KEY, owner text NOT NULL, statement text NOT NULL, columns jsonb NOT NULL,
+    answer jsonb NOT NULL, views jsonb NOT NULL, pii boolean NOT NULL, status text NOT NULL,
+    row_count bigint NOT NULL, error text NOT NULL, created double precision NOT NULL)"""
 
 
-def _jobs_connection() -> sqlite3.Connection:
-    path = _jobs_db()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path)
-    db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, user TEXT, statement TEXT, columns TEXT, "
-                "answer TEXT, views TEXT, pii INTEGER, status TEXT, row_count INTEGER, error TEXT, created REAL)")
-    return db
+def _results() -> psycopg.Connection:
+    if not RESULTS_URL:
+        raise RuntimeError("no results database is set (SQL_RESULTS_URL)")
+    connection = psycopg.connect(RESULTS_URL, autocommit=True, connect_timeout=10)
+    connection.execute(_JOBS_TABLE)
+    return connection
+
+
+def _table(job_id: str) -> sql.Identifier:
+    return sql.Identifier("results", f"job_{job_id}")
 
 
 def _save(job: Job) -> None:
-    """Write the job as it is now. A job that cannot be written still runs: the file is a record, and a
-    failed write is logged, never a reason to lose the user's answer."""
+    """Write the job as it is now. A failed write is logged: the record must never cost the user the answer."""
     role = job.role or Role(views=frozenset())
     try:
-        with contextlib.closing(_jobs_connection()) as db, db:
-            db.execute("INSERT OR REPLACE INTO jobs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (
-                job.id, job.user, job.statement, json.dumps(job.columns), json.dumps(job.answer, default=str),
-                json.dumps(sorted(role.views)), int(role.pii), job.status, job.row_count, job.error, job.created))
-    except (sqlite3.Error, OSError):
+        with _results() as db:
+            db.execute(
+                "INSERT INTO results.jobs VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (id) DO UPDATE "
+                "SET status = EXCLUDED.status, row_count = EXCLUDED.row_count, error = EXCLUDED.error",
+                (job.id, job.user, job.statement, Jsonb(job.columns), Jsonb(json.loads(json.dumps(job.answer, default=str))),
+                 Jsonb(sorted(role.views)), role.pii, job.status, job.row_count, job.error, job.created))
+    except (psycopg.Error, RuntimeError):
         logger.warning("could not record the job %s", job.id, exc_info=True)
 
 
 async def restore_jobs() -> int:
-    """At the app's start: read the jobs back. Queued and cut-off jobs are queued again. How many were
-    queued again."""
+    """At the app's start: read the jobs back. Queued and cut-off jobs are queued again. How many."""
+    if not RESULTS_URL:
+        return 0
     try:
-        with contextlib.closing(_jobs_connection()) as db:
-            rows = db.execute("SELECT * FROM jobs").fetchall()
-    except (sqlite3.Error, OSError):
+        with _results() as db:
+            rows = db.execute("SELECT id, owner, statement, columns, answer, views, pii, status, row_count, error, created "
+                              "FROM results.jobs").fetchall()
+    except psycopg.Error:
         logger.warning("could not read the jobs; none are restored", exc_info=True)
         return 0
     again = 0
-    for (job_id, user, statement, columns, answer, views, pii, status, row_count, error, created) in rows:
+    for (job_id, owner, statement, columns, answer, views, pii, status, row_count, error, created) in rows:
         if job_id in JOBS:
             continue
-        job = Job(id=job_id, user=user, statement=statement, columns=[tuple(c) for c in json.loads(columns)],
-                  answer=json.loads(answer), status=status, row_count=row_count, error=error, created=created,
-                  role=Role(views=frozenset(json.loads(views)), pii=bool(pii)))
+        job = Job(id=job_id, user=owner, statement=statement, columns=[tuple(c) for c in columns], answer=answer,
+                  status=status, row_count=row_count, error=error, created=created,
+                  role=Role(views=frozenset(views), pii=bool(pii)))
         JOBS[job_id] = job
         if status in ("queued", "running"):
             job.status = "queued"
@@ -601,8 +612,8 @@ async def _work(job: Job, role: Role) -> None:
         job.status = "running"
         _save(job)
         try:
-            rows = await asyncio.to_thread(_fetch_job, job)
-            await asyncio.to_thread(_store, job, _masked(rows, job.columns, role))
+            rows, types = await asyncio.to_thread(_fetch_job, job)
+            await asyncio.to_thread(_store, job, _masked(rows, job.columns, role), types)
             job.row_count, job.status = len(rows), "done"
             _count_rows(job.user, len(rows))
         except Exception as exc:
@@ -611,23 +622,32 @@ async def _work(job: Job, role: Role) -> None:
         _save(job)
 
 
-def _fetch_job(job: Job) -> list[tuple[Any, ...]]:
+def _fetch_job(job: Job) -> tuple[list[tuple[Any, ...]], list[str]]:
+    """The rows, and the PostgreSQL type of each column, for the result table."""
     with _connect(LIMITS.long_timeout_s) as connection:
         job.connection = connection
         try:
-            return connection.execute(job.statement).fetchmany(LIMITS.long_rows)
+            cursor = connection.execute(job.statement)
+            rows = cursor.fetchmany(LIMITS.long_rows)
+            oids = [d.type_code for d in cursor.description or []]
+            names = dict(connection.execute(
+                "SELECT oid, format_type(oid, NULL) FROM pg_type WHERE oid = ANY(%s)", (oids,)).fetchall())
+            return rows, [names.get(oid, "text") for oid in oids]
         finally:
             job.connection = None
 
 
-def _store(job: Job, rows: list[list[Any]]) -> None:
-    """One result table per job, in its own SQLite file: the database user can only read."""
-    job.path.parent.mkdir(parents=True, exist_ok=True)
-    job.path.unlink(missing_ok=True)  # a job that runs again after a restart starts from an empty table
-    names = [f"c{i}" for i in range(len(job.columns))]
-    with contextlib.closing(sqlite3.connect(job.path)) as db, db:
-        db.execute(f"CREATE TABLE result ({', '.join(names)})")
-        db.executemany(f"INSERT INTO result VALUES ({', '.join('?' for _ in names)})", rows)
+def _store(job: Job, rows: list[list[Any]], types: list[str]) -> None:
+    """One result table for each job, in the results database. A masked column is text ("***")."""
+    masked = {name for name, pii in job.columns if pii and not (job.role and job.role.pii)}
+    columns = [sql.SQL("{} {}").format(sql.Identifier(name), sql.SQL("text" if name in masked else kind))
+               for (name, _), kind in zip(job.columns, types, strict=True)]
+    with _results() as db, db.transaction():
+        db.execute(sql.SQL("DROP TABLE IF EXISTS {}").format(_table(job.id)))  # a job run again starts empty
+        db.execute(sql.SQL("CREATE TABLE {} (row_no bigint PRIMARY KEY, {})").format(_table(job.id), sql.SQL(", ").join(columns)))
+        with db.cursor().copy(sql.SQL("COPY {} FROM STDIN").format(_table(job.id))) as copy:
+            for number, row in enumerate(rows, start=1):
+                copy.write_row([number, *row])
 
 
 def job_rows(job_id: str, user: str, *, offset: int = 0, limit: int = 1000) -> Optional[dict[str, Any]]:
@@ -635,8 +655,10 @@ def job_rows(job_id: str, user: str, *, offset: int = 0, limit: int = 1000) -> O
     job = JOBS.get(job_id)
     if job is None or job.user != user or job.status != "done":
         return None
-    with contextlib.closing(sqlite3.connect(job.path)) as db:
-        rows = db.execute("SELECT * FROM result LIMIT ? OFFSET ?", (min(limit, 1000), offset)).fetchall()
+    names = sql.SQL(", ").join(sql.Identifier(name) for name, _ in job.columns)
+    with _results() as db:
+        rows = db.execute(sql.SQL("SELECT {} FROM {} ORDER BY row_no LIMIT %s OFFSET %s").format(names, _table(job.id)),
+                          (min(limit, 1000), offset)).fetchall()
     return {**job.public(), "rows": [list(r) for r in rows]}
 
 
@@ -658,13 +680,13 @@ def cancel_job(job_id: str, user: str) -> bool:
 
 
 def _purge_jobs() -> None:
-    """Results are kept for 24 hours (SQL_RESULT_TTL_S)."""
-    for job_id in [i for i, j in JOBS.items() if time.time() - j.created > LIMITS.result_ttl_s]:
-        job = JOBS.pop(job_id)
-        with contextlib.suppress(OSError):
-            job.path.unlink()
-        with contextlib.suppress(sqlite3.Error, OSError), contextlib.closing(_jobs_connection()) as db, db:
-            db.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+    """Results are kept for 24 hours (SQL_RESULT_TTL_S): the job's row and its table go."""
+    old = [i for i, j in JOBS.items() if time.time() - j.created > LIMITS.result_ttl_s]
+    for job_id in old:
+        JOBS.pop(job_id)
+        with contextlib.suppress(psycopg.Error, RuntimeError), _results() as db:
+            db.execute(sql.SQL("DROP TABLE IF EXISTS {}").format(_table(job_id)))
+            db.execute("DELETE FROM results.jobs WHERE id = %s", (job_id,))
 
 
 # ---------------------------------------------------------------- the clarifying question
