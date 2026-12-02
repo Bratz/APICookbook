@@ -12,26 +12,19 @@ from fixtures.sample_schema.testset import Question
 QUESTIONS: tuple[Question, ...] = (
     # u01, 2026-12-02: the agent refused it (writer error).
     # The agent read it as: What is the total available limit amount for each customer?
-    # AVAILABLE_LIMIT is empty on every row of this load, so the available amount is the limit amount
-    # minus the utilized amount. A limit can sit under a parent limit (PARENT_LIMIT_REF): only the
-    # top-level limits (PARENT_LIMIT_REF = LIMIT_REF) are added, or a sub-limit counts twice.
-    # Neither fact is in the semantic layer yet, so this question fails until the analysts add them.
-    # 71 top-level limits have no customer (PARTY_ID is empty); they are left out, as no customer's.
-    # Some limits are 999,999,999,999, which stands for "no limit", and they are added as they are.
+    # The owner's rule (ba_edits.py): amounts in more than one currency are never added into one
+    # figure. LIMIT_DETAILS_VIEW has no currency column, and the utilised amount in the base currency
+    # is empty, so a total available amount for each customer cannot be given: the agent must say so.
     Question(
         "u01",
-        AGGREGATE,
+        CANNOT,
         "total of available limit amount customer wise",
-        views=("LIMIT_DETAILS_VIEW",),
-        sql="SELECT l.PARTY_ID, SUM(l.LIMIT_AMOUNT - l.UTILIZED_AMOUNT) AS available_limit "
-        "FROM LIMIT_DETAILS_VIEW l WHERE l.PARENT_LIMIT_REF = l.LIMIT_REF AND l.PARTY_ID IS NOT NULL "
-        "GROUP BY l.PARTY_ID",
+        expect=REFUSE,
     ),
     # u02, 2026-12-02: the agent refused it (meaning missing).
     # The agent read it as: List every system code together with its description.
-    # The codes view holds each code in up to 11 languages; English is LNG_CODE = 1, as in the other
-    # test sets. The semantic layer calls LNG_CODE "long code", so this question fails until the
-    # analysts give it its meaning. The answer has about 117,000 rows: it goes to the long lane.
+    # The codes view holds each code in up to 11 languages; English is LNG_CODE = 1 (ba_edits.py).
+    # The answer has about 117,000 rows: it goes to the long lane, which keeps 100,000.
     Question(
         "u02",
         LOOKUP,

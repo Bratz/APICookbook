@@ -12,6 +12,11 @@ the utilised amount; and amounts in more than one currency are always shown curr
 The workbook gives the same rule for the available amount: its source is (L.LMT_AMT - L.UTLSD_AMT).
 LIMIT_DETAILS_VIEW has no column for the currency of a limit (the workbook has none), so its amounts
 cannot be grouped by currency: the note says so, and points to the base-currency column for a total.
+
+2026-12-02, later, from the first two test questions of real use (testset_users.py): how limits nest,
+and what LNG_CODE is. Checked on the demo bank rows: all 34 sub-limits are no larger than their parent,
+and each parent's utilised amount holds its sub-limit's use; LNG_CODE 1 has "English" where 2 has
+"Anglais" and 4 "Inglés".
 """
 import sys
 from pathlib import Path
@@ -31,7 +36,10 @@ LIMIT_NOTE = (
     "has no column that says which. So never add them up over limits that can be in different currencies, and never "
     "present such a total as one figure. For a total of limit amounts use LIMIT_AMOUNT_IN_BASE_CURRENCY, which is in "
     "the bank's base currency for every row. For the other amounts, show them limit by limit, or say that a total "
-    "cannot be given because the currency of each limit is not in the data."
+    "cannot be given because the currency of each limit is not in the data. "
+    "Nesting: a limit whose PARENT_LIMIT_REF equals its own LIMIT_REF is a top-level limit. Any other limit is a "
+    "sub-limit carved out of the limit above it, and its use is counted in that limit's utilised amount too. So when "
+    "limits are added up, add only the top-level limits (PARENT_LIMIT_REF = LIMIT_REF), or a sub-limit counts twice."
 )
 EDITS: list[tuple[str, dict]] = [
     ("LIMIT_DETAILS_VIEW", {
@@ -54,6 +62,18 @@ EDITS: list[tuple[str, dict]] = [
             "UTILIZED_AMOUNT_IN_BASE_CURRENCY": {"description": (
                 "The utilised amount converted to the bank's base currency. Empty in this data, so the available "
                 "amount in the base currency cannot be computed.")},
+            "PARENT_LIMIT_REF": {"description": (
+                "The limit this limit is carved out of. Equal to LIMIT_REF for a top-level limit. A sub-limit's amount "
+                "and use are inside its parent's, so a total over limits adds only the top-level ones.")},
+        },
+    }),
+    ("SYSTEM_CODES_VIEW", {
+        "fields": {
+            "LNG_CODE": {"label": "language", "description": (
+                "The language of DSCRPTN. 1 is English. Every code value has one row for each language, so a list "
+                "or a join on this view keeps LNG_CODE = 1 unless the question asks for another language.")},
+            "DSCRPTN": {"label": "description", "description": (
+                "What the code value means, in the language of LNG_CODE.")},
         },
     }),
 ]
