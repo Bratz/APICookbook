@@ -20,7 +20,9 @@ Describe only what the SQL does. Do not guess what its author wanted, and do not
 
 Task COMPARE. You get a user's question, a description of what a statement returns (its writer did
 not see the question), the views the statement reads, the default filters it applies or drops, and
-the cards of all views. Decide two things.
+the views. The views come in one of two forms: the cards of all views; or one line for EVERY view
+(under its family: its name and the start of its "use when" note) and then the full cards of the views in
+the families that the question and the statement are about. Decide two things.
 
 `back_translation`:
 - `pass`: the description answers exactly the question: the same things, the same filters, the same
@@ -32,7 +34,7 @@ the cards of all views. Decide two things.
 
 `view_choice`:
 - `pass`: the views fit the question.
-- `fail`: another view's "use when" note fits the question better (for example the question asks
+- `fail`: another view's "use when" note, or its line when it has no full card, fits the question better (for example the question asks
   for a past date and the statement reads the view of today's balances), or a view is joined that
   the question does not need.
 - `unsure`: you cannot tell.

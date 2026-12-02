@@ -136,3 +136,21 @@ Build & run must keep working as it does today.
 6. The same run showed where the cost of a first question is: the judge's second call holds the
    cards of all 329 views, 63,000 tokens, and storing them costs 16 cents. The metric prompt with
    eleven views was about 10 cents of the 36-cent question, not all of it.
+
+## Amendment, 2026-12-02 (the evaluator's view cards; prompt version 11)
+
+1. The evaluator's second call held the full card of EVERY view of the user's role. That was a
+   decision, not an oversight: the evaluator must be able to say that a view in a family the
+   writer never saw fits the question better. At 55 views it cost 3 cents to store. At 329 views
+   it is 63,000 tokens and 16 cents, the largest part of a first question's cost.
+2. On a store with more views than `SQL_INTENT_MIN_VIEWS`, the evaluator now gets two parts. One
+   line for EVERY view, under its family: its name and the start of its "use when" note, cut at
+   110 characters. Then the full cards of the families in play: the families of the statement's
+   views and the families the intent agent chose. On a smaller store nothing changes.
+3. Measured with no model on the store of 329 views: 46,000 characters for the lines against
+   164,000 for all full cards, and 1,500 to 18,600 characters for the full cards of one family.
+4. What is given up: for a view outside the families in play, the evaluator reads one line of at
+   most 110 characters and not the whole note, its other names and its metrics. A better view in
+   another family is still visible; the evidence for it is thinner.
+5. Not measured with a model when this was written: whether the evaluator still stops a statement
+   on a wrong view, above all a view of another family.

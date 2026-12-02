@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "10"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "11"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -217,14 +217,24 @@ def compare_prompt(
     applied: list[str],
     dropped: list[str],
     cards: str,
+    lines: str = "",
 ) -> list[Any]:
     """The prompt of the evaluator's SECOND call: the question against the first call's description.
     The view cards are the same for every question of a role and are most of the prompt, so they
     come first and end at a cache point: the next question within a few minutes reads them from
     the cache (measured 2026-12-01: this call was 3 cents of a 12.6 cent question)."""
+    # With ``lines`` the store is large: ``lines`` holds one line for EVERY view and never changes,
+    # and ``cards`` holds the full cards of the families in play only.
+    head = [f"Task COMPARE.\n\nAll views:\n{cards}", CachePoint()]
+    if lines:
+        head = [
+            f"Task COMPARE.\n\nEvery view, one line each:\n{lines}",
+            CachePoint(),
+            f"The full cards of the views in the families of this question and statement:\n{cards}",
+            CachePoint(),
+        ]
     return [
-        f"Task COMPARE.\n\nAll views:\n{cards}",
-        CachePoint(),
+        *head,
         f"Question:\n{question}\n\n"
         f"What the statement returns:\n{description}\n\n"
         f"Views it reads: {', '.join(views)}\n"
@@ -265,6 +275,19 @@ class Pipeline:
             messages if messages is not None else []
         )  # every model message, for the cost
         self.index: Index | None = None
+        self.families: frozenset[str] | None = None  # what the intent agent chose in this run
+
+    def judge_families(self, views: list[str]) -> frozenset[str] | None:
+        """The families whose full view cards the evaluator gets: those of the statement's views and
+        those the intent agent chose. ``None`` on a small store: every card in full, as before.
+        On a large store the evaluator still sees EVERY view, as one line: it must be able to say
+        that a view in a family the writer never saw fits the question better."""
+        index = self.index
+        assert index is not None
+        limit = settings.sql_intent_min_views
+        if not limit or len(index.views) <= limit:
+            return None
+        return frozenset({index.views[v].family for v in views} | (self.families or frozenset()))
 
     def log_pruned(self) -> None:
         """One line for each wide view that the column prune agent cut in this run, once: what it
@@ -562,6 +585,7 @@ class Pipeline:
             for flt in view.default_filters
             if view.name not in {d.upper() for d in dropped}
         ]
+        families = self.judge_families(report.views)
         judgement: Judgement = await self._child(
             "sql-evaluator",
             compare_prompt(
@@ -570,10 +594,12 @@ class Pipeline:
                 report.views,
                 applied,
                 dropped,
-                # EVERY view card of the user's role, not only the families the intent agent chose
-                # for the writer: the evaluator must be able to say that a view in a family the
-                # writer never saw fits the question better.
-                tools.view_cards(index),
+                # EVERY view of the user's role, not only the families the intent agent chose for
+                # the writer: the evaluator must be able to say that a view in a family the writer
+                # never saw fits the question better. On a large store every view is one line, and
+                # the full cards are those of the families in play.
+                tools.view_cards(index, families),
+                tools.view_lines(index) if families is not None else "",
             ),
             output_type=Judgement,
         )
@@ -693,7 +719,8 @@ class Pipeline:
             else:
                 # The intent agent narrows the view cards, and the tools learn the question (the
                 # column prune agent needs it).
-                tools.set_question(restated, await self.choose_families(restated))
+                self.families = await self.choose_families(restated)
+                tools.set_question(restated, self.families)
                 written, messages = await self.write(restated)
                 self.log_pruned()
             for attempt in (1, 2) if by_metric is None else ():

@@ -460,13 +460,13 @@ async def test_the_intent_agent_narrows_the_view_cards_to_the_chosen_families(
         "ACCT_BALANCE_V" in cards and "CUST_MASTER_V" not in cards and "TXN_JOURNAL_V" not in cards
     )
     assert "SYS_CODES_V" in cards  # the codes view stays: every family can join to it
-    # The evaluator reads every card, so it can name a better view in a family the writer did not see.
-    compare = script.prompts["compare"][0]
-    assert (
-        "Semantic layer version 1. 8 views:" in compare
-        and "CUST_MASTER_V" in compare
-        and "TXN_JOURNAL_V" in compare
-    )
+    # The evaluator on a large store: one line for EVERY view, so that it can still name a better
+    # view in a family the writer never saw, and the full cards of the families in play only.
+    every, full = script.prompts["compare"][0].split("The full cards of the views in the families")
+    assert "Every view, one line each:" in every
+    assert "Family accounts:" in every and all(f"- {name}: " in every for name in run.index.views)
+    assert "- ACCT_MASTER_V (family: accounts)" in full
+    assert "CUST_MASTER_V" not in full and "TXN_JOURNAL_V" not in full
     logged = next(line for line in lines if line.get("step") == "intent")
     assert logged["families"] == ["accounts"]  # a name that is no family is dropped
 

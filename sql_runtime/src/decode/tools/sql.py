@@ -153,6 +153,23 @@ def view_cards(index: Index, families: frozenset[str] | None = None) -> str:
     return "\n".join(lines)
 
 
+def view_lines(index: Index) -> str:
+    """One line for each view, under its family: its name and the start of its "use when" note.
+    The same text for every question of a role. The evaluator gets it for EVERY view when the full
+    cards of every view would be too much (63,000 tokens at 329 views, measured 2026-12-02)."""
+    lines, family = [], None
+    for view in sorted(index.views.values(), key=lambda v: (v.family, v.name)):
+        if view.family != family:
+            family = view.family
+            lines.append(f"Family {family}:")
+        # ponytail: the first sentence, cut at 110 characters. Lengthen it if the evaluator starts to
+        # miss a better view in another family; each character here is paid for 329 times.
+        note = view.use_when.strip().removeprefix("Use this view for ").removeprefix("Use for ")
+        first = note.split(". ")[0].rstrip(".")[:110]
+        lines.append(f"- {view.name}: {first}.")
+    return "\n".join(lines)
+
+
 def _column_line(index: Index, view_name: str, field: Any, *, full: bool) -> str:
     """One column: its name, type and business name, and with ``full`` its description and synonyms."""
     parts = [f"- {field.name} ({field.datatype})"]
