@@ -75,6 +75,8 @@ services:
       SQL_DATABASE_URL: postgresql://edl_reader:${SQL_READER_PASSWORD}@sql-db:5432/postgres
       SQL_SESSION_SECRET: ${SQL_SESSION_SECRET:?set SQL_SESSION_SECRET in .env}
       SQL_RUNNER_URL: ${SQL_RUNNER_URL:-http://10.0.0.223:7800}
+      # Where /sql/ sends a browser: the chat is a path of the cookbook's Build & run page.
+      SQL_CHAT_URL: ${SQL_CHAT_URL:-https://cookbook.161-33-9-182.sslip.io/#/build/data}
       SQL_RUNNER_TOKEN: ${SQL_RUNNER_TOKEN:-}  # empty: a question gets no answer, sign-in and the BA form still work
       SQL_COOKIE_SECURE: ${SQL_COOKIE_SECURE:-1}  # 1: the sign-in cookie needs HTTPS (Caddy)
     volumes: [sql_data:/data]

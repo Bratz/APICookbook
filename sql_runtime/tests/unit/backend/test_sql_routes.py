@@ -285,3 +285,11 @@ def test_an_analyst_adds_edits_and_removes_a_metric_on_the_form(client, tmp_path
     sign_in(client, "ana")
     assert client.put(f"{path}/X", json=body).status_code == 403
     assert client.delete(f"{path}/TOTAL_AMOUNT").status_code == 403
+
+
+def test_the_old_chat_address_sends_the_browser_to_the_cookbooks_page(client, monkeypatch):
+    answer = client.get("/sql/", follow_redirects=False)
+    assert answer.status_code == 307 and answer.headers["location"] == "/#/build/data"
+    monkeypatch.setenv("SQL_CHAT_URL", "https://cookbook.example/#/build/data")  # the app on an address of its own
+    assert client.get("/sql/", follow_redirects=False).headers["location"] == "https://cookbook.example/#/build/data"
+    assert client.get("/sql/ba").status_code == 200  # the meanings page stays

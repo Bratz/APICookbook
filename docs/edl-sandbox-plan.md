@@ -576,7 +576,7 @@ E4 was done in two stages. Stage A put the agent on the VM with the made-up samp
 | Database | Main VM, container `cookbook-sql-db` | PostgreSQL 16 with no published port. The sample schema and the schema `edl` (346 tables; 131,123 rows since 2026-12-01) |
 | SQL app and proxy | Main VM, container `cookbook-sql-app` | The app behind Caddy, the proxy on the VM's private address only |
 | SQL runner | Sandbox host, a system service | It calls the model. It reaches the proxy through one firewall rule on each host |
-| Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier |
+| Site | `sql.161-33-9-182.sslip.io`, and `/sql/` on the cookbook's address | Open to the internet, with sign-in as the barrier. Since 2026-12-02 `/sql/` has no chat page of its own: it sends the browser to the cookbook's "Build with data" path. The meanings page stays at `/sql/ba` |
 | Page | The cookbook's Build & run page | Two paths: "Build with APIs" and "Build with data" |
 
 How it is run, all by hand from GitHub Actions:

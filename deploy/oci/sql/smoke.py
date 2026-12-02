@@ -2,7 +2,7 @@
 
     docker exec -i -e SMOKE_PASSWORD=... cookbook-sql-app python - < deploy/oci/sql/smoke.py
 
-It checks, from inside the container: the page is served, a user can sign in, the semantic store is
+It checks, from inside the container: the meanings page is served, a user can sign in, the semantic store is
 published, the read-only user reads the sample schema, and the read-only user cannot write.
 """
 
@@ -29,7 +29,7 @@ def call(path: str, body: dict | None = None, cookie: str = "") -> tuple[int, di
 
 
 def main() -> int:
-    assert call("/sql/")[0] == 200, "the page is not served"
+    assert call("/sql/ba")[0] == 200, "the meanings page is not served"
     sql_routes.add_user(NAME, "analyst", PASSWORD)
     status, who, cookie = call("/sql/login", {"name": NAME, "password": PASSWORD})
     assert status == 200 and who["name"] == NAME and cookie, "sign-in failed"
