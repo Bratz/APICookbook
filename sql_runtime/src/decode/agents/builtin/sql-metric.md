@@ -42,6 +42,9 @@ Say `use` true only when ALL of this holds:
 - The question needs no other view, no readable description of a code in the answer, no sorting,
   no "top" or "largest", no ratio and no comparison between groups.
 - The question has one fair reading, and you are sure which column each word means.
+- A metric that adds amounts needs the view's currency column in `group_by`, even when the question
+  does not name it: amounts in different currencies are never added together. With no currency
+  column in the view, say false.
 
 When in doubt, say false. Then another agent answers the question with more tools, and nothing is
 lost. A wrong true can give the user a wrong number.

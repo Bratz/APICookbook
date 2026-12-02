@@ -31,7 +31,7 @@
 # It prints counts only.  DOCKER="docker" on a machine where docker needs no sudo.
 # ============================================================================
 set -euo pipefail
-MODE=${1:?say edl, demo, drafts, metrics, publish or texts}
+MODE=${1:?say edl, demo, drafts, metrics, publish, texts or edits}
 DOCKER=${DOCKER:-sudo docker}
 DUMP=sql_data/edl/edl_api_dump.sql
 STORE=sql_data/edl/test_store/semantics
@@ -134,7 +134,14 @@ texts)
   $DOCKER cp sql_data/edl/analyst_94 cookbook-sql-app:/tmp/texts/analyst_94
   $DOCKER exec cookbook-sql-app python /tmp/texts/apply_more.py analyst_94 /data
   ;;
-*) echo "say edl, demo, drafts, metrics, publish or texts"; exit 1 ;;
+edits)
+  # The analyst's edits of sql_data/edl/ba_edits.py, published alone; it stops when anything else would change.
+  [ "$(in_use)" = edl ] || { echo "the EDL store is not in use: run this with edl first"; exit 1; }
+  $DOCKER cp sql_data/edl/ba_edits.py cookbook-sql-app:/tmp/ba_edits.py
+  $DOCKER cp deploy/oci/sql/publish_edits.py cookbook-sql-app:/tmp/publish_edits.py
+  $DOCKER exec cookbook-sql-app python /tmp/publish_edits.py /data /tmp/ba_edits.py
+  ;;
+*) echo "say edl, demo, drafts, metrics, publish, texts or edits"; exit 1 ;;
 esac
 
 $DOCKER exec cookbook-sql-app python -c "

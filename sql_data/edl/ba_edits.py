@@ -1,0 +1,80 @@
+"""Edits of the semantic layer asked for by the owner as a business analyst. It calls no model.
+
+    python sql_data/edl/ba_edits.py              (from the repo root: into test_store's drafts)
+    python sql_data/edl/ba_edits.py <store dir>  (into another store)
+
+deploy/oci/sql/publish_edits.py applies the same EDITS on the VM and publishes them, and nothing else.
+Each edit is what an analyst would type on the meanings page: a "use when" note, or a column's
+meaning. A second run changes nothing.
+
+2026-12-02, the owner: when the available amount of a limit is empty, it is the limit amount minus
+the utilised amount; and amounts in more than one currency are always shown currency by currency.
+The workbook gives the same rule for the available amount: its source is (L.LMT_AMT - L.UTLSD_AMT).
+LIMIT_DETAILS_VIEW has no column for the currency of a limit (the workbook has none), so its amounts
+cannot be grouped by currency: the note says so, and points to the base-currency column for a total.
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path[:0] = [str(HERE.parent.parent / "sql_runtime" / "src")]
+from decode.semantics.store import SemanticStore  # noqa: E402
+
+USER = "owner-as-ba"
+LIMIT_NOTE = (
+    "Use this view for the main record of a credit limit: customer, account, type, status, nature and purpose, "
+    "limit amount, utilised and available amount, start, expiry and review dates, and the sanction details. One row "
+    "for each limit (LIMIT_REF); PARENT_LIMIT_REF points to the limit above it. It is not for each single use of a "
+    "limit (use LIMIT_UTILISATION_HISTORY_VIEW), not for the day-end figures (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) "
+    "and not for planned changes (use LIMIT_CHANGE_SCHEDULE_VIEW). "
+    "Currency: LIMIT_AMOUNT, UTILIZED_AMOUNT and AVAILABLE_LIMIT are in the currency of each limit, and this view "
+    "has no column that says which. So never add them up over limits that can be in different currencies, and never "
+    "present such a total as one figure. For a total of limit amounts use LIMIT_AMOUNT_IN_BASE_CURRENCY, which is in "
+    "the bank's base currency for every row. For the other amounts, show them limit by limit, or say that a total "
+    "cannot be given because the currency of each limit is not in the data."
+)
+EDITS: list[tuple[str, dict]] = [
+    ("LIMIT_DETAILS_VIEW", {
+        "use_when": LIMIT_NOTE,
+        "fields": {
+            "AVAILABLE_LIMIT": {"description": (
+                "The amount of the limit that is still free to use, in the currency of the limit. The bank computes it "
+                "as LIMIT_AMOUNT minus UTILIZED_AMOUNT. In this data the column is often empty: when it is, use the "
+                "limit amount minus the utilised amount, written COALESCE(AVAILABLE_LIMIT, LIMIT_AMOUNT - "
+                "UTILIZED_AMOUNT), and say in the answer that the figure was computed so.")},
+            "LIMIT_AMOUNT": {"description": (
+                "The amount of the limit, in the currency of the limit. This view does not say which currency. "
+                "For a total over several limits use LIMIT_AMOUNT_IN_BASE_CURRENCY.")},
+            "UTILIZED_AMOUNT": {"description": (
+                "The actual utilised amount excluding the cash blocks, in the currency of the limit. This view does "
+                "not say which currency.")},
+            "LIMIT_AMOUNT_IN_BASE_CURRENCY": {"description": (
+                "The amount of the limit converted to the bank's base currency. Every row is in that one currency, "
+                "so these amounts can be added up over limits.")},
+            "UTILIZED_AMOUNT_IN_BASE_CURRENCY": {"description": (
+                "The utilised amount converted to the bank's base currency. Empty in this data, so the available "
+                "amount in the base currency cannot be computed.")},
+        },
+    }),
+]
+
+
+def apply(store: SemanticStore) -> list[str]:
+    """Write every edit into the store's drafts. The names of the views that were edited."""
+    for view, edit in EDITS:
+        store.lock(view, USER)
+        try:
+            store.save_view(view, USER, edit)
+        finally:
+            store.unlock(view, USER)
+    return [view for view, _ in EDITS]
+
+
+def main() -> None:
+    store = SemanticStore(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "test_store")
+    print("edited (drafts):", ", ".join(apply(store)))
+    print("views held back by rule errors:", len(store.held_back()))
+
+
+if __name__ == "__main__":
+    main()

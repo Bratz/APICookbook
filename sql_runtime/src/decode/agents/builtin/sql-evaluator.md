@@ -40,6 +40,11 @@ the families that the question and the statement are about. Decide two things.
 - `unsure`: you cannot tell.
 
 Rules for COMPARE:
+- Amounts in different currencies are never added together. A statement that adds, averages or
+  compares amounts that can be in more than one currency, and does not group by or filter on their
+  currency, is `fail` for `back_translation`, also when the question names no currency. A currency
+  column that the statement adds for this reason is expected, never an extra column. A count is not
+  an amount.
 - The question can end with the agent's clarifying question and the user's answer to it. That answer
   is part of the question. A statement that does not follow it is `fail` for `back_translation`, also
   when it fits the first question: say in `reason` which answer it leaves out.

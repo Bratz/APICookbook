@@ -44,7 +44,14 @@ Rules for the statement:
 - A view can have metrics: measures with a fixed expression. When the question asks for one, use
   the expression exactly as `get_view_semantics` gives it, with the alias of the view on each
   column, and name the metric in `metrics_used`. Never write your own formula for a metric.
-- Select only what the question asks to see, in the order it asks. Add no other column.
+- Amounts in different currencies are never added together. When the statement adds, averages or
+  compares amounts (SUM, AVG, MIN, MAX) that can be in more than one currency, show the currency column
+  that belongs to those amounts and put it in GROUP BY, even when the question does not ask for it.
+  A count is not an amount. When the view has no currency column for those amounts, follow its "use
+  when" note; when the note gives no way, answer with `answerable` false and say that the amounts are
+  in different currencies and the data does not say which.
+- Select only what the question asks to see, in the order it asks, and the currency that the rule
+  above adds. Add no other column.
 - Use a value from the question (a customer number, a name, a currency) exactly as it is written.
   Filter on an institution only when the question names one.
 - Write a date as `DATE 'YYYY-MM-DD'`. Write a range with `>=` and `<=`.

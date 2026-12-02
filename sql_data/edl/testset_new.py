@@ -160,8 +160,9 @@ QUESTIONS: tuple[Question, ...] = (
         "For the export collection bills, how many bills does each customer have and what is the sum of the bill amount? Show the customer reference, the count and the sum.",
         views=("EDC_BILL_LODGEMENT_DETAILS_VIEW",),
         sql=(
-            "SELECT b.CUSTOMER_REFERENCE, COUNT(*) AS bills, SUM(b.BILL_AMOUNT) AS total "
-            "FROM EDC_BILL_LODGEMENT_DETAILS_VIEW b GROUP BY b.CUSTOMER_REFERENCE"
+            # The owner's rule (2026-12-02): amounts are always added currency by currency.
+            "SELECT b.CUSTOMER_REFERENCE, b.BL_CURRENCY, COUNT(*) AS bills, SUM(b.BILL_AMOUNT) AS total "
+            "FROM EDC_BILL_LODGEMENT_DETAILS_VIEW b GROUP BY b.CUSTOMER_REFERENCE, b.BL_CURRENCY"
         ),
         # Wrong on purpose, for the test of the evaluator: counts payments, not bills.
         similar_view_sql="SELECT p.CUSTOMER_REFERENCE, COUNT(*) AS bills, SUM(p.NET_AMOUNT_PAYABLE) AS total FROM EDC_BILL_PAYMENT_DETAILS_VIEW p GROUP BY p.CUSTOMER_REFERENCE",
@@ -178,7 +179,8 @@ QUESTIONS: tuple[Question, ...] = (
         AGGREGATE,
         "For the payments of export collection bills, what is the sum of the net amount payable for each customer? Show the customer reference and the sum.",
         views=("EDC_BILL_PAYMENT_DETAILS_VIEW",),
-        sql="SELECT p.CUSTOMER_REFERENCE, SUM(p.NET_AMOUNT_PAYABLE) AS total FROM EDC_BILL_PAYMENT_DETAILS_VIEW p GROUP BY p.CUSTOMER_REFERENCE",
+        # The owner's rule (2026-12-02): amounts are always added currency by currency.
+        sql="SELECT p.CUSTOMER_REFERENCE, p.PAY_CURRENCY, SUM(p.NET_AMOUNT_PAYABLE) AS total FROM EDC_BILL_PAYMENT_DETAILS_VIEW p GROUP BY p.CUSTOMER_REFERENCE, p.PAY_CURRENCY",
         # Wrong on purpose, for the test of the evaluator: the amounts of the bills, not of their payments.
         similar_view_sql="SELECT b.CUSTOMER_REFERENCE, SUM(b.BILL_AMOUNT) AS total FROM EDC_BILL_LODGEMENT_DETAILS_VIEW b GROUP BY b.CUSTOMER_REFERENCE",
     ),

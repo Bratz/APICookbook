@@ -199,3 +199,19 @@ Build & run must keep working as it does today.
 4. The writer's rule now says to follow the answer, and to stop with the reason when the answer asks
    for a condition it cannot build. Never to leave it out quietly.
 5. Not measured with a model when this was written.
+
+## Amendment, 2026-12-02 (amounts by currency; prompt version 14)
+
+1. The owner's rule: amounts in different currencies are never added together. The writer shows and
+   groups by the currency column of the amounts, even when the question names no currency; the judge
+   fails a statement that adds amounts across currencies; the metric step gives a sum metric the
+   currency column, or says no. A count is not an amount.
+2. Where the rule lives: in the agents' instructions, because it holds for every view. What is true of
+   ONE view is in that view's text, edited as an analyst would (`sql_data/edl/ba_edits.py`, published
+   alone by `deploy/oci/sql/publish_edits.py`, mode `edits` of the data model workflow).
+3. The first such edit: LIMIT_DETAILS_VIEW. Its available amount is empty in the data; the workbook's
+   rule (L.LMT_AMT - L.UTLSD_AMT) is now in the column's meaning, to be used when the column is empty.
+   The view has no column for the currency of a limit, so its note says that its amounts must not be
+   totalled over limits, and points to LIMIT_AMOUNT_IN_BASE_CURRENCY for a total.
+4. Three expected statements of the test sets added amounts with no currency (a12, b16, b18). They now
+   group by the currency column too; each still returns rows.

@@ -135,8 +135,9 @@ QUESTIONS: tuple[Question, ...] = (
         "For account number 101123400113666, how many movements are there and what is the sum of the movement amount for each value of the debit credit flag? Show the flag, the count and the sum.",
         views=("MOVEMENT_VIEW",),
         sql=(
-            "SELECT m.DEBIT_CREDIT_FLAG, COUNT(*) AS movements, SUM(m.MOVEMENT_AMT) AS total FROM MOVEMENT_VIEW m "
-            "WHERE m.ACCOUNT_REF = '101123400113666' GROUP BY m.DEBIT_CREDIT_FLAG"
+            # The owner's rule (2026-12-02): amounts are always added currency by currency.
+            "SELECT m.DEBIT_CREDIT_FLAG, m.MOVEMENT_CRNCY, COUNT(*) AS movements, SUM(m.MOVEMENT_AMT) AS total FROM MOVEMENT_VIEW m "
+            "WHERE m.ACCOUNT_REF = '101123400113666' GROUP BY m.DEBIT_CREDIT_FLAG, m.MOVEMENT_CRNCY"
         ),
     ),
     Question(

@@ -175,7 +175,8 @@ datasets:
     expression:
       sql: LIMIT_AMOUNT
     label: Limit Amount
-    description: Limit Amount
+    description: The amount of the limit, in the currency of the limit. This view does not say which currency.
+      For a total over several limits use LIMIT_AMOUNT_IN_BASE_CURRENCY.
     datatype: Decimal
     ai_context:
       synonyms:
@@ -286,7 +287,8 @@ datasets:
     expression:
       sql: UTILIZED_AMOUNT
     label: Utilized Amount
-    description: The actual utilized amount excluding the cash blocks.
+    description: The actual utilised amount excluding the cash blocks, in the currency of the limit. This
+      view does not say which currency.
     datatype: Decimal
     ai_context:
       synonyms:
@@ -297,13 +299,15 @@ datasets:
     expression:
       sql: UTILIZED_AMOUNT_IN_BASE_CURRENCY
     label: Utilized Amount in Base currency
-    description: Utilized Amount in Base currency
+    description: The utilised amount converted to the bank's base currency. Empty in this data, so the
+      available amount in the base currency cannot be computed.
     datatype: Decimal
   - name: LIMIT_AMOUNT_IN_BASE_CURRENCY
     expression:
       sql: LIMIT_AMOUNT_IN_BASE_CURRENCY
     label: Limit amount in base currency
-    description: Limit amount in base currency
+    description: The amount of the limit converted to the bank's base currency. Every row is in that one
+      currency, so these amounts can be added up over limits.
     datatype: Decimal
   - name: LIMIT_ALERT_PRECENTAGE
     expression:
@@ -502,7 +506,10 @@ datasets:
     expression:
       sql: AVAILABLE_LIMIT
     label: Available Limit Amount
-    description: Available Limit Amount
+    description: 'The amount of the limit that is still free to use, in the currency of the limit. The
+      bank computes it as LIMIT_AMOUNT minus UTILIZED_AMOUNT. In this data the column is often empty:
+      when it is, use the limit amount minus the utilised amount, written COALESCE(AVAILABLE_LIMIT, LIMIT_AMOUNT
+      - UTILIZED_AMOUNT), and say in the answer that the figure was computed so.'
     datatype: Decimal
     ai_context:
       synonyms:
@@ -534,7 +541,12 @@ datasets:
     nature and purpose, limit amount, utilised and available amount, start, expiry and review dates, and
     the sanction details. One row for each limit (LIMIT_REF); PARENT_LIMIT_REF points to the limit above
     it. It is not for each single use of a limit (use LIMIT_UTILISATION_HISTORY_VIEW), not for the day-end
-    figures (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) and not for planned changes (use LIMIT_CHANGE_SCHEDULE_VIEW).'
+    figures (use LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW) and not for planned changes (use LIMIT_CHANGE_SCHEDULE_VIEW).
+    Currency: LIMIT_AMOUNT, UTILIZED_AMOUNT and AVAILABLE_LIMIT are in the currency of each limit, and
+    this view has no column that says which. So never add them up over limits that can be in different
+    currencies, and never present such a total as one figure. For a total of limit amounts use LIMIT_AMOUNT_IN_BASE_CURRENCY,
+    which is in the bank''s base currency for every row. For the other amounts, show them limit by limit,
+    or say that a total cannot be given because the currency of each limit is not in the data.'
   ai_context:
     synonyms:
     - credit limit

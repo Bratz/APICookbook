@@ -9,6 +9,7 @@
 #                 with the views that are published now. It stops when anything else would change.
 #   mode = publish publish every draft view with no rule error, and confirm the joins between live
 #                 views that pass the rules (the owner's decision of 2026-12-01).
+#   mode = edits  apply the analyst's edits of sql_data/edl/ba_edits.py and publish them alone.
 #   mode = texts  write the drafted notes and column meanings of sql_data/edl/analyst_94 into the
 #                 drafts on the VM, only where a view or a column has none. It publishes nothing.
 # It runs deploy/oci/sql/load_edl.sh, which the image test of sql-deploy.yml also runs on a GitHub
@@ -24,7 +25,7 @@ on:
       mode:
         description: "Which data model the SQL agent answers on"
         type: choice
-        options: [edl, demo, drafts, metrics, publish, texts]
+        options: [edl, demo, drafts, metrics, publish, texts, edits]
         required: true
 
 concurrency:
