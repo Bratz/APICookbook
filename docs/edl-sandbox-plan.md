@@ -32,7 +32,7 @@ The EDL is exposed as a **governed data product with a published contract**, rea
 | Changes on the shared VM | Done with the owner's go-ahead for each step: three containers, a Caddy site, a firewall rule on each host, and two rules in the cloud network | Decided by the owner, 2026-11-30 |
 | Who may sign in, and from where | Named users only. The site is open to the internet: the sign-in is the barrier | Decided by the owner, 2026-11-30 |
 | Is the EDL work public | Yes: the workbook, the field map, the semantic store, the test sets and a dump of the demo rows are in this repository, because the rows are demo data (see "Rules for the interim") | Decided by the owner, 2026-11-30 |
-| Metrics in the semantic layer | Yes. A metric is a named measure of one view with one fixed expression, owned by analysts like the rest of the layer. Three are published. A metric is a definition, not an example query, so the zero-shot rule holds | Decided by the owner, 2026-12-01 |
+| Metrics in the semantic layer | Yes. A metric is a named measure of one view with one fixed expression, owned by analysts like the rest of the layer. Twelve are published (three on 2026-12-01, nine counts on 2026-12-02). A metric is a definition, not an example query, so the zero-shot rule holds | Decided by the owner, 2026-12-01 |
 | An MCP face on the interim stand-in | Not built. It was proposed and judged on cost and on security: it saves nothing and adds exposure, and no other agent asks for it (see "An MCP server on the stand-in: judged and not built"). The MCP server of the target stays as proposed, for a gateway with single sign-on and an audit log | Not built: it failed the two tests the owner set, 2026-12-01 |
 | The rewritten meanings of two views | They stay drafts. They are not published for a saving in cost, because there is none | Decided by the owner, 2026-12-01 |
 | The draft views | Every draft view with no rule error is published, and the joins of the workbook between live views are trusted without a review of each. It was tested on a copy first (see "The publish of the drafts") | Decided by the owner, 2026-12-01 |
@@ -441,13 +441,40 @@ A metric is a named measure of one view with one fixed expression, for example `
 | The store and the rules | A metric is a draft until a publish. One that is not a single aggregate over its own view's columns is left out. It never holds back its view |
 | The page | An analyst adds, changes and removes metrics on the meanings page. Each shows as live, as a draft, or with the rule it breaks |
 | The writer | It must use a metric's expression as written and name the metric. A check refuses a statement that names one and computes it another way |
-| The metric path | When published metrics of one view answer the whole question, one small model call names the metric, the columns and the filters, and code builds the statement. The writer is not called. The statement still passes the checks, the judge and the proxy; if any objects, the writer answers |
+| The metric path | When published metrics of one view answer the whole question, a small model call picks that view from the metrics alone, a second one names the metric, the columns and the filters from that view's columns, and code builds the statement (two calls since 2026-12-02; see "Metrics on more views, and what a first question costs"). The writer is not called. The statement still passes the checks, the judge and the proxy; if any objects, the writer answers |
 | A filter on a code column | The model call gives the words of the question ("Active"). Code takes the code value from the code list only on an exact match |
 
-- **Three metrics are published:** the number of accounts, the number of movements and the sum of movement amounts.
+- **Three metrics were published on 2026-12-01:** the number of accounts, the number of movements and the sum of movement amounts. Nine counts followed (see "Metrics on more views, and what a first question costs").
 - **Two drafts were left out, and the rules could not tell.** A sum of total balance counts an account with two owners twice. A sum of gross loan balance adds many rows for one loan. Only a person who knows the grain of a view can confirm a metric.
 - **Measured:** with the metric path on, 36 of 36 answers right in two runs; off, 17 of 18. A metric question costs 1.2 to 1.8 cents against 3.5 to 4.2, and takes about 22 seconds against 31.
 - **The path is narrow:** one view, no join, no sort. It turns a question away when its words match neither a column's business name nor its meaning.
+
+### Metrics on more views, and what a first question costs
+
+**Nine count metrics.** The owner confirmed nine counts on views published on 2026-12-01: customers, loans, limits, collaterals, bank guarantees, export letters of credit and their bills, products and cash blocks. Each is `COUNT(*)` on a view whose key says that one row is one thing, checked on the demo rows. Nobody who knows the bank has confirmed that an amendment never makes a new row. No sum was proposed: the amounts are in several currencies.
+
+**They were published, taken off, and published again.**
+
+| Time | Store version | Metrics | Why |
+|---|---|---|---|
+| Evening of 2026-12-01 | 10 | 12 | The nine were published |
+| An hour later | 11 | 3 | The first question after the publish cost 36 cents, and the nine were taken off |
+| 2026-12-02 | 12 | 12 | The metric agent was changed, tested and deployed, and the nine were put back |
+
+- **The fault in the design.** The metric agent read every view that has a metric, with all its columns, on every question. With two such views its prompt was about 17,000 characters, with eleven about 77,000.
+- **The change (prompt version 10).** The agent answers two tasks. PICK sees the views with their metrics and no column, and names one view or says no. PLAN sees that one view with its columns. A question that no metric fits costs PICK only: 1,700 tokens with two views and 3,900 with eleven, and 0.05 cents when it is read from the cache.
+- **Tested locally with the model, each question once:** 12 of 12 answers right on two store copies (three metrics, and twelve). PICK named the right view among eleven. A count of limits took the metric path at 2.8 cents, against 8.2 through the writer. Once PICK said yes and PLAN said no, and the writer answered.
+- **On the VM after the deploy:** three questions were answered correctly with prompt version 10. The two metric questions took 15 seconds and cost 2 to 3 cents. No question was asked on version 12.
+- **The publish step can take a metric off.** A metric in the list `HELD` of `sql_data/edl/add_metrics.py` is removed before the publish. The list is empty now.
+
+**A wrong diagnosis, corrected.** The 36-cent question was first put down to the nine metrics alone. The usage lines of the local test showed more:
+
+- **The largest cost of a first question is the judge.** Its second call holds the cards of all 329 views, 63,000 tokens. Storing them costs 16 cents; reading them from the cache costs about 1.3 cents.
+- **The old metric prompt with eleven views was about 10 cents of the 36,** by an estimate from its length.
+- **So a first question cost 24 to 27 cents already after the two publishes,** before any new metric. Each of those costs was reported at the time with "cause not confirmed".
+- **Not fixed.** The judge could get only the cards of the families in play, as the writer does. That change is not made.
+
+**The gate's daily cap.** A gate run stopped once at the app's cap of 2 USD for a user in a day, and the owner decided to clear the gate user's spend of that day (the option `reset` of the gate).
 
 ### The publish of the drafts
 
@@ -492,7 +519,7 @@ After the publish, 94 views were left as drafts with no "use when" note, and 885
 - **17 views stay held back.** 16 have no primary key, so what one row is is not known. DEPOSIT_VIEW has five columns with no data type.
 - **The drafting found errors in the workbook's text, and left them.** In DEPOSIT_VIEW and ACCOUNT_CHEQUE_DETAILS_VIEW a run of descriptions is shifted by one column. In INTEREST_TRANSACTION_HISTORY_VIEW two are swapped. Several primary keys look incomplete. Every doubt is listed for an analyst in `sql_data/edl/drafted_by_model_more.json`.
 - **On the VM the texts were written view by view,** with the new mode `texts` of the data model workflow. The `drafts` mode replaces whole files, and the files on the VM hold the joins that the publish confirmed.
-- **The repository's store and the VM's store differ since the publish.** The VM has version 9 and the confirmed joins. The repository's published version is 6, and its drafts hold the rewritten meanings of two views.
+- **The repository's store and the VM's store differ since the publish.** The VM has version 12 and the confirmed joins. The repository's published version is 6, and its drafts hold the rewritten meanings of two views.
 
 **The second publish.** The same `publish` mode, tried first on a copy of the VM's store.
 
@@ -575,7 +602,8 @@ Since 2026-12-01:
 - **How well the agent answers on the 197 new views in use.** One run of 18 questions on a copy is the only evidence, and the texts of these views were drafted by a model and not read by anyone.
 - **What one row is in the 16 views with no primary key.** Without it they cannot be published.
 - **If the texts of the 77 views of the second publish are right.** They are live. More than half of their new meanings are guesses from a name, and one of the views carries shifted descriptions.
-- **What a question costs on 329 views.** Nine questions are the only measurement. The first of each run cost 19 to 27 cents and the others 2 to 12; the cause of the high first cost is not confirmed.
+- **What a question costs on 329 views, over many questions.** About twenty single questions are the only measurement. The first of each run cost 19 to 36 cents and the others 2 to 13. The cause of the high first cost is known since 2026-12-02 (the judge stores the cards of all views) and is not fixed.
+- **If the nine count metrics count each thing once in real data.** It was read from the keys and the demo rows.
 - **If the field map of limits and collateral is right.** Four questions on columns mapped as sure were answered correctly. Nothing tests the columns mapped as likely, or the codes with no code list.
 - **If payments, transfers and cheque requests are worth a load.** Their lists answer for one account at a time, and it was not counted how many loaded accounts return anything.
 - **If the 51 joins that were left unconfirmed can be repaired.** Each needs a look at the workbook and at the rows.
