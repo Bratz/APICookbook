@@ -96,6 +96,13 @@ def test_a_verified_statement_runs_and_the_agent_gets_no_rows(proxy, index):
     assert run.result["rows"][0] == ["A1001", "***"]
     assert run.result["views"] == ["ACCT_MASTER_V", "CUST_MASTER_V"]
     assert "edl_demo.acct_master_v" in run.result["sql"]
+    assert run.result["empty"] == []  # both columns have values
+
+
+def test_a_column_with_no_value_in_any_row_is_named_for_the_user():
+    rows = [(1, None, "x"), (2, None, None)]
+    assert sql_proxy.empty_columns(["ID", "AVAILABLE", "NOTE"], rows) == ["AVAILABLE"]
+    assert sql_proxy.empty_columns(["ID"], []) == []  # no rows: "No rows." says it already
 
 
 def test_a_role_that_may_see_personal_data_gets_it(proxy, index):

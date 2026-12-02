@@ -497,8 +497,19 @@ async def execute(run: SqlRun, sql: str, dropped: list[str], *, verified: bool) 
     except Exception as exc:
         return {"status": "error", "row_count": 0, "error": _first_line(exc), "lane": "short"}
     _count_rows(run.user, len(rows))
-    run.result = {**answer, "sql": statement, "rows": _masked(rows, columns, run.role), "lane": "short"}
+    run.result = {**answer, "sql": statement, "rows": _masked(rows, columns, run.role), "lane": "short",
+                  "empty": empty_columns(answer["columns"], rows)}
     return {"status": "ok", "row_count": len(rows), "error": "", "lane": "short"}
+
+
+def empty_columns(names: list[str], rows: list[tuple[Any, ...]]) -> list[str]:
+    """The columns that have no value in any returned row. The agent and the judge never see rows,
+    so a correct statement over a column that the load never filled passes every check, and the user
+    gets blanks (2026-12-02: a total of the available limit for each customer, 25 rows, all empty).
+    The user's page says so; nothing of it goes to a model."""
+    if not rows:
+        return []
+    return [name for i, name in enumerate(names) if all(row[i] is None for row in rows)]
 
 
 def _capped(report: checks.Report, run: SqlRun, max_rows: int) -> str:

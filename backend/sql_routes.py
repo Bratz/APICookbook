@@ -614,13 +614,14 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
         "question": turn.question, "restated": result.get("restated", turn.question),
         "sql": result.get("sql", ""), "views": result.get("views", []), "filters": [],
         "verdict": result.get("verdict"), "tag": result.get("tag", ""), "cached": bool(result.get("cached")),
-        "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [],
+        "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [], "empty": [],
     }
     if answer["status"] == "answered":
         if run.result is None:  # the pipeline says "answered" but the proxy holds no rows: never trust that
             answer.update(status="refused", message=NOT_AVAILABLE, tag="data")
         else:
             answer.update({k: run.result[k] for k in ("sql", "views", "filters", "columns", "rows", "masked")})
+            answer["empty"] = list(run.result.get("empty") or [])
     elif answer["status"] == "queued":
         job = sql_proxy.job_status(run.job_id, turn.user) if run.job_id else None
         if job is None:

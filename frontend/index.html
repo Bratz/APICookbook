@@ -3808,6 +3808,7 @@
            let html = '';
            if (a.status === 'answered') {
                html = dataCheck(a) + `<p class="text-muted text-small">${a.rows.length} row(s)${a.masked.length ? '. Personal data is masked for your role.' : ''}</p>`
+                   + (a.empty && a.empty.length ? `<p class="data-check unsure text-small">${a.empty.length === 1 ? 'The column ' : 'The columns '}${escapeHtml(a.empty.join(', '))} ${a.empty.length === 1 ? 'has' : 'have'} no value in any of these rows. The data does not hold ${a.empty.length === 1 ? 'it' : 'them'} yet, so ${a.empty.length === 1 ? 'it shows' : 'they show'} blank: this is not a zero.</p>` : '')
                    + dataTable(a.columns, a.rows, a.masked) + dataDetails(a);
            } else if (a.status === 'queued') {
                html = dataCheck(a) + `<p>This is a long query. It runs in the background.</p>
