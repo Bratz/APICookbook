@@ -42,14 +42,15 @@ READER = f"postgresql://edl_reader:reader@127.0.0.1:{PORT}/postgres"
 # "python sql_data/edl/validate.py api": the E3 test set on the rows loaded from the demo bank.
 NEW = sys.argv[1:] == ["new"]
 LC = sys.argv[1:] == ["lc"]
-API = sys.argv[1:] == ["api"] or NEW or LC
+FILE = sys.argv[2] if sys.argv[1:2] == ["file"] and len(sys.argv) == 3 else ""  # "file <path>": any test set on the API rows
+API = sys.argv[1:] == ["api"] or NEW or LC or bool(FILE)
 if API:
     ADMIN, READER = ADMIN.rsplit("/", 1)[0] + "/edl_api", READER.rsplit("/", 1)[0] + "/edl_api"
 TESTSET = "testset_lc.py" if LC else "testset_new.py" if NEW else "testset_api.py" if API else "testset.py"
 
 
 def load_testset():
-    spec = importlib.util.spec_from_file_location("local_testset", HERE / TESTSET)
+    spec = importlib.util.spec_from_file_location("local_testset", FILE or HERE / TESTSET)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

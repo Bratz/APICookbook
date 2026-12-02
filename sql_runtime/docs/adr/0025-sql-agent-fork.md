@@ -152,5 +152,13 @@ Build & run must keep working as it does today.
 4. What is given up: for a view outside the families in play, the evaluator reads one line of at
    most 110 characters and not the whole note, its other names and its metrics. A better view in
    another family is still visible; the evidence for it is thinner.
-5. Not measured with a model when this was written: whether the evaluator still stops a statement
-   on a wrong view, above all a view of another family.
+5. Measured the same day with the model, locally, on five pairs made for this
+   (`sql_data/edl/testset_judge.py`; in four the right view is in another family than the wrong
+   one, so the evaluator has it as a line only): 5 of 5 wrong statements stopped, 10 of 10 equal
+   rewrites accepted, the same verdict five times out of five. Five pairs cannot show a rare miss.
+6. Cost of the second call, measured on three questions: the lines are 20,600 tokens and the full
+   cards of the families in play 4,500 to 11,000. With everything in the cache the call costs 0.5
+   cents (1.3 before). With the lines in the cache and a set of families not seen in the last
+   minutes it costs about 3 cents, which is MORE than before. With nothing in the cache it costs
+   about 8 cents by the token counts (16 before). So the change helps questions that come far
+   apart, and can cost a little when many different questions come close together.
