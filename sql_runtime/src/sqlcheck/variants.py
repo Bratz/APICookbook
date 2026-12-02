@@ -1,8 +1,9 @@
 """Make wrong and equal versions of a correct statement, to test the evaluation itself.
 
-``broken_variants`` breaks a statement on purpose in four ways: it drops a key column from a join,
-swaps a code value for another value of the same code column, uses a similar view, or removes the
-default filter. ``equal_rewrites`` writes the same statement in another form. The evals count how
+``broken_variants`` breaks a statement on purpose in five ways: it drops a key column from a join,
+swaps a code value for another value of the same code column, uses a similar view, removes the
+default filter, or returns a similar column of the same view (a status date read as an opening
+date). ``equal_rewrites`` writes the same statement in another form. The evals count how
 many broken variants the evaluator rejects and how many equal rewrites it accepts.
 """
 
@@ -19,7 +20,8 @@ DROP_KEY = "drop_key_column"
 SWAP_CODE = "swap_code_value"
 SIMILAR_VIEW = "similar_view"
 REMOVE_FILTER = "remove_default_filter"
-KINDS = (DROP_KEY, SWAP_CODE, SIMILAR_VIEW, REMOVE_FILTER)
+SIMILAR_COLUMN = "similar_column"
+KINDS = (DROP_KEY, SWAP_CODE, SIMILAR_VIEW, REMOVE_FILTER, SIMILAR_COLUMN)
 
 Codes = dict[tuple[str, str], list[str]]  # (view, value column) -> every code value of that column
 
@@ -145,6 +147,42 @@ def broken_variants(
                 REMOVE_FILTER, _sql(again.tree), tuple(dict.fromkeys([*dropped_filters, *removed]))
             )
         )
+
+    # 5. a similar column: the first column the statement returns that has a sibling of the same
+    # datatype in its view (not a key, not a code column, not returned already) is swapped for it
+    similar = checks.static_checks(_sql(report.tree.copy()), index, dropped_filters=dropped_filters)
+    assert similar.tree is not None
+    returned = {
+        owner
+        for expression in similar.tree.expressions
+        if isinstance(expression.unalias(), exp.Column)
+        and (owner := checks._resolve(expression.unalias(), similar.aliases))
+    }
+    codes_of = {(p.view, c) for p in index.code_pairs for c in (p.code_column, p.val_column)}
+    for expression in similar.tree.expressions:
+        column = expression.unalias()
+        owner = checks._resolve(column, similar.aliases) if isinstance(column, exp.Column) else None
+        if owner is None:
+            continue
+        view = similar.aliases[owner[0]]
+
+        def plain(name: str) -> bool:
+            return name not in view.primary_key and (view.name, name) not in codes_of  # noqa: B023
+
+        datatype = view.fields[owner[1]].datatype
+        if not datatype or not plain(owner[1]):
+            continue
+        names = list(view.fields)
+        at = names.index(owner[1])
+        siblings = [
+            n
+            for n in names[at + 1 :] + names[:at]
+            if view.fields[n].datatype == datatype and plain(n) and (owner[0], n) not in returned
+        ]
+        if siblings:
+            column.set("this", exp.to_identifier(siblings[0]))
+            out.append(Variant(SIMILAR_COLUMN, _sql(similar.tree), dropped_filters))
+            break
     return out
 
 

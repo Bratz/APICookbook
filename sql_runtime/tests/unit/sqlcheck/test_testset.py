@@ -130,4 +130,5 @@ def test_the_generator_makes_every_kind_of_broken_variant(index: Index, codes) -
         and kinds[variants.SWAP_CODE] >= 5
         and kinds[variants.REMOVE_FILTER] >= 6
         and kinds[variants.SIMILAR_VIEW] >= 4
+        and kinds[variants.SIMILAR_COLUMN] >= 5
     )

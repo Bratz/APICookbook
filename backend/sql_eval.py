@@ -1090,10 +1090,11 @@ async def judge(setup: Setup, question: str, sql: str, dropped: tuple[str, ...])
 
 
 def gold_pairs(
-    questions: list[Any], index: Index, codes: variants.Codes
+    questions: list[Any], index: Index, codes: variants.Codes, left_out: frozenset[str] = frozenset()
 ) -> list[tuple[str, str, tuple[str, ...], bool]]:
     """The gold set: 40 pairs of (question, SQL) marked right or wrong. 20 are expected statements,
-    20 are broken variants, taken in a fixed order so that every kind is in it."""
+    20 are broken variants, taken in a fixed order so that every kind is in it. A variant whose SQL
+    is in ``left_out`` (it returns the expected rows on the test data) is not taken."""
     answerable = [q for q in questions if q.expect == "answer"]
     right = [
         (q.restated or q.question, q.sql, tuple(q.dropped_filters), True) for q in answerable[:20]
@@ -1109,7 +1110,8 @@ def gold_pairs(
             dropped_filters=tuple(q.dropped_filters),
             similar_view_sql=q.similar_view_sql,
         ):
-            by_kind[v.kind].append((q.restated or q.question, v.sql, v.dropped_filters, False))
+            if v.sql not in left_out:
+                by_kind[v.kind].append((q.restated or q.question, v.sql, v.dropped_filters, False))
     wrong: list[tuple[str, str, tuple[str, ...], bool]] = []
     while len(wrong) < 20 and any(by_kind.values()):
         for kind in variants.KINDS:
@@ -1150,12 +1152,29 @@ async def checks_on_evaluation(
             similar_view_sql=q.similar_view_sql,
         )
     ]
+    # The rows of each pair, before any verdict. A similar column can hold the same values as the
+    # right one on the test data (an instalment date that was never moved from its due date): that
+    # statement is not wrong there, so it is left out, as the deployed gate does. The other kinds
+    # stay in, and the measure below shows whether they differ.
+    expected: dict[str, Optional[Rows]] = {}
+    rows: list[tuple[Optional[Rows], Optional[Rows]]] = []
+    for q, v in broken:
+        if q.id not in expected:
+            expected[q.id] = await rows_of(setup, q.sql, list(q.dropped_filters))
+        rows.append((expected[q.id], await rows_of(setup, v.sql, list(v.dropped_filters))))
+    left_out = frozenset(
+        v.sql
+        for (_, v), (right_rows, wrong_rows) in zip(broken, rows)
+        if v.kind == variants.SIMILAR_COLUMN and wrong_rows is not None and wrong_rows == right_rows
+    )
+    rows = [r for (_, v), r in zip(broken, rows) if v.sql not in left_out]
+    broken = [(q, v) for q, v in broken if v.sql not in left_out]
     rewrites = [
         (q, sql)
         for q in answerable
         for sql in variants.equal_rewrites(q.sql, index, dropped_filters=tuple(q.dropped_filters))
     ]
-    gold = gold_pairs(questions, index, codes)
+    gold = gold_pairs(questions, index, codes, left_out)
     again = [(q.restated or q.question, q.sql, tuple(q.dropped_filters)) for q in answerable[:5]]
 
     broken_v = await asyncio.gather(
@@ -1220,13 +1239,10 @@ async def checks_on_evaluation(
         )
     )
 
-    differ = 0
-    for q, v in broken:
-        right_rows = await rows_of(setup, q.sql, list(q.dropped_filters))
-        wrong_rows = await rows_of(setup, v.sql, list(v.dropped_filters))
-        differ += (
-            wrong_rows is None or wrong_rows != right_rows
-        )  # refused by the checks counts as different
+    differ = sum(
+        wrong_rows is None or wrong_rows != right_rows  # refused by the checks counts as different
+        for right_rows, wrong_rows in rows
+    )
     value = _share(differ, len(broken))
     out.append(
         Measure(

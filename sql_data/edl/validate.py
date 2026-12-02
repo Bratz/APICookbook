@@ -143,6 +143,9 @@ def main() -> int:
                 wrong = rows_of(v.sql, v.dropped_filters)
                 if v.kind == variants.SIMILAR_VIEW and wrong is None:
                     problems.append(f"{q.id}: the statement on a similar view does not pass the checks or does not run")
+                elif wrong == right and v.kind == variants.SIMILAR_COLUMN:
+                    # The two columns hold the same values on these rows: the eval leaves it out.
+                    print(f"  {q.id}: left out: the similar column returns the same rows on this data")
                 elif wrong == right:
                     problems.append(f"{q.id}: the wrong statement ({v.kind}) returns the same rows as the expected SQL")
                 else:
