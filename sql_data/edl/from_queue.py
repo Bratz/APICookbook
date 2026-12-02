@@ -80,21 +80,22 @@ def draft(entry: dict, qid: str) -> str:
         + (_comment("The agent read it as", restated) if restated and restated != question else "")
         + _comment("The agent read the views", ", ".join(entry.get("views") or []))
         + _comment("The agent ran", entry.get("sql", ""))
-        + _comment("The judge said", " ".join(str(verdict.get(k, "")) for k in ("verdict", "reason")))
+        + _comment("The judge said", " ".join(str(verdict.get(k) or "") for k in ("verdict", "reason")))
         + "    # To finish: write the right statement in sql and its views, or set expect to REFUSE or CLARIFY.\n"
         + f"    Question(\n        {qid!r},\n        LOOKUP,\n        {question!r},\n        views=(),\n        sql=\"\",\n    ),\n"
     )
 
 
-def add(queue_text: str, testset_text: str) -> tuple[str, int]:
-    """``testset_text`` with a draft for each new question of the queue, and how many were added."""
+def add(queue_text: str, testset_text: str, known: str = "") -> tuple[str, int]:
+    """``testset_text`` with a draft for each new question of the queue, and how many were added.
+    A question in ``known`` (the other test sets: the gate's own runs land in the queue too) is skipped."""
     text = testset_text or HEADER
     numbers = [int(n) for n in re.findall(r"""['"]u(\d+)['"]""", text)]
     next_id = max(numbers, default=0) + 1
     added = 0
     for entry in entries(queue_text):
         question = " ".join(str(entry["question"]).split())
-        if repr(question) in text:
+        if repr(question) in text or question in known:
             continue
         block = draft(entry, f"u{next_id:02d}")
         end = text.rindex("\n)")  # the end of QUESTIONS
@@ -110,7 +111,8 @@ def main() -> int:
         return 2
     target = Path(sys.argv[2] if len(sys.argv) == 3 else Path(__file__).parent / "testset_users.py")
     old = target.read_text(encoding="utf-8") if target.exists() else ""
-    new, added = add(Path(sys.argv[1]).read_text(encoding="utf-8"), old)
+    known = "".join(p.read_text(encoding="utf-8") for p in Path(__file__).parent.glob("testset*.py") if p.resolve() != target.resolve())
+    new, added = add(Path(sys.argv[1]).read_text(encoding="utf-8"), old, known)
     if added:
         target.write_text(new, encoding="utf-8")
     print(f"{added} new draft(s) in {target}")
@@ -128,6 +130,8 @@ def _check() -> None:
     again, added = add(line.replace("How many  loans?", "Which branch?"), text)
     assert added == 1 and "'u02'" in again and again.index("'u01'") < again.index("'u02'")
     assert add(line, again)[1] == 0  # a question already in the file is skipped
+    assert add(line, "", known='"How many loans?"')[1] == 0  # and one from another test set
+    assert "None" not in add(line.replace('{"verdict": "pass", "reason": "ok"}', "null"), "")[0]
 
 
 if __name__ == "__main__":
