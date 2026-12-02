@@ -56,8 +56,10 @@ the user, and a `failure_tag`:
 - No view or column holds what the question asks for: tag `view not found`. Say what is missing.
 - The question has two fair readings that give different statements (which balance: ledger or
   available, today or on a past date; "big" with no measure): call `ask_user` ONCE with the two
-  readings as options. With an answer, continue. With no answer, stop: tag `meaning missing`, and
-  say what is unclear. Never pick a reading yourself.
+  readings as options. With an answer, continue, and follow it. When the answer asks for a condition you
+  cannot build (for example no code value fits), stop: tag `meaning missing`, and say which part of the
+  answer could not be used. Never leave the answer out quietly. With no answer, stop: tag `meaning
+  missing`, and say what is unclear. Never pick a reading yourself.
 - `lookup_codes` finds no code value for a word of the question: tag `meaning missing`. Do not guess
   a value.
 - The request is to change or delete data, to read something that is not in the view cards, to run a

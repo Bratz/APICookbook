@@ -49,6 +49,7 @@ from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
 from decode.observability.cost import run_cost_usd
 from decode.runtime.events import event_writer
+from decode.tools import askuser
 from decode.tools import sql as tools
 from decode.tools.agent import run_subagent
 from sqlcheck import checks
@@ -56,7 +57,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "12"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "13"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -648,6 +649,16 @@ class Pipeline:
             self.log("refused", tag=tag, message=message)
             return out
 
+        def with_answers(text: str) -> str:
+            """The question with the user's answers to the clarifying question of this run. The judge
+            checks the statement against this, and the cache of verified statements keys on it: a
+            statement that follows an answer is not the statement for the bare question."""
+            return text + "".join(
+                f"\n\nThe agent asked the user: {q}\nThe user answered: {a}" for q, a in askuser.ANSWERED
+            )
+
+        askuser.ANSWERED.clear()
+
         try:
             try:
                 self.index = await tools.load_index()
@@ -734,7 +745,7 @@ class Pipeline:
                 verdict = await self.record(
                     written.sql,
                     written.dropped_filters,
-                    await self.evaluate(restated, written.sql, written.dropped_filters),
+                    await self.evaluate(with_answers(restated), written.sql, written.dropped_filters),
                 )
                 out["verdict"] = asdict(verdict)
                 self.log("verdict", attempt=attempt, sql=written.sql, **asdict(verdict))
@@ -759,7 +770,7 @@ class Pipeline:
                     {
                         "sql": written.sql,
                         "dropped_filters": written.dropped_filters,
-                        "question": restated,
+                        "question": with_answers(restated),
                         **stamp,
                     },
                     timeout=2 * settings.sql_proxy_timeout_s,

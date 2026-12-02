@@ -290,6 +290,32 @@ async def test_a_clarifying_question_reaches_the_proxy_and_nobody_answers_in_an_
     assert "Do not guess" in script.prompts["writer"][-1]  # what the tool told the writer
 
 
+async def test_the_users_answer_to_the_clarifying_question_reaches_the_judge_and_the_cache_key(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    import asyncio
+
+    run.visitor = True  # a person is on the page
+
+    async def the_user() -> None:  # answers on the page as soon as the question is there
+        while not run.questions:
+            await asyncio.sleep(0.01)
+        question = next(iter(run.questions.values()))
+        assert sql_proxy.answer_question(run.token, question.id, "Dormant ones only")
+
+    ask_call = ("ask_user", {"question": "Which accounts?", "options": [{"label": "All"}, {"label": "Dormant ones only"}]})
+    script = Script([ask_call, answer(DORMANT)], [PASS])
+    user = asyncio.create_task(the_user())
+    result, _ = await ask(script, tmp_path, "Which accounts are there in each institution?")
+    await user
+    assert result["status"] == "answered"
+    compare = script.prompts["compare"][0]
+    assert "The agent asked the user: Which accounts?" in compare and "The user answered: Dormant ones only" in compare
+    # The verified statement is kept for the question WITH the answer, not for the bare question.
+    keys = list(sql_proxy._load_cache()["statements"])
+    assert keys and all("dormant ones only" in key for key in keys)
+
+
 async def test_a_second_clarifying_question_ends_the_run_and_tells_the_user_what_was_open(
     run: sql_proxy.SqlRun, tmp_path: Path
 ) -> None:

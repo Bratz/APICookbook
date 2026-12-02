@@ -40,6 +40,9 @@ the families that the question and the statement are about. Decide two things.
 - `unsure`: you cannot tell.
 
 Rules for COMPARE:
+- The question can end with the agent's clarifying question and the user's answer to it. That answer
+  is part of the question. A statement that does not follow it is `fail` for `back_translation`, also
+  when it fits the first question: say in `reason` which answer it leaves out.
 - A default filter that the statement applies is expected. It is never an extra filter, and a
   statement is never wrong because it leaves out the rows that an applied default filter removes.
 - A dropped default filter is right only when the question itself names the rows that the filter

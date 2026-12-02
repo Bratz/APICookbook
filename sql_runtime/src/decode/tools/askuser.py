@@ -143,6 +143,11 @@ async def ask_user(
 
 QUESTION_WAIT_S = 330.0  # the proxy holds a question up to 5 minutes for the user
 
+# The clarifying questions of this run that the user answered: (question, answer). One run is one
+# process. The pipeline gives them to the judge with the question: on 2026-12-02 a user answered
+# "active", the writer dropped the answer, and the judge, which saw only the first question, passed it.
+ANSWERED: list[tuple[str, str]] = []
+
 
 async def ask_through_proxy(
     question: str,
@@ -185,6 +190,7 @@ async def ask_through_proxy(
         )
     answer = str(data.get("answer") or "").strip()
     if answer:
+        ANSWERED.append((question.strip(), answer))
         return f"The user answered: {answer}"
     return str(
         data.get("message")

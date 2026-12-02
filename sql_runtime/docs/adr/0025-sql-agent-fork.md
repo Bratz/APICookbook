@@ -184,3 +184,18 @@ Build & run must keep working as it does today.
    A condition by a word on one of the 111 cannot be built. Now it is refused at once with the
    reason; before, it could run to the step limit.
 4. Not changed: the page shows the step "Asking you a question" for a call that is refused.
+
+## Amendment, 2026-12-02 (the user's answer reaches the judge; prompt version 13)
+
+1. A user answered the clarifying question with "active". The writer dropped the answer and wrote a
+   statement with no status condition, and the judge passed it: the judge compared the statement
+   with the first question only, and never saw the answer.
+2. The pipeline now keeps the user's answers to the clarifying question of a run
+   (`askuser.ANSWERED`) and adds them to the question that the judge compares the statement with:
+   "The agent asked the user: ... The user answered: ...". The judge's rules say that a statement
+   that does not follow the answer fails, also when it fits the first question.
+3. The cache of verified statements keys on the same text. A statement that follows an answer is no
+   longer kept for the bare question, where the next user may answer differently.
+4. The writer's rule now says to follow the answer, and to stop with the reason when the answer asks
+   for a condition it cannot build. Never to leave it out quietly.
+5. Not measured with a model when this was written.
