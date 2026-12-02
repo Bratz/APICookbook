@@ -9,11 +9,11 @@ view's key and checked on the demo rows (the id has as many values as the view h
 knows the bank has confirmed that a new row is never made for an amendment.
 It publishes nothing. A second run changes nothing.
 
-The nine are in HELD, not in METRICS: they are drafts in the store and they are NOT published. They
-were live on the VM for an hour on 2026-12-01 and were taken off again. The metric agent reads every
-view that has a metric, with all its columns, on every question: with eleven such views its prompt
-was about 4.5 times as long as with two, and the first question after the publish cost 36 cents.
-Move a metric from HELD to METRICS when the metric agent no longer reads every column of every view.
+HELD is the list of confirmed metrics that must not be live: the publish step takes them off. It is
+empty now. The nine were in it from the evening of 2026-12-01 to 2026-12-02: the metric agent then
+read every column of every view that has a metric, on every question, and with eleven such views
+its prompt was about 4.5 times as long as with two. Since prompt version 10 the agent first picks a
+view from the metrics alone, so the owner put the nine back on 2026-12-02.
 
 Left out on purpose, until someone who knows the grain of the view decides:
 - SUM(TOTAL_BALANCE) on ACCOUNT_BALANCES_VIEW: one row for each account AND customer, so an account
@@ -54,8 +54,7 @@ METRICS = [
         "The movement amounts added up. It adds debits to credits and one currency to another, so "
         "group or filter by the movement currency and by the debit credit flag, or the total means little.",
     ),
-]
-HELD = [
+] + [
     (view, name, "COUNT(*)", "Integer", f"How many {things} there are. The view has one row for each {thing}.")
     for view, name, things, thing in (
         ("PARTY_VIEW", "NUMBER_OF_CUSTOMERS", "customers", "customer"),
@@ -69,6 +68,7 @@ HELD = [
         ("CASH_BLOCKS_VIEW", "NUMBER_OF_CASH_BLOCKS", "blocks on accounts", "block"),
     )
 ]
+HELD: list[tuple[str, str, str, str, str]] = []
 
 
 def main() -> None:
