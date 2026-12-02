@@ -157,7 +157,7 @@ def test_check_names_the_failed_checks_and_the_lane(proxy, index):
         and out["cost"] > 0
         and out["views"] == ["ACCT_MASTER_V", "CUST_MASTER_V"]
     )
-    out = proxy.post(f"/r/{run.token}/check", json={"sql": GOOD.replace(" LIMIT 50", "")}).json()
+    out = proxy.post(f"/r/{run.token}/check", json={"sql": GOOD.replace("LIMIT 50", "LIMIT 900000")}).json()
     assert [f["check"] for f in out["failures"]] == ["row_limit"]
     assert [entry["step"] for entry in run.checks_log] == ["check", "check"]
 
@@ -173,12 +173,24 @@ def test_a_dropped_default_filter_must_be_declared(proxy, index):
     assert out["status"] == "ok" and out["row_count"] == 3
 
 
-def test_the_short_lane_caps_rows(proxy, index, monkeypatch):
+def test_a_result_over_the_short_lanes_cap_goes_to_the_long_lane_whole(proxy, index, monkeypatch):
     monkeypatch.setattr(sql_proxy.LIMITS, "short_rows", 3)
     run = start(index)
     passed(proxy, run)
-    assert proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["row_count"] == 3
-    assert run.result["sql"].endswith("LIMIT 3")
+    out = proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()
+    assert out["status"] == "queued" and out["lane"] == "long" and run.result is None
+    for _ in range(100):
+        status = sql_proxy.job_status(out["job_id"], "ana")
+        if status["status"] in ("done", "failed"):
+            break
+        time.sleep(0.1)
+        proxy.get(f"/r/{run.token}/index")  # lets the proxy's event loop run the job
+    assert status["status"] == "done" and status["row_count"] == 6  # all of them, not 3
+    monkeypatch.setattr(sql_proxy.LIMITS, "short_rows", 6)  # exactly the cap stays on the short lane
+    again = start(index)
+    passed(proxy, again)
+    assert proxy.post(f"/r/{again.token}/run", json={"sql": GOOD}).json()["row_count"] == 6
+    assert again.result["sql"].endswith("LIMIT 6")
 
 
 def test_the_daily_row_cap_stops_a_user(proxy, index, monkeypatch):

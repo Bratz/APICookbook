@@ -132,7 +132,6 @@ def test_a_correct_statement_passes_every_static_check(index: Index) -> None:
             ),
             checks.DEFAULT_FILTER,
         ),
-        (GOOD.replace(" LIMIT 50", ""), checks.ROW_LIMIT),
         (GOOD.replace("LIMIT 50", "LIMIT 5000"), checks.ROW_LIMIT),
     ],
 )
@@ -142,7 +141,9 @@ def test_each_static_check_fails_by_its_name(index: Index, sql: str, check: str)
 
 def test_the_statements_that_break_one_check_break_only_that_one(index: Index) -> None:
     assert failed(GOOD.replace("a.INST_ID = c.INST_ID AND ", ""), index) == [checks.KEY_COMPLETE]
-    assert failed(GOOD.replace(" LIMIT 50", ""), index) == [checks.ROW_LIMIT]
+    assert failed(GOOD.replace("LIMIT 50", "LIMIT 5000"), index) == [checks.ROW_LIMIT]
+    # no LIMIT is fine: rebuild() caps the statement that runs
+    assert failed(GOOD.replace(" LIMIT 50", ""), index) == []
     assert failed(GOOD.replace("a.ACCT_STATUS_VAL <> 'C' AND ", ""), index) == [
         checks.DEFAULT_FILTER
     ]

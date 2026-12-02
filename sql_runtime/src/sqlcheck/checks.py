@@ -257,19 +257,13 @@ def static_checks(
                     f"The default filter of {view.name} is missing: add {wanted.sql(alias)}.",
                 )
 
-    # 7. row limit
-    if not is_aggregate(tree):
-        limit = tree.args.get("limit")
-        count = (
-            _literal(limit.expression)
-            if isinstance(limit, exp.Limit) and limit.expression
-            else None
-        )
+    # 7. row limit. None is needed: rebuild() caps every statement it runs at max_rows. A LIMIT that
+    # is written must be a plain number, at most max_rows.
+    limit = tree.args.get("limit")
+    if isinstance(limit, exp.Limit) and limit.expression:
+        count = _literal(limit.expression)
         if count is None or not count.isdigit():
-            fail(
-                ROW_LIMIT,
-                f"A query that is not an aggregate needs LIMIT n, with n at most {max_rows}.",
-            )
+            fail(ROW_LIMIT, f"LIMIT must be a plain number, at most {max_rows}.")
         elif int(count) > max_rows:
             fail(ROW_LIMIT, f"LIMIT {count} is over the maximum of {max_rows}.")
     return report

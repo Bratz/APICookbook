@@ -55,8 +55,8 @@ Rules for the statement:
 - Use a value from the question (a customer number, a name, a currency) exactly as it is written.
   Filter on an institution only when the question names one.
 - Write a date as `DATE 'YYYY-MM-DD'`. Write a range with `>=` and `<=`.
-- A statement with no COUNT, SUM or other aggregate ends with `LIMIT 1000`. An aggregate needs no
-  LIMIT.
+- Write a LIMIT only when the question asks for a number of rows ("the top 10"). The app caps
+  every statement itself and sends a long result to the background.
 
 Sometimes you must not write a statement. Then answer with `answerable` false, a short `reason` for
 the user, and a `failure_tag`:

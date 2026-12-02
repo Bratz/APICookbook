@@ -488,14 +488,20 @@ async def execute(run: SqlRun, sql: str, dropped: list[str], *, verified: bool) 
         job = _submit(run, checked.statement, columns, answer)
         run.job_id = job.id
         return {"status": "queued", "row_count": 0, "error": "", "lane": "long", "job_id": job.id}
-    statement = _capped(checked.report, run, LIMITS.short_rows)
+    # One row over the short lane's cap tells a long result: it goes to the long lane whole, not cut.
+    statement = _capped(checked.report, run, LIMITS.short_rows + 1)
     try:
         async with _short:
-            rows = await asyncio.to_thread(_fetch, statement, LIMITS.short_timeout_s, LIMITS.short_rows)
+            rows = await asyncio.to_thread(_fetch, statement, LIMITS.short_timeout_s, LIMITS.short_rows + 1)
     except Exception as exc:
         return {"status": "error", "row_count": 0, "error": _first_line(exc), "lane": "short"}
+    if len(rows) > LIMITS.short_rows:
+        job = _submit(run, checked.statement, columns, answer)
+        run.job_id = job.id
+        return {"status": "queued", "row_count": 0, "error": "", "lane": "long", "job_id": job.id}
     _count_rows(run.user, len(rows))
-    run.result = {**answer, "sql": statement, "rows": _masked(rows, columns, run.role), "lane": "short",
+    # The statement shown has the cap itself, not the one row over it that was read to tell the lane.
+    run.result = {**answer, "sql": _capped(checked.report, run, LIMITS.short_rows), "rows": _masked(rows, columns, run.role), "lane": "short",
                   "empty": empty_columns(answer["columns"], rows)}
     return {"status": "ok", "row_count": len(rows), "error": "", "lane": "short"}
 

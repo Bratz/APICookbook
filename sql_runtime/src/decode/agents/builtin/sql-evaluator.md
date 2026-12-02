@@ -54,7 +54,8 @@ Rules for COMPARE:
   removes (for example "closed accounts", "including closed ones"). The words "each", "all" or
   "every" do not ask for them: "each account" means each account that the default filter keeps. If
   the question does not name the removed rows, `back_translation` is `fail`.
-- A row limit of 1000 is expected and is never a failure.
+- A missing row limit is never a failure: the app caps every statement. A LIMIT that the question
+  did not ask for is a failure when the question asks for a whole list ("every", "all").
 - Extra shown columns that the question did not ask for are a failure only if they change what a row
   stands for.
 - Be strict about values: "ledger" is not "available", "debit" is not "credit", "dormant" is not
