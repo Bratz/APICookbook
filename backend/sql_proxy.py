@@ -596,9 +596,15 @@ async def restore_jobs() -> int:
 
 
 def _submit(run: SqlRun, statement: str, columns: list[tuple[str, bool]], answer: dict[str, Any]) -> Job:
+    """Queue the statement, or give back the job of the same user that runs the same statement now:
+    as DungBeetle does with a repeated job id, one heavy query is not queued twice at once."""
     _purge_jobs()
+    same = next((j for j in JOBS.values() if j.user == run.user and j.statement == statement
+                 and j.status in ("queued", "running")), None)
+    if same is not None:
+        return same
     job = Job(id=uuid.uuid4().hex[:16], user=run.user, statement=statement, columns=columns,
-              answer={**answer, "lane": "long"}, role=run.role)
+              answer={**answer, "lane": "long", "question": run.question}, role=run.role)
     JOBS[job.id] = job
     _save(job)
     job.task = asyncio.create_task(_work(job, run.role))
@@ -660,6 +666,14 @@ def job_rows(job_id: str, user: str, *, offset: int = 0, limit: int = 1000) -> O
         rows = db.execute(sql.SQL("SELECT {} FROM {} ORDER BY row_no LIMIT %s OFFSET %s").format(names, _table(job.id)),
                           (min(limit, 1000), offset)).fetchall()
     return {**job.public(), "rows": [list(r) for r in rows]}
+
+
+def list_jobs(user: str) -> list[dict[str, Any]]:
+    """The user's jobs whose results are still kept, newest first: for the page's "My queries" panel."""
+    _purge_jobs()
+    keep = ("id", "status", "row_count", "error", "created", "question", "views")
+    mine = sorted((j for j in JOBS.values() if j.user == user), key=lambda j: j.created, reverse=True)
+    return [{k: v for k, v in j.public().items() if k in keep} for j in mine]
 
 
 def job_status(job_id: str, user: str) -> Optional[dict[str, Any]]:

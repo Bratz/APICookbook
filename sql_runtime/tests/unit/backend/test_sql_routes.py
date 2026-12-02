@@ -232,6 +232,10 @@ def test_a_job_of_another_user_is_not_found(client):
     assert client.get("/sql/jobs/j1").json()["status"] == "queued"
     assert client.delete("/sql/jobs/j1").json() == {"ok": True}
     assert client.get("/sql/jobs/j1").json()["status"] == "cancelled"
+    # The list of "My queries": each user sees only their own jobs.
+    assert [j["id"] for j in client.get("/sql/jobs").json()["jobs"]] == ["j1"]
+    sign_in(client, "ana")
+    assert client.get("/sql/jobs").json() == {"jobs": []}
     sql_proxy.JOBS.clear()
 
 

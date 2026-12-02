@@ -29,12 +29,19 @@
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
   #login { max-width:360px; margin:24px auto; width:calc(100% - 32px); }
   label { display:block; font-size:13px; color:var(--soft); margin:10px 0 3px; }
+  #jobsPanel { max-width:980px; width:calc(100% - 32px); margin:16px auto 0; }
+  #jobsPanel h2 { font-size:15px; margin:0; flex:1; }
+  .jobs { list-style:none; margin:8px 0 0; padding:0; }
+  .jobs li { padding:8px; border-top:1px solid var(--line); cursor:pointer; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .jobs li:hover, .jobs li.on { background:var(--bg); }
+  .jobs li .what { flex:1; min-width:180px; overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
 <header>
   <h1>Ask the data</h1>
   <span id="who" class="soft"></span>
+  <button id="myjobs" hidden aria-expanded="false" aria-controls="jobsPanel">My queries</button>
   <button id="fresh" hidden>New conversation</button>
   <button id="out" hidden>Sign out</button>
 </header>
@@ -46,6 +53,12 @@
     <p><button class="primary">Sign in</button></p>
   </form>
 </div>
+<section id="jobsPanel" class="card" hidden aria-label="My long queries">
+  <div class="row" style="margin:0"><h2>My long queries</h2><button id="jobsRefresh">Refresh</button><button id="jobsClose">Close</button></div>
+  <p class="soft">A query that the database expects to be slow runs in the background. Its rows are kept for 24 hours, also when you leave this page.</p>
+  <ul class="jobs" id="jobsList"></ul>
+  <div id="jobView"></div>
+</section>
 <div id="log" aria-live="polite" hidden></div>
 <form id="ask" hidden>
   <label for="question" style="position:absolute;left:-9999px">Your question</label>
@@ -66,7 +79,9 @@ async function api(method, path, body) {
 async function start() {
   let me = null;
   try { me = await api("GET", "/me"); } catch {}
-  for (const id of ["log", "ask", "out", "fresh"]) $(id).hidden = !me;
+  for (const id of ["log", "ask", "out", "fresh", "myjobs"]) $(id).hidden = !me;
+  if (!me) $("jobsPanel").hidden = true;
+  else loadJobs();
   $("login").hidden = !!me;
   $("who").textContent = me ? me.name + " (" + me.role + ")" : "";
 }
@@ -114,10 +129,11 @@ async function pollJob(card, id) {
     label.textContent = job.status + (job.error ? ": " + job.error : "");
     if (job.status === "done") {
       const page = await api("GET", `/jobs/${id}/rows`);
-      card.querySelector(".jobrows").innerHTML = `<p class="soft">${job.row_count} row(s); the first ${page.rows.length} are shown. The result is kept for 24 hours.</p>` + table(page.columns, page.rows, page.masked);
-      card.querySelector(".cancel").remove(); return;
+      card.querySelector(".jobrows").innerHTML = `<p class="soft">${job.row_count} row(s); the first ${page.rows.length} are shown. The result is kept for 24 hours.</p>` + table(page.columns, page.rows, page.masked)
+        + (job.row_count > page.rows.length ? `<p><button class="openjob" data-job="${esc(id)}">See all rows in My queries</button></p>` : "");
+      card.querySelector(".cancel").remove(); loadJobs(); return;
     }
-    if (job.status !== "queued" && job.status !== "running") { card.querySelector(".cancel")?.remove(); return; }
+    if (job.status !== "queued" && job.status !== "running") { card.querySelector(".cancel")?.remove(); loadJobs(); return; }
   }
 }
 function drawQuestion(card, runId, q) {
@@ -146,7 +162,8 @@ $("log").addEventListener("click", async (e) => {
       await api("POST", "/feedback", {run_id: t.dataset.run, note: row.querySelector(".why").value});
       row.querySelector(".why").remove(); t.remove();
       row.querySelector(".fb").textContent = "Thank you. The analysts will look at it.";
-    } else if (t.classList.contains("cancel")) { await api("DELETE", "/jobs/" + t.dataset.job); t.remove(); }
+    } else if (t.classList.contains("cancel")) { await api("DELETE", "/jobs/" + t.dataset.job); t.remove(); loadJobs(); }
+    else if (t.classList.contains("openjob")) { $("jobsPanel").hidden = false; $("myjobs").setAttribute("aria-expanded", "true"); await loadJobs(); openJob(t.dataset.job, 0); $("jobsPanel").scrollIntoView({behavior: "smooth"}); }
   } catch (error) { (t.parentElement.querySelector(".fb") || t).textContent = error.message; }
 });
 $("ask").addEventListener("submit", async (e) => {
@@ -183,6 +200,60 @@ $("ask").addEventListener("submit", async (e) => {
     if (!done) throw new Error("The connection closed before an answer came.");
   } catch (error) { card.querySelector(".steps").textContent = ""; card.querySelector(".body").innerHTML = `<p class="bad">${esc(error.message)} Nothing was run.</p>`; }
   busy = false; $("send").disabled = false; $("question").focus();
+});
+// "My long queries": the user's jobs of the last 24 hours, from the server, so a reload loses none.
+const PAGE = 100;
+let jobs = [], openId = null, jobsTimer = null;
+const when = (s) => new Date(s * 1000).toLocaleString([], {dateStyle: "short", timeStyle: "short"});
+async function loadJobs() {
+  try { jobs = (await api("GET", "/jobs")).jobs; } catch { return; }
+  const running = jobs.filter((j) => j.status === "queued" || j.status === "running").length;
+  $("myjobs").textContent = "My queries" + (jobs.length ? ` (${jobs.length}${running ? ", " + running + " running" : ""})` : "");
+  $("jobsList").innerHTML = jobs.length ? jobs.map((j) => `<li data-job="${esc(j.id)}" class="${j.id === openId ? "on" : ""}" tabindex="0" role="button">
+      <span class="what">${esc(j.question || "(no question kept)")}</span>
+      <span class="${j.status === "done" ? "ok" : j.status === "failed" ? "bad" : "warn"}">${esc(j.status)}${j.status === "done" ? ", " + j.row_count + " row(s)" : ""}</span>
+      <span class="soft">${esc(when(j.created))}</span></li>`).join("")
+    : `<li class="soft" style="cursor:default">No long query in the last 24 hours. Most questions are answered at once and do not appear here.</li>`;
+  clearTimeout(jobsTimer);
+  if (running && !$("jobsPanel").hidden) jobsTimer = setTimeout(loadJobs, 3000);
+  if (openId) { const j = jobs.find((x) => x.id === openId); if (j && j.status !== "done") drawJob(j, null, 0); }
+}
+async function openJob(id, offset) {
+  openId = id;
+  for (const li of $("jobsList").querySelectorAll("li[data-job]")) li.classList.toggle("on", li.dataset.job === id);
+  try {
+    const j = jobs.find((x) => x.id === id) || await api("GET", "/jobs/" + id);
+    if (j.status !== "done") { drawJob(j, null, 0); return; }
+    drawJob(j, await api("GET", `/jobs/${id}/rows?offset=${offset}&limit=${PAGE}`), offset);
+  } catch (error) { $("jobView").innerHTML = `<p class="bad">${esc(error.message)}</p>`; }
+}
+function drawJob(j, page, offset) {
+  let html = `<div class="card" style="margin-top:10px"><p class="q">${esc(j.question || "")}</p>`;
+  if (!page) {
+    html += `<p class="${j.status === "failed" ? "bad" : "warn"}">${esc(j.status)}${j.error ? ": " + esc(j.error) : ""}</p>`
+      + (j.status === "queued" || j.status === "running" ? `<div class="row"><button class="jobcancel" data-job="${esc(j.id)}">Cancel</button></div>` : "");
+  } else {
+    const last = Math.min(offset + page.rows.length, j.row_count);
+    html += `<p class="soft">Rows ${page.rows.length ? offset + 1 : 0} to ${last} of ${j.row_count}.</p>` + table(page.columns, page.rows, page.masked)
+      + `<div class="row"><button class="jobpage" data-job="${esc(j.id)}" data-offset="${offset - PAGE}" ${offset <= 0 ? "disabled" : ""}>Previous ${PAGE}</button>`
+      + `<button class="jobpage" data-job="${esc(j.id)}" data-offset="${offset + PAGE}" ${last >= j.row_count ? "disabled" : ""}>Next ${PAGE}</button></div>`
+      + details(page);
+  }
+  $("jobView").innerHTML = html + "</div>";
+}
+$("myjobs").addEventListener("click", () => {
+  const open = $("jobsPanel").hidden;
+  $("jobsPanel").hidden = !open; $("myjobs").setAttribute("aria-expanded", String(open));
+  if (open) loadJobs();
+});
+$("jobsClose").addEventListener("click", () => { $("jobsPanel").hidden = true; $("myjobs").setAttribute("aria-expanded", "false"); });
+$("jobsRefresh").addEventListener("click", loadJobs);
+$("jobsList").addEventListener("click", (e) => { const li = e.target.closest("li[data-job]"); if (li) openJob(li.dataset.job, 0); });
+$("jobsList").addEventListener("keydown", (e) => { const li = e.target.closest("li[data-job]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openJob(li.dataset.job, 0); } });
+$("jobView").addEventListener("click", async (e) => {
+  const t = e.target;
+  if (t.classList.contains("jobpage")) openJob(t.dataset.job, Math.max(0, Number(t.dataset.offset)));
+  else if (t.classList.contains("jobcancel")) { try { await api("DELETE", "/jobs/" + t.dataset.job); } catch {} await loadJobs(); openJob(t.dataset.job, 0); }
 });
 $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("ask").requestSubmit(); } });
 start();

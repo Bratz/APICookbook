@@ -462,6 +462,12 @@ async def publish(request: Request, user: User = Depends(semantic_editor)) -> An
 
 # ---------------------------------------------------------------- long-lane jobs
 
+@app.get("/sql/jobs")
+def jobs(user: User = Depends(current_user)) -> Any:
+    """The user's long queries whose results are still kept, newest first."""
+    return {"jobs": sql_proxy.list_jobs(user.name)}
+
+
 @app.get("/sql/jobs/{job_id}")
 def job(job_id: str, user: User = Depends(current_user)) -> Any:
     status = sql_proxy.job_status(job_id, user.name)

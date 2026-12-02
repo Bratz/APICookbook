@@ -283,6 +283,30 @@ def test_jobs_survive_a_restart_of_the_app(proxy, index, monkeypatch):
     assert sql_proxy.job_status("waiting", "ben") is None  # still only for its owner
 
 
+def test_the_users_jobs_are_listed_and_a_running_statement_is_not_queued_twice(proxy, index, monkeypatch):
+    monkeypatch.setattr(sql_proxy.LIMITS, "cost_limit", 0.0)  # every statement is "long"
+    run = start(index, question="Which accounts are open?")
+    passed(proxy, run)
+    first = proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["job_id"]
+    wait_for(proxy, run, first)
+    # While a job of the same user runs the same statement, asking again gives back that job.
+    busy = sql_proxy.Job(id="busy", user="ana", statement=sql_proxy.JOBS[first].statement, columns=[],
+                         answer={}, status="running", created=time.time() - 60)
+    sql_proxy.JOBS["busy"] = busy
+    assert proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["job_id"] == "busy"
+    del sql_proxy.JOBS["busy"]
+    listed = sql_proxy.list_jobs("ana")
+    assert [j["id"] for j in listed] == [first] and listed[0]["question"] == "Which accounts are open?"
+    assert listed[0]["status"] == "done" and listed[0]["row_count"] == 6
+    assert "statement" not in listed[0] and "rows" not in listed[0]  # a list, not the results
+    assert sql_proxy.list_jobs("ben") == []  # only the owner's jobs
+    third = proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["job_id"]
+    assert third != first  # once it is finished, asking again makes a new job
+    other = start(index, user="ben")
+    passed(proxy, other)
+    assert proxy.post(f"/r/{other.token}/run", json={"sql": GOOD}).json()["job_id"] not in (first, third)
+
+
 def wait_for(proxy, run, job_id):
     for _ in range(100):
         status = sql_proxy.job_status(job_id, "ana")
