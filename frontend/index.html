@@ -10,23 +10,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&family=Newsreader:opsz,wght@6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
+    <!-- Outside scripts are pinned to one version AND to its bytes (integrity): the SQL agent shares
+         this address, and a changed file could act as the signed-in user. The browser refuses a file
+         whose hash differs. To update one: change the version and the hash together (owner's decision,
+         2026-12-02). -->
     <!-- Lucide Icons (pinned: @latest can change icon names under the page) -->
-    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
     
     <!-- Prism.js for code highlighting -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A" crossorigin="anonymous" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha384-06z5D//U/xpvxZHuUz92xBvq3DqBBFi7Up53HRrbV7Jlv7Yvh/MZ7oenfUe9iCEt" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js" integrity="sha384-WJdEkJKrbsqw0evQ4GB6mlsKe5cGTxBOw4KAEIa52ZLB7DDpliGkwdme/HMa5n1m" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js" integrity="sha384-D44bgYYKvaiDh4cOGlj1dbSDpSctn2FSUj118HZGmZEShZcO2v//Q5vvhNy206pp" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js" integrity="sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js" integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js" integrity="sha384-7LHwxHIDSHTBleLmgDWZbC/IMJsfYfFVOihKhvsrxYW4j47YQcRwZja4ToFE3bA8" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js" integrity="sha384-DioAMZB4yk91W6LuFit5wJDh8c5Ov09f/MBvja94y0PodMqTpTZeBeejqpRUru7D" crossorigin="anonymous"></script>
     
     <!-- Marked.js for Markdown parsing -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
     <!-- DOMPurify: chat markdown echoes user/KB text, so sanitize before innerHTML -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
     
     <style>
         /* Theme (2026-11-10): minimal, after a developer-portal reference: white work surface, warm off-white chrome, one deep green, serif headings, flat pill buttons, underline tabs. Replaces Cobalt's keycaps and cut corners. */
@@ -775,6 +779,13 @@
         .data-check.unsure { color: var(--color-warning); }
         .data-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); }
         .data-row .form-input { flex: 1 1 12rem; min-width: 0; }
+        .data-jobs { flex: none; max-height: 45vh; overflow: auto; padding: var(--space-sm) var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+        .data-jobs-head { display: flex; align-items: center; gap: var(--space-xs); }
+        .data-jobs-head h2 { flex: 1; margin: 0; font-size: var(--text-sm); }
+        .data-jobs-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+        .data-jobs-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); padding: var(--space-xs); border-top: var(--rule-hair) solid var(--color-rule); cursor: pointer; }
+        .data-jobs-list li:hover, .data-jobs-list li.on { background: var(--color-paper-2); }
+        .data-jobs-list .what { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
         .data-question { padding: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); margin-bottom: var(--space-sm); }
         .run-files { margin-top: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
         .run-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); }
@@ -1257,6 +1268,16 @@
                         </div>
                     </div>
 
+                    <!-- My long queries: the user's jobs of the last 24 hours, from the server (a reload loses none) -->
+                    <section class="data-jobs" id="dataJobs" hidden aria-label="My long queries">
+                        <div class="data-jobs-head"><h2>My long queries</h2>
+                            <button type="button" class="btn btn-secondary btn-sm" id="dataJobsRefresh">Refresh</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="dataJobsClose">Close</button></div>
+                        <p class="text-muted text-small">A query that the database expects to be slow runs in the background. Its rows are kept for 24 hours, also when you leave this page.</p>
+                        <ul class="data-jobs-list" id="dataJobsList"></ul>
+                        <div id="dataJobView"></div>
+                    </section>
+
                     <div class="chat-input-container" id="dataComposer" hidden>
                         <div class="chat-input-wrapper">
                             <textarea
@@ -1273,6 +1294,7 @@
                             </button>
                         </div>
                         <p class="composer-note"><span id="dataWho"></span>
+                            <button type="button" class="linkish" id="dataJobsBtn" aria-expanded="false" aria-controls="dataJobs">My queries</button> ·
                             <button type="button" class="linkish" id="dataFresh">New conversation</button> ·
                             <a class="linkish" id="dataMeanings" href="/sql/ba" target="_blank" rel="noopener" hidden>Edit the meanings</a><span id="dataMeaningsDot" hidden> · </span>
                             <button type="button" class="linkish" id="dataSignOut">Sign out</button></p>
@@ -3131,6 +3153,10 @@
            if (!window.matchMedia('(min-width: 60rem) and (pointer: fine)').matches) return;
            const script = document.createElement('script');
            script.src = `${MONACO_BASE}/vs/loader.min.js`;
+           // ponytail: only the loader is pinned; the modules it loads next have no integrity check.
+           // Serve Monaco from this app when that matters (it is not loaded on the Build with data path).
+           script.integrity = 'sha384-UcP5/iVWyRzIhnVjcB2o9W1eoYKL5fAhHTRzvFZg8ctOsoAoDeBQyQuyIk+BJ/nh';
+           script.crossOrigin = 'anonymous';
            script.onload = () => {
                window.MonacoEnvironment = {
                    // workers come from the CDN, so start them through a same-origin blob
@@ -3782,6 +3808,9 @@
                dataEl('dataWho').textContent = `Signed in as ${me.name} (${me.role}). `;
                dataEl('dataMeanings').hidden = dataEl('dataMeaningsDot').hidden = !me.edit_semantics;
                dataEl('dataInput').focus();
+               dataLoadJobs();
+           } else {
+               dataEl('dataJobs').hidden = true;
            }
        }
 
@@ -3832,10 +3861,58 @@
                if (job.status === 'done') {
                    const page = await dataApi('GET', `/jobs/${id}/rows`);
                    el.querySelector('[data-job-rows]').innerHTML = `<p class="text-muted text-small">${job.row_count} row(s); the first ${page.rows.length} are shown. The result is kept for 24 hours.</p>`
-                       + dataTable(page.columns, page.rows, page.masked);
+                       + dataTable(page.columns, page.rows, page.masked)
+                       + (job.row_count > page.rows.length ? `<p><button type="button" class="btn btn-secondary btn-sm" data-open-job="${escapeHtml(id)}">See all rows in My queries</button></p>` : '');
                }
-               if (job.status !== 'queued' && job.status !== 'running') { el.querySelector('[data-cancel]')?.remove(); return; }
+               if (job.status !== 'queued' && job.status !== 'running') { el.querySelector('[data-cancel]')?.remove(); dataLoadJobs(); return; }
            }
+       }
+
+       // My long queries: the panel above the composer.
+       const DATA_PAGE = 100;
+       const dataJobs = { list: [], open: null, timer: null };
+       const dataWhen = (s) => new Date(s * 1000).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+       async function dataLoadJobs() {
+           try { dataJobs.list = (await dataApi('GET', '/jobs')).jobs; } catch (e) { return; }
+           const jobs = dataJobs.list, running = jobs.filter(j => j.status === 'queued' || j.status === 'running').length;
+           dataEl('dataJobsBtn').textContent = 'My queries' + (jobs.length ? ` (${jobs.length}${running ? ', ' + running + ' running' : ''})` : '');
+           dataEl('dataJobsList').innerHTML = jobs.length ? jobs.map(j => `<li data-job="${escapeHtml(j.id)}" class="${j.id === dataJobs.open ? 'on' : ''}" tabindex="0" role="button">
+                   <span class="what">${escapeHtml(j.question || '(no question kept)')}</span>
+                   <span class="data-check ${j.status === 'done' ? 'pass' : j.status === 'failed' ? 'fail' : 'unsure'} text-small">${escapeHtml(j.status)}${j.status === 'done' ? ', ' + j.row_count + ' row(s)' : ''}</span>
+                   <span class="text-muted text-small">${escapeHtml(dataWhen(j.created))}</span></li>`).join('')
+               : '<li class="text-muted text-small" style="cursor:default">No long query in the last 24 hours. Most questions are answered at once and do not appear here.</li>';
+           clearTimeout(dataJobs.timer);
+           if (running && !dataEl('dataJobs').hidden) dataJobs.timer = setTimeout(dataLoadJobs, 3000);
+           const open = jobs.find(j => j.id === dataJobs.open);
+           if (open && open.status !== 'done') dataDrawJob(open, null, 0);
+       }
+       async function dataOpenJob(id, offset) {
+           dataJobs.open = id;
+           dataEl('dataJobsList').querySelectorAll('li[data-job]').forEach(li => li.classList.toggle('on', li.dataset.job === id));
+           try {
+               const j = dataJobs.list.find(x => x.id === id) || await dataApi('GET', '/jobs/' + id);
+               if (j.status !== 'done') { dataDrawJob(j, null, 0); return; }
+               dataDrawJob(j, await dataApi('GET', `/jobs/${id}/rows?offset=${offset}&limit=${DATA_PAGE}`), offset);
+           } catch (error) { dataEl('dataJobView').innerHTML = `<p class="data-refusal text-small">${escapeHtml(error.message)}</p>`; }
+       }
+       function dataDrawJob(j, page, offset) {
+           let html = `<div class="data-question"><p><strong>${escapeHtml(j.question || '')}</strong></p>`;
+           if (!page) {
+               html += `<p class="data-check ${j.status === 'failed' ? 'fail' : 'unsure'} text-small">${escapeHtml(j.status)}${j.error ? ': ' + escapeHtml(j.error) : ''}</p>`
+                   + (j.status === 'queued' || j.status === 'running' ? `<div class="data-row"><button type="button" class="btn btn-secondary btn-sm" data-job-cancel="${escapeHtml(j.id)}">Cancel</button></div>` : '');
+           } else {
+               const last = Math.min(offset + page.rows.length, j.row_count);
+               html += `<p class="text-muted text-small">Rows ${page.rows.length ? offset + 1 : 0} to ${last} of ${j.row_count}.</p>` + dataTable(page.columns, page.rows, page.masked)
+                   + `<div class="data-row"><button type="button" class="btn btn-secondary btn-sm" data-job-page="${escapeHtml(j.id)}" data-offset="${offset - DATA_PAGE}" ${offset <= 0 ? 'disabled' : ''}>Previous ${DATA_PAGE}</button>`
+                   + `<button type="button" class="btn btn-secondary btn-sm" data-job-page="${escapeHtml(j.id)}" data-offset="${offset + DATA_PAGE}" ${last >= j.row_count ? 'disabled' : ''}>Next ${DATA_PAGE}</button></div>`
+                   + dataDetails(page);
+           }
+           dataEl('dataJobView').innerHTML = html + '</div>';
+       }
+       function dataShowJobs(show) {
+           dataEl('dataJobs').hidden = !show;
+           dataEl('dataJobsBtn').setAttribute('aria-expanded', String(show));
+           if (show) dataLoadJobs();
        }
 
        // The agent's one clarifying question: its options as buttons, or a typed answer.
@@ -3932,6 +4009,19 @@
            dataEl('dataInput').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); dataAsk(); } });
            const clear = () => { dataAgent.session = null; dataEl('dataMessages').querySelectorAll('.message:not(:first-child)').forEach(m => m.remove()); };
            dataEl('dataFresh').addEventListener('click', clear);
+           dataEl('dataJobsBtn').addEventListener('click', () => dataShowJobs(dataEl('dataJobs').hidden));
+           dataEl('dataJobsClose').addEventListener('click', () => dataShowJobs(false));
+           dataEl('dataJobsRefresh').addEventListener('click', dataLoadJobs);
+           dataEl('dataJobsList').addEventListener('click', (event) => { const li = event.target.closest('li[data-job]'); if (li) dataOpenJob(li.dataset.job, 0); });
+           dataEl('dataJobsList').addEventListener('keydown', (event) => {
+               const li = event.target.closest('li[data-job]');
+               if (li && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); dataOpenJob(li.dataset.job, 0); }
+           });
+           dataEl('dataJobView').addEventListener('click', async (event) => {
+               const t = event.target.closest('button'); if (!t) return;
+               if (t.dataset.jobPage) dataOpenJob(t.dataset.jobPage, Math.max(0, Number(t.dataset.offset)));
+               else if (t.dataset.jobCancel) { try { await dataApi('DELETE', '/jobs/' + t.dataset.jobCancel); } catch (e) {} await dataLoadJobs(); dataOpenJob(t.dataset.jobCancel, 0); }
+           });
            dataEl('dataSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); dataStart(); });
            // Feedback and cancel, for every answer in the list.
            dataEl('dataMessages').addEventListener('click', async (event) => {
@@ -3947,7 +4037,8 @@
                        await dataApi('POST', '/feedback', { run_id: t.dataset.sendWrong, note: row.querySelector('input').value });
                        row.querySelector('input').remove(); t.remove();
                        row.querySelector('[data-feedback]').textContent = 'Thank you. The analysts will look at it.';
-                   } else if (t.dataset.cancel) { await dataApi('DELETE', '/jobs/' + t.dataset.cancel); t.remove(); }
+                   } else if (t.dataset.cancel) { await dataApi('DELETE', '/jobs/' + t.dataset.cancel); t.remove(); dataLoadJobs(); }
+                   else if (t.dataset.openJob) { dataShowJobs(true); await dataLoadJobs(); dataOpenJob(t.dataset.openJob, 0); }
                } catch (error) { const note = t.parentElement.querySelector('[data-feedback]'); if (note) note.textContent = error.message; }
            });
        }
@@ -4204,13 +4295,15 @@
        function loadXterm() {
            if (window.Terminal) return Promise.resolve();
            xtermLoading = xtermLoading || new Promise((ok, fail) => {
-               document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: XTERM + '.min.css' }));
+               document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: XTERM + '.min.css',
+                   integrity: 'sha384-PeNPV+nPJpP/217k5ixNFwzAOwAqvSXPFyA7ouS19oSSVCmMWtBoKpO43UrUmA0k', crossOrigin: 'anonymous' }));
                // With an AMD loader on the page, xterm registers as a module and sets no global: hide the
                // loader while this one script runs.
                const amd = window.define;
                window.define = undefined;
                const done = (then) => () => { window.define = amd; then(); };
                document.head.appendChild(Object.assign(document.createElement('script'), { src: XTERM + '.js',
+                   integrity: 'sha384-M169f14mRZOXm3hD/v2Ti0ThIT/RnAQagXA9nlE15yHAtrW19gdePJh/HaTzUOe/', crossOrigin: 'anonymous',
                    onload: done(() => window.Terminal ? ok() : fail(new Error('no terminal'))),
                    onerror: done(() => { xtermLoading = null; fail(new Error('blocked')); }) }));
            });

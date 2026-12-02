@@ -3,10 +3,26 @@
 # certificate for nothing, and Let's Encrypt rate-limits per hostname).
 # Then run Actions -> "One-time OCI VM setup" (this repo) to validate and reload Caddy.
 # Revert = delete this block and reload.
+#
+# 2026-12-02, the owner: the cookbook's "Build with data" tab is the SQL agent's product screen, so
+# this address also reaches the SQL app under /sql/. To add that to a block that is live already,
+# replace the block in vam-portal's Caddyfile with this one and run Actions -> "SQL agent: Caddy site",
+# which validates the file in a throwaway container, reloads Caddy and checks both addresses.
+# Revert = put back the single reverse_proxy line and run it again; the SQL app's own address works
+# throughout.
 
 cookbook.161-33-9-182.sslip.io {
-	# Everything, including the app's own UI and /ws (Caddy proxies WebSockets as-is).
-	reverse_proxy cookbook-api:7600
+	# The SQL agent: sign-in, questions, jobs and the meanings page. Its answers are a live event
+	# stream, so each event is passed on at once.
+	handle /sql/* {
+		reverse_proxy cookbook-sql-app:7810 {
+			flush_interval -1
+		}
+	}
+	# Everything else, including the app's own UI and /ws (Caddy proxies WebSockets as-is).
+	handle {
+		reverse_proxy cookbook-api:7600
+	}
 	log {
 		output stdout
 		format console

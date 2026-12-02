@@ -53,6 +53,15 @@ jobs:
                 [ "$me" = 401 ] || { echo "a call with no session was not refused"; exit 1; }
                 curl -fsS -m 10 -o /dev/null -w "liq still answers: %{http_code}\n" https://liq.161-33-9-182.sslip.io/api/v1/health
                 curl -fsS -m 10 -o /dev/null -w "cookbook still answers: %{http_code}\n" https://cookbook.161-33-9-182.sslip.io/health
+                # The cookbook's address reaches the SQL app too, once its block has the /sql/ rule.
+                if grep -q "handle /sql/" Caddyfile; then  # the SQL site's own block names the app too, so look for the rule
+                  on_cookbook=$(curl -s -m 10 -o /dev/null -w "%{http_code}" https://cookbook.161-33-9-182.sslip.io/sql/me)
+                  echo "the cookbook's address, a call with no session: $on_cookbook"
+                  [ "$on_cookbook" = 401 ] || { echo "the cookbook's address does not reach the SQL app"; exit 1; }
+                  curl -fsS -m 10 -o /dev/null -w "the cookbook's page still answers: %{http_code}\n" https://cookbook.161-33-9-182.sslip.io/
+                else
+                  echo "the cookbook's block has no /sql/ rule yet: only the SQL app's own address was checked"
+                fi
                 exit 0
               fi
               sleep 4
