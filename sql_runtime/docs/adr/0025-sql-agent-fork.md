@@ -128,5 +128,11 @@ Build & run must keep working as it does today.
    widest view is 16,600 characters.
 4. A PICK that names no view, an unknown view or a view with no metric sends the question to the
    writer, like every other doubt on this path.
-5. Not measured with a model when this was written: whether PICK says yes and no as well as the
-   one call did.
+5. Measured the same day with the model, locally, each question once: 12 of 12 answers right on two
+   stores (three metrics on two views, twelve on eleven). PICK named the right view among eleven,
+   and said no on the questions that no metric fits. PICK is 1,700 tokens with two views and 3,900
+   with eleven; read from the cache it costs 0.05 cents. Once PICK said yes and PLAN said no, and
+   the writer answered.
+6. The same run showed where the cost of a first question is: the judge's second call holds the
+   cards of all 329 views, 63,000 tokens, and storing them costs 16 cents. The metric prompt with
+   eleven views was about 10 cents of the 36-cent question, not all of it.
