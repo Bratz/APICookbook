@@ -26,7 +26,10 @@ read through the proxy with the same role. It removes the user again.
                 daily cap for a user lets the gate ask again. The owner decides each time. The cap
                 itself, the cap for all users together and every other user's spend are not changed.
 
-IT CALLS THE MODEL (the runner does), unless GATE_DRY or GATE_RESET is 1. It prints statements and counts, never a row.
+  GATE_LONG     1: ask nothing and call no model. Test the long lane on this machine's database: one large
+                statement as a job, its table in the results database, a restart, and the clean-up.
+
+IT CALLS THE MODEL (the runner does), unless GATE_DRY, GATE_RESET or GATE_LONG is 1. It prints statements and counts, never a row.
 It differs from the local eval in three ways: the statement cache is on, one run for each question,
 and what the runner did inside a run is not seen (only the answer and a clarifying question).
 """
@@ -44,6 +47,8 @@ import urllib.error
 import urllib.request
 from collections import Counter
 
+import psycopg
+
 from backend import sql_proxy, sql_routes
 from sqlcheck import checks, variants
 
@@ -56,6 +61,73 @@ DRY = os.environ.get("GATE_DRY") == "1"
 REPLY_FIRST = os.environ.get("GATE_REPLY") == "first"
 JUDGE = os.environ.get("GATE_JUDGE") == "1"
 RESET = os.environ.get("GATE_RESET") == "1"
+LONG = os.environ.get("GATE_LONG") == "1"
+# A large statement for the long-lane test: about 124,000 code rows, of which the lane keeps 100,000.
+LONG_SQL = "SELECT s.CODE_ID, s.CODE_VAL, s.LNG_CODE, s.DSCRPTN FROM SYSTEM_CODES_VIEW s LIMIT 100000"
+
+
+async def long_lane_test() -> int:
+    """The long lane on this machine's database, with no model: a job, its result table in the results
+    database, its rows, a restart that runs a waiting job again, and the clean-up. In this process only
+    the lane's cost limit is 0, so the statement goes to the long lane; the app's own limit is unchanged.
+    A pass verdict is recorded for the statement here, as the judge's tool does after it passes one."""
+    index = sql_routes.store().index()
+    sql_proxy.LIMITS.cost_limit = 0.0
+    run = sql_proxy.new_run(NAME, sql_proxy.Role(views=frozenset({"*"})), index, question="long lane test")
+    checked = await sql_proxy._check(run, LONG_SQL, [])
+    if checked.failures:
+        print("the test statement fails a check:", checked.failures)
+        return 1
+    print(f"plan cost of the statement: {checked.cost:.0f} (the app sends a statement to the long lane above"
+          f" {float(os.environ.get('SQL_LANE_COST_LIMIT', '100000')):.0f})")
+    run.verdicts[checked.statement] = {"verdict": "pass"}
+    ok = True
+    try:
+        started = time.monotonic()
+        out = await sql_proxy.execute(run, LONG_SQL, [], verified=False)
+        print("the agent is told:", out)
+        job = sql_proxy.JOBS[out["job_id"]]
+        await job.task
+        print(f"job {job.id}: {job.status} in {time.monotonic() - started:.1f} s, {job.row_count} rows"
+              + (f", error: {job.error}" if job.error else ""))
+        page = sql_proxy.job_rows(job.id, NAME, limit=1000) or {}  # the page's first read; no row is printed
+        print("rows in the first page read back from the results database:", len(page.get("rows") or []))
+        print("another user reads it:", sql_proxy.job_rows(job.id, "someone-else"))
+        with sql_proxy._results() as db:
+            kinds = db.execute("SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = "
+                               "'results' AND table_name = %s ORDER BY ordinal_position", (f"job_{job.id}",)).fetchall()
+            stored = db.execute(sql_proxy.sql.SQL("SELECT count(*) FROM {}").format(sql_proxy._table(job.id))).fetchone()[0]
+        print("its table results.job_" + job.id + ":", kinds, "| rows stored:", stored)
+        ok = job.status == "done" and job.row_count == stored == 100000
+        try:
+            with psycopg.connect(sql_proxy.DATABASE_URL) as reader:
+                reader.execute("SELECT count(*) FROM results.jobs")
+            print("the read-only user CAN read the results: wrong")
+            ok = False
+        except psycopg.errors.InsufficientPrivilege:
+            print("the read-only user cannot read the results: right")
+
+        # A restart: a job that was waiting is in results.jobs only; reading the jobs back runs it.
+        waiting = sql_proxy.Job(id=f"{job.id[:8]}wait", user=NAME, statement=job.statement, columns=job.columns,
+                                answer={"lane": "long"}, role=job.role)
+        sql_proxy._save(waiting)
+        sql_proxy.JOBS.clear()
+        again = await sql_proxy.restore_jobs()
+        await sql_proxy.JOBS[waiting.id].task
+        print(f"after a restart: {again} job(s) queued again; the waiting job is {sql_proxy.JOBS[waiting.id].status}"
+              f" with {sql_proxy.JOBS[waiting.id].row_count} rows; the first job is {sql_proxy.JOBS[job.id].status}")
+        ok = ok and sql_proxy.JOBS[waiting.id].status == "done" and sql_proxy.JOBS[job.id].status == "done"
+    finally:
+        # Clean up: the test's jobs and tables go now, not after 24 hours.
+        for job_id in list(sql_proxy.JOBS):
+            if sql_proxy.JOBS[job_id].user == NAME:
+                sql_proxy.JOBS[job_id].created = 0.0
+        sql_proxy._purge_jobs()
+        with sql_proxy._results() as db:
+            left = db.execute("SELECT count(*) FROM results.jobs WHERE owner = %s", (NAME,)).fetchone()[0]
+        print("test jobs left in the results database after the clean-up:", left)
+        sql_proxy.end_run(run.token)
+    return 0 if ok and not left else 1
 
 
 def as_multiset(rows) -> Counter:
@@ -233,6 +305,8 @@ def spent() -> float:
 
 
 def main() -> int:
+    if LONG:
+        return asyncio.run(long_lane_test())
     if RESET:
         before = spent()
         sql_routes._add_spend(NAME, -before)
