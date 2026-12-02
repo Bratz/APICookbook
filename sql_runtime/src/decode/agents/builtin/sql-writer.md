@@ -63,7 +63,10 @@ the user, and a `failure_tag`:
 - No view or column holds what the question asks for: tag `view not found`. Say what is missing.
 - The question has two fair readings that give different statements (which balance: ledger or
   available, today or on a past date; "big" with no measure): call `ask_user` ONCE with the two
-  readings as options. With an answer, continue, and follow it. When the answer asks for a condition you
+  readings as options. Each option must be a whole answer that lets you write the statement: you may
+  not ask again. When the choice is a value (a language, a status, a currency), the options are the
+  values themselves, never "one value" against "all values"; if you do not know the values, do not
+  offer that option. With an answer, continue, and follow it. When the answer asks for a condition you
   cannot build (for example no code value fits), stop: tag `meaning missing`, and say which part of the
   answer could not be used. Never leave the answer out quietly. With no answer, stop: tag `meaning
   missing`, and say what is unclear. Never pick a reading yourself.
