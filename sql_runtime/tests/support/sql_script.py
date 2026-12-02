@@ -48,7 +48,8 @@ class Script:
             "metric": [],
         }
         self.instructions: list[str] = []
-        self.metric_plan: dict[str, Any] = {"use": False}  # what the metric agent answers
+        self.metric_plan: dict[str, Any] = {"use": False}  # what the metric agent answers to PLAN
+        self.metric_pick: dict[str, Any] | None = None  # what it answers to PICK; None: the first listed view, if the plan says use
         self.families: list[str] | None = (
             None  # what the intent agent answers; None = every family listed
         )
@@ -105,6 +106,11 @@ class Script:
             self.prompts["metric"].append(prompt)
             if isinstance(self.metric_plan, Exception):
                 raise self.metric_plan
+            if "Task PICK" in prompt:  # the first call: the view of the first listed metric, unless a test says otherwise
+                listed = [line[3:].split(":", 1)[0] for line in prompt.splitlines() if line.startswith("## ")]
+                pick = self.metric_pick or {"use": bool(self.metric_plan.get("use")), "view": listed[0]}
+                yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps(pick))}
+                return
             yield {
                 0: DeltaToolCall(
                     name=info.output_tools[0].name, json_args=json.dumps(self.metric_plan)

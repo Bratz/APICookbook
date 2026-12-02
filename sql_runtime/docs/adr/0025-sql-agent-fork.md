@@ -113,3 +113,20 @@ Build & run must keep working as it does today.
    from the code list only when exactly one description, or one code value, equals those words.
    With no such single value the writer answers.
 5. `SQL_METRIC_ANSWERS=false` turns the path off. With no published metric it makes no model call.
+
+## Amendment, 2026-12-02 (the metric agent in two calls; prompt version 10)
+
+1. The metric agent's one prompt held every view that has a metric, with all its columns. Every
+   question paid for it. With metrics on eleven views it was 77,000 characters against 17,000 with
+   two, and the first question after that publish cost 36 cents. The nine new metrics were taken
+   off again the same evening.
+2. The agent now answers two tasks. PICK sees every view that has metrics with its metrics and no
+   column, and names one view or says no. PLAN sees that one view with its columns and answers as
+   before. Code builds the statement, as before.
+3. A question that no metric fits costs the PICK call only: 1,400 characters on the store in use,
+   6,600 with metrics on eleven views. A metric question costs both calls; the PLAN prompt of the
+   widest view is 16,600 characters.
+4. A PICK that names no view, an unknown view or a view with no metric sends the question to the
+   writer, like every other doubt on this path.
+5. Not measured with a model when this was written: whether PICK says yes and no as well as the
+   one call did.

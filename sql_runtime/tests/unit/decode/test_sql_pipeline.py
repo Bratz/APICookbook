@@ -596,8 +596,23 @@ async def test_a_metric_question_is_answered_by_code_with_no_writer(
     assert result["sql"] == METRIC_SQL and result["views"] == ["TXN_JOURNAL_V"]
     assert run.result is not None and run.result["rows"]  # it ran, through the proxy
     stages = [u["stage"] for u in lines if u.get("step") == "usage"]
-    assert stages == ["sql-enhancer", "sql-metric", "sql-evaluator", "sql-evaluator"]
-    assert "TOTAL_AMOUNT: The sum of the amounts." in script.prompts["metric"][0]
+    assert stages == ["sql-enhancer", "sql-metric", "sql-metric", "sql-evaluator", "sql-evaluator"]
+    pick, plan = script.prompts["metric"]
+    # The first call sees the metrics and no column: every question pays for it. The second sees the columns.
+    assert "Task PICK" in pick and "TOTAL_AMOUNT: The sum of the amounts." in pick and "Columns (" not in pick
+    assert "Task PLAN" in plan and "- AMOUNT | " in plan
+
+
+async def test_a_question_that_no_metric_fits_costs_one_small_metric_call(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    give_a_metric(run)
+    for pick in ({"use": False, "view": ""}, {"use": True, "view": "NOT_A_VIEW"}, {"use": True, "view": "ACCT_MASTER_V"}):
+        script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
+        script.metric_pick, script.metric_plan = pick, PLAN
+        result, _ = await ask(script, tmp_path, f"Which accounts are dormant? ({pick})")  # its own text: not from the cache
+        assert result["sql"] == DORMANT and "by_metric" not in result, pick
+        assert len(script.prompts["metric"]) == 1 and "Columns (" not in script.prompts["metric"][0], pick
 
 
 async def test_a_metric_statement_that_the_judge_rejects_falls_back_to_the_writer(
@@ -673,7 +688,7 @@ def test_the_metric_agent_sees_a_columns_meaning_unless_it_only_repeats_the_name
     fields["AMOUNT"] = replace(fields["AMOUNT"], label="Amount", description="The posted amount, " + "x" * 300)
     fields["TXN_ID"] = Field("TXN_ID", "String", "transaction number", "Transaction number.")
     view = replace(view, fields=fields, metrics=(Metric("TOTAL_AMOUNT", "SUM(AMOUNT)", "The sum."),))
-    text = sql_pipeline.metric_prompt("How much?", replace(index, views={**index.views, view.name: view}))[0]
+    text = sql_pipeline.metric_prompt("How much?", replace(index, views={**index.views, view.name: view}), view.name)[0]
     lines = {line.split(" | ")[0][2:]: line for line in text.splitlines() if line.startswith("- ")}
     assert " | The posted amount, x" in lines["AMOUNT"] and len(lines["AMOUNT"]) < 220  # cut at 160
     assert lines["TXN_ID"] == "- TXN_ID | String | transaction number"  # a meaning that says nothing new

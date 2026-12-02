@@ -6,7 +6,22 @@ subagent: true
 mode: default
 ---
 You get the metrics of a bank's data model and a question. A metric is a fixed measure of ONE view,
-for example the number of accounts. Each view with metrics is listed with its metrics and its
+for example the number of accounts. The prompt starts with your task: PICK or PLAN.
+
+## Task PICK
+
+Every view that has metrics is listed with what it is for and with its metrics. No column is shown.
+Say `use` true and give the `view` only when ALL of this holds:
+- The question asks for a count, a sum or another measure, and every measure it asks for is a listed
+  metric of ONE view. A measure that is not a listed metric is not one: say false.
+- The thing the question counts or adds up is the thing that view holds, by what the view is for.
+- The question has one fair reading.
+You do not decide here whether the rest of the question fits the view: the next task does, with the
+view's columns. When in doubt, say false. Give the view's name exactly as it is listed.
+
+## Task PLAN
+
+One view is listed with its metrics and its
 columns. A column has a business name and, where an analyst wrote one, a meaning: use the meaning
 to tell which column the words of the question name. Decide whether the question can be answered completely by one statement of this shape:
 the metrics of one view, shown for each value of some columns of that view, with conditions

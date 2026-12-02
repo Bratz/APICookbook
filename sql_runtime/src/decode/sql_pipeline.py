@@ -56,7 +56,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "9"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "10"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -101,8 +101,15 @@ class MetricFilter(BaseModel):
     value: str = Field(description="The value as the question writes it; a date as YYYY-MM-DD.")
 
 
+class MetricPick(BaseModel):
+    """The metric agent's first answer: the one view whose metrics the question asks for, if any."""
+
+    use: bool = Field(description="True only when the rules allow it. When in doubt: false.")
+    view: str = Field("", description="The view of those metrics, exactly as listed.")
+
+
 class MetricPlan(BaseModel):
-    """The metric agent's answer: whether listed metrics answer the whole question, and how."""
+    """The metric agent's second answer: whether the view's metrics answer the whole question, and how."""
 
     use: bool = Field(description="True only when the rules allow it. When in doubt: false.")
     metrics: list[str] = Field(default_factory=list, description="Metric names, in the order asked.")
@@ -167,24 +174,33 @@ def _meaning(label: str, description: str) -> str:
     return f" | {text[:160]}"
 
 
-def metric_prompt(question: str, index: Index) -> list[Any]:
-    """The metric agent's prompt: every view that has metrics, with its metrics and its columns, then
-    the question. The first part is the same for every question of a role, so it ends at a cache point."""
-    blocks = []
-    for view in sorted(index.views.values(), key=lambda v: v.name):
-        if not view.metrics:
-            continue
-        lines = [f"## {view.name}: {view.use_when}", "Metrics:"]
-        lines += [f"- {m.name}: {m.description}" for m in view.metrics]
-        lines.append("Columns (name | type | business name | meaning):")
-        lines += [
-            f"- {f.name} | {f.datatype} | {f.label}"
-            + _meaning(f.label, f.description)
-            + (" | code column" if index.code_pair(view.name, f.name) else "")
-            for f in view.fields.values()
-        ]
-        blocks.append("\n".join(lines))
-    return ["Views with metrics:\n\n" + "\n\n".join(blocks), CachePoint(), f"Question:\n{question}"]
+def metric_pick_prompt(question: str, index: Index) -> list[Any]:
+    """The metric agent's FIRST prompt: every view that has metrics, with its metrics and NO column.
+    Every question pays for this prompt, so it must stay small however many views have metrics
+    (with the columns of eleven views it was 77,000 characters; measured on 2026-12-01)."""
+    blocks = [
+        "\n".join([f"## {view.name}: {view.use_when}"] + [f"- {m.name}: {m.description}" for m in view.metrics])
+        for view in sorted(index.views.values(), key=lambda v: v.name)
+        if view.metrics
+    ]
+    return ["Task PICK.\n\nViews with metrics:\n\n" + "\n\n".join(blocks), CachePoint(), f"Question:\n{question}"]
+
+
+def metric_prompt(question: str, index: Index, view_name: str) -> list[Any]:
+    """The metric agent's SECOND prompt: the one view it picked, with its metrics and its columns,
+    then the question. The first part is the same for every question on that view, so it ends at
+    a cache point."""
+    view = index.views[view_name]
+    lines = [f"## {view.name}: {view.use_when}", "Metrics:"]
+    lines += [f"- {m.name}: {m.description}" for m in view.metrics]
+    lines.append("Columns (name | type | business name | meaning):")
+    lines += [
+        f"- {f.name} | {f.datatype} | {f.label}"
+        + _meaning(f.label, f.description)
+        + (" | code column" if index.code_pair(view.name, f.name) else "")
+        for f in view.fields.values()
+    ]
+    return ["Task PLAN.\n\nThe view:\n\n" + "\n".join(lines), CachePoint(), f"Question:\n{question}"]
 
 
 def describe_prompt(sql: str, semantics: str, code_meanings: str) -> str:
@@ -352,8 +368,8 @@ class Pipeline:
         return str(exact[0]["value"]) if len(exact) == 1 else None
 
     async def from_metric(self, question: str) -> WriterOutput | None:
-        """The metric path: one model call says whether published metrics answer the whole question,
-        and code builds the statement. ``None`` means that the writer must answer: there is no
+        """The metric path: a small model call picks the view whose metrics the question asks for, a
+        second one says with which columns and filters, and code builds the statement. ``None`` means that the writer must answer: there is no
         metric, the agent said no or failed, or what it chose cannot be built or fails a check.
         A statement from here goes through the database checks and the judge like any other."""
         index = self.index
@@ -361,8 +377,15 @@ class Pipeline:
         if not settings.sql_metric_answers or not any(v.metrics for v in index.views.values()):
             return None
         try:
+            pick: MetricPick = await self._child(
+                "sql-metric", metric_pick_prompt(question, index), output_type=MetricPick
+            )
+            view = index.views.get(pick.view.strip().upper()) if pick.use else None
+            if view is None or not view.metrics:
+                self.log("metric_plan", used=False, why="the agent picked no view with a metric")
+                return None
             plan: MetricPlan = await self._child(
-                "sql-metric", metric_prompt(question, index), output_type=MetricPlan
+                "sql-metric", metric_prompt(question, index, view.name), output_type=MetricPlan
             )
         except Exception:  # a failed side step must not cost the user the answer
             logger.warning("the metric agent failed; the writer answers", exc_info=True)
