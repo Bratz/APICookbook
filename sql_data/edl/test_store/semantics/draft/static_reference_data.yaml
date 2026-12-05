@@ -506,8 +506,9 @@ datasets:
   - name: LNG_CODE
     expression:
       sql: LNG_CODE
-    label: long code
-    description: long code
+    label: language
+    description: The language of DSCRPTN. 1 is English. Every code value has one row for each language,
+      so a list or a join on this view keeps LNG_CODE = 1 unless the question asks for another language.
     datatype: Integer
     ai_context:
       synonyms:
@@ -516,7 +517,7 @@ datasets:
     expression:
       sql: DSCRPTN
     label: description
-    description: description
+    description: What the code value means, in the language of LNG_CODE.
     datatype: String
     ai_context:
       synonyms:

@@ -96,7 +96,8 @@ datasets:
     expression:
       sql: PARENT_LIMIT_REF
     label: Parent Limit Reference
-    description: Parent Limit Reference
+    description: The limit this limit is carved out of. Equal to LIMIT_REF for a top-level limit. A sub-limit's
+      amount and use are inside its parent's, so a total over limits adds only the top-level ones.
     datatype: Integer
   - name: LIMIT_TYPE_VAL
     expression:
@@ -185,8 +186,10 @@ datasets:
   - name: NO_LIMIT_CHECK
     expression:
       sql: NO_LIMIT_CHECK
-    label: No limit Check
-    description: Selection indicates that the limit amount can be the maximum amount possible.
+    label: no limit check
+    description: '''1'' when the limit is not checked: its amount is then a placeholder for no maximum
+      (999,999,999,999), not a sanctioned amount, so the limit is left out of totals and rankings of limit
+      amounts. ''2'' when the limit is checked against its amount.'
     datatype: String
   - name: REVOLVING
     expression:
@@ -546,7 +549,14 @@ datasets:
     this view has no column that says which. So never add them up over limits that can be in different
     currencies, and never present such a total as one figure. For a total of limit amounts use LIMIT_AMOUNT_IN_BASE_CURRENCY,
     which is in the bank''s base currency for every row. For the other amounts, show them limit by limit,
-    or say that a total cannot be given because the currency of each limit is not in the data.'
+    or say that a total cannot be given because the currency of each limit is not in the data. Nesting:
+    a limit whose PARENT_LIMIT_REF equals its own LIMIT_REF is a top-level limit. Any other limit is a
+    sub-limit carved out of the limit above it, and its use is counted in that limit''s utilised amount
+    too. So when limits are added up, add only the top-level limits (PARENT_LIMIT_REF = LIMIT_REF), or
+    a sub-limit counts twice. No limit check: a limit with NO_LIMIT_CHECK = ''1'' is not checked, and
+    its amount is a placeholder for "no maximum" (999,999,999,999), not a sanctioned amount. Leave these
+    limits out of every total, ranking and average of limit amounts (NO_LIMIT_CHECK IS DISTINCT FROM ''1''),
+    and say in the answer how many were left out.'
   ai_context:
     synonyms:
     - credit limit

@@ -93,9 +93,15 @@ $("loginForm").addEventListener("submit", async (e) => {
 $("out").addEventListener("click", async () => { await api("POST", "/logout", {}); session = null; $("log").innerHTML = ""; start(); });
 $("fresh").addEventListener("click", () => { session = null; $("log").innerHTML = ""; });
 
+// A database decimal comes as text with up to 18 zeros: 5000104370995.000000000000000000 -> 5,000,104,370,995.
+// Only text with a decimal point is changed, so ids such as 100202 stay as they are.
+function amount(v) {
+  const m = /^(-?)(\d+)\.(\d*?)0*$/.exec(String(v));
+  return m ? m[1] + m[2].replace(/\B(?=(\d{3})+$)/g, ",") + (m[3] ? "." + m[3] : "") : String(v);
+}
 function table(columns, rows, masked) {
   if (!rows.length) return "<p class='soft'>No rows.</p>";
-  return `<div class="scroll"><table><thead><tr>${columns.map((c) => `<th>${esc(c)}${masked.includes(c) ? " (masked)" : ""}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v) => `<td>${v === null ? "<span class='soft'>null</span>" : esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr>${columns.map((c) => `<th>${esc(c)}${masked.includes(c) ? " (masked)" : ""}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v) => `<td>${v === null ? "<span class='soft'>null</span>" : esc(amount(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function details(a) {
   const stamp = a.stamp ? Object.entries(a.stamp).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ") : "";

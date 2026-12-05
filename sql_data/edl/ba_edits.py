@@ -17,6 +17,10 @@ cannot be grouped by currency: the note says so, and points to the base-currency
 and what LNG_CODE is. Checked on the demo bank rows: all 34 sub-limits are no larger than their parent,
 and each parent's utilised amount holds its sub-limit's use; LNG_CODE 1 has "English" where 2 has
 "Anglais" and 4 "Inglés".
+
+2026-12-05, from a banking leader's question ("top 10 customers by total sanctioned limit"): the top five
+customers were ranked on placeholder amounts. In the demo bank rows NO_LIMIT_CHECK is '1' on 11 limits, all
+top-level and all 999,999,999,999 in the base currency; it is '2' on 166 and empty on 4.
 """
 import sys
 from pathlib import Path
@@ -39,7 +43,10 @@ LIMIT_NOTE = (
     "cannot be given because the currency of each limit is not in the data. "
     "Nesting: a limit whose PARENT_LIMIT_REF equals its own LIMIT_REF is a top-level limit. Any other limit is a "
     "sub-limit carved out of the limit above it, and its use is counted in that limit's utilised amount too. So when "
-    "limits are added up, add only the top-level limits (PARENT_LIMIT_REF = LIMIT_REF), or a sub-limit counts twice."
+    "limits are added up, add only the top-level limits (PARENT_LIMIT_REF = LIMIT_REF), or a sub-limit counts twice. "
+    "No limit check: a limit with NO_LIMIT_CHECK = '1' is not checked, and its amount is a placeholder for "
+    "\"no maximum\" (999,999,999,999), not a sanctioned amount. Leave these limits out of every total, ranking and "
+    "average of limit amounts (NO_LIMIT_CHECK IS DISTINCT FROM '1'), and say in the answer how many were left out."
 )
 EDITS: list[tuple[str, dict]] = [
     ("LIMIT_DETAILS_VIEW", {
@@ -62,6 +69,10 @@ EDITS: list[tuple[str, dict]] = [
             "UTILIZED_AMOUNT_IN_BASE_CURRENCY": {"description": (
                 "The utilised amount converted to the bank's base currency. Empty in this data, so the available "
                 "amount in the base currency cannot be computed.")},
+            "NO_LIMIT_CHECK": {"label": "no limit check", "description": (
+                "'1' when the limit is not checked: its amount is then a placeholder for no maximum "
+                "(999,999,999,999), not a sanctioned amount, so the limit is left out of totals and rankings of "
+                "limit amounts. '2' when the limit is checked against its amount.")},
             "PARENT_LIMIT_REF": {"description": (
                 "The limit this limit is carved out of. Equal to LIMIT_REF for a top-level limit. A sub-limit's amount "
                 "and use are inside its parent's, so a total over limits adds only the top-level ones.")},

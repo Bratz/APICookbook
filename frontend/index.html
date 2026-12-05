@@ -3814,11 +3814,18 @@
            }
        }
 
+       // A database decimal comes as text with up to 18 zeros: 5000104370995.000000000000000000 -> 5,000,104,370,995.
+       // Only text with a decimal point is changed, so ids such as 100202 stay as they are.
+       function dataAmount(v) {
+           const m = /^(-?)(\d+)\.(\d*?)0*$/.exec(String(v));
+           return m ? m[1] + m[2].replace(/\B(?=(\d{3})+$)/g, ',') + (m[3] ? '.' + m[3] : '') : String(v);
+       }
+
        function dataTable(columns, rows, masked) {
            if (!rows.length) return '<p class="text-muted text-small">No rows.</p>';
            return `<div class="ref-table data-rows"><table class="param-table"><thead><tr>${columns.map(c =>
                `<th>${escapeHtml(c)}${masked.includes(c) ? ' (masked)' : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r =>
-               `<tr>${r.map(v => `<td>${v === null ? '<span class="text-muted">null</span>' : escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+               `<tr>${r.map(v => `<td>${v === null ? '<span class="text-muted">null</span>' : escapeHtml(dataAmount(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
        }
 
        function dataDetails(a) {
