@@ -71,6 +71,7 @@ class BuildRun:
     operator: bool = False  # started with RUNNER_TOKEN (evals, smoke): kept out of the visitors' caps
     task: str = ""  # what the visitor typed: a follow-up's note quotes it
     preview: Optional[dict[str, str]] = None  # the open preview of this run: {"id", "token"}
+    previews: int = 0  # previews started: each opens a fresh bank budget, so a visitor's run has a few
 
 
 # runner run id -> run. ponytail: in memory, so a cookbook-api restart forgets runs in flight (their
@@ -223,10 +224,22 @@ async def start(body: StartRequest, request: Request, authorization: str = Heade
         if not _public():
             raise HTTPException(status_code=401, detail="Build & run is not open on this server.")
         build_proxy.require_token(token)
-        blocked = _guard().check(_client_ip(request))
+        client = _client_ip(request)
+        blocked = _guard().check(client)
         if blocked:
             message = _CAP_MESSAGES.get(blocked[0], blocked[1]).format(n=_guard().per_hour)
             return JSONResponse(status_code=429, content={"error": blocked[0], "message": message})
+    started = False
+    try:
+        response = await _start(body, operator, token)
+        started = response.status_code == 202
+        return response
+    finally:
+        if not operator and not started:
+            _guard().give_back(client)  # busy, refused or failed: a run that never started uses no quota
+
+
+async def _start(body: StartRequest, operator: bool, token: str) -> JSONResponse:
     proxy = build_proxy.new_run()
     proxy.bank_token = token
     proxy.visitor = not operator  # an eval or smoke run has nobody to answer the agent's questions
@@ -237,8 +250,12 @@ async def start(body: StartRequest, request: Request, authorization: str = Heade
         except HTTPException:
             build_proxy.end_run(proxy.token)
             raise
-    response = await _call_runner("POST", "/runs", {"task": task, "files": files,
-                                                    "proxy_url": build_proxy.public_base(proxy.token)})
+    try:
+        response = await _call_runner("POST", "/runs", {"task": task, "files": files,
+                                                        "proxy_url": build_proxy.public_base(proxy.token)})
+    except HTTPException:
+        build_proxy.end_run(proxy.token)
+        raise
     if response.status_code != 202:
         build_proxy.end_run(proxy.token)
         busy = response.status_code == 429
@@ -248,7 +265,7 @@ async def start(body: StartRequest, request: Request, authorization: str = Heade
     run_id = response.json()["id"]
     _RUNS[run_id] = BuildRun(token=proxy.token, key=secrets.token_urlsafe(24), operator=operator, task=body.task)
     asyncio.create_task(_settle_when_done(run_id))
-    return {"id": run_id, "key": _RUNS[run_id].key}
+    return JSONResponse(status_code=202, content={"id": run_id, "key": _RUNS[run_id].key})
 
 
 @router.get("/runs/{run_id}")
@@ -354,6 +371,7 @@ PREVIEW_QUICK_S = 10.0  # an answer within this goes back as plain JSON
 PREVIEW_PING_S = 15.0  # a slower one: a space this often, so no hop between here and the browser gives up
 PREVIEW_TERM_TIMEOUT_S = 35.0  # above the runner's 25 s wait for terminal output
 PREVIEW_KINDS = ("page", "api", "script")
+PREVIEWS_PER_RUN = 3  # for a visitor's run; evals and smoke runs are not limited
 
 
 class PreviewCall(BaseModel):
@@ -436,6 +454,9 @@ async def preview_start(run_id: str, authorization: str = Header(""), x_run_key:
     token = build_proxy.visitor_token(accesstoken)
     if not _is_operator(authorization):
         build_proxy.require_token(token)
+        if run.previews >= PREVIEWS_PER_RUN:
+            return JSONResponse(status_code=429, content={"error": "preview_limit", "message": (
+                f"This run has had its {PREVIEWS_PER_RUN} previews. Start a new run to preview again.")})
     await _stop_preview(run)  # one preview for a run
     proxy = build_proxy.new_run()
     proxy.bank_token, proxy.visitor = token, False  # a write from the preview waits for approval, as in a run
@@ -456,7 +477,7 @@ async def preview_start(run_id: str, authorization: str = Header(""), x_run_key:
         return JSONResponse(status_code=502, content={
             "error": "runner_refused", "message": "The sandbox could not start the preview."})
     made = response.json()
-    run.preview = {"id": made["id"], "token": proxy.token}
+    run.preview, run.previews = {"id": made["id"], "token": proxy.token}, run.previews + 1
     return {"expires_in": made["expires_in"], "kind": plan["kind"], "routes": plan["routes"]}
 
 
@@ -516,6 +537,9 @@ async def preview_stop(run_id: str, authorization: str = Header(""), x_run_key: 
 STREAM_POLL_S = 1.0
 STREAM_MAX_S = 20 * 60  # past the runner's own 15-minute limit
 STREAM_PING_S = 15.0
+STREAM_LOST_S = 60.0  # this long with no answer from the runner: the run is given up as lost
+LOST_MESSAGE = ("The sandbox host stopped answering, so this run was ended and can make no more bank calls. "
+                "Its files may be gone; please start the task again.")
 
 
 def _sse(event: str, data: Any) -> str:
@@ -526,10 +550,22 @@ async def stream_run(run_id: str, token: str) -> AsyncIterator[str]:
     """One run, live: its steps from the runner and its bank traffic from the proxy, until it ends."""
     cursor, writes_seen, decided_seen, calls_sent = 0, set(), set(), 0
     asked_seen, settled_seen = set(), set()
-    started = last_sent = time.monotonic()
+    started = last_sent = answered = time.monotonic()
     while time.monotonic() - started < STREAM_MAX_S:
-        response = await _call_runner("GET", f"/runs/{run_id}/events?after={cursor}")
-        page = response.json() if response.status_code == 200 else {"status": "unknown", "events": [], "next": cursor}
+        try:
+            response = await _call_runner("GET", f"/runs/{run_id}/events?after={cursor}")
+        except HTTPException:
+            response = None
+        if response is not None and response.status_code != 404:
+            answered = time.monotonic()
+        # a runner that forgot the run (it restarted) or has not answered for a while: end the run here,
+        # so it can make no more bank calls and the page stops waiting. Its watcher still records the cost.
+        if (response is not None and response.status_code == 404) or time.monotonic() - answered > STREAM_LOST_S:
+            build_proxy.end_run(token)
+            yield _sse("done", {"status": "lost", "message": LOST_MESSAGE})
+            return
+        page = (response.json() if response is not None and response.status_code == 200
+                else {"status": "unknown", "events": [], "next": cursor})
         out = [_sse("step", e) for e in page["events"]]
         cursor = page["next"]
         for write in build_proxy.writes(token):

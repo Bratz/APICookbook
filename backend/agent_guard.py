@@ -72,6 +72,12 @@ class AgentGuard:
             window.append(now)
             return None
 
+    def give_back(self, client: str) -> None:
+        """Undo the last check() of ``client``: what it let through never started."""
+        with self._lock:
+            if self._hits[client]:
+                self._hits[client].pop()
+
     def record(self, *, kind: str, usd: float, outcome: str, seconds: float,
                tokens: Optional[dict] = None, tools: int = 0, models: Optional[list] = None) -> None:
         row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "kind": kind, "outcome": outcome,

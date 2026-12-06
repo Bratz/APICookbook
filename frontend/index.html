@@ -4179,7 +4179,7 @@
            const secs = Math.round((performance.now() - started) / 1000);
            const cost = typeof summary.cost_usd === 'number' ? ` for $${summary.cost_usd.toFixed(2)}` : '';
            status.textContent = final.status === 'completed' ? `Done in ${secs} s${cost}.`
-               : final.status === 'stopped' ? 'Stopped.' : `The run ended: ${final.status}.`;
+               : final.status === 'stopped' ? 'Stopped.' : final.message || `The run ended: ${final.status}.`;
            if (final.answer) {
                body.innerHTML = DOMPurify.sanitize(marked.parse(maskProxy(final.answer)));
                window.Prism?.highlightAllUnder(body);
@@ -4187,7 +4187,7 @@
            el.querySelectorAll('.write-card:not(.decided)').forEach(card => settleWriteCard(card, 'rejected'));
            el.querySelectorAll('.question-card:not(.decided)').forEach(card => settleQuestion(card, { status: 'timeout' }));
            await showRunFiles(el, runId, runKey);
-           if (final.status !== 'stopped') setLastRun({ id: runId, key: runKey });
+           if (final.status !== 'stopped' && final.status !== 'lost') setLastRun({ id: runId, key: runKey });
            scroll();
        }
 

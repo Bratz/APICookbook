@@ -330,7 +330,7 @@ class Runner:
                     stdout=out,
                     stderr=err,
                     env={
-                        **os.environ,
+                        **{k: v for k, v in os.environ.items() if k != "RUNNER_TOKEN"},  # the runner's own secret
                         "DECODE_LOG_FILE": str(directory / "decode.log"),
                         "BANCS_PROXY_URL": proxy_url,  # this run's proxy address (F2a)
                     },
@@ -741,6 +741,8 @@ def main() -> None:
     token = settings.runner_token.get_secret_value()
     if len(token) < 32:
         raise SystemExit("decode.runner: set RUNNER_TOKEN (at least 32 characters) to start.")
+    if settings.sandbox_mode != "docker":  # fail closed: a run's code must never run on this host
+        raise SystemExit("decode.runner: set SANDBOX_MODE=docker to start; runs never use the host's shell.")
     runner = Runner(
         settings.runner_runs_dir,
         max_runs=settings.runner_max_runs,

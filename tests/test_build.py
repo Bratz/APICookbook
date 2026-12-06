@@ -761,3 +761,62 @@ def test_the_hourly_limit_counts_the_visitor_not_the_vercel_server(client, open_
     direct = {"x-forwarded-for": "198.51.100.9"}
     assert client.post("/api/build/runs", json={"task": "x"}, headers=direct).status_code == 202
     assert client.post("/api/build/runs", json={"task": "x"}, headers=direct).status_code == 429
+
+
+# ---------------------------------------------------------------- failures: a lost runner, a busy one, many previews
+def test_a_run_the_sandbox_could_not_start_uses_no_quota(client, open_build, monkeypatch):
+    async def busy_runner(method, path, json=None):
+        return httpx.Response(429, json={})
+
+    monkeypatch.setattr(build_routes, "_call_runner", busy_runner)
+    for _ in range(3):
+        assert client.post("/api/build/runs", json={"task": "a"}).json()["error"] == "busy"
+
+    async def down_runner(method, path, json=None):
+        raise build_routes.HTTPException(status_code=502, detail="the sandbox host did not answer")
+
+    monkeypatch.setattr(build_routes, "_call_runner", down_runner)
+    open_before = sum(r.alive for r in build_proxy.RUNS.values())
+    assert client.post("/api/build/runs", json={"task": "a"}).status_code == 502
+    assert sum(r.alive for r in build_proxy.RUNS.values()) == open_before  # no proxy session is left open
+
+    async def free_runner(method, path, json=None):
+        return httpx.Response(202, json={"id": RUN_ID})
+
+    monkeypatch.setattr(build_routes, "_call_runner", free_runner)
+    assert client.post("/api/build/runs", json={"task": "a"}).status_code == 202  # the 1 run/hour is still free
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("runner", ["forgot", "silent"])
+async def test_the_stream_ends_and_closes_the_bank_when_the_runner_is_lost(monkeypatch, runner):
+    run = build_proxy.new_run()
+
+    async def fake_runner(method, path, json=None):
+        if runner == "forgot":  # the runner restarted and no longer knows the run
+            return httpx.Response(404, json={"error": "no such run"})
+        raise build_routes.HTTPException(status_code=502, detail="the sandbox host did not answer")
+
+    monkeypatch.setattr(build_routes, "_call_runner", fake_runner)
+    monkeypatch.setattr(build_routes, "STREAM_POLL_S", 0)
+    monkeypatch.setattr(build_routes, "STREAM_LOST_S", 0.05)
+    chunks = [c async for c in build_routes.stream_run("r1", run.token)]
+
+    assert chunks[-1].startswith("event: done") and '"status": "lost"' in chunks[-1]
+    assert "stopped answering" in chunks[-1]
+    assert not run.alive  # the run can make no more bank calls
+
+
+def test_a_visitors_run_gets_a_few_previews_then_a_clear_refusal(client, open_build, monkeypatch):
+    started = client.post("/api/build/runs", json={"task": "build an app"}).json()
+    run_id, key = started["id"], {"X-Run-Key": started["key"]}
+    monkeypatch.setattr(build_routes, "_call_runner", _preview_runner({}))
+    url = f"/api/build/runs/{run_id}/preview"
+
+    for _ in range(build_routes.PREVIEWS_PER_RUN):
+        assert client.post(url, headers=key).status_code == 200
+    refused = client.post(url, headers=key)
+
+    assert refused.status_code == 429 and refused.json()["error"] == "preview_limit"
+    # the operator (evals, smoke) is not limited
+    assert client.post(url, headers={"Authorization": "Bearer " + "x" * 40}).status_code == 200

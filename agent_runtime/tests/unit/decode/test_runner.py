@@ -428,3 +428,16 @@ def test_a_preview_worker_gets_the_same_isolation_as_a_runs_worker(tmp_path, mon
     ]
     assert "--read-only" in args and "--cap-drop" in args
     assert not any(a in ("-p", "--publish", "-P") for a in args)  # nothing is published
+
+
+def test_the_runner_refuses_to_start_without_the_docker_sandbox(monkeypatch):
+    from pydantic import SecretStr
+
+    from decode import runner as runner_module
+
+    monkeypatch.setattr(runner_module.settings, "runner_token", SecretStr("x" * 40))
+    monkeypatch.setattr(runner_module.settings, "sandbox_mode", "none")
+    monkeypatch.setattr("sys.argv", ["decode.runner"])
+
+    with pytest.raises(SystemExit, match="SANDBOX_MODE=docker"):
+        runner_module.main()
