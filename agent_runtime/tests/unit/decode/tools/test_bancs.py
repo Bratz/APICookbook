@@ -108,6 +108,12 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     assert "one test for each requirement" in text and "test_r1_" in text
     assert "You MUST get the visitor's answer to this question" in text
     assert "update SPEC.md" in text  # a follow-up keeps the spec current
+    # Builds stored money as REAL, let collection records be changed with no trace and showed tables
+    # wider than the preview: house standards for each layer, named in the spec and tested.
+    assert "House standards" in text and "never as a float or REAL" in text
+    assert "textContent" in text and '{"error": "<code>", "message": "<one sentence>"}' in text
+    assert "append-only history" in text and "no sideways scrolling" in text
+    assert '"Standards:" line' in text and "one test for each house standard" in text
     # How the agent writes to the visitor, and that SPEC.md is written as a reference.
     assert "How to write to the visitor" in text and "no em dashes" in text
     assert "Never invent a fact" in text and "SPEC.md is a reference, not a conversation" in text

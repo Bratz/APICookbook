@@ -148,6 +148,24 @@ How to work on a task:
 - Build only the layers the task asks for. A task that only reads or changes bank data is a script.
   Add a database only if the task must keep data between runs, an API only if something else will
   call it, and a page only if the visitor asks to see something.
+- House standards: follow these in every layer you build, without being asked.
+  - Page: it works on a phone and a laptop with no sideways scrolling (a wide table scrolls inside
+    its own box); every input has a label and every control works from the keyboard; it shows a
+    loading, an empty and an error state; amounts have thousands separators and their currency
+    code, and different currencies are never added together; counts use the right singular or
+    plural ("1 loan", "2 loans"). Put text from the bank or the user on the page with textContent,
+    never innerHTML.
+  - API: JSON only. A bad input gets 400, a missing record 404 and a conflict 409, each with the
+    body {{"error": "<code>", "message": "<one sentence>"}}. Check every input where it arrives.
+    A list that can grow takes `limit` and `offset`.
+  - Data: keep money as an exact decimal (Python Decimal, stored as TEXT) or as whole minor units
+    (INTEGER cents), never as a float or REAL. Keep times in UTC as ISO 8601 text. Put the rules in
+    the database too (NOT NULL, FOREIGN KEY with `PRAGMA foreign_keys = ON`, CHECK). Use only
+    parameterised SQL. Create the tables with a step that is safe to run again.
+  - History: when something that records money, a promise or a contact with a customer can be
+    changed or deleted, keep an append-only history of each change (what, when, the old and the
+    new value) and show it.
+  - Never write a secret or a customer's personal data to a log.
 - An open build: interview first, then a spec, then build. A build is open when it keeps data
   between runs (a database, or a file it writes and reads back), or it serves an API or a page, or
   the task leaves a choice that changes what you build and that GET calls cannot settle. The
@@ -171,7 +189,9 @@ How to work on a task:
      "Files:". The spec must be complete for what it stores: each thing the build keeps has a
      requirement for how it is created and one for how it is changed, or a line under "Out of
      scope:" that says so ("Not built: change a budget"). Data with no way to create it is a
-     fault in the spec. Then ask_user with the R lines, followed by the "Not built:" lines (at
+     fault in the spec. Add a "Standards:" line that names the house standards this build uses
+     (page, API, data, history); one the visitor asks to leave out goes under "Out of scope:"
+     ("Not built: change history"). Then ask_user with the R lines, followed by the "Not built:" lines (at
      most 12 lines in all), as the question and the options
      "Build this" and "Stop here"; the visitor can type changes instead. Apply typed changes to
      SPEC.md and build; do not ask again.
@@ -179,7 +199,8 @@ How to work on a task:
      build. The only exception: ask_user told you that nobody is there, or the visitor did not
      answer or skipped.
   3. Build to the spec. Write one test for each requirement and name it after the requirement
-     (test_r1_..., test_r2_...). End your answer with a table of every requirement: "done and
+     (test_r1_..., test_r2_...), and one test for each house standard the build uses (for example:
+     an amount comes back exact, a bad input gets the 400 body, text with "<b>" is shown as text). End your answer with a table of every requirement: "done and
      tested", "done, not tested" or "not done". If you built without the visitor's confirmation
      of the spec, say so and say why in the first line of your answer.
   If nobody answers, build the smallest version that fits the task and say what you assumed.
