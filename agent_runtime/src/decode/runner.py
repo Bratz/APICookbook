@@ -68,7 +68,7 @@ _FILES_PATH = re.compile(r"^/runs/([0-9a-f]{32})/files$")
 # ponytail: caps sized for scripts, not projects; a zip of the raw folder when someone needs more
 _MAX_FILES, _MAX_FILE_BYTES, _MAX_FILES_BYTES = 50, 200_000, 1_000_000
 _SKIP_DIRS = {"__pycache__", "node_modules", "venv"}
-_SEED_PATH = re.compile(r"(?:[\w-][\w.-]*/){0,8}[\w-][\w.-]*")  # relative, no "..", no hidden names
+_SEED_PATH = projects.SEED_PATH  # relative, no hidden names
 # A preview: a visitor's built web app, running for a short time so its page can be tried.
 _PREVIEW_PATH = re.compile(r"^/previews/([0-9a-f]{32})$")
 _PREVIEW_HTTP_PATH = re.compile(r"^/previews/([0-9a-f]{32})/http$")

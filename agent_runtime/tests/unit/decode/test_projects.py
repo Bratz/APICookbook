@@ -7,7 +7,7 @@ import zipfile
 
 import pytest
 
-from decode import projects
+from decode import projects, runner
 
 PROXY = "http://10.0.0.49:7601/r/tok"
 BANK = "https://demoapps.tcsbancs.com"
@@ -302,11 +302,12 @@ def test_a_preview_gets_the_text_files_of_main_or_of_a_review(env, tmp_path):
     _saved(env)
     env("POST", "alice/loans/upload", body={"files": [{"path": "logo.png", "content_b64": "iVBORw0KGgoAAAA="}]})
     _, main = env("GET", "alice/loans/files")
-    assert sorted(f["path"] for f in main["files"]) == [".gitignore", "app.py", "static/index.html"]
+    assert sorted(f["path"] for f in main["files"]) == ["app.py", "static/index.html"]  # no .gitignore
     assert main["skipped"] == 1  # the picture
+    assert runner._valid_seed(main["files"])  # what the runner's preview takes
     _, _, run_id = _agent_run(env, tmp_path)
     _, waiting = env("GET", "alice/loans/files", {"run": run_id})
-    assert sorted(f["path"] for f in waiting["files"]) == [".gitignore", "app.py", "new.py"]  # the run's version
+    assert sorted(f["path"] for f in waiting["files"]) == ["app.py", "new.py"]  # the run's version
     assert env("GET", "alice/loans/files", {"run": "d" * 32})[0] == 404
 
 

@@ -799,6 +799,7 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
 
 
 PREVIEW_FILES, PREVIEW_BYTES = 50, 1_000_000  # what the runner's preview takes (runner._valid_seed)
+SEED_PATH = re.compile(r"(?:[\w-][\w.-]*/){0,8}[\w-][\w.-]*")  # relative, no hidden names (runner._valid_seed)
 
 
 def preview_files(root: Path, user: str, project: str, raw_run: Any = None) -> dict[str, Any]:
@@ -811,6 +812,8 @@ def preview_files(root: Path, user: str, project: str, raw_run: Any = None) -> d
     for line in git(directory, "ls-tree", "-r", "--long", ref).splitlines():
         meta, _, path = line.partition("\t")
         mode, _, sha, size = ([*meta.split(), "", "", "", ""])[:4]
+        if not SEED_PATH.fullmatch(path) or ".." in path:
+            continue  # hidden files such as .gitignore: the runner refuses a preview that holds one
         if mode not in ("100644", "100755") or not size.isdigit():  # links and folders stay out
             skipped += 1
             continue
