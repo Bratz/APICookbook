@@ -4,7 +4,6 @@ import base64
 import io
 import os
 import zipfile
-from pathlib import Path
 
 import pytest
 
@@ -97,7 +96,7 @@ def test_each_change_is_a_commit_and_can_be_restored_or_undone(env):
     assert shown["files"] == [{"path": "app.py", "added": 1, "removed": 1}] and "+v2" in shown["patch"]
     env("POST", "alice/loans/restore", body={"path": "app.py", "commit": first})
     assert env("GET", "alice/loans/file", {"path": "app.py"})[1]["content"].startswith("BASE")
-    status, undone = env("POST", "alice/loans/restore", body={"revert": log["commits"][0]["commit"]})
+    status, _undone = env("POST", "alice/loans/restore", body={"revert": log["commits"][0]["commit"]})
     assert status == 200 and env("GET", "alice/loans/file", {"path": "web/index.html"})[0] == 200
     assert env("GET", "alice/loans/diff", {"commit": "zz"})[0] == 400
 
@@ -209,7 +208,7 @@ def test_accept_some_files_and_the_rest_are_rejected(env, tmp_path):
 
 def test_a_file_the_user_also_changed_needs_a_choice(env, tmp_path):
     _saved(env)
-    directory, _, run_id = _agent_run(env, tmp_path)
+    _directory, _, run_id = _agent_run(env, tmp_path)
     projects.write_files(env.root, "alice", "loans", [("app.py", b"MINE = 1\n")], "Edit app.py")  # during the run
     _, listing = env("GET", "alice/loans/review", {"run": run_id})
     assert {f["path"]: f["clash"] for f in listing["files"]}["app.py"] is True
@@ -338,7 +337,7 @@ def test_a_file_with_an_accented_name_goes_through_review(env, tmp_path):
     workspace = tmp_path / "runs" / run_id / "workspace"
     workspace.parent.mkdir(parents=True)
     projects.clone_for_run(directory, workspace, None)
-    (workspace / "café.md").write_bytes("menu\n".encode())
+    (workspace / "café.md").write_bytes(b"menu\n")
     assert projects.finish_run(directory, workspace, run_id, "notes", None)
     _, listing = env("GET", "alice/loans/review", {"run": run_id})
     assert [f["path"] for f in listing["files"]] == ["café.md"]  # not git's quoted form

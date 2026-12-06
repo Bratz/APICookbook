@@ -520,7 +520,7 @@ class Runner:
                     projects.project_dir(settings.runner_workspaces_dir, *run.project),
                     run.directory / settings.sandbox_workspace_dir, run.id, run.task,
                     (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None)
-            except Exception:  # noqa: BLE001 - a failed hand-over must not leave the run "running"
+            except Exception:  # a failed hand-over must not leave the run "running"
                 logger.exception("[runner] %s: could not park its changes for review", run.id)
         if run.stopped:
             run.status = "stopped"

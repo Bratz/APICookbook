@@ -12,6 +12,7 @@ checked the user's build pass, so ``user`` is trusted to be who it says, but is 
 from __future__ import annotations
 
 import base64
+import contextlib
 import io
 import json
 import os
@@ -156,10 +157,8 @@ def _size(directory: Path) -> int:
     for here, dirs, names in os.walk(directory):
         dirs[:] = [d for d in dirs]  # .git counts too: it is the user's disk
         for name in names:
-            try:
+            with contextlib.suppress(OSError):
                 total += (Path(here) / name).lstat().st_size
-            except OSError:
-                pass
     return total
 
 
@@ -310,7 +309,7 @@ def write_files(root: Path, user: str, project: str, items: list[tuple[str, byte
                 locked: set[str] = frozenset()) -> dict[str, Any]:
     directory = project_dir(root, user, project)
     paths = [clean_path(p) for p, _ in items]
-    for path, (_, data) in zip(paths, items):
+    for path, (_, data) in zip(paths, items, strict=True):
         if len(data) > MAX_FILE_BYTES:
             raise ProjectError(413, "file_too_big", f"{path} is over 20 MB.")
         if path in locked:
@@ -321,7 +320,7 @@ def write_files(root: Path, user: str, project: str, items: list[tuple[str, byte
         if len(existing) + len(new) > MAX_FILES:
             raise ProjectError(413, "too_many_files", "A project holds at most 2,000 files.")
         _check_room(root, user, sum(len(d) for _, d in items) - sum(existing.get(p, 0) for p in paths))
-        for path, (_, data) in zip(paths, items):
+        for path, (_, data) in zip(paths, items, strict=True):
             target = _on_disk(directory, path)
             if target.is_dir():
                 raise ProjectError(409, "is_a_folder", f"{path} is a folder.")
@@ -394,7 +393,7 @@ def history(root: Path, user: str, project: str, limit: int = 50, offset: int = 
               check=False)
     commits = []
     for line in out.splitlines():
-        sha, author, when, subject = (line.split("\0") + ["", "", "", ""])[:4]
+        sha, author, when, subject = ([*line.split("\x00"), "", "", "", ""])[:4]
         commits.append({"commit": sha, "author": author, "when": when, "message": subject})
     return {"commits": commits, "limit": limit, "offset": offset}
 
@@ -407,7 +406,7 @@ def diff(root: Path, user: str, project: str, raw_commit: Any) -> dict[str, Any]
     stats = git(directory, "show", "--format=", "--numstat", sha)
     files = []
     for line in stats.splitlines():
-        added, removed, path = (line.split("\t") + ["", "", ""])[:3]
+        added, removed, path = ([*line.split("\t"), "", "", ""])[:3]
         files.append({"path": path, "added": None if added == "-" else int(added),
                       "removed": None if removed == "-" else int(removed)})
     patch = git(directory, "show", "--format=", sha)
@@ -549,10 +548,8 @@ def agent_paths(events_path: Path) -> set[str]:
             raw = found.group(1).replace("\\/", "/") if found else ""
         raw = posixpath.normpath(raw) if raw else ""  # ./a.py, a//b.py, src/../a.py
         raw = raw[len("/workspace/"):] if raw.startswith("/workspace/") else raw
-        try:
+        with contextlib.suppress(ProjectError):
             paths.add(clean_path(raw))
-        except ProjectError:
-            pass
     return paths
 
 
@@ -572,7 +569,7 @@ def _changes(directory: Path, run_id: str) -> tuple[str, list[dict[str, Any]]]:
         status[path] = {"A": "added", "D": "deleted"}.get(kind[:1], "changed")
     counts = {}
     for line in git(directory, "diff", "--no-renames", "--numstat", base, ref).splitlines():
-        added, removed, path = (line.split("\t") + ["", "", ""])[:3]
+        added, removed, path = ([*line.split("\t"), "", "", ""])[:3]
         counts[path] = (None if added == "-" else int(added), None if removed == "-" else int(removed))
     links = {line.split("\t", 1)[1] for line in git(directory, "ls-tree", "-r", ref).splitlines()
              if line.startswith("120000")}
@@ -637,7 +634,7 @@ def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[st
     agent_sizes = {}  # path -> size in the run's version, so accepting keeps to the same limits as saving
     for line in git(directory, "ls-tree", "-r", "--long", f"refs/review/{run_id}").splitlines():
         meta, _, path = line.partition("\t")
-        size = (meta.split() + ["", "", "", ""])[3]
+        size = ([*meta.split(), "", "", "", ""])[3]
         agent_sizes[path] = int(size) if size.isdigit() else 0
     with _lock(directory):
         existing = {p.relative_to(directory).as_posix(): p.lstat().st_size for p in _files(directory)}
@@ -709,7 +706,7 @@ def check_copy(directory: Path, scratch: Path, path: str, content: bytes) -> Pat
     wanted, total = [], 0  # only what ty reads, not the whole project (it can be 1 GB)
     for line in git(directory, "ls-tree", "-r", "--long", "HEAD", check=False).splitlines():
         meta, _, name = line.partition("\t")
-        size = (meta.split() + ["", "", "", ""])[3]
+        size = ([*meta.split(), "", "", "", ""])[3]
         if size.isdigit() and (name.endswith((".py", ".pyi")) or name.rsplit("/", 1)[-1] in CHECK_CONFIG):
             total += int(size)
             wanted.append(name)
@@ -813,7 +810,7 @@ def preview_files(root: Path, user: str, project: str, raw_run: Any = None) -> d
     files, skipped, total = [], 0, 0
     for line in git(directory, "ls-tree", "-r", "--long", ref).splitlines():
         meta, _, path = line.partition("\t")
-        mode, _, sha, size = (meta.split() + ["", "", "", ""])[:4]
+        mode, _, sha, size = ([*meta.split(), "", "", "", ""])[:4]
         if mode not in ("100644", "100755") or not size.isdigit():  # links and folders stay out
             skipped += 1
             continue
