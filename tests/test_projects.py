@@ -202,7 +202,9 @@ def test_a_user_has_20_runs_an_hour_and_10_dollars_a_day(api, open_build, monkey
     assert guard.check("1.2.3.4") is None and guard.spent_day == 0.0
 
 
-def test_review_and_check_routes_reach_the_runner(api, runner):
+def test_review_and_check_routes_reach_the_runner(api, runner, monkeypatch, tmp_path):
+    from backend import agent_guard, build_routes
+    monkeypatch.setattr(build_routes, "_GUARD", agent_guard.AgentGuard(tmp_path))
     headers = {"X-Build-Pass": _pass()}
     api.get("/api/build/projects/loans/review?run=" + "a" * 32, headers=headers)
     api.post("/api/build/projects/loans/review", headers=headers, json={"run": "a" * 32, "accept": []})
@@ -235,3 +237,45 @@ def test_a_project_preview_reuses_the_run_preview_with_its_own_key(api, monkeypa
     held = build_routes._RUNS[body["run"]]
     assert held.key == body["key"] and held.preview["id"] == "prev1"
     assert sent[1][1] == "/previews" and sent[1][2]["files"][0]["path"] == "app.py"
+
+
+def test_a_new_project_preview_stops_the_last_and_ignores_the_visitors_budget(api, monkeypatch, tmp_path):
+    import httpx
+    from backend import agent_guard, build_proxy, build_routes
+    monkeypatch.setattr(build_proxy.settings, "bancs_token_required", False)
+    guard = agent_guard.AgentGuard(tmp_path)
+    guard.spent_day = guard.daily_usd  # visitors have spent today's budget; a preview calls no model
+    monkeypatch.setattr(build_routes, "_GUARD", guard)
+    monkeypatch.setattr(project_routes, "_PREVIEWS", {})
+    sent = []
+
+    async def runner(method, path, json=None, timeout=15.0):
+        sent.append((method, path))
+        if path.startswith("/projects/"):
+            return httpx.Response(200, json={"files": [{"path": "app.py", "content": "print(1)\n"}], "skipped": 0})
+        if method == "DELETE":
+            return httpx.Response(200, json={})
+        return httpx.Response(201, json={"id": f"prev{len(sent)}", "expires_in": 600})
+
+    monkeypatch.setattr(build_routes, "_call_runner", runner)
+    headers = {"X-Build-Pass": _pass("alice")}
+    first = api.post("/api/build/projects/loans/preview", headers=headers, json={})
+    assert first.status_code == 200, first.text
+    second = api.post("/api/build/projects/other/preview", headers=headers, json={})
+    assert second.status_code == 200, second.text
+    assert ("DELETE", "/previews/prev2") in sent  # the first preview's slot is given back
+    assert first.json()["run"] not in build_routes._RUNS and second.json()["run"] in build_routes._RUNS
+    monkeypatch.setattr(project_routes, "PREVIEWS_PER_HOUR", 2)
+    limited = api.post("/api/build/projects/loans/preview", headers=headers, json={})
+    assert limited.status_code == 429 and limited.json()["error"] == "preview_limit"
+
+
+def test_python_checks_have_an_hourly_limit_per_user(api, runner, monkeypatch, tmp_path):
+    from backend import agent_guard, build_routes
+    monkeypatch.setattr(build_routes, "_GUARD", agent_guard.AgentGuard(tmp_path))
+    monkeypatch.setattr(project_routes, "CHECKS_PER_HOUR", 2)
+    headers = {"X-Build-Pass": _pass("Subrat.B")}  # a Build with Data name as the SQL app allows it
+    codes = [api.post("/api/build/projects/loans/check", headers=headers, json={"path": "a.py", "content": "x"}).status_code
+             for _ in range(3)]
+    assert codes == [200, 200, 429] and len(runner.calls) == 2
+    assert runner.calls[0][1] == "/projects/Subrat.B/loans/check"

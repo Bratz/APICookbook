@@ -27,6 +27,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
+USER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,39}")  # the SQL app's USER_NAME: the build pass carries it as is
 MAX_PROJECTS = 25
 MAX_USER_BYTES = 1_000_000_000
 MAX_FILE_BYTES = 20_000_000
@@ -64,8 +65,14 @@ def check_name(name: str, what: str = "project") -> str:
     return name
 
 
+def check_user(user: str) -> str:
+    if not isinstance(user, str) or not USER.fullmatch(user):
+        raise ProjectError(400, "bad_user_name", "That is not a Build with Data user name.")
+    return user
+
+
 def user_dir(root: Path, user: str) -> Path:
-    return root / check_name(user, "user")
+    return root / check_user(user)
 
 
 def project_dir(root: Path, user: str, project: str, *, must_exist: bool = True) -> Path:
@@ -77,7 +84,10 @@ def project_dir(root: Path, user: str, project: str, *, must_exist: bool = True)
 
 def clean_path(raw: Any) -> str:
     """A relative POSIX path inside a project, or 400."""
-    if not isinstance(raw, str) or not raw or "\0" in raw or "\\" in raw or len(raw) > 400:
+    # git quotes a name with '"', '\' or a control character even with core.quotePath=false: keep them out
+    if not isinstance(raw, str) or not raw or "\\" in raw or '"' in raw or len(raw) > 400 or any(
+        ord(c) < 32 or c == "\x7f" for c in raw
+    ):
         raise ProjectError(400, "bad_path", "A path is a relative path such as src/app.py.")
     pure = PurePosixPath(raw)
     parts = pure.parts
@@ -114,7 +124,7 @@ def git(directory: Path, *args: str, author: str | None = None, check: bool = Tr
                    GIT_COMMITTER_EMAIL=email)
     done = subprocess.run(
         ["git", "-c", "core.hooksPath=" + os.devnull, "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false",
-         "-c", "core.symlinks=false", *args],
+         "-c", "core.symlinks=false", "-c", "core.quotePath=false", *args],
         cwd=directory, env=env, input=stdin, capture_output=True, timeout=60,
     )
     if check and done.returncode != 0:
@@ -611,9 +621,25 @@ def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[st
             raise ProjectError(400, "bad_review", f"{path} is a link; links are not taken into a project.")
         if entry["clash"] and not isinstance(resolved.get(path), str):
             raise ProjectError(409, "needs_choice", f"You also changed {path}; choose a version first.")
-    adding = sum(len(str(resolved.get(p, ""))) for p in accept)
-    _check_room(root, user, adding)
+    agent_sizes = {}  # path -> size in the run's version, so accepting keeps to the same limits as saving
+    for line in git(directory, "ls-tree", "-r", "--long", f"refs/review/{run_id}").splitlines():
+        meta, _, path = line.partition("\t")
+        size = (meta.split() + ["", "", "", ""])[3]
+        agent_sizes[path] = int(size) if size.isdigit() else 0
     with _lock(directory):
+        existing = {p.relative_to(directory).as_posix(): p.lstat().st_size for p in _files(directory)}
+        new_sizes = {}
+        for path in accept:
+            if isinstance(resolved.get(path), str):
+                new_sizes[path] = len(resolved[path].encode())
+            elif by_path[path]["status"] != "deleted":
+                new_sizes[path] = agent_sizes.get(path, 0)
+            if new_sizes.get(path, 0) > MAX_FILE_BYTES:
+                raise ProjectError(413, "file_too_big", f"{path} is over 20 MB.")
+        gone = sum(1 for p in accept if p not in new_sizes and p in existing)
+        if len(existing) - gone + sum(1 for p in new_sizes if p not in existing) > MAX_FILES:
+            raise ProjectError(413, "too_many_files", "A project holds at most 2,000 files.")
+        _check_room(root, user, sum(new_sizes.values()) - sum(existing.get(p, 0) for p in accept))
         for path in accept:
             target = _on_disk(directory, path)
             if isinstance(resolved.get(path), str):
@@ -648,6 +674,8 @@ def _prune_run_refs(directory: Path) -> None:
 
 # ---------------------------------------------------------------- Python errors (§6)
 
+CHECK_CONFIG = {"pyproject.toml", "ty.toml"}
+MAX_CHECK_BYTES = 50_000_000  # past it, the file is checked on its own
 _TY_LINE = re.compile(r"^(?P<path>[^:\n]+):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|warning|info)\[(?P<rule>[\w-]+)\] (?P<msg>.*)$")
 
 
@@ -665,11 +693,20 @@ def check_copy(directory: Path, scratch: Path, path: str, content: bytes) -> Pat
     """``scratch`` filled with ``main`` and ``path`` swapped for ``content``: what a check runs on."""
     import tarfile
 
-    archive = subprocess.run(["git", "archive", "--format=tar", "HEAD"], cwd=directory, capture_output=True,
-                             timeout=60)
-    if archive.returncode == 0 and archive.stdout:
-        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
-            tar.extractall(scratch, filter="data")
+    wanted, total = [], 0  # only what ty reads, not the whole project (it can be 1 GB)
+    for line in git(directory, "ls-tree", "-r", "--long", "HEAD", check=False).splitlines():
+        meta, _, name = line.partition("\t")
+        size = (meta.split() + ["", "", "", ""])[3]
+        if size.isdigit() and (name.endswith((".py", ".pyi")) or name.rsplit("/", 1)[-1] in CHECK_CONFIG):
+            total += int(size)
+            wanted.append(name)
+    if wanted and total <= MAX_CHECK_BYTES:
+        archive = subprocess.run(["git", "archive", "--format=tar", "HEAD", "--", *wanted], cwd=directory,
+                                 env={**os.environ, "GIT_LITERAL_PATHSPECS": "1"}, capture_output=True, timeout=60)
+        if archive.returncode == 0 and archive.stdout:
+            with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+                tar.extractall(scratch, filter="data")
+    scratch.mkdir(parents=True, exist_ok=True)
     target = scratch / path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)
@@ -682,18 +719,20 @@ def check_copy(directory: Path, scratch: Path, path: str, content: bytes) -> Pat
 def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str, Any] | None, root: Path,
            run_files: Callable[[str], tuple[Path, str | None] | None],
            locked: Callable[[str, str], set[str]] = lambda u, p: set(),
-           check: Callable[[Path, str, bytes], dict[str, Any]] | None = None) -> tuple[int, Any]:
+           check: Callable[[Path, str, bytes], dict[str, Any]] | None = None,
+           running: Callable[[str, str], bool] = lambda u, p: False) -> tuple[int, Any]:
     """One ``/projects/<user>[/<project>[/<action>]]`` call; ``(status, JSON body)``.
 
     ``run_files(run_id)`` gives a finished run's workspace folder and its proxy base (or ``None``).
     ``locked(user, project)`` names the files a run on that project is changing.
+    ``running(user, project)``: a run works on it now, so it may not be renamed or deleted.
     ``check(project folder, path, content)`` runs the Python check (the runner owns docker).
     """
     body = body or {}
     try:
         if not parts or len(parts) > 3:
             raise ProjectError(404, "not_found", "No such route.")
-        user = check_name(parts[0], "user")
+        user = check_user(parts[0])
         if len(parts) == 1:
             if method == "GET":
                 return 200, {"projects": list_projects(root, user)}
@@ -709,6 +748,10 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
         project = parts[1]
         action = parts[2] if len(parts) == 3 else ""
         held = locked(user, check_name(project)) if method in ("PUT", "DELETE", "POST") else set()
+        if not action and method in ("PATCH", "DELETE") and running(user, project):
+            # the run hands its changes back to this folder by name when it ends (finish_run).
+            # ponytail: a run starting in the same instant can still slip past; hold the runner's lock here if that bites.
+            raise ProjectError(409, "project_busy", "A run is working on this project; wait for it to finish.")
         routes: dict[tuple[str, str], Callable[[], tuple[int, Any]]] = {
             ("PATCH", ""): lambda: (200, rename(root, user, project, check_name(body.get("name", "")))),
             ("DELETE", ""): lambda: (200, delete(root, user, project)),

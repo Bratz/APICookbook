@@ -87,6 +87,7 @@ _TERM_MAX_WAIT_S = 25.0
 _TERM_SHELL = "import pty; pty.spawn(['bash', '-c', 'stty rows 24 cols 80; PS1=$TERM_PS1 exec bash --norc -i'])"
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
+_CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every user
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
 _PREVIEW_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 _PREVIEW_URL_PATH = re.compile(r"/[\x21-\x7e]{0,2000}")  # starts with "/", printable, no spaces
@@ -422,26 +423,35 @@ class Runner:
             paths |= projects.review_paths(directory, waiting)
         return paths
 
+    def running_on(self, user: str, name: str) -> bool:
+        with self._lock:
+            return any(r.status == "running" and r.project == (user, name) for r in self._runs.values())
+
     def check_python(self, directory: Path, path: str, content: bytes) -> dict[str, object]:
         """``ty check`` on a copy of the project with ``path`` swapped in, in a sandbox with no network."""
         from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
 
-        scratch = self.runs_dir / f"check-{uuid.uuid4().hex}"
+        if not _CHECKS.acquire(blocking=False):  # the host also runs every visitor's agent
+            return {"problems": [], "note": "The sandbox host is busy; the check was skipped."}
+        name = f"decode-check-{uuid.uuid4().hex}"
+        scratch = self.runs_dir / name
         try:
             projects.check_copy(directory, scratch, path, content)
-            args = ["docker", "run", "--rm", "--network", "none", *_HARDENED_ARGS,
+            args = ["docker", "run", "--rm", "--name", name, "--network", "none", *_HARDENED_ARGS,
                     "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{scratch}:/workspace:ro", "-w", "/workspace"]
             if settings.sandbox_docker_runtime:
                 args += ["--runtime", settings.sandbox_docker_runtime]
             args += [settings.sandbox_image, "ty", "check", "--output-format", "concise", "--no-progress", path]
             try:
                 done = subprocess.run(args, capture_output=True, timeout=_CHECK_TIMEOUT_S)
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired:  # killing the docker client leaves the container running
+                subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=30)
                 return {"problems": [], "note": "The check took too long."}
             output = done.stdout.decode("utf-8", errors="replace")
             return {"problems": [p for p in projects.parse_ty(output) if p["path"] == path]}
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
+            _CHECKS.release()
 
     def finished_files(self, run_id: str) -> tuple[Path, str] | None:
         """A finished run's Workspace folder and proxy base, for "Save as project"; None while it runs."""
@@ -670,7 +680,8 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                     self._send(400, {"error": "bad_request", "message": "The body must be a JSON object."})
                     return True
             status, answer = projects.handle(method, parts, query, body, settings.runner_workspaces_dir,
-                                             runner.finished_files, runner.locked, runner.check_python)
+                                             runner.finished_files, runner.locked, runner.check_python,
+                                             runner.running_on)
             self._send(status, answer)
             return True
 

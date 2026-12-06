@@ -24,13 +24,14 @@ def env(tmp_path):
     (run / ".hidden").write_text("not copied\n")
     runs = {"r1": (run, PROXY)}
     locks: dict[tuple[str, str], set[str]] = {}
+    busy: set[tuple[str, str]] = set()
 
     def call(method, path, query=None, body=None):
         parts = [p for p in path.split("/") if p]
         return projects.handle(method, parts, query or {}, body, root, runs.get,
-                               lambda u, p: locks.get((u, p), set()))
+                               lambda u, p: locks.get((u, p), set()), running=lambda u, p: (u, p) in busy)
 
-    call.root, call.locks = root, locks
+    call.root, call.locks, call.busy = root, locks, busy
     return call
 
 
@@ -285,7 +286,8 @@ def test_a_check_runs_on_a_copy_with_the_unsaved_text(env, tmp_path):
 
     status, _ = projects.handle("POST", ["alice", "loans", "check"], {}, {"path": "app.py", "content": "x = (\n"},
                                 env.root, lambda r: None, check=fake_check)
-    assert status == 200 and seen["text"] == "x = (\n" and "static/index.html" in seen["files"]
+    assert status == 200 and seen["text"] == "x = (\n"
+    assert seen["files"] == ["app.py"]  # only what ty reads: not the HTML, not the whole project
     assert projects.handle("POST", ["alice", "loans", "check"], {}, {"path": "a.md", "content": "x"},
                            env.root, lambda r: None, check=fake_check)[1]["error"] == "not_python"
 
@@ -300,3 +302,57 @@ def test_a_preview_gets_the_text_files_of_main_or_of_a_review(env, tmp_path):
     _, waiting = env("GET", "alice/loans/files", {"run": run_id})
     assert sorted(f["path"] for f in waiting["files"]) == [".gitignore", "app.py", "new.py"]  # the run's version
     assert env("GET", "alice/loans/files", {"run": "d" * 32})[0] == 404
+
+
+def test_build_with_data_user_names_are_taken_as_they_are(env):
+    # the SQL app allows capitals, dots and underscores; the pass carries the name unchanged
+    for user in ("Subrat.B", "j_smith"):
+        status, body = env("POST", user, body={"name": "loans", "run": "r1", "bank_root": BANK})
+        assert status == 201, body
+        assert env("GET", f"{user}/loans/history")[1]["commits"][0]["author"] == user
+    for bad in ("..", ".hidden", "-x", "a" * 41):
+        assert env("GET", bad)[1]["error"] == "bad_user_name", bad
+
+
+def test_a_file_with_an_accented_name_goes_through_review(env, tmp_path):
+    _saved(env)
+    directory = env.root / "alice" / "loans"
+    run_id = "c" * 32
+    workspace = tmp_path / "runs" / run_id / "workspace"
+    workspace.parent.mkdir(parents=True)
+    projects.clone_for_run(directory, workspace, None)
+    (workspace / "café.md").write_bytes("menu\n".encode())
+    assert projects.finish_run(directory, workspace, run_id, "notes", None)
+    _, listing = env("GET", "alice/loans/review", {"run": run_id})
+    assert [f["path"] for f in listing["files"]] == ["café.md"]  # not git's quoted form
+    assert env("GET", "alice/loans/review-diff", {"run": run_id, "path": "café.md"})[1]["agent"] == "menu\n"
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": ["café.md"]})[0] == 200
+    assert env("GET", "alice/loans/file", {"path": "café.md"})[1]["content"] == "menu\n"
+    assert env("GET", "alice/loans/search", {"q": "menu"})[1]["hits"][0]["path"] == "café.md"
+    assert env("PUT", "alice/loans/file", {"path": 'a"b.md'}, {"content": "x"})[1]["error"] == "bad_path"
+
+
+def test_a_project_a_run_works_on_cannot_be_renamed_or_deleted(env):
+    _saved(env)
+    env.busy.add(("alice", "loans"))
+    assert env("PATCH", "alice/loans", body={"name": "other"})[1]["error"] == "project_busy"
+    assert env("DELETE", "alice/loans")[1]["error"] == "project_busy"
+    assert env("PUT", "alice/loans/file", {"path": "x.py"}, {"content": "x"})[0] == 200  # files still save
+    env.busy.clear()
+    assert env("PATCH", "alice/loans", body={"name": "other"})[0] == 200
+
+
+def test_accepting_a_review_keeps_to_the_limits(env, tmp_path, monkeypatch):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 5)
+    refused = env("POST", "alice/loans/review", body={"run": run_id, "accept": ["new.py"]})
+    assert refused[0] == 413 and refused[1]["error"] == "file_too_big"
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 20_000_000)
+    monkeypatch.setattr(projects, "MAX_USER_BYTES", projects._size(env.root / "alice") + 3)
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": ["new.py"]})[1]["error"] == "over_quota"
+    monkeypatch.setattr(projects, "MAX_FILES", 2)  # .gitignore, app.py, static/index.html are there
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": ["new.py"]})[1]["error"] == "too_many_files"
+    # an accepted delete frees room and a file, so it goes through
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": ["static/index.html"]})[0] == 200
+    assert projects.pending_review(directory) is None

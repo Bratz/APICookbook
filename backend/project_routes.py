@@ -26,6 +26,8 @@ ACTIONS = {"tree", "file", "folder", "move", "upload", "history", "diff", "resto
            "review", "review-diff", "check"}
 PER_HOUR, DAILY_USD = 20, 10.0  # per signed-in user (docs/workspaces-plan.md §8)
 PREVIEWS_PER_HOUR = 10
+CHECKS_PER_HOUR = 600  # Python checks: one a second of typing, after the page's 1-second pause
+_PREVIEWS: dict[str, str] = {}  # user (a hash) -> the run id holding their open project preview
 
 
 class ProjectError(Exception):
@@ -146,17 +148,24 @@ async def preview(project: str, request: Request, user: str = Depends(build_user
     ``/api/build/runs/{id}/preview/...`` routes. Nothing done in it is saved back.
     """
     body = await _body(request)
-    blocked = build_routes._guard().check(f"preview:{_who(user)}", per_hour=PREVIEWS_PER_HOUR)
+    who = _who(user)  # with who, the visitors' daily budget does not apply: a preview calls no model
+    blocked = build_routes._guard().check(f"preview:{who}", per_hour=PREVIEWS_PER_HOUR, who=who)
     if blocked:
-        raise ProjectError(429, "preview_limit", f"You have opened {PREVIEWS_PER_HOUR} previews in the last hour.")
+        if blocked[0] == "rate_limited":
+            raise ProjectError(429, "preview_limit", f"You have opened {PREVIEWS_PER_HOUR} previews in the last hour.")
+        raise ProjectError(429, blocked[0], build_routes._CAP_MESSAGES.get(blocked[0], blocked[1]))
     query = {"run": str(body["run"])} if body.get("run") else None
     answer = await _runner("GET", f"{_base(user)}/{quote(project, safe='')}/files", query)
     if answer.status_code != 200:
         return answer
     listing = json.loads(answer.body)
+    earlier = build_routes._RUNS.pop(_PREVIEWS.pop(who, ""), None)
+    if earlier is not None:  # one project preview per user, so one user cannot hold every preview slot
+        await build_routes._stop_preview(earlier)
     run_id, key = "p" + secrets.token_hex(16)[:31], secrets.token_urlsafe(24)
     holder = build_routes.BuildRun(token="", key=key, settled=True, task=f"preview of project {project}")
     build_routes._RUNS[run_id] = holder
+    _PREVIEWS[who] = run_id
     try:
         opened = await build_routes.open_preview(holder, listing, False, accesstoken)
     except HTTPException as exc:
@@ -172,6 +181,10 @@ async def preview(project: str, request: Request, user: str = Depends(build_user
 async def project_action(project: str, action: str, request: Request, user: str = Depends(build_user)) -> Response:
     if action not in ACTIONS:
         raise ProjectError(404, "not_found", "No such route.")
+    if action == "check":  # each one starts a container on the sandbox host
+        who = _who(user)
+        if build_routes._guard().check(f"check:{who}", per_hour=CHECKS_PER_HOUR, who=who):
+            raise ProjectError(429, "check_limit", "Python checks are paused for a while; saving still works.")
     path = f"{_base(user)}/{quote(project, safe='')}/{action}"
     query = dict(request.query_params)
     body = await _body(request) if request.method in ("POST", "PUT") else None
