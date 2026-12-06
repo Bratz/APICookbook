@@ -6,7 +6,7 @@
 #      firewall, the code at this commit, the session image, the runner service
 #   2. /etc/decode/runner.env: the runner's config and secrets (piped over SSH, never in an argv)
 #   3. agent_runtime/sandbox/verify-host.sh: network checks from inside a real worker
-#   4. agent_runtime/sandbox/smoke-run.sh: one run through the runner (skipped when smoke_task is empty)
+#   4. agent_runtime/sandbox/smoke-run.sh: one run through the runner (skipped when smoke_task is "none")
 #
 # Secrets: SANDBOX_HOST, SANDBOX_USER, SANDBOX_SSH_KEY, ANTHROPIC_API_KEY, RUNNER_TOKEN
 # (RUNNER_TOKEN: a random string of at least 32 characters; cookbook-api uses the same one in F2).
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       smoke_task:
-        description: "One task to run end to end after setup (empty = skip)"
+        description: "One task to run end to end after setup (\"none\" = skip; an empty value falls back to this default)"
         type: string
         default: "Write a Python script that prints the sum of the numbers 1 to 100, run it, and report the output."
 
@@ -92,7 +92,7 @@ jobs:
           r 'sudo bash /tmp/verify-host.sh'
 
       - name: 4. Smoke run
-        if: inputs.smoke_task != ''
+        if: inputs.smoke_task != '' && inputs.smoke_task != 'none'
         env:
           TASK: ${{ inputs.smoke_task }}
         run: |
