@@ -80,6 +80,7 @@ services:
       SQL_RUNNER_URL: ${SQL_RUNNER_URL:-http://10.0.0.223:7800}
       SQL_RUNNER_TOKEN: ${SQL_RUNNER_TOKEN:-}  # empty: a question gets no answer, sign-in and the BA form still work
       SQL_COOKIE_SECURE: ${SQL_COOKIE_SECURE:-1}  # 1: the sign-in cookie needs HTTPS (Caddy)
+      BUILD_PASS_SECRET: ${BUILD_PASS_SECRET:-}  # signs Build & run project passes; empty: none are given (503)
     volumes: [sql_data:/data]
     networks: [sql_private, default]
     depends_on:

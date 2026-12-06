@@ -82,6 +82,11 @@ jobs:
             ( umask 077; : > .env
               if [ -n "$RUNNER_TOKEN" ]; then printf 'RUNNER_TOKEN=%s\n' "$RUNNER_TOKEN" >> .env; fi )
             echo "build runner token on the VM: $(grep -q '^RUNNER_TOKEN=' .env && echo yes || echo no)"
+            # Build & run projects: the pass the SQL app signs and this app checks. Made on the VM once,
+            # shared with sql-deploy.yml through one owner-only file, never echoed and never in GitHub.
+            ( umask 077; f=~/.config/apicookbook/build-pass-secret; mkdir -p "$(dirname "$f")"
+              [ -s "$f" ] || openssl rand -hex 32 > "$f"
+              printf 'BUILD_PASS_SECRET=%s\n' "$(cat "$f")" >> .env )
             # The disk is shared with vam-portal and its siblings and has been filled before.
             # Prune first, then measure: build cache older than 48h and dangling images only,
             # nothing a running container uses. A post-build prune never runs when the build fails.

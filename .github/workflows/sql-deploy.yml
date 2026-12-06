@@ -154,6 +154,11 @@ jobs:
               sed -i '/^SQL_RUNNER_TOKEN=/d' .env
               if [ -n "$SQL_RUNNER_TOKEN" ]; then printf 'SQL_RUNNER_TOKEN=%s\n' "$SQL_RUNNER_TOKEN" >> .env; fi )
             echo "SQL runner token on the VM: $(grep -q '^SQL_RUNNER_TOKEN=' .env && echo yes || echo no)"
+            # Build & run projects: the same pass secret as deploy-oci.yml, from the one file on the VM.
+            ( umask 077; f=~/.config/apicookbook/build-pass-secret; mkdir -p "$(dirname "$f")"
+              [ -s "$f" ] || openssl rand -hex 32 > "$f"
+              sed -i '/^BUILD_PASS_SECRET=/d' .env
+              printf 'BUILD_PASS_SECRET=%s\n' "$(cat "$f")" >> .env )
             # The VM is shared. Do not build on a full disk or with little free memory.
             free_gb=$(df --output=avail -BG /var/lib/docker | tail -1 | tr -dc 0-9)
             free_mb=$(free -m | awk '/^Mem:/ {print $7}')

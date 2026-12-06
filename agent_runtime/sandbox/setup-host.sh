@@ -91,7 +91,7 @@ step "session image"
 docker build -q -t decode-session:latest "$REPO_DIR/agent_runtime/sandbox"
 
 step "runner service"
-install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 /var/lib/decode /var/lib/decode/runs
+install -d -o "$RUN_USER" -g "$RUN_USER" -m 750 /var/lib/decode /var/lib/decode/runs /var/lib/decode/workspaces
 PRIVATE_IP=$(hostname -I | awk '{print $1}')
 cat > /etc/systemd/system/decode-runner.service <<EOF
 [Unit]
