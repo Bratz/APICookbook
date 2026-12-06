@@ -501,9 +501,12 @@ def clone_for_run(directory: Path, workspace: Path, swap: tuple[str, str] | None
     """The run's own copy of ``main`` at ``workspace``; returns the commit it starts from."""
     with _lock(directory):
         git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", str(directory), str(workspace))
+    start = git(workspace, "rev-parse", "HEAD").strip()
     if swap:
         swap_text(workspace, *swap)
-    return git(workspace, "rev-parse", "HEAD").strip()
+        # committed in the clone only, so the agent's `git status` starts clean; finish_run squashes it away
+        commit_all(workspace, "Run setup: the bank address points at this run's proxy", AGENT)
+    return start
 
 
 def finish_run(directory: Path, workspace: Path, run_id: str, task: str, swap_back: tuple[str, str] | None) -> bool:
@@ -512,6 +515,10 @@ def finish_run(directory: Path, workspace: Path, run_id: str, task: str, swap_ba
         return False
     if swap_back:
         swap_text(workspace, *swap_back)
+    # one commit on the start: drops the setup commit and any agent commits, so no proxy address is kept
+    start = git(workspace, "rev-parse", "--verify", "--quiet", "origin/HEAD^{commit}", check=False).strip()
+    if start:
+        git(workspace, "reset", "--quiet", "--soft", start)
     first_line = (task.strip().splitlines() or [""])[0][:100]
     if commit_all(workspace, f"Run {run_id}: {first_line}", AGENT) is None:
         return False

@@ -166,10 +166,14 @@ def _agent_run(env, tmp_path, run_id="a" * 32):
     workspace.parent.mkdir(parents=True)
     base = projects.clone_for_run(directory, workspace, (BANK, PROXY))
     assert (workspace / "app.py").read_text() == f'BASE = "{PROXY}/Core"\n'  # the run sees its proxy
+    assert projects.git(workspace, "status", "--porcelain") == ""  # ...without it looking like an edit
     (workspace / "app.py").write_bytes(f'BASE = "{PROXY}/Core"\nTIMEOUT = 30\n'.encode())
+    projects.commit_all(workspace, "the agent commits on its own", "agent")
     (workspace / "new.py").write_bytes(b"print('new')\n")
     (workspace / "static" / "index.html").unlink()
     assert projects.finish_run(directory, workspace, run_id, "add a timeout\nmore", (PROXY, BANK))
+    history = projects.git(directory, "log", "-p", f"{base}..refs/review/{run_id}")
+    assert PROXY not in history and history.count("\ncommit ") == 0  # one commit, no proxy anywhere
     return directory, base, run_id
 
 
