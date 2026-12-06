@@ -35,7 +35,7 @@ def seen(monkeypatch):
 
 
 async def test_the_tools_read_the_runs_proxy(seen):
-    found = json.loads(await bancs.search_endpoints(None, "open account"))
+    found = json.loads(await bancs.search_api(None, "open account"))
     endpoint = json.loads(await bancs.get_endpoint(None, "createAccount"))
     schema = json.loads(await bancs.get_body_schema(None, "a/b c"))
 
@@ -55,7 +55,7 @@ async def test_a_proxy_error_is_text_for_the_model_not_an_exception(seen):
 async def test_without_a_proxy_the_tools_say_so_and_the_prompt_has_no_bancs_part(monkeypatch):
     monkeypatch.setattr(settings, "bancs_proxy_url", "")
 
-    assert await bancs.search_endpoints(None, "x") == bancs._NOT_CONFIGURED
+    assert await bancs.search_api(None, "x") == bancs._NOT_CONFIGURED
     assert bancs.instructions() == ""
 
 
@@ -112,7 +112,8 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # wider than the preview: house standards for each layer, named in the spec and tested.
     assert "House standards" in text and "never as a float or REAL" in text
     assert "textContent" in text and '{"error": "<code>", "message": "<one sentence>"}' in text
-    assert "append-only history" in text and "no sideways scrolling" in text
+    assert "append-only history" in text and "no sideways scrolling, not even inside a box" in text
+    assert "each table row becomes a card" in text  # a build let its tables scroll sideways in a box
     assert '"Standards:" line' in text and "one test for each house standard" in text
     # How the agent writes to the visitor, and that SPEC.md is written as a reference.
     assert "How to write to the visitor" in text and "no em dashes" in text

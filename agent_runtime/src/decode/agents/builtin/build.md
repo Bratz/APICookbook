@@ -2,7 +2,7 @@
 name: build
 description: A capable coding agent that reads, edits, runs commands, and ships changes.
 tools:
-  - search_endpoints
+  - search_api
   - get_endpoint
   - get_body_schema
   - read

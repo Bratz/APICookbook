@@ -1,7 +1,7 @@
 """BaNCS API knowledge, read through the run's proxy (APICookbook fork F2a).
 
 Three read-only tools backed by cookbook-api's knowledge base, the same one its code agent uses:
-``search_endpoints``, ``get_endpoint`` and ``get_body_schema``. They call the run's proxy
+``search_api``, ``get_endpoint`` and ``get_body_schema``. They call the run's proxy
 (``BANCS_PROXY_URL``, e.g. ``http://10.0.0.49:7601/r/<token>``) under ``/_kb/``; the proxy answers
 only while the run is alive. With no proxy configured each tool says so instead of failing.
 """
@@ -17,7 +17,7 @@ from pydantic_ai import RunContext
 from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
 
-SEARCH_TOOL_NAME = "search_endpoints"
+SEARCH_TOOL_NAME = "search_api"
 ENDPOINT_TOOL_NAME = "get_endpoint"
 BODY_SCHEMA_TOOL_NAME = "get_body_schema"
 _NOT_CONFIGURED = "No BaNCS proxy is configured for this run (BANCS_PROXY_URL is empty)."
@@ -75,7 +75,7 @@ async def ask_visitor(
     )
 
 
-async def search_endpoints(ctx: RunContext[AgentDeps], query: str) -> str:
+async def search_api(ctx: RunContext[AgentDeps], query: str) -> str:
     """Find BaNCS API operations by meaning. Use a short task phrase ("cancel cash block").
 
     Returns the top 8 with method, path, description and a relevance score; judge relevance yourself.
@@ -86,7 +86,7 @@ async def search_endpoints(ctx: RunContext[AgentDeps], query: str) -> str:
 async def get_endpoint(ctx: RunContext[AgentDeps], name: str) -> str:
     """Method, path template, parameters and whether a body is needed, for one operation by name.
 
-    Use a name search_endpoints returned. ``url_template`` is already the run's proxy address.
+    Use a name search_api returned. ``url_template`` is already the run's proxy address.
     """
     return await _kb(f"endpoint/{quote(name, safe='')}")
 
@@ -108,13 +108,13 @@ First decide what the visitor wants:
 - Only the TCS BaNCS APIs and code that calls them. If the message is about anything else, decline in
   one sentence (say what you can help with) and finish, without calling any tool.
 - A QUESTION about the API (which operation to use, its parameters, body fields, what it returns):
-  answer from search_endpoints, get_endpoint and get_body_schema alone. A question that asks for a
+  answer from search_api, get_endpoint and get_body_schema alone. A question that asks for a
   VALUE the bank holds ("what is the exchange rate", "what is this balance") is a task: fetch it. Name the operation, its method
   and path, and the fields that matter. Write no code and make no bank calls, then finish.
 - A TASK to do or build something with the API: follow everything below.
 
 How to work on a task:
-- Find the operations with search_endpoints, then get_endpoint for each one you use, and get_body_schema
+- Find the operations with search_api, then get_endpoint for each one you use, and get_body_schema
   before writing any request body. Use only operations these tools returned.
 - Every URL your code calls must be the `url_template` of an operation get_endpoint returned, with only
   its {{placeholders}} filled in. Never type a path yourself or guess a similar one (`/customer/detail`
@@ -149,8 +149,8 @@ How to work on a task:
   Add a database only if the task must keep data between runs, an API only if something else will
   call it, and a page only if the visitor asks to see something.
 - House standards: follow these in every layer you build, without being asked.
-  - Page: it works on a phone and a laptop with no sideways scrolling (a wide table scrolls inside
-    its own box); every input has a label and every control works from the keyboard; it shows a
+  - Page: it works on a phone and a laptop with no sideways scrolling, not even inside a box: below
+    600px wide, each table row becomes a card with each value under its column name; every input has a label and every control works from the keyboard; it shows a
     loading, an empty and an error state; amounts have thousands separators and their currency
     code, and different currencies are never added together; counts use the right singular or
     plural ("1 loan", "2 loans"). Put text from the bank or the user on the page with textContent,

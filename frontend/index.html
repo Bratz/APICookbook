@@ -4060,7 +4060,7 @@
            let args = {};
            try { args = JSON.parse(step.args || '{}'); } catch (e) {}
            const t = step.tool;
-           if (t === 'search_endpoints') return `Searched the API for <code>${escapeHtml(args.query)}</code>`;
+           if (t === 'search_api' || t === 'search_endpoints') return `Searched the API for <code>${escapeHtml(args.query)}</code>`;
            if (t === 'ask_user') return 'Asked you a question';
            if (t === 'get_endpoint') return `Read <code>${escapeHtml(args.name)}</code>`;
            if (t === 'get_body_schema') return `Read the body schema of <code>${escapeHtml(args.name)}</code>`;
@@ -4132,7 +4132,7 @@
                            if (li) {
                                const mark = li.querySelector('.mark');
                                mark.textContent = data.ok ? '✓' : '✗'; mark.className = 'mark ' + (data.ok ? 'ok' : 'fail');
-                               if (data.output && !['search_endpoints', 'get_endpoint', 'get_body_schema', 'todo_write'].includes(data.tool)) {
+                               if (data.output && !['search_api', 'search_endpoints', 'get_endpoint', 'get_body_schema', 'todo_write'].includes(data.tool)) {
                                    li.insertAdjacentHTML('beforeend', `<details><summary class="text-small">Output</summary><pre>${escapeHtml(maskProxy(data.output))}</pre></details>`);
                                }
                            }

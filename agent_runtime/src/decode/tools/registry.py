@@ -61,7 +61,7 @@ TOOL_SPECS: list[ToolSpec] = [
     # BaNCS API knowledge through the run's proxy (APICookbook fork F2a): read-only lookups.
     ToolSpec(
         name=bancs_module.SEARCH_TOOL_NAME,
-        func=bancs_module.search_endpoints,
+        func=bancs_module.search_api,
         kind=ToolKind.READ_ONLY,
     ),
     ToolSpec(
