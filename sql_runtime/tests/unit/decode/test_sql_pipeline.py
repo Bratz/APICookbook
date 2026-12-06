@@ -341,7 +341,7 @@ async def test_three_searches_of_a_code_list_with_no_match_end_the_run(
     assert "'sleeping', 'asleep', 'resting'" in result["message"] and len(script.writer) == 2
 
 
-async def test_a_code_column_with_an_empty_code_list_ends_the_run_at_the_first_search(
+async def test_a_code_column_with_an_empty_code_list_tells_the_writer_to_leave_the_condition_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from decode.tools import sql as tools
@@ -350,8 +350,9 @@ async def test_a_code_column_with_an_empty_code_list_ends_the_run_at_the_first_s
         return {"view": "LIMIT_V", "column": "STATUS_VAL", "codes": []}
 
     monkeypatch.setattr(tools, "proxy_get", no_codes)
-    with pytest.raises(tools.Stop, match="holds no list of values for"):
-        await tools.lookup_codes(None, "LIMIT_V", "STATUS_VAL", "active")  # type: ignore[arg-type]
+    # Not a stop: the writer may have looked it up for a filter that the question never asked for.
+    text = await tools.lookup_codes(None, "LIMIT_V", "STATUS_VAL", "active")  # type: ignore[arg-type]
+    assert "holds no list of values for" in text and "answerable false" in text
 
 
 async def test_a_proxy_that_is_down_fails_closed_before_any_model_call(

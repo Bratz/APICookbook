@@ -520,14 +520,18 @@ async def lookup_codes(ctx: RunContext[AgentDeps], view: str, column: str, searc
         field = _INDEX.views[data["view"]].fields.get(data["column"]) if _INDEX and data["view"] in _INDEX.views else None
         name = f'"{field.label}" ({where})' if field and field.label else where
         # Is the whole list empty? Then no word can match, and no condition on this column can be built.
+        # The run goes on: the writer may have looked it up for a filter the question never asked for
+        # (2026-12-05: "top 10 customers ... available limits" was refused on a limit status filter).
         everything = data if not search.strip() else None
         if everything is None:
             with contextlib.suppress(ProxyError):
                 everything = await proxy_get("codes", {"view": view, "column": column, "q": ""})
         if everything is not None and not everything["codes"]:
-            raise Stop(
-                f"The data holds no list of values for {name}, so a condition on it cannot be built. "
-                "Ask the question again without that condition."
+            return (
+                f"The data holds no list of values for {name}, so no condition on it can be built. "
+                "If the question did not ask for a condition on this column, leave it out of the statement "
+                "and do not filter on it. If the question asked for one, answer with answerable false and "
+                f"say that the data holds no list of values for {name}."
             )
         tried = _CODE_MISSES.setdefault((data["view"], data["column"]), [])
         tried.append(search)

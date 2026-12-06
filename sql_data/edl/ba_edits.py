@@ -21,12 +21,17 @@ and each parent's utilised amount holds its sub-limit's use; LNG_CODE 1 has "Eng
 2026-12-05, from a banking leader's question ("top 10 customers by total sanctioned limit"): the top five
 customers were ranked on placeholder amounts. In the demo bank rows NO_LIMIT_CHECK is '1' on 11 limits, all
 top-level and all 999,999,999,999 in the base currency; it is '2' on 166 and empty on 4.
+
+2026-12-05, later: "top 10 customers, their names and their available limits" found no join from a limit
+to its customer but one through parent limits and loan accounts, which names only customers with a loan.
+LIMIT_DETAILS_VIEW holds PARTY_ID, the key of PARTY_VIEW: JOINS adds that join, confirmed.
 """
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parent.parent / "sql_runtime" / "src")]
+from decode.semantics import ossie  # noqa: E402
 from decode.semantics.store import SemanticStore  # noqa: E402
 
 USER = "owner-as-ba"
@@ -89,15 +94,39 @@ EDITS: list[tuple[str, dict]] = [
     }),
 ]
 
+# Joins an analyst confirms: (name, from view, from columns, to view, to columns). A join between the same
+# two views that is already there gets these columns and is confirmed; otherwise it is added.
+JOINS: list[tuple[str, str, tuple[str, ...], str, tuple[str, ...]]] = [
+    ("limit_details_view__party_view", "LIMIT_DETAILS_VIEW", ("PARTY_ID",), "PARTY_VIEW", ("PARTY_ID",)),
+]
+WHY = "asked for by the owner, 2026-12-05: a limit's customer is its PARTY_ID (ba_edits.py)"
+
+
+def add_joins(store: SemanticStore) -> None:
+    models = store.models()
+    family_of = {d["name"]: name for name, model in models.items() for d in model["datasets"]}
+    for name, a, from_columns, b, to_columns in JOINS:
+        model = models[family_of[a]]
+        relations = model.setdefault("relationships", [])
+        relation = next((r for r in relations if r["from"] == a and r["to"] == b
+                         and ossie.get_ext(r).get("kind") != "code_pair"), None)
+        if relation is None:
+            relation = {"name": name}
+            relations.append(relation)
+        relation.update({"name": name, "from": a, "to": b, "from_columns": list(from_columns), "to_columns": list(to_columns)})
+        ossie.set_ext(relation, {**ossie.get_ext(relation), "confirmed": True, "source": WHY})
+        store._write_model(model)
+
 
 def apply(store: SemanticStore) -> list[str]:
-    """Write every edit into the store's drafts. The names of the views that were edited."""
+    """Write every edit and join into the store's drafts. The names of the views that were edited."""
     for view, edit in EDITS:
         store.lock(view, USER)
         try:
             store.save_view(view, USER, edit)
         finally:
             store.unlock(view, USER)
+    add_joins(store)
     return [view for view, _ in EDITS]
 
 

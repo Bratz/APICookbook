@@ -130,10 +130,11 @@ async def test_run_sql_passes_on_no_rows_and_an_empty_code_lookup_says_do_not_gu
     sql.set_question("")  # a new run: no search has missed yet
     text = await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
     assert "Do not guess a value" in text
-    # A code list with no value at all: no word can match, so the tool ends the run at once.
+    # A code list with no value at all: no word can match. The run goes on, and the writer is told to
+    # leave the condition out unless the question asked for it.
     empty_list = True
-    with pytest.raises(sql.Stop, match="holds no list of values"):
-        await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
+    text = await sql.lookup_codes(None, "ACCT_MASTER_V", "ACCT_STATUS_VAL", "frozen")  # type: ignore[arg-type]
+    assert "holds no list of values" in text and "leave it out" in text
     sql.set_question("")
 
 
