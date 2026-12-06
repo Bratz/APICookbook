@@ -8256,7 +8256,7 @@ CREATE TABLE edl.limit_details_view (
     limit_type_val integer,
     limit_type_code bigint,
     chng_sch_id integer,
-    party_id character varying(260),
+    party_id integer,
     limit_status_val integer,
     limit_status_code bigint,
     account_ref character varying(140),

@@ -3167,7 +3167,7 @@ CREATE TABLE limit_details_view (
     limit_type_val INTEGER,
     limit_type_code BIGINT,
     chng_sch_id INTEGER,
-    party_id VARCHAR(260),
+    party_id INTEGER,
     limit_status_val INTEGER,
     limit_status_code BIGINT,
     account_ref VARCHAR(140),
