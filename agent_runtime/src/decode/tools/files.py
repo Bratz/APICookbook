@@ -147,12 +147,15 @@ def _resolve_logical(raw: str) -> str:
     host path): fold ``.`` / ``..`` against the logical Workspace root and reject anything that
     escapes it (a ``..`` climbing above the root, or an absolute path) with the same
     :class:`pydantic_ai.ModelRetry` refusal :func:`_resolve_in_cwd` gives in ``none`` mode.
-    Shared by both backends; returns the root-relative path (``""`` for the root).
+    Shared by both backends; returns the root-relative path (``""`` for the root). A path under
+    ``/workspace`` -- where ``bash`` runs, so the path the model sees -- is taken relative to it.
     """
     pure = PurePosixPath(raw)
     escape = ModelRetry(
         f"Path {raw!r} resolves outside the working directory; stay within the project tree."
     )
+    if pure.parts[:2] == ("/", "workspace"):
+        pure = PurePosixPath(*pure.parts[2:]) if len(pure.parts) > 2 else PurePosixPath()
     if pure.is_absolute():
         raise escape
     parts: list[str] = []

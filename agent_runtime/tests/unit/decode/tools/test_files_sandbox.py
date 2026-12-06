@@ -154,6 +154,9 @@ class _LocalBackend:
         ("a/b/../../c.txt", "c.txt"),
         ("", ""),  # the workspace root itself
         ("./", ""),
+        ("/workspace/SPEC.md", "SPEC.md"),  # bash's own path for the workspace
+        ("/workspace", ""),
+        ("/workspace/sub/../f.txt", "f.txt"),
     ],
 )
 def test_resolve_logical_normalizes_in_tree_paths(raw: str, expected: str):
@@ -167,7 +170,9 @@ def test_resolve_logical_normalizes_in_tree_paths(raw: str, expected: str):
         "../../etc/passwd",
         "sub/../../escape.txt",
         "/etc/passwd",  # absolute → refused (a modal path is not a host path; never Path.resolve)
-        "/workspace/x",
+        "/workspace/../etc/passwd",
+        "/workspacex/f.txt",
+        "/tmp/workspace/x",
     ],
 )
 def test_resolve_logical_rejects_escapes(raw: str):
