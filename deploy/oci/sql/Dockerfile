@@ -13,7 +13,7 @@ COPY deploy/oci/sql/requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Only the SQL files of backend/: the cookbook's API is another image.
-COPY backend/__init__.py backend/sql_routes.py backend/sql_proxy.py backend/
+COPY backend/__init__.py backend/sql_routes.py backend/sql_proxy.py backend/build_pass.py backend/
 COPY backend/sql_static/ backend/sql_static/
 COPY sql_runtime/src/ sql_runtime/src/
 # The made-up sample schema (stage A of docs/edl-sandbox-plan.md, E4). No real name is in it.
