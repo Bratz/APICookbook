@@ -3728,9 +3728,12 @@ datasets:
       - total arrears
       - overdue amount
   description: 'Use this view for the balances of a loan on a reporting date: gross balance, principal,
-    interest, penal, charge and insurance balances, overdue amounts and accrued interest. One row for
-    each loan, balance type, event and balance sequence. It is not for the loan terms or status (use LOAN_ACCOUNT_VIEW)
-    and not for the repayment schedule (use REPAYMENT_SCHEDULE_VIEW).'
+    interest, penal, charge and insurance balances, overdue amounts and accrued interest. Its key is the
+    loan (LOAN_POS_ID and LOAN_POS_TYP_VAL), balance type, event and balance sequence, but in this data
+    each loan position has exactly one row: there is one BAL_TYPE and one BAL_SEQ_ID, and REPORTING_DATE
+    is empty. So a count or a sum over loans counts each loan once, and no date filter is needed. The
+    amounts are in CURRENCY, so a total is given currency by currency. It is not for the loan terms or
+    status (use LOAN_ACCOUNT_VIEW) and not for the repayment schedule (use REPAYMENT_SCHEDULE_VIEW).'
   ai_context:
     synonyms:
     - loan balance

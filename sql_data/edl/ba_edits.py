@@ -25,6 +25,11 @@ top-level and all 999,999,999,999 in the base currency; it is '2' on 166 and emp
 2026-12-05, later: "top 10 customers, their names and their available limits" found no join from a limit
 to its customer but one through parent limits and loan accounts, which names only customers with a loan.
 LIMIT_DETAILS_VIEW holds PARTY_ID, the key of PARTY_VIEW: JOINS adds that join, confirmed.
+
+2026-12-06, from "how many loan accounts are overdue, and the total overdue amount by loan product": the
+checker could not rule out that LOAN_LOC_BALANCE_VIEW repeats a loan, as its key allows (balance type, event,
+sequence), and held back a right statement. In the demo bank rows it has 87 rows for 87 loan positions, one
+BAL_TYPE, one BAL_SEQ_ID and no REPORTING_DATE: the note says so.
 """
 import sys
 from pathlib import Path
@@ -53,7 +58,17 @@ LIMIT_NOTE = (
     "\"no maximum\" (999,999,999,999), not a sanctioned amount. Leave these limits out of every total, ranking and "
     "average of limit amounts (NO_LIMIT_CHECK IS DISTINCT FROM '1'), and say in the answer how many were left out."
 )
+LOAN_BALANCE_NOTE = (
+    "Use this view for the balances of a loan on a reporting date: gross balance, principal, interest, penal, "
+    "charge and insurance balances, overdue amounts and accrued interest. Its key is the loan (LOAN_POS_ID and "
+    "LOAN_POS_TYP_VAL), balance type, event and balance sequence, but in this data each loan position has exactly "
+    "one row: there is one BAL_TYPE and one BAL_SEQ_ID, and REPORTING_DATE is empty. So a count or a sum over loans "
+    "counts each loan once, and no date filter is needed. The amounts are in CURRENCY, so a total is given currency "
+    "by currency. It is not for the loan terms or status (use LOAN_ACCOUNT_VIEW) and not for the repayment schedule "
+    "(use REPAYMENT_SCHEDULE_VIEW)."
+)
 EDITS: list[tuple[str, dict]] = [
+    ("LOAN_LOC_BALANCE_VIEW", {"use_when": LOAN_BALANCE_NOTE}),
     ("LIMIT_DETAILS_VIEW", {
         "use_when": LIMIT_NOTE,
         "fields": {
