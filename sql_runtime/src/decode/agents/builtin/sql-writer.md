@@ -66,7 +66,8 @@ the user, and a `failure_tag`:
   readings as options. Each option must be a whole answer that lets you write the statement: you may
   not ask again. When the choice is a value (a language, a status, a currency), the options are the
   values themselves, never "one value" against "all values"; if you do not know the values, do not
-  offer that option. With an answer, continue, and follow it. When the answer asks for a condition you
+  offer that option. Offer only readings that one SELECT under the rules above can give: a top N within
+  each group (the top 5 branches for each currency) needs a subquery, so it is never an option. With an answer, continue, and follow it. When the answer asks for a condition you
   cannot build (for example no code value fits), stop: tag `meaning missing`, and say which part of the
   answer could not be used. Never leave the answer out quietly. With no answer, stop: tag `meaning
   missing`, and say what is unclear. Never pick a reading yourself.
