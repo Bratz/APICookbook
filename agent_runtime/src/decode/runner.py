@@ -230,6 +230,8 @@ class Runner:
             "exec", "-i", preview.container, "curl", "-s", "-o", "-", "-X", method,
             "--max-time", str(_PREVIEW_REQUEST_S), "--max-filesize", str(_MAX_PREVIEW_BODY),
             "-w", "\n%{http_code}\t%{content_type}",
+            # a cookie jar in the preview's own container, so a sign-in lasts as it would in a browser
+            "-b", "/tmp/preview.cookies", "-c", "/tmp/preview.cookies",
         ]  # fmt: skip
         if body:
             argv += [

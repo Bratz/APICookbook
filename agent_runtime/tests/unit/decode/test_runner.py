@@ -275,6 +275,8 @@ def test_a_preview_starts_the_app_in_a_worker_and_relays_requests_inside_it(runn
     assert (
         relayed[:3] == ("exec", "-i", "c0ffee") and relayed[-1] == "http://127.0.0.1:5000/api/x?y=1"
     )
+    jar = "/tmp/preview.cookies"  # cookies carry from one request to the next: a sign-in lasts
+    assert relayed[relayed.index("-b") + 1] == jar and relayed[relayed.index("-c") + 1] == jar
 
     runner.preview_http(preview.id, "POST", "/api/budgets", "application/json", b'{"a": 1}')
     posted, stdin = docker.calls[-1]
