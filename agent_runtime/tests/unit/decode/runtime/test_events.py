@@ -32,6 +32,15 @@ def test_tool_calls_and_results_become_records_and_text_is_left_out():
     assert event_record(PartStartEvent(index=0, part=TextPart("thinking"))) is None
 
 
+def test_a_write_keeps_its_path_even_when_long_arguments_are_cut():
+    # content before path, as a model may send it: the cut args lose the path, the record keeps it
+    args = {"content": "x" * 9000, "path": "src/app.py"}
+    call = event_record(FunctionToolCallEvent(ToolCallPart("write", args, tool_call_id="c2")))
+    assert "src/app.py" not in call["args"] and call["path"] == "src/app.py"
+    bad = event_record(FunctionToolCallEvent(ToolCallPart("edit", "{not json", tool_call_id="c3")))
+    assert "path" not in bad  # a broken argument string is logged as it is, never raised
+
+
 async def test_a_run_appends_one_line_per_step(tmp_path):
     agent = Agent(TestModel())
 

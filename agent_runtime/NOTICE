@@ -55,6 +55,10 @@ Added
   real records instead of asking, call only url_templates get_endpoint returned, make writes (each is
   held for the visitor's approval), and finish only after the code has called the bank.
 - The runner's events cursor (GET /runs/<id>/events?after=N) for the website's live view.
+- src/decode/projects.py and the runner's /projects routes: lasting git projects per signed-in user,
+  runs on a clone of one, and review of a run's changes file by file (docs/adr/0025). With it: a
+  read-only .git mount in the Docker sandbox, the Workspace's AGENTS.md in the agent's instructions
+  (memory/service.py, amending ADR-0012 §6), and the path of each write and edit in the step log.
 
 Left inert (removed with the generic eval cases in F5): the skills_dir and web_fetch_timeout_s
 settings, sandbox.workspace.seed_skills (a no-op without a skills directory), the

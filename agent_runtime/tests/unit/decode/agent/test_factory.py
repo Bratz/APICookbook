@@ -272,7 +272,7 @@ async def test_memory_is_injected_into_the_first_request_instructions(tmp_path, 
 async def test_memory_injection_reads_harness_home_then_the_workspace_notes(tmp_path, mocker):
     """ADR-0012 §6: harness memory is injected from ``harness_home``, not the sandbox cwd.
 
-    APICookbook projects add one thing: the Workspace's own ``AGENTS.md`` (the project's notes) is
+    ADR-0025 §5 adds one thing for APICookbook projects: the Workspace's own ``AGENTS.md`` (the project's notes) is
     injected too, under its own header, so the model can tell the two apart.
     """
     mocker.patch(

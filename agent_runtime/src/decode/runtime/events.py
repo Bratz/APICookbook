@@ -32,12 +32,22 @@ def event_record(event: AgentStreamEvent) -> dict[str, Any] | None:
     """The log line for one stream event; ``None`` for the events the log leaves out."""
     if isinstance(event, FunctionToolCallEvent):
         part = event.part
-        return {
+        record = {
             "type": "tool_call",
             "id": part.tool_call_id,
             "tool": part.tool_name,
             "args": part.args_as_json_str()[:MAX_ARGS_CHARS],
         }
+        if part.tool_name in ("write", "edit"):
+            # its own field, so cutting a long ``content`` never loses it: the runner locks the
+            # files a run on a project is changing (APICookbook projects)
+            try:
+                path = part.args_as_dict().get("path")
+            except ValueError:
+                path = None
+            if isinstance(path, str):
+                record["path"] = path[:1000]
+        return record
     if isinstance(event, FunctionToolResultEvent):
         part = event.part
         return {

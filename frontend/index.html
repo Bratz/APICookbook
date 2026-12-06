@@ -4258,7 +4258,11 @@
                if (!name) return;
                button.disabled = true;
                try {
-                   await projJson('', { method: 'POST', body: JSON.stringify({ name, run: runId }), headers: { 'X-Run-Key': runKey } });
+                   const saved = await projJson('', { method: 'POST', body: JSON.stringify({ name, run: runId }), headers: { 'X-Run-Key': runKey } });
+                   if (saved.skipped_count) {
+                       const more = saved.skipped_count > saved.skipped.length ? ` and ${saved.skipped_count - saved.skipped.length} more` : '';
+                       alert(`Saved, but ${saved.skipped_count} file${saved.skipped_count === 1 ? ' was' : 's were'} left out (over 20 MB, or past 2,000 files): ${saved.skipped.join(', ')}${more}.`);
+                   }
                    button.textContent = 'Open project';
                    button.onclick = () => { location.hash = '#/build/projects/' + encodeURIComponent(name); };
                } catch (e) { alert(e.message); }

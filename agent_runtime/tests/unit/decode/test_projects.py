@@ -240,8 +240,11 @@ def test_files_waiting_for_review_and_files_the_agent_writes_are_known(env, tmp_
         '{"type": "tool_call", "tool": "edit", "args": "{\\"path\\": \\"b.py\\", \\"old_string\\": \\"1\\"}"}',
         '{"type": "tool_call", "tool": "edit", "args": "{\\"path\\": \\"../etc/passwd\\"}"}',
         '{"type": "tool_call", "tool": "read", "args": "{\\"path\\": \\"c.py\\"}"}',
+        # the step log's own path field: the args were cut before the path
+        '{"type": "tool_call", "tool": "write", "path": "./d.py", "args": "{\\"content\\": \\"xxx"}',
+        '{"type": "tool_call", "tool": "edit", "path": "/workspace/e//f.py", "args": ""}',
     ]))
-    assert projects.agent_paths(events) == {"src/a.py", "b.py"}
+    assert projects.agent_paths(events) == {"src/a.py", "b.py", "d.py", "e/f.py"}
 
 
 def test_a_link_from_a_run_is_never_taken(env, tmp_path):
@@ -302,6 +305,16 @@ def test_a_preview_gets_the_text_files_of_main_or_of_a_review(env, tmp_path):
     _, waiting = env("GET", "alice/loans/files", {"run": run_id})
     assert sorted(f["path"] for f in waiting["files"]) == [".gitignore", "app.py", "new.py"]  # the run's version
     assert env("GET", "alice/loans/files", {"run": "d" * 32})[0] == 404
+
+
+def test_saving_a_run_names_the_files_it_left_out(env, monkeypatch):
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 20)  # app.py is 50 bytes, index.html 10
+    status, body = env("POST", "alice", body={"name": "loans", "run": "r1", "bank_root": BANK})
+    assert status == 201 and body["skipped"] == ["app.py"] and body["skipped_count"] == 1
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 20_000_000)
+    monkeypatch.setattr(projects, "MAX_FILES", 1)
+    body = env("POST", "alice", body={"name": "two", "run": "r1", "bank_root": BANK})[1]
+    assert body["skipped_count"] == 1 and len(body["skipped"]) == 1
 
 
 def test_build_with_data_user_names_are_taken_as_they_are(env):

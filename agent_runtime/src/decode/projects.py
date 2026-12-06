@@ -15,6 +15,7 @@ import base64
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import stat
@@ -220,12 +221,14 @@ def create_from(root: Path, user: str, name: str, source: Path, message: str,
     adding = sum(p.lstat().st_size for p in files)
     home.mkdir(parents=True, exist_ok=True)
     _check_room(root, user, adding)
+    skipped = [p.relative_to(source).as_posix() for p in files[MAX_FILES:]]  # past 2,000 files
     with _lock(directory):
         init_repo(directory)
         try:
             for path in files[:MAX_FILES]:
                 data = path.read_bytes()
                 if len(data) > MAX_FILE_BYTES:
+                    skipped.append(path.relative_to(source).as_posix())
                     continue
                 if replace and _is_text(data):
                     data = data.decode().replace(replace[0], replace[1]).encode()
@@ -236,7 +239,8 @@ def create_from(root: Path, user: str, name: str, source: Path, message: str,
         except Exception:
             shutil.rmtree(directory, ignore_errors=True)
             raise
-    return {"name": name}
+    # the page names what was left out: files over 20 MB, and any past 2,000
+    return {"name": name, "skipped": sorted(skipped)[:50], "skipped_count": len(skipped)}
 
 
 def rename(root: Path, user: str, project: str, new: str) -> dict[str, Any]:
@@ -532,14 +536,16 @@ def agent_paths(events_path: Path) -> set[str]:
             continue
         if row.get("tool") not in ("write", "edit"):
             continue
-        found = _PATH_ARG.search(str(row.get("args", "")))
-        if found:
-            raw = found.group(1).replace("\\/", "/")
-            raw = raw[len("/workspace/"):] if raw.startswith("/workspace/") else raw
-            try:
-                paths.add(clean_path(raw))
-            except ProjectError:
-                pass
+        raw = row.get("path")  # logged on its own since the step log cuts long arguments
+        if not isinstance(raw, str):
+            found = _PATH_ARG.search(str(row.get("args", "")))
+            raw = found.group(1).replace("\\/", "/") if found else ""
+        raw = posixpath.normpath(raw) if raw else ""  # ./a.py, a//b.py, src/../a.py
+        raw = raw[len("/workspace/"):] if raw.startswith("/workspace/") else raw
+        try:
+            paths.add(clean_path(raw))
+        except ProjectError:
+            pass
     return paths
 
 

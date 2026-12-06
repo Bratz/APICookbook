@@ -456,7 +456,7 @@ def test_a_finished_run_can_be_saved_as_a_project_through_the_runner(runner, ser
     assert _call(f"{server}/projects/alice", token=None)[0] == 401
     status, saved = _call(f"{server}/projects/alice", "POST",
                           {"name": "loans", "run": run.id, "bank_root": "https://bank.example"})
-    assert status == 201 and saved == {"name": "loans"}
+    assert status == 201 and saved == {"name": "loans", "skipped": [], "skipped_count": 0}
     status, file = _call(f"{server}/projects/alice/loans/file?path=app.py")
     assert status == 200 and file["content"] == "URL = 'https://bank.example/Core'\n"
     status, put = _call(f"{server}/projects/alice/loans/file?path=src%2Fnew.py", "PUT", {"content": "x = 1\n"})
