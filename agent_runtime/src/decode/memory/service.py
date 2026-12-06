@@ -44,6 +44,28 @@ def assemble_memory(cwd: Path) -> str:
     return "\n\n".join(blocks)
 
 
+WORKSPACE_NOTES_CHARS = 20_000
+
+
+def workspace_memory(workspace: Path, harness_home: Path) -> str:
+    """The project's own ``AGENTS.md`` at the Workspace root, when the Workspace is not the harness home.
+
+    APICookbook projects (docs/workspaces-plan.md §2b): a run works in a clone of the user's project, and
+    its notes come with it. Read on the host, so a link is never followed (it could point at a host file).
+    """
+    if workspace.resolve() == harness_home.resolve():
+        return ""  # none mode: discover_memory_files already walked it
+    path = workspace / "AGENTS.md"
+    if path.is_symlink() or not path.is_file():
+        return ""
+    content = _read_text(path)
+    if not content:
+        return ""
+    if len(content) > WORKSPACE_NOTES_CHARS:
+        content = content[:WORKSPACE_NOTES_CHARS] + "\n[... AGENTS.md cut here; read the rest with the read tool]"
+    return f"# From /workspace/AGENTS.md (this project's notes)\n{content}"
+
+
 def _read_text(path: Path) -> str | None:
     """Read ``path`` as UTF-8, returning ``None`` (never raising) when it cannot be read."""
     try:

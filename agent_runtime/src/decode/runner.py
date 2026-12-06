@@ -50,7 +50,9 @@ import uuid  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
+from urllib.parse import parse_qs, unquote, urlsplit  # noqa: E402
 
+from decode import projects  # noqa: E402
 from decode.config.settings import settings  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -84,6 +86,8 @@ _TERM_MAX_WAIT_S = 25.0
 # The prompt comes in as TERM_PS1: a non-interactive bash, such as the one that sets the size, unsets PS1.
 _TERM_SHELL = "import pty; pty.spawn(['bash', '-c', 'stty rows 24 cols 80; PS1=$TERM_PS1 exec bash --norc -i'])"
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
+_CHECK_TIMEOUT_S = 30
+_MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
 _PREVIEW_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 _PREVIEW_URL_PATH = re.compile(r"/[\x21-\x7e]{0,2000}")  # starts with "/", printable, no spaces
 
@@ -96,6 +100,10 @@ class Run:
     status: str = "running"  # running | completed | failed | timeout | stopped
     exit_code: int | None = None
     stopped: bool = field(default=False, repr=False)
+    proxy_url: str = ""  # the run's proxy base, swapped for the bank's when its files become a project
+    project: tuple[str, str] | None = None  # (user, project) when the run works on a project's copy
+    bank_root: str = ""
+    task: str = ""
 
 
 @dataclass
@@ -300,16 +308,31 @@ class Runner:
         model: str | None = None,
         proxy_url: str = "",
         files: list[dict[str, str]] | None = None,
+        project: tuple[str, str] | None = None,
+        bank_root: str = "",
     ) -> Run | None:
-        """Start a run, or return ``None`` when every slot is busy."""
+        """Start a run, or return ``None`` when every slot is busy.
+
+        With ``project`` the run works on its own clone of that project's ``main``
+        (docs/workspaces-plan.md §4); a busy project or one waiting for review raises ProjectError.
+        """
         with self._lock:
             if sum(run.status == "running" for run in self._runs.values()) >= self.max_runs:
                 return None
+            if project:
+                project_dir = projects.project_dir(settings.runner_workspaces_dir, *project)
+                if any(r.status == "running" and r.project == project for r in self._runs.values()):
+                    raise projects.ProjectError(409, "project_busy", "A run is already working on this project.")
+                if projects.pending_review(project_dir):
+                    raise projects.ProjectError(409, "review_pending", "Review the last run's changes first.")
             self._prune_old_dirs()
             run_id = uuid.uuid4().hex
             directory = self.runs_dir / run_id
             directory.mkdir(parents=True)
             workspace = directory / settings.sandbox_workspace_dir
+            if project:
+                swap = (bank_root, proxy_url) if bank_root and proxy_url else None
+                projects.clone_for_run(project_dir, workspace, swap)
             for seed in files or []:  # a follow-up starts from the files the run before left
                 target = workspace / seed["path"]
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -336,7 +359,8 @@ class Runner:
                     },
                     start_new_session=True,  # its own process group, so a stop kills the whole tree
                 )
-            run = Run(id=run_id, directory=directory, process=process)
+            run = Run(id=run_id, directory=directory, process=process, proxy_url=proxy_url,
+                      project=project, bank_root=bank_root, task=task)
             self._runs[run_id] = run
         threading.Thread(target=self._watch, args=(run,), daemon=True).start()
         logger.info("[runner] started %s (pid %s)", run_id, process.pid)
@@ -384,6 +408,48 @@ class Runner:
             except ValueError:
                 break  # a line still being written: stop here and send it next time
         return {"status": status, "events": events, "next": after + len(events)}
+
+    def locked(self, user: str, name: str) -> set[str]:
+        """Files the page may not change: what a running agent writes, and what waits for review."""
+        paths: set[str] = set()
+        with self._lock:
+            running = [r for r in self._runs.values() if r.status == "running" and r.project == (user, name)]
+        for run in running:
+            paths |= projects.agent_paths(run.directory / "events.jsonl")
+        directory = projects.project_dir(settings.runner_workspaces_dir, user, name)
+        waiting = projects.pending_review(directory)
+        if waiting:
+            paths |= projects.review_paths(directory, waiting)
+        return paths
+
+    def check_python(self, directory: Path, path: str, content: bytes) -> dict[str, object]:
+        """``ty check`` on a copy of the project with ``path`` swapped in, in a sandbox with no network."""
+        from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
+
+        scratch = self.runs_dir / f"check-{uuid.uuid4().hex}"
+        try:
+            projects.check_copy(directory, scratch, path, content)
+            args = ["docker", "run", "--rm", "--network", "none", *_HARDENED_ARGS,
+                    "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{scratch}:/workspace:ro", "-w", "/workspace"]
+            if settings.sandbox_docker_runtime:
+                args += ["--runtime", settings.sandbox_docker_runtime]
+            args += [settings.sandbox_image, "ty", "check", "--output-format", "concise", "--no-progress", path]
+            try:
+                done = subprocess.run(args, capture_output=True, timeout=_CHECK_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                return {"problems": [], "note": "The check took too long."}
+            output = done.stdout.decode("utf-8", errors="replace")
+            return {"problems": [p for p in projects.parse_ty(output) if p["path"] == path]}
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+    def finished_files(self, run_id: str) -> tuple[Path, str] | None:
+        """A finished run's Workspace folder and proxy base, for "Save as project"; None while it runs."""
+        with self._lock:
+            run = self._runs.get(run_id)
+        if run is None or run.status == "running":
+            return None
+        return run.directory / settings.sandbox_workspace_dir, run.proxy_url
 
     def files(self, run_id: str) -> dict[str, object] | None:
         """The text files the agent left in its Workspace, once the run has finished.
@@ -438,6 +504,14 @@ class Runner:
             run.exit_code = run.process.wait()
             timed_out = True
         reap_workers(run.directory)
+        if run.project:  # before the status changes, so "finished" means its review is ready
+            try:
+                projects.finish_run(
+                    projects.project_dir(settings.runner_workspaces_dir, *run.project),
+                    run.directory / settings.sandbox_workspace_dir, run.id, run.task,
+                    (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None)
+            except Exception:  # noqa: BLE001 - a failed hand-over must not leave the run "running"
+                logger.exception("[runner] %s: could not park its changes for review", run.id)
         if run.stopped:
             run.status = "stopped"
         elif timed_out:
@@ -573,7 +647,44 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
             self._send(401, {"error": "unauthorized"})
             return False
 
+        def _projects(self, method: str) -> bool:
+            """``/projects/...`` (docs/workspaces-plan.md): True when this call was one and is answered."""
+            if not self.path.startswith("/projects/"):
+                return False
+            if not self._authorized():
+                return True
+            url = urlsplit(self.path)
+            parts = [unquote(p) for p in url.path.split("/")[2:] if p]
+            query = {k: v[-1] for k, v in parse_qs(url.query).items()}
+            body = None
+            if method in ("POST", "PUT", "PATCH"):
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length > _MAX_PROJECT_BODY:
+                    self._send(413, {"error": "too_big", "message": "One request carries at most 32 MB."})
+                    return True
+                try:
+                    body = json.loads(self.rfile.read(length) or b"{}")
+                except ValueError:
+                    body = None
+                if not isinstance(body, dict):
+                    self._send(400, {"error": "bad_request", "message": "The body must be a JSON object."})
+                    return True
+            status, answer = projects.handle(method, parts, query, body, settings.runner_workspaces_dir,
+                                             runner.finished_files, runner.locked, runner.check_python)
+            self._send(status, answer)
+            return True
+
+        def do_PUT(self) -> None:
+            if not self._projects("PUT"):
+                self._send(404, {"error": "not found"})
+
+        def do_PATCH(self) -> None:
+            if not self._projects("PATCH"):
+                self._send(404, {"error": "not found"})
+
         def do_GET(self) -> None:
+            if self._projects("GET"):
+                return
             if self.path == "/health":
                 self._send(200, {"ok": True, "active": runner.active(), "max": runner.max_runs})
                 return
@@ -591,6 +702,8 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
             self._send(200, body) if body else self._send(404, {"error": "no such run"})
 
         def do_POST(self) -> None:
+            if self._projects("POST"):
+                return
             if not self._authorized():
                 return
             relay = _PREVIEW_HTTP_PATH.match(self.path)
@@ -635,7 +748,19 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                     400, {"error": "files must be a list of {path, content} within the caps"}
                 )
                 return
-            run = runner.start(task, model, proxy_url, files)
+            project = payload.get("project")
+            if project is not None and not (
+                isinstance(project, dict) and isinstance(project.get("user"), str) and isinstance(project.get("name"), str)
+            ):
+                self._send(400, {"error": "project must be {user, name}"})
+                return
+            bank_root = str(payload.get("bank_root") or "")
+            try:
+                run = runner.start(task, model, proxy_url, files,
+                                   (project["user"], project["name"]) if project else None, bank_root)
+            except projects.ProjectError as exc:
+                self._send(exc.status, {"error": exc.code, "message": exc.message})
+                return
             if run is None:
                 self._send(429, {"error": "all sandboxes are busy", "max": runner.max_runs})
                 return
@@ -713,6 +838,8 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
             self._send(200, answer) if answer else self._send(404, {"error": "no such preview"})
 
         def do_DELETE(self) -> None:
+            if self._projects("DELETE"):
+                return
             if not self._authorized():
                 return
             gone = _PREVIEW_PATH.match(self.path)

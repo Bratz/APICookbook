@@ -1,0 +1,302 @@
+"""Build & run projects on the sandbox host (APICookbook docs/workspaces-plan.md §2-§3)."""
+
+import base64
+import io
+import os
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from decode import projects
+
+PROXY = "http://10.0.0.49:7601/r/tok"
+BANK = "https://demoapps.tcsbancs.com"
+
+
+@pytest.fixture
+def env(tmp_path):
+    root = tmp_path / "workspaces"
+    run = tmp_path / "run" / "workspace"
+    (run / "static").mkdir(parents=True)
+    (run / "app.py").write_bytes(f'BASE = "{PROXY}/Core"\n'.encode())
+    (run / "static" / "index.html").write_text("<p>hi</p>\n")
+    (run / ".hidden").write_text("not copied\n")
+    runs = {"r1": (run, PROXY)}
+    locks: dict[tuple[str, str], set[str]] = {}
+
+    def call(method, path, query=None, body=None):
+        parts = [p for p in path.split("/") if p]
+        return projects.handle(method, parts, query or {}, body, root, runs.get,
+                               lambda u, p: locks.get((u, p), set()))
+
+    call.root, call.locks = root, locks
+    return call
+
+
+def _saved(env, name="loans"):
+    status, body = env("POST", "alice", body={"name": name, "run": "r1", "bank_root": BANK})
+    assert status == 201, body
+    return name
+
+
+def test_a_finished_run_becomes_a_project_with_the_bank_address_and_one_commit(env):
+    _saved(env)
+    status, listing = env("GET", "alice")
+    assert status == 200 and [p["name"] for p in listing["projects"]] == ["loans"]
+    _, file = env("GET", "alice/loans/file", {"path": "app.py"})
+    assert file["content"] == f'BASE = "{BANK}/Core"\n'  # the run's proxy address is not kept
+    _, tree = env("GET", "alice/loans/tree")
+    assert sorted(f["path"] for f in tree["files"]) == [".gitignore", "app.py", "static/index.html"]
+    _, log = env("GET", "alice/loans/history")
+    assert [c["message"] for c in log["commits"]] == ["Saved from run r1"]
+    assert log["commits"][0]["author"] == "alice"
+
+
+def test_names_are_checked_and_projects_are_per_user(env):
+    assert env("POST", "alice", body={"name": "Bad Name", "run": "r1"})[1]["error"] == "bad_project_name"
+    assert env("GET", "../etc")[1]["error"] == "bad_user_name"
+    assert env("POST", "alice", body={"name": "x", "run": "nope"})[0] == 404
+    _saved(env)
+    assert env("POST", "alice", body={"name": "loans", "run": "r1"})[0] == 409
+    assert env("GET", "bob/loans/tree")[0] == 404  # bob cannot reach alice's project
+    assert env("GET", "bob")[1] == {"projects": []}
+
+
+@pytest.mark.parametrize("bad", ["../x", "/etc/passwd", ".git/config", "a/../../x", "a\\b", "", ".GIT/x"])
+def test_a_path_cannot_leave_the_project_or_touch_git(env, bad):
+    _saved(env)
+    for method, route in (("GET", "file"), ("PUT", "file"), ("DELETE", "file")):
+        status, body = env(method, f"alice/loans/{route}", {"path": bad}, {"content": "x"})
+        assert status == 400 and body["error"] == "bad_path", (method, bad)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="symlinks need extra rights on Windows")
+def test_a_link_is_never_followed(env, tmp_path):
+    _saved(env)
+    secret = tmp_path / "secret.txt"
+    secret.write_text("host secret")
+    (env.root / "alice" / "loans" / "peek").symlink_to(secret)
+    assert env("GET", "alice/loans/file", {"path": "peek"})[1]["error"] == "bad_path"
+    assert env("PUT", "alice/loans/file", {"path": "peek"}, {"content": "x"})[1]["error"] == "bad_path"
+    assert secret.read_text() == "host secret"
+
+
+def test_each_change_is_a_commit_and_can_be_restored_or_undone(env):
+    _saved(env)
+    assert env("PUT", "alice/loans/file", {"path": "app.py"}, {"content": "v2\n"})[0] == 200
+    assert env("POST", "alice/loans/move", body={"from": "static", "to": "web"})[0] == 200
+    assert env("DELETE", "alice/loans/file", {"path": "web/index.html"})[0] == 200
+    _, log = env("GET", "alice/loans/history")
+    assert [c["message"] for c in log["commits"]] == [
+        "Delete web/index.html", "Move static to web", "Edit app.py", "Saved from run r1"]
+    first = log["commits"][-1]["commit"]
+    edit = log["commits"][2]["commit"]
+    _, shown = env("GET", "alice/loans/diff", {"commit": edit})
+    assert shown["files"] == [{"path": "app.py", "added": 1, "removed": 1}] and "+v2" in shown["patch"]
+    env("POST", "alice/loans/restore", body={"path": "app.py", "commit": first})
+    assert env("GET", "alice/loans/file", {"path": "app.py"})[1]["content"].startswith("BASE")
+    status, undone = env("POST", "alice/loans/restore", body={"revert": log["commits"][0]["commit"]})
+    assert status == 200 and env("GET", "alice/loans/file", {"path": "web/index.html"})[0] == 200
+    assert env("GET", "alice/loans/diff", {"commit": "zz"})[0] == 400
+
+
+def test_upload_folders_search_and_zip(env):
+    _saved(env)
+    data = base64.b64encode(b"\x89PNG\0binary").decode()
+    status, up = env("POST", "alice/loans/upload", body={"files": [
+        {"path": "img/logo.png", "content_b64": data}, {"path": "notes.md", "content": "find ME here\n"}]})
+    assert status == 200 and up["paths"] == ["img/logo.png", "notes.md"]
+    assert env("GET", "alice/loans/file", {"path": "img/logo.png"})[1]["text"] is False
+    assert env("POST", "alice/loans/folder", body={"path": "empty/inner"})[0] == 201
+    _, tree = env("GET", "alice/loans/tree")
+    assert {"empty", "empty/inner", "img", "static"} <= set(tree["folders"])
+    _, found = env("GET", "alice/loans/search", {"q": "find me"})
+    assert found["hits"] == [{"path": "notes.md", "line": 1, "text": "find ME here"}]
+    _, found = env("GET", "alice/loans/search", {"q": "B[A-Z]SE", "regex": "1"})
+    assert [h["path"] for h in found["hits"]] == ["app.py"]
+    _, zipped = env("GET", "alice/loans/zip")
+    names = zipfile.ZipFile(io.BytesIO(base64.b64decode(zipped["zip_b64"]))).namelist()
+    assert "loans/app.py" in names and not any("/.git/" in n for n in names)
+
+
+def test_limits(env, monkeypatch):
+    _saved(env)
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 10)
+    big = env("PUT", "alice/loans/file", {"path": "big.txt"}, {"content": "x" * 11})
+    assert big[0] == 413 and big[1]["error"] == "file_too_big"
+    monkeypatch.setattr(projects, "MAX_FILE_BYTES", 20_000_000)
+    monkeypatch.setattr(projects, "MAX_USER_BYTES", 1)
+    assert env("PUT", "alice/loans/file", {"path": "more.txt"}, {"content": "hello"})[1]["error"] == "over_quota"
+    monkeypatch.setattr(projects, "MAX_USER_BYTES", 1_000_000_000)
+    monkeypatch.setattr(projects, "MAX_PROJECTS", 1)
+    assert env("POST", "alice", body={"name": "two", "run": "r1"})[1]["error"] == "too_many_projects"
+
+
+def test_files_the_agent_is_changing_are_locked(env):
+    _saved(env)
+    env.locks[("alice", "loans")] = {"app.py", "static/index.html"}
+    for method, route, query, body in (
+        ("PUT", "file", {"path": "app.py"}, {"content": "x"}),
+        ("DELETE", "file", {"path": "static"}, None),
+        ("POST", "move", {}, {"from": "app.py", "to": "b.py"}),
+    ):
+        status, answer = env(method, f"alice/loans/{route}", query, body)
+        assert status == 409 and answer["error"] == "agent_editing", route
+    assert env("PUT", "alice/loans/file", {"path": "other.py"}, {"content": "ok"})[0] == 200
+
+
+def test_rename_and_delete(env):
+    _saved(env)
+    assert env("PATCH", "alice/loans", body={"name": "collect"})[0] == 200
+    assert env("GET", "alice/loans/tree")[0] == 404
+    assert env("DELETE", "alice/collect")[0] == 200
+    assert env("GET", "alice")[1] == {"projects": []}
+    assert not (env.root / "alice" / "collect").exists()
+
+
+# ---------------------------------------------------------------- phase 3: runs on a project, and review
+
+
+def _agent_run(env, tmp_path, run_id="a" * 32):
+    """A run's clone with the bank address swapped in, changed as an agent would, then parked for review."""
+    directory = env.root / "alice" / "loans"
+    workspace = tmp_path / "runs" / run_id / "workspace"
+    workspace.parent.mkdir(parents=True)
+    base = projects.clone_for_run(directory, workspace, (BANK, PROXY))
+    assert (workspace / "app.py").read_text() == f'BASE = "{PROXY}/Core"\n'  # the run sees its proxy
+    (workspace / "app.py").write_bytes(f'BASE = "{PROXY}/Core"\nTIMEOUT = 30\n'.encode())
+    (workspace / "new.py").write_bytes(b"print('new')\n")
+    (workspace / "static" / "index.html").unlink()
+    assert projects.finish_run(directory, workspace, run_id, "add a timeout\nmore", (PROXY, BANK))
+    return directory, base, run_id
+
+
+def test_a_runs_changes_wait_for_review_with_the_bank_address_back(env, tmp_path):
+    _saved(env)
+    directory, base, run_id = _agent_run(env, tmp_path)
+    assert projects.pending_review(directory) == run_id
+    assert env("GET", "alice/loans/file", {"path": "app.py"})[1]["content"] == f'BASE = "{BANK}/Core"\n'  # main unchanged
+    status, listing = env("GET", "alice/loans/review", {"run": run_id})
+    assert status == 200 and listing["base"] == base
+    assert [(f["path"], f["status"], f["clash"]) for f in listing["files"]] == [
+        ("app.py", "changed", False), ("new.py", "added", False), ("static/index.html", "deleted", False)]
+    _, one = env("GET", "alice/loans/review-diff", {"run": run_id, "path": "app.py"})
+    assert one["before"] == f'BASE = "{BANK}/Core"\n' and one["agent"] == f'BASE = "{BANK}/Core"\nTIMEOUT = 30\n'
+    _, log = env("GET", "alice/loans/history")
+    assert len(log["commits"]) == 1  # the agent's commit is not on main
+
+
+def test_accept_some_files_and_the_rest_are_rejected(env, tmp_path):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    status, done = env("POST", "alice/loans/review", body={"run": run_id, "accept": ["new.py", "static/index.html"]})
+    assert status == 200 and done["rejected"] == ["app.py"]
+    assert env("GET", "alice/loans/file", {"path": "new.py"})[1]["content"] == "print('new')\n"
+    assert env("GET", "alice/loans/file", {"path": "static/index.html"})[0] == 404  # the accepted delete
+    assert "TIMEOUT" not in env("GET", "alice/loans/file", {"path": "app.py"})[1]["content"]
+    assert projects.pending_review(directory) is None
+    _, log = env("GET", "alice/loans/history")
+    assert log["commits"][0]["message"].startswith(f"Accept run {run_id}: new.py") and log["commits"][0]["author"] == "alice"
+    assert env("GET", "alice/loans/review", {"run": run_id})[0] == 404  # closed; kept as refs/runs for 7 days
+    assert projects.git(directory, "rev-parse", "--verify", f"refs/runs/{run_id}").strip()
+
+
+def test_a_file_the_user_also_changed_needs_a_choice(env, tmp_path):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    projects.write_files(env.root, "alice", "loans", [("app.py", b"MINE = 1\n")], "Edit app.py")  # during the run
+    _, listing = env("GET", "alice/loans/review", {"run": run_id})
+    assert {f["path"]: f["clash"] for f in listing["files"]}["app.py"] is True
+    _, one = env("GET", "alice/loans/review-diff", {"run": run_id, "path": "app.py"})
+    assert one["mine"] == "MINE = 1\n"
+    refused = env("POST", "alice/loans/review", body={"run": run_id, "accept": ["app.py"]})
+    assert refused[0] == 409 and refused[1]["error"] == "needs_choice"
+    ok = env("POST", "alice/loans/review", body={"run": run_id, "accept": ["app.py"], "resolved": {"app.py": "BOTH = 1\n"}})
+    assert ok[0] == 200
+    assert env("GET", "alice/loans/file", {"path": "app.py"})[1]["content"] == "BOTH = 1\n"
+
+
+def test_reject_all_closes_the_review_and_nothing_changes(env, tmp_path):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": []})[1]["commit"] is None
+    assert projects.pending_review(directory) is None
+    assert env("GET", "alice/loans/history")[1]["commits"][0]["message"] == "Saved from run r1"
+
+
+def test_files_waiting_for_review_and_files_the_agent_writes_are_known(env, tmp_path):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    assert projects.review_paths(directory, run_id) == {"app.py", "new.py", "static/index.html"}
+    env.locks[("alice", "loans")] = {"app.py"}
+    _, tree = env("GET", "alice/loans/tree")
+    assert tree["review"] == run_id and tree["locked"] == ["app.py"]  # the page marks and locks these
+    events = tmp_path / "events.jsonl"
+    events.write_text("\n".join([
+        '{"type": "tool_call", "tool": "write", "args": "{\\"path\\": \\"/workspace/src/a.py\\", \\"content\\": \\"x'
+        + "y" * 5000 + '"}',  # cut mid-content, as the step log cuts long arguments
+        '{"type": "tool_call", "tool": "edit", "args": "{\\"path\\": \\"b.py\\", \\"old_string\\": \\"1\\"}"}',
+        '{"type": "tool_call", "tool": "edit", "args": "{\\"path\\": \\"../etc/passwd\\"}"}',
+        '{"type": "tool_call", "tool": "read", "args": "{\\"path\\": \\"c.py\\"}"}',
+    ]))
+    assert projects.agent_paths(events) == {"src/a.py", "b.py"}
+
+
+def test_a_link_from_a_run_is_never_taken(env, tmp_path):
+    _saved(env)
+    directory = env.root / "alice" / "loans"
+    run_id = "b" * 32
+    workspace = tmp_path / "runs" / run_id / "workspace"
+    workspace.parent.mkdir(parents=True)
+    projects.clone_for_run(directory, workspace, None)
+    # a symlink committed by the agent: git stores it as mode 120000 whatever the host can do
+    blob = projects.git(workspace, "hash-object", "-w", "--stdin", stdin=b"/etc/passwd").strip()
+    projects.git(workspace, "update-index", "--add", "--cacheinfo", f"120000,{blob},peek")
+    projects.git(workspace, "commit", "--quiet", "-m", "link", author=projects.AGENT)
+    projects.git(directory, "fetch", "--quiet", str(workspace), f"HEAD:refs/review/{run_id}")
+    _, listing = env("GET", "alice/loans/review", {"run": run_id})
+    assert listing["files"][0]["link"] is True
+    refused = env("POST", "alice/loans/review", body={"run": run_id, "accept": ["peek"]})
+    assert refused[0] == 400 and not (directory / "peek").exists()
+
+
+def test_ty_output_is_read_into_problems():
+    out = ("app.py:3:7: error[unresolved-reference] Name `x` used when not defined\n"
+           "lib/u.py:1:1: warning[unused-ignore-comment] Unused blanket `type: ignore`\n"
+           "Found 2 diagnostics\n")
+    assert projects.parse_ty(out) == [
+        {"path": "app.py", "line": 3, "column": 7, "severity": "error", "rule": "unresolved-reference",
+         "message": "Name `x` used when not defined"},
+        {"path": "lib/u.py", "line": 1, "column": 1, "severity": "warning", "rule": "unused-ignore-comment",
+         "message": "Unused blanket `type: ignore`"},
+    ]
+
+
+def test_a_check_runs_on_a_copy_with_the_unsaved_text(env, tmp_path):
+    _saved(env)
+    seen = {}
+
+    def fake_check(directory, path, content):
+        scratch = projects.check_copy(directory, tmp_path / "scratch", path, content)
+        seen["files"] = sorted(p.relative_to(scratch).as_posix() for p in scratch.rglob("*") if p.is_file())
+        seen["text"] = (scratch / path).read_text()
+        return {"problems": []}
+
+    status, _ = projects.handle("POST", ["alice", "loans", "check"], {}, {"path": "app.py", "content": "x = (\n"},
+                                env.root, lambda r: None, check=fake_check)
+    assert status == 200 and seen["text"] == "x = (\n" and "static/index.html" in seen["files"]
+    assert projects.handle("POST", ["alice", "loans", "check"], {}, {"path": "a.md", "content": "x"},
+                           env.root, lambda r: None, check=fake_check)[1]["error"] == "not_python"
+
+
+def test_a_preview_gets_the_text_files_of_main_or_of_a_review(env, tmp_path):
+    _saved(env)
+    env("POST", "alice/loans/upload", body={"files": [{"path": "logo.png", "content_b64": "iVBORw0KGgoAAAA="}]})
+    _, main = env("GET", "alice/loans/files")
+    assert sorted(f["path"] for f in main["files"]) == [".gitignore", "app.py", "static/index.html"]
+    assert main["skipped"] == 1  # the picture
+    _, _, run_id = _agent_run(env, tmp_path)
+    _, waiting = env("GET", "alice/loans/files", {"run": run_id})
+    assert sorted(f["path"] for f in waiting["files"]) == [".gitignore", "app.py", "new.py"]  # the run's version
+    assert env("GET", "alice/loans/files", {"run": "d" * 32})[0] == 404

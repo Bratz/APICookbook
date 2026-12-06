@@ -441,3 +441,63 @@ def test_the_runner_refuses_to_start_without_the_docker_sandbox(monkeypatch):
 
     with pytest.raises(SystemExit, match="SANDBOX_MODE=docker"):
         runner_module.main()
+
+
+def test_a_finished_run_can_be_saved_as_a_project_through_the_runner(runner, server, tmp_path, monkeypatch):
+    # docs/workspaces-plan.md §2a: the runner serves /projects/<user>/... with the same token.
+    monkeypatch.setattr(runner_mod.settings, "runner_workspaces_dir", tmp_path / "workspaces")
+    proxy = "http://10.0.0.49:7601/r/abc"
+    run = runner.start("build it", None, proxy)
+    _wait(runner, run.id)
+    workspace = run.directory / runner_mod.settings.sandbox_workspace_dir
+    workspace.mkdir(parents=True, exist_ok=True)
+    (workspace / "app.py").write_bytes(f"URL = '{proxy}/Core'\n".encode())
+
+    assert _call(f"{server}/projects/alice", token=None)[0] == 401
+    status, saved = _call(f"{server}/projects/alice", "POST",
+                          {"name": "loans", "run": run.id, "bank_root": "https://bank.example"})
+    assert status == 201 and saved == {"name": "loans"}
+    status, file = _call(f"{server}/projects/alice/loans/file?path=app.py")
+    assert status == 200 and file["content"] == "URL = 'https://bank.example/Core'\n"
+    status, put = _call(f"{server}/projects/alice/loans/file?path=src%2Fnew.py", "PUT", {"content": "x = 1\n"})
+    assert status == 200 and put["paths"] == ["src/new.py"]
+    assert _call(f"{server}/projects/alice/loans", "PATCH", {"name": "Bad"})[1]["error"] == "bad_project_name"
+    assert _call(f"{server}/projects/alice/loans", "DELETE")[0] == 200
+
+
+_FAKE_AGENT = (
+    "import sys, pathlib\n"
+    f"ws = pathlib.Path({str(runner_mod.settings.sandbox_workspace_dir)!r})\n"
+    "assert (ws / '.git').is_dir()\n"
+    "(ws / 'agent.py').write_text('print(1)' + chr(10))\n"
+    "print('changed')\n"
+)
+
+
+def test_a_run_on_a_project_works_on_a_clone_and_ends_in_review(tmp_path, monkeypatch):
+    # docs/workspaces-plan.md §4: one clone per run; the project's main is untouched until review.
+    from decode import projects
+
+    monkeypatch.setattr(runner_mod, "_decode_cmd", lambda: [sys.executable, "-c", _FAKE_AGENT])
+    monkeypatch.setattr(runner_mod, "reap_workers", lambda run_dir: None)
+    monkeypatch.setattr(runner_mod.settings, "runner_workspaces_dir", tmp_path / "workspaces")
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=2, timeout_s=20, max_requests=5)
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "app.py").write_text("x = 1\n")
+    projects.create_from(tmp_path / "workspaces", "alice", "loans", source, "first")
+    directory = tmp_path / "workspaces" / "alice" / "loans"
+
+    run = runner.start("add agent.py", None, "", None, ("alice", "loans"), "")
+    with pytest.raises(projects.ProjectError) as busy:
+        runner.start("again", None, "", None, ("alice", "loans"), "")
+    assert busy.value.code == "project_busy"
+    body = _wait(runner, run.id)
+
+    assert body["status"] == "completed", body["stderr_tail"]
+    assert projects.pending_review(directory) == run.id
+    assert not (directory / "agent.py").exists()  # main waits for the user's review
+    assert runner.locked("alice", "loans") == {"agent.py"}
+    with pytest.raises(projects.ProjectError) as waiting:
+        runner.start("next", None, "", None, ("alice", "loans"), "")
+    assert waiting.value.code == "review_pending"

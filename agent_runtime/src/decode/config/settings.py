@@ -265,6 +265,8 @@ class Settings(BaseSettings):
     # Where each run's directory (its harness home, workspace, answer and summary) lives; a run
     # directory older than a day is deleted when the next run starts.
     runner_runs_dir: Path = Path("/var/lib/decode/runs")
+    # Build & run projects, one git repository per user and project (APICookbook docs/workspaces-plan.md).
+    runner_workspaces_dir: Path = Path("/var/lib/decode/workspaces")
     # The git identity preconfigured in the sandbox so a model ``git commit`` succeeds. Defaults to
     # the same identity the hand-back stamps its capture commit with (``sandbox/handback.py``);
     # override to author as yourself or a bot, set both empty to skip.

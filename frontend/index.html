@@ -770,6 +770,76 @@
         .build-paths a { flex: none; font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); text-decoration: none; padding-block: var(--space-2xs); }
         .build-paths a:hover { color: var(--color-accent); }
         .build-paths a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--color-accent); }
+        /* Projects: Zed's shape. Tree | editor | agent, a bar on top and a panel below. */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .proj-gate { max-width: 44rem; padding: var(--space-lg); }
+        .proj { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .proj-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+        .proj-pick { width: auto; min-width: 12rem; height: var(--control-h-sm); }
+        .proj-backup { margin-left: auto; }
+        .proj-phone-tabs { display: none; }
+        .proj-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) minmax(18rem, 26rem); }
+        .proj-main > * { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+        .proj-files { border-right: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); overflow: hidden auto; }
+        .proj-files.dropping { outline: 2px dashed var(--color-accent); outline-offset: -4px; }
+        .proj-files-head { display: flex; align-items: center; gap: 2px; padding: var(--space-2xs); position: sticky; top: 0; background: var(--color-paper-2); }
+        .proj-files-head .form-input { flex: 1; min-width: 0; height: var(--control-h-sm); font-size: var(--text-xs); }
+        .proj-files-head .btn { padding-inline: 6px; }
+        .proj-files-head svg { width: 15px; height: 15px; }
+        .proj-tree, .proj-tree ul { list-style: none; margin: 0; padding: 0; }
+        .proj-node { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 3px var(--space-xs); font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-ink-2); text-align: left; cursor: pointer; white-space: nowrap; }
+        .proj-node svg { width: 14px; height: 14px; flex: none; color: var(--color-muted); }
+        .proj-node span { overflow: hidden; text-overflow: ellipsis; }
+        .proj-node:hover { background: var(--color-paper-3); }
+        .proj-node:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+        .proj-node.active { background: var(--color-accent-wash); color: var(--color-ink); }
+        .proj-node.proj-changed span { color: var(--color-warning); }
+        .proj-node .proj-lock { margin-left: auto; }
+        .proj-drop-note { padding: var(--space-xs); margin-top: auto; }
+        .proj-search { padding: var(--space-2xs) var(--space-xs); display: grid; gap: var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
+        .proj-search .form-input { height: var(--control-h-sm); font-size: var(--text-xs); }
+        .proj-hit-file strong { display: block; font-family: var(--font-outlier); font-size: var(--text-xs); margin-top: var(--space-2xs); overflow-wrap: anywhere; }
+        .proj-hit { display: block; width: 100%; border: 0; background: none; text-align: left; font-family: var(--font-outlier); font-size: var(--text-xs); padding: 2px var(--space-xs); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-2); }
+        .proj-hit:hover { background: var(--color-paper-3); }
+        .proj-editor { border-right: var(--rule-hair) solid var(--color-rule); }
+        .proj-open-tabs { flex: none; display: flex; overflow-x: auto; scrollbar-width: thin; border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
+        .proj-tab { flex: none; display: flex; align-items: center; border-right: var(--rule-hair) solid var(--color-rule); }
+        .proj-tab.active { background: var(--color-paper); box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .proj-tab-name, .proj-tab-close { border: 0; background: none; font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-ink-2); cursor: pointer; padding: var(--space-2xs) var(--space-xs); }
+        .proj-tab-close { padding-left: 0; color: var(--color-muted); }
+        .proj-note { flex: none; padding: var(--space-2xs) var(--space-sm); background: var(--color-accent-wash); }
+        .proj-note.fail { background: color-mix(in oklab, var(--color-error) 12%, transparent); color: var(--color-error); }
+        .proj-monaco { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        .proj-monaco-host { flex: 1; min-height: 0; }
+        .proj-empty { margin: auto; }
+        .proj-diff-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) var(--space-sm); background: var(--color-paper-2); }
+        .proj-problems { flex: none; max-height: 8rem; overflow: auto; border-top: var(--rule-hair) solid var(--color-rule); }
+        .proj-problem { display: block; width: 100%; border: 0; background: none; text-align: left; font-family: var(--font-outlier); font-size: var(--text-xs); padding: 2px var(--space-sm); cursor: pointer; color: var(--color-ink-2); }
+        .proj-problem.error { color: var(--color-error); }
+        .proj-problem.warning { color: var(--color-warning); }
+        .proj-review { flex: none; max-height: 40%; overflow: auto; padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); background: color-mix(in oklab, var(--color-warning) 8%, var(--color-paper)); }
+        .proj-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+        .proj-review-files { list-style: none; margin: var(--space-2xs) 0 0; padding: 0; font-size: var(--text-sm); }
+        .proj-review-files li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); padding: 2px 0; }
+        .proj-review-files .linkish { font-family: var(--font-outlier); font-size: var(--text-xs); overflow-wrap: anywhere; }
+        .proj-agent .chat-messages { flex: 1; min-height: 0; overflow: auto; }
+        .proj-agent .chat-input-container { flex: none; }
+        .proj-bottom { flex: none; max-height: 45vh; overflow: auto; border-top: var(--rule-hair) solid var(--color-rule); padding: var(--space-xs) var(--space-sm); }
+        .proj-history { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
+        .proj-history li { padding: var(--space-2xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+        .proj-patch { max-height: 18rem; overflow: auto; font-size: var(--text-xs); white-space: pre; }
+        .proj-menu { position: fixed; z-index: var(--z-toast); list-style: none; margin: 0; padding: var(--space-2xs); min-width: 11rem; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-input); box-shadow: var(--shadow-toast); }
+        .proj-menu button { display: block; width: 100%; border: 0; background: none; text-align: left; padding: var(--space-2xs) var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); cursor: pointer; border-radius: var(--radius-chip); }
+        .proj-menu button:hover, .proj-menu button:focus-visible { background: var(--color-accent-wash); outline: none; }
+        @media (max-width: 1100px) { .proj-main { grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) minmax(16rem, 20rem); } }
+        @media (max-width: 767px) {
+            .proj-phone-tabs { display: flex; flex: none; border-bottom: var(--rule-hair) solid var(--color-rule); }
+            .proj-phone-tabs button { flex: 1; border: 0; background: none; padding: var(--space-xs); font-weight: 700; color: var(--color-ink-2); }
+            .proj-main { grid-template-columns: minmax(0, 1fr); }
+            .proj-main > [data-panel] { display: none; border: 0; }
+            .proj-main[data-show="files"] > [data-panel="files"], .proj-main[data-show="editor"] > [data-panel="editor"], .proj-main[data-show="agent"] > [data-panel="agent"] { display: flex; }
+            .proj-backup { margin-left: 0; }
+        }
         .data-signin { display: grid; gap: var(--space-xs); max-width: 22rem; }
         .data-rows { max-height: 26rem; overflow: auto; }
         .data-rows th { position: sticky; top: 0; }
@@ -1213,6 +1283,7 @@
                 <nav class="build-paths" aria-label="Build and run paths">
                     <a href="#/build/apis" data-build-path="apis">Build with APIs</a>
                     <a href="#/build/data" data-build-path="data">Build with data</a>
+                    <a href="#/build/projects" data-build-path="projects">Projects</a>
                 </nav>
                 <div class="chat-container" id="buildApisPane">
                     <div class="chat-messages" id="chatMessages">
@@ -1246,6 +1317,75 @@
                             <button type="button" class="linkish" onclick="newTask()">Start a new task instead</button></p>
                         <p class="composer-note" id="agentNote"></p>
                     </div>
+                </div>
+
+                <!-- Projects (docs/workspaces-plan.md): a Build with data user's lasting folders, shown like Zed:
+                     a file tree, Monaco tabs and the agent. The Build with data sign-in is the gate. -->
+                <div class="chat-container hidden" id="buildProjectsPane">
+                    <div class="proj-gate" id="projGate">
+                        <h1 class="tab-title">Projects</h1>
+                        <p>A project keeps your Build &amp; run work between runs: a folder of files with its history. The agent works on a copy, and you review its changes file by file before they are kept.</p>
+                        <p id="projGateState" class="text-muted" role="status">Checking your sign-in…</p>
+                    </div>
+                    <div class="proj" id="projApp" hidden>
+                        <div class="proj-bar">
+                            <label class="sr-only" for="projPick">Project</label>
+                            <select id="projPick" class="form-input proj-pick"></select>
+                            <button type="button" class="btn btn-secondary btn-sm" data-proj="preview">Preview and terminal</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-proj="history">History</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-proj="zip">Download zip</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-proj="rename">Rename</button>
+                            <button type="button" class="btn btn-ghost btn-sm" data-proj="delete">Delete</button>
+                            <span class="text-small text-muted proj-backup">Files are not backed up yet. Download a zip to keep a copy.</span>
+                        </div>
+                        <div class="proj-phone-tabs" role="tablist" aria-label="Project panels">
+                            <button type="button" role="tab" data-show="files">Files</button>
+                            <button type="button" role="tab" data-show="editor">Editor</button>
+                            <button type="button" role="tab" data-show="agent">Agent</button>
+                        </div>
+                        <div class="proj-main" id="projMain" data-show="editor">
+                            <aside class="proj-files" data-panel="files" aria-label="Files">
+                                <div class="proj-files-head">
+                                    <label class="sr-only" for="projFilter">Filter files</label>
+                                    <input type="search" id="projFilter" class="form-input" placeholder="Filter files">
+                                    <button type="button" class="btn btn-ghost btn-sm" data-proj="new-file" title="New file" aria-label="New file"><i data-lucide="file-plus" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-proj="new-folder" title="New folder" aria-label="New folder"><i data-lucide="folder-plus" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-proj="upload" title="Upload files" aria-label="Upload files"><i data-lucide="upload" aria-hidden="true"></i></button>
+                                    <button type="button" class="btn btn-ghost btn-sm" data-proj="search" title="Find in project (Ctrl+Shift+F)" aria-label="Find in project"><i data-lucide="search" aria-hidden="true"></i></button>
+                                    <input type="file" id="projUpload" multiple hidden>
+                                </div>
+                                <form class="proj-search" id="projSearch" hidden>
+                                    <label class="sr-only" for="projSearchText">Find in project</label>
+                                    <input type="search" id="projSearchText" class="form-input" placeholder="Find in project">
+                                    <label class="text-small"><input type="checkbox" id="projSearchRegex"> Regular expression</label>
+                                    <div class="proj-search-results" id="projSearchResults" aria-live="polite"></div>
+                                </form>
+                                <ul class="proj-tree" id="projTree" role="tree" aria-label="Project files"></ul>
+                                <p class="text-small text-muted proj-drop-note">Drop files here to upload them.</p>
+                            </aside>
+                            <section class="proj-editor" data-panel="editor" aria-label="Editor">
+                                <div class="proj-review" id="projReview" hidden></div>
+                                <div class="proj-open-tabs" id="projTabs" role="tablist" aria-label="Open files"></div>
+                                <div class="proj-note text-small" id="projEditorNote" hidden></div>
+                                <div class="proj-monaco" id="projMonaco"><p class="text-muted proj-empty">Open a file from the tree.</p></div>
+                                <div class="proj-problems" id="projProblems" hidden></div>
+                            </section>
+                            <section class="proj-agent" data-panel="agent" aria-label="Agent">
+                                <div class="chat-messages" id="projMessages">
+                                    <p class="text-small text-muted">Ask the agent to change this project. It works on a copy; when it finishes, you review its changes. Select code in the editor and right-click to ask about it.</p>
+                                </div>
+                                <div class="chat-input-container">
+                                    <div class="chat-input-wrapper">
+                                        <label class="sr-only" for="projTask">Task for the agent</label>
+                                        <textarea class="chat-input" id="projTask" rows="2" placeholder="Describe a change…" oninput="autoResizeTextarea(this)"></textarea>
+                                        <button type="button" class="btn btn-primary" id="projSend">Send</button>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <div class="proj-bottom" id="projBottom" hidden></div>
+                    </div>
+                    <ul class="proj-menu" id="projMenu" role="menu" hidden></ul>
                 </div>
 
                 <!-- Build with data: the SQL agent. It has its own sign-in; nothing here works without it. -->
@@ -2404,7 +2544,7 @@
        function route() {
            const [page = '', sub, op] = location.hash.replace(/^#\/?/, '').split('/');
            const name = PAGE_OF[page] || 'home';
-           if (name === 'chat') { showPage('chat'); return showBuildPath(sub === 'data' ? 'data' : 'apis'); }
+           if (name === 'chat') { showPage('chat'); return showBuildPath(['data', 'projects'].includes(sub) ? sub : 'apis', op); }
            if (name === 'reference' && op) return showEndpointCard(decodeURIComponent(op), { fromRouter: true });
            if (name === 'reference' && sub && state.areas) {
                const area = Object.keys(state.areas).find(a => slugify(a) === sub);
@@ -2433,15 +2573,17 @@
        }
 
        // Build & run's two paths share the page: #/build/apis (the code agent) and #/build/data (the SQL agent).
-       function showBuildPath(path) {
+       function showBuildPath(path, project) {
            document.getElementById('buildApisPane').classList.toggle('hidden', path !== 'apis');
            document.getElementById('buildDataPane').classList.toggle('hidden', path !== 'data');
+           document.getElementById('buildProjectsPane').classList.toggle('hidden', path !== 'projects');
            document.querySelectorAll('.build-paths a').forEach(link => {
                if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
                else link.removeAttribute('aria-current');
            });
-           document.title = `${path === 'data' ? 'Build with data' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
+           document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
            if (path === 'data') dataStart();
+           if (path === 'projects') projStart(project ? decodeURIComponent(project) : '');
        }
 
        function showPage(tabName) {
@@ -4073,8 +4215,687 @@
            return escapeHtml(t);
        }
 
-       async function runBuild(task) {
-           const container = document.getElementById('chatMessages');
+       // ================= Projects (docs/workspaces-plan.md) =================
+       // A signed-in Build with data user's lasting folders. The Build with data cookie stays on /sql; it buys
+       // a 10-minute build pass, sent as X-Build-Pass. Files go into Monaco models; names go in with textContent.
+       const P = { pass: '', passExp: 0, user: '', list: [], name: '', tree: null, open: new Map(), order: [],
+                   current: '', closed: new Set(), review: null, resolved: {}, monaco: null, editor: null, diff: null,
+                   checkTimer: 0, running: false, wired: false };
+
+       async function projPass() {
+           if (P.pass && P.passExp - Date.now() / 1000 > 60) return P.pass;
+           const r = await fetch('/sql/build-pass', { method: 'POST', credentials: 'same-origin' });
+           if (!r.ok) { P.pass = ''; const e = new Error(r.status === 401 ? 'signin' : 'unavailable'); e.status = r.status; throw e; }
+           const d = await r.json();
+           P.pass = d.pass; P.passExp = d.expires; P.user = d.user;
+           return P.pass;
+       }
+       async function projFetch(path, options = {}) {
+           const pass = await projPass();
+           return fetch('/api/build/projects' + path, { ...options,
+               headers: { 'Content-Type': 'application/json', 'X-Build-Pass': pass, ...(options.headers || {}) } });
+       }
+       async function projJson(path, options) {
+           const r = await projFetch(path, options);
+           const d = await r.json().catch(() => ({}));
+           if (!r.ok) throw new Error(d.message || (typeof d.detail === 'string' && d.detail) || `The request failed (${r.status}).`);
+           return d;
+       }
+       const projPath = (action, query) => `/${encodeURIComponent(P.name)}/${action}` + (query ? '?' + new URLSearchParams(query) : '');
+       function projSay(message, bad = true) {
+           const note = document.getElementById('projEditorNote');
+           note.textContent = message; note.hidden = !message; note.classList.toggle('fail', bad);
+           if (message) setTimeout(() => { if (note.textContent === message) note.hidden = true; }, 6000);
+       }
+
+       // After a run's files are shown: a signed-in user can keep them as a project.
+       function offerSaveAsProject(box, runId, runKey) {
+           const button = box.querySelector('[data-save]');
+           if (!button) return;
+           projPass().then(() => { button.hidden = false; }).catch(() => {});
+           button.onclick = async () => {
+               const name = (prompt('Name the project (lower-case letters, digits and hyphens):') || '').trim();
+               if (!name) return;
+               button.disabled = true;
+               try {
+                   await projJson('', { method: 'POST', body: JSON.stringify({ name, run: runId }), headers: { 'X-Run-Key': runKey } });
+                   button.textContent = 'Open project';
+                   button.onclick = () => { location.hash = '#/build/projects/' + encodeURIComponent(name); };
+               } catch (e) { alert(e.message); }
+               button.disabled = false;
+           };
+       }
+
+       async function projStart(wanted) {
+           const gate = document.getElementById('projGate'), app = document.getElementById('projApp');
+           const state = document.getElementById('projGateState');
+           try { await projPass(); }
+           catch (e) {
+               gate.hidden = false; app.hidden = true;
+               state.replaceChildren();
+               if (e.message === 'signin') {
+                   state.append('Projects are for Build with data users. ');
+                   const link = document.createElement('a'); link.href = '#/build/data'; link.textContent = 'Sign in on Build with data';
+                   state.append(link, ', then come back here.');
+               } else state.textContent = 'Projects are not available on this server yet.';
+               return;
+           }
+           projWire();
+           await projList(wanted);
+       }
+
+       async function projList(wanted) {
+           const gate = document.getElementById('projGate'), app = document.getElementById('projApp');
+           try { P.list = (await projJson('')).projects || []; }
+           catch (e) { document.getElementById('projGateState').textContent = e.message; return; }
+           if (!P.list.length) {
+               gate.hidden = false; app.hidden = true;
+               const state = document.getElementById('projGateState');
+               state.replaceChildren('You have no projects yet. Run a task on ');
+               const link = document.createElement('a'); link.href = '#/build/apis'; link.textContent = 'Build with APIs';
+               state.append(link, ', then choose "Save as project" under its files.');
+               return;
+           }
+           gate.hidden = true; app.hidden = false;
+           const pick = document.getElementById('projPick');
+           pick.replaceChildren(...P.list.map(p => { const o = document.createElement('option'); o.value = o.textContent = p.name; return o; }));
+           const name = P.list.some(p => p.name === wanted) ? wanted : (P.list.some(p => p.name === P.name) ? P.name : P.list[0].name);
+           pick.value = name;
+           if (name !== P.name) await projOpenProject(name);
+       }
+
+       async function projOpenProject(name) {
+           if ([...P.open.values()].some(f => f.dirty) && !confirm('Some files have changes that are not saved. Leave them?')) {
+               document.getElementById('projPick').value = P.name; return;
+           }
+           P.open.forEach(f => f.model?.dispose()); P.open.clear(); P.order = []; P.current = ''; P.resolved = {};
+           P.name = name;
+           history.replaceState(null, '', '#/build/projects/' + encodeURIComponent(name));
+           document.getElementById('projBottom').hidden = true;
+           projRenderTabs(); projShowEditor();
+           await projRefresh();
+       }
+
+       async function projRefresh() {
+           try { P.tree = await projJson(projPath('tree')); }
+           catch (e) { projSay(e.message); return; }
+           projRenderTree();
+           await projRenderReview();
+           for (const [path, f] of P.open) {  // a lock comes and goes with runs and reviews
+               f.locked = P.tree.locked.includes(path);
+               if (P.current === path && P.editor) P.editor.updateOptions({ readOnly: f.locked || f.binary });
+           }
+           projRenderTabs();
+       }
+
+       // ---- the tree
+       function projTreeNodes() {
+           const root = { name: '', path: '', folders: new Map(), files: [] };
+           const folderAt = path => {
+               let node = root;
+               for (const part of path ? path.split('/') : []) {
+                   const at = node.path ? node.path + '/' + part : part;
+                   if (!node.folders.has(part)) node.folders.set(part, { name: part, path: at, folders: new Map(), files: [] });
+                   node = node.folders.get(part);
+               }
+               return node;
+           };
+           (P.tree.folders || []).forEach(folderAt);
+           for (const f of P.tree.files || []) {
+               const cut = f.path.lastIndexOf('/');
+               folderAt(cut < 0 ? '' : f.path.slice(0, cut)).files.push({ ...f, name: f.path.slice(cut + 1) });
+           }
+           return root;
+       }
+       function projRenderTree() {
+           const ul = document.getElementById('projTree');
+           const filter = document.getElementById('projFilter').value.trim().toLowerCase();
+           const reviewed = new Set((P.review?.files || []).map(f => f.path));
+           const locked = new Set(P.tree?.locked || []);
+           const icon = name => { const i = document.createElement('i'); i.dataset.lucide = name; i.setAttribute('aria-hidden', 'true'); return i; };
+           const item = (node, depth, isFolder) => {
+               const li = document.createElement('li');
+               li.setAttribute('role', 'treeitem');
+               const b = document.createElement('button');
+               b.type = 'button'; b.className = 'proj-node'; b.style.paddingLeft = `${0.5 + depth * 0.9}rem`;
+               b.dataset.path = node.path; b.dataset.kind = isFolder ? 'folder' : 'file';
+               const open = isFolder && !P.closed.has(node.path);
+               if (isFolder) li.setAttribute('aria-expanded', open);
+               b.append(icon(isFolder ? (open ? 'folder-open' : 'folder') : 'file'));
+               const label = document.createElement('span'); label.textContent = node.name; b.append(label);
+               if (!isFolder && locked.has(node.path)) { const l = icon('lock'); l.classList.add('proj-lock'); b.append(l); b.title = 'The agent is changing this file, or it waits for your review'; }
+               if (!isFolder && reviewed.has(node.path)) b.classList.add('proj-changed');
+               if (!isFolder && node.path === P.current) b.classList.add('active');
+               li.append(b);
+               return [li, open];
+           };
+           const walk = (node, depth) => {
+               const out = [];
+               for (const folder of [...node.folders.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+                   const inner = walk(folder, depth + 1);
+                   if (filter && !inner.length && !folder.name.toLowerCase().includes(filter)) continue;
+                   const [li, open] = item(folder, depth, true);
+                   if (open || filter) { const sub = document.createElement('ul'); sub.setAttribute('role', 'group'); sub.append(...inner); li.append(sub); }
+                   out.push(li);
+               }
+               for (const file of node.files.sort((a, b) => a.name.localeCompare(b.name))) {
+                   if (filter && !file.path.toLowerCase().includes(filter)) continue;
+                   out.push(item(file, depth, false)[0]);
+               }
+               return out;
+           };
+           ul.replaceChildren(...walk(projTreeNodes(), 0));
+           window.lucide?.createIcons();
+       }
+
+       // ---- Monaco, loaded the first time a file opens
+       let monacoLoading = null;
+       function projMonaco() {
+           if (P.monaco) return Promise.resolve(P.monaco);
+           if (monacoLoading) return monacoLoading;
+           // Same Monaco and pinned loader as the Playground body editor; if that one loaded already, reuse its AMD loader.
+           monacoLoading = new Promise((resolve, reject) => {
+               const load = () => {
+                   window.MonacoEnvironment ||= { getWorkerUrl: () => URL.createObjectURL(new Blob(
+                       [`self.MonacoEnvironment={baseUrl:'${MONACO_BASE}/'};importScripts('${MONACO_BASE}/vs/base/worker/workerMain.js');`],
+                       { type: 'text/javascript' })) };
+                   window.require.config({ paths: { vs: MONACO_BASE + '/vs' } });
+                   window.require(['vs/editor/editor.main'], () => {
+                       P.monaco = window.monaco;
+                       const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+                       P.monaco.editor.setTheme(dark ? 'vs-dark' : 'vs');
+                       resolve(P.monaco);
+                   }, reject);
+               };
+               if (window.require?.config) return load();
+               const s = document.createElement('script');
+               s.src = `${MONACO_BASE}/vs/loader.min.js`;
+               s.integrity = 'sha384-UcP5/iVWyRzIhnVjcB2o9W1eoYKL5fAhHTRzvFZg8ctOsoAoDeBQyQuyIk+BJ/nh';
+               s.crossOrigin = 'anonymous';
+               s.onload = load;
+               s.onerror = () => { monacoLoading = null; reject(new Error('The editor could not load.')); };
+               document.head.append(s);
+           });
+           return monacoLoading;
+       }
+       async function projEditor() {
+           const monaco = await projMonaco();
+           if (P.editor) return P.editor;
+           const host = document.getElementById('projMonaco');
+           host.replaceChildren();
+           const box = document.createElement('div'); box.className = 'proj-monaco-host'; host.append(box);
+           P.editor = monaco.editor.create(box, { automaticLayout: true, minimap: { enabled: false }, fontSize: 13,
+               scrollBeyondLastLine: false, model: null });
+           P.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => projSave(P.current));
+           const askWith = (kind) => (ed) => {
+               const sel = ed.getSelection(), model = ed.getModel();
+               if (!sel || !model) return;
+               const code = model.getValueInRange(sel) || model.getLineContent(sel.startLineNumber);
+               const task = document.getElementById('projTask');
+               task.value = `In ${P.current}, lines ${sel.startLineNumber}-${sel.endLineNumber}:\n\`\`\`\n${code}\n\`\`\`\n`
+                   + (kind === 'ask' ? 'Question (answer only; do not change any file): ' : 'Change this: ');
+               document.getElementById('projMain').dataset.show = 'agent';
+               task.focus(); task.setSelectionRange(task.value.length, task.value.length); autoResizeTextarea(task);
+           };
+           P.editor.addAction({ id: 'proj-ask', label: 'Ask the agent about this', contextMenuGroupId: '1_agent', run: askWith('ask') });
+           P.editor.addAction({ id: 'proj-change', label: 'Change this with the agent', contextMenuGroupId: '1_agent', run: askWith('change') });
+           return P.editor;
+       }
+
+       async function projOpen(path, line) {
+           let file = P.open.get(path);
+           if (!file) {
+               let data;
+               try { data = await projJson(projPath('file', { path })); } catch (e) { projSay(e.message); return; }
+               file = { path, binary: !data.text, size: data.size, locked: (P.tree?.locked || []).includes(path), saved: data.content ?? '', dirty: false };
+               P.open.set(path, file); P.order.push(path);
+           }
+           P.current = path;
+           projShowEditor();
+           projRenderTabs(); projRenderTree();
+           if (file.binary) {
+               P.editor?.setModel(null);
+               projSay(`${path} is not text (${file.size.toLocaleString()} bytes). Download the project zip to get it.`, false);
+               return;
+           }
+           let editor;
+           try { editor = await projEditor(); } catch (e) { projSay(e.message); return; }
+           if (!file.model) {
+               const monaco = P.monaco;
+               file.model = monaco.editor.createModel(file.saved, undefined, monaco.Uri.parse('file:///' + path.split('/').map(encodeURIComponent).join('/')));
+               file.model.onDidChangeContent(() => {
+                   file.dirty = file.model.getValue() !== file.saved;
+                   projRenderTabs();
+                   if (path.endsWith('.py')) { clearTimeout(P.checkTimer); P.checkTimer = setTimeout(() => projCheck(file), 1000); }
+               });
+               if (path.endsWith('.py')) projCheck(file);
+           }
+           editor.setModel(file.model);
+           editor.updateOptions({ readOnly: file.locked });
+           if (file.locked) projSay('The agent is changing this file, or it waits for your review. It opens read-only.', false);
+           if (line) { editor.revealLineInCenter(line); editor.setPosition({ lineNumber: line, column: 1 }); editor.focus(); }
+           projRenderProblems(file);
+       }
+
+       function projRenderTabs() {
+           const bar = document.getElementById('projTabs');
+           bar.replaceChildren(...P.order.map(path => {
+               const f = P.open.get(path);
+               const tab = document.createElement('div'); tab.className = 'proj-tab' + (path === P.current ? ' active' : '');
+               tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', path === P.current);
+               const b = document.createElement('button'); b.type = 'button'; b.className = 'proj-tab-name';
+               b.textContent = path.split('/').pop() + (f.dirty ? ' ●' : ''); b.title = path;
+               b.onclick = () => projOpen(path);
+               const x = document.createElement('button'); x.type = 'button'; x.className = 'proj-tab-close';
+               x.textContent = '×'; x.setAttribute('aria-label', 'Close ' + path);
+               x.onclick = () => projClose(path);
+               tab.append(b, x);
+               return tab;
+           }));
+       }
+       function projClose(path) {
+           const f = P.open.get(path);
+           if (f?.dirty && !confirm(`${path} has changes that are not saved. Close it?`)) return;
+           f?.model?.dispose(); P.open.delete(path); P.order = P.order.filter(p => p !== path);
+           if (P.current === path) {
+               P.current = '';
+               const next = P.order[P.order.length - 1];
+               if (next) return projOpen(next);
+               P.editor?.setModel(null);
+           }
+           projRenderTabs();
+       }
+
+       async function projSave(path) {
+           const f = P.open.get(path);
+           if (!f || !f.model || f.locked) return;
+           const content = f.model.getValue();
+           try {
+               await projJson(projPath('file', { path }), { method: 'PUT', body: JSON.stringify({ content }) });
+               f.saved = content; f.dirty = false; projRenderTabs(); projSay(`Saved ${path}.`, false);
+               projRefresh();
+           } catch (e) { projSay(e.message); }
+       }
+
+       // ---- Python errors as you type
+       async function projCheck(file) {
+           if (!file.model || !P.monaco) return;
+           const version = file.model.getVersionId();
+           let found;
+           try { found = await projJson(projPath('check'), { method: 'POST', body: JSON.stringify({ path: file.path, content: file.model.getValue() }) }); }
+           catch (e) { return; }  // a check that fails says nothing; saving still works
+           if (file.model.isDisposed?.() || file.model.getVersionId() !== version) return;
+           const sev = { error: P.monaco.MarkerSeverity.Error, warning: P.monaco.MarkerSeverity.Warning, info: P.monaco.MarkerSeverity.Info };
+           file.problems = found.problems || [];
+           P.monaco.editor.setModelMarkers(file.model, 'ty', file.problems.map(p => ({
+               startLineNumber: p.line, startColumn: p.column, endLineNumber: p.line, endColumn: p.column + 1,
+               message: `${p.message} (${p.rule})`, severity: sev[p.severity] || sev.info })));
+           if (P.current === file.path) projRenderProblems(file);
+       }
+       function projRenderProblems(file) {
+           const box = document.getElementById('projProblems');
+           const list = file?.problems || [];
+           box.hidden = !list.length;
+           box.replaceChildren(...list.map(p => {
+               const b = document.createElement('button'); b.type = 'button'; b.className = 'proj-problem ' + p.severity;
+               b.textContent = `${p.line}:${p.column}  ${p.message}`;
+               b.onclick = () => projOpen(file.path, p.line);
+               return b;
+           }));
+       }
+
+       // ---- find across the project
+       async function projSearch(event) {
+           event?.preventDefault();
+           const q = document.getElementById('projSearchText').value.trim();
+           const out = document.getElementById('projSearchResults');
+           if (!q) { out.replaceChildren(); return; }
+           out.textContent = 'Searching…';
+           let found;
+           try { found = await projJson(projPath('search', { q, regex: document.getElementById('projSearchRegex').checked ? '1' : '0' })); }
+           catch (e) { out.textContent = e.message; return; }
+           const groups = new Map();
+           for (const hit of found.hits) { if (!groups.has(hit.path)) groups.set(hit.path, []); groups.get(hit.path).push(hit); }
+           const head = document.createElement('p'); head.className = 'text-small text-muted';
+           const n = found.hits.length;
+           head.textContent = n ? `${n}${found.cut ? '+' : ''} match${n === 1 ? '' : 'es'} in ${groups.size} file${groups.size === 1 ? '' : 's'}` : 'No matches.';
+           out.replaceChildren(head, ...[...groups].map(([path, hits]) => {
+               const box = document.createElement('div'); box.className = 'proj-hit-file';
+               const name = document.createElement('strong'); name.textContent = path; box.append(name);
+               for (const hit of hits) {
+                   const b = document.createElement('button'); b.type = 'button'; b.className = 'proj-hit';
+                   const no = document.createElement('span'); no.className = 'text-muted'; no.textContent = hit.line + '  ';
+                   b.append(no, hit.text.trim());
+                   b.onclick = () => projOpen(path, hit.line);
+                   box.append(b);
+               }
+               return box;
+           }));
+       }
+
+       // ---- review of a run's changes
+       async function projRenderReview() {
+           const bar = document.getElementById('projReview');
+           const run = P.tree?.review;
+           if (!run) { P.review = null; bar.hidden = true; return; }
+           try { P.review = await projJson(projPath('review', { run })); } catch (e) { bar.hidden = true; return; }
+           bar.hidden = false;
+           const head = document.createElement('div'); head.className = 'proj-review-head';
+           const title = document.createElement('strong');
+           const n = P.review.files.length;
+           title.textContent = `The agent changed ${n} file${n === 1 ? '' : 's'}. Review them:`;
+           const accept = document.createElement('button'); accept.type = 'button'; accept.className = 'btn btn-primary btn-sm'; accept.textContent = 'Accept selected';
+           const reject = document.createElement('button'); reject.type = 'button'; reject.className = 'btn btn-secondary btn-sm'; reject.textContent = 'Reject all';
+           const preview = document.createElement('button'); preview.type = 'button'; preview.className = 'btn btn-ghost btn-sm'; preview.textContent = 'Preview these changes';
+           head.append(title, accept, reject, preview);
+           const list = document.createElement('ul'); list.className = 'proj-review-files';
+           for (const f of P.review.files) {
+               const li = document.createElement('li');
+               const box = document.createElement('input'); box.type = 'checkbox'; box.value = f.path;
+               box.checked = !f.clash && !f.link; box.disabled = f.link;
+               box.setAttribute('aria-label', 'Accept ' + f.path);
+               const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = f.path;
+               b.onclick = () => projShowDiff(f);
+               const meta = document.createElement('span'); meta.className = 'text-small text-muted';
+               const counts = f.added == null ? 'binary' : `+${f.added} −${f.removed}`;
+               meta.textContent = ` ${f.status} · ${counts}` + (f.clash ? ' · you changed it too: open it to choose' : '') + (f.link ? ' · a link: not taken' : '');
+               li.append(box, b, meta);
+               list.append(li);
+           }
+           accept.onclick = () => projDecide([...list.querySelectorAll('input:checked')].map(i => i.value));
+           reject.onclick = () => { if (confirm('Reject every change from this run?')) projDecide([]); };
+           preview.onclick = (e) => projPreview(e.target, run);
+           bar.replaceChildren(head, list);
+       }
+       async function projShowDiff(f) {
+           let d;
+           try { d = await projJson(projPath('review-diff', { run: P.tree.review, path: f.path })); } catch (e) { projSay(e.message); return; }
+           if (d.binary) { projSay(`${f.path} is not text; accept or reject it without a diff.`, false); return; }
+           const monaco = await projMonaco();
+           const host = document.getElementById('projMonaco');
+           host.replaceChildren();
+           const top = document.createElement('div'); top.className = 'proj-diff-head';
+           const label = document.createElement('span'); label.className = 'text-small';
+           label.textContent = f.clash ? `${f.path}: your version (left) and the agent's (right). Edit the right side, then use it.`
+               : `${f.path}: before the run (left) and the agent's version (right).`;
+           const back = document.createElement('button'); back.type = 'button'; back.className = 'btn btn-ghost btn-sm'; back.textContent = 'Back to the editor';
+           back.onclick = projShowEditor;
+           top.append(label);
+           const box = document.createElement('div'); box.className = 'proj-monaco-host';
+           host.append(top, box);
+           P.diff?.dispose();
+           P.diff = monaco.editor.createDiffEditor(box, { automaticLayout: true, readOnly: !f.clash, originalEditable: false, renderSideBySide: innerWidth > 900 });
+           const lang = monaco.Uri.parse('file:///' + f.path);
+           const left = monaco.editor.createModel(f.clash ? (d.mine ?? '') : (d.before ?? ''), undefined);
+           const right = monaco.editor.createModel(P.resolved[f.path] ?? d.agent ?? '', undefined);
+           const guess = monaco.languages.getLanguages().find(l => (l.extensions || []).some(x => lang.path.endsWith(x)));
+           if (guess) { monaco.editor.setModelLanguage(left, guess.id); monaco.editor.setModelLanguage(right, guess.id); }
+           P.diff.setModel({ original: left, modified: right });
+           if (f.clash) {
+               const use = document.createElement('button'); use.type = 'button'; use.className = 'btn btn-primary btn-sm'; use.textContent = 'Use the right side';
+               use.onclick = () => {
+                   P.resolved[f.path] = right.getValue();
+                   const box = document.querySelector(`#projReview input[value="${CSS.escape(f.path)}"]`);
+                   if (box) box.checked = true;
+                   projSay(`${f.path}: the right side will be kept when you accept.`, false);
+               };
+               top.append(use);
+           }
+           top.append(back);
+       }
+       function projShowEditor() {
+           P.diff?.dispose(); P.diff = null;
+           const host = document.getElementById('projMonaco');
+           if (P.editor) {
+               const node = P.editor.getContainerDomNode();
+               if (!host.contains(node)) host.replaceChildren(node);
+               P.editor.layout();
+           } else if (!host.querySelector('.proj-empty')) {
+               host.replaceChildren(Object.assign(document.createElement('p'), { className: 'text-muted proj-empty', textContent: 'Open a file from the tree.' }));
+           }
+       }
+       async function projDecide(accept) {
+           const run = P.tree?.review;
+           if (!run) return;
+           const resolved = Object.fromEntries(Object.entries(P.resolved).filter(([p]) => accept.includes(p)));
+           try {
+               const done = await projJson(projPath('review'), { method: 'POST', body: JSON.stringify({ run, accept, resolved }) });
+               projSay(accept.length ? `Kept ${done.accepted.length} file${done.accepted.length === 1 ? '' : 's'}; rejected ${done.rejected.length}.` : 'Rejected every change.', false);
+           } catch (e) { projSay(e.message); return; }
+           P.resolved = {};
+           for (const path of accept) {  // reload what changed, unless the user has unsaved edits in it
+               const f = P.open.get(path);
+               if (f && !f.dirty) { f.model?.dispose(); P.open.delete(path); P.order = P.order.filter(p => p !== path); }
+           }
+           projShowEditor(); projRenderTabs();
+           await projRefresh();
+       }
+
+       // ---- the agent
+       async function projSend() {
+           const task = document.getElementById('projTask');
+           const text = task.value.trim();
+           if (!text || P.running) return;
+           if (P.tree?.review) { projSay('Review the last run’s changes first.'); return; }
+           task.value = ''; autoResizeTextarea(task);
+           P.running = true; document.getElementById('projSend').disabled = true;
+           const mine = document.createElement('div'); mine.className = 'message user';
+           const said = document.createElement('div'); said.className = 'message-content'; said.textContent = text; mine.append(said);
+           document.getElementById('projMessages').append(mine);
+           const poll = setInterval(projRefresh, 8000);  // the tree shows the files the agent is writing
+           try {
+               await runBuild(text, { project: P.name, container: document.getElementById('projMessages'),
+                   onDone: () => projRefresh() });
+           } finally {
+               clearInterval(poll);
+               P.running = false; document.getElementById('projSend').disabled = false;
+               projRefresh();
+           }
+       }
+
+       // ---- the bottom panel: history, and preview with its terminal
+       async function projHistory() {
+           const bottom = document.getElementById('projBottom');
+           bottom.hidden = false;
+           bottom.textContent = 'Loading the history…';
+           let log;
+           try { log = await projJson(projPath('history', { limit: 50 })); } catch (e) { bottom.textContent = e.message; return; }
+           const head = document.createElement('div'); head.className = 'run-files-head';
+           const title = document.createElement('strong'); title.textContent = 'History';
+           const close = document.createElement('button'); close.type = 'button'; close.className = 'btn btn-ghost btn-sm'; close.textContent = 'Close';
+           close.onclick = () => { bottom.hidden = true; };
+           head.append(title, close);
+           const list = document.createElement('ul'); list.className = 'proj-history';
+           for (const c of log.commits) {
+               const li = document.createElement('li');
+               const when = document.createElement('span'); when.className = 'text-small text-muted';
+               when.textContent = `${new Date(c.when).toLocaleString()} · ${c.author} · `;
+               const msg = document.createElement('span'); msg.textContent = c.message;
+               const show = document.createElement('button'); show.type = 'button'; show.className = 'btn btn-ghost btn-sm'; show.textContent = 'Show';
+               const undo = document.createElement('button'); undo.type = 'button'; undo.className = 'btn btn-ghost btn-sm'; undo.textContent = 'Undo this change';
+               const out = document.createElement('pre'); out.className = 'proj-patch'; out.hidden = true;
+               show.onclick = async () => {
+                   if (!out.hidden) { out.hidden = true; return; }
+                   try { const d = await projJson(projPath('diff', { commit: c.commit })); out.textContent = d.patch + (d.cut ? '\n[cut: the change is too long to show]' : ''); out.hidden = false; }
+                   catch (e) { projSay(e.message); }
+               };
+               undo.onclick = async () => {
+                   if (!confirm(`Undo "${c.message}"? This adds a new change that reverses it.`)) return;
+                   try { await projJson(projPath('restore'), { method: 'POST', body: JSON.stringify({ revert: c.commit }) }); projSay('Undone.', false); projHistory(); projRefresh(); }
+                   catch (e) { projSay(e.message); }
+               };
+               li.append(when, msg, show, undo, out);
+               list.append(li);
+           }
+           bottom.replaceChildren(head, list);
+       }
+       function projPreview(button, run) {
+           const bottom = document.getElementById('projBottom');
+           bottom.hidden = false;
+           bottom.replaceChildren();
+           const note = document.createElement('p'); note.className = 'text-small text-muted';
+           note.textContent = (run ? 'A copy of the run’s version' : 'A copy of your project') + '. Changes made in the terminal are not saved back.';
+           bottom.append(note);
+           openPreview(bottom, '', '', button, () => projFetch(projPath('preview'), { method: 'POST', body: JSON.stringify(run ? { run } : {}) }));
+       }
+       async function projZip() {
+           try {
+               const r = await projFetch(projPath('zip'));
+               if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'The zip could not be made.'); }
+               const url = URL.createObjectURL(await r.blob());
+               const a = document.createElement('a'); a.href = url; a.download = P.name + '.zip'; a.click();
+               setTimeout(() => URL.revokeObjectURL(url), 10000);
+           } catch (e) { projSay(e.message); }
+       }
+
+       // ---- files: new, rename, delete, upload, the right-click menu
+       const folderOf = path => path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+       async function projNew(kind, base = '') {
+           const name = (prompt(kind === 'folder' ? 'New folder name:' : 'New file name:', base ? base + '/' : '') || '').trim();
+           if (!name) return;
+           try {
+               if (kind === 'folder') await projJson(projPath('folder'), { method: 'POST', body: JSON.stringify({ path: name }) });
+               else await projJson(projPath('file', { path: name }), { method: 'PUT', body: JSON.stringify({ content: '' }) });
+               await projRefresh();
+               if (kind === 'file') projOpen(name);
+           } catch (e) { projSay(e.message); }
+       }
+       async function projRename(path) {
+           const to = (prompt('New path:', path) || '').trim();
+           if (!to || to === path) return;
+           try {
+               await projJson(projPath('move'), { method: 'POST', body: JSON.stringify({ from: path, to }) });
+               for (const p of [...P.open.keys()]) if (p === path || p.startsWith(path + '/')) projClose(p);
+               await projRefresh();
+           } catch (e) { projSay(e.message); }
+       }
+       async function projDelete(path) {
+           if (!confirm(`Delete ${path}? You can bring it back from the history.`)) return;
+           try {
+               await projJson(projPath('file', { path }), { method: 'DELETE' });
+               for (const p of [...P.open.keys()]) if (p === path || p.startsWith(path + '/')) { P.open.get(p).dirty = false; projClose(p); }
+               await projRefresh();
+           } catch (e) { projSay(e.message); }
+       }
+       async function projUpload(fileList, folder = '') {
+           const files = [...fileList];
+           if (!files.length) return;
+           const read = f => new Promise((resolve, reject) => {
+               const r = new FileReader();
+               r.onload = () => resolve({ path: (folder ? folder + '/' : '') + (f.webkitRelativePath || f.name), content_b64: String(r.result).split(',')[1] || '' });
+               r.onerror = () => reject(new Error(`${f.name} could not be read.`));
+               r.readAsDataURL(f);
+           });
+           try {
+               const items = await Promise.all(files.map(read));
+               await projJson(projPath('upload'), { method: 'POST', body: JSON.stringify({ files: items }) });
+               projSay(`Uploaded ${items.length} file${items.length === 1 ? '' : 's'}.`, false);
+               await projRefresh();
+           } catch (e) { projSay(e.message); }
+       }
+       function projMenu(event, path, kind) {
+           event.preventDefault();
+           const menu = document.getElementById('projMenu');
+           const here = kind === 'folder' ? path : folderOf(path);
+           const items = [['New file here', () => projNew('file', here)], ['New folder here', () => projNew('folder', here)]];
+           if (path) items.push(['Rename or move', () => projRename(path)], ['Delete', () => projDelete(path)]);
+           menu.replaceChildren(...items.map(([label, act]) => {
+               const li = document.createElement('li'); li.setAttribute('role', 'none');
+               const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label;
+               b.onclick = () => { menu.hidden = true; act(); };
+               li.append(b); return li;
+           }));
+           menu.style.left = Math.min(event.clientX, innerWidth - 200) + 'px';
+           menu.style.top = Math.min(event.clientY, innerHeight - 160) + 'px';
+           menu.hidden = false;
+           menu.querySelector('button')?.focus();
+       }
+
+       function projWire() {
+           if (P.wired) return;
+           P.wired = true;
+           const tree = document.getElementById('projTree');
+           tree.addEventListener('click', e => {
+               const b = e.target.closest('.proj-node');
+               if (!b) return;
+               if (b.dataset.kind === 'folder') { P.closed.has(b.dataset.path) ? P.closed.delete(b.dataset.path) : P.closed.add(b.dataset.path); projRenderTree(); }
+               else { projOpen(b.dataset.path); if (innerWidth < 768) document.getElementById('projMain').dataset.show = 'editor'; }
+           });
+           tree.addEventListener('contextmenu', e => {
+               const b = e.target.closest('.proj-node');
+               projMenu(e, b ? b.dataset.path : '', b ? b.dataset.kind : 'folder');
+           });
+           tree.addEventListener('keydown', e => {  // ContextMenu key or Shift+F10 opens the menu from the keyboard
+               const b = e.target.closest('.proj-node');
+               if (b && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) {
+                   const r = b.getBoundingClientRect();
+                   projMenu({ preventDefault() {}, clientX: r.left + 20, clientY: r.bottom }, b.dataset.path, b.dataset.kind);
+               }
+           });
+           const files = document.querySelector('.proj-files');
+           files.addEventListener('dragover', e => { e.preventDefault(); files.classList.add('dropping'); });
+           files.addEventListener('dragleave', () => files.classList.remove('dropping'));
+           files.addEventListener('drop', e => {
+               e.preventDefault(); files.classList.remove('dropping');
+               const b = e.target.closest('.proj-node');
+               projUpload(e.dataTransfer.files, b ? (b.dataset.kind === 'folder' ? b.dataset.path : folderOf(b.dataset.path)) : '');
+           });
+           document.addEventListener('click', e => { if (!e.target.closest('#projMenu')) document.getElementById('projMenu').hidden = true; });
+           document.addEventListener('keydown', e => {
+               if (e.key === 'Escape') document.getElementById('projMenu').hidden = true;
+               if (document.getElementById('buildProjectsPane').classList.contains('hidden')) return;
+               if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); projToggleSearch(true); }
+           });
+           document.getElementById('projFilter').addEventListener('input', projRenderTree);
+           document.getElementById('projSearch').addEventListener('submit', projSearch);
+           document.getElementById('projUpload').addEventListener('change', e => { projUpload(e.target.files); e.target.value = ''; });
+           document.getElementById('projPick').addEventListener('change', e => projOpenProject(e.target.value));
+           document.getElementById('projSend').addEventListener('click', projSend);
+           document.getElementById('projTask').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) projSend(); });
+           document.querySelectorAll('.proj-phone-tabs [data-show]').forEach(b => b.addEventListener('click', () => {
+               document.getElementById('projMain').dataset.show = b.dataset.show;
+           }));
+           document.getElementById('projApp').addEventListener('click', e => {
+               const b = e.target.closest('[data-proj]');
+               if (!b) return;
+               const act = b.dataset.proj;
+               if (act === 'new-file') projNew('file');
+               else if (act === 'new-folder') projNew('folder');
+               else if (act === 'upload') document.getElementById('projUpload').click();
+               else if (act === 'search') projToggleSearch();
+               else if (act === 'history') projHistory();
+               else if (act === 'zip') projZip();
+               else if (act === 'preview') projPreview(b, '');
+               else if (act === 'rename') projRenameProject();
+               else if (act === 'delete') projDeleteProject();
+           });
+           addEventListener('beforeunload', e => { if ([...P.open.values()].some(f => f.dirty)) e.preventDefault(); });
+       }
+       function projToggleSearch(open) {
+           const form = document.getElementById('projSearch');
+           form.hidden = open === undefined ? !form.hidden : !open;
+           document.getElementById('projMain').dataset.show = 'files';
+           if (!form.hidden) document.getElementById('projSearchText').focus();
+       }
+       async function projRenameProject() {
+           const name = (prompt('New project name:', P.name) || '').trim();
+           if (!name || name === P.name) return;
+           try { await projJson('/' + encodeURIComponent(P.name), { method: 'PATCH', body: JSON.stringify({ name }) }); P.name = name; await projList(name); }
+           catch (e) { projSay(e.message); }
+       }
+       async function projDeleteProject() {
+           const typed = prompt(`This deletes the project ${P.name} and its history, and it cannot be undone. Type its name to delete it:`);
+           if (typed !== P.name) return;
+           try {
+               await projJson('/' + encodeURIComponent(P.name), { method: 'DELETE' });
+               P.open.forEach(f => f.model?.dispose()); P.open.clear(); P.order = []; P.current = ''; P.name = '';
+               await projList('');
+           } catch (e) { projSay(e.message); }
+       }
+
+       // opts.project: a run on that project's copy (Projects), shown in opts.container; opts.onDone(runId, runKey, final).
+       async function runBuild(task, opts = {}) {
+           const container = opts.container || document.getElementById('chatMessages');
            const el = document.createElement('div');
            el.className = 'message assistant agent';
            el.innerHTML = `<div class="message-label">Build &amp; run</div><div class="message-content">
@@ -4089,10 +4910,13 @@
            scroll();
 
            let runId, runKey;
-           const previous = state.lastRun;
+           const previous = opts.project ? null : state.lastRun;
            if (previous) el.querySelector('.message-label').textContent = 'Build & run · continues the last run';
+           if (opts.project) el.querySelector('.message-label').textContent = `Build & run · project ${opts.project}`;
            try {
-               const r = await buildFetch('/runs', { method: 'POST', body: JSON.stringify(previous ? { task, previous } : { task }) });
+               const r = opts.project
+                   ? await projFetch(`/${encodeURIComponent(opts.project)}/runs`, { method: 'POST', body: JSON.stringify({ task }) })
+                   : await buildFetch('/runs', { method: 'POST', body: JSON.stringify(previous ? { task, previous } : { task }) });
                const data = await r.json().catch(() => ({}));
                if (!r.ok) throw new Error(data.message || data.detail || (typeof data.error === 'string' && data.error.includes(' ') ? data.error : '') || `The run could not start (${r.status}).`);
                runId = data.id; runKey = data.key;
@@ -4186,6 +5010,7 @@
            }
            el.querySelectorAll('.write-card:not(.decided)').forEach(card => settleWriteCard(card, 'rejected'));
            el.querySelectorAll('.question-card:not(.decided)').forEach(card => settleQuestion(card, { status: 'timeout' }));
+           if (opts.project) { opts.onDone?.(runId, runKey, final); scroll(); return; }
            await showRunFiles(el, runId, runKey);
            if (final.status !== 'stopped' && final.status !== 'lost') setLastRun({ id: runId, key: runKey });
            scroll();
@@ -4240,7 +5065,8 @@
                + ' · they call the bank directly · available while this page is open';
            box.innerHTML = `<div class="run-files-head"><strong>Files</strong><span class="text-small text-muted">${note}</span>
                <button type="button" class="btn btn-primary btn-sm" data-preview>Open preview</button>
-               <button type="button" class="btn btn-secondary btn-sm" data-zip>Download all (.zip)</button></div>
+               <button type="button" class="btn btn-secondary btn-sm" data-zip>Download all (.zip)</button>
+               <button type="button" class="btn btn-secondary btn-sm" data-save hidden>Save as project</button></div>
                <div class="run-files-tabs" role="tablist">${files.map((f, i) =>
                    `<button type="button" role="tab" class="file-tab" data-i="${i}">${escapeHtml(f.path)}</button>`).join('')}</div>
                <div class="run-file"><button type="button" class="btn btn-ghost btn-sm" data-copy>Copy</button><pre><code></code></pre></div>`;
@@ -4271,6 +5097,7 @@
            box.querySelector('[data-preview]')?.addEventListener('click', (e) => openPreview(box, runId, runKey, e.target));
            el.querySelector('.message-content').appendChild(box);
            show(0);
+           offerSaveAsProject(box, runId, runKey);
        }
 
        // ---- Preview: the built app runs in a sandbox worker for 10 minutes. Nothing about it is public: each
@@ -4323,15 +5150,17 @@
 
        // The pane has up to two views: the build's page or an API tester (what preview.json names), and a
        // terminal in the same sandbox container. A bank write from any of them waits for an approval card here.
-       async function openPreview(box, runId, runKey, button) {
+       // opener: a project's preview starts elsewhere and answers with the run id and key to use (Projects).
+       async function openPreview(box, runId, runKey, button, opener) {
            let pane = box.querySelector('.run-preview');
            if (!pane) { pane = document.createElement('div'); pane.className = 'run-preview'; box.appendChild(pane); }
            button.disabled = true;
            pane.innerHTML = '<p class="text-small text-muted">Starting the sandbox…</p>';
            let started = null, info = {};
            try {
-               started = await buildFetch(`/runs/${runId}/preview`, { method: 'POST' }, runKey);
+               started = opener ? await opener() : await buildFetch(`/runs/${runId}/preview`, { method: 'POST' }, runKey);
                info = await started.json();
+               if (opener && started.ok) { runId = info.run; runKey = info.key; }
            } catch (e) {}
            button.disabled = false;
            if (!started || !started.ok) {

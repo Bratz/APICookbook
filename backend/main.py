@@ -29,7 +29,7 @@ import os
 # Load environment variables from .env file
 load_dotenv()
 
-from backend import api_lookup, build_proxy, build_routes
+from backend import api_lookup, build_proxy, build_routes, project_routes
 from backend.agent_guard import AgentGuard
 
 # Fix import paths
@@ -583,6 +583,8 @@ app = FastAPI(
     redoc_url="/api/redoc"
 )
 app.include_router(build_routes.router)  # Build & run, operator-only until F3/F4
+app.include_router(project_routes.router)  # Build & run projects for Build with Data users
+app.add_exception_handler(project_routes.ProjectError, project_routes.project_error)
 
 
 # ============= MIDDLEWARE =============

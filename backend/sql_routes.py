@@ -36,7 +36,7 @@ from decode.semantics.store import SemanticStore, StoreError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 
-from backend import sql_proxy
+from backend import build_pass, sql_proxy
 
 logger = logging.getLogger(__name__)
 
@@ -250,6 +250,15 @@ def _me(user: User) -> dict[str, Any]:
 @app.get("/sql/me")
 def me(user: User = Depends(current_user)) -> Any:
     return _me(user)
+
+
+@app.post("/sql/build-pass")
+def build_pass_for(user: User = Depends(current_user)) -> Any:
+    """A 10-minute pass that tells Build & run who this user is (docs/workspaces-plan.md §1)."""
+    issued = build_pass.make(user.name)
+    if issued is None:
+        raise HTTPException(status_code=503, detail="Build & run projects are not set up here.")
+    return issued
 
 
 # ---------------------------------------------------------------- users (for a role that may manage them)

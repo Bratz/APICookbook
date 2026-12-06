@@ -541,6 +541,18 @@ def test_hardened_worker_runs_under_gvisor_on_the_locked_network(monkeypatch):
     assert args[-3:] == [settings.sandbox_image, "sleep", "infinity"]  # flags all precede the image
 
 
+def test_a_project_clone_keeps_its_git_history_read_only(monkeypatch, tmp_path):
+    # APICookbook projects (docs/workspaces-plan.md §4): git log and blame work; commits do not.
+    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
+    assert not any(":ro" in a for a in DockerBackend()._run_args(tmp_path))  # no clone, no extra mount
+    (tmp_path / ".git").mkdir()
+
+    args = DockerBackend()._run_args(tmp_path)
+
+    assert ("-v", f"{tmp_path}/.git:/workspace/.git:ro") in set(itertools.pairwise(args))
+    assert args.index(f"{tmp_path}:/workspace") < args.index(f"{tmp_path}/.git:/workspace/.git:ro")
+
+
 async def test_a_hardened_worker_skips_the_apt_install(mocker, monkeypatch, tmp_path):
     # Its image bakes git, and it has neither root nor a network that reaches apt.
     monkeypatch.setattr(settings, "sandbox_docker_hardened", True)

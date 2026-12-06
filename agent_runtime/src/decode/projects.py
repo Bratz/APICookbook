@@ -1,0 +1,800 @@
+"""Build & run projects on the sandbox host (APICookbook docs/workspaces-plan.md §2-§3).
+
+A project is ``<root>/<user>/<project>/``, a git repository whose ``main`` is what the user sees.
+git runs here, on the host; a sandbox never holds a project's ``.git`` writable. Every change from
+the page is one commit authored by the user. Names and paths are checked twice: by shape, and by
+where they land on disk (no ``..``, no absolute path, no ``.git``, no symlink followed).
+
+The runner routes ``/projects/<user>/...`` here through :func:`handle`; cookbook-api has already
+checked the user's build pass, so ``user`` is trusted to be who it says, but is still checked by shape.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import threading
+import time
+import zipfile
+from collections.abc import Callable
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
+MAX_PROJECTS = 25
+MAX_USER_BYTES = 1_000_000_000
+MAX_FILE_BYTES = 20_000_000
+MAX_FILES = 2_000
+MAX_SEARCH_HITS = 500
+MAX_DIFF_CHARS = 400_000
+MAX_ZIP_BYTES = 200_000_000
+SKIP_DIRS = {"__pycache__", "node_modules", ".venv", "venv", ".pytest_cache"}
+GITIGNORE = "__pycache__/\n.venv/\nnode_modules/\n.pytest_cache/\n*.db\n*.sqlite\n*.sqlite3\n"
+AGENT = "Build & run agent"
+
+_locks: dict[Path, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
+class ProjectError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+def _lock(directory: Path) -> threading.Lock:
+    # ponytail: one lock per project in this process; the runner is the only writer.
+    with _locks_guard:
+        return _locks.setdefault(directory, threading.Lock())
+
+
+# ---------------------------------------------------------------- names and paths
+
+
+def check_name(name: str, what: str = "project") -> str:
+    if not isinstance(name, str) or not NAME.fullmatch(name):
+        raise ProjectError(400, f"bad_{what}_name",
+                           f"A {what} name is 1 to 40 lower-case letters, digits or hyphens, starting with a letter or digit.")
+    return name
+
+
+def user_dir(root: Path, user: str) -> Path:
+    return root / check_name(user, "user")
+
+
+def project_dir(root: Path, user: str, project: str, *, must_exist: bool = True) -> Path:
+    directory = user_dir(root, user) / check_name(project)
+    if must_exist and not (directory / ".git").is_dir():
+        raise ProjectError(404, "no_project", f"There is no project called {project}.")
+    return directory
+
+
+def clean_path(raw: Any) -> str:
+    """A relative POSIX path inside a project, or 400."""
+    if not isinstance(raw, str) or not raw or "\0" in raw or "\\" in raw or len(raw) > 400:
+        raise ProjectError(400, "bad_path", "A path is a relative path such as src/app.py.")
+    pure = PurePosixPath(raw)
+    parts = pure.parts
+    if pure.is_absolute() or not parts or any(p in ("", ".", "..") for p in parts) or any(
+        p.lower().startswith(".git") for p in parts
+    ):
+        raise ProjectError(400, "bad_path", "A path must stay inside the project and not touch .git.")
+    return pure.as_posix()
+
+
+def _on_disk(directory: Path, path: str) -> Path:
+    """``directory / path`` with no symlink anywhere on the way (a link could point out of the project)."""
+    here = directory
+    for part in PurePosixPath(path).parts:
+        here = here / part
+        if here.is_symlink():
+            raise ProjectError(400, "bad_path", "Links are not followed in a project.")
+    resolved = here.resolve()
+    if directory.resolve() not in resolved.parents and resolved != directory.resolve():
+        raise ProjectError(400, "bad_path", "A path must stay inside the project.")
+    return here
+
+
+# ---------------------------------------------------------------- git
+
+
+def git(directory: Path, *args: str, author: str | None = None, check: bool = True,
+        stdin: bytes | None = None) -> str:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", HOME=str(directory))
+    if author:
+        email = f"{re.sub(r'[^a-z0-9-]', '-', author.lower())}@build.local"
+        env.update(GIT_AUTHOR_NAME=author, GIT_AUTHOR_EMAIL=email, GIT_COMMITTER_NAME=author,
+                   GIT_COMMITTER_EMAIL=email)
+    done = subprocess.run(
+        ["git", "-c", "core.hooksPath=" + os.devnull, "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false",
+         "-c", "core.symlinks=false", *args],
+        cwd=directory, env=env, input=stdin, capture_output=True, timeout=60,
+    )
+    if check and done.returncode != 0:
+        raise ProjectError(500, "git_failed", f"git {args[0]} failed: {done.stderr.decode(errors='replace')[:300]}")
+    return done.stdout.decode("utf-8", errors="replace")
+
+
+def commit_all(directory: Path, message: str, author: str) -> str | None:
+    """Commit every change in the folder; the new commit id, or ``None`` when nothing changed."""
+    git(directory, "add", "--all")
+    if not git(directory, "status", "--porcelain"):
+        return None
+    git(directory, "commit", "--quiet", "-m", message, author=author)
+    return git(directory, "rev-parse", "HEAD").strip()
+
+
+def init_repo(directory: Path) -> None:
+    directory.mkdir(parents=True)
+    git(directory, "init", "--quiet", "--initial-branch=main")
+    (directory / ".gitignore").write_text(GITIGNORE)
+
+
+# ---------------------------------------------------------------- sizes and limits
+
+
+def _size(directory: Path) -> int:
+    total = 0
+    for here, dirs, names in os.walk(directory):
+        dirs[:] = [d for d in dirs]  # .git counts too: it is the user's disk
+        for name in names:
+            try:
+                total += (Path(here) / name).lstat().st_size
+            except OSError:
+                pass
+    return total
+
+
+def _check_room(root: Path, user: str, adding: int) -> None:
+    if adding > 0 and _size(user_dir(root, user)) + adding > MAX_USER_BYTES:
+        raise ProjectError(413, "over_quota", "This would take your projects past 1 GB. Delete something first.")
+
+
+def _files(directory: Path) -> list[Path]:
+    found: list[Path] = []
+    for here, dirs, names in os.walk(directory):
+        dirs[:] = sorted(d for d in dirs if d != ".git" and d not in SKIP_DIRS)
+        for name in sorted(names):
+            path = Path(here) / name
+            if stat.S_ISREG(path.lstat().st_mode):
+                found.append(path)
+    return found
+
+
+def _is_text(data: bytes) -> bool:
+    if b"\0" in data[:8000]:
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+# ---------------------------------------------------------------- the store
+
+
+def list_projects(root: Path, user: str) -> list[dict[str, Any]]:
+    home = user_dir(root, user)
+    if not home.is_dir():
+        return []
+    out = []
+    for directory in sorted(p for p in home.iterdir() if (p / ".git").is_dir()):
+        last = git(directory, "log", "-1", "--format=%cI%x00%s", check=False).strip().split("\0")
+        out.append({"name": directory.name, "updated": last[0] if last[0] else None,
+                    "last_change": last[1] if len(last) > 1 else ""})
+    return out
+
+
+def create_from(root: Path, user: str, name: str, source: Path, message: str,
+                replace: tuple[str, str] | None = None) -> dict[str, Any]:
+    """A new project from the files in ``source`` (a finished run's workspace)."""
+    home = user_dir(root, user)
+    directory = project_dir(root, user, name, must_exist=False)
+    if directory.exists():
+        raise ProjectError(409, "project_exists", f"You already have a project called {name}.")
+    if len(list_projects(root, user)) >= MAX_PROJECTS:
+        raise ProjectError(413, "too_many_projects", "You have 25 projects. Delete one first.")
+    if not source.is_dir() or source.is_symlink():
+        raise ProjectError(404, "no_run_files", "That run left no files to save.")
+    files = [p for p in _files(source) if not any(part.startswith(".") for part in p.relative_to(source).parts)]
+    if not files:
+        raise ProjectError(404, "no_run_files", "That run left no files to save.")
+    adding = sum(p.lstat().st_size for p in files)
+    home.mkdir(parents=True, exist_ok=True)
+    _check_room(root, user, adding)
+    with _lock(directory):
+        init_repo(directory)
+        try:
+            for path in files[:MAX_FILES]:
+                data = path.read_bytes()
+                if len(data) > MAX_FILE_BYTES:
+                    continue
+                if replace and _is_text(data):
+                    data = data.decode().replace(replace[0], replace[1]).encode()
+                target = directory / path.relative_to(source)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            commit_all(directory, message, user)
+        except Exception:
+            shutil.rmtree(directory, ignore_errors=True)
+            raise
+    return {"name": name}
+
+
+def rename(root: Path, user: str, project: str, new: str) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    target = project_dir(root, user, new, must_exist=False)
+    if target.exists():
+        raise ProjectError(409, "project_exists", f"You already have a project called {new}.")
+    with _lock(directory):
+        directory.rename(target)
+    return {"name": new}
+
+
+def delete(root: Path, user: str, project: str) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    with _lock(directory):
+        _rmtree(directory)
+    return {"deleted": project}
+
+
+def _rmtree(directory: Path) -> None:
+    def writable(func: Callable[..., Any], path: str, _: Any) -> None:  # git makes objects read-only
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+
+    shutil.rmtree(directory, onexc=writable)
+
+
+def tree(root: Path, user: str, project: str) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    entries = []
+    for path in _files(directory):
+        info = path.lstat()
+        entries.append({"path": path.relative_to(directory).as_posix(), "size": info.st_size,
+                        "modified": int(info.st_mtime)})
+    folders = set()
+    for here, dirs, _ in os.walk(directory):  # every folder, empty ones the user made included
+        dirs[:] = [d for d in dirs if d != ".git" and d not in SKIP_DIRS and not (Path(here) / d).is_symlink()]
+        if Path(here) != directory:
+            folders.add(Path(here).relative_to(directory).as_posix())
+    return {"files": entries, "folders": sorted(folders)}
+
+
+def read_file(root: Path, user: str, project: str, raw_path: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    path = clean_path(raw_path)
+    target = _on_disk(directory, path)
+    if not target.is_file():
+        raise ProjectError(404, "no_file", f"There is no file {path}.")
+    data = target.read_bytes()
+    if _is_text(data) and len(data) <= 2_000_000:
+        return {"path": path, "size": len(data), "text": True, "content": data.decode()}
+    return {"path": path, "size": len(data), "text": False}
+
+
+def _content(body: dict[str, Any]) -> bytes:
+    if isinstance(body.get("content"), str):
+        return body["content"].encode()
+    if isinstance(body.get("content_b64"), str):
+        try:
+            return base64.b64decode(body["content_b64"], validate=True)
+        except ValueError:
+            raise ProjectError(400, "bad_content", "content_b64 is not base64.") from None
+    raise ProjectError(400, "bad_content", "Send content (text) or content_b64.")
+
+
+def write_files(root: Path, user: str, project: str, items: list[tuple[str, bytes]], message: str,
+                locked: set[str] = frozenset()) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    paths = [clean_path(p) for p, _ in items]
+    for path, (_, data) in zip(paths, items):
+        if len(data) > MAX_FILE_BYTES:
+            raise ProjectError(413, "file_too_big", f"{path} is over 20 MB.")
+        if path in locked:
+            raise ProjectError(409, "agent_editing", f"The agent is changing {path}; wait for its review.")
+    with _lock(directory):
+        existing = {p.relative_to(directory).as_posix(): p.lstat().st_size for p in _files(directory)}
+        new = [p for p in paths if p not in existing]
+        if len(existing) + len(new) > MAX_FILES:
+            raise ProjectError(413, "too_many_files", "A project holds at most 2,000 files.")
+        _check_room(root, user, sum(len(d) for _, d in items) - sum(existing.get(p, 0) for p in paths))
+        for path, (_, data) in zip(paths, items):
+            target = _on_disk(directory, path)
+            if target.is_dir():
+                raise ProjectError(409, "is_a_folder", f"{path} is a folder.")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        commit = commit_all(directory, message, user)
+    return {"paths": paths, "commit": commit}
+
+
+def make_folder(root: Path, user: str, project: str, raw_path: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    path = clean_path(raw_path)
+    with _lock(directory):
+        target = _on_disk(directory, path)
+        if target.exists() and not target.is_dir():
+            raise ProjectError(409, "is_a_file", f"{path} is a file.")
+        target.mkdir(parents=True, exist_ok=True)
+    return {"path": path}
+
+
+def delete_path(root: Path, user: str, project: str, raw_path: Any, locked: set[str] = frozenset()) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    path = clean_path(raw_path)
+    if any(p == path or p.startswith(path + "/") for p in locked):
+        raise ProjectError(409, "agent_editing", f"The agent is changing {path}; wait for its review.")
+    with _lock(directory):
+        target = _on_disk(directory, path)
+        if target.is_dir():
+            _rmtree(target)
+        elif target.is_file():
+            target.unlink()
+        else:
+            raise ProjectError(404, "no_file", f"There is no file or folder {path}.")
+        commit = commit_all(directory, f"Delete {path}", user)
+    return {"deleted": path, "commit": commit}
+
+
+def move(root: Path, user: str, project: str, raw_from: Any, raw_to: Any, locked: set[str] = frozenset()) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    src, dst = clean_path(raw_from), clean_path(raw_to)
+    if any(p == src or p.startswith(src + "/") for p in locked):
+        raise ProjectError(409, "agent_editing", f"The agent is changing {src}; wait for its review.")
+    with _lock(directory):
+        source, target = _on_disk(directory, src), _on_disk(directory, dst)
+        if not source.exists():
+            raise ProjectError(404, "no_file", f"There is no file or folder {src}.")
+        if target.exists():
+            raise ProjectError(409, "path_exists", f"{dst} already exists.")
+        if dst.startswith(src + "/"):
+            raise ProjectError(400, "bad_path", "A folder cannot move inside itself.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source.rename(target)
+        commit = commit_all(directory, f"Move {src} to {dst}", user)
+    return {"from": src, "to": dst, "commit": commit}
+
+
+_COMMIT = re.compile(r"[0-9a-f]{7,40}")
+
+
+def _commit_id(raw: Any) -> str:
+    if not isinstance(raw, str) or not _COMMIT.fullmatch(raw):
+        raise ProjectError(400, "bad_commit", "A commit is 7 to 40 hex characters.")
+    return raw
+
+
+def history(root: Path, user: str, project: str, limit: int = 50, offset: int = 0) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    limit, offset = max(1, min(int(limit), 200)), max(0, int(offset))
+    out = git(directory, "log", f"--max-count={limit}", f"--skip={offset}", "--format=%H%x00%an%x00%cI%x00%s",
+              check=False)
+    commits = []
+    for line in out.splitlines():
+        sha, author, when, subject = (line.split("\0") + ["", "", "", ""])[:4]
+        commits.append({"commit": sha, "author": author, "when": when, "message": subject})
+    return {"commits": commits, "limit": limit, "offset": offset}
+
+
+def diff(root: Path, user: str, project: str, raw_commit: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    sha = _commit_id(raw_commit)
+    if git(directory, "cat-file", "-t", sha, check=False).strip() != "commit":
+        raise ProjectError(404, "no_commit", "There is no such commit in this project.")
+    stats = git(directory, "show", "--format=", "--numstat", sha)
+    files = []
+    for line in stats.splitlines():
+        added, removed, path = (line.split("\t") + ["", "", ""])[:3]
+        files.append({"path": path, "added": None if added == "-" else int(added),
+                      "removed": None if removed == "-" else int(removed)})
+    patch = git(directory, "show", "--format=", sha)
+    return {"commit": sha, "files": files, "patch": patch[:MAX_DIFF_CHARS], "cut": len(patch) > MAX_DIFF_CHARS}
+
+
+def restore(root: Path, user: str, project: str, body: dict[str, Any], locked: set[str] = frozenset()) -> dict[str, Any]:
+    """Bring one file back as it was at a commit, or undo a whole commit with ``git revert``."""
+    directory = project_dir(root, user, project)
+    if body.get("revert"):
+        sha = _commit_id(body["revert"])
+        if git(directory, "cat-file", "-t", sha, check=False).strip() != "commit":
+            raise ProjectError(404, "no_commit", "There is no such commit in this project.")
+        with _lock(directory):
+            try:
+                git(directory, "revert", "--no-edit", sha, author=user)
+            except ProjectError:
+                git(directory, "revert", "--abort", check=False)
+                raise ProjectError(409, "revert_clash", "Later changes touch the same lines; undo it file by file.") from None
+        return {"reverted": sha, "commit": git(directory, "rev-parse", "HEAD").strip()}
+    path, sha = clean_path(body.get("path")), _commit_id(body.get("commit"))
+    if path in locked:
+        raise ProjectError(409, "agent_editing", f"The agent is changing {path}; wait for its review.")
+    blob = subprocess.run(["git", "cat-file", "blob", f"{sha}:{path}"], cwd=directory, capture_output=True, timeout=60)
+    if blob.returncode != 0:
+        raise ProjectError(404, "no_file", f"{path} did not exist at that commit.")
+    return write_files(root, user, project, [(path, blob.stdout)], f"Restore {path} from {sha[:7]}", locked)
+
+
+def search(root: Path, user: str, project: str, query: Any, regex: bool = False) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    if not isinstance(query, str) or not query or len(query) > 200:
+        raise ProjectError(400, "bad_query", "Search for 1 to 200 characters.")
+    mode = "--extended-regexp" if regex else "--fixed-strings"
+    out = git(directory, "grep", "--untracked", "-I", "-n", "--no-color", "--ignore-case", mode, "-e", query,
+              check=False)
+    hits = []
+    for line in out.splitlines():
+        path, _, rest = line.partition(":")
+        number, _, text = rest.partition(":")
+        if number.isdigit():
+            hits.append({"path": path, "line": int(number), "text": text[:300]})
+        if len(hits) >= MAX_SEARCH_HITS:
+            break
+    return {"hits": hits, "cut": len(hits) >= MAX_SEARCH_HITS}
+
+
+def zip_project(root: Path, user: str, project: str) -> bytes:
+    directory = project_dir(root, user, project)
+    buffer = io.BytesIO()
+    total = 0
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in _files(directory):
+            total += path.lstat().st_size
+            if total > MAX_ZIP_BYTES:
+                raise ProjectError(413, "too_big_to_zip", "This project is over 200 MB; download it in parts.")
+            archive.write(path, f"{project}/{path.relative_to(directory).as_posix()}")
+    return buffer.getvalue()
+
+
+# ---------------------------------------------------------------- runs on a project, and their review (§4)
+
+RUN_ID = re.compile(r"[0-9a-f]{32}")
+KEEP_RUN_REFS_S = 7 * 86_400
+_PATH_ARG = re.compile(r'"path"\s*:\s*"((?:[^"\\]|\\.)*)"')
+
+
+def _run_id(raw: Any) -> str:
+    if not isinstance(raw, str) or not RUN_ID.fullmatch(raw):
+        raise ProjectError(400, "bad_run", "A run id is 32 hex characters.")
+    return raw
+
+
+def pending_review(directory: Path) -> str | None:
+    """The run whose changes wait for review in this project, if any (at most one)."""
+    out = git(directory, "for-each-ref", "--format=%(refname:strip=2)", "refs/review/", check=False)
+    return out.split()[0] if out.split() else None
+
+
+def swap_text(folder: Path, old: str, new: str) -> None:
+    """Replace ``old`` with ``new`` in every text file of ``folder`` (the bank address, both ways)."""
+    if not old or not new:
+        return
+    for path in _files(folder):
+        data = path.read_bytes()
+        if old.encode() in data and _is_text(data):
+            path.write_bytes(data.replace(old.encode(), new.encode()))
+
+
+def clone_for_run(directory: Path, workspace: Path, swap: tuple[str, str] | None) -> str:
+    """The run's own copy of ``main`` at ``workspace``; returns the commit it starts from."""
+    with _lock(directory):
+        git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", str(directory), str(workspace))
+    if swap:
+        swap_text(workspace, *swap)
+    return git(workspace, "rev-parse", "HEAD").strip()
+
+
+def finish_run(directory: Path, workspace: Path, run_id: str, task: str, swap_back: tuple[str, str] | None) -> bool:
+    """Commit what the run changed and park it as ``refs/review/<run>`` in the project. True if anything changed."""
+    if not (workspace / ".git").is_dir():
+        return False
+    if swap_back:
+        swap_text(workspace, *swap_back)
+    first_line = (task.strip().splitlines() or [""])[0][:100]
+    if commit_all(workspace, f"Run {run_id}: {first_line}", AGENT) is None:
+        return False
+    with _lock(directory):
+        git(directory, "fetch", "--quiet", "--no-tags", str(workspace), f"HEAD:refs/review/{run_id}")
+    return True
+
+
+def agent_paths(events_path: Path) -> set[str]:
+    """The files a running agent has written or edited, from its step log."""
+    paths: set[str] = set()
+    try:
+        lines = events_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return paths
+    for line in lines:
+        if '"tool_call"' not in line or not ('"write"' in line or '"edit"' in line):
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("tool") not in ("write", "edit"):
+            continue
+        found = _PATH_ARG.search(str(row.get("args", "")))
+        if found:
+            raw = found.group(1).replace("\\/", "/")
+            raw = raw[len("/workspace/"):] if raw.startswith("/workspace/") else raw
+            try:
+                paths.add(clean_path(raw))
+            except ProjectError:
+                pass
+    return paths
+
+
+def _blob(directory: Path, spec: str) -> bytes | None:
+    done = subprocess.run(["git", "cat-file", "blob", spec], cwd=directory, capture_output=True, timeout=60)
+    return done.stdout if done.returncode == 0 else None
+
+
+def _changes(directory: Path, run_id: str) -> tuple[str, list[dict[str, Any]]]:
+    ref = f"refs/review/{run_id}"
+    if git(directory, "rev-parse", "--verify", "--quiet", ref, check=False).strip() == "":
+        raise ProjectError(404, "no_review", "No changes from that run wait for review.")
+    base = git(directory, "rev-parse", f"{ref}^").strip()
+    status = {}
+    for line in git(directory, "diff", "--no-renames", "--name-status", base, ref).splitlines():
+        kind, _, path = line.partition("\t")
+        status[path] = {"A": "added", "D": "deleted"}.get(kind[:1], "changed")
+    counts = {}
+    for line in git(directory, "diff", "--no-renames", "--numstat", base, ref).splitlines():
+        added, removed, path = (line.split("\t") + ["", "", ""])[:3]
+        counts[path] = (None if added == "-" else int(added), None if removed == "-" else int(removed))
+    links = {line.split("\t", 1)[1] for line in git(directory, "ls-tree", "-r", ref).splitlines()
+             if line.startswith("120000")}
+    mine = set(git(directory, "diff", "--no-renames", "--name-only", base, "HEAD").splitlines())
+    files = [{"path": path, "status": kind, "added": counts.get(path, (None, None))[0],
+              "removed": counts.get(path, (None, None))[1], "clash": path in mine, "link": path in links}
+             for path, kind in sorted(status.items())]
+    return base, files
+
+
+def review_paths(directory: Path, run_id: str) -> set[str]:
+    try:
+        return {f["path"] for f in _changes(directory, run_id)[1]}
+    except ProjectError:
+        return set()
+
+
+def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    run_id = _run_id(raw_run)
+    base, files = _changes(directory, run_id)
+    return {"run": run_id, "base": base, "files": files}
+
+
+def review_diff(root: Path, user: str, project: str, raw_run: Any, raw_path: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    run_id, path = _run_id(raw_run), clean_path(raw_path)
+    base, files = _changes(directory, run_id)
+    entry = next((f for f in files if f["path"] == path), None)
+    if entry is None:
+        raise ProjectError(404, "no_file", f"That run did not change {path}.")
+
+    def text(data: bytes | None) -> str | None:
+        return data.decode() if data is not None and _is_text(data) else None
+
+    before, agent = _blob(directory, f"{base}:{path}"), _blob(directory, f"refs/review/{run_id}:{path}")
+    out = {**entry, "before": text(before), "agent": text(agent),
+           "binary": any(d is not None and not _is_text(d) for d in (before, agent))}
+    if entry["clash"]:
+        out["mine"] = text(_on_disk(directory, path).read_bytes()) if _on_disk(directory, path).is_file() else None
+    return out
+
+
+def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Accept some files of a run (the rest are rejected), then close its review."""
+    directory = project_dir(root, user, project)
+    run_id = _run_id(body.get("run"))
+    accept, resolved = body.get("accept", []), body.get("resolved") or {}
+    if not isinstance(accept, list) or not isinstance(resolved, dict):
+        raise ProjectError(400, "bad_review", "Send accept as a list of paths and resolved as {path: content}.")
+    _, files = _changes(directory, run_id)
+    by_path = {f["path"]: f for f in files}
+    accept = [clean_path(p) for p in accept]
+    for path in accept:
+        entry = by_path.get(path)
+        if entry is None:
+            raise ProjectError(400, "bad_review", f"That run did not change {path}.")
+        if entry["link"]:
+            raise ProjectError(400, "bad_review", f"{path} is a link; links are not taken into a project.")
+        if entry["clash"] and not isinstance(resolved.get(path), str):
+            raise ProjectError(409, "needs_choice", f"You also changed {path}; choose a version first.")
+    adding = sum(len(str(resolved.get(p, ""))) for p in accept)
+    _check_room(root, user, adding)
+    with _lock(directory):
+        for path in accept:
+            target = _on_disk(directory, path)
+            if isinstance(resolved.get(path), str):
+                data: bytes | None = resolved[path].encode()
+            elif by_path[path]["status"] == "deleted":
+                data = None
+            else:
+                data = _blob(directory, f"refs/review/{run_id}:{path}")
+            if data is None:
+                if target.is_file():
+                    target.unlink()
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        names = ", ".join(accept[:3]) + (" and more" if len(accept) > 3 else "")
+        commit = commit_all(directory, f"Accept run {run_id}: {names}", user) if accept else None
+        sha = git(directory, "rev-parse", f"refs/review/{run_id}").strip()
+        git(directory, "update-ref", f"refs/runs/{run_id}", sha)
+        git(directory, "update-ref", "-d", f"refs/review/{run_id}")
+        _prune_run_refs(directory)
+    return {"run": run_id, "accepted": accept, "rejected": sorted(set(by_path) - set(accept)), "commit": commit}
+
+
+def _prune_run_refs(directory: Path) -> None:
+    cutoff = time.time() - KEEP_RUN_REFS_S
+    out = git(directory, "for-each-ref", "--format=%(refname) %(committerdate:unix)", "refs/runs/", check=False)
+    for line in out.splitlines():
+        ref, _, when = line.partition(" ")
+        if when.isdigit() and int(when) < cutoff:
+            git(directory, "update-ref", "-d", ref, check=False)
+
+
+# ---------------------------------------------------------------- Python errors (§6)
+
+_TY_LINE = re.compile(r"^(?P<path>[^:\n]+):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|warning|info)\[(?P<rule>[\w-]+)\] (?P<msg>.*)$")
+
+
+def parse_ty(output: str) -> list[dict[str, Any]]:
+    problems = []
+    for line in output.splitlines():
+        found = _TY_LINE.match(line.strip())
+        if found:
+            problems.append({"path": found["path"], "line": int(found["line"]), "column": int(found["col"]),
+                             "severity": found["sev"], "rule": found["rule"], "message": found["msg"][:500]})
+    return problems[:200]
+
+
+def check_copy(directory: Path, scratch: Path, path: str, content: bytes) -> Path:
+    """``scratch`` filled with ``main`` and ``path`` swapped for ``content``: what a check runs on."""
+    import tarfile
+
+    archive = subprocess.run(["git", "archive", "--format=tar", "HEAD"], cwd=directory, capture_output=True,
+                             timeout=60)
+    if archive.returncode == 0 and archive.stdout:
+        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+            tar.extractall(scratch, filter="data")
+    target = scratch / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+    return scratch
+
+
+# ---------------------------------------------------------------- HTTP dispatch (called by the runner)
+
+
+def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str, Any] | None, root: Path,
+           run_files: Callable[[str], tuple[Path, str | None] | None],
+           locked: Callable[[str, str], set[str]] = lambda u, p: set(),
+           check: Callable[[Path, str, bytes], dict[str, Any]] | None = None) -> tuple[int, Any]:
+    """One ``/projects/<user>[/<project>[/<action>]]`` call; ``(status, JSON body)``.
+
+    ``run_files(run_id)`` gives a finished run's workspace folder and its proxy base (or ``None``).
+    ``locked(user, project)`` names the files a run on that project is changing.
+    ``check(project folder, path, content)`` runs the Python check (the runner owns docker).
+    """
+    body = body or {}
+    try:
+        if not parts or len(parts) > 3:
+            raise ProjectError(404, "not_found", "No such route.")
+        user = check_name(parts[0], "user")
+        if len(parts) == 1:
+            if method == "GET":
+                return 200, {"projects": list_projects(root, user)}
+            if method == "POST":
+                found = run_files(str(body.get("run", "")))
+                if found is None:
+                    raise ProjectError(404, "no_run", "That run is not finished, or its files are gone.")
+                source, proxy = found
+                bank = str(body.get("bank_root", ""))
+                swap = (proxy, bank) if proxy and bank else None
+                name = check_name(body.get("name", ""))
+                return 201, create_from(root, user, name, source, f"Saved from run {body.get('run')}", swap)
+        project = parts[1]
+        action = parts[2] if len(parts) == 3 else ""
+        held = locked(user, check_name(project)) if method in ("PUT", "DELETE", "POST") else set()
+        routes: dict[tuple[str, str], Callable[[], tuple[int, Any]]] = {
+            ("PATCH", ""): lambda: (200, rename(root, user, project, check_name(body.get("name", "")))),
+            ("DELETE", ""): lambda: (200, delete(root, user, project)),
+            ("GET", "tree"): lambda: (200, {**tree(root, user, project),
+                                             "locked": sorted(locked(user, project)),
+                                             "review": pending_review(project_dir(root, user, project))}),
+            ("GET", "file"): lambda: (200, read_file(root, user, project, query.get("path"))),
+            ("PUT", "file"): lambda: (200, write_files(root, user, project, [(query.get("path"), _content(body))],
+                                                       f"Edit {query.get('path')}", held)),
+            ("DELETE", "file"): lambda: (200, delete_path(root, user, project, query.get("path"), held)),
+            ("POST", "folder"): lambda: (201, make_folder(root, user, project, body.get("path"))),
+            ("POST", "move"): lambda: (200, move(root, user, project, body.get("from"), body.get("to"), held)),
+            ("POST", "upload"): lambda: (200, _upload(root, user, project, body, held)),
+            ("GET", "history"): lambda: (200, history(root, user, project, int(query.get("limit", 50)),
+                                                       int(query.get("offset", 0)))),
+            ("GET", "diff"): lambda: (200, diff(root, user, project, query.get("commit"))),
+            ("POST", "restore"): lambda: (200, restore(root, user, project, body, held)),
+            ("GET", "search"): lambda: (200, search(root, user, project, query.get("q"),
+                                                     query.get("regex") in ("1", "true"))),
+            ("GET", "zip"): lambda: (200, {"zip_b64": base64.b64encode(zip_project(root, user, project)).decode()}),
+            ("GET", "review"): lambda: (200, review(root, user, project, query.get("run"))),
+            ("GET", "review-diff"): lambda: (200, review_diff(root, user, project, query.get("run"), query.get("path"))),
+            ("POST", "review"): lambda: (200, decide(root, user, project, body)),
+            ("POST", "check"): lambda: (200, _check(root, user, project, body, check)),
+            ("GET", "files"): lambda: (200, preview_files(root, user, project, query.get("run"))),
+        }
+        route = routes.get((method, action))
+        if route is None:
+            raise ProjectError(404, "not_found", "No such route.")
+        return route()
+    except ProjectError as exc:
+        return exc.status, {"error": exc.code, "message": exc.message}
+    except (ValueError, TypeError):
+        return 400, {"error": "bad_request", "message": "The request is not in the expected shape."}
+
+
+PREVIEW_FILES, PREVIEW_BYTES = 50, 1_000_000  # what the runner's preview takes (runner._valid_seed)
+
+
+def preview_files(root: Path, user: str, project: str, raw_run: Any = None) -> dict[str, Any]:
+    """The text files of ``main``, or of a run waiting for review, within the preview's caps."""
+    directory = project_dir(root, user, project)
+    ref = f"refs/review/{_run_id(raw_run)}" if raw_run else "HEAD"
+    if raw_run and git(directory, "rev-parse", "--verify", "--quiet", ref, check=False).strip() == "":
+        raise ProjectError(404, "no_review", "No changes from that run wait for review.")
+    files, skipped, total = [], 0, 0
+    for line in git(directory, "ls-tree", "-r", "--long", ref).splitlines():
+        meta, _, path = line.partition("\t")
+        mode, _, sha, size = (meta.split() + ["", "", "", ""])[:4]
+        if mode not in ("100644", "100755") or not size.isdigit():  # links and folders stay out
+            skipped += 1
+            continue
+        if len(files) >= PREVIEW_FILES or total + int(size) > PREVIEW_BYTES:
+            skipped += 1
+            continue
+        data = _blob(directory, sha)
+        if data is None or not _is_text(data):
+            skipped += 1
+            continue
+        files.append({"path": path, "content": data.decode()})
+        total += len(data)
+    return {"files": files, "skipped": skipped}
+
+
+def _check(root: Path, user: str, project: str, body: dict[str, Any],
+           check: Callable[[Path, str, bytes], dict[str, Any]] | None) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    path = clean_path(body.get("path"))
+    if not path.endswith(".py"):
+        raise ProjectError(400, "not_python", "Only .py files are checked.")
+    content = _content(body)
+    if len(content) > 1_000_000:
+        raise ProjectError(413, "file_too_big", "A file to check is at most 1 MB.")
+    if check is None:
+        raise ProjectError(503, "no_checker", "Python checks are not available here.")
+    return check(directory, path, content)
+
+
+def _upload(root: Path, user: str, project: str, body: dict[str, Any], locked: set[str]) -> dict[str, Any]:
+    files = body.get("files")
+    if not isinstance(files, list) or not files or len(files) > 200:
+        raise ProjectError(400, "bad_upload", "Upload 1 to 200 files at a time.")
+    items = []
+    for item in files:
+        if not isinstance(item, dict):
+            raise ProjectError(400, "bad_upload", "Each file is {path, content_b64}.")
+        items.append((item.get("path"), _content(item)))
+    names = ", ".join(str(p) for p, _ in items[:3]) + (" and more" if len(items) > 3 else "")
+    return write_files(root, user, project, items, f"Upload {names}", locked)

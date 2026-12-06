@@ -324,6 +324,10 @@ class DockerBackend:
         skills are seeded host-side into the Workspace (ADR-0012 §5).
         """
         args = ["run", "-d", "--rm", "-v", f"{workspace}:{_WORKSPACE}", "-w", _WORKSPACE]
+        if (workspace / ".git").is_dir() and settings.sandbox_docker_hardened:
+            # APICookbook projects: the run's clone keeps its history readable (git log, diff, blame)
+            # but never writable; the runner commits on the host (docs/workspaces-plan.md §4).
+            args += ["-v", f"{workspace}/.git:{_WORKSPACE}/.git:ro"]
         if sandbox_git_token():
             args += ["-e", GIT_TOKEN_ENV]
         # APICookbook fork (F1): the public sandbox host's isolation; every value empty/False keeps

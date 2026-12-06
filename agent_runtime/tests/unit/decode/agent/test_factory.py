@@ -269,12 +269,11 @@ async def test_memory_is_injected_into_the_first_request_instructions(tmp_path, 
     assert f"# From {tmp_path / 'AGENTS.md'}" in first.instructions
 
 
-async def test_memory_injection_reads_harness_home_not_the_workspace_cwd(tmp_path, mocker):
-    """ADR-0012 §6: memory is a harness artifact → injected from ``harness_home``, not the sandbox cwd.
+async def test_memory_injection_reads_harness_home_then_the_workspace_notes(tmp_path, mocker):
+    """ADR-0012 §6: harness memory is injected from ``harness_home``, not the sandbox cwd.
 
-    With ``cwd`` (the Workspace) and ``harness_home`` (the launch cwd) distinct, the ``AGENTS.md`` under
-    Harness Home reaches the model, while an ``AGENTS.md`` that only exists in the Workspace does NOT —
-    proving the instructions hook reads ``harness_home``.
+    APICookbook projects add one thing: the Workspace's own ``AGENTS.md`` (the project's notes) is
+    injected too, under its own header, so the model can tell the two apart.
     """
     mocker.patch(
         "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
@@ -302,8 +301,9 @@ async def test_memory_injection_reads_harness_home_not_the_workspace_cwd(tmp_pat
     assert isinstance(first, ModelRequest)
     assert first.instructions is not None
     assert "HARNESS-HOME RULE: from home" in first.instructions
-    assert "WORKSPACE RULE" not in first.instructions  # the Workspace AGENTS.md is not injected
     assert f"# From {home / 'AGENTS.md'}" in first.instructions
+    notes = first.instructions.index("# From /workspace/AGENTS.md (this project's notes)")
+    assert first.instructions.index("WORKSPACE RULE") > notes  # only under the project's own header
 
 
 async def test_build_agent_retries_empty_model_responses_before_giving_up(tmp_path, mocker):

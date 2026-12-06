@@ -72,6 +72,7 @@ class BuildRun:
     task: str = ""  # what the visitor typed: a follow-up's note quotes it
     preview: Optional[dict[str, str]] = None  # the open preview of this run: {"id", "token"}
     previews: int = 0  # previews started: each opens a fresh bank budget, so a visitor's run has a few
+    who: str = ""  # a signed-in user's project run: whose daily cap it counts against (a hash, not the name)
 
 
 # runner run id -> run. ponytail: in memory, so a cookbook-api restart forgets runs in flight (their
@@ -146,7 +147,8 @@ async def settle(run_id: str, final: dict[str, Any]) -> None:
     summary = final.get("summary") or {}
     _guard().record(kind="build", usd=float(summary.get("cost_usd") or 0), outcome=str(final.get("status")),
                     seconds=time.time() - run.started, tools=len(build_proxy.calls(run.token)),
-                    tokens={k: summary.get(k) for k in ("input_tokens", "output_tokens") if summary.get(k) is not None})
+                    tokens={k: summary.get(k) for k in ("input_tokens", "output_tokens") if summary.get(k) is not None},
+                    who=run.who)
 
 
 async def _settle_when_done(run_id: str) -> None:
@@ -239,31 +241,52 @@ async def start(body: StartRequest, request: Request, authorization: str = Heade
             _guard().give_back(client)  # busy, refused or failed: a run that never started uses no quota
 
 
-async def _start(body: StartRequest, operator: bool, token: str) -> JSONResponse:
+PROJECT_NOTE = (
+    "You are working in the project {name}. Its files are in /workspace, and its git history is in "
+    "/workspace/.git, read-only: use git log, git diff and git blame for context, and never git commit. "
+    "Start by finding what exists with glob and grep, and read AGENTS.md if there is one. Change the code "
+    "that is there rather than writing it again. If the project has no AGENTS.md, end by writing one: the "
+    "stack, how to run the tests and the preview, the folder layout and the conventions the code follows. "
+    "When you finish, your changes go to the user for review, file by file.\n\nTask: ")
+
+
+async def _start(body: StartRequest, operator: bool, token: str,
+                 project: Optional[tuple[str, str]] = None, who: str = "") -> JSONResponse:
+    """Start a run. With ``project`` = (user, name) it works on a clone of that project (docs/workspaces-plan.md §4)."""
     proxy = build_proxy.new_run()
     proxy.bank_token = token
     proxy.visitor = not operator  # an eval or smoke run has nobody to answer the agent's questions
     task, files = body.task, []
-    if body.previous:
+    if project:
+        task = PROJECT_NOTE.format(name=project[1]) + body.task
+    elif body.previous:
         try:
             task, files = await _follow_up(body.previous, body.task, proxy.token)
         except HTTPException:
             build_proxy.end_run(proxy.token)
             raise
     try:
-        response = await _call_runner("POST", "/runs", {"task": task, "files": files,
-                                                        "proxy_url": build_proxy.public_base(proxy.token)})
+        payload: dict[str, Any] = {"task": task, "files": files, "proxy_url": build_proxy.public_base(proxy.token)}
+        if project:
+            payload.update(project={"user": project[0], "name": project[1]},
+                           bank_root=api_lookup.BASE_URL.removesuffix("/Core"))
+        response = await _call_runner("POST", "/runs", payload)
     except HTTPException:
         build_proxy.end_run(proxy.token)
         raise
     if response.status_code != 202:
         build_proxy.end_run(proxy.token)
+        if project and response.status_code in (400, 404, 409):  # the project is busy, waits for review, or is gone
+            answer = response.json()
+            return JSONResponse(status_code=response.status_code, content={
+                "error": answer.get("error", "refused"), "message": answer.get("message", "The project cannot start a run.")})
         busy = response.status_code == 429
         return JSONResponse(status_code=429 if busy else 502, content={
             "error": "busy" if busy else "runner_refused",
             "message": "Both sandboxes are busy. Try again in a minute." if busy else "The sandbox could not start the run."})
     run_id = response.json()["id"]
-    _RUNS[run_id] = BuildRun(token=proxy.token, key=secrets.token_urlsafe(24), operator=operator, task=body.task)
+    _RUNS[run_id] = BuildRun(token=proxy.token, key=secrets.token_urlsafe(24), operator=operator, task=body.task,
+                             who=who)
     asyncio.create_task(_settle_when_done(run_id))
     return JSONResponse(status_code=202, content={"id": run_id, "key": _RUNS[run_id].key})
 
@@ -448,11 +471,16 @@ async def preview_start(run_id: str, authorization: str = Header(""), x_run_key:
     listing = await _run_files(run_id, authorization, x_run_key)
     if listing.get("status") == "running":
         raise HTTPException(status_code=409, detail="the run has not finished")
+    return await open_preview(run, listing, _is_operator(authorization), accesstoken)
+
+
+async def open_preview(run: BuildRun, listing: dict[str, Any], operator: bool, accesstoken: str) -> Any:
+    """Start ``listing``'s files (which hold the bank's address) as ``run``'s one preview. Projects reuse it."""
     if not listing["files"]:
-        raise HTTPException(status_code=422, detail="this run left no files to preview")
+        raise HTTPException(status_code=422, detail="there are no files to preview")
     plan = _preview_plan(listing)
     token = build_proxy.visitor_token(accesstoken)
-    if not _is_operator(authorization):
+    if not operator:
         build_proxy.require_token(token)
         if run.previews >= PREVIEWS_PER_RUN:
             return JSONResponse(status_code=429, content={"error": "preview_limit", "message": (
