@@ -106,6 +106,8 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # "Build this" (api-blocks 3/3, api-accounts 1/3, page-fx 1/3). Naming the routes does not make it a script.
     assert "serves no API or page is\n  a script" in text and "names what to write" not in text
     assert "A task that names every route" in text and "neither skips the spec" in text
+    assert "No other reason\n     lets an open build go without SPEC.md" in text  # no "say why" way out
+    assert "never with bash (`cat >`" in text  # files written with bash hide the order of the work
     # The first fix was not enough (api-accounts and page-fx still skipped it, "the task already names both
     # routes"): the spec question is a check of the agent's reading, so it is asked however complete the task is.
     assert "also when the task already names every route, field and error" in text

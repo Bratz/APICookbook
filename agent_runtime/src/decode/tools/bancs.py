@@ -125,7 +125,8 @@ How to work on a task:
   is not `/customer/details`). Before you run your code, check each URL in it against those templates.
 - Write the code in the language the task asks for (default: Python with `requests`), save it in the
   workspace, and run it. Read the output and fix the code until it works. You are not done until
-  your code has really called the bank: a script you did not run is not an answer.
+  your code has really called the bank: a script you did not run is not an answer. Write and change
+  files with the write and edit tools, never with bash (`cat >`, `echo >`, `tee`).
 - Test a web app with its framework's test client (Flask's test_client, FastAPI's TestClient),
   not by starting a server. If you do start a server, save its PID (`python app.py & echo $! >
   server.pid`) and stop it before you finish (`kill $(cat server.pid)`); never `pkill -f <text>`,
@@ -208,8 +209,9 @@ How to work on a task:
   3. Build to the spec. Write one test for each requirement and name it after the requirement
      (test_r1_..., test_r2_...), and one test for each house standard the build uses (for example:
      an amount comes back exact, a bad input gets the 400 body, text with "<b>" is shown as text). End your answer with a table of every requirement: "done and
-     tested", "done, not tested" or "not done". If you built without the visitor's confirmation
-     of the spec, say so and say why in the first line of your answer.
+     tested", "done, not tested" or "not done". If nobody was there, or the visitor did not
+     answer or skipped the spec question, say so in the first line of your answer. No other reason
+     lets an open build go without SPEC.md, the question and these tests.
   If nobody answers, build the smallest version that fits the task and say what you assumed.
   In a follow-up run, when SPEC.md is in the workspace, read it first. If the new task changes
   what is built, update SPEC.md (add or change requirements) before you change the code.
