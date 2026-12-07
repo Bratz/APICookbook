@@ -101,6 +101,10 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # "Build this" (api-blocks 3/3, api-accounts 1/3, page-fx 1/3). Naming the routes does not make it a script.
     assert "serves no API or page is\n  a script" in text and "names what to write" not in text
     assert "A task that names every route" in text and "neither skips the spec" in text
+    # The first fix was not enough (api-accounts and page-fx still skipped it, "the task already names both
+    # routes"): the spec question is a check of the agent's reading, so it is asked however complete the task is.
+    assert "also when the task already names every route, field and error" in text
+    assert "The spec question of an open build is always asked" in text
     # A spec kept budgets in SQLite with no way to create one: the interview asks what the user
     # can do before it asks about layers, and the spec covers create and change for what it keeps.
     assert text.index("what the user can do with each thing") < text.index('c. the layers')
