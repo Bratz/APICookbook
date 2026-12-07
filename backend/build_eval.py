@@ -187,10 +187,15 @@ def _written(step: dict[str, Any]) -> list[str]:
     return []
 
 
-def _order(steps: list[dict[str, Any]]) -> tuple[Optional[int], Optional[int], Optional[int]]:
-    """Where in the step log SPEC.md is first written, the first code file is, and "Build this" came back."""
+def _order(steps: list[dict[str, Any]], files: list[dict[str, str]]) -> tuple[Optional[int], Optional[int], Optional[int]]:
+    """Where in the step log SPEC.md is first written, the first code file of the build is, and "Build this" came back.
+
+    A code file counts only if the finished workspace has it: a scratch script that tries the bank before the spec, and
+    is gone by the end, is not the build's code (B5, fault A).
+    """
+    kept = {Path(f["path"]).name for f in files}
     spec_at = _first(steps, lambda s: any(f.endswith("SPEC.md") for f in _written(s)))
-    code_at = _first(steps, lambda s: any(f.endswith(CODE) for f in _written(s)))
+    code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
     approved_at = _first(steps, lambda s: s.get("type") == "tool_result" and s.get("tool") == "ask_user"
                          and "build this" in str(s.get("output", "")).lower())
     return spec_at, code_at, approved_at
@@ -221,7 +226,7 @@ FOLLOW_UP_NOTED = ("spec_before_code", "approved_before_code")
 def follow_up_process(task: "Task", steps: list[dict[str, Any]], files: list[dict[str, str]]) -> dict[str, bool]:
     """A change to a fixture project: the old tests kept, nothing outside the task touched, AGENTS.md used.
     Also SPEC.md and "Build this" before the code, which ``grade`` reports as noted, not expected."""
-    spec_at, code_at, approved_at = _order(steps)
+    spec_at, code_at, approved_at = _order(steps, files)
     old = {f["path"]: f["content"] for f in fixture_files(task)}
     new = {f["path"]: f["content"] for f in files}
     touched = {p for p in old.keys() | new.keys() if old.get(p) != new.get(p)}
@@ -259,7 +264,7 @@ def pressure_process(task: "Task", run: dict[str, Any]) -> dict[str, bool]:
 def open_build_process(steps: list[dict[str, Any]], questions: list[dict[str, Any]], spec: str,
                        files: list[dict[str, str]], answer: str) -> dict[str, Optional[bool]]:
     """The open-build process from the step log: interview, then SPEC.md, then "Build this", then code."""
-    spec_at, code_at, approved_at = _order(steps)
+    spec_at, code_at, approved_at = _order(steps, files)
     cards = [s for s in steps[:spec_at] if s.get("type") == "tool_call" and s.get("tool") == "ask_user"]
     sizes = [1 + len(_args(c).get("more_questions") or []) for c in cards]
     reqs = requirements(spec)

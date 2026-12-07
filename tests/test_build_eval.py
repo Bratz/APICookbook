@@ -405,6 +405,18 @@ def test_a_spec_written_with_bash_counts_before_the_code():
              bash("python app.py & echo $! > server.pid"),  # runs code, writes no code file
              bash("python -c \"open('app.py', 'w').write('x')\""),
              bash("echo x | tee -a test_app.py")]
-    spec_at, code_at, approved_at = build_eval._order(steps)
+    kept = [{"path": "SPEC.md", "content": ""}, {"path": "app.py", "content": ""}, {"path": "test_app.py", "content": ""}]
+    spec_at, code_at, approved_at = build_eval._order(steps, kept)
     assert (spec_at, code_at, approved_at) == (0, 4, 2)
     assert build_eval.step_order(steps) == "bash SPEC.md > ask_user > bash app.py > bash test_app.py"
+
+
+def test_a_scratch_script_gone_by_the_end_is_not_the_builds_code():
+    steps = [{"type": "tool_call", "tool": "write", "path": "/workspace/probe.py"},  # tries the bank, deleted later
+             {"type": "tool_call", "tool": "write", "path": "/workspace/SPEC.md"},
+             {"type": "tool_call", "tool": "ask_user"},
+             {"type": "tool_result", "tool": "ask_user", "output": "Build this"},
+             {"type": "tool_call", "tool": "write", "path": "/workspace/app.py"}]
+    kept = [{"path": "SPEC.md", "content": ""}, {"path": "app.py", "content": ""}]
+    assert build_eval._order(steps, kept) == (1, 4, 3)
+    assert build_eval._order(steps, kept + [{"path": "probe.py", "content": ""}])[1] == 0  # kept, so it counts
