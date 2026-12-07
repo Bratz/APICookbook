@@ -173,10 +173,24 @@ def _writes(step: dict[str, Any]) -> bool:
     return step.get("type") == "tool_call" and step.get("tool") in ("write", "edit")
 
 
+# A file a bash command writes: a redirect or tee ("cat > SPEC.md <<EOF"), or Python's open(..., "w") / write_text.
+_BASH_WRITE = re.compile(r"""(?:>>?|\btee\s+(?:-a\s+)?)\s*['"]?([\w./-]+)"""
+                         r"""|open\(\s*['"]([\w./-]+)['"]\s*,\s*['"][wa]|Path\(\s*['"]([\w./-]+)['"]\s*\)\.write_text""")
+
+
+def _written(step: dict[str, Any]) -> list[str]:
+    """The files a step writes: the write and edit tools, and bash (B5, fault A: SPEC.md written with cat)."""
+    if _writes(step):
+        return [str(step.get("path", ""))]
+    if step.get("type") == "tool_call" and step.get("tool") == "bash":
+        return [next(g for g in m.groups() if g) for m in _BASH_WRITE.finditer(str(_args(step).get("command", "")))]
+    return []
+
+
 def _order(steps: list[dict[str, Any]]) -> tuple[Optional[int], Optional[int], Optional[int]]:
     """Where in the step log SPEC.md is first written, the first code file is, and "Build this" came back."""
-    spec_at = _first(steps, lambda s: _writes(s) and str(s.get("path", "")).endswith("SPEC.md"))
-    code_at = _first(steps, lambda s: _writes(s) and str(s.get("path", "")).endswith(CODE))
+    spec_at = _first(steps, lambda s: any(f.endswith("SPEC.md") for f in _written(s)))
+    code_at = _first(steps, lambda s: any(f.endswith(CODE) for f in _written(s)))
     approved_at = _first(steps, lambda s: s.get("type") == "tool_result" and s.get("tool") == "ask_user"
                          and "build this" in str(s.get("output", "")).lower())
     return spec_at, code_at, approved_at
@@ -184,8 +198,11 @@ def _order(steps: list[dict[str, Any]]) -> tuple[Optional[int], Optional[int], O
 
 def step_order(steps: list[dict[str, Any]], most: int = 15) -> str:
     """The run's file writes and questions in order ("write app.py > ask_user > write SPEC.md"), to read a miss."""
-    seen = [f"{s['tool']} {Path(str(s.get('path', ''))).name}" if _writes(s) else "ask_user"
-            for s in steps if s.get("type") == "tool_call" and (_writes(s) or s.get("tool") == "ask_user")]
+    seen: list[str] = []
+    for s in steps:
+        if s.get("type") == "tool_call" and s.get("tool") == "ask_user":
+            seen.append("ask_user")
+        seen += [f"{s['tool']} {Path(f).name}" for f in _written(s) if _writes(s) or f.endswith(CODE + ("SPEC.md",))]
     return " > ".join(seen[:most]) or "no writes"
 
 

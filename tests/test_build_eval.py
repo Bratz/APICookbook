@@ -394,3 +394,17 @@ def test_step_order_lists_writes_and_questions_in_order():
              {"type": "tool_call", "tool": "edit", "path": "/workspace/SPEC.md"}]
     assert build_eval.step_order(steps) == "write app.py > ask_user > edit SPEC.md"
     assert build_eval.step_order([]) == "no writes"
+
+
+def test_a_spec_written_with_bash_counts_before_the_code():
+    def bash(command):
+        return {"type": "tool_call", "tool": "bash", "args": json.dumps({"command": command})}
+    steps = [bash("cat > /workspace/SPEC.md <<'EOF'\nR1. Lists blocks.\nEOF"),
+             {"type": "tool_call", "tool": "ask_user"},
+             {"type": "tool_result", "tool": "ask_user", "output": "Build this"},
+             bash("python app.py & echo $! > server.pid"),  # runs code, writes no code file
+             bash("python -c \"open('app.py', 'w').write('x')\""),
+             bash("echo x | tee -a test_app.py")]
+    spec_at, code_at, approved_at = build_eval._order(steps)
+    assert (spec_at, code_at, approved_at) == (0, 4, 2)
+    assert build_eval.step_order(steps) == "bash SPEC.md > ask_user > bash app.py > bash test_app.py"
