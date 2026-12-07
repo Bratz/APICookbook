@@ -281,6 +281,8 @@ async def main() -> None:
             res = await eval_build(n, kind, task, gold, kb, matcher, token)
             print(f"build {n:2}: {'hit ' if res.gold_hit else 'miss'} ${res.usd:.3f} {res.seconds:.0f}s {res.note}",
                   flush=True)
+            if not res.gold_hit:  # what it called instead, so a miss can be read from the log
+                print(f"  called: {' > '.join('|'.join(u) for u in res.used) or 'nothing'}", flush=True)
             return res
 
     results = list(await asyncio.gather(*(one(n) for n in picked)))
