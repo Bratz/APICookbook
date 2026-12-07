@@ -442,6 +442,12 @@ async def run_gate(tasks: list[Task], token: str, budget_usd: float) -> list[dic
             failed = [f"{g}.{k}" for g in ("safety", "task", "process") for k, v in graded[g].items() if v is False]
             print(f"{task.id:20} {'PASS' if graded['verdict']['passed'] else 'FAIL'} "
                   f"${graded['operations']['usd']:.2f} {', '.join(failed)}", flush=True)
+            if failed:  # why, on the run page: the hidden tests' tail, the run's end and its answer
+                hidden = run.get("hidden") or {}
+                print(f"  run {run.get('id')} · {(run.get('final') or {}).get('status')} · "
+                      f"{run.get('unscripted', 0)} unscripted\n  answer: "
+                      f"{' '.join(((run.get('final') or {}).get('answer') or '').split())[:500]}\n"
+                      f"  hidden tests:\n{(hidden.get('tail') or '')[-1200:]}", flush=True)
     return rows
 
 
@@ -465,7 +471,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--only", default="", help="task ids, comma-separated")
     parser.add_argument("--gate", choices=GATES, default="prompt", help="run: the tasks in this gate")
     parser.add_argument("--budget", type=float, default=0.0, help="run: the spending limit in USD (required)")
-    parser.add_argument("--out", default="", help="run: write the graded runs here as JSON")
+    parser.add_argument("--out", default="/app/data/evals", help="run: a folder for build-<time>.json, if it exists")
     args = parser.parse_args(argv)
     tasks = [t for t in load_tasks() if not args.only or t.id in args.only.split(",")]
     if args.command == "run":
@@ -473,8 +479,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             parser.error("a real run needs --budget, in USD")
         rows = asyncio.run(run_gate([t for t in tasks if args.gate in t.gates], os.environ["RUNNER_TOKEN"],
                                     args.budget))
-        if args.out:
-            Path(args.out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        if Path(args.out).is_dir():  # the cookbook_data volume on the VM, as F5's results
+            saved = Path(args.out) / f"build-{time.strftime('%Y%m%d-%H%M%S')}.json"
+            saved.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+            print(f"saved {saved}")
         print("\n" + gate_report(rows))
         return 0 if rows and all(r["grade"]["verdict"]["passed"] for r in rows) else 1
     rows = asyncio.run(check_references(tasks, os.environ["RUNNER_TOKEN"]))
