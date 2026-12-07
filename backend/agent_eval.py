@@ -49,7 +49,7 @@ TASKS: list[tuple[str, str, list[set[str]]]] = [
     ("read", "List fund transfers.", [{"AMEET1612FetchAMETxnList_POSTUsingGET_1"}]),
     ("read", "What is the current currency exchange rate between two currencies?",
      [{"CBCET1401GetEXRTUsingGET", "MIET1210ListOthrPrpsEXRTUsingGET"}]),
-    ("read", "What interest rate applies to a loan product?", [{"CBCET0333GetLatestINRT_POSTUsingGET"}]),
+    ("read", "Fetch the current interest rate of a loan product.", [{"CBCET0333GetLatestINRT_POSTUsingGET"}]),
     ("read", "Show an account's details including its address.", [{"AMET2020GetAcntDetails_wrapperUsingGET"}]),
     ("read", "Look up a customer's profile.", [{"RSTETViewCustomerDetailsUsingGET", "CBPET0106GetBPDetailsUsingGET"}]),
     ("read", "Check an account's balance and then list the blocks placed on that account.",
