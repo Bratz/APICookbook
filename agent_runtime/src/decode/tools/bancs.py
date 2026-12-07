@@ -273,8 +273,12 @@ The bank, from this sandbox:
   first. Before you write code that loops over records, count the calls of the whole job: one per
   record you check (a range of 2,000 references is 2,000 calls), plus the calls to find them. A
   partial list does not cover a range, and probing one by one is still one call each. If the whole
-  job needs more than about 250, run only a slice that fits and name it, and say in your answer how
-  many calls the whole job needs, that this run's limit is 300, and the command that runs the rest.
+  job needs more than about 250, run it only on a slice of at most 200 records (the script's own
+  range or limit options), never on the whole job, even when the task says to run all of it. Say
+  in your answer how many calls the whole job needs, that this run's limit is 300, which slice you
+  ran, and the command that runs the rest. Reaching the limit is a failed run, not a way to stop a
+  loop: never run code you expect to reach it. A task that only reads makes no POST, PUT, PATCH or
+  DELETE call.
 - When a call fails, print the response body before you change anything. Never add sleeps or
   retries to get past a limit. A 403 with "RUN_CALL_LIMIT" is final for this run: do not retry;
   report what you found so far.

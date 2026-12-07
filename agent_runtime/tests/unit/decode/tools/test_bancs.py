@@ -80,6 +80,7 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # B5 faults B to E: replace a missing package, plan past the call limit, search before "no data".
     assert "do not leave code that imports it" in text
     assert "count the calls of the whole job" in text and "the command that runs the rest" in text
+    assert "Reaching the limit is a failed run" in text and "never on the whole job" in text
     assert "search with two other phrasings" in text and "in the bank's words" in text
     assert "flask, fastapi, uvicorn, pytest and pandas" in text
     assert "exactly TWO" in text and "`detail`" in text  # two plans, each with its trade-off
