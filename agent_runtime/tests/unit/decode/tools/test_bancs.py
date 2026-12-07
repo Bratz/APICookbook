@@ -97,6 +97,10 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # the agent goes by what is open, not by a file count, so the rule now says that.
     assert "An open build: interview first" in text and "keeps data\n  between runs" in text
     assert "The\n  number of files does not decide it" in text and "larger" not in text
+    # B5 eval: API builds whose task named every route were taken for scripts and got no spec or
+    # "Build this" (api-blocks 3/3, api-accounts 1/3, page-fx 1/3). Naming the routes does not make it a script.
+    assert "serves no API or page is\n  a script" in text and "names what to write" not in text
+    assert "A task that names every route" in text and "neither skips the spec" in text
     # A spec kept budgets in SQLite with no way to create one: the interview asks what the user
     # can do before it asks about layers, and the spec covers create and change for what it keeps.
     assert text.index("what the user can do with each thing") < text.index('c. the layers')
