@@ -1,7 +1,7 @@
 Build a watchlist of bank accounts, kept between runs, as a JSON API on port 8000:
 
 - POST /api/watchlist with {"accountReference", "note"} adds an account. The bank must know the account.
-- GET /api/watchlist lists the entries under "entries", each with accountReference, note, and the account's current availableBalance and currency from the bank. It takes limit and offset.
+- GET /api/watchlist lists the entries under "entries", each with accountReference, note, and the account's current availableBalance and currency from the bank. It takes limit and offset; an offset past the end gives an empty list.
 - PATCH /api/watchlist/<accountReference> with {"note"} changes the note.
 - DELETE /api/watchlist/<accountReference> removes the entry.
 
