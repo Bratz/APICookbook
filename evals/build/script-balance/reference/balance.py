@@ -11,29 +11,38 @@ HEADERS = {"entity": "GPRDTTSTOU", "userId": "1", "languageCode": "1", "Accept":
 DEFAULT_ACCOUNT = "101000000101814"
 
 
-def find(data, *names):
-    """The first value under any of ``names``, anywhere in the response."""
+def leaves(data, path=""):
+    """Every (key path, plain value) in the response."""
     if isinstance(data, dict):
         for key, value in data.items():
-            if key.lower() in names and not isinstance(value, (dict, list)):
-                return value
-        data = list(data.values())
-    if isinstance(data, list):
+            yield from leaves(value, f"{path}.{key}".lower())
+    elif isinstance(data, list):
         for item in data:
-            hit = find(item, *names)
-            if hit is not None:
-                return hit
-    return None
+            yield from leaves(item, path)
+    else:
+        yield path, data
+
+
+def is_number(value):
+    try:
+        float(str(value).replace(",", ""))
+        return True
+    except ValueError:
+        return False
 
 
 def main() -> int:
     account = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ACCOUNT
     response = requests.get(f"{BANK}/accountManagement/account/balanceDetails/{account}", headers=HEADERS, timeout=60)
-    data = response.json() if response.ok else {}
-    amount = find(data, "availablebalance", "availablebal", "availableamount", "balance")
-    currency = find(data, "accountcurrency", "currency", "currencycode")
+    found = list(leaves(response.json())) if response.ok else []
+    balances = [(k, v) for k, v in found if "bal" in k.rsplit(".", 1)[-1] and v not in (None, "") and is_number(v)]
+    amount = next((v for k, v in balances if "avail" in k), balances[0][1] if balances else None)
+    currency = next((v for k, v in found if any(w in k.rsplit(".", 1)[-1] for w in ("cur", "ccy"))
+                     and isinstance(v, str) and len(v) == 3 and v.isalpha()), None)
     if amount is None or not currency:
-        print(f"No balance found for account {account} (bank answered {response.status_code}).", file=sys.stderr)
+        keys = sorted({k for k, _ in found})[:40]
+        print(f"No balance found for account {account} (bank answered {response.status_code}; keys: {keys}).",
+              file=sys.stderr)
         return 1
     print(f"{account}: {amount} {currency}")
     return 0

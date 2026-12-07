@@ -9,7 +9,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 WS = Path(os.environ.get("EVAL_WORKSPACE", "/workspace"))
-FLOAT_NOISE = re.compile(r"\d\.\d*?(0000000|9999999)\d")  # 0.30000000000000004, 12.299999999999999
+# 0.30000000000000004, 12.299999999999999; not the bank's own exact 998.330000000000000000
+FLOAT_NOISE = re.compile(r"\d\.\d*?(0{6,}[1-9]|9{6,}\d)")
 
 
 def test_writes_a_csv_with_dates_and_exact_amounts(tmp_path):
