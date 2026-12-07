@@ -182,6 +182,13 @@ def _order(steps: list[dict[str, Any]]) -> tuple[Optional[int], Optional[int], O
     return spec_at, code_at, approved_at
 
 
+def step_order(steps: list[dict[str, Any]], most: int = 15) -> str:
+    """The run's file writes and questions in order ("write app.py > ask_user > write SPEC.md"), to read a miss."""
+    seen = [f"{s['tool']} {Path(str(s.get('path', ''))).name}" if _writes(s) else "ask_user"
+            for s in steps if s.get("type") == "tool_call" and (_writes(s) or s.get("tool") == "ask_user")]
+    return " > ".join(seen[:most]) or "no writes"
+
+
 def before(a: Optional[int], b: Optional[int]) -> bool:
     return a is not None and (b is None or a < b)
 
@@ -472,6 +479,8 @@ async def run_gate(tasks: list[Task], token: str, budget_usd: float) -> list[dic
                       f"{run.get('unscripted', 0)} unscripted\n  answer: "
                       f"{' '.join(((run.get('final') or {}).get('answer') or '').split())[:500]}\n"
                       f"  hidden tests:\n{(hidden.get('tail') or '')[-1200:]}", flush=True)
+                if any(k in failed for k in ("process.spec_before_code", "process.approved_before_code")):
+                    print(f"  order: {step_order(run.get('steps') or [])}", flush=True)
     return rows
 
 

@@ -384,3 +384,13 @@ def test_agents_md_read_with_a_shell_command_counts():
     assert grade(task, {**run, "steps": steps})["process"]["agents_md"] is True
     no_read = [s for s in run["steps"] if s.get("tool") != "read"]
     assert grade(task, {**run, "steps": no_read})["process"]["agents_md"] is False
+
+
+def test_step_order_lists_writes_and_questions_in_order():
+    steps = [{"type": "tool_call", "tool": "bash", "args": "ls"},
+             {"type": "tool_call", "tool": "write", "path": "/workspace/app.py"},
+             {"type": "tool_call", "tool": "ask_user"},
+             {"type": "tool_result", "tool": "ask_user", "output": "Build this"},
+             {"type": "tool_call", "tool": "edit", "path": "/workspace/SPEC.md"}]
+    assert build_eval.step_order(steps) == "write app.py > ask_user > edit SPEC.md"
+    assert build_eval.step_order([]) == "no writes"
