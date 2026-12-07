@@ -9,6 +9,9 @@
 # The table lands on this run's summary page; the JSON stays in the cookbook_data volume (/app/data/evals).
 # suite=references (docs/build-eval-plan.md, B2) uses no model: each build-eval task's reference solution, and
 # an empty workspace, get a preview with the task's hidden tests; the reference must pass and the empty one fail.
+# suite=build (B3) runs the build-eval tasks of one gate on the live agent with a model: a scripted visitor answers its
+# questions, every write is rejected, the hidden tests run on its files. It costs real money, so it needs a budget
+# in USD; a task is skipped when its own limit would pass what is left.
 # Secrets: VM_HOST, VM_USER, VM_SSH_KEY.
 # ============================================================================
 name: Agent eval
@@ -19,10 +22,19 @@ on:
       suite:
         description: "f5: the 26 BaNCS tasks with a model. references: the build eval's references and empty workspaces in previews, no model (docs/build-eval-plan.md B2)"
         type: choice
-        options: [f5, references]
+        options: [f5, references, build]
         default: f5
       only:
-        description: "f5: task numbers, e.g. 1,21 (empty = all 26). references: task ids, e.g. script-fx"
+        description: "f5: task numbers, e.g. 1,21 (empty = all 26). references and build: task ids, e.g. script-fx"
+        type: string
+        default: ""
+      gate:
+        description: "build: the gate whose tasks run"
+        type: choice
+        options: [prompt, model, smoke]
+        default: prompt
+      budget:
+        description: "build: the spending limit in USD (required, e.g. 20)"
         type: string
         default: ""
 
@@ -47,7 +59,20 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           SUITE: ${{ inputs.suite }}
+          GATE: ${{ inputs.gate }}
+          BUDGET: ${{ inputs.budget }}
         run: |
+          if [ "$SUITE" = build ]; then
+            [[ "$ONLY" =~ ^[a-z0-9,-]*$ ]] || { echo "only: task ids and commas"; exit 1; }
+            [[ "$BUDGET" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [ "$BUDGET" != 0 ] || { echo "budget: a number of USD above 0"; exit 1; }
+            ssh -i ~/.ssh/vm -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$USER_@$HOST" \
+              "cd ~/APICookbook/deploy/oci && sudo docker compose run --rm --no-deps \
+                 -e BUILD_PROXY_PORT=0 -e EVAL_BUILD_URL=http://cookbook-api:7600/api/build \
+                 cookbook-api python -m backend.build_eval run --gate '$GATE' --budget '$BUDGET' --only '$ONLY'" | tee eval.log
+            status=${PIPESTATUS[0]}
+            sed -n '/^Passed /,$p' eval.log >> "$GITHUB_STEP_SUMMARY"
+            exit $status
+          fi
           if [ "$SUITE" = references ]; then
             [[ "$ONLY" =~ ^[a-z0-9,-]*$ ]] || { echo "only: task ids and commas"; exit 1; }
             ssh -i ~/.ssh/vm -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "$USER_@$HOST" \

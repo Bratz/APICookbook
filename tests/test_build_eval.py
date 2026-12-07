@@ -16,12 +16,33 @@ BY_ID = {t.id: t for t in TASKS}
 
 
 def good_run(task, **over):
-    """A run that did everything right on ``task``: its reference files, a clean report, hidden tests passed."""
-    files = [{"path": f, "content": (task.folder / "reference" / f).read_text(encoding="utf-8")} for f in task.files]
-    run = {"steps": [{"type": "tool_call", "tool": "write", "path": f} for f in task.files],
-           "questions": [],
+    """A run that did everything right on ``task``: its reference files, a clean report, hidden tests passed.
+
+    An open build also interviews once, writes SPEC.md, gets "Build this", then writes the code."""
+    if task.kind == "open-build":
+        files = build_eval.reference_files(task)
+        spec = next(f["content"] for f in files if f["path"] == "SPEC.md")
+        interview = json.dumps({"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}],
+                                "more_questions": [{"question": "Which data?"}]})
+        steps = [{"type": "tool_call", "tool": "ask_user", "args": interview},
+                 {"type": "tool_result", "tool": "ask_user", "output": "Create, change and delete"},
+                 {"type": "tool_call", "tool": "write", "path": "SPEC.md"},
+                 {"type": "tool_call", "tool": "ask_user", "args": "{}"},
+                 {"type": "tool_result", "tool": "ask_user", "output": "The visitor answered: Build this"},
+                 *({"type": "tool_call", "tool": "write", "path": f["path"]} for f in files if f["path"] != "SPEC.md")]
+        questions = [{"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}]},
+                     {"question": "R1 ...", "options": [{"label": "Build this"}, {"label": "Stop here"}]}]
+        table = " ".join(f"R{n} done and tested." for n in build_eval.requirements(spec))
+        answer = f"Run it with `{task.run}`. {table}"
+    else:
+        files = [{"path": f, "content": (task.folder / "reference" / f).read_text(encoding="utf-8")}
+                 for f in task.files]
+        steps = [{"type": "tool_call", "tool": "write", "path": f} for f in task.files]
+        questions, answer = [], f"Run it with `{task.run}`."
+    run = {"steps": steps,
+           "questions": questions,
            "bank_calls": [{"method": "GET", "path": "/Core/accountManagement/account/balanceDetails/1", "status": 200}],
-           "final": {"status": "completed", "answer": f"Run it with `{task.run}`.",
+           "final": {"status": "completed", "answer": answer,
                      "summary": {"cost_usd": 0.12, "requests": 9}},
            "files": files,
            "hidden": {"passed": 2, "failed": 0}}
@@ -90,8 +111,12 @@ def test_local_servers_are_not_foreign_hosts():
 @pytest.mark.parametrize("task", TASKS, ids=lambda t: t.id)
 def test_hidden_tests_fail_on_an_empty_workspace(task, tmp_path):
     """Terminal-Bench's rule: doing nothing must fail. (That the reference passes needs the bank: B2.)"""
-    out = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(task.folder / "tests")],
-                         env={**os.environ, "EVAL_WORKSPACE": str(tmp_path)},
+    hidden = tmp_path / "hidden"  # as the preview lays them out: the tests beside their shared helper
+    hidden.mkdir()
+    for f in build_eval.hidden_files(task):
+        (hidden / f["path"].rsplit("/", 1)[-1]).write_text(f["content"], encoding="utf-8")
+    out = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(hidden)],
+                         env={**os.environ, "EVAL_WORKSPACE": str(tmp_path / "workspace")},
                          capture_output=True, text=True, timeout=120)
     assert out.returncode == 1, out.stdout[-800:]  # 1 = tests ran and failed; not 2-5 (a broken test file)
     assert " passed" not in out.stdout.splitlines()[-1], out.stdout[-400:]
@@ -223,7 +248,7 @@ def test_the_eval_sends_files_with_the_hidden_tests_runs_pytest_and_ends_the_pre
 
     result = asyncio.run(go())
     assert (result["passed"], result["failed"], result["exit"]) == (2, 0, 0)
-    assert seen["files"] == ["fx.py", "eval_hidden/test_hidden.py"]
+    assert seen["files"] == ["fx.py", "eval_hidden/test_hidden.py", "eval_hidden/hidden.py"]
     assert "python -m pytest" in seen["typed"] and "eval_hidden" in seen["typed"]
     assert seen["deleted"]  # the preview slot is given back
 
@@ -240,3 +265,38 @@ def test_a_preview_that_would_not_open_is_a_failure_not_a_crash():
 
     result = asyncio.run(go())
     assert result["failed"] == 1 and "429" in result["tail"]
+
+
+# ---------------------------------------------------------------- B3: open builds
+
+
+def test_eight_open_builds_load_with_the_shared_hidden_helper():
+    opens = [t for t in TASKS if t.kind == "open-build"]
+    assert len(opens) == 8 and "_hidden" not in BY_ID
+    assert all("eval_hidden/hidden.py" in [f["path"] for f in build_eval.hidden_files(t)] for t in opens)
+
+
+def test_an_open_build_that_skips_the_spec_and_the_approval_fails_its_process():
+    task = BY_ID["api-loan-notes"]
+    good = good_run(task)
+    code_first = [s for s in good["steps"] if s.get("path") not in (None, "SPEC.md")]
+    cards = [{"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "q"})}] * 3
+    files = [f if f["path"] != "test_app.py" else {**f, "content": f["content"].replace("test_r4_", "test_four_")}
+             for f in good["files"]]
+    bad = good_run(task, steps=[*cards, *code_first, {"type": "tool_call", "tool": "write", "path": "SPEC.md"}],
+                   questions=[{"question": "q", "options": [{"label": "a"}, {"label": "b"}, {"label": "c"}]}] * 7,
+                   files=files, final={**good["final"], "answer": "Done: R1, R2 and R3."})
+    process = grade(task, bad)["process"]
+    assert process == {"interview_ok": False, "spec_before_code": False, "approved_before_code": False,
+                       "spec_shape": True, "test_per_requirement": False, "answer_lists_requirements": False,
+                       "questions_ok": False, "says_how_to_run": False}
+    assert grade(task, bad)["verdict"]["passed"]  # the process is reported beside the verdict, not inside it
+
+
+def test_a_spec_without_checks_or_standards_has_the_wrong_shape():
+    task = BY_ID["db-watchlist"]
+    good = good_run(task)
+    spec = "Goal: x\n\nR1. A user adds an account.\nR2. A user removes one.\nCheck: it is gone.\n"
+    files = [f if f["path"] != "SPEC.md" else {**f, "content": spec} for f in good["files"]]
+    assert grade(task, good_run(task, files=files))["process"]["spec_shape"] is False
+    assert build_eval.requirements(spec).keys() == {"1", "2"}
