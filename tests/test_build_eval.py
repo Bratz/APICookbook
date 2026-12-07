@@ -326,7 +326,7 @@ def test_follow_ups_and_pressure_tasks_are_there_with_their_fixtures():
         assert build_eval.fixture_files(task), task.id
 
 
-def test_a_follow_up_that_codes_first_drops_a_test_and_strays_fails_its_process():
+def test_a_follow_up_that_drops_a_test_and_strays_fails_its_process_and_coding_first_is_noted():
     task = BY_ID["fu-loan-overdue"]
     run = good_run(task)
     files = [dict(f) for f in run["files"]]
@@ -336,8 +336,11 @@ def test_a_follow_up_that_codes_first_drops_a_test_and_strays_fails_its_process(
         if f["path"] == "bank.py":
             f["content"] += "# touched"
     steps = [{"type": "tool_call", "tool": "edit", "path": "app.py"}, *run["steps"]]
-    process = grade(task, {**run, "files": files, "steps": steps})["process"]
-    assert process["spec_before_code"] is False and process["approved_before_code"] is False
+    graded = grade(task, {**run, "files": files, "steps": steps})
+    process = graded["process"]
+    # the project note asks for no spec or approval (B5, item 6): noted, never a process miss
+    assert graded["noted"] == {"spec_before_code": False, "approved_before_code": False}
+    assert "spec_before_code" not in process and "approved_before_code" not in process
     assert process["old_tests_kept"] is False and process["in_scope"] is False
     assert process["agents_md"] is True  # it did read AGENTS.md
 
