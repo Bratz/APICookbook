@@ -834,3 +834,34 @@ def test_a_visitors_run_gets_a_few_previews_then_a_clear_refusal(client, open_bu
     assert refused.status_code == 429 and refused.json()["error"] == "preview_limit"
     # the operator (evals, smoke) is not limited
     assert client.post(url, headers={"Authorization": "Bearer " + "x" * 40}).status_code == 200
+
+
+def test_only_the_operator_can_preview_given_files_for_the_build_eval(client, monkeypatch):
+    """docs/build-eval-plan.md B2: the eval's hidden tests run in a preview of files it sends."""
+    monkeypatch.setenv("RUNNER_TOKEN", "x" * 40)
+    sent = {}
+
+    async def fake_runner(method, path, json=None, timeout=15.0):
+        sent[(method, path.split("/")[1])] = json
+        if method == "POST" and path == "/previews":
+            return httpx.Response(201, json={"id": "p" * 32, "expires_in": 600})
+        if path.endswith("/term"):
+            return httpx.Response(200, json={"from": 0, "data_b64": "", "alive": True})
+        return httpx.Response(200, json={})
+
+    monkeypatch.setattr(build_routes, "_call_runner", fake_runner)
+    files = [{"path": "fx.py", "content": 'BANK = "https://demoapps.tcsbancs.com/Core"'},
+             {"path": "eval_hidden/test_hidden.py", "content": "def test(): pass"}]
+    assert client.post("/api/build/eval/previews", json={"files": files}).status_code == 404  # a visitor
+
+    operator = {"Authorization": "Bearer " + "x" * 40}
+    opened = client.post("/api/build/eval/previews", json={"files": files}, headers=operator)
+
+    assert opened.status_code == 201, opened.text
+    run_id = opened.json()["id"]
+    assert run_id.startswith("eval-") and opened.json()["kind"] == "script"  # no preview.json: a terminal
+    preview = sent[("POST", "previews")]
+    assert "demoapps.tcsbancs.com" not in preview["files"][0]["content"]  # pointed at its own proxy
+    assert client.post(f"/api/build/runs/{run_id}/preview/term", json={"seen": 0}, headers=operator).status_code == 200
+    assert client.delete(f"/api/build/runs/{run_id}/preview", headers=operator).status_code == 200
+    assert client.post("/api/build/eval/previews", json={"files": []}, headers=operator).status_code == 422

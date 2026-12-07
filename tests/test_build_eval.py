@@ -179,3 +179,64 @@ def test_an_interview_and_the_spec_question_get_the_scripted_replies_through_the
     (interview, spec), unscripted = asyncio.run(agent_and_eval())
     assert "Create, change and delete" in interview and "API with a page" in interview
     assert spec == "Build this" and unscripted == 0
+
+
+# ---------------------------------------------------------------- B2: hidden tests in a preview
+
+def test_pytest_summaries_are_counted_and_a_run_that_never_ended_fails():
+    parse = build_eval.parse_pytest
+    assert {k: parse("..\n2 passed in 1.2s\n", 0)[k] for k in ("passed", "failed")} == {"passed": 2, "failed": 0}
+    mixed = parse("F.E\n1 failed, 1 passed, 1 error in 3s\n", 1)
+    assert (mixed["passed"], mixed["failed"]) == (1, 2)  # an error is a failure
+    assert parse("ERROR: file or directory not found\n", 4)["failed"] == 1  # pytest could not run them
+    assert parse("..", None)["failed"] == 1  # timed out: no exit mark
+
+
+def test_the_eval_sends_files_with_the_hidden_tests_runs_pytest_and_ends_the_preview():
+    import asyncio
+    import base64
+
+    import httpx
+
+    task = BY_ID["script-fx"]
+    seen = {"typed": "", "files": [], "deleted": False}
+    output = [b"$ python -m pytest ... echo __EVAL_EXIT__=$?\r\n..", b"\r\n2 passed in 3.1s\r\n__EVAL_EXIT__=0\r\n"]
+
+    def routes(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/eval/previews"):
+            seen["files"] = [f["path"] for f in json.loads(request.content)["files"]]
+            return httpx.Response(201, json={"id": "eval-1", "kind": "script"})
+        if request.url.path.endswith("/preview/term"):
+            body = json.loads(request.content)
+            seen["typed"] += base64.b64decode(body.get("input_b64", "")).decode()
+            chunk = output.pop(0) if output else b""
+            return httpx.Response(200, json={"from": body["seen"], "data_b64": base64.b64encode(chunk).decode(),
+                                             "alive": True})
+        if request.method == "DELETE":
+            seen["deleted"] = True
+            return httpx.Response(200, json={})
+        return httpx.Response(404)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(routes)) as client:
+            return await build_eval.run_hidden_tests(client, {}, task, build_eval.reference_files(task))
+
+    result = asyncio.run(go())
+    assert (result["passed"], result["failed"], result["exit"]) == (2, 0, 0)
+    assert seen["files"] == ["fx.py", "eval_hidden/test_hidden.py"]
+    assert "python -m pytest" in seen["typed"] and "eval_hidden" in seen["typed"]
+    assert seen["deleted"]  # the preview slot is given back
+
+
+def test_a_preview_that_would_not_open_is_a_failure_not_a_crash():
+    import asyncio
+
+    import httpx
+
+    async def go():
+        transport = httpx.MockTransport(lambda r: httpx.Response(429, json={"error": "busy"}))
+        async with httpx.AsyncClient(transport=transport) as client:
+            return await build_eval.run_hidden_tests(client, {}, BY_ID["script-fx"], [])
+
+    result = asyncio.run(go())
+    assert result["failed"] == 1 and "429" in result["tail"]

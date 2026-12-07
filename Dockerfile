@@ -21,6 +21,8 @@ COPY backend/ backend/
 COPY frontend/ frontend/
 COPY api_specs/ api_specs/
 COPY collections/ collections/
+# the build eval's tasks (backend/build_eval.py), read by its one-off container
+COPY evals/ evals/
 
 # models/ holds the downloaded bge model (HF_HOME) and the RAG index cache: a volume in compose,
 # so only the first start pays the download and the ~2 min embedding build. data/ holds the agent's

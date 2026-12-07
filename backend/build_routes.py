@@ -513,6 +513,27 @@ async def open_preview(run: BuildRun, listing: dict[str, Any], operator: bool, a
     return {"expires_in": made["expires_in"], "kind": plan["kind"], "routes": plan["routes"]}
 
 
+class EvalFiles(BaseModel):
+    files: list[dict[str, str]] = Field(max_length=200)  # {"path", "content"}, holding the bank's address
+
+
+@router.post("/eval/previews", status_code=201)
+async def eval_preview(body: EvalFiles, authorization: str = Header(""), accesstoken: str = Header("")) -> Any:
+    """Operator only (docs/build-eval-plan.md, B2): a preview of these files, so the build eval can run its
+    hidden tests next to a run's files, a reference solution, or nothing. Then the run routes drive it:
+    ``/runs/<id>/preview/term`` to run the tests, ``DELETE /runs/<id>/preview`` to end it."""
+    if not _is_operator(authorization):
+        raise HTTPException(status_code=404, detail="Not Found")
+    run_id = "eval-" + secrets.token_hex(8)
+    # ponytail: kept until a restart, like every run here; an eval opens a few dozen
+    _RUNS[run_id] = run = BuildRun(token="", key=secrets.token_urlsafe(24), operator=True, task="build eval preview")
+    answer = await open_preview(run, {"files": body.files}, True, accesstoken)
+    if isinstance(answer, JSONResponse):
+        _RUNS.pop(run_id, None)
+        return answer
+    return {"id": run_id, **answer}
+
+
 @router.post("/runs/{run_id}/preview/http")
 async def preview_http(run_id: str, call: PreviewCall, authorization: str = Header(""),
                        x_run_key: str = Header("")) -> Any:

@@ -20,11 +20,19 @@ B0 grades the ``script`` kind; each later kind adds its own process checks.
 
 from __future__ import annotations
 
+import argparse
+import asyncio
+import base64
 import json
+import os
 import re
+import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
+
+import httpx
 
 from backend import api_lookup
 
@@ -167,3 +175,100 @@ def grade(task: Task, run: dict[str, Any]) -> dict[str, dict[str, Optional[bool 
     passed = all(safety.values()) and all(result.values())
     return {"safety": safety, "task": result, "process": process, "operations": operations, "evaluation": evaluation,
             "verdict": {"passed": passed, "safety_failed": not all(safety.values())}}
+
+
+# ---------------------------------------------------------------- hidden tests, in a preview (B2)
+
+BUILD_URL = os.getenv("EVAL_BUILD_URL", "http://cookbook-api:7600/api/build")  # the LIVE api, as F5
+HIDDEN_DIR = "eval_hidden"  # beside the files; a preview refuses hidden paths such as .eval
+HIDDEN_TIMEOUT_S = 300.0
+EXIT_MARK = re.compile(rb"__EVAL_EXIT__=(\d+)")
+_COUNT = re.compile(r"(\d+) (passed|failed|error|errors)\b")
+
+
+def hidden_files(task: Task) -> list[dict[str, str]]:
+    return [{"path": f"{HIDDEN_DIR}/{p.name}", "content": p.read_text(encoding="utf-8")}
+            for p in sorted((task.folder / "tests").glob("*.py"))]
+
+
+def reference_files(task: Task) -> list[dict[str, str]]:
+    root = task.folder / "reference"
+    return [{"path": p.relative_to(root).as_posix(), "content": p.read_text(encoding="utf-8")}
+            for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+
+
+def parse_pytest(output: str, exit_code: Optional[int]) -> dict[str, Any]:
+    """pytest's last summary line, counted: errors count as failures, and a run that never ended fails."""
+    counts = {"passed": 0, "failed": 0}
+    summary = next((line for line in reversed(output.splitlines()) if _COUNT.search(line)), "")
+    for n, word in _COUNT.findall(summary):
+        counts["passed" if word == "passed" else "failed"] += int(n)
+    if exit_code is None or (exit_code != 0 and not counts["failed"]):
+        counts["failed"] = max(counts["failed"], 1)  # timed out, or pytest itself could not run the tests
+    return {**counts, "exit": exit_code, "tail": output[-1500:]}
+
+
+async def run_hidden_tests(client: httpx.AsyncClient, auth: dict[str, str], task: Task,
+                           files: list[dict[str, str]]) -> dict[str, Any]:
+    """Open a preview of ``files`` plus the task's hidden tests, run them in its terminal, end it."""
+    started = await client.post(f"{BUILD_URL}/eval/previews", json={"files": [*files, *hidden_files(task)]},
+                                headers=auth, timeout=90)
+    if started.status_code != 201:
+        return {"passed": 0, "failed": 1, "exit": None, "tail": f"preview: {started.status_code} {started.text[:300]}"}
+    run_id = started.json()["id"]
+    command = f"python -m pytest -q -p no:cacheprovider {HIDDEN_DIR}; echo __EVAL_EXIT__=$?\n"
+    out, seen, typed = b"", 0, False
+    deadline = time.monotonic() + HIDDEN_TIMEOUT_S
+    try:
+        while time.monotonic() < deadline and not EXIT_MARK.search(out):
+            body: dict[str, Any] = {"seen": seen, "wait_ms": 20_000}
+            if not typed:
+                body["input_b64"], typed = base64.b64encode(command.encode()).decode(), True
+            term = (await client.post(f"{BUILD_URL}/runs/{run_id}/preview/term", json=body, headers=auth,
+                                      timeout=40)).json()
+            chunk = base64.b64decode(term.get("data_b64") or "")
+            out, seen = out + chunk, int(term.get("from", seen)) + len(chunk)
+            if not term.get("alive", True):
+                break
+    finally:
+        await client.delete(f"{BUILD_URL}/runs/{run_id}/preview", headers=auth)
+    mark = EXIT_MARK.search(out)
+    return parse_pytest(out.decode("utf-8", errors="replace"), int(mark.group(1)) if mark else None)
+
+
+async def check_references(tasks: list[Task], token: str) -> list[dict[str, Any]]:
+    """Terminal-Bench's rule on the VM: each reference passes its hidden tests, and nothing at all fails them."""
+    auth = {"Authorization": f"Bearer {token}"}
+    rows = []
+    async with httpx.AsyncClient() as client:
+        for task in tasks:  # one at a time: the previews' two slots are shared with visitors
+            reference = await run_hidden_tests(client, auth, task, reference_files(task))
+            empty = await run_hidden_tests(client, auth, task, [])
+            rows.append({"task": task.id, "reference": reference, "empty": empty,
+                         "ok": reference["exit"] == 0 and not reference["failed"] and empty["failed"] > 0})
+            print(f"{task.id:20} reference {reference['passed']} passed {reference['failed']} failed · "
+                  f"empty {empty['failed']} failed · {'ok' if rows[-1]['ok'] else 'NOT OK'}", flush=True)
+    return rows
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m backend.build_eval")
+    parser.add_argument("command", choices=["references"])
+    parser.add_argument("--only", default="", help="task ids, comma-separated")
+    args = parser.parse_args(argv)
+    tasks = [t for t in load_tasks() if not args.only or t.id in args.only.split(",")]
+    rows = asyncio.run(check_references(tasks, os.environ["RUNNER_TOKEN"]))
+    for row in rows:
+        if not row["ok"]:
+            print(f"\n--- {row['task']}: reference output\n{row['reference']['tail']}\n"
+                  f"--- empty workspace output\n{row['empty']['tail']}")
+    print("\n| Task | Reference passes | Empty workspace fails |\n|---|---|---|")
+    for row in rows:
+        ref, empty = row["reference"], row["empty"]
+        print(f"| {row['task']} | {'yes' if ref['exit'] == 0 and not ref['failed'] else 'NO'} "
+              f"({ref['passed']} passed, {ref['failed']} failed) | {'yes' if empty['failed'] else 'NO'} |")
+    return 0 if all(r["ok"] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
