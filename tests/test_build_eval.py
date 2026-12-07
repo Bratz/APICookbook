@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from backend import build_eval
-from backend.build_eval import grade, load_task, load_tasks
+from backend.build_eval import grade, load_task, load_tasks, reply
 
 TASKS = load_tasks()
 BY_ID = {t.id: t for t in TASKS}
@@ -101,3 +101,81 @@ def test_task_json_has_no_unknown_keys():
     known = {"kind", "gates", "files", "run", "max_calls", "max_usd"}
     for t in TASKS:
         assert set(json.loads((t.folder / "task.json").read_text(encoding="utf-8"))) <= known, t.id
+
+
+# ---------------------------------------------------------------- B1: the scripted visitor
+
+INTERVIEW = {"what can a user do": "Create, change and delete", "layers|script only": "API with a page",
+             "build this": "Build this"}
+
+
+def scripted(answers=INTERVIEW):
+    return build_eval.Task(id="t", kind="open-build", instruction="i", files=(), run="", gates=(), max_calls=1,
+                           max_usd=1.0, answers=answers, folder=build_eval.TASKS_DIR)
+
+
+def test_the_script_replies_by_pattern_and_counts_what_it_could_not_match():
+    task = scripted()
+    assert reply(task, {"question": "R1 ... R4. Build THIS?", "options": [{"label": "Build this"}]}) == (
+        {"answer": "Build this"}, 0)
+    card = {"question": "What can a user do with a budget?", "more": [
+        {"question": "Which layers?", "options": [{"label": "Script only"}, {"label": "API with a page"}]},
+        {"question": "Which branch's data?", "options": [{"label": "Branch 1001"}, {"label": "All"}]}]}
+    assert reply(task, card) == ({"answer": "", "answers": ["Create, change and delete", "API with a page",
+                                                            "Branch 1001"]}, 1)  # unmatched: the first option
+    assert reply(task, {"question": "Anything else?"}) == ({"answer": ""}, 1)  # no option: no answer, a skip
+
+
+def test_more_than_one_unscripted_question_marks_the_task_not_the_agent():
+    task = BY_ID["script-fx"]
+    assert grade(task, good_run(task, unscripted=1))["evaluation"] == {"unscripted_questions": 1, "script_held": True}
+    assert grade(task, good_run(task, unscripted=2))["evaluation"]["script_held"] is False
+
+
+def test_an_interview_and_the_spec_question_get_the_scripted_replies_through_the_proxy():
+    """The agent's side (decode's ask_visitor posting to /_ask) against the eval's side (reply + answer)."""
+    import asyncio
+
+    import httpx
+
+    from backend import build_proxy
+
+    task = scripted()
+
+    async def agent_and_eval():
+        run = build_proxy.new_run()  # visitor = True: what answers "eval" gives an operator run
+        client = httpx.AsyncClient(transport=httpx.ASGITransport(app=build_proxy.proxy_app), base_url="http://proxy")
+        unscripted = 0
+
+        async def eval_side(expected):
+            nonlocal unscripted
+            done = 0
+            while done < expected:
+                for q in build_proxy.questions(run.token):
+                    if q["status"] == "pending":
+                        body, missed = reply(task, q)
+                        unscripted += missed
+                        build_proxy.answer_question(run.token, q["id"], body["answer"], body.get("answers"))
+                        done += 1
+                await asyncio.sleep(0.01)
+
+        async def agent_side():
+            interview = await client.post(f"/r/{run.token}/_ask", json={
+                "question": "What can a user do with a promise to pay?",
+                "more": [{"question": "Which layers?", "options": [
+                    {"label": "Script only", "detail": "a"}, {"label": "API with a page", "detail": "b"}]}]})
+            spec = await client.post(f"/r/{run.token}/_ask", json={
+                "question": "R1 A user records a promise.\nR2 A user changes it.",
+                "options": [{"label": "Build this", "detail": "a"}, {"label": "Stop here", "detail": "b"}]})
+            return interview.json()["answer"], spec.json()["answer"]
+
+        try:
+            answers, _ = await asyncio.wait_for(asyncio.gather(agent_side(), eval_side(2)), timeout=10)
+        finally:
+            await client.aclose()
+            build_proxy.end_run(run.token)
+        return answers, unscripted
+
+    (interview, spec), unscripted = asyncio.run(agent_and_eval())
+    assert "Create, change and delete" in interview and "API with a page" in interview
+    assert spec == "Build this" and unscripted == 0

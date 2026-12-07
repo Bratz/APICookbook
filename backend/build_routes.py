@@ -41,7 +41,7 @@ import secrets
 import time
 import zipfile
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
@@ -174,6 +174,9 @@ class PreviousRun(BaseModel):
 class StartRequest(BaseModel):
     task: str = Field(min_length=1, max_length=4000)
     previous: Optional[PreviousRun] = None  # a follow-up of this run (the page holds its key)
+    # "eval": an operator run whose questions wait for the eval's scripted visitor (docs/build-eval-plan.md).
+    # A visitor's run always waits for its visitor, so the field changes nothing for them.
+    answers: Literal["", "eval"] = ""
 
 
 NOTE_TASK_CHARS, NOTE_ANSWER_CHARS = 600, 1500  # a follow-up's note stays small: the files carry the work
@@ -255,7 +258,8 @@ async def _start(body: StartRequest, operator: bool, token: str,
     """Start a run. With ``project`` = (user, name) it works on a clone of that project (docs/workspaces-plan.md §4)."""
     proxy = build_proxy.new_run()
     proxy.bank_token = token
-    proxy.visitor = not operator  # an eval or smoke run has nobody to answer the agent's questions
+    # an F5 or smoke run has nobody to answer the agent's questions; a build eval answers them from a script
+    proxy.visitor = not operator or body.answers == "eval"
     task, files = body.task, []
     if project:
         task = PROJECT_NOTE.format(name=project[1]) + body.task

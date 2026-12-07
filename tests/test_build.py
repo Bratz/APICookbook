@@ -216,6 +216,20 @@ def test_the_per_ip_cap_answers_in_build_and_runs_own_words(client, open_build):
                        headers={"Authorization": "Bearer " + "x" * 40}).status_code == 202
 
 
+def test_only_an_operators_eval_run_waits_for_scripted_answers(client, open_build):
+    """docs/build-eval-plan.md B1: answers "eval" lets the build eval answer; nothing else changes."""
+    operator = {"Authorization": "Bearer " + "x" * 40}
+
+    def visitor_flag(started):
+        assert started.status_code == 202, started.text
+        return build_proxy.RUNS[build_routes._RUNS[started.json()["id"]].token].visitor
+
+    assert visitor_flag(client.post("/api/build/runs", json={"task": "t", "answers": "eval"}, headers=operator))
+    assert not visitor_flag(client.post("/api/build/runs", json={"task": "t"}, headers=operator))  # F5, smoke
+    assert visitor_flag(client.post("/api/build/runs", json={"task": "t", "answers": "eval"}))  # a visitor: as ever
+    assert client.post("/api/build/runs", json={"task": "t", "answers": "yes"}, headers=operator).status_code == 422
+
+
 def test_starting_is_closed_unless_the_mode_is_public(client, open_build, monkeypatch):
     monkeypatch.setenv("BUILD_PUBLIC", "false")
 
