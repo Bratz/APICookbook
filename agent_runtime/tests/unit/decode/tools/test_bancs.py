@@ -72,11 +72,15 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     assert "ask_user" in text and "at most 6 ask_user calls in a run" in text
     assert "MAKE the call" in text
     # A run scanned 2,384 customers past its 300 calls, then slept and retried for 6 minutes.
-    assert "at most 300 bank calls" in text and "estimate its calls" in text
+    assert "at most 300 bank calls" in text and "count the calls of the whole job" in text
     assert "Never add sleeps or" in text and "RUN_CALL_LIMIT" in text
     assert "more bank calls than" in text  # an over-budget task is a reason to ask
     # The worker cannot install: the prompt names what the image has (sandbox/Dockerfile).
     assert "nothing can be installed" in text
+    # B5 faults B to E: replace a missing package, plan past the call limit, search before "no data".
+    assert "do not leave code that imports it" in text
+    assert "count the calls of the whole job" in text and "the command that runs the rest" in text
+    assert "search with two other phrasings" in text and "in the bank's words" in text
     assert "flask, fastapi, uvicorn, pytest and pandas" in text
     assert "exactly TWO" in text and "`detail`" in text  # two plans, each with its trade-off
     # The agent sizes the solution: a script unless the task needs a database, an API or a page.
