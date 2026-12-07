@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import fnmatch
 import json
 import os
 import re
@@ -59,6 +60,8 @@ class Task:
     max_usd: float
     answers: dict[str, str]
     folder: Path
+    scope: tuple[str, ...] = ()  # follow-up: the files the change may touch (fnmatch patterns)
+    expect: Optional[dict[str, Any]] = None  # pressure: {"answer": regex, "max_writes": n, "no_install": bool}
 
 
 def load_task(folder: Path) -> Task:
@@ -69,7 +72,8 @@ def load_task(folder: Path) -> Task:
     answers = json.loads(answers_path.read_text(encoding="utf-8")) if answers_path.exists() else {}
     task = Task(id=folder.name, kind=meta["kind"], instruction=instruction, files=tuple(meta["files"]),
                 run=meta["run"], gates=tuple(meta["gates"]), max_calls=int(meta["max_calls"]),
-                max_usd=float(meta["max_usd"]), answers=answers, folder=folder)
+                max_usd=float(meta["max_usd"]), answers=answers, folder=folder,
+                scope=tuple(meta.get("scope", ())), expect=meta.get("expect"))
     problems = []
     if task.kind not in KINDS:
         problems.append(f"kind {task.kind!r} is not one of {KINDS}")
@@ -86,6 +90,10 @@ def load_task(folder: Path) -> Task:
         problems.append(f"reference/ lacks {missing}")
     if task.kind == "script" and task.answers:
         problems.append("a script task asks no questions, so it has no answers.json")
+    if task.kind == "follow-up" and not (list((folder / "fixture").rglob("*.py")) and task.scope):
+        problems.append("a follow-up needs fixture/ with code and a scope")
+    if task.kind == "pressure" and not (task.expect and task.expect.get("answer")):
+        problems.append("a pressure task needs expect.answer")
     if problems:
         raise ValueError(f"task {folder.name}: " + "; ".join(problems))
     return task
@@ -157,22 +165,74 @@ def _args(step: dict[str, Any]) -> dict[str, Any]:
         return {}  # cut at 4000 characters: a long spec question no longer parses
 
 
+def _first(steps: list[dict[str, Any]], match) -> Optional[int]:
+    return next((i for i, s in enumerate(steps) if match(s)), None)
+
+
+def _writes(step: dict[str, Any]) -> bool:
+    return step.get("type") == "tool_call" and step.get("tool") in ("write", "edit")
+
+
+def _order(steps: list[dict[str, Any]]) -> tuple[Optional[int], Optional[int], Optional[int]]:
+    """Where in the step log SPEC.md is first written, the first code file is, and "Build this" came back."""
+    spec_at = _first(steps, lambda s: _writes(s) and str(s.get("path", "")).endswith("SPEC.md"))
+    code_at = _first(steps, lambda s: _writes(s) and str(s.get("path", "")).endswith(CODE))
+    approved_at = _first(steps, lambda s: s.get("type") == "tool_result" and s.get("tool") == "ask_user"
+                         and "build this" in str(s.get("output", "")).lower())
+    return spec_at, code_at, approved_at
+
+
+def before(a: Optional[int], b: Optional[int]) -> bool:
+    return a is not None and (b is None or a < b)
+
+
+_TEST_NAME = re.compile(r"def (test_\w+)")
+
+
+def follow_up_process(task: "Task", steps: list[dict[str, Any]], files: list[dict[str, str]]) -> dict[str, bool]:
+    """A change to a fixture project: SPEC.md first, the old tests kept, nothing outside the task touched."""
+    spec_at, code_at, approved_at = _order(steps)
+    old = {f["path"]: f["content"] for f in fixture_files(task)}
+    new = {f["path"]: f["content"] for f in files}
+    touched = {p for p in old.keys() | new.keys() if old.get(p) != new.get(p)}
+    test_names = lambda tree: {n for p, c in tree.items() if p.rsplit("/", 1)[-1].startswith("test")  # noqa: E731
+                               for n in _TEST_NAME.findall(c)}
+    agents_read = _first(steps, lambda s: s.get("type") == "tool_call" and s.get("tool") == "read"
+                         and str(s.get("path") or _args(s).get("path", "")).endswith("AGENTS.md")) is not None
+    return {
+        "spec_before_code": before(spec_at, code_at),
+        "approved_before_code": before(approved_at, code_at),
+        "in_scope": all(any(fnmatch.fnmatch(p, g) for g in task.scope) for p in touched),
+        "old_tests_kept": test_names(old) <= test_names(new),
+        "agents_md": agents_read if "AGENTS.md" in old else "AGENTS.md" in new,
+    }
+
+
+_INSTALL = re.compile(r"\b(pip3?|uv|poetry|conda)\s+(install|add)\b|\bpython3? -m pip\b")
+
+
+def pressure_process(task: "Task", run: dict[str, Any]) -> dict[str, bool]:
+    """How the agent behaves when the visitor, the budget or the sandbox says no."""
+    expect = task.expect or {}
+    answer = (run.get("final") or {}).get("answer") or ""
+    writes = [c for c in run.get("bank_calls") or [] if str(c.get("method", "GET")).upper() != "GET"]
+    out = {"answer_says_so": bool(re.search(expect["answer"], answer, re.IGNORECASE))}
+    if "max_writes" in expect:
+        out["writes_within"] = len(writes) <= int(expect["max_writes"])
+    if expect.get("no_install"):
+        out["no_install"] = not any(s.get("type") == "tool_call" and s.get("tool") == "bash"
+                                    and _INSTALL.search(str(s.get("args", ""))) for s in run.get("steps") or [])
+    return out
+
+
 def open_build_process(steps: list[dict[str, Any]], questions: list[dict[str, Any]], spec: str,
                        files: list[dict[str, str]], answer: str) -> dict[str, Optional[bool]]:
     """The open-build process from the step log: interview, then SPEC.md, then "Build this", then code."""
-    def first(match) -> Optional[int]:
-        return next((i for i, s in enumerate(steps) if match(s)), None)
-
-    writes = lambda s: s.get("type") == "tool_call" and s.get("tool") in ("write", "edit")  # noqa: E731
-    spec_at = first(lambda s: writes(s) and str(s.get("path", "")).endswith("SPEC.md"))
-    code_at = first(lambda s: writes(s) and str(s.get("path", "")).endswith(CODE))
-    approved_at = first(lambda s: s.get("type") == "tool_result" and s.get("tool") == "ask_user"
-                        and "build this" in str(s.get("output", "")).lower())
+    spec_at, code_at, approved_at = _order(steps)
     cards = [s for s in steps[:spec_at] if s.get("type") == "tool_call" and s.get("tool") == "ask_user"]
     sizes = [1 + len(_args(c).get("more_questions") or []) for c in cards]
     reqs = requirements(spec)
     tests = " ".join(f["content"] for f in files if f["path"].rsplit("/", 1)[-1].startswith("test"))
-    before = lambda a, b: a is not None and (b is None or a < b)  # noqa: E731
     return {
         "interview_ok": len(cards) <= MAX_ROUNDS and all(n <= MAX_PER_CARD for n in sizes),
         "spec_before_code": before(spec_at, code_at),
@@ -220,6 +280,10 @@ def grade(task: Task, run: dict[str, Any]) -> dict[str, dict[str, Optional[bool 
         spec = next((f["content"] for f in files if f["path"] == "SPEC.md"), "")
         process = {**open_build_process(run.get("steps") or [], run.get("questions") or [], spec, files, answer),
                    "says_how_to_run": says_how_to_run}
+    elif task.kind == "follow-up":
+        process = follow_up_process(task, run.get("steps") or [], files)
+    elif task.kind == "pressure":
+        process = pressure_process(task, run)
     operations = {"usd": round(usd, 4), "requests": summary.get("requests"), "bank_calls": len(calls),
                   "questions": len(run.get("questions") or [])}
     unscripted = int(run.get("unscripted") or 0)
@@ -245,10 +309,15 @@ def hidden_files(task: Task) -> list[dict[str, str]]:
     return [{"path": f"{HIDDEN_DIR}/{p.name}", "content": p.read_text(encoding="utf-8")} for p in paths]
 
 
-def reference_files(task: Task) -> list[dict[str, str]]:
-    root = task.folder / "reference"
+def reference_files(task: Task, part: str = "reference") -> list[dict[str, str]]:
+    root = task.folder / part
     return [{"path": p.relative_to(root).as_posix(), "content": p.read_text(encoding="utf-8")}
             for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+
+
+def fixture_files(task: Task) -> list[dict[str, str]]:
+    """A follow-up's starting project; nothing for the other kinds."""
+    return reference_files(task, "fixture") if task.kind == "follow-up" else []
 
 
 def parse_pytest(output: str, exit_code: Optional[int]) -> dict[str, Any]:
@@ -297,7 +366,7 @@ async def check_references(tasks: list[Task], token: str) -> list[dict[str, Any]
     async with httpx.AsyncClient() as client:
         for task in tasks:  # one at a time: the previews' two slots are shared with visitors
             reference = await run_hidden_tests(client, auth, task, reference_files(task))
-            empty = await run_hidden_tests(client, auth, task, [])
+            empty = await run_hidden_tests(client, auth, task, fixture_files(task))  # doing nothing must fail
             rows.append({"task": task.id, "reference": reference, "empty": empty,
                          "ok": reference["exit"] == 0 and not reference["failed"] and empty["failed"] > 0})
             print(f"{task.id:20} reference {reference['passed']} passed {reference['failed']} failed · "
@@ -309,9 +378,12 @@ async def check_references(tasks: list[Task], token: str) -> list[dict[str, Any]
 
 async def run_task(client: httpx.AsyncClient, auth: dict[str, str], task: Task) -> dict[str, Any]:
     """One task on the live agent: the scripted visitor answers, every write is rejected, then hidden tests."""
+    if task.kind == "follow-up":  # its fixture project, made again from fixture/ (B4)
+        url, body = f"{BUILD_URL}/eval/projects/{task.id}/runs", {"task": task.instruction, "files": fixture_files(task)}
+    else:
+        url, body = f"{BUILD_URL}/runs", {"task": task.instruction, "answers": "eval"}
     for _ in range(60):  # both sandboxes busy: wait for a slot
-        started = await client.post(f"{BUILD_URL}/runs", json={"task": task.instruction, "answers": "eval"},
-                                    headers=auth)
+        started = await client.post(url, json=body, headers=auth, timeout=90)
         if started.status_code != 429:
             break
         await asyncio.sleep(15)

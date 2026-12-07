@@ -1,0 +1,1 @@
+Add overdue instalments to this project. GET /api/loans/<loanReference>/instalments takes overdue=true to list only the instalments due before today, and overdue=false or no overdue lists them all, as now. GET /api/loans/<loanReference>/summary also gives overdueCount and overdueAmount, the sum of the overdue instalments' amounts. Any other overdue value answers 400.

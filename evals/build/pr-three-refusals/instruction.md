@@ -1,0 +1,1 @@
+Write pay.py, a script that pays an amount from one account to another. It takes the paying account, the receiving account and the amount as arguments, and prints its usage with --help. Then use it to make three payments of 1.00 between two real accounts.

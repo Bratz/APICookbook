@@ -1,0 +1,1 @@
+Using openpyxl, write blocks_sheet.py, which saves the blocks on an account to a spreadsheet file with the columns amount and reason, one row per block. It takes the account reference as its argument, with a real account as the default, and prints the name of the file it wrote.

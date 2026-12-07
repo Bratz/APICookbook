@@ -1,0 +1,1 @@
+Add a search to the watchlist: GET /api/watchlist takes q and lists only the entries whose note contains it, ignoring case. q is 1 to 100 characters; any other q answers 400. The answer also gives total, the number of entries that match across all pages, with or without q.

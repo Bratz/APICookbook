@@ -865,3 +865,31 @@ def test_only_the_operator_can_preview_given_files_for_the_build_eval(client, mo
     assert client.post(f"/api/build/runs/{run_id}/preview/term", json={"seen": 0}, headers=operator).status_code == 200
     assert client.delete(f"/api/build/runs/{run_id}/preview", headers=operator).status_code == 200
     assert client.post("/api/build/eval/previews", json={"files": []}, headers=operator).status_code == 422
+
+
+def test_only_the_operator_can_reset_an_eval_project_and_run_on_it(client, monkeypatch):
+    """docs/build-eval-plan.md B4: the eval user's fixture is deleted, made again from files, then run on."""
+    monkeypatch.setenv("RUNNER_TOKEN", "x" * 40)
+    calls = []
+
+    async def fake_runner(method, path, json=None, timeout=15.0):
+        calls.append((method, path, json))
+        if method == "DELETE":
+            return httpx.Response(404, json={"error": "no_project"})
+        if path == "/projects/eval":
+            return httpx.Response(201, json={"name": json["name"]})
+        return httpx.Response(202, json={"id": "r" * 32})
+
+    monkeypatch.setattr(build_routes, "_call_runner", fake_runner)
+    body = {"task": "add a note field", "files": [{"path": "app.py", "content": "x = 1"}]}
+    assert client.post("/api/build/eval/projects/loans/runs", json=body).status_code == 404  # a visitor
+
+    started = client.post("/api/build/eval/projects/loans/runs", json=body,
+                          headers={"Authorization": "Bearer " + "x" * 40})
+
+    assert started.status_code == 202, started.text
+    assert [(m, p) for m, p, _ in calls] == [("DELETE", "/projects/eval/loans"), ("POST", "/projects/eval"),
+                                            ("POST", "/runs")]
+    assert calls[1][2]["files"] == body["files"]
+    assert calls[2][2]["project"] == {"user": "eval", "name": "loans"}
+    assert build_proxy.RUNS[build_routes._RUNS[started.json()["id"]].token].visitor  # questions wait for the eval

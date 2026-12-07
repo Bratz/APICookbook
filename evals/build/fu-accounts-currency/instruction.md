@@ -1,0 +1,1 @@
+Extend the customer's accounts list: GET /api/customers/<customerId>/accounts takes currency (three capital letters, such as USD) and lists only the accounts in that currency; any other currency value answers 400. The answer also gives totals: for each currency, the sum of availableBalance over the accounts that match, across all pages.

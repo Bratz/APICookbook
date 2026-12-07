@@ -38,6 +38,7 @@ import io
 import json
 import os
 import secrets
+from urllib.parse import quote
 import time
 import zipfile
 from dataclasses import dataclass, field
@@ -532,6 +533,31 @@ async def eval_preview(body: EvalFiles, authorization: str = Header(""), accesst
         _RUNS.pop(run_id, None)
         return answer
     return {"id": run_id, **answer}
+
+
+EVAL_USER = "eval"  # the build eval's own projects on the sandbox host (docs/build-eval-plan.md, B4)
+
+
+class EvalProjectRun(EvalFiles):
+    task: str = Field(min_length=1, max_length=4000)
+
+
+@router.post("/eval/projects/{name}/runs", status_code=202)
+async def eval_project_run(name: str, body: EvalProjectRun, authorization: str = Header(""),
+                           accesstoken: str = Header("")) -> Any:
+    """Operator only (B4): reset the eval user's project ``name`` to these files, then start a run on it
+    whose questions wait for the eval's scripted visitor."""
+    if not _is_operator(authorization):
+        raise HTTPException(status_code=404, detail="Not Found")
+    base = f"/projects/{EVAL_USER}"
+    gone = await _call_runner("DELETE", f"{base}/{quote(name, safe='')}")
+    if gone.status_code not in (200, 404):
+        return JSONResponse(status_code=gone.status_code, content=gone.json())
+    made = await _call_runner("POST", base, {"name": name, "files": body.files})
+    if made.status_code != 201:
+        return JSONResponse(status_code=made.status_code, content=made.json())
+    return await _start(StartRequest(task=body.task, answers="eval"), True,
+                        build_proxy.visitor_token(accesstoken), (EVAL_USER, name))
 
 
 @router.post("/runs/{run_id}/preview/http")

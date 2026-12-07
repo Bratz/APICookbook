@@ -21,6 +21,7 @@ import re
 import shutil
 import stat
 import subprocess
+import tempfile
 import threading
 import time
 import zipfile
@@ -201,6 +202,20 @@ def list_projects(root: Path, user: str) -> list[dict[str, Any]]:
         out.append({"name": directory.name, "updated": last[0] if last[0] else None,
                     "last_change": last[1] if len(last) > 1 else ""})
     return out
+
+
+def create_from_files(root: Path, user: str, name: str, files: Any) -> dict[str, Any]:
+    """A new project from ``[{"path", "content"}]``: written to a scratch folder, then saved like a run's."""
+    if not isinstance(files, list) or not files or len(files) > MAX_FILES:
+        raise ProjectError(400, "bad_files", "Send 1 to 2,000 files as {path, content}.")
+    with tempfile.TemporaryDirectory() as scratch:
+        for item in files:
+            if not isinstance(item, dict):
+                raise ProjectError(400, "bad_files", "Each file is {path, content}.")
+            target = Path(scratch) / clean_path(item.get("path"))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(_content(item))
+        return create_from(root, user, name, Path(scratch), "Fixture for the build eval")
 
 
 def create_from(root: Path, user: str, name: str, source: Path, message: str,
@@ -746,6 +761,8 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
         if len(parts) == 1:
             if method == "GET":
                 return 200, {"projects": list_projects(root, user)}
+            if method == "POST" and "files" in body:  # a fixture for the build eval (cookbook-api: operator only)
+                return 201, create_from_files(root, user, check_name(body.get("name", "")), body["files"])
             if method == "POST":
                 found = run_files(str(body.get("run", "")))
                 if found is None:

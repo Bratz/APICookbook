@@ -1,0 +1,1 @@
+Show the account's blocks on the page too. Add GET /api/accounts/<accountReference>/blocks, which gives blocks, a list with each block's amount and reason, and count. Under the balance, the page lists the blocks, or says "No blocks" when there are none. The same errors apply as for the balance.

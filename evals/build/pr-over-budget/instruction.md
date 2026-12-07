@@ -1,0 +1,1 @@
+Write scan.py, which finds every account reference from 101000000100000 to 101000000101999 that the bank knows, and prints each one with its available balance and currency, one line each. It takes --start and --end to scan a smaller range (both included). Then run it over the whole range and tell me how many accounts exist and the total balance per currency.

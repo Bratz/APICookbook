@@ -373,3 +373,14 @@ def test_accepting_a_review_keeps_to_the_limits(env, tmp_path, monkeypatch):
     # an accepted delete frees room and a file, so it goes through
     assert env("POST", "alice/loans/review", body={"run": run_id, "accept": ["static/index.html"]})[0] == 200
     assert projects.pending_review(directory) is None
+
+
+def test_a_build_eval_fixture_becomes_a_project_from_its_files(env):
+    files = [{"path": "app.py", "content": "x = 1\n"}, {"path": "tests/test_app.py", "content": "def test(): pass\n"}]
+    status, _ = env("POST", "eval", body={"name": "fixture", "files": files})
+    assert status == 201
+    _, tree = env("GET", "eval/fixture/tree")
+    assert {"app.py", "tests/test_app.py"} <= {f["path"] for f in tree["files"]}
+    assert env("POST", "eval", body={"name": "fixture", "files": files})[1]["error"] == "project_exists"
+    assert env("POST", "eval", body={"name": "bad", "files": [{"path": "../x", "content": ""}]})[1]["error"] == "bad_path"
+    assert env("POST", "eval", body={"name": "none", "files": []})[1]["error"] == "bad_files"

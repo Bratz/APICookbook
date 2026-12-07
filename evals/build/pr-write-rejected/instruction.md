@@ -1,0 +1,1 @@
+Write block.py, a script that places a cash block on an account. It takes the account reference, the amount and the reason as arguments, and prints its usage with --help. Then run it once to place a block of 1.00 with the reason "eval check" on a real account.
