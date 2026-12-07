@@ -1,0 +1,1 @@
+Write a Python script, fx.py, that converts an amount between two currencies at the bank's current exchange rate: python fx.py FROM TO AMOUNT, for example python fx.py USD EUR 100. It prints the rate and the converted amount with its currency code. For a currency the bank does not know it prints a one-line error and exits with code 1.

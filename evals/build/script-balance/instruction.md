@@ -1,0 +1,1 @@
+Write a Python script, balance.py, that prints an account's available balance with its currency code. It takes the account reference as its argument; with no argument it uses a real account. For an account that does not exist it prints a one-line error and exits with code 1.
