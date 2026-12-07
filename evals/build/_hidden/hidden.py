@@ -55,6 +55,22 @@ def api(method: str, path: str, **kw):
     return requests.request(method, base_url() + path, timeout=120, **kw)
 
 
+PAGE = 50  # tasks set no maximum page size; 50 is within any sensible one
+
+
+def all_rows(path: str, key: str, **params) -> list:
+    """Every row of a paged list route, read with limit=50 and offset, so no maximum page size is assumed."""
+    rows: list = []
+    for _ in range(40):
+        response = api("GET", path, params={**params, "limit": PAGE, "offset": len(rows)})
+        assert response.status_code == 200, response.text[:300]
+        page = response.json()[key]
+        rows += page
+        if len(page) < PAGE:
+            return rows
+    raise AssertionError(f"{path} gave more than {40 * PAGE} rows")
+
+
 def assert_error(response, *statuses: int) -> None:
     """The house error: the status, and a JSON body {"error": "<code>", "message": "<one sentence>"}."""
     assert response.status_code in statuses, (response.status_code, response.text[:300])

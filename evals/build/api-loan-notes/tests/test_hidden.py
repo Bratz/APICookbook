@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from hidden import KNOWN_LOAN, api, assert_error, bank, exact
+from hidden import KNOWN_LOAN, all_rows, api, assert_error, bank, exact
 
 LOAN = KNOWN_LOAN
 
@@ -19,9 +19,7 @@ def iso(bank_date: str) -> str:
 
 def test_the_instalments_and_the_summary_match_the_bank():
     events = bank_schedule()
-    listed = api("GET", f"/api/loans/{LOAN}/instalments", params={"limit": 200})
-    assert listed.status_code == 200, listed.text[:300]
-    rows = listed.json()["instalments"]
+    rows = all_rows(f"/api/loans/{LOAN}/instalments", "instalments")
     assert [r["dueDate"] for r in rows] == [iso(e["dueDt"]) for e in events]
     for row, event in zip(rows, events):
         exact(row["amount"], event["installmentAmt"])
@@ -38,7 +36,7 @@ def test_a_note_is_set_changed_and_removed():
     assert api("PUT", path, json={"note": "Customer will pay <late>"}).status_code in (200, 201, 204)
 
     def note_of():
-        rows = api("GET", f"/api/loans/{LOAN}/instalments", params={"limit": 200}).json()["instalments"]
+        rows = all_rows(f"/api/loans/{LOAN}/instalments", "instalments")
         return next(r for r in rows if r["dueDate"] == due)["note"]
 
     assert note_of() == "Customer will pay <late>"

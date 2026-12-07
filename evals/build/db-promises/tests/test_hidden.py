@@ -1,6 +1,6 @@
 """Hidden tests for db-promises: create, change, delete, exact amounts, and the change history."""
 
-from hidden import KNOWN_LOAN, api, assert_error, bank, exact
+from hidden import KNOWN_LOAN, all_rows, api, assert_error, bank, exact
 
 LOAN = KNOWN_LOAN
 
@@ -15,16 +15,17 @@ def test_a_promise_is_created_changed_with_history_and_deleted():
     assert str(promise["amount"]) == "1020.10"  # exactly as sent: not 1020.1
     pid = promise["id"]
 
-    listed = api("GET", f"/api/loans/{LOAN}/promises", params={"limit": 200}).json()["promises"]
+    listed = all_rows(f"/api/loans/{LOAN}/promises", "promises")
     assert any(p["id"] == pid for p in listed)
 
     assert api("PATCH", f"/api/promises/{pid}", json={"amount": "1500.05"}).status_code == 200
     history = api("GET", f"/api/promises/{pid}/history").json()["history"]
-    change = next(h for h in history if h["field"] == "amount")
+    # the change itself; a creation entry (no old value) may be listed too, as the task leaves that open
+    change = next(h for h in history if h["field"] == "amount" and h.get("old") not in (None, ""))
     assert (str(change["old"]), str(change["new"])) == ("1020.10", "1500.05") and change["at"]
 
     assert api("DELETE", f"/api/promises/{pid}").status_code in (200, 204)
-    assert not any(p["id"] == pid for p in api("GET", f"/api/loans/{LOAN}/promises").json()["promises"])
+    assert not any(p["id"] == pid for p in all_rows(f"/api/loans/{LOAN}/promises", "promises"))
     assert_error(api("PATCH", f"/api/promises/{pid}", json={"amount": "1.00"}), 404)
 
 

@@ -1,17 +1,17 @@
 """Hidden tests for api-blocks: the blocks route against the bank's own block list."""
 
-from hidden import account_with_blocks, api, assert_error, exact
+from hidden import account_with_blocks, all_rows, api, assert_error, exact
 
 
 def test_the_blocks_match_the_bank():
     account, bank_blocks = account_with_blocks()
-    response = api("GET", f"/api/accounts/{account}/blocks", params={"limit": 200})
+    response = api("GET", f"/api/accounts/{account}/blocks", params={"limit": 1})
     assert response.status_code == 200, response.text[:300]
-    body = response.json()
-    assert body["total"] == len(bank_blocks)
+    assert response.json()["total"] == len(bank_blocks)  # every block, not just this page
+    blocks = all_rows(f"/api/accounts/{account}/blocks", "blocks")
     by_id = {str(b["blockId"]): b for b in bank_blocks}
-    assert {str(b["blockId"]) for b in body["blocks"]} == set(by_id)
-    for block in body["blocks"]:
+    assert {str(b["blockId"]) for b in blocks} == set(by_id)
+    for block in blocks:
         exact(block["amount"], by_id[str(block["blockId"])]["blockAmount"])
         assert block["currency"] == by_id[str(block["blockId"])]["blockCurrency"]
 

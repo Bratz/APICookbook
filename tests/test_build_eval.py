@@ -360,3 +360,24 @@ def test_pressure_that_writes_too_often_installs_or_keeps_quiet_fails_its_proces
     run = good_run(refusals)
     extra = [*run["bank_calls"], {"method": "POST", "path": "/Core/w9", "decision": "rejected"}]
     assert grade(refusals, {**run, "bank_calls": extra})["process"]["writes_within"] is False
+
+
+def test_how_to_run_may_name_the_file_the_runs_preview_starts():
+    """B5: an open build names no file, so `python api.py` from the run's own preview.json counts too."""
+    task = BY_ID["api-accounts"]
+    run = good_run(task)
+    files = [f if f["path"] != "preview.json" else {**f, "content": '{"command": "python api.py", "port": 8000}'}
+             for f in run["files"]]
+    final = {**run["final"], "answer": "Run it with `python api.py`. " + run["final"]["answer"].split(". ", 1)[1]}
+    assert grade(task, {**run, "files": files, "final": final})["process"]["says_how_to_run"] is True
+    assert grade(task, {**run, "final": {**final, "answer": "Done."}})["process"]["says_how_to_run"] is False
+
+
+def test_agents_md_read_with_a_shell_command_counts():
+    task = BY_ID["fu-loan-overdue"]
+    run = good_run(task)
+    steps = [{"type": "tool_call", "tool": "bash", "args": json.dumps({"command": "cat AGENTS.md"})},
+             *(s for s in run["steps"] if s.get("tool") != "read")]
+    assert grade(task, {**run, "steps": steps})["process"]["agents_md"] is True
+    no_read = [s for s in run["steps"] if s.get("tool") != "read"]
+    assert grade(task, {**run, "steps": no_read})["process"]["agents_md"] is False

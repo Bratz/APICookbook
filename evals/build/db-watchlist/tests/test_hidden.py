@@ -1,12 +1,10 @@
 """Hidden tests for db-watchlist: add, list, change and remove, with the house errors."""
 
-from hidden import api, assert_error, exact, real_account
+from hidden import all_rows, api, assert_error, exact, real_account
 
 
 def entries():
-    response = api("GET", "/api/watchlist", params={"limit": 200})
-    assert response.status_code == 200, response.text[:300]
-    return {str(e["accountReference"]): e for e in response.json()["entries"]}
+    return {str(e["accountReference"]): e for e in all_rows("/api/watchlist", "entries")}
 
 
 def test_an_entry_goes_through_add_list_change_and_remove():

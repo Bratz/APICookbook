@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from hidden import api, assert_error, exact, real_customer
+from hidden import all_rows, api, assert_error, exact, real_customer
 
 
 def bank_totals(accounts: list[dict]) -> dict[str, Decimal]:
@@ -26,10 +26,11 @@ def test_totals_per_currency_match_the_bank():
 def test_currency_lists_only_that_currency():
     customer, accounts = real_customer()
     currency = accounts[0]["accountCurrency"]
-    listed = api("GET", f"/api/customers/{customer}/accounts", params={"currency": currency, "limit": 200}).json()
-    assert {a["currency"] for a in listed["accounts"]} == {currency}
-    assert len(listed["accounts"]) == sum(a["accountCurrency"] == currency for a in accounts)
-    assert set(listed["totals"]) == {currency}
+    rows = all_rows(f"/api/customers/{customer}/accounts", "accounts", currency=currency)
+    assert {a["currency"] for a in rows} == {currency}
+    assert len(rows) == sum(a["accountCurrency"] == currency for a in accounts)
+    totals = api("GET", f"/api/customers/{customer}/accounts", params={"currency": currency}).json()["totals"]
+    assert set(totals) == {currency}
     other = "XXX" if currency != "XXX" else "XXY"
     assert api("GET", f"/api/customers/{customer}/accounts", params={"currency": other}).json()["accounts"] == []
 

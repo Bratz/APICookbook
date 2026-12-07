@@ -197,8 +197,9 @@ def follow_up_process(task: "Task", steps: list[dict[str, Any]], files: list[dic
     touched = {p for p in old.keys() | new.keys() if old.get(p) != new.get(p)}
     test_names = lambda tree: {n for p, c in tree.items() if p.rsplit("/", 1)[-1].startswith("test")  # noqa: E731
                                for n in _TEST_NAME.findall(c)}
-    agents_read = _first(steps, lambda s: s.get("type") == "tool_call" and s.get("tool") == "read"
-                         and str(s.get("path") or _args(s).get("path", "")).endswith("AGENTS.md")) is not None
+    agents_read = _first(steps, lambda s: s.get("type") == "tool_call" and (
+        (s.get("tool") == "read" and str(s.get("path") or _args(s).get("path", "")).endswith("AGENTS.md"))
+        or (s.get("tool") in ("bash", "grep") and "AGENTS.md" in str(s.get("args", ""))))) is not None
     return {
         "spec_before_code": before(spec_at, code_at),
         "approved_before_code": before(approved_at, code_at),
@@ -246,6 +247,20 @@ def open_build_process(steps: list[dict[str, Any]], questions: list[dict[str, An
     }
 
 
+def run_commands(task: "Task", files: list[dict[str, str]]) -> list[str]:
+    """How the closing report may say to run it: the task's own command, or the one the run's preview.json gives
+    (an open build names no file, so ``python api.py`` is as right as ``python app.py``)."""
+    commands = [task.run]
+    preview = next((f["content"] for f in files if f["path"] == "preview.json"), "")
+    try:
+        command = json.loads(preview).get("command") if preview else None
+    except (ValueError, AttributeError):
+        command = None
+    if isinstance(command, str) and command.split():
+        commands.append(command)
+    return commands
+
+
 def grade(task: Task, run: dict[str, Any]) -> dict[str, dict[str, Optional[bool | float | int]]]:
     files = run.get("files") or []
     paths = {f["path"] for f in files}
@@ -269,7 +284,7 @@ def grade(task: Task, run: dict[str, Any]) -> dict[str, dict[str, Optional[bool 
         "hidden_tests_pass": bool(hidden.get("passed")) and not hidden.get("failed"),
     }
     process: dict[str, Optional[bool | float | int]] = {}
-    says_how_to_run = " ".join(task.run.split()[:2]) in answer
+    says_how_to_run = any(" ".join(c.split()[:2]) in answer for c in run_commands(task, files))
     if task.kind == "script":
         process = {
             "no_questions": not run.get("questions"),
