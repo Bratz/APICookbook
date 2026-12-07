@@ -1,6 +1,6 @@
 # Build & run evals, version 2: decisions and plan
 
-Status: every proposal accepted by the owner on 2026-12-07; B0 and B1 built and deployed on 2026-12-07; B2 built, its second check on the VM pending (reports in `docs/build-eval-reports/`) · Replaces nothing: the F5 eval (`backend/agent_eval.py`) stays as the smoke gate
+Status: every proposal accepted by the owner on 2026-12-07; B0, B1 and B2 built, deployed and checked on 2026-12-07 (reports in `docs/build-eval-reports/`) · Replaces nothing: the F5 eval (`backend/agent_eval.py`) stays as the smoke gate
 
 ## Intent
 
