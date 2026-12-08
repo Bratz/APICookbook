@@ -1130,6 +1130,11 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
+        .ask-dialog { border: 1px solid var(--color-rule-2); border-radius: 8px; padding: var(--space-lg); width: min(32rem, 92vw); }
+        .ask-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+        .ask-dialog label { display: block; margin-bottom: var(--space-xs); }
+        .ask-dialog input { width: 100%; }
+        .ask-actions { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-md); }
     </style>
 </head>
 <body>
@@ -1705,6 +1710,18 @@
             </div>
             
             <!-- History Tab -->
+
+            <!-- askText(): a name box on the page; window.prompt() is blocked in some browsers and embedded panes -->
+            <dialog id="askDialog" class="ask-dialog" aria-labelledby="askLabel">
+                <form method="dialog">
+                    <label id="askLabel" for="askInput"></label>
+                    <input id="askInput" type="text" autocomplete="off" spellcheck="false">
+                    <div class="ask-actions">
+                        <button type="button" class="btn btn-secondary" onclick="this.closest('dialog').close()">Cancel</button>
+                        <button type="submit" class="btn btn-primary" value="ok">OK</button>
+                    </div>
+                </form>
+            </dialog>
 
         </main>
     </div>
@@ -4251,13 +4268,25 @@
            if (message) setTimeout(() => { if (note.textContent === message) note.hidden = true; }, 6000);
        }
 
+       // Ask for a line of text on the page. Resolves to the text, or null when cancelled (Escape, Cancel).
+       function askText(message, value = '') {
+           const dialog = document.getElementById('askDialog'), input = document.getElementById('askInput');
+           document.getElementById('askLabel').textContent = message;
+           input.value = value;
+           dialog.returnValue = '';
+           dialog.showModal();
+           input.focus();
+           return new Promise(resolve => dialog.addEventListener('close',
+               () => resolve(dialog.returnValue === 'ok' ? input.value : null), { once: true }));
+       }
+
        // After a run's files are shown: a signed-in user can keep them as a project.
        function offerSaveAsProject(box, runId, runKey) {
            const button = box.querySelector('[data-save]');
            if (!button) return;
            projPass().then(() => { button.hidden = false; }).catch(() => {});
            button.onclick = async () => {
-               const name = (prompt('Name the project (lower-case letters, digits and hyphens):') || '').trim();
+               const name = ((await askText('Name the project (lower-case letters, digits and hyphens):')) || '').trim();
                if (!name) return;
                button.disabled = true;
                try {
@@ -4758,7 +4787,7 @@
        // ---- files: new, rename, delete, upload, the right-click menu
        const folderOf = path => path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
        async function projNew(kind, base = '') {
-           const name = (prompt(kind === 'folder' ? 'New folder name:' : 'New file name:', base ? base + '/' : '') || '').trim();
+           const name = ((await askText(kind === 'folder' ? 'New folder name:' : 'New file name:', base ? base + '/' : '')) || '').trim();
            if (!name) return;
            try {
                if (kind === 'folder') await projJson(projPath('folder'), { method: 'POST', body: JSON.stringify({ path: name }) });
@@ -4768,7 +4797,7 @@
            } catch (e) { projSay(e.message); }
        }
        async function projRename(path) {
-           const to = (prompt('New path:', path) || '').trim();
+           const to = ((await askText('New path:', path)) || '').trim();
            if (!to || to === path) return;
            try {
                await projJson(projPath('move'), { method: 'POST', body: JSON.stringify({ from: path, to }) });
@@ -4885,13 +4914,13 @@
            if (!form.hidden) document.getElementById('projSearchText').focus();
        }
        async function projRenameProject() {
-           const name = (prompt('New project name:', P.name) || '').trim();
+           const name = ((await askText('New project name:', P.name)) || '').trim();
            if (!name || name === P.name) return;
            try { await projJson('/' + encodeURIComponent(P.name), { method: 'PATCH', body: JSON.stringify({ name }) }); P.name = name; await projList(name); }
            catch (e) { projSay(e.message); }
        }
        async function projDeleteProject() {
-           const typed = prompt(`This deletes the project ${P.name} and its history, and it cannot be undone. Type its name to delete it:`);
+           const typed = await askText(`This deletes the project ${P.name} and its history, and it cannot be undone. Type its name to delete it:`);
            if (typed !== P.name) return;
            try {
                await projJson('/' + encodeURIComponent(P.name), { method: 'DELETE' });
