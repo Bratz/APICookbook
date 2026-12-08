@@ -106,6 +106,20 @@ async def test_a_write_is_held_until_approved(proxy):
 
 
 @pytest.mark.anyio
+async def test_a_held_write_carries_the_apps_summary_but_the_bank_never_sees_it(proxy):
+    client, run = proxy
+    call = asyncio.create_task(client.post(f"/r/{run.token}/Core/accountManagement/account/cashBlock",
+                                           json={"cashBlock": {"blockAmount": 12470}},
+                                           headers={"X-Approval-Summary": "Freeze account 1001:   block 12,470.00 USD"}))
+
+    held = await _until_pending(run.token)
+    assert held["summary"] == "Freeze account 1001: block 12,470.00 USD"  # one line, for the approval card
+    build_proxy.decide(run.token, held["id"], approve=True)
+    await call
+    assert "x-approval-summary" not in {k.lower() for k in BANK_CALLS[-1].headers}
+
+
+@pytest.mark.anyio
 async def test_a_rejected_write_never_reaches_the_bank(proxy):
     client, run = proxy
     call = asyncio.create_task(client.delete(f"/r/{run.token}/Core/customer/7"))

@@ -189,7 +189,10 @@ How to work on a task:
     loading, an empty and an error state; amounts have thousands separators and their currency
     code, and different currencies are never added together; counts use the right singular or
     plural ("1 loan", "2 loans"). Put text from the bank or the user on the page with textContent,
-    never innerHTML. Start the page's <style> with this house style, unchanged, put the content in
+    never innerHTML. Before any change to bank data the page asks first: a box with the same
+    business sentence as X-Approval-Summary and the values that will change, and Yes / No buttons;
+    only Yes sends it, and the page then shows "Waiting for approval" until the answer comes.
+    Start the page's <style> with this house style, unchanged, put the content in
     <main>, and use its classes (card, primary, muted, error, ok, warn, num, badge); add only what
     the page needs after it. Give each table cell a data-label with its column name; that makes the
     rows cards on a phone.
@@ -299,6 +302,10 @@ The bank, from this sandbox:
   files and runs them against the bank directly, where nothing adds headers for them.
 - GET requests run at once. Every POST, PUT, PATCH or DELETE changes shared demo data, so it WAITS
   until the visitor approves it (up to 2 minutes). Only make a write the task needs, one at a time.
+  Send every write with the header `X-Approval-Summary`: one sentence in business words that says
+  what changes, on which account or customer, and the amount with its currency ("Freeze account
+  101000000100022: block 12,470.00 USD"). The visitor approves from that sentence; the bank never
+  sees the header.
   If it comes back 403 with "was not sent to the bank", the visitor said no: do not retry it; say
   what it would have done and finish.
 - When the bank refuses a write, read its message. If the same kind of refusal comes back twice, stop

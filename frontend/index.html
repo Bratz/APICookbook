@@ -887,6 +887,9 @@
         .write-card h4 { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); }
         .write-card pre { max-height: 12lh; overflow: auto; font-size: var(--text-xs); margin: var(--space-2xs) 0; }
         .write-card .write-status { font-size: var(--text-xs); color: var(--color-muted); }
+        .write-fields { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: var(--space-3xs) var(--space-sm); margin: var(--space-xs) 0; font-size: var(--text-sm); }
+        .write-fields dt { color: var(--color-muted); }
+        .write-fields dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
         .build-log li.write-step { display: block; }
         .write-answer { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); font-weight: var(--weight-bold); overflow-wrap: anywhere; }
         .write-answer.ok { color: var(--color-success); }
@@ -5378,17 +5381,40 @@
            show(tabs[0][0]);
        }
 
+       // A write's fields in plain names, read from the request itself (not from the app's description):
+       // {"cashBlock": {"blockAmount": 12470}} -> [["Block amount", "12470"]]; list items get "1 · ", "2 · ".
+       function writeFields(body, most = 20) {
+           let data;
+           try { data = JSON.parse(body); } catch (e) { return []; }
+           const out = [];
+           const name = k => String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+           const walk = (v, pre) => {
+               if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${pre}${i + 1} · `));
+               for (const [k, x] of Object.entries(v || {})) {
+                   if (x && typeof x === 'object') walk(x, pre);
+                   else if (x !== null && x !== '' && out.length < most) out.push([pre + name(k), String(x)]);
+               }
+           };
+           if (data && typeof data === 'object') walk(data, '');
+           return out;
+       }
+
        function renderHeldWrite(runId, runKey, write, from = '') {
            const card = document.createElement('div');
            card.className = 'write-card';
            card.dataset.write = write.id;
            let pretty = write.body || '';
            try { pretty = JSON.stringify(JSON.parse(pretty), null, 2); } catch (e) {}
-           card.innerHTML = `<h4>The code wants to change bank data</h4>
+           const fields = writeFields(write.body || '');
+           // The title is the app's own sentence when it sent one; the fields and details are what really goes to the bank.
+           card.innerHTML = `<h4>${escapeHtml(write.summary || 'The app wants to change bank data')}</h4>
+               <p class="text-small text-muted">${write.summary ? "In the app's words. This is what will be sent to the bank:" : 'This is what will be sent to the bank:'}</p>
+               ${fields.length ? `<dl class="write-fields">${fields.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>` : ''}
+               <details><summary class="text-small">Technical details</summary>
                <div class="plan-step-head"><span class="method-badge method-${escapeHtml(write.method.toLowerCase())}">${escapeHtml(write.method)}</span><code>${escapeHtml(write.path)}</code></div>
-               ${pretty ? `<pre>${escapeHtml(pretty)}</pre>` : ''}
-               <div class="choice-row"><button type="button" class="btn btn-primary btn-sm" data-approve>Approve</button>
-               <button type="button" class="btn btn-secondary btn-sm" data-reject>Reject</button>
+               ${pretty ? `<pre>${escapeHtml(pretty)}</pre>` : ''}</details>
+               <div class="choice-row"><button type="button" class="btn btn-primary btn-sm" data-approve>Yes, send it</button>
+               <button type="button" class="btn btn-secondary btn-sm" data-reject>No</button>
                <span class="write-status" data-left></span></div>
                <p class="write-answer" data-answer hidden></p>
                <p class="write-repeats text-small text-muted" data-repeats></p>`;

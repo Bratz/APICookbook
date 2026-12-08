@@ -129,6 +129,10 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     assert "textContent" in text and '{"error": "<code>", "message": "<one sentence>"}' in text
     assert "append-only history" in text and "no sideways scrolling, not even inside a box" in text
     assert "each table row becomes a card" in text  # a build let its tables scroll sideways in a box
+    # A fraud radar's freeze showed the visitor a raw cashBlock payload: writes carry a business sentence
+    # for the approval card, and a page asks Yes / No in business words before it writes.
+    assert "`X-Approval-Summary`: one sentence in business words" in text
+    assert "Before any change to bank data the page asks first" in text and "Yes / No buttons" in text
     # Built pages each looked different from the portal: they start from its house style, sent whole.
     assert "Start the page's <style> with this house style" in text and bancs.HOUSE_CSS in text
     assert bancs.HOUSE_CSS.count("{") == bancs.HOUSE_CSS.count("}") and "content:attr(data-label)" in bancs.HOUSE_CSS

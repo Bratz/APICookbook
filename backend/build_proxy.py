@@ -63,13 +63,14 @@ class HeldWrite:
     method: str
     path: str
     body_preview: str
+    summary: str = ""  # the app's one-sentence description (X-Approval-Summary); never sent to the bank
     created: float = field(default_factory=time.time)
     decision: Optional[str] = None  # "approved" | "rejected" | "timeout"
     event: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
     def public(self) -> dict[str, Any]:
         return {"id": self.id, "method": self.method, "path": self.path, "body": self.body_preview,
-                "decision": self.decision, "waiting_s": round(time.time() - self.created)}
+                "summary": self.summary, "decision": self.decision, "waiting_s": round(time.time() - self.created)}
 
 
 @dataclass
@@ -342,7 +343,8 @@ async def forward(token: str, path: str, request: Request) -> Response:
     if method in WRITE_METHODS:
         run.writes_sent += 1
         write = HeldWrite(id=uuid.uuid4().hex[:12], method=method, path="/" + path,
-                          body_preview=body[:4000].decode("utf-8", "replace"))
+                          body_preview=body[:4000].decode("utf-8", "replace"),
+                          summary=" ".join(request.headers.get("x-approval-summary", "").split())[:200])
         run.writes[write.id] = write
         record["write_id"] = write.id
         logger.info("[build-proxy] holding %s /%s for approval (%s)", method, path, write.id)
