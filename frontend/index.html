@@ -450,7 +450,8 @@
             overflow-x: auto;
             border-bottom: var(--rule-hair) solid var(--color-rule);
         }
-        .tab, .request-type-btn {
+        /* The one tab: every tab group (request type, response, run files, preview, phone panels) uses .tab */
+        .tab {
             display: inline-flex;
             align-items: center;
             gap: var(--space-xs);
@@ -467,9 +468,9 @@
             cursor: pointer;
             transition: color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
         }
-        .tab:hover, .request-type-btn:hover { color: var(--color-ink); }
-        .tab.active, .request-type-btn.active { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-accent); }
-        .request-type-btn { height: 28px; font-size: var(--text-xs); }
+        .tab:hover { color: var(--color-ink); }
+        .tab.active, .tab[aria-selected="true"] { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .tab-path { font-family: var(--font-outlier); font-weight: var(--weight-regular); }  /* a tab named by a file path */
 
         /* The one container recipe: white, a hairline, a soft corner */
         .chat-container, .playground-section, .card {
@@ -837,7 +838,7 @@
         @media (max-width: 1100px) { .proj-main { grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr) minmax(16rem, 20rem); } }
         @media (max-width: 767px) {
             .proj-phone-tabs { display: flex; flex: none; border-bottom: var(--rule-hair) solid var(--color-rule); }
-            .proj-phone-tabs button { flex: 1; border: 0; background: none; padding: var(--space-xs); font-weight: var(--weight-bold); color: var(--color-ink-2); }
+            .proj-phone-tabs .tab { flex: 1; justify-content: center; }
             .proj-main { grid-template-columns: minmax(0, 1fr); }
             .proj-main > [data-panel] { display: none; border: 0; }
             .proj-main[data-show="files"] > [data-panel="files"], .proj-main[data-show="editor"] > [data-panel="editor"], .proj-main[data-show="agent"] > [data-panel="agent"] { display: flex; }
@@ -863,10 +864,7 @@
         .run-files { margin-top: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
         .run-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); }
         .run-files-head [data-zip] { margin-left: auto; }
-        .run-files-tabs { display: flex; gap: var(--space-2xs); overflow-x: auto; padding: 0 var(--space-sm); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
-        .file-tab { flex: none; border: 0; background: none; padding: var(--space-2xs) var(--space-xs); font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-muted); cursor: pointer; white-space: nowrap; }
-        .file-tab:hover { color: var(--color-ink); }
-        .file-tab.active { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .run-files-tabs { display: flex; gap: var(--space-md); overflow-x: auto; padding: 0 var(--space-sm); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
         .run-file { position: relative; }
         .run-preview { border-top: var(--rule-hair) solid var(--color-rule); }
         .run-preview > p { margin: 0; padding: var(--space-xs) var(--space-sm); }
@@ -987,23 +985,7 @@
         .status-code.success { color: var(--color-success); }
         .status-code.redirect { color: var(--color-ink-2); }
         .status-code.client-error, .status-code.server-error { color: var(--color-error); }
-        .response-tabs { display: flex; gap: var(--space-2xs); padding: var(--space-xs) var(--space-md) 0; }
-        .response-tab {
-            height: 28px;
-            padding: 0 var(--space-sm);
-            border: 0;
-            border-bottom: 2px solid transparent;
-            background: transparent;
-            color: var(--color-muted);
-            font-family: var(--font-display);
-            font-weight: var(--weight-medium);
-            font-size: var(--text-sm);
-            cursor: pointer;
-            transition: color var(--dur-micro) var(--ease-out);
-        }
-        .response-tab:hover { color: var(--color-ink); }
-        .response-tab.active { color: var(--color-ink); border-bottom-color: var(--color-accent); }
-        .response-tab:active { color: var(--color-accent); }
+        .response-tabs { display: flex; gap: var(--space-md); padding: var(--space-xs) var(--space-md) 0; }
         #responseContent pre, #responseContent pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
         #responseContent details summary { cursor: pointer; font-size: var(--text-sm); color: var(--color-ink-2); }
 
@@ -1130,8 +1112,8 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
-        .ask-dialog { border: 1px solid var(--color-rule-2); border-radius: 8px; padding: var(--space-lg); width: min(32rem, 92vw); }
-        .ask-dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+        .ask-dialog { border: 1px solid var(--color-rule-2); border-radius: var(--radius-card); padding: var(--space-lg); width: min(32rem, 92vw); }
+        .ask-dialog::backdrop { background: color-mix(in oklab, var(--color-ink) 35%, transparent); }
         .ask-dialog label { display: block; margin-bottom: var(--space-xs); }
         .ask-dialog input { width: 100%; }
         .ask-actions { display: flex; justify-content: flex-end; gap: var(--space-xs); margin-top: var(--space-md); }
@@ -1360,9 +1342,9 @@
                             <span class="text-small text-muted proj-backup">Files are not backed up yet. Download a zip to keep a copy.</span>
                         </div>
                         <div class="proj-phone-tabs" role="tablist" aria-label="Project panels">
-                            <button type="button" role="tab" data-show="files">Files</button>
-                            <button type="button" role="tab" data-show="editor">Editor</button>
-                            <button type="button" role="tab" data-show="agent">Agent</button>
+                            <button type="button" role="tab" class="tab" data-show="files" aria-selected="false">Files</button>
+                            <button type="button" role="tab" class="tab" data-show="editor" aria-selected="true">Editor</button>
+                            <button type="button" role="tab" class="tab" data-show="agent" aria-selected="false">Agent</button>
                         </div>
                         <div class="proj-main" id="projMain" data-show="editor">
                             <aside class="proj-files" data-panel="files" aria-label="Files">
@@ -1514,8 +1496,8 @@
                             <div class="playground-title">Request</div>
                             <div class="playground-controls">
                                 <div class="request-type-toggle">
-                                    <button class="request-type-btn active" onclick="setRequestType('api', this)">API</button>
-                                    <button class="request-type-btn" onclick="setRequestType('mcp', this)">MCP Tool</button>
+                                    <button class="tab request-type-btn active" onclick="setRequestType('api', this)">API</button>
+                                    <button class="tab request-type-btn" onclick="setRequestType('mcp', this)">MCP Tool</button>
                                 </div>
                             </div>
                         </div>
@@ -1662,9 +1644,9 @@
                                 <span class="text-muted">Size: <span id="responseSize">0B</span></span>
                             </div>
                             <div class="response-tabs hidden" id="responseTabs">
-                                <button class="response-tab active" onclick="switchResponseTab('body', this)">Body</button>
-                                <button class="response-tab" onclick="switchResponseTab('headers', this)">Headers</button>
-                                <button class="response-tab" onclick="switchResponseTab('raw', this)">Raw</button>
+                                <button class="tab response-tab active" onclick="switchResponseTab('body', this)">Body</button>
+                                <button class="tab response-tab" onclick="switchResponseTab('headers', this)">Headers</button>
+                                <button class="tab response-tab" onclick="switchResponseTab('raw', this)">Raw</button>
                             </div>
                             <div class="playground-content" id="responseContent">
                                 <div class="text-muted">Execute a request to see the response here</div>
@@ -4329,6 +4311,12 @@
            };
        }
 
+       // On a phone the project shows one panel at a time; its tab says which.
+       function projShowPanel(name) {
+           document.getElementById('projMain').dataset.show = name;
+           document.querySelectorAll('.proj-phone-tabs [data-show]').forEach(b => b.setAttribute('aria-selected', b.dataset.show === name));
+       }
+
        async function projStart(wanted) {
            const gate = document.getElementById('projGate'), app = document.getElementById('projApp');
            const state = document.getElementById('projGateState');
@@ -4494,7 +4482,7 @@
                const task = document.getElementById('projTask');
                task.value = `In ${P.current}, lines ${sel.startLineNumber}-${sel.endLineNumber}:\n\`\`\`\n${code}\n\`\`\`\n`
                    + (kind === 'ask' ? 'Question (answer only; do not change any file): ' : 'Change this: ');
-               document.getElementById('projMain').dataset.show = 'agent';
+               projShowPanel('agent');
                task.focus(); task.setSelectionRange(task.value.length, task.value.length); autoResizeTextarea(task);
            };
            P.editor.addAction({ id: 'proj-ask', label: 'Ask the agent about this', contextMenuGroupId: '1_agent', run: askWith('ask') });
@@ -4879,7 +4867,7 @@
                const b = e.target.closest('.proj-node');
                if (!b) return;
                if (b.dataset.kind === 'folder') { P.closed.has(b.dataset.path) ? P.closed.delete(b.dataset.path) : P.closed.add(b.dataset.path); projRenderTree(); }
-               else { projOpen(b.dataset.path); if (innerWidth < 768) document.getElementById('projMain').dataset.show = 'editor'; }
+               else { projOpen(b.dataset.path); if (innerWidth < 768) projShowPanel('editor'); }
            });
            tree.addEventListener('contextmenu', e => {
                const b = e.target.closest('.proj-node');
@@ -4912,9 +4900,7 @@
            document.getElementById('projPick').addEventListener('change', e => projOpenProject(e.target.value));
            document.getElementById('projSend').addEventListener('click', projSend);
            document.getElementById('projTask').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) projSend(); });
-           document.querySelectorAll('.proj-phone-tabs [data-show]').forEach(b => b.addEventListener('click', () => {
-               document.getElementById('projMain').dataset.show = b.dataset.show;
-           }));
+           document.querySelectorAll('.proj-phone-tabs [data-show]').forEach(b => b.addEventListener('click', () => projShowPanel(b.dataset.show)));
            document.getElementById('projApp').addEventListener('click', e => {
                const b = e.target.closest('[data-proj]');
                if (!b) return;
@@ -4934,7 +4920,7 @@
        function projToggleSearch(open) {
            const form = document.getElementById('projSearch');
            form.hidden = open === undefined ? !form.hidden : !open;
-           document.getElementById('projMain').dataset.show = 'files';
+           projShowPanel('files');
            if (!form.hidden) document.getElementById('projSearchText').focus();
        }
        async function projRenameProject() {
@@ -5129,7 +5115,7 @@
                <button type="button" class="btn btn-secondary btn-sm" data-zip>Download all (.zip)</button>
                <button type="button" class="btn btn-secondary btn-sm" data-save hidden>Save as project</button></div>
                <div class="run-files-tabs" role="tablist">${files.map((f, i) =>
-                   `<button type="button" role="tab" class="file-tab" data-i="${i}">${escapeHtml(f.path)}</button>`).join('')}</div>
+                   `<button type="button" role="tab" class="tab tab-path file-tab" data-i="${i}">${escapeHtml(f.path)}</button>`).join('')}</div>
                <div class="run-file"><button type="button" class="btn btn-ghost btn-sm" data-copy>Copy</button><pre><code></code></pre></div>`;
            const code = box.querySelector('code');
            let current = 0;
@@ -5252,7 +5238,7 @@
                <span class="text-small text-muted">runs in the sandbox · only this page can reach it · a bank write waits for your Approve · <span data-left></span><span data-busy hidden> · waiting for the app…</span></span>
                <button type="button" class="btn btn-secondary btn-sm" data-stop>Close preview</button></div>
                <div class="run-files-tabs" role="tablist">${tabs.map(([id, label]) =>
-                   `<button type="button" role="tab" class="file-tab" data-tab="${id}">${label}</button>`).join('')}</div>
+                   `<button type="button" role="tab" class="tab file-tab" data-tab="${id}">${label}</button>`).join('')}</div>
                <div class="run-preview-writes" data-writes></div>
                <div data-view="page" hidden><iframe class="run-preview-frame" sandbox="allow-scripts allow-forms" title="Preview of the built page"></iframe></div>
                <div data-view="api" class="run-api" hidden>
