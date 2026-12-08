@@ -384,3 +384,48 @@ def test_a_build_eval_fixture_becomes_a_project_from_its_files(env):
     assert env("POST", "eval", body={"name": "fixture", "files": files})[1]["error"] == "project_exists"
     assert env("POST", "eval", body={"name": "bad", "files": [{"path": "../x", "content": ""}]})[1]["error"] == "bad_path"
     assert env("POST", "eval", body={"name": "none", "files": []})[1]["error"] == "bad_files"
+
+
+# ---------------------------------------------------------------- the run's tests, shown in its review
+
+SPEC = "# Spec\n- R1: list the transfers\n- **R2** colour each one by risk\nR3. freeze an account\n"
+PYTEST = """F.
+=========================== short test summary info ============================
+PASSED tests/test_radar.py::test_r1_lists_transfers
+FAILED tests/test_radar.py::test_r2_colours - assert 'red' == 'amber'
+PASSED tests/test_radar.py::test_helper
+1 failed, 2 passed in 0.12s
+"""
+
+
+def test_pytest_output_maps_each_test_to_its_requirement():
+    result = projects.parse_pytest(PYTEST, 1, SPEC)
+    assert result["status"] == "failed" and result["counts"] == {"passed": 2, "failed": 1, "error": 0, "skipped": 0}
+    assert [(t["outcome"], t["requirement"]) for t in result["tests"]] == [("passed", "R1"), ("failed", "R2"), ("passed", None)]
+    assert result["tests"][1]["requirement_text"] == "colour each one by risk"
+    assert result["untested"] == [{"requirement": "R3", "text": "freeze an account"}]
+    assert "1 failed" in result["output"]
+    assert projects.parse_pytest(PYTEST.replace("FAILED", "PASSED"), 0, SPEC)["output"] == ""
+    assert projects.parse_pytest("no tests ran", 5)["status"] == "none"
+    assert projects.parse_pytest("ImportError: no module", 2)["status"] == "error"
+
+
+def test_test_files_are_found_outside_dependency_folders(tmp_path):
+    (tmp_path / "app.py").write_text("")
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "node_modules" / "test_x.py").write_text("")
+    assert not projects.has_tests(tmp_path)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "radar_test.py").write_text("")
+    assert projects.has_tests(tmp_path)
+
+
+def test_a_runs_test_result_rides_with_its_review_and_goes_when_it_closes(env, tmp_path):
+    _saved(env)
+    directory, _, run_id = _agent_run(env, tmp_path)
+    assert env("GET", "alice/loans/review", {"run": run_id})[1]["tests"] is None
+    projects.save_tests(directory, run_id, projects.parse_pytest(PYTEST, 1, SPEC))
+    assert env("GET", "alice/loans/review", {"run": run_id})[1]["tests"]["status"] == "failed"
+    assert projects.git(directory, "status", "--porcelain") == ""  # not a project file
+    env("POST", "alice/loans/review", body={"run": run_id, "accept": []})
+    assert projects.load_tests(directory, run_id) is None

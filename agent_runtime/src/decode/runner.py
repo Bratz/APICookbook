@@ -87,6 +87,7 @@ _TERM_MAX_WAIT_S = 25.0
 _TERM_SHELL = "import pty; pty.spawn(['bash', '-c', 'stty rows 24 cols 80; PS1=$TERM_PS1 exec bash --norc -i'])"
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
+_TESTS_TIMEOUT_S = 120  # a finished project run's tests, run again for its review
 _CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every user
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
 _PREVIEW_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
@@ -455,6 +456,33 @@ class Runner:
             shutil.rmtree(scratch, ignore_errors=True)
             _CHECKS.release()
 
+    def _run_tests(self, workspace: Path) -> dict[str, object] | None:
+        """The run's pytest tests, run again on a copy of what it left (so they cannot change the review),
+        in a worker exactly like the run's own. ``None`` when there are no tests.
+        ponytail: Python and pytest only; other test runners when a project needs them."""
+        if not projects.has_tests(workspace):
+            return None
+        scratch = self.runs_dir / f"decode-tests-{uuid.uuid4().hex}"
+        container = ""
+        try:
+            shutil.copytree(workspace, scratch, symlinks=True, ignore=shutil.ignore_patterns(".git", *projects.SKIP_DIRS))
+            started = _docker(*_preview_run_args(scratch.resolve()))
+            container = started.stdout.decode().strip()
+            if started.returncode != 0 or not container:
+                return {"status": "error", "counts": {}, "tests": [], "untested": [],
+                        "output": "The sandbox could not start a worker to run the tests."}
+            done = _docker("exec", "-w", "/workspace", container, "timeout", str(_TESTS_TIMEOUT_S), "python", "-m",
+                           "pytest", "-q", "-rA", "--tb=line", "-p", "no:cacheprovider", timeout=_TESTS_TIMEOUT_S + 30)
+            output = (done.stdout + done.stderr).decode("utf-8", errors="replace")
+            if done.returncode == 124:
+                output += f"\nThe tests took over {_TESTS_TIMEOUT_S} seconds and were stopped."
+            spec = workspace / "SPEC.md"
+            return projects.parse_pytest(output, done.returncode, spec.read_text("utf-8", "replace") if spec.is_file() else "")
+        finally:
+            if container:
+                _docker("rm", "-f", container)
+            shutil.rmtree(scratch, ignore_errors=True)
+
     def finished_files(self, run_id: str) -> tuple[Path, str] | None:
         """A finished run's Workspace folder and proxy base, for "Save as project"; None while it runs."""
         with self._lock:
@@ -517,11 +545,17 @@ class Runner:
             timed_out = True
         reap_workers(run.directory)
         if run.project:  # before the status changes, so "finished" means its review is ready
+            workspace = run.directory / settings.sandbox_workspace_dir
+            tests = None
+            try:  # first, while the files still point at this run's proxy (which ends with the run)
+                tests = None if run.stopped else self._run_tests(workspace)
+            except Exception:  # a test run that breaks must not cost the run its review
+                logger.exception("[runner] %s: could not run its tests", run.id)
             try:
-                projects.finish_run(
-                    projects.project_dir(settings.runner_workspaces_dir, *run.project),
-                    run.directory / settings.sandbox_workspace_dir, run.id, run.task,
-                    (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None)
+                project_dir = projects.project_dir(settings.runner_workspaces_dir, *run.project)
+                if projects.finish_run(project_dir, workspace, run.id, run.task,
+                                       (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None) and tests:
+                    projects.save_tests(project_dir, run.id, tests)
             except Exception:  # a failed hand-over must not leave the run "running"
                 logger.exception("[runner] %s: could not park its changes for review", run.id)
         if run.stopped:

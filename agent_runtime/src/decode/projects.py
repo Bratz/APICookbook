@@ -606,7 +606,70 @@ def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
     directory = project_dir(root, user, project)
     run_id = _run_id(raw_run)
     base, files = _changes(directory, run_id)
-    return {"run": run_id, "base": base, "files": files}
+    return {"run": run_id, "base": base, "files": files, "tests": load_tests(directory, run_id)}
+
+
+# ---------------------------------------------------------------- the run's tests, run again for its review
+# The runner runs a finished run's pytest tests once more, in a sandbox, on a copy of what it left; the
+# result rides with the review so the user sees it before accepting. Kept in .git, never a project file.
+_SUMMARY = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S+)")
+_REQUIREMENT = re.compile(r"^\W*R(\d+)\W+(.+)$")
+_TEST_REQ = re.compile(r"test_r(\d+)(?:_|$)", re.IGNORECASE)
+
+
+def has_tests(workspace: Path) -> bool:
+    """A Python test file anywhere outside .git and the dependency folders."""
+    for path in workspace.rglob("*.py"):
+        parts = path.relative_to(workspace).parts
+        if ".git" in parts or SKIP_DIRS.intersection(parts):
+            continue
+        if path.name.startswith("test_") or path.name.endswith("_test.py"):
+            return True
+    return False
+
+
+def parse_pytest(output: str, exit_code: int, spec: str = "") -> dict[str, Any]:
+    """``pytest -rA`` output -> each test's outcome and the SPEC.md requirement its name points at
+    (``test_r2_...`` -> R2), plus the requirements no test names."""
+    requirements = {}
+    for line in spec.splitlines():
+        found = _REQUIREMENT.match(line.strip())
+        if found and int(found[1]) not in requirements:
+            requirements[int(found[1])] = found[2].strip().strip("*").strip()[:200]
+    tests, seen = [], set()
+    for line in output.splitlines():
+        found = _SUMMARY.match(line.strip())
+        if not found or found[2] in seen:
+            continue
+        seen.add(found[2])
+        number = _TEST_REQ.search(found[2].rsplit("::", 1)[-1])
+        req = int(number[1]) if number else None
+        tests.append({"name": found[2][:300], "outcome": found[1].lower(),
+                      "requirement": f"R{req}" if req else None, "requirement_text": requirements.get(req, "")})
+    counts = {k: sum(t["outcome"] == k for t in tests) for k in ("passed", "failed", "error", "skipped")}
+    named = {t["requirement"] for t in tests}
+    untested = [{"requirement": f"R{n}", "text": text} for n, text in sorted(requirements.items()) if f"R{n}" not in named]
+    # exit 5: pytest found no tests; any other non-zero with nothing parsed is a crash (import error, timeout)
+    status = "passed" if exit_code == 0 else "none" if exit_code == 5 else "failed" if tests else "error"
+    return {"status": status, "counts": counts, "tests": tests[:200], "untested": untested,
+            "output": "" if status == "passed" else output[-3000:]}
+
+
+def _tests_file(directory: Path, run_id: str) -> Path:
+    return directory / ".git" / "decode-tests" / f"{run_id}.json"
+
+
+def save_tests(directory: Path, run_id: str, result: dict[str, Any]) -> None:
+    target = _tests_file(directory, _run_id(run_id))
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(result), encoding="utf-8")
+
+
+def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
+    try:
+        return json.loads(_tests_file(directory, run_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def review_diff(root: Path, user: str, project: str, raw_run: Any, raw_path: Any) -> dict[str, Any]:
@@ -684,6 +747,7 @@ def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[st
         sha = git(directory, "rev-parse", f"refs/review/{run_id}").strip()
         git(directory, "update-ref", f"refs/runs/{run_id}", sha)
         git(directory, "update-ref", "-d", f"refs/review/{run_id}")
+        _tests_file(directory, run_id).unlink(missing_ok=True)
         _prune_run_refs(directory)
     return {"run": run_id, "accepted": accept, "rejected": sorted(set(by_path) - set(accept)), "commit": commit}
 

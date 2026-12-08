@@ -824,6 +824,11 @@
         .proj-review { flex: none; max-height: 40%; overflow: auto; padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); background: color-mix(in oklab, var(--color-warning) 8%, var(--color-paper)); }
         .proj-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
         .proj-review-files { list-style: none; margin: var(--space-2xs) 0 0; padding: 0; font-size: var(--text-sm); }
+        .proj-review-tests { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); }
+        .proj-review-tests ul { margin: var(--space-3xs, 2px) 0 0; padding-left: 1.2em; }
+        .proj-review-tests .bad { color: var(--color-error); }
+        .proj-review-tests .ok { color: var(--color-success); }
+        .proj-review-tests pre { max-height: 10em; overflow: auto; font-size: var(--text-xs, 12px); white-space: pre-wrap; }
         .proj-review-files li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); padding: 2px 0; }
         .proj-review-files .linkish { font-family: var(--font-outlier); font-size: var(--text-xs); overflow-wrap: anywhere; }
         .proj-agent .chat-messages { flex: 1; min-height: 0; overflow: auto; }
@@ -4653,10 +4658,47 @@
                li.append(box, b, meta);
                list.append(li);
            }
+           const tests = projTestsBox(P.review.tests);
+           if (tests.failing) accept.textContent = 'Accept anyway (tests fail)';
            accept.onclick = () => projDecide([...list.querySelectorAll('input:checked')].map(i => i.value));
            reject.onclick = () => { if (confirm('Reject every change from this run?')) projDecide([]); };
            preview.onclick = (e) => projPreview(e.target, run);
-           bar.replaceChildren(head, list);
+           bar.replaceChildren(head, tests.box, list);
+       }
+       // The run's tests, run again by the sandbox after the run: shown before the files so a failure is seen first.
+       function projTestsBox(t) {
+           const box = document.createElement('div'); box.className = 'proj-review-tests';
+           const line = document.createElement('div');
+           box.append(line);
+           if (!t) { line.textContent = 'Tests: this run left no tests to run.'; line.className = 'text-muted'; return { box, failing: false }; }
+           const c = t.counts || {};
+           const failing = t.status === 'failed' || t.status === 'error';
+           line.className = failing ? 'bad' : t.status === 'passed' ? 'ok' : 'text-muted';
+           line.textContent = t.status === 'passed' ? `Tests: all ${c.passed} passed.`
+               : t.status === 'none' ? 'Tests: test files were found, but no tests ran.'
+               : t.status === 'error' ? 'Tests: they could not run. Check before you accept.'
+               : `Tests: ${c.failed + (c.error || 0)} failed, ${c.passed} passed. Check before you accept.`;
+           const bad = (t.tests || []).filter(x => x.outcome === 'failed' || x.outcome === 'error');
+           if (bad.length) {
+               const ul = document.createElement('ul');
+               for (const x of bad) {
+                   const li = document.createElement('li');
+                   li.textContent = x.requirement ? `${x.requirement} ${x.requirement_text ? '(' + x.requirement_text + ')' : ''}: ${x.name}` : x.name;
+                   ul.append(li);
+               }
+               box.append(ul);
+           }
+           if (t.untested?.length) {
+               const u = document.createElement('div'); u.className = 'text-muted';
+               u.textContent = 'No test covers: ' + t.untested.map(r => `${r.requirement} (${r.text})`).join(', ');
+               box.append(u);
+           }
+           if (failing && t.output) {
+               const d = document.createElement('details'); const s = document.createElement('summary'); s.textContent = 'Test output';
+               const pre = document.createElement('pre'); pre.textContent = t.output;
+               d.append(s, pre); box.append(d);
+           }
+           return { box, failing };
        }
        async function projShowDiff(f) {
            let d;
