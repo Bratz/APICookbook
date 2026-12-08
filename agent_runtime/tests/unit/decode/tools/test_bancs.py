@@ -129,6 +129,9 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     assert "textContent" in text and '{"error": "<code>", "message": "<one sentence>"}' in text
     assert "append-only history" in text and "no sideways scrolling, not even inside a box" in text
     assert "each table row becomes a card" in text  # a build let its tables scroll sideways in a box
+    # Built pages each looked different from the portal: they start from its house style, sent whole.
+    assert "Start the page's <style> with this house style" in text and bancs.HOUSE_CSS in text
+    assert bancs.HOUSE_CSS.count("{") == bancs.HOUSE_CSS.count("}") and "content:attr(data-label)" in bancs.HOUSE_CSS
     assert '"Standards:" line' in text and "one test for each house standard" in text
     # How the agent writes to the visitor, and that SPEC.md is written as a reference.
     assert "How to write to the visitor" in text and "no em dashes" in text

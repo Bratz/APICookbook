@@ -96,6 +96,36 @@ async def get_body_schema(ctx: RunContext[AgentDeps], name: str) -> str:
     return await _kb(f"body-schema/{quote(name, safe='')}")
 
 
+# The house style for built pages: APICookbook's own design tokens (frontend/index.html) with system
+# fonts, since a preview page loads nothing from other hosts. Pages started from it look like the
+# portal and like each other; below 600px a table's rows become cards labelled from data-label.
+HOUSE_CSS = """:root{--paper:#fff;--paper-2:#f6f6f2;--ink:#111;--muted:#66665f;--rule:#e6e6e0;--rule-2:#d4d4cc;
+--accent:#2b6653;--accent-wash:#eaf2ee;--error:#b3261e;--success:#2f7d4f;--warning:#8a5a00;
+--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--r-card:12px;--r-input:8px;--control:42px;
+--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;padding:var(--s5) var(--s4);background:var(--paper-2);color:var(--ink);font:16px/1.5 var(--sans)}
+main{max-width:72rem;margin:0 auto;display:grid;gap:var(--s4)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.2;margin:0}
+h1{font-size:clamp(1.75rem,1.3rem + 1.6vw,2.25rem)}h2{font-size:1.25rem}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-card);padding:var(--s4)}
+.muted{color:var(--muted)}.error{color:var(--error)}.ok{color:var(--success)}.warn{color:var(--warning)}
+label{display:block;font-size:.875rem;font-weight:700;margin-bottom:var(--s1)}
+input,select,textarea{font:inherit;width:100%;min-height:var(--control);padding:var(--s2) var(--s3);border:1px solid var(--rule-2);border-radius:var(--r-input);background:var(--paper)}
+button{font:inherit;font-weight:700;min-height:var(--control);padding:0 var(--s4);border:1px solid var(--rule-2);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.badge{display:inline-block;padding:0 var(--s2);border-radius:999px;font-size:.75rem;font-weight:700;background:var(--accent-wash);color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{padding:var(--s2) var(--s3);border-top:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--paper-2)}
+@media (max-width:600px){thead{display:none}tr{display:block;border-top:1px solid var(--rule);padding:var(--s2) 0}
+td{display:block;border:0;padding:var(--s1) 0}td.num{text-align:left}
+td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.75rem;font-weight:700}}"""
+
+
 def instructions() -> str:
     """The BaNCS part of the system prompt; empty when the run has no proxy."""
     base = settings.bancs_proxy_url.rstrip("/")
@@ -159,7 +189,11 @@ How to work on a task:
     loading, an empty and an error state; amounts have thousands separators and their currency
     code, and different currencies are never added together; counts use the right singular or
     plural ("1 loan", "2 loans"). Put text from the bank or the user on the page with textContent,
-    never innerHTML.
+    never innerHTML. Start the page's <style> with this house style, unchanged, put the content in
+    <main>, and use its classes (card, primary, muted, error, ok, warn, num, badge); add only what
+    the page needs after it. Give each table cell a data-label with its column name; that makes the
+    rows cards on a phone.
+{HOUSE_CSS}
   - API: JSON only. A bad input gets 400, a missing record 404 and a conflict 409, each with the
     body {{"error": "<code>", "message": "<one sentence>"}}. Check every input where it arrives.
     A list that can grow takes `limit` and `offset`.
