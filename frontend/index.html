@@ -1293,6 +1293,19 @@
                     <a href="#/build/data" data-build-path="data">Build with data</a>
                     <a href="#/build/projects" data-build-path="projects">Projects</a>
                 </nav>
+                <!-- One sign-in for all three paths: whichever is opened first asks, the others then open without asking -->
+                <div class="card build-signin" id="buildSignIn" hidden>
+                    <h1 class="tab-title">Sign in to Build &amp; run</h1>
+                    <p id="buildSignInState" class="text-muted" role="status">Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data and Projects.</p>
+                    <form id="dataSignIn" class="data-signin">
+                        <label class="form-label" for="dataName">Name</label>
+                        <input class="form-input" id="dataName" autocomplete="username" required>
+                        <label class="form-label" for="dataPassword">Password</label>
+                        <input class="form-input" id="dataPassword" type="password" autocomplete="current-password" required>
+                        <p id="dataSignInMsg" class="data-refusal text-small" role="alert"></p>
+                        <p><button class="btn btn-primary">Sign in</button></p>
+                    </form>
+                </div>
                 <div class="chat-container" id="buildApisPane">
                     <div class="chat-messages" id="chatMessages">
                         <div class="message assistant">
@@ -1404,14 +1417,6 @@
                                 <h1 class="tab-title">Build with data</h1>
                                 <p>Ask a business question in plain words. An agent writes one read-only SQL statement on the data layer, a second check compares it with your question, and only then it runs. You get the rows, the SQL and the views it read.</p>
                                 <p id="dataState" class="text-muted" role="status">Checking…</p>
-                                <form id="dataSignIn" class="data-signin" hidden>
-                                    <label class="form-label" for="dataName">Name</label>
-                                    <input class="form-input" id="dataName" autocomplete="username" required>
-                                    <label class="form-label" for="dataPassword">Password</label>
-                                    <input class="form-input" id="dataPassword" type="password" autocomplete="current-password" required>
-                                    <p id="dataSignInMsg" class="data-refusal text-small" role="alert"></p>
-                                    <p><button class="btn btn-primary">Sign in</button></p>
-                                </form>
                             </div>
                         </div>
                     </div>
@@ -2593,15 +2598,39 @@
        }
 
        // Build & run's two paths share the page: #/build/apis (the code agent) and #/build/data (the SQL agent).
-       function showBuildPath(path, project) {
-           document.getElementById('buildApisPane').classList.toggle('hidden', path !== 'apis');
-           document.getElementById('buildDataPane').classList.toggle('hidden', path !== 'data');
-           document.getElementById('buildProjectsPane').classList.toggle('hidden', path !== 'projects');
+       // One sign-in (the SQL app's session cookie) for all three paths. buildUser: the signed-in user, '' signed
+       // out (kept until the form is sent, so a refused pass cannot loop), null not asked yet.
+       // ponytail: asked once per page load; a 401 later (an ended session) shows the form again.
+       let buildUser = null, buildPath = 'apis', buildProject;
+       async function buildSignedIn() {
+           if (buildUser) return true;
+           let state_ = buildUser === '' ? 'out' : 'off';
+           if (buildUser === null) {
+               try { buildUser = (await dataApi('GET', '/me')).name; state_ = 'in'; }
+               catch (error) { if (error.status === 401) { state_ = 'out'; buildUser = ''; } }
+           }
+           document.getElementById('buildSignInState').textContent = state_ === 'off'
+               ? 'Sign-in is not available on this address right now, so Build & run cannot start.'
+               : 'Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data and Projects.';
+           document.getElementById('dataSignIn').hidden = state_ === 'off';
+           return state_ === 'in';
+       }
+       function buildSignedOut() { buildUser = ''; P.pass = ''; showBuildPath(buildPath, buildProject); }
+
+       async function showBuildPath(path, project) {
+           buildPath = path; buildProject = project;
            document.querySelectorAll('.build-paths a').forEach(link => {
                if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
                else link.removeAttribute('aria-current');
            });
            document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
+           const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane' };
+           Object.values(panes).forEach(id => document.getElementById(id).classList.add('hidden'));
+           const signedIn = await buildSignedIn();
+           if (path !== buildPath) return;  // another path was opened while this one asked
+           document.getElementById('buildSignIn').hidden = signedIn;
+           if (!signedIn) return document.getElementById('dataName').focus();
+           document.getElementById(panes[path]).classList.remove('hidden');
            if (path === 'data') dataStart();
            if (path === 'projects') projStart(project ? decodeURIComponent(project) : '');
        }
@@ -3960,11 +3989,9 @@
            try { me = await dataApi('GET', '/me'); state_ = 'in'; }
            catch (error) { if (error.status === 401) state_ = 'out'; }
            dataAgent.checked = true;
-           dataEl('dataSignIn').hidden = state_ !== 'out';
+           if (state_ === 'out') return buildSignedOut();
            dataEl('dataComposer').hidden = state_ !== 'in';
-           dataEl('dataState').textContent = state_ === 'in' ? '' : state_ === 'out'
-               ? 'Sign in with the name and password you were given. Access is for named users only.'
-               : 'Build with data is not available on this address right now.';
+           dataEl('dataState').textContent = state_ === 'in' ? '' : 'Build with data is not available on this address right now.';
            dataEl('dataState').hidden = state_ === 'in';
            if (me) {
                dataEl('dataWho').textContent = `Signed in as ${me.name} (${me.role}). `;
@@ -4172,7 +4199,7 @@
                try {
                    await dataApi('POST', '/login', { name: dataEl('dataName').value, password: dataEl('dataPassword').value });
                    dataEl('dataPassword').value = ''; dataEl('dataSignInMsg').textContent = '';
-                   dataStart();
+                   buildUser = null; showBuildPath(buildPath, buildProject);
                } catch (error) { dataEl('dataSignInMsg').textContent = error.message; }
            });
            dataEl('dataSend').addEventListener('click', dataAsk);
@@ -4192,7 +4219,7 @@
                if (t.dataset.jobPage) dataOpenJob(t.dataset.jobPage, Math.max(0, Number(t.dataset.offset)));
                else if (t.dataset.jobCancel) { try { await dataApi('DELETE', '/jobs/' + t.dataset.jobCancel); } catch (e) {} await dataLoadJobs(); dataOpenJob(t.dataset.jobCancel, 0); }
            });
-           dataEl('dataSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); dataStart(); });
+           dataEl('dataSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); buildSignedOut(); });
            // Feedback and cancel, for every answer in the list.
            dataEl('dataMessages').addEventListener('click', async (event) => {
                const t = event.target.closest('button'); if (!t) return;
@@ -4215,7 +4242,7 @@
 
        function buildFetch(path, options = {}, runKey = '') {
            return fetch('/api/build' + path, { ...options,
-               headers: { 'Content-Type': 'application/json', ...(runKey ? { 'X-Run-Key': runKey } : {}) } });
+               headers: { 'Content-Type': 'application/json', ...(runKey ? { 'X-Run-Key': runKey } : {}), ...(options.headers || {}) } });
        }
 
        function describeBuildCall(step) {
@@ -4309,11 +4336,8 @@
            catch (e) {
                gate.hidden = false; app.hidden = true;
                state.replaceChildren();
-               if (e.message === 'signin') {
-                   state.append('Projects are for Build with data users. ');
-                   const link = document.createElement('a'); link.href = '#/build/data'; link.textContent = 'Sign in on Build with data';
-                   state.append(link, ', then come back here.');
-               } else state.textContent = 'Projects are not available on this server yet.';
+               if (e.message === 'signin') return buildSignedOut();
+               state.textContent = 'Projects are not available on this server yet.';
                return;
            }
            projWire();
@@ -4952,8 +4976,9 @@
            try {
                const r = opts.project
                    ? await projFetch(`/${encodeURIComponent(opts.project)}/runs`, { method: 'POST', body: JSON.stringify({ task }) })
-                   : await buildFetch('/runs', { method: 'POST', body: JSON.stringify(previous ? { task, previous } : { task }) });
+                   : await buildFetch('/runs', { method: 'POST', body: JSON.stringify(previous ? { task, previous } : { task }), headers: { 'X-Build-Pass': await projPass().catch(() => '') } });
                const data = await r.json().catch(() => ({}));
+               if (r.status === 401 && data.error === 'sign_in') buildSignedOut();  // the session ended: ask again
                if (!r.ok) throw new Error(data.message || data.detail || (typeof data.error === 'string' && data.error.includes(' ') ? data.error : '') || `The run could not start (${r.status}).`);
                runId = data.id; runKey = data.key;
            } catch (e) {

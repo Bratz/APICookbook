@@ -14,7 +14,7 @@ import zipfile
 import httpx
 import pytest
 
-from backend import build_proxy, build_routes
+from backend import build_pass, build_proxy, build_routes
 
 BANK_CALLS: list[httpx.Request] = []
 
@@ -170,10 +170,12 @@ RUN_ID = "r" * 32
 
 
 @pytest.fixture
-def open_build(monkeypatch, tmp_path):
-    """Build & run open to visitors, against a fake runner, with a fresh ledger (1 run/hour/IP)."""
+def open_build(monkeypatch, tmp_path, client):
+    """Build & run open to signed-in visitors, against a fake runner, with a fresh ledger (1 run/hour/IP)."""
     monkeypatch.setenv("RUNNER_TOKEN", "x" * 40)
     monkeypatch.setenv("BUILD_PUBLIC", "true")
+    monkeypatch.setenv("BUILD_PASS_SECRET", "test-secret-for-passes")
+    monkeypatch.setitem(client.headers, "X-Build-Pass", build_pass.make("visitor")["pass"])
     monkeypatch.setattr(build_routes, "_GUARD",
                         build_routes.AgentGuard(tmp_path, per_hour=1, daily_usd=5, monthly_usd=50))
     build_routes._RUNS.clear()
@@ -228,6 +230,14 @@ def test_only_an_operators_eval_run_waits_for_scripted_answers(client, open_buil
     assert not visitor_flag(client.post("/api/build/runs", json={"task": "t"}, headers=operator))  # F5, smoke
     assert visitor_flag(client.post("/api/build/runs", json={"task": "t", "answers": "eval"}))  # a visitor: as ever
     assert client.post("/api/build/runs", json={"task": "t", "answers": "yes"}, headers=operator).status_code == 422
+
+
+def test_a_visitor_must_sign_in_to_start_a_run(client, open_build, monkeypatch):
+    monkeypatch.delitem(client.headers, "X-Build-Pass")
+    refused = client.post("/api/build/runs", json={"task": "t"})
+    assert refused.status_code == 401 and refused.json()["error"] == "sign_in"
+    assert client.post("/api/build/runs", json={"task": "t"}, headers={"X-Build-Pass": "forged.pass"}).status_code == 401
+    assert client.post("/api/build/runs", json={"task": "t"}, headers={"X-Build-Pass": build_pass.make("v")["pass"]}).status_code == 202
 
 
 def test_starting_is_closed_unless_the_mode_is_public(client, open_build, monkeypatch):

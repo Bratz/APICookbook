@@ -49,7 +49,7 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from backend import api_lookup, build_proxy
+from backend import api_lookup, build_pass, build_proxy
 from backend.config import settings
 from backend.agent_guard import AgentGuard
 
@@ -223,12 +223,14 @@ async def build_status() -> dict[str, Any]:
 
 @router.post("/runs", status_code=202)
 async def start(body: StartRequest, request: Request, authorization: str = Header(""),
-                accesstoken: str = Header("")) -> Any:
+                accesstoken: str = Header(""), x_build_pass: str = Header("")) -> Any:
     operator = _is_operator(authorization)
     token = build_proxy.visitor_token(accesstoken)
     if not operator:
         if not _public():
             raise HTTPException(status_code=401, detail="Build & run is not open on this server.")
+        if not build_pass.read(x_build_pass):  # one sign-in for Build with APIs, Build with data and Projects
+            return JSONResponse(status_code=401, content={"error": "sign_in", "message": "Sign in to use Build & run."})
         build_proxy.require_token(token)
         client = _client_ip(request)
         blocked = _guard().check(client)
