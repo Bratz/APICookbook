@@ -913,6 +913,7 @@
         .data-rows .num { text-align: right; font-variant-numeric: tabular-nums; }
         /* NDS inline alerts: full width, a tint and a hairline in the alert's colour */
         .data-check, .data-refusal { padding: var(--space-2xs) var(--space-xs); border: 1px solid color-mix(in oklab, currentColor 35%, transparent); border-radius: var(--radius-input); background: color-mix(in oklab, currentColor 7%, var(--color-paper)); }
+        .data-check:empty, .data-refusal:empty { display: none; }  /* an alert with no message yet takes no room */
         .data-check.pass { color: var(--color-success); }
         .data-check.fail, .data-refusal { color: var(--color-error); }
         .data-check.unsure { color: var(--color-warning); }
@@ -5097,7 +5098,7 @@
                }));
                if (!shown.length) list.replaceChildren(projEl('li', 'pr-empty', !names.length
                    ? 'You have no projects yet. Save a Build with APIs run as a project first.'
-                   : 'No pipeline runs yet. A run starts when you accept a change in a project that has .ci/pipeline.yml.'));
+                   : 'No pipeline runs yet. In a project that has .ci/pipeline.yml, a run starts when you accept a change or save a file, or when you pick the project here and click Run pipeline.'));
            };
            draw();
            const card = projEl('div', 'pr-card');
