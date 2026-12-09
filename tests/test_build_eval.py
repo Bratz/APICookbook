@@ -408,6 +408,8 @@ def test_step_order_lists_writes_and_questions_in_order():
              {"type": "tool_call", "tool": "edit", "path": "/workspace/SPEC.md"}]
     assert build_eval.step_order(steps) == "write app.py > ask_user > edit SPEC.md"
     assert build_eval.step_order([]) == "no writes"
+    card = {"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "...", "approval": "design"})}
+    assert build_eval.step_order([card]) == "ask_user(design)"  # which card, to read a plan_before_code miss
 
 
 def test_a_spec_written_with_bash_counts_before_the_code():

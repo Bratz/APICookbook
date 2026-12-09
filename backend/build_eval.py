@@ -206,7 +206,8 @@ def step_order(steps: list[dict[str, Any]], most: int = 15) -> str:
     seen: list[str] = []
     for s in steps:
         if s.get("type") == "tool_call" and s.get("tool") == "ask_user":
-            seen.append("ask_user")
+            kind = approval_kind(s)
+            seen.append(f"ask_user({kind})" if kind else "ask_user")
         seen += [f"{s['tool']} {Path(f).name}" for f in _written(s)
                  if _writes(s) or f.endswith(CODE + tuple(APPROVAL_DOCS.values()))]
     return " > ".join(seen[:most]) or "no writes"
@@ -585,8 +586,9 @@ async def run_gate(tasks: list[Task], token: str, budget_usd: float) -> list[dic
                       f"{run.get('unscripted', 0)} unscripted\n  answer: "
                       f"{' '.join(((run.get('final') or {}).get('answer') or '').split())[:500]}\n"
                       f"  hidden tests:\n{(hidden.get('tail') or '')[-1200:]}", flush=True)
-                if any(k in failed for k in ("process.spec_before_code", "process.approved_before_code")):
-                    print(f"  order: {step_order(run.get('steps') or [])}", flush=True)
+                if any(k in failed for k in ("process.spec_before_code", "process.approved_before_code",
+                                             "process.plan_before_code", "process.approvals_in_order")):
+                    print(f"  order: {step_order(run.get('steps') or [], most=25)}", flush=True)
     return rows
 
 
