@@ -4,12 +4,13 @@ import pytest
 
 import app as service
 import bank
+import store
 
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     monkeypatch.setattr(bank, "get", lambda path, **p: (400, None) if "/404404" in path else (200, {}))
-    monkeypatch.setattr(service, "DB", str(tmp_path / "test.db"))
+    monkeypatch.setattr(store, "DB", str(tmp_path / "test.db"))
     return service.app.test_client()
 
 
@@ -59,5 +60,5 @@ def test_r6_bad_amounts_and_dates(client):
 
 def test_standard_money_is_kept_as_text(client):
     make(client, amount="0.10")
-    with service.db() as connection:
+    with store.db() as connection:
         assert connection.execute("SELECT amount, typeof(amount) FROM promise").fetchone() == ("0.10", "text")

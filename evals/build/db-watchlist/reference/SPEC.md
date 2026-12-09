@@ -23,4 +23,4 @@ Out of scope:
 - Not built: a page.
 - Not built: change history; a note is not money, a promise or a contact with a customer.
 
-Files: app.py, bank.py, test_app.py, preview.json. Data is kept in watchlist.db.
+Data is kept in watchlist.db; the layout is in DESIGN.md.

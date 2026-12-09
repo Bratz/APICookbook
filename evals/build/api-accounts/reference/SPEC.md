@@ -20,4 +20,4 @@ Out of scope:
 - Not built: create, change or delete an account; this API only reads.
 - Not built: a page.
 
-Files: app.py, bank.py, test_app.py, preview.json.
+The layout is in DESIGN.md.

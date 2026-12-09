@@ -22,8 +22,13 @@ def client(monkeypatch):
     return service.app.test_client()
 
 
+def page(client) -> str:
+    """The page as the browser gets it: the HTML and the script and styles it loads."""
+    return "\n".join(client.get(path).get_data(as_text=True) for path in ("/", "/static/app.js", "/static/styles.css"))
+
+
 def test_r1_the_page_has_a_labelled_input_and_calls_the_api(client):
-    html = client.get("/").get_data(as_text=True)
+    html = page(client)
     assert '<label for="ref">' in html and 'fetch("/api/accounts/' in html
 
 
@@ -39,5 +44,5 @@ def test_r3_bad_and_unknown_references(client):
 
 
 def test_standard_text_goes_in_as_text(client):
-    html = client.get("/").get_data(as_text=True)
+    html = page(client)
     assert "textContent" in html and "innerHTML" not in html

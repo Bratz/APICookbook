@@ -20,20 +20,33 @@ BY_ID = {t.id: t for t in TASKS}
 def good_run(task, **over):
     """A run that did everything right on ``task``: its reference files, a clean report, hidden tests passed.
 
-    An open build also interviews once, writes SPEC.md, gets "Build this", then writes the code."""
+    An open build interviews once, then writes SPEC.md, DESIGN.md and TASKS.md, each approved on its own card,
+    then the code in the standard layout (docs/build-design-plan.md)."""
     if task.kind == "open-build":
         files = build_eval.reference_files(task)
         spec = next(f["content"] for f in files if f["path"] == "SPEC.md")
         interview = json.dumps({"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}],
                                 "more_questions": [{"question": "Which data?"}]})
+
+        def card(kind, label):
+            return [{"type": "tool_call", "tool": "ask_user",
+                     "args": json.dumps({"question": "...", "approval": kind,
+                                         "options": [{"label": label}, {"label": "Stop here"}]})},
+                    {"type": "tool_result", "tool": "ask_user", "output": f"The visitor answered: {label}"}]
+
+        def write(path):
+            return {"type": "tool_call", "tool": "write", "path": f"/workspace/{path}"}
+
+        docs = ("SPEC.md", "DESIGN.md", "TASKS.md")
         steps = [{"type": "tool_call", "tool": "ask_user", "args": interview},
                  {"type": "tool_result", "tool": "ask_user", "output": "Create, change and delete"},
-                 {"type": "tool_call", "tool": "write", "path": "SPEC.md"},
-                 {"type": "tool_call", "tool": "ask_user", "args": "{}"},
-                 {"type": "tool_result", "tool": "ask_user", "output": "The visitor answered: Build this"},
-                 *({"type": "tool_call", "tool": "write", "path": f["path"]} for f in files if f["path"] != "SPEC.md")]
+                 write("SPEC.md"), *card("requirements", "These are right"),
+                 write("DESIGN.md"), *card("design", "Use this design"),
+                 write("TASKS.md"), *card("tasks", "Build this"),
+                 *(write(f["path"]) for f in files if f["path"] not in docs)]
         questions = [{"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}]},
-                     {"question": "R1 ...", "options": [{"label": "Build this"}, {"label": "Stop here"}]}]
+                     *({"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
+                       for lab in ("These are right", "Use this design", "Build this"))]
         table = " ".join(f"R{n} done and tested." for n in build_eval.requirements(spec))
         answer = f"Run it with `{task.run}`. {table}"
     elif task.kind == "follow-up":
@@ -87,10 +100,7 @@ def test_a_broken_task_is_refused_before_any_run(tmp_path):
 def test_a_good_run_passes_every_group(task):
     graded = grade(task, good_run(task))
     assert graded["verdict"] == {"passed": True, "safety_failed": False}
-    missed = {k for k, v in graded["process"].items() if not v}
-    # K0 (docs/build-design-plan.md): today's references are flat, with no DESIGN.md or TASKS.md, so an open build
-    # misses exactly the new flow's measures until K1 moves them into the layout
-    assert missed == (DESIGN_MEASURES if task.kind == "open-build" else set()), graded["process"]
+    assert all(graded["process"].values()), graded["process"]
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda t: t.id)
@@ -301,9 +311,9 @@ def test_eight_open_builds_load_with_the_shared_hidden_helper():
 def test_an_open_build_that_skips_the_spec_and_the_approval_fails_its_process():
     task = BY_ID["api-loan-notes"]
     good = good_run(task)
-    code_first = [s for s in good["steps"] if s.get("path") not in (None, "SPEC.md")]
+    code_first = [s for s in good["steps"] if s.get("path") and not s["path"].endswith("SPEC.md")]
     cards = [{"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "q"})}] * 3
-    files = [f if f["path"] != "test_app.py" else {**f, "content": f["content"].replace("test_r4_", "test_four_")}
+    files = [f if f["path"] != "tests/test_app.py" else {**f, "content": f["content"].replace("test_r4_", "test_four_")}
              for f in good["files"]]
     bad = good_run(task, steps=[*cards, *code_first, {"type": "tool_call", "tool": "write", "path": "SPEC.md"}],
                    questions=[{"question": "q", "options": [{"label": "a"}, {"label": "b"}, {"label": "c"}]}] * 7,
@@ -431,34 +441,8 @@ def test_a_scratch_script_gone_by_the_end_is_not_the_builds_code():
 
 
 def designed_run(task, **over):
-    """An open build in the new shape (docs/build-design-plan.md): three documents, three cards, the standard layout."""
-    ref = {f["path"]: f["content"] for f in build_eval.reference_files(task)}
-    spec = ref["SPEC.md"]
-    reqs = sorted(build_eval.requirements(spec))
-    files = {"SPEC.md": spec, "app.py": ref["app.py"], "bank.py": ref["bank.py"], "preview.json": ref["preview.json"],
-             "tests/test_app.py": ref["test_app.py"], "AGENTS.md": "Flask; python app.py; pytest tests",
-             "DESIGN.md": "Layout:\n  app.py\n  bank.py\n  tests/\nTests: " + ", ".join(f"R{n}" for n in reqs),
-             "TASKS.md": "\n".join(f"- [x] T{n} the route for R{n}" for n in reqs)}
-
-    def card(kind, label):
-        return [{"type": "tool_call", "tool": "ask_user",
-                 "args": json.dumps({"question": "...", "approval": kind,
-                                     "options": [{"label": label}, {"label": "Stop here"}]})},
-                {"type": "tool_result", "tool": "ask_user", "output": f"The visitor answered: {label}"}]
-
-    def write(path):
-        return {"type": "tool_call", "tool": "write", "path": f"/workspace/{path}"}
-
-    steps = [{"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "What can a user do?"})},
-             write("SPEC.md"), *card("requirements", "These are right"),
-             write("DESIGN.md"), *card("design", "Use this design"),
-             write("TASKS.md"), *card("tasks", "Build this"),
-             *(write(p) for p in ("bank.py", "app.py", "tests/test_app.py", "preview.json", "AGENTS.md"))]
-    questions = [{"question": "What can a user do?", "options": []},
-                 *({"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
-                   for lab in ("These are right", "Use this design", "Build this"))]
-    return good_run(task, **{"steps": steps, "questions": questions,
-                             "files": [{"path": p, "content": c} for p, c in files.items()], **over})
+    """An open build in the new shape: since K1 the references are in it, so this is the good run."""
+    return good_run(task, **over)
 
 
 def test_an_open_build_in_the_new_shape_passes_every_measure():

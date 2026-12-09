@@ -26,4 +26,4 @@ Out of scope:
 - Not built: a page.
 - Not built: change history; a threshold is not money the bank holds, a promise or a contact with a customer.
 
-Files: app.py, bank.py, test_app.py, preview.json. Data is kept in alerts.db.
+Data is kept in alerts.db; the layout is in DESIGN.md.

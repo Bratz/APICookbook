@@ -6,6 +6,7 @@ import pytest
 
 import app as service
 import bank
+import store
 
 BALANCE = {"accountBalanceDetails": {"balance": {"amount": {"accountBalance": Decimal("10.10"),
                                                             "balanceAmountCurrency": "USD"}}}}
@@ -17,7 +18,7 @@ def client(monkeypatch, tmp_path):
         return (400, None) if path.endswith("/404404") else (200, BALANCE)
 
     monkeypatch.setattr(bank, "get", fake_get)
-    monkeypatch.setattr(service, "DB", str(tmp_path / "test.db"))
+    monkeypatch.setattr(store, "DB", str(tmp_path / "test.db"))
     return service.app.test_client()
 
 
@@ -61,5 +62,5 @@ def test_r5_note_length(client):
 def test_standard_the_database_refuses_a_bad_note_too(client):
     import sqlite3
 
-    with pytest.raises(sqlite3.IntegrityError), service.db() as connection:
+    with pytest.raises(sqlite3.IntegrityError), store.db() as connection:
         connection.execute("INSERT INTO watchlist VALUES ('1', '', 'now')")

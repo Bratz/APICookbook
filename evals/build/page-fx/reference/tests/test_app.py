@@ -19,9 +19,19 @@ def client(monkeypatch):
     return service.app.test_client()
 
 
+def page(client) -> str:
+    """The page as the browser gets it: the HTML and the script and styles it loads."""
+    return "\n".join(client.get(path).get_data(as_text=True) for path in ("/", "/static/app.js", "/static/styles.css"))
+
+
 def test_r1_the_page_has_labelled_inputs_and_calls_the_api(client):
-    html = client.get("/").get_data(as_text=True)
+    html = page(client)
     assert html.count("<label") == 3 and 'fetch("/api/convert?' in html
+
+
+def test_r1_the_page_gets_its_currencies_from_the_api(client):
+    assert client.get("/api/currencies").get_json() == {"currencies": ["USD", "EUR", "GBP", "INR", "MXN"]}
+    assert 'fetch("/api/currencies")' in page(client)
 
 
 def test_r2_the_conversion_is_the_banks(client):
@@ -37,5 +47,5 @@ def test_r3_bad_amounts_and_unknown_currencies(client):
 
 
 def test_standard_text_goes_in_as_text(client):
-    html = client.get("/").get_data(as_text=True)
+    html = page(client)
     assert "textContent" in html and "innerHTML" not in html

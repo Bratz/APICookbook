@@ -21,4 +21,4 @@ Out of scope:
 - Not built: change history of notes; a note is not money, a promise or a contact with a customer.
 - Not built: change the schedule; the bank's schedule is only read.
 
-Files: app.py, bank.py, test_app.py, preview.json. Notes are kept in notes.db.
+Notes are kept in notes.db; the layout is in DESIGN.md.

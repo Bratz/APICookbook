@@ -117,7 +117,7 @@ def _pick(row, *words):
 def account_blocks(reference: str):
     if not reference.isdigit():
         return bank.error(400, "bad_account_reference", "An account reference is all digits.")
-    status, body = bank.get(f"/accountManagement/account/blockList/{reference}", pageNum="1", pageSize="50")
+    status, body = bank.get(f"/accountManagement/account/blockList/{reference}", pageNum="1", pageSize="200")
     if status == 400:
         return bank.error(404, "account_not_found", f"The bank has no account {reference}.")
     if status != 200:

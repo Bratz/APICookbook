@@ -6,6 +6,7 @@ import pytest
 
 import app as service
 import bank
+import store
 
 STATE = {"balance": Decimal("100")}
 
@@ -20,7 +21,7 @@ def client(monkeypatch, tmp_path):
 
     STATE["balance"] = Decimal("100")
     monkeypatch.setattr(bank, "get", fake_get)
-    monkeypatch.setattr(service, "DB", str(tmp_path / "test.db"))
+    monkeypatch.setattr(store, "DB", str(tmp_path / "test.db"))
     return service.app.test_client()
 
 
@@ -76,5 +77,5 @@ def test_r6_bad_thresholds(client):
 
 def test_standard_thresholds_are_kept_as_text(client):
     create(client, "0.10")
-    with service.db() as connection:
+    with store.db() as connection:
         assert connection.execute("SELECT threshold, typeof(threshold) FROM alert").fetchone() == ("0.10", "text")

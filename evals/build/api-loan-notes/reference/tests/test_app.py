@@ -6,6 +6,7 @@ import pytest
 
 import app as service
 import bank
+import store
 
 EVENTS = {"repaymentEvents": [{"dueDt": "20300401", "installmentAmt": Decimal("1020")},
                               {"dueDt": "20300701", "installmentAmt": Decimal("1020.50")}]}
@@ -14,7 +15,7 @@ EVENTS = {"repaymentEvents": [{"dueDt": "20300401", "installmentAmt": Decimal("1
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     monkeypatch.setattr(bank, "get", lambda path, **p: (400, None) if "/404404" in path else (200, EVENTS))
-    monkeypatch.setattr(service, "DB", str(tmp_path / "test.db"))
+    monkeypatch.setattr(store, "DB", str(tmp_path / "test.db"))
     return service.app.test_client()
 
 

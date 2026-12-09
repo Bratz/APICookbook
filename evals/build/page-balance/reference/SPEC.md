@@ -16,4 +16,4 @@ Standards: page, API, data.
 Out of scope:
 - Not built: change an account; the page only reads.
 
-Files: app.py, bank.py, test_app.py, preview.json.
+The layout is in DESIGN.md.

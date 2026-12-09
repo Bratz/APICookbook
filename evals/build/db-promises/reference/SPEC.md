@@ -26,4 +26,4 @@ Out of scope:
 - Not built: a page.
 - Not built: tell the bank about a promise; the bank has no write for it, and this API only reads the bank.
 
-Files: app.py, bank.py, test_app.py, preview.json. Data is kept in promises.db.
+Data is kept in promises.db; the layout is in DESIGN.md.

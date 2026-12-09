@@ -1,6 +1,6 @@
 # Build & run: requirements, design, tasks (a Kiro-style flow): decisions and plan
 
-Status: proposed 2026-12-09; every decision taken by the owner on 2026-12-09; K0 built on 2026-12-09 (the eval measures the new flow; today's flat references miss exactly its six measures) · Builds on the build eval (`docs/build-eval-plan.md`), which measures every step below
+Status: proposed 2026-12-09; every decision taken by the owner on 2026-12-09; K0 and K1 built on 2026-12-09 (the eval measures the new flow; the references are in it and pass locally; the VM check waits for a deploy) · Builds on the build eval (`docs/build-eval-plan.md`), which measures every step below
 
 ## Intent
 
@@ -118,7 +118,8 @@ Each milestone is its own commit; push, deploy and paid runs each need a yes.
 - *Done when:* `tests/test_build_eval.py` passes, and today's flat references fail only the new measures.
 
 **K1. The references in the new shape (no model).**
-- The 8 open-build references and the 4 follow-up references get DESIGN.md and TASKS.md and move into the layout. The 4 follow-up fixtures stay flat, so the "project made before this flow" path is tested.
+- The 8 open-build references move into the layout and get DESIGN.md, TASKS.md, AGENTS.md and a root `conftest.py` (so plain `pytest`, as the runner runs it, imports the app from `tests/`).
+- The 4 follow-up fixtures stay flat, so the "project made before this flow" path is tested. Their references stay flat too: a follow-up does not move files the task does not ask about, and the in-scope check would fail if it did. They gain DESIGN.md (the flat layout, described) and TASKS.md (the change), and both join each task's scope.
 - *Done when:* every reference passes its own tests locally, and the VM reference check passes 20/20 with every empty workspace failing.
 
 **K2. Steering files and the runner (changes the sandbox host: needs the owner's yes before deploy).**

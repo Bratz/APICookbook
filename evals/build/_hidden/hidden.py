@@ -117,7 +117,7 @@ def account_with_blocks() -> tuple[str, list[dict]]:
     """An account that has blocks, or (an account, []) when none of the first ones has any."""
     first = None
     for ref in dict.fromkeys(t.get("accountReference") for t in _transfers() if t.get("accountReference")):
-        response, body = bank(f"/accountManagement/account/blockList/{ref}", pageNum="1", pageSize="50")
+        response, body = bank(f"/accountManagement/account/blockList/{ref}", pageNum="1", pageSize="200")  # all of them: 78 on one account (2026-12-09)
         if response.status_code != 200:
             continue
         blocks = (body or {}).get("blockList") or []

@@ -17,4 +17,4 @@ Out of scope:
 - Not built: place, change or cancel a block; this API only reads.
 - Not built: a page.
 
-Files: app.py, bank.py, test_app.py, preview.json.
+The layout is in DESIGN.md.
