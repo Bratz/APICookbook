@@ -774,6 +774,7 @@
         .build-paths a { flex: none; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-ink); text-decoration: none; padding-block: var(--space-2xs); }
         .build-paths a:hover { color: var(--color-accent); }
         .build-paths a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .build-who { margin-left: auto; align-self: center; flex: none; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
         /* Projects: Zed's shape. Tree | editor | agent, a bar on top and a panel below. */
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
         .proj-gate { max-width: 44rem; padding: var(--space-lg); }
@@ -1342,6 +1343,9 @@
                     <a href="#/build/data" data-build-path="data">Build with data</a>
                     <a href="#/build/projects" data-build-path="projects">Projects</a>
                     <a href="#/build/pipelines" data-build-path="pipelines">Pipelines</a>
+                    <!-- One sign-in for the four paths, so who is signed in sits on their shared bar (NDS: the user at the right of the nav) -->
+                    <span class="build-who" id="buildWho" hidden><span id="buildWhoName"></span>
+                        <button type="button" class="linkish" id="buildSignOut">Sign out</button></span>
                 </nav>
                 <!-- One sign-in for all four paths: whichever is opened first asks, the others then open without asking -->
                 <div class="card build-signin" id="buildSignIn" hidden>
@@ -1500,11 +1504,10 @@
                                 Ask
                             </button>
                         </div>
-                        <p class="composer-note"><span id="dataWho"></span>
+                        <p class="composer-note">
                             <button type="button" class="linkish" id="dataJobsBtn" aria-expanded="false" aria-controls="dataJobs">My queries</button> ·
-                            <button type="button" class="linkish" id="dataFresh">New conversation</button> ·
-                            <a class="linkish" id="dataMeanings" href="/sql/ba" target="_blank" rel="noopener" hidden>Edit the meanings</a><span id="dataMeaningsDot" hidden> · </span>
-                            <button type="button" class="linkish" id="dataSignOut">Sign out</button></p>
+                            <button type="button" class="linkish" id="dataFresh">New conversation</button><span id="dataMeaningsDot" hidden> · </span>
+                            <a class="linkish" id="dataMeanings" href="/sql/ba" target="_blank" rel="noopener" hidden>Edit the meanings</a></p>
                         <p class="composer-note">The agent can only read. Result rows are never sent to a model. Personal data is masked unless your role may see it.</p>
                     </div>
                 </div>
@@ -2660,7 +2663,8 @@
            if (buildUser) return true;
            let state_ = buildUser === '' ? 'out' : 'off';
            if (buildUser === null) {
-               try { buildUser = (await dataApi('GET', '/me')).name; state_ = 'in'; }
+               try { const me = await dataApi('GET', '/me'); buildUser = me.name; state_ = 'in';
+                     document.getElementById('buildWhoName').textContent = `Signed in as ${me.name} (${me.role}) ·`; }
                catch (error) { if (error.status === 401) { state_ = 'out'; buildUser = ''; } }
            }
            document.getElementById('buildSignInState').textContent = state_ === 'off'
@@ -2683,6 +2687,7 @@
            const signedIn = await buildSignedIn();
            if (path !== buildPath) return;  // another path was opened while this one asked
            document.getElementById('buildSignIn').hidden = signedIn;
+           document.getElementById('buildWho').hidden = !signedIn;
            if (!signedIn) return document.getElementById('dataName').focus();
            document.getElementById(panes[path]).classList.remove('hidden');
            if (path === 'data') dataStart();
@@ -4050,7 +4055,6 @@
            dataEl('dataState').textContent = state_ === 'in' ? '' : 'Build with data is not available on this address right now.';
            dataEl('dataState').hidden = state_ === 'in';
            if (me) {
-               dataEl('dataWho').textContent = `Signed in as ${me.name} (${me.role}). `;
                dataEl('dataMeanings').hidden = dataEl('dataMeaningsDot').hidden = !me.edit_semantics;
                dataEl('dataInput').focus();
                dataLoadJobs();
@@ -4277,7 +4281,7 @@
                if (t.dataset.jobPage) dataOpenJob(t.dataset.jobPage, Math.max(0, Number(t.dataset.offset)));
                else if (t.dataset.jobCancel) { try { await dataApi('DELETE', '/jobs/' + t.dataset.jobCancel); } catch (e) {} await dataLoadJobs(); dataOpenJob(t.dataset.jobCancel, 0); }
            });
-           dataEl('dataSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); buildSignedOut(); });
+           dataEl('buildSignOut').addEventListener('click', async () => { try { await dataApi('POST', '/logout', {}); } catch (e) {} clear(); buildSignedOut(); });
            // Feedback and cancel, for every answer in the list.
            dataEl('dataMessages').addEventListener('click', async (event) => {
                const t = event.target.closest('button'); if (!t) return;
