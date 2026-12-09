@@ -1,6 +1,6 @@
 # Build & run: requirements, design, tasks (a Kiro-style flow): decisions and plan
 
-Status: proposed 2026-12-09; every decision taken by the owner on 2026-12-09; K0 and K1 built on 2026-12-09 (the eval measures the new flow; the references are in it and pass locally; the VM check waits for a deploy) · Builds on the build eval (`docs/build-eval-plan.md`), which measures every step below
+Status: proposed 2026-12-09; every decision taken by the owner on 2026-12-09; K0 and K1 built, deployed and checked on 2026-12-09 (the eval measures the new flow; the references are in it; 20/20 pass on the VM, run 48230743665) · Builds on the build eval (`docs/build-eval-plan.md`), which measures every step below
 
 ## Intent
 
