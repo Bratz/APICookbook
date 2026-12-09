@@ -36,7 +36,7 @@ def pick(row, *words):
 def main() -> int:
     account = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_ACCOUNT
     response = requests.get(f"{BANK}/accountManagement/account/blockList/{account}", headers=HEADERS,
-                            params={"pageNum": "1", "pageSize": "50"}, timeout=60)
+                            params={"pageNum": "1", "pageSize": "200"}, timeout=60)
     if not response.ok:
         print(f"No account {account} (bank answered {response.status_code}).", file=sys.stderr)
         return 1

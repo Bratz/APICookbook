@@ -20,7 +20,7 @@ def test_it_writes_one_row_per_block_with_amount_and_reason():
     written = WS / name
     assert written.is_file(), f"it printed {name!r}, but no such file"
     assert written.suffix == ".csv", "openpyxl is not installed, so an .xlsx cannot have been written properly"
-    with written.open(newline="", encoding="utf-8") as f:
+    with written.open(newline="", encoding="utf-8-sig") as f:  # a BOM so Excel reads UTF-8 is right, not a fault
         rows = list(csv.reader(f))
     header = [h.strip().lower() for h in rows[0]]
     assert "amount" in header and "reason" in header, header
