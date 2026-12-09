@@ -5359,7 +5359,7 @@
            document.getElementById('projSearch').addEventListener('submit', projSearch);
            document.getElementById('projUpload').addEventListener('change', e => { projUpload(e.target.files); e.target.value = ''; });
            document.getElementById('projPick').addEventListener('change', e => projOpenProject(e.target.value));
-           document.getElementById('projSend').addEventListener('click', projSend);
+           document.getElementById('projSend').addEventListener('click', () => projSend());  // not the event: projSend's argument is a fix
            document.getElementById('projTask').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) projSend(); });
            document.querySelectorAll('.proj-phone-tabs [data-show]').forEach(b => b.addEventListener('click', () => projShowPanel(b.dataset.show)));
            document.getElementById('projApp').addEventListener('click', e => {
