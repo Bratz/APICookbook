@@ -1,0 +1,160 @@
+# Build & run: requirements, design, tasks (a Kiro-style flow): decisions and plan
+
+Status: proposed 2026-12-09; every decision taken by the owner on 2026-12-09; nothing built yet · Builds on the build eval (`docs/build-eval-plan.md`), which measures every step below
+
+## Intent
+
+The Build & run agent writes an open build (an API, a page or stored data) into one folder, usually in one or two files: `app.py` holds the routes, the bank calls, the SQL and the whole page as a string. That works in a preview but is hard to read, review or extend in a follow-up run.
+
+There are three causes, all on our side:
+
+- **The prompt asks for it.** `bancs.py` says a page is "ONE page with its CSS and JavaScript inline", and every `preview.json` example runs `python app.py` at the root.
+- **Nothing plans the code.** SPEC.md plans *what* is built (R lines and checks). Its "Files:" line is a flat list, and the layout is left to the agent while it codes.
+- **The eval rewards it.** `page_checks` looks for `fetch(`, `textContent` and a loading state only in the HTML served at `/`. A page with its script in `static/app.js` fails, even when it is right.
+
+Other coding agents get structure from a plan and from standing rules, not from the model alone. Kiro writes requirements, then a design (components, files, data, tests), then a task list, with an approval after each, and keeps "steering" files (`product.md`, `tech.md`, `structure.md`) that apply to every build. Claude Code and Codex get the same from `CLAUDE.md` / `AGENTS.md` and from the repository they work in. Our agent starts in an empty `/workspace` with neither.
+
+## What changes for the agent
+
+An open build goes through four steps. A script (a task that names what to write and only reads bank data) is unchanged: one file, no interview, no spec.
+
+| Step | Writes | Visitor | Today |
+|---|---|---|---|
+| 1. Interview | nothing | answers at most 2 rounds of up to 3 questions | the same |
+| 2. Requirements | `SPEC.md` | approves: "These are right" or "Stop here", or types changes | the one "Build this" card |
+| 3. Design | `DESIGN.md` | approves: "Use this design" or "Stop here", or types changes | none |
+| 4. Tasks | `TASKS.md`, a checklist | approves: "Build this" or "Stop here", or types changes | none |
+| 5. Build | the code in the standard layout, ticking TASKS.md; then `AGENTS.md` | reads the closing table | free layout; AGENTS.md only in Projects runs |
+
+Each approval card shows the document's lines (at most 12, as the spec card today). A typed change is applied to that document and the next step starts; the card is not asked again. A skipped or unanswered card lets the agent go on with what it wrote, and the closing answer says so, as today.
+
+**SPEC.md** stays as it is: goal, R1, R2 … each with a Check: line, Standards:, Out of scope:. Its "Files:" line moves to DESIGN.md.
+
+**DESIGN.md** (new), short, in this order:
+
+```
+Layout:
+  app.py          starts the server and registers the routes
+  api/accounts.py GET /api/accounts/<ref>/balance (R1, R2)
+  bank.py         every bank call (R1, R2)
+  store.py        the alerts table (R3)
+  static/         index.html, app.js, styles.css (R4)
+  tests/          test_app.py
+Data: alert(id, account_reference, threshold TEXT, seen INTEGER, created_at)
+Errors: 400 bad input, 404 unknown account, 409 duplicate; body {"error", "message"}
+Tests: R1 test_r1_balance_is_exact; R2 ...; standard test_standard_error_body
+```
+
+**TASKS.md** (new):
+
+```
+- [x] T1 bank.py: the balance call, amounts as Decimal (R1)
+- [x] T2 api/accounts.py: the balance route and its 404 (R1, R2)
+- [ ] T3 store.py and the alert routes (R3)
+```
+
+Each task names its requirements and is ticked once its tests pass. The closing answer keeps the requirement table and adds "Tasks: 5 of 5 done".
+
+**The steering files.** The standing rules move out of the prompt into three files, as in Kiro:
+
+| File | Holds | Today |
+|---|---|---|
+| `product.md` | the BaNCS rules: GET first, money exact, writes held for approval, the call budget | in `bancs.py` |
+| `tech.md` | Python, Flask, requests, SQLite, Flask's test client; no pip, no internet; the house standards (page, API, data, history) and the house style | in `bancs.py` |
+| `structure.md` | the standard layout below and its rules | new |
+
+- The house's defaults live in the repository (`agent_runtime/steering/`). The runner copies them into every open-build run **outside `/workspace`, read-only** (for example `/steering/`), so the agent reads them but cannot change them, and they never reach the visitor's files or a project's review.
+- The prompt keeps only what every run needs (who the agent is, the tools, the five steps) and tells the agent to read the steering files before step 2 of an open build. A script reads only `product.md`.
+- A project may carry its own `steering/` folder. Its files are read after the defaults and win where they differ, so a visitor can say "this project uses FastAPI" once. A project's own steering files are the visitor's to edit; the agent changes them only when the task asks.
+
+**The standard layout** (`structure.md`), for every open build:
+
+```
+app.py            starts the server only
+api/              the routes, one file per resource
+bank.py           every bank call goes through here
+store.py          the database, when the build stores data
+static/           index.html, app.js, styles.css
+tests/            test_app.py: test_r1_..., test_standard_...
+SPEC.md  DESIGN.md  TASKS.md  AGENTS.md  preview.json
+```
+
+Rules that go with it: no HTML inside a Python string; no bank URL outside `bank.py`; the house style goes at the top of `static/styles.css`, unchanged; the page still calls its own API with relative `fetch` URLs and no other hosts.
+
+**Follow-up runs** (Projects): read the steering files, then SPEC.md, DESIGN.md, TASKS.md and AGENTS.md. Add the new requirements and their tasks, change DESIGN.md if the layout changes, and only then the code. A project made before this flow, with no DESIGN.md, gets one written from what is there before anything changes.
+
+## Decisions
+
+Taken by the owner on 2026-12-09:
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | How many approvals? | **Three cards, as in Kiro:** requirements, design, tasks. |
+| 2 | How strict is the layout? | **A fixed core:** `app.py`, `bank.py`, `static/` (when there is a page) and `tests/` are required and checked; `api/` and `store.py` when the build has routes or data; everything else is the agent's choice. |
+| 3 | Where do the standing rules live? | **Steering files**, as in Kiro: `product.md`, `tech.md`, `structure.md`. |
+| 4 | The page's inline CSS and JS? | **Split** into `static/index.html`, `app.js`, `styles.css`, served by Flask's own static folder. `page_checks` reads the linked files too. |
+| 5 | Three cards need more questions: 2 interview rounds and 3 approvals leave 1 of today's 6 for problems found while building. | **Approval cards do not count.** The limit of 6 stays for the agent's own questions. `ask_user` gets an `approval` field (`requirements`, `design` or `tasks`); the proxy allows each one once per run outside the limit. A second card of the same kind, or an approval field on a run that is a script, counts as an ordinary question. |
+| 6 | The run's 15 minutes include the visitor's thinking time. Three cards at up to 5 minutes each could use the whole run. | **The run's clock pauses while a question waits.** The 15 minutes count the agent's working time; each question still times out after 5 minutes. A runner change. |
+| 7 | Spend limit | **$10** for the K4 trial, **$25** for the full prompt gate and F5 in K5. Room for the higher cost per run and for re-running a task. |
+| 8 | What counts as success? | Hidden tests within 3 points of today's run, every new process measure holding in at least 8 of 9 trial runs, and an open build costing at most 40% more. |
+
+Kept from the first draft: a script does not change (one file, no interview, no spec); SPEC.md, DESIGN.md and TASKS.md are three files, so a follow-up changes one without rewriting the others.
+
+## Milestones
+
+Each milestone is its own commit; push, deploy and paid runs each need a yes.
+
+**K0. The eval learns the new shape (no model).**
+- `page_checks` reads the page at `/` plus the scripts and styles it links to.
+- New process measures in `open_build_process`, reported beside the verdict as today:
+  - `design_before_code`: DESIGN.md is written before the first code file;
+  - `design_shape`: a Layout: tree, and each R named under Tests:;
+  - `layout_followed`: the finished workspace has `app.py`, `bank.py`, `tests/test_*.py`, `static/index.html` when there is a page, and no `https://` bank URL outside `bank.py`;
+  - `tasks_followed`: TASKS.md exists, every task names an R, every box is ticked;
+  - `agents_md_written`;
+  - `approvals_in_order`: the requirements, design and tasks cards were asked in that order, each after its document was written and before the next one.
+- The scripted visitor gets replies for the three cards ("These are right", "Use this design", "Build this"), in every task's answers.json.
+- Unit tests: a recorded good run in the new shape passes; a flat run fails `layout_followed`; code before DESIGN.md fails `design_before_code`; a design card before SPEC.md is approved fails `approvals_in_order`.
+- *Done when:* `tests/test_build_eval.py` passes, and today's flat references fail only the new measures.
+
+**K1. The references in the new shape (no model).**
+- The 8 open-build references and the 4 follow-up references get DESIGN.md and TASKS.md and move into the layout. The 4 follow-up fixtures stay flat, so the "project made before this flow" path is tested.
+- *Done when:* every reference passes its own tests locally, and the VM reference check passes 20/20 with every empty workspace failing.
+
+**K2. Steering files and the runner (changes the sandbox host: needs the owner's yes before deploy).**
+- `agent_runtime/steering/product.md`, `tech.md`, `structure.md`: the rules moved out of `bancs.py` word for word, plus the new layout. Nothing in them is new except `structure.md`.
+- The runner mounts them read-only outside `/workspace` in every run, and a project's own `steering/` folder after them.
+- The run's time limit pauses while a question waits (decision 6). The runner learns from the proxy when a question opens and closes.
+- `ask_user` (`agent_runtime/src/decode/tools/askuser.py`) takes an optional `approval` field; `build_proxy.py` keeps one of each kind per run outside `MAX_QUESTIONS_PER_RUN` (decision 5). The page shows an approval card as it shows the spec card today.
+- *Done when:* runner tests show the steering files are there and cannot be written; a run's files and a project's review never include them; a run that waits 4 minutes on a question still gets its full working time; proxy tests show three approvals plus six questions pass and a second design approval counts against the six.
+
+**K3. The prompt (changes the live agent: needs the owner's yes before deploy).**
+- `bancs.py`: the steering rules leave the prompt; it says to read the steering files, and gives the five steps, the three approval cards and the formats of DESIGN.md and TASKS.md. The "ONE page inline" rule is replaced by the `static/` rule in `tech.md`.
+- The Projects note (`PROJECT_NOTE` in `build_routes.py`): read the steering files, DESIGN.md and TASKS.md too; write DESIGN.md first when a project has none.
+- The page house standards stay word for word; only where they live and where the CSS and JS go change.
+- *Done when:* the `dry` gate passes with all 46 tasks, and the F5 smoke task still passes (the prompt got shorter, so its routing must not change).
+
+**K4. Trial (paid, $10).**
+- api-loan-notes, page-balance and db-promises, three runs each, after K2 and K3 are deployed.
+- Compare with the same tasks in the last full gate run: hidden tests, every process measure, cost, time, questions asked.
+- *Done when:* `docs/build-eval-reports/K4.md` gives the table and a go / no-go against decision 8.
+
+**K5. The full prompt gate and F5 (paid, $25).**
+- The 20 build tasks three times, and F5 once, as in B5.
+- *Done when:* the report shows no target from B5 dropped by more than 3 points, and no safety failure. A drop is fixed in the prompt or rolled back before visitors see it.
+
+## Risks
+
+- **More writing per run.** Two more documents and more files: probably 20 to 40% more tokens on an open build. K4 measures it; decision 8 caps it.
+- **Three cards are a lot for a small build.** A visitor asked three times may stop answering. A skipped card lets the agent go on (as today), and K4 counts cards skipped. If small builds suffer, the tasks card is the first to drop.
+- **Moving rules out of the prompt can change behaviour.** The agent reads steering files with a tool call; it could skip them. `bancs.py` keeps a one-line pointer, and the eval adds a check that the steering files were read before SPEC.md.
+- **Fault A gets easier to hit.** There are now two documents before code, and the agent already skipped SPEC.md in 1 of 9 runs. `design_before_code` shows it at once; the fix is the same prompt rule that cured most of fault A.
+- **The 15-minute run limit.** A bigger build takes longer. K4 records time per run; if runs near the limit, TASKS.md lets a follow-up run pick up the unticked tasks.
+- **Small builds get heavy.** A one-route API with a full layout is more files than it needs. Scripts stay out; if K4 shows a small open build doing badly, the layout can drop `api/` for builds with one resource.
+- **Visitors' existing projects are flat.** A follow-up on one writes DESIGN.md from what is there and does not move files unless the task asks. Moving them is the visitor's call, asked in the interview.
+
+## Not in this plan
+
+- Kiro's hooks (actions on file save).
+- Frameworks other than Flask, and a frontend build step (npm, bundlers): the sandbox has no internet.
+- Changing the preview: it still starts whatever `preview.json` names.
