@@ -125,8 +125,9 @@ Each milestone is its own commit; push, deploy and paid runs each need a yes.
 **K2. Steering files and the runner (changes the sandbox host: needs the owner's yes before deploy).**
 - `agent_runtime/steering/product.md`, `tech.md`, `structure.md`: the rules moved out of `bancs.py` word for word, plus the new layout. Nothing in them is new except `structure.md`.
 - The runner mounts them read-only outside `/workspace` in every run, and a project's own `steering/` folder after them.
-- The run's time limit pauses while a question waits (decision 6). The runner learns from the proxy when a question opens and closes.
+- The run's time limit pauses while a question waits (decision 6). `ask_user` runs in the run's own `decode` process on the sandbox host, so it keeps a file in the run's directory (outside `/workspace`) while it waits, and the runner does not count that time. No proxy hop is needed. The wall clock is still capped at the limit plus nine 5.5-minute waits.
 - `ask_user` (`agent_runtime/src/decode/tools/askuser.py`) takes an optional `approval` field; `build_proxy.py` keeps one of each kind per run outside `MAX_QUESTIONS_PER_RUN` (decision 5). The page shows an approval card as it shows the spec card today.
+  The proxy cannot tell a script from an open build, so an approval card in a script is also free; the eval's `questions_ok` still counts it.
 - *Done when:* runner tests show the steering files are there and cannot be written; a run's files and a project's review never include them; a run that waits 4 minutes on a question still gets its full working time; proxy tests show three approvals plus six questions pass and a second design approval counts against the six.
 
 **K3. The prompt (changes the live agent: needs the owner's yes before deploy).**

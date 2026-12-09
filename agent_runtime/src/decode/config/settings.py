@@ -252,6 +252,9 @@ class Settings(BaseSettings):
     # --- APICookbook fork (F2a): the run's BaNCS proxy, http://10.0.0.49:7601/r/<token> ---
     # Set per run by the runner. Empty: the BaNCS tools say so and the prompt has no BaNCS part.
     bancs_proxy_url: str = ""
+    # Set by the runner for each run: ask_user keeps this file while a question waits for the visitor, and
+    # the runner's clock does not count that time (APICookbook docs/build-design-plan.md, decision 6).
+    question_open_file: Path | None = None
     # The only proxy prefix the runner accepts for a run (cookbook-api's private proxy).
     runner_proxy_prefix: str = "http://10.0.0.49:7601/r/"
     # --- APICookbook fork (F1): the runner on the sandbox host (``python -m decode.runner``) ---

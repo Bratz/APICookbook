@@ -44,6 +44,7 @@ async def ask_visitor(
     question: str,
     options: list[dict[str, str]] | None = None,
     more: list[dict[str, object]] | None = None,
+    approval: str = "",
 ) -> str:
     """decode's ask_user in a Build & run: the question goes to the visitor's page through the run's proxy.
 
@@ -53,7 +54,10 @@ async def ask_visitor(
     base = settings.bancs_proxy_url.rstrip("/")
     if not base:
         return "No visitor can answer in this run. Decide yourself and state the assumption."
+    mark = settings.question_open_file
     try:
+        if mark:
+            mark.touch()  # the run's clock pauses while the visitor thinks
         async with httpx.AsyncClient(timeout=QUESTION_WAIT_S) as client:
             response = await client.post(
                 f"{base}/_ask",
@@ -61,10 +65,14 @@ async def ask_visitor(
                     "question": question,
                     "options": list(options or [])[:2],
                     "more": list(more or [])[:2],
+                    **({"approval": approval} if approval else {}),
                 },
             )
     except httpx.HTTPError as exc:
         return f"The question did not reach the visitor ({type(exc).__name__}). Do not ask again; finish with it open."
+    finally:
+        if mark:
+            mark.unlink(missing_ok=True)
     data = response.json() if response.status_code == 200 else {}
     answer = str(data.get("answer") or "").strip()
     if answer:

@@ -89,6 +89,9 @@ _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
 _TESTS_TIMEOUT_S = 120  # a finished project run's tests, run again for its review
 _CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every user
+_QUESTION_OPEN = "question.open"  # in the run's directory, outside its Workspace
+_CLOCK_TICK_S = 1.0
+_MAX_QUESTION_WAIT_S = 9 * 330  # 6 questions and 3 approval cards, each held up to 5.5 minutes
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
 _PREVIEW_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 _PREVIEW_URL_PATH = re.compile(r"/[\x21-\x7e]{0,2000}")  # starts with "/", printable, no spaces
@@ -360,6 +363,7 @@ class Runner:
                         **{k: v for k, v in os.environ.items() if k != "RUNNER_TOKEN"},  # the runner's own secret
                         "DECODE_LOG_FILE": str(directory / "decode.log"),
                         "BANCS_PROXY_URL": proxy_url,  # this run's proxy address (F2a)
+                        "QUESTION_OPEN_FILE": str(directory / _QUESTION_OPEN),  # the clock pauses while it exists
                     },
                     start_new_session=True,  # its own process group, so a stop kills the whole tree
                 )
@@ -535,14 +539,27 @@ class Runner:
                     total += len(data)
         return {"status": run.status, "files": files, "skipped": skipped}
 
+    def _working_time_out(self, run: Run) -> bool:
+        """Wait for the run; True when its working time ran out. A question waiting for the visitor
+        does not count (docs/build-design-plan.md, decision 6): ask_visitor keeps QUESTION_OPEN_FILE
+        while it waits, and each question times out on its own after 5 minutes."""
+        mark, worked, started = run.directory / _QUESTION_OPEN, 0.0, time.monotonic()
+        # ponytail: a 1 s tick. The wall clock is still capped (every question a run may ask, at its
+        # longest wait), in case the mark is left behind.
+        while worked < self.timeout_s and time.monotonic() - started < self.timeout_s + _MAX_QUESTION_WAIT_S:
+            try:
+                run.exit_code = run.process.wait(timeout=_CLOCK_TICK_S)
+                return False
+            except subprocess.TimeoutExpired:
+                if not mark.exists():
+                    worked += _CLOCK_TICK_S
+        return True
+
     def _watch(self, run: Run) -> None:
-        try:
-            run.exit_code = run.process.wait(timeout=self.timeout_s)
-            timed_out = False
-        except subprocess.TimeoutExpired:
+        timed_out = self._working_time_out(run)
+        if timed_out:
             _kill_group(run.process)
             run.exit_code = run.process.wait()
-            timed_out = True
         reap_workers(run.directory)
         if run.project:  # before the status changes, so "finished" means its review is ready
             workspace = run.directory / settings.sandbox_workspace_dir

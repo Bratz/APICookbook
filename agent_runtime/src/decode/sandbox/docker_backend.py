@@ -37,6 +37,10 @@ logger = logging.getLogger(__name__)
 
 # The container-side Workspace: the bind-mount target and every command's working directory.
 _WORKSPACE = "/workspace"
+# APICookbook fork (docs/build-design-plan.md, K2): the house's steering files (product.md, tech.md,
+# structure.md), mounted read-only outside /workspace, so a run reads them but never changes or ships them.
+STEERING_DIR = Path(__file__).resolve().parents[3] / "steering"
+_STEERING = "/steering"
 
 # Grace between SIGTERM and the SIGKILL escalation for a timed-out ``docker exec`` client.
 _KILL_GRACE_S = 2.0
@@ -343,6 +347,8 @@ class DockerBackend:
             # write there; a fixed uid breaks on hosts whose user isn't 1000.
             args += [*_HARDENED_ARGS, "--user", f"{os.getuid()}:{os.getgid()}"]
             args += ["--label", f"{WORKSPACE_LABEL}={workspace}"]
+            if STEERING_DIR.is_dir():
+                args += ["-v", f"{STEERING_DIR}:{_STEERING}:ro"]
         args += [settings.sandbox_image, "sleep", "infinity"]
         return args
 

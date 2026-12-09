@@ -45,7 +45,10 @@ MAX_CALLS_PER_RUN = 300
 CALL_LIMIT = (f"Not sent: this run has used its {MAX_CALLS_PER_RUN} bank calls. Do not retry or sleep, this limit does "
               "not reset. Report what you found so far, or ask the visitor with ask_user how to narrow the task.")
 QUESTION_TIMEOUT_S = 300.0  # a question the visitor doesn't answer in 5 minutes goes back unanswered
-MAX_QUESTIONS_PER_RUN = 6  # two interview rounds, the spec approval, and three more while it builds
+MAX_QUESTIONS_PER_RUN = 6  # two interview rounds and four more while it builds
+# An open build's approval cards (docs/build-design-plan.md, decision 5): the first of each kind is outside
+# the limit; a second one of the same kind is an ordinary question.
+APPROVALS = ("requirements", "design", "tasks")
 MAX_QUESTIONS_PER_CARD = 3  # an interview asks its questions on one card: one wait, not three
 MAX_FAILED_WRITES_IN_A_ROW = 3  # then the run must ask or stop: it is guessing values against a shared bank
 MAX_WRITES_PER_RUN = 12
@@ -82,6 +85,7 @@ class HeldQuestion:
     options: list[dict[str, str]] = field(default_factory=list)
     # an interview: up to two more questions on the same card, each {question, options}, answered together
     more: list[dict[str, Any]] = field(default_factory=list)
+    approval: str = ""  # "requirements", "design" or "tasks" on a free approval card, else ""
     created: float = field(default_factory=time.time)
     status: str = "pending"  # "pending" | "answered" | "skipped" | "timeout"
     answer: str = ""
@@ -89,6 +93,7 @@ class HeldQuestion:
 
     def public(self) -> dict[str, Any]:
         return {"id": self.id, "question": self.question, "options": self.options, "more": self.more,
+                "approval": self.approval,
                 "status": self.status,
                 "answer": self.answer,
                 "waiting_s": round(time.time() - self.created), "timeout_s": int(QUESTION_TIMEOUT_S)}
@@ -281,13 +286,16 @@ async def ask(token: str, request: Request) -> Any:
     more = [m for m in more if m["question"]][:MAX_QUESTIONS_PER_CARD - 1]
     if not question:
         return {"answer": "", "message": "Ask a question in words."}
-    if len(run.questions) >= MAX_QUESTIONS_PER_RUN:
+    approval = str(sent.get("approval") or "")
+    if approval not in APPROVALS or any(q.approval == approval for q in run.questions.values()):
+        approval = ""  # not a kind, or its free card was used: it counts
+    if not approval and sum(not q.approval for q in run.questions.values()) >= MAX_QUESTIONS_PER_RUN:
         return {"answer": "", "message": f"You have asked {MAX_QUESTIONS_PER_RUN} questions in this run, the limit. "
                                          "Finish with what you have and say what is still open."}
     if not run.visitor:
         return {"answer": "", "message": "No visitor is watching this run. Decide yourself, state the assumption, "
                                          "or finish and say what is still open."}
-    held = HeldQuestion(id=uuid.uuid4().hex[:12], question=question, options=options, more=more)
+    held = HeldQuestion(id=uuid.uuid4().hex[:12], question=question, options=options, more=more, approval=approval)
     run.questions[held.id] = held
     try:
         await asyncio.wait_for(held.event.wait(), timeout=QUESTION_TIMEOUT_S)

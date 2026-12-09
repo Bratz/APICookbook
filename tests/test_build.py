@@ -519,6 +519,25 @@ async def test_the_agents_question_waits_for_the_visitors_answer(proxy, monkeypa
 
 
 @pytest.mark.anyio
+async def test_three_approval_cards_sit_outside_the_question_limit_once_each(proxy, monkeypatch):
+    # docs/build-design-plan.md K2, decision 5: three approvals plus six questions pass; a second
+    # design card counts against the six.
+    client, run = proxy
+    monkeypatch.setattr(build_proxy, "QUESTION_TIMEOUT_S", 0.01)  # nobody answers; each one is still held
+    for kind in build_proxy.APPROVALS:
+        await client.post(f"/r/{run.token}/_ask", json={"question": f"Approve {kind}?", "approval": kind})
+    for i in range(5):
+        await client.post(f"/r/{run.token}/_ask", json={"question": f"Q{i}?"})
+    again = await client.post(f"/r/{run.token}/_ask", json={"question": "Design again?", "approval": "design"})
+    assert "did not answer in time" in again.json()["message"]  # asked: the sixth question
+    capped = await client.post(f"/r/{run.token}/_ask", json={"question": "Q6?", "approval": "nonsense"})
+    assert "the limit" in capped.json()["message"]
+    held = build_proxy.questions(run.token)
+    assert len(held) == 9 and [q["approval"] for q in held[:3]] == list(build_proxy.APPROVALS)
+    assert held[-1]["approval"] == ""  # the second design card was an ordinary question
+
+
+@pytest.mark.anyio
 async def test_a_question_carries_two_labelled_options_or_none(proxy):
     client, run = proxy
     ask = asyncio.create_task(client.post(f"/r/{run.token}/_ask", json={

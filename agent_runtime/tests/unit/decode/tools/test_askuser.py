@@ -125,6 +125,25 @@ async def test_ask_user_sends_an_interview_as_one_question_plus_at_most_two_more
     ]
 
 
+async def test_ask_user_marks_an_approval_card_and_only_then():
+    # docs/build-design-plan.md K2: the proxy keeps one card of each kind outside the question limit.
+    seen: list[dict] = []
+
+    async def resolver(question: str, **extra: object) -> str:
+        seen.append(extra)
+        return "Use this design"
+
+    opt = askuser_module.PlanOption
+    ctx = _ctx(resolve_user_question=resolver)
+    two = [opt(label="Use this design"), opt(label="Stop here")]
+    await askuser_module.ask_user(ctx, question="Layout: ...", options=two, approval="design")
+    await askuser_module.ask_user(ctx, question="Which customer?", options=two)
+
+    assert seen[0]["approval"] == "design"
+    assert seen[0]["options"][0]["label"] == "Use this design"
+    assert "approval" not in seen[1]
+
+
 async def test_ask_user_returns_the_resolved_free_text_answer():
     async def resolver(question: str) -> str:
         return "the user typed this"

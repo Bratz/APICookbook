@@ -24,6 +24,7 @@ from decode.sandbox.docker_backend import (
     _GIT_INSTALL_CMD,
     _TIMEOUT_EXIT,
     _WORKSPACE,
+    STEERING_DIR,
     DockerBackend,
     _git_setup_command,
     _run_env,
@@ -544,13 +545,28 @@ def test_hardened_worker_runs_under_gvisor_on_the_locked_network(monkeypatch):
 def test_a_project_clone_keeps_its_git_history_read_only(monkeypatch, tmp_path):
     # APICookbook projects (docs/workspaces-plan.md §4): git log and blame work; commits do not.
     monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
-    assert not any(":ro" in a for a in DockerBackend()._run_args(tmp_path))  # no clone, no extra mount
+    assert not any(
+        ".git:" in a for a in DockerBackend()._run_args(tmp_path)
+    )  # no clone, no extra mount
     (tmp_path / ".git").mkdir()
 
     args = DockerBackend()._run_args(tmp_path)
 
     assert ("-v", f"{tmp_path}/.git:/workspace/.git:ro") in set(itertools.pairwise(args))
     assert args.index(f"{tmp_path}:/workspace") < args.index(f"{tmp_path}/.git:/workspace/.git:ro")
+
+
+def test_a_hardened_worker_gets_the_steering_files_read_only(monkeypatch):
+    # docs/build-design-plan.md K2: outside /workspace, so a run's files and a project's review never hold them.
+    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
+    args = DockerBackend()._run_args(Path("/ws"))
+
+    assert ("-v", f"{STEERING_DIR}:/steering:ro") in set(itertools.pairwise(args))
+    assert {"product.md", "tech.md", "structure.md"} <= {p.name for p in STEERING_DIR.iterdir()}
+    monkeypatch.setattr(settings, "sandbox_docker_hardened", False)
+    assert not any(
+        "/steering" in a for a in DockerBackend()._run_args(Path("/ws"))
+    )  # upstream's argv unchanged
 
 
 async def test_a_hardened_worker_skips_the_apt_install(mocker, monkeypatch, tmp_path):

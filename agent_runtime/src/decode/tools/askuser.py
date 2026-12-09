@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_ai import ModelRetry, RunContext
@@ -90,6 +91,7 @@ async def ask_user(
     question: str,
     options: list[PlanOption] | None = None,
     more_questions: list[MoreQuestion] | None = None,
+    approval: Literal["requirements", "design", "tasks"] | None = None,
 ) -> str:
     """Ask the human ``question`` and return their typed answer (ADR-0002 §2,7).
 
@@ -101,6 +103,10 @@ async def ask_user(
     ``more_questions``: at most two further questions shown on the same card and answered together
     (an interview before a larger build), each with its own two ``options`` or none. The answers
     come back as one text, a line per question.
+
+    ``approval``: set it only on the card that asks the visitor to approve a document of an open
+    build: "requirements" for SPEC.md, "design" for DESIGN.md, "tasks" for TASKS.md. One card of each
+    kind does not count toward the question limit; a second one does.
 
     Emits an :class:`~decode.entities.events.AskUserRequested` event so the TUI renders the
     question, then awaits the human's free-text answer on ``ctx.deps.resolve_user_question`` —
@@ -121,12 +127,12 @@ async def ask_user(
         # every other resolver keeps upstream's one-argument shape.
         choices = plan_choices(options)
         more = more_choices(more_questions)
-        if more:
-            answer = await ctx.deps.resolve_user_question(question, options=choices, more=more)
-        elif choices:
-            answer = await ctx.deps.resolve_user_question(question, options=choices)
-        else:
-            answer = await ctx.deps.resolve_user_question(question)
+        extra: dict[str, object] = {"options": choices, "more": more} if more else {}
+        if choices and not more:
+            extra["options"] = choices
+        if approval:  # only the visitor's page takes it (tools/bancs.py ask_visitor)
+            extra["approval"] = approval
+        answer = await ctx.deps.resolve_user_question(question, **extra)
     except NoInteractiveUserError as exc:
         logger.debug("ask_user has no interactive user (question=%r)", question)
         raise ModelRetry(str(exc)) from exc
