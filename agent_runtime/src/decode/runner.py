@@ -853,16 +853,16 @@ def _act_args(label: str) -> list[str]:
     root stays writable; /tmp, memory, CPU and process limits are a run's."""
     from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
 
-    # Python's compiled files and pytest's cache go to /tmp: act's top folder may stay root's.
-    options = [a for a in _HARDENED_ARGS if a != "--read-only"] + [
-        "--label", label, "-e", "PYTHONPYCACHEPREFIX=/tmp/pycache", "-e", "PYTEST_ADDOPTS=-p no:cacheprovider"]
+    options = [a for a in _HARDENED_ARGS if a != "--read-only"] + ["--label", label]
     if settings.sandbox_docker_runtime:
         options += ["--runtime", settings.sandbox_docker_runtime]
     platforms = [x for p in _PIPELINE_LABELS for x in ("-P", f"{p}={settings.sandbox_image}")]
     return ["act", "push", "-W", projects.PIPELINE_FILE, "-C", ".", *platforms, "--json", "--rm",
             "--pull=false", "--action-offline-mode", "--no-cache-server", "--network", "none",
             "--container-daemon-socket", "-", "--container-options-policy", "restrict",
-            "--concurrent-jobs", "1", "--container-options", shlex.join(options)]
+            "--concurrent-jobs", "1", "--container-options", shlex.join(options),
+            # every step: Python's compiled files and pytest's cache go to /tmp (act's top folder may stay root's)
+            "--env", "PYTHONPYCACHEPREFIX=/tmp/pycache", "--env", "PYTEST_ADDOPTS=-p no:cacheprovider"]
 
 
 def _kill_group(process: subprocess.Popen[bytes]) -> None:

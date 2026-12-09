@@ -613,7 +613,8 @@ def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypa
     options = shlex.split(flag("--container-options"))
     assert {"--cap-drop", "ALL", "no-new-privileges", "runsc", "decode-pipeline=x"} <= set(options)
     assert "--privileged" not in options
-    assert {"PYTHONPYCACHEPREFIX=/tmp/pycache", "PYTEST_ADDOPTS=-p no:cacheprovider"} <= set(options)
+    envs = {args[i + 1] for i, a in enumerate(args) if a == "--env"}
+    assert envs == {"PYTHONPYCACHEPREFIX=/tmp/pycache", "PYTEST_ADDOPTS=-p no:cacheprovider"}
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")

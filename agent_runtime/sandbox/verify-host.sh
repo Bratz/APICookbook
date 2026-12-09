@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: python -m compileall -q -x broken .
-      - run: find /tmp/pycache -name 'app.*.pyc' | grep -q .
+      - run: find /tmp/pycache -name 'app.*.pyc' | grep . || { id; env | grep -E 'PYTHON|PYTEST'; ls -laR; exit 1; }
       - run: "! python -m compileall -q broken"
       - run: PYTHONPATH=. python -m pytest -q | tee /tmp/pytest.out; grep -q '1 passed' /tmp/pytest.out
 YML
