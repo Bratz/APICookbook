@@ -781,7 +781,10 @@
         #projPreviewPage { display: flex; flex-direction: column; }
         #projPreviewPage > div:last-child, #projPreviewPage .run-preview, #projPreviewPage [data-view="page"]:not([hidden]) { flex: 1; display: flex; flex-direction: column; min-height: 20rem; }
         #projPreviewPage .run-preview-frame { flex: 1; height: auto; min-height: 20rem; }
-        @media (max-width: 600px) { .pv-note { display: none; } #projPreviewPage .run-preview-frame { flex: none; height: max(20rem, calc(100dvh - 23rem)); } }
+        #projPreviewPage [data-view="term"]:not([hidden]) { flex: 1; display: flex; flex-direction: column; min-height: 20rem; }
+        #projPreviewPage .run-term { flex: 1; min-height: 0; overflow: hidden; contain: size; }  /* sized by the page, never by its rows: the rows follow the size */
+        @media (max-width: 600px) { .pv-note { display: none; } #projPreviewPage .run-preview-frame { flex: none; height: max(20rem, calc(100dvh - 23rem)); }
+            #projPreviewPage .run-term { flex: none; height: max(18rem, calc(100dvh - 24rem)); } }  /* less the hint's line */
         .build-who { margin-left: auto; align-self: center; flex: none; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
         /* Projects: Zed's shape. Tree | editor | agent, a bar on top and a panel below. */
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -5776,6 +5779,19 @@
                }
                const term = new window.Terminal({ cols: 80, rows: 24, fontSize: 13, cursorBlink: true });
                term.open(host);
+               // The terminal fits its box: as many columns as fit across, and on the Preview & terminal page as
+               // many rows as fit down (elsewhere 24). Each request carries the size; the runner resizes the shell.
+               const fill = !!pane.closest('#projPreviewPage');
+               const fit = () => {
+                   const cell = term._core?._renderService?.dimensions?.css?.cell;  // ponytail: xterm's cell size, read as its fit addon reads it
+                   const pad = parseFloat(getComputedStyle(host).paddingLeft) * 2 || 0;
+                   if (!cell?.width || !cell?.height || !host.clientWidth) return;
+                   const cols = Math.max(20, Math.min(500, Math.floor((host.clientWidth - pad - 14) / cell.width)));  // 14: the scrollbar
+                   const rows = fill ? Math.max(5, Math.min(200, Math.floor((host.clientHeight - pad) / cell.height))) : 24;
+                   if (cols !== term.cols || rows !== term.rows) term.resize(cols, rows);
+               };
+               new ResizeObserver(fit).observe(host);
+               fit();
                host.addEventListener('focusin', () => { const h = pane.querySelector('[data-hint]'); if (h) h.hidden = true; });
                let seen = 0, queue = '', sending = false;
                const take = (a) => {
@@ -5784,7 +5800,7 @@
                };
                const post = async (input, wait) => {
                    const r = await buildFetch(`/runs/${runId}/preview/term`, { method: 'POST',
-                       body: JSON.stringify({ input_b64: b64Text(input), seen, wait_ms: wait }) }, runKey);
+                       body: JSON.stringify({ input_b64: b64Text(input), seen, wait_ms: wait, cols: term.cols, rows: term.rows }) }, runKey);
                    if (r.status === 404) open = false;
                    if (!r.ok) throw new Error('terminal');
                    return r.json();
@@ -5800,6 +5816,7 @@
                    sending = false;
                };
                term.onData((data) => { queue += data; flush(); });
+               term.onResize(() => { if (open) post('', 0).then(take).catch(() => {}); });  // the shell hears of a new size at once, not at the next key
                while (open) {
                    try { take(await post('', 20000)); }
                    catch (e) { await new Promise(r => setTimeout(r, 2000)); }

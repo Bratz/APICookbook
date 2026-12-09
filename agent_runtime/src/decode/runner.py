@@ -13,7 +13,7 @@ log and Workspace are separate), because decode keeps per-process state (the bas
     DELETE /runs/<id>     → stop it (process group killed, its worker container removed)
     POST   /previews      {"files", "command", "port"}  → 201 {"id", "expires_in"} · 429 · 422
            (a built web app, started in a worker with the same isolation as a run's; it lives 10 minutes)
-    POST   /previews/<id>/term  {"input_b64"?, "seen", "wait_ms"} → {"from", "data_b64", "alive"}
+    POST   /previews/<id>/term  {"input_b64"?, "seen", "wait_ms", "cols"?, "rows"?} → {"from", "data_b64", "alive"}
     POST   /previews/<id>/http  {"method", "path", "content_type"?, "body_b64"?}
            → {"status", "content_type", "body_b64"}  (one request to the app, made INSIDE its container
            with ``docker exec``: no port is published and nothing new can reach the sandbox)
@@ -84,9 +84,43 @@ _PREVIEW_TERM_PATH = re.compile(r"^/previews/([0-9a-f]{32})/term$")
 _TERM_KEEP = 200_000  # bytes of terminal output kept for a reader that fell behind
 _TERM_MAX_INPUT = 10_000
 _TERM_MAX_WAIT_S = 25.0
-# The shell gets its terminal inside the container, so the runner talks to it over plain pipes.
-# The prompt comes in as TERM_PS1: a non-interactive bash, such as the one that sets the size, unsets PS1.
-_TERM_SHELL = "import pty; pty.spawn(['bash', '-c', 'stty rows 24 cols 80; PS1=$TERM_PS1 exec bash --norc -i'])"
+# The shell gets its terminal inside the container, so the runner talks to it over plain pipes. This
+# wrapper copies between the pipes and the shell's terminal, and takes one control sequence out of the
+# input, TERM_RESIZE, to set the terminal's size (the shell is told, as on any window resize).
+# The prompt comes in as TERM_PS1: a non-interactive bash unsets PS1.
+_TERM_RESIZE = b"\x1b]resize;%d;%d\x07"  # cols, rows
+_TERM_SIZES = (range(20, 501), range(5, 201))  # what a resize may ask for: cols, rows
+_TERM_SHELL = r"""
+import fcntl, os, pty, re, select, struct, termios
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp('bash', ['bash', '-c', 'PS1=$TERM_PS1 exec bash --norc -i'])
+def size(cols, rows):
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
+size(80, 24)
+mark = re.compile(rb'\x1b\]resize;(\d+);(\d+)\x07')
+inputs = [0, fd]
+while True:
+    ready = select.select(inputs, [], [])[0]
+    if fd in ready:
+        try:
+            out = os.read(fd, 65536)
+        except OSError:
+            break
+        if not out:
+            break
+        os.write(1, out)
+    if 0 in ready:
+        data = os.read(0, 65536)
+        if not data:
+            inputs = [fd]  # no more input: show the shell's output until it ends
+            continue
+        for m in mark.finditer(data):
+            size(min(int(m[1]), 500), min(int(m[2]), 200))
+        data = mark.sub(b'', data)
+        if data:
+            os.write(fd, data)
+"""
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
 _TESTS_TIMEOUT_S = 120  # a finished project run's tests, run again for its review
@@ -131,6 +165,7 @@ class Terminal:
     output: bytearray = field(default_factory=bytearray)
     start: int = 0  # the offset of output[0]: older bytes were dropped
     changed: threading.Condition = field(default_factory=threading.Condition)
+    size: tuple[int, int] = (80, 24)  # cols, rows: what the shell's terminal was last set to
 
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None
@@ -272,10 +307,11 @@ class Runner:
         }
 
     def terminal(
-        self, preview_id: str, data: bytes, seen: int, wait_s: float
+        self, preview_id: str, data: bytes, seen: int, wait_s: float, size: tuple[int, int] | None = None
     ) -> dict[str, object] | None:
         """Type ``data`` into the preview's shell, then give its output from offset ``seen`` on, waiting
-        up to ``wait_s`` for some. The shell starts on first use, and again after it exits."""
+        up to ``wait_s`` for some. The shell starts on first use, and again after it exits. ``size``
+        (cols, rows) is the visitor's window: the shell's terminal is resized when it changes."""
         preview = self._previews.get(preview_id)
         if preview is None or preview.expires <= time.time():
             return None
@@ -283,7 +319,10 @@ class Runner:
         with self._lock:
             if not term.alive():
                 term.process = _open_shell(preview.container)
+                term.size = (80, 24)  # a new shell starts at the wrapper's size
                 threading.Thread(target=term.pump, args=[term.process], daemon=True).start()
+            if size and size != term.size:
+                data, term.size = _TERM_RESIZE % size + data, size
         process = term.process
         if data and process is not None:
             try:
@@ -1118,6 +1157,8 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
 
         def _preview_term(self, preview_id: str, payload: dict[str, object]) -> None:
             seen, wait_ms = payload.get("seen", 0), payload.get("wait_ms", 0)
+            cols, rows = payload.get("cols"), payload.get("rows")
+            sized = cols is not None or rows is not None
             try:
                 data = base64.b64decode(str(payload.get("input_b64") or ""), validate=True)
             except ValueError:
@@ -1129,10 +1170,12 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                 or seen < 0
                 or not isinstance(wait_ms, int)
                 or wait_ms < 0
+                or (sized and not (cols in _TERM_SIZES[0] and rows in _TERM_SIZES[1]))
             ):
                 self._send(400, {"error": "bad terminal request"})
                 return
-            answer = runner.terminal(preview_id, data, seen, min(wait_ms / 1000, _TERM_MAX_WAIT_S))
+            size = (int(cols), int(rows)) if sized else None  # type: ignore[arg-type]
+            answer = runner.terminal(preview_id, data, seen, min(wait_ms / 1000, _TERM_MAX_WAIT_S), size)
             self._send(200, answer) if answer else self._send(404, {"error": "no such preview"})
 
         def do_DELETE(self) -> None:

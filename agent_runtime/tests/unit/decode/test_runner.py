@@ -402,13 +402,36 @@ def test_a_preview_terminal_takes_input_and_gives_output_by_offset(runner, docke
     assert old.stdout.closed and process.stdout.closed  # no pipe is left open
 
 
+def test_the_shell_is_resized_once_when_the_window_size_changes(runner, docker, shell):
+    preview = runner.start_preview(APP, None, None)
+
+    first = _text(runner.terminal(preview.id, b"a" + NL, 0, 10, (120, 40)))
+    assert "got \x1b]resize;120;40\x07a" in first  # the stand-in shell echoes what reached it: the size, then the line
+    seen = len(first.encode())
+    again = _text(runner.terminal(preview.id, b"b" + NL, seen, 10, (120, 40)))
+    assert "resize" not in again and "got b" in again  # the same size is not sent twice
+    seen += len(again.encode())
+    assert "resize;100;30" in _text(runner.terminal(preview.id, b"c" + NL, seen, 10, (100, 30)))
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the wrapper needs a POSIX pty and bash")
+def test_the_terminal_wrapper_sets_the_size_the_resize_asks_for():
+    import subprocess
+
+    shell = subprocess.run(
+        [sys.executable, "-c", runner_mod._TERM_SHELL], input=runner_mod._TERM_RESIZE % (100, 30) + b"stty size\nexit\n",
+        capture_output=True, timeout=20, env={"PATH": "/usr/bin:/bin", "TERM_PS1": "$ "},
+    )  # fmt: skip
+    assert b"30 100" in shell.stdout and b"resize" not in shell.stdout  # applied, and not typed into the shell
+
+
 def test_the_terminal_over_http_needs_a_well_formed_request(server, runner, docker, shell):
     _, made = _call(f"{server}/previews", "POST", {"files": APP})  # no command, no port: a terminal
     term = f"{server}/previews/{made['id']}/term"
 
     code, answer = _call(term, "POST", {"input_b64": "aGkK", "seen": 0, "wait_ms": 10_000})
     assert code == 200 and "got hi" in _text(answer)
-    for bad in ({"input_b64": "!!"}, {"seen": -1}, {"seen": "0"}, {"wait_ms": "1"}):
+    for bad in ({"input_b64": "!!"}, {"seen": -1}, {"seen": "0"}, {"wait_ms": "1"}, {"cols": 80}, {"cols": 9000, "rows": 24}):
         assert _call(term, "POST", bad)[0] == 400
     assert _call(term, "POST", {}, token=None)[0] == 401
     assert _call(f"{server}/previews/{'0' * 32}/term", "POST", {})[0] == 404

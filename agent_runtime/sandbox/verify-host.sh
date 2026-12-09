@@ -141,6 +141,20 @@ else
 fi
 docker rm -f $(docker ps -aq --filter label=decode-pipeline=verify) >/dev/null 2>&1
 rm -rf "$pipe"
+
+# A preview's terminal takes the visitor's window size: the runner's shell wrapper, in a gVisor worker as
+# the runner's user, sets the size a resize asks for (and does not type the request into the shell).
+if /opt/apicookbook/agent_runtime/.venv/bin/python -c 'import subprocess, sys
+from decode.runner import _TERM_RESIZE, _TERM_SHELL
+shell = subprocess.run(["docker", "run", "-i", "--rm", "--runtime", "runsc", "--cap-drop", "ALL", "--read-only",
+    "--user", sys.argv[1], "-e", "TERM_PS1=$ ", "decode-session:latest", "python3", "-c", _TERM_SHELL],
+    input=_TERM_RESIZE % (100, 30) + b"stty size\nexit\n", capture_output=True, timeout=60)
+sys.stdout.buffer.write(shell.stdout + shell.stderr)
+sys.exit(0 if b"30 100" in shell.stdout and b"resize" not in shell.stdout else 1)' "$RUN_UID" >/tmp/verify-term.log 2>&1; then
+  echo "PASS  a preview terminal is resized to the visitor's window"
+else
+  echo "FAIL  preview terminal resize"; tail -n 15 /tmp/verify-term.log; failures=$((failures + 1))
+fi
 echo "== runner health: $(curl -s --max-time 5 "http://$HOST_IP:7700/health" || echo unreachable)"
 
 [ "$failures" -eq 0 ] && echo "ALL CHECKS PASSED" || { echo "$failures CHECK(S) FAILED"; exit 1; }

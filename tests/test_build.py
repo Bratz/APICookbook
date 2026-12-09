@@ -906,6 +906,11 @@ def test_only_the_operator_can_preview_given_files_for_the_build_eval(client, mo
     preview = sent[("POST", "previews")]
     assert "demoapps.tcsbancs.com" not in preview["files"][0]["content"]  # pointed at its own proxy
     assert client.post(f"/api/build/runs/{run_id}/preview/term", json={"seen": 0}, headers=operator).status_code == 200
+    assert "cols" not in sent[("POST", "previews")]  # no size given: none is passed on
+    term = f"/api/build/runs/{run_id}/preview/term"
+    assert client.post(term, json={"seen": 0, "cols": 120, "rows": 40}, headers=operator).status_code == 200
+    assert sent[("POST", "previews")] == {"input_b64": "", "seen": 0, "wait_ms": 0, "cols": 120, "rows": 40}
+    assert client.post(term, json={"seen": 0, "cols": 5000, "rows": 40}, headers=operator).status_code == 422
     assert client.delete(f"/api/build/runs/{run_id}/preview", headers=operator).status_code == 200
     assert client.post("/api/build/eval/previews", json={"files": []}, headers=operator).status_code == 422
 

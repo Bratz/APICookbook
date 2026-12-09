@@ -426,6 +426,8 @@ class PreviewTerm(BaseModel):
     input_b64: str = Field(default="", max_length=14_000)
     seen: int = Field(default=0, ge=0)
     wait_ms: int = Field(default=0, ge=0, le=25_000)
+    cols: int | None = Field(default=None, ge=20, le=500)  # the visitor's terminal size: the shell is resized to it
+    rows: int | None = Field(default=None, ge=5, le=200)
 
 
 def _preview_plan(listing: dict[str, Any]) -> dict[str, Any]:
@@ -598,7 +600,7 @@ async def preview_term(run_id: str, body: PreviewTerm, authorization: str = Head
     run = _run_for(run_id, authorization, x_run_key)
     if not run.preview:
         raise HTTPException(status_code=404, detail="no preview is open for this run")
-    return await _preview_relay(run, "term", body.model_dump(), PREVIEW_TERM_TIMEOUT_S)
+    return await _preview_relay(run, "term", body.model_dump(exclude_none=True), PREVIEW_TERM_TIMEOUT_S)
 
 
 @router.get("/runs/{run_id}/preview/writes")
