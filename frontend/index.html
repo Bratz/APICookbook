@@ -4706,11 +4706,56 @@
                list.append(li);
            }
            const tests = projTestsBox(P.review.tests);
+           const checked = projReviewerBox(P.review.review, run);
            if (tests.failing) accept.textContent = 'Accept anyway (tests fail)';
+           else if (checked.mustFix) accept.textContent = 'Accept anyway (the review found problems)';
+           if (checked.waiting) { accept.disabled = reject.disabled = true; accept.title = reject.title = 'Wait for the independent review to finish.'; }
            accept.onclick = () => projDecide([...list.querySelectorAll('input:checked')].map(i => i.value));
            reject.onclick = () => { if (confirm('Reject every change from this run?')) projDecide([]); };
            preview.onclick = (e) => projPreview(e.target, run);
-           bar.replaceChildren(head, tests.box, list);
+           bar.replaceChildren(head, tests.box, checked.box, list);
+           clearTimeout(P.reviewTimer);
+           if (checked.waiting) P.reviewTimer = setTimeout(() => { if (P.tree?.review === run) projRenderReview(); }, 8000);
+       }
+       // The independent review: a second agent on a stronger model read the change cold. Its findings, and a
+       // follow-up run that fixes them on top of this change (the new change replaces this one and is reviewed again).
+       function projReviewerBox(r, run) {
+           const box = document.createElement('div'); box.className = 'proj-review-tests proj-reviewer';
+           const line = document.createElement('div'); box.append(line);
+           if (!r) { line.className = 'text-muted'; line.textContent = 'Independent review: not run for this change.'; return { box, mustFix: 0, waiting: false }; }
+           if (r.status === 'running') {
+               line.innerHTML = '<span class="loading-spinner"></span> Independent review: a second agent is reading the change. Accept and Reject wait for it (up to 10 minutes).';
+               return { box, mustFix: 0, waiting: true };
+           }
+           if (r.status === 'error') { line.className = 'text-muted'; line.textContent = `Independent review: ${r.message || 'it could not finish'}. Check the change yourself.`; return { box, mustFix: 0, waiting: false }; }
+           const found = r.findings || [], must = found.filter(f => f.severity === 'must_fix');
+           line.className = must.length ? 'bad' : 'ok';
+           line.textContent = `Independent review: ${must.length ? must.length + ' to fix' : 'nothing to fix'}` +
+               (found.length > must.length ? `, ${found.length - must.length} worth a look` : '') + (r.verdict ? '. ' + r.verdict : '.');
+           if (found.length) {
+               const ul = document.createElement('ul');
+               for (const f of [...must, ...found.filter(f => f.severity !== 'must_fix')]) {
+                   const li = document.createElement('li'); li.className = f.severity === 'must_fix' ? 'bad' : '';
+                   const where = f.file ? `${f.file}${f.line ? ':' + f.line : ''}` : '';
+                   const tag = document.createElement('strong'); tag.textContent = (f.severity === 'must_fix' ? 'Must fix' : 'Worth a look') + (where ? ` · ${where}` : '') + ': ';
+                   li.append(tag, f.problem + (f.fix ? ` Fix: ${f.fix}` : ''));
+                   ul.append(li);
+               }
+               box.append(ul);
+               const fix = document.createElement('button'); fix.type = 'button'; fix.className = 'btn btn-secondary btn-sm';
+               fix.textContent = 'Ask the agent to fix these';
+               fix.onclick = () => {
+                   const items = found.map(f => `- ${f.severity === 'must_fix' ? 'Must fix' : 'Worth a look'}${f.file ? ` (${f.file}${f.line ? ':' + f.line : ''})` : ''}: ${f.problem}${f.fix ? ' Fix: ' + f.fix : ''}`);
+                   let task = 'An independent review of your last change found these problems. Fix them, keep the tests passing, and add a test for each must-fix:\n' + items.join('\n');
+                   if (task.length > 3500) task = task.slice(0, 3500) + '\n(more findings were cut)';
+                   projSend({ run, task });
+               };
+               box.append(fix);
+           } else if (r.text) {
+               const d = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = 'What the reviewer said';
+               const pre = document.createElement('pre'); pre.textContent = r.text; d.append(sm, pre); box.append(d);
+           }
+           return { box, mustFix: must.length, waiting: false };
        }
        // The run's tests, run again by the sandbox after the run: shown before the files so a failure is seen first.
        function projTestsBox(t) {
@@ -4813,19 +4858,20 @@
        }
 
        // ---- the agent
-       async function projSend() {
+       async function projSend(fix) {  // fix: {run, task}, to fix the change that waits for review
            const task = document.getElementById('projTask');
-           const text = task.value.trim();
+           const text = fix ? fix.task : task.value.trim();
            if (!text || P.running) return;
-           if (P.tree?.review) { projSay('Review the last run’s changes first.'); return; }
-           task.value = ''; autoResizeTextarea(task);
+           if (P.tree?.review && !fix) { projSay('Review the last run’s changes first.'); return; }
+           if (!fix) { task.value = ''; autoResizeTextarea(task); }
+           projShowPanel('agent');
            P.running = true; document.getElementById('projSend').disabled = true;
            const mine = document.createElement('div'); mine.className = 'message user';
            const said = document.createElement('div'); said.className = 'message-content'; said.textContent = text; mine.append(said);
            document.getElementById('projMessages').append(mine);
            const poll = setInterval(projRefresh, 8000);  // the tree shows the files the agent is writing
            try {
-               await runBuild(text, { project: P.name, container: document.getElementById('projMessages'),
+               await runBuild(text, { project: P.name, container: document.getElementById('projMessages'), fixOf: fix?.run,
                    onDone: () => projRefresh() });
            } finally {
                clearInterval(poll);
@@ -5239,7 +5285,7 @@
            if (opts.project) el.querySelector('.message-label').textContent = `Build & run · project ${opts.project}`;
            try {
                const r = opts.project
-                   ? await projFetch(`/${encodeURIComponent(opts.project)}/runs`, { method: 'POST', body: JSON.stringify({ task }) })
+                   ? await projFetch(`/${encodeURIComponent(opts.project)}/runs`, { method: 'POST', body: JSON.stringify(opts.fixOf ? { task, fix_of: opts.fixOf } : { task }) })
                    : await buildFetch('/runs', { method: 'POST', body: JSON.stringify(previous ? { task, previous } : { task }), headers: { 'X-Build-Pass': await projPass().catch(() => '') } });
                const data = await r.json().catch(() => ({}));
                if (r.status === 401 && data.error === 'sign_in') buildSignedOut();  // the session ended: ask again
@@ -5313,6 +5359,10 @@
                        } else if (event === 'write_decided') {
                            const card = el.querySelector(`[data-write="${CSS.escape(data.id)}"]`);
                            if (card) settleWriteCard(card, data.decision);
+                       } else if (event === 'phase') {
+                           status.innerHTML = data.phase === 'reviewing'
+                               ? '<span class="loading-spinner"></span> An independent reviewer is checking the change…'
+                               : '<span class="loading-spinner"></span> Working in the sandbox…';
                        } else if (event === 'done') {
                            final = data;
                        }

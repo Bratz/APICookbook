@@ -511,3 +511,48 @@ def test_a_pipeline_the_host_lost_does_not_stay_running(env):
     commit = projects.git(directory, "rev-parse", "HEAD").strip()
     projects.save_pipeline(directory, commit, {"status": "running", "started": 0})
     assert projects.load_pipeline(directory, commit)["status"] == "error"
+
+
+# ---------------------------------------------------------------- the independent review
+
+
+def test_the_reviewer_gets_the_task_alone_and_its_findings_are_read_from_its_json_block():
+    brief = projects.review_task("You are working in the project loans. ...\n\nTask: add a timeout",
+                                 {"counts": {"passed": 3, "failed": 1, "error": 0}})
+    assert brief.endswith("Task: add a timeout") and "You are working in the project" not in brief
+    assert "3 passed, 1 failed" in brief and "you do not fix" in brief
+    answer = ('I read it.\n```json {"verdict": "One bug.", "findings": ['
+              '{"severity": "must_fix", "file": "app.py", "line": 3, "problem": "Rounds money.", "fix": "Use Decimal."},'
+              '{"severity": "nit", "file": "a.py", "line": "x", "problem": "Odd name."}, "junk"]} ```')
+    review = projects.parse_review(answer)
+    assert review["verdict"] == "One bug." and review["findings"] == [
+        {"severity": "must_fix", "file": "app.py", "line": 3, "problem": "Rounds money.", "fix": "Use Decimal."},
+        {"severity": "worth_a_look", "file": "a.py", "line": None, "problem": "Odd name.", "fix": ""}]
+    assert projects.parse_review("No problems found, it is fine.") == {
+        "status": "done", "verdict": "", "findings": [], "text": "No problems found, it is fine."}
+
+
+def test_a_review_rides_with_its_change_and_a_fix_run_replaces_the_change(env, tmp_path):
+    _saved(env)
+    directory, base, run_id = _agent_run(env, tmp_path)
+    copy = tmp_path / "review" / "workspace"
+    projects.clone_for_review(directory, copy, run_id)  # the reviewer sees the change as the last commit
+    assert "TIMEOUT = 30" in (copy / "app.py").read_text() and projects.git(copy, "rev-parse", "HEAD~1").strip() == base
+    projects.save_review(directory, run_id, {"status": "done", "findings": [{"severity": "must_fix"}]})
+    assert env("GET", "alice/loans/review", {"run": run_id})[1]["review"]["status"] == "done"
+    env.busy.add(("alice", "loans"))  # a fix run works on it: the review waits
+    assert env("POST", "alice/loans/review", body={"run": run_id, "accept": []})[1]["error"] == "project_busy"
+    env.busy.clear()
+
+    fix_id, workspace = "b" * 32, tmp_path / "runs" / ("b" * 32) / "workspace"
+    projects.clone_for_run(directory, workspace, (BANK, PROXY), fix_of=run_id)
+    assert "TIMEOUT = 30" in (workspace / "app.py").read_text() and (workspace / "new.py").exists()
+    (workspace / "new.py").write_bytes(b"print('fixed')\n")
+    assert projects.finish_run(directory, workspace, fix_id, "fix the findings", (PROXY, BANK))
+    projects.drop_review(directory, run_id)
+    assert projects.pending_review(directory) == fix_id and projects.load_review(directory, run_id) is None
+    files = {f["path"]: f["status"] for f in env("GET", "alice/loans/review", {"run": fix_id})[1]["files"]}
+    assert files == {"app.py": "changed", "new.py": "added", "static/index.html": "deleted"}  # both runs, against main
+    projects.save_review(directory, fix_id, {"status": "done", "findings": []})
+    env("POST", "alice/loans/review", body={"run": fix_id, "accept": ["new.py"]})
+    assert projects.load_review(directory, fix_id) is None  # it goes with the review

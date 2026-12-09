@@ -505,6 +505,57 @@ def test_a_run_on_a_project_works_on_a_clone_and_ends_in_review(tmp_path, monkey
     assert waiting.value.code == "review_pending"
 
 
+_FAKE_BUILDER_OR_REVIEWER = (
+    "import json, pathlib, sys\n"
+    "args = sys.argv[1:]\n"
+    "reviewer = '--model' in args\n"
+    f"ws = pathlib.Path({str(runner_mod.settings.sandbox_workspace_dir)!r})\n"
+    "summary = args[args.index('--summary-json') + 1]\n"
+    "open(summary, 'w').write(json.dumps({'cost_usd': 0.4 if reviewer else 0.1}))\n"
+    "if reviewer:\n"
+    "    assert (ws / 'agent.py').read_text().startswith('print(')  # it sees the change it reviews\n"
+    "    (ws / 'agent.py').write_text('the reviewer edits nothing that is kept')\n"
+    "    found = {'verdict': 'One problem.', 'findings': [{'severity': 'must_fix', 'file': 'agent.py', 'line': 1,\n"
+    "             'problem': 'Prints 1.'}]}\n"
+    "    print('Read it.' + chr(10) + '```json ' + json.dumps(found) + ' ```')\n"
+    "else:\n"
+    "    (ws / 'agent.py').write_text(('print(2)' if 'fix' in args[1] else 'print(1)') + chr(10))\n"
+)
+
+
+def test_an_independent_reviewer_reads_each_change_and_a_fix_run_replaces_it(tmp_path, monkeypatch):
+    from decode import projects
+
+    monkeypatch.setattr(runner_mod, "_decode_cmd", lambda: [sys.executable, "-c", _FAKE_BUILDER_OR_REVIEWER])
+    monkeypatch.setattr(runner_mod, "reap_workers", lambda run_dir: None)
+    monkeypatch.setattr(runner_mod.settings, "runner_workspaces_dir", tmp_path / "workspaces")
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=2, timeout_s=20, max_requests=5)
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "app.py").write_text("x = 1\n")
+    projects.create_from(tmp_path / "workspaces", "alice", "loans", source, "first")
+    directory = tmp_path / "workspaces" / "alice" / "loans"
+
+    run = runner.start("add agent.py", None, "", None, ("alice", "loans"), "")
+    body = _wait(runner, run.id)
+    assert body["status"] == "completed", body["stderr_tail"]
+    review = projects.load_review(directory, run.id)
+    assert review["status"] == "done" and review["findings"][0]["problem"] == "Prints 1."
+    assert review["model"] == "claude-opus-5-5" and review["cost_usd"] == 0.4
+    assert body["summary"]["cost_usd"] == pytest.approx(0.5)  # the review counts against the budget too
+    assert projects.git(directory, "show", f"refs/review/{run.id}:agent.py").strip() == "print(1)"  # its edit is gone
+    assert not (tmp_path / "runs" / f"{run.id}-review").exists()
+
+    with pytest.raises(projects.ProjectError) as other:
+        runner.start("fix", None, "", None, ("alice", "loans"), "", "c" * 32)
+    assert other.value.code == "review_pending"
+    fix = runner.start("fix the findings", None, "", None, ("alice", "loans"), "", run.id)
+    assert _wait(runner, fix.id)["status"] == "completed"
+    assert projects.pending_review(directory) == fix.id and projects.load_review(directory, run.id) is None
+    assert projects.git(directory, "show", f"refs/review/{fix.id}:agent.py").strip() == "print(2)"
+    assert projects.load_review(directory, fix.id)["status"] == "done"  # the fixed change is reviewed again
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="the docker backend is POSIX-only")
 def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypatch):
     import shlex

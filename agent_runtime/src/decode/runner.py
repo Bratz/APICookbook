@@ -34,6 +34,7 @@ from decode.logging import init_logger
 init_logger()
 
 import base64  # noqa: E402
+import contextlib  # noqa: E402
 import hmac  # noqa: E402
 import json  # noqa: E402
 import logging  # noqa: E402
@@ -94,6 +95,8 @@ _QUESTION_OPEN = "question.open"  # in the run's directory, outside its Workspac
 _CLOCK_TICK_S = 1.0
 _MAX_QUESTION_WAIT_S = 9 * 330  # 6 questions and 3 approval cards, each held up to 5.5 minutes
 _PIPELINES = threading.BoundedSemaphore(2)  # pipelines at once, across every user
+_REVIEWS = threading.BoundedSemaphore(2)  # independent reviews at once, across every user
+_REVIEW_TIMEOUT_S = 600
 _PIPELINE_TIMEOUT_S = 300
 _PIPELINE_LABELS = ("ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04")  # runs-on values mapped to the sandbox image
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
@@ -113,6 +116,9 @@ class Run:
     project: tuple[str, str] | None = None  # (user, project) when the run works on a project's copy
     bank_root: str = ""
     task: str = ""
+    fix_of: str = ""  # the run whose change waits for review, which this run fixes and replaces
+    phase: str = ""  # "reviewing" while the independent reviewer reads the change
+    review_cost: float = 0.0
 
 
 @dataclass
@@ -322,6 +328,7 @@ class Runner:
         files: list[dict[str, str]] | None = None,
         project: tuple[str, str] | None = None,
         bank_root: str = "",
+        fix_of: str = "",
     ) -> Run | None:
         """Start a run, or return ``None`` when every slot is busy.
 
@@ -335,8 +342,11 @@ class Runner:
                 project_dir = projects.project_dir(settings.runner_workspaces_dir, *project)
                 if any(r.status == "running" and r.project == project for r in self._runs.values()):
                     raise projects.ProjectError(409, "project_busy", "A run is already working on this project.")
-                if projects.pending_review(project_dir):
+                waiting = projects.pending_review(project_dir)
+                if waiting and waiting != fix_of:
                     raise projects.ProjectError(409, "review_pending", "Review the last run's changes first.")
+                if fix_of and not waiting:
+                    raise projects.ProjectError(404, "no_review", "No changes from that run wait for review.")
             self._prune_old_dirs()
             run_id = uuid.uuid4().hex
             directory = self.runs_dir / run_id
@@ -344,7 +354,7 @@ class Runner:
             workspace = directory / settings.sandbox_workspace_dir
             if project:
                 swap = (bank_root, proxy_url) if bank_root and proxy_url else None
-                projects.clone_for_run(project_dir, workspace, swap)
+                projects.clone_for_run(project_dir, workspace, swap, fix_of)
             for seed in files or []:  # a follow-up starts from the files the run before left
                 target = workspace / seed["path"]
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -373,7 +383,7 @@ class Runner:
                     start_new_session=True,  # its own process group, so a stop kills the whole tree
                 )
             run = Run(id=run_id, directory=directory, process=process, proxy_url=proxy_url,
-                      project=project, bank_root=bank_root, task=task)
+                      project=project, bank_root=bank_root, task=task, fix_of=fix_of if project else "")
             self._runs[run_id] = run
         threading.Thread(target=self._watch, args=(run,), daemon=True).start()
         logger.info("[runner] started %s (pid %s)", run_id, process.pid)
@@ -396,9 +406,13 @@ class Runner:
         summary = (
             json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else None
         )
+        if run.review_cost:  # the reviewer's model requests are this run's cost too
+            summary = {**(summary or {}), "review_cost_usd": run.review_cost,
+                       "cost_usd": ((summary or {}).get("cost_usd") or 0) + run.review_cost}
         return {
             "id": run.id,
             "status": run.status,
+            "phase": run.phase,
             "exit_code": run.exit_code,
             "answer": _read(run.directory / "answer.txt"),
             "summary": summary,
@@ -420,7 +434,7 @@ class Runner:
                 events.append(json.loads(line))
             except ValueError:
                 break  # a line still being written: stop here and send it next time
-        return {"status": status, "events": events, "next": after + len(events)}
+        return {"status": status, "phase": run.phase, "events": events, "next": after + len(events)}
 
     def locked(self, user: str, name: str) -> set[str]:
         """Files the page may not change: what a running agent writes, and what waits for review."""
@@ -627,11 +641,19 @@ class Runner:
                 logger.exception("[runner] %s: could not run its tests", run.id)
             try:
                 project_dir = projects.project_dir(settings.runner_workspaces_dir, *run.project)
-                if projects.finish_run(project_dir, workspace, run.id, run.task,
-                                       (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None) and tests:
+                changed = projects.finish_run(project_dir, workspace, run.id, run.task,
+                                              (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None)
+                if changed and tests:
                     projects.save_tests(project_dir, run.id, tests)
+                if changed and run.fix_of:  # this run's change holds the one it fixed
+                    projects.drop_review(project_dir, run.fix_of)
             except Exception:  # a failed hand-over must not leave the run "running"
+                changed = False
                 logger.exception("[runner] %s: could not park its changes for review", run.id)
+            if changed and not run.stopped and settings.runner_review_model:
+                run.phase = "reviewing"
+                self._review(run, project_dir, tests)
+                run.phase = ""
         if run.stopped:
             run.status = "stopped"
         elif timed_out:
@@ -639,6 +661,47 @@ class Runner:
         else:
             run.status = "completed" if run.exit_code == 0 else "failed"
         logger.info("[runner] %s %s (exit %s)", run.id, run.status, run.exit_code)
+
+    def _review(self, run: Run, project_dir: Path, tests: dict[str, object] | None) -> None:
+        """The independent review: a second agent reads the change in its own throwaway sandbox."""
+        started = time.time()
+        projects.save_review(project_dir, run.id, {"status": "running", "started": started})
+        directory = self.runs_dir / f"{run.id}-review"
+        result: dict[str, object]
+        with _REVIEWS:
+            try:
+                directory.mkdir(parents=True)
+                projects.clone_for_review(project_dir, directory / settings.sandbox_workspace_dir, run.id)
+                argv = [*_decode_cmd(), "run", projects.review_task(run.task, tests),
+                        "--max-requests", str(settings.runner_review_max_requests),
+                        "--model", settings.runner_review_model, "--summary-json", str(directory / "summary.json")]
+                with (directory / "answer.txt").open("wb") as out, (directory / "stderr.txt").open("wb") as err:
+                    process = subprocess.Popen(
+                        argv, cwd=directory, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                        env={**{k: v for k, v in os.environ.items() if k != "RUNNER_TOKEN"},
+                             "DECODE_LOG_FILE": str(directory / "decode.log"),
+                             "BANCS_PROXY_URL": ""},  # no bank: the reviewer reads, and its tests run offline
+                        start_new_session=True)
+                try:
+                    process.wait(timeout=_REVIEW_TIMEOUT_S)
+                    result = projects.parse_review(_read(directory / "answer.txt"))
+                    if process.returncode and not result["findings"] and not result["verdict"]:
+                        result = {"status": "error", "message": "The reviewer stopped before it finished."}
+                except subprocess.TimeoutExpired:
+                    _kill_group(process)
+                    process.wait()
+                    result = {"status": "error", "message": f"The review took over {_REVIEW_TIMEOUT_S // 60} minutes and was stopped."}
+                with contextlib.suppress(OSError, ValueError, TypeError, AttributeError):  # no summary: no cost known
+                    run.review_cost = float(json.loads((directory / "summary.json").read_text(encoding="utf-8")).get("cost_usd") or 0)
+            except Exception as exc:  # a review that breaks must not cost the run its review of the files
+                logger.exception("[runner] %s: the independent review failed", run.id)
+                result = {"status": "error", "message": f"The review could not run ({type(exc).__name__})."}
+            finally:
+                reap_workers(directory)
+                shutil.rmtree(directory, ignore_errors=True)
+        if projects.pending_review(project_dir) == run.id:  # still waiting (no fix run replaced it)
+            projects.save_review(project_dir, run.id, {**result, "started": started, "finished": time.time(),
+                                                       "model": settings.runner_review_model, "cost_usd": run.review_cost})
 
     def _prune_old_dirs(self) -> None:
         cutoff = time.time() - _KEEP_RUN_DIRS_S
@@ -894,8 +957,12 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                 return
             bank_root = str(payload.get("bank_root") or "")
             try:
+                fix_of = str(payload.get("fix_of") or "")
+                if fix_of and not re.fullmatch(r"[0-9a-f]{32}", fix_of):
+                    self._send(400, {"error": "fix_of must be a run id"})
+                    return
                 run = runner.start(task, model, proxy_url, files,
-                                   (project["user"], project["name"]) if project else None, bank_root)
+                                   (project["user"], project["name"]) if project else None, bank_root, fix_of)
             except projects.ProjectError as exc:
                 self._send(exc.status, {"error": exc.code, "message": exc.message})
                 return

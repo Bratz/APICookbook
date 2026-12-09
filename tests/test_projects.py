@@ -174,7 +174,13 @@ def test_a_project_run_goes_to_the_runner_with_the_project_and_a_note(api, open_
     _, path, body = open_build[0]
     assert path == "/runs" and body["project"] == {"user": "alice", "name": "loans"}
     assert body["task"].startswith("You are working in the project loans.") and body["task"].endswith("Task: add paging")
-    assert body["bank_root"].startswith("http") and body["files"] == []
+    assert body["bank_root"].startswith("http") and body["files"] == [] and body["fix_of"] == ""
+    fix = api.post("/api/build/projects/loans/runs", headers={"X-Build-Pass": _pass("alice")},
+                   json={"task": "fix the review's findings", "fix_of": "a" * 32})
+    assert fix.status_code == 202 and open_build[-1][2]["fix_of"] == "a" * 32  # it starts on the waiting change
+    bad = api.post("/api/build/projects/loans/runs", headers={"X-Build-Pass": _pass("alice")},
+                   json={"task": "x", "fix_of": "../x"})
+    assert bad.status_code == 422
     from backend import build_routes
     who = build_routes._RUNS["c" * 32].who
     assert who and "alice" not in who  # the ledger gets a hash, not the name

@@ -154,7 +154,7 @@ async def settle(run_id: str, final: dict[str, Any]) -> None:
 
 async def _settle_when_done(run_id: str) -> None:
     """The run's watcher: its cost is counted even if nobody watches it to the end."""
-    deadline = time.time() + 25 * 60
+    deadline = time.time() + 40 * 60  # the run, its tests again and its independent review
     while time.time() < deadline:
         await asyncio.sleep(SETTLE_POLL_S)
         try:
@@ -178,6 +178,8 @@ class StartRequest(BaseModel):
     # "eval": an operator run whose questions wait for the eval's scripted visitor (docs/build-eval-plan.md).
     # A visitor's run always waits for its visitor, so the field changes nothing for them.
     answers: Literal["", "eval"] = ""
+    # a project run that fixes the change waiting for review (its run id): it starts on top of that change
+    fix_of: str = Field("", pattern=r"^([0-9a-f]{32})?$")
 
 
 NOTE_TASK_CHARS, NOTE_ANSWER_CHARS = 600, 1500  # a follow-up's note stays small: the files carry the work
@@ -280,7 +282,7 @@ async def _start(body: StartRequest, operator: bool, token: str,
         payload: dict[str, Any] = {"task": task, "files": files, "proxy_url": build_proxy.public_base(proxy.token)}
         if project:
             payload.update(project={"user": project[0], "name": project[1]},
-                           bank_root=api_lookup.BASE_URL.removesuffix("/Core"))
+                           bank_root=api_lookup.BASE_URL.removesuffix("/Core"), fix_of=body.fix_of)
         response = await _call_runner("POST", "/runs", payload)
     except HTTPException:
         build_proxy.end_run(proxy.token)
@@ -620,7 +622,7 @@ async def preview_stop(run_id: str, authorization: str = Header(""), x_run_key: 
 
 
 STREAM_POLL_S = 1.0
-STREAM_MAX_S = 20 * 60  # past the runner's own 15-minute limit
+STREAM_MAX_S = 35 * 60  # past the runner's own 15-minute limit, its tests and its 10-minute review
 STREAM_PING_S = 15.0
 STREAM_LOST_S = 60.0  # this long with no answer from the runner: the run is given up as lost
 LOST_MESSAGE = ("The sandbox host stopped answering, so this run was ended and can make no more bank calls. "
@@ -633,7 +635,7 @@ def _sse(event: str, data: Any) -> str:
 
 async def stream_run(run_id: str, token: str) -> AsyncIterator[str]:
     """One run, live: its steps from the runner and its bank traffic from the proxy, until it ends."""
-    cursor, writes_seen, decided_seen, calls_sent = 0, set(), set(), 0
+    cursor, writes_seen, decided_seen, calls_sent, phase = 0, set(), set(), 0, ""
     asked_seen, settled_seen = set(), set()
     started = last_sent = answered = time.monotonic()
     while time.monotonic() - started < STREAM_MAX_S:
@@ -652,6 +654,9 @@ async def stream_run(run_id: str, token: str) -> AsyncIterator[str]:
         page = (response.json() if response is not None and response.status_code == 200
                 else {"status": "unknown", "events": [], "next": cursor})
         out = [_sse("step", e) for e in page["events"]]
+        if page.get("phase", "") != phase:  # "reviewing": the independent reviewer reads the change
+            phase = page.get("phase", "")
+            out.append(_sse("phase", {"phase": phase}))
         cursor = page["next"]
         for write in build_proxy.writes(token):
             if write["id"] not in writes_seen:

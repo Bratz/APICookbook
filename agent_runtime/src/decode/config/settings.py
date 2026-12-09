@@ -265,6 +265,10 @@ class Settings(BaseSettings):
     # A run's wall-clock limit (seconds) and model-request cap, whatever the task asks for.
     runner_run_timeout_s: float = Field(900.0, gt=0)
     runner_max_requests: int = Field(40, gt=0)
+    # The independent review of a project run's change: a second agent on this model, capped at this many
+    # model requests (its cost counts with the run's). Empty model = no review.
+    runner_review_model: str = "claude-opus-5-5"
+    runner_review_max_requests: int = Field(25, gt=0)
     # Where each run's directory (its harness home, workspace, answer and summary) lives; a run
     # directory older than a day is deleted when the next run starts.
     runner_runs_dir: Path = Path("/var/lib/decode/runs")

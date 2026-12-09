@@ -515,10 +515,17 @@ def swap_text(folder: Path, old: str, new: str) -> None:
             path.write_bytes(data.replace(old.encode(), new.encode()))
 
 
-def clone_for_run(directory: Path, workspace: Path, swap: tuple[str, str] | None) -> str:
-    """The run's own copy of ``main`` at ``workspace``; returns the commit it starts from."""
+def clone_for_run(directory: Path, workspace: Path, swap: tuple[str, str] | None, fix_of: str = "") -> str:
+    """The run's own copy of ``main`` at ``workspace``; returns the commit it starts from.
+
+    ``fix_of``: a run whose change waits for review; this run starts on top of it, so its own change
+    (made against ``main`` by finish_run) holds both and replaces that review."""
     with _lock(directory):
         git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", str(directory), str(workspace))
+        if fix_of:
+            git(workspace, "fetch", "--quiet", "--no-tags", "origin", f"refs/review/{_run_id(fix_of)}")
+    if fix_of:
+        git(workspace, "reset", "--quiet", "--hard", "FETCH_HEAD")  # main moves to the change; origin/HEAD stays
     start = git(workspace, "rev-parse", "HEAD").strip()
     if swap:
         swap_text(workspace, *swap)
@@ -610,7 +617,8 @@ def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
     directory = project_dir(root, user, project)
     run_id = _run_id(raw_run)
     base, files = _changes(directory, run_id)
-    return {"run": run_id, "base": base, "files": files, "tests": load_tests(directory, run_id)}
+    return {"run": run_id, "base": base, "files": files, "tests": load_tests(directory, run_id),
+            "review": load_review(directory, run_id)}
 
 
 # ---------------------------------------------------------------- the run's tests, run again for its review
@@ -694,6 +702,91 @@ def pipeline_problem(text: str) -> str | None:
     if not _RUN_STEP.search(text):
         return f"{PIPELINE_FILE} has no run: steps."
     return None
+
+
+# ---------------------------------------------------------------- the independent review
+# After a run, a second agent on a stronger model reads the change cold: the task, the change and the
+# test results, never the builder's conversation. Its findings ride with the review; it changes nothing.
+_REVIEW_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
+_TASK_START = "\n\nTask: "  # cookbook-api puts its project note before the visitor's task
+
+
+def review_task(task: str, tests: dict[str, Any] | None) -> str:
+    """The reviewer's whole brief: what was asked, and how to judge and report the change."""
+    asked = task.split(_TASK_START, 1)[-1].strip()
+    counts = (tests or {}).get("counts") or {}
+    ran = (f"The runner ran the project's tests after the change: {counts.get('passed', 0)} passed, "
+           f"{counts.get('failed', 0) + counts.get('error', 0)} failed." if tests else "The change has no tests the runner could run.")
+    return (
+        "You are an independent reviewer. Another agent changed this project for the task below; you have not "
+        "seen its work or its reasons, so judge the change fresh. You review, you do not fix: anything you edit "
+        "is thrown away. /workspace holds the project with the change as its last commit: git show --stat HEAD "
+        "and git diff HEAD~1 show it. Read the house rules (cat /steering/*.md, and the project's own steering/ "
+        "if it has one), then AGENTS.md and SPEC.md where they exist, and the code around the change. "
+        f"{ran} You may run them (python -m pytest -q); there is no network here, so a test that calls the bank "
+        "fails for that reason alone, which is not a finding.\n"
+        "Check, in order: does the change do everything the task asks; is it correct (edge cases, errors, "
+        "numbers, money); is it safe (no secrets, no bank change without the user's approval, user text shown "
+        "as text); does each requirement have a test that would fail if the code were wrong; does it keep the "
+        "house rules. Report only real problems you can point at a file and line. must_fix: wrong behaviour, a "
+        "security hole, a broken house rule or a requirement not met. worth_a_look: anything else worth the "
+        "user's time. No style comments. Write for a business user, in plain words.\n"
+        'End your answer with one json block: ```json {"verdict": "one sentence for the user", "findings": '
+        '[{"severity": "must_fix", "file": "app.py", "line": 12, "problem": "what is wrong", "fix": "what to '
+        'change"}]} ``` with an empty findings list when there is nothing to report.\n\nTask: ' + asked)
+
+
+def parse_review(answer: str) -> dict[str, Any]:
+    """The reviewer's answer -> its verdict and findings (its plain answer when it wrote no json block)."""
+    blocks = _REVIEW_JSON.findall(answer)
+    try:
+        data = json.loads(blocks[-1]) if blocks else None
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return {"status": "done", "verdict": "", "findings": [], "text": answer.strip()[-3000:]}
+    findings = []
+    for f in data.get("findings") or []:
+        if isinstance(f, dict):
+            line = f.get("line")
+            findings.append({"severity": "must_fix" if f.get("severity") == "must_fix" else "worth_a_look",
+                             "file": str(f.get("file") or "")[:300],
+                             "line": line if isinstance(line, int) and line > 0 else None,
+                             "problem": str(f.get("problem") or "")[:1000], "fix": str(f.get("fix") or "")[:1000]})
+    return {"status": "done", "verdict": str(data.get("verdict") or "")[:500], "findings": findings[:30], "text": ""}
+
+
+def _review_file(directory: Path, run_id: str) -> Path:
+    return directory / ".git" / "decode-reviews" / f"{run_id}.json"
+
+
+def save_review(directory: Path, run_id: str, result: dict[str, Any]) -> None:
+    target = _review_file(directory, _run_id(run_id))
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(result), encoding="utf-8")
+
+
+def load_review(directory: Path, run_id: str) -> dict[str, Any] | None:
+    try:
+        return json.loads(_review_file(directory, run_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def clone_for_review(directory: Path, workspace: Path, run_id: str) -> None:
+    """A throwaway copy of the project with the run's change checked out as its last commit."""
+    with _lock(directory):
+        git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", str(directory), str(workspace))
+        git(workspace, "fetch", "--quiet", "--no-tags", "origin", f"refs/review/{_run_id(run_id)}")
+    git(workspace, "checkout", "--quiet", "--detach", "FETCH_HEAD")
+
+
+def drop_review(directory: Path, run_id: str) -> None:
+    """Close a review without taking anything (a fix run's change replaced it)."""
+    with _lock(directory):
+        git(directory, "update-ref", "-d", f"refs/review/{run_id}", check=False)
+    _tests_file(directory, run_id).unlink(missing_ok=True)
+    _review_file(directory, run_id).unlink(missing_ok=True)
 
 
 def _act_time(entry: dict[str, Any]) -> float | None:
@@ -879,6 +972,7 @@ def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[st
         git(directory, "update-ref", f"refs/runs/{run_id}", sha)
         git(directory, "update-ref", "-d", f"refs/review/{run_id}")
         _tests_file(directory, run_id).unlink(missing_ok=True)
+        _review_file(directory, run_id).unlink(missing_ok=True)
         _prune_run_refs(directory)
     return {"run": run_id, "accepted": accept, "rejected": sorted(set(by_path) - set(accept)), "commit": commit}
 
@@ -972,7 +1066,7 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
         project = parts[1]
         action = parts[2] if len(parts) == 3 else ""
         held = locked(user, check_name(project)) if method in ("PUT", "DELETE", "POST") else set()
-        if not action and method in ("PATCH", "DELETE") and running(user, project):
+        if (method, action) in (("PATCH", ""), ("DELETE", ""), ("POST", "review")) and running(user, project):
             # the run hands its changes back to this folder by name when it ends (finish_run).
             # ponytail: a run starting in the same instant can still slip past; hold the runner's lock here if that bites.
             raise ProjectError(409, "project_busy", "A run is working on this project; wait for it to finish.")
