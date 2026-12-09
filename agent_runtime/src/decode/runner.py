@@ -97,6 +97,7 @@ _MAX_QUESTION_WAIT_S = 9 * 330  # 6 questions and 3 approval cards, each held up
 _PIPELINES = threading.BoundedSemaphore(2)  # pipelines at once, across every user
 _REVIEWS = threading.BoundedSemaphore(2)  # independent reviews at once, across every user
 _REVIEW_TIMEOUT_S = 600
+_AGENTS_MD_TIMEOUT_S = 300
 _PIPELINE_TIMEOUT_S = 300
 _PIPELINE_LABELS = ("ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04")  # runs-on values mapped to the sandbox image
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
@@ -172,6 +173,7 @@ class Runner:
         self._previews: dict[str, Preview] = {}
         self._lock = threading.Lock()
         self._pipelines: set[Path] = set()  # projects with a pipeline running
+        self._updating: set[Path] = set()  # projects whose AGENTS.md is being updated
 
     # ------------------------------------------------------------------ previews
     def start_preview(
@@ -342,6 +344,9 @@ class Runner:
                 project_dir = projects.project_dir(settings.runner_workspaces_dir, *project)
                 if any(r.status == "running" and r.project == project for r in self._runs.values()):
                     raise projects.ProjectError(409, "project_busy", "A run is already working on this project.")
+                if project_dir in self._updating:
+                    raise projects.ProjectError(409, "project_busy", "AGENTS.md is being updated after your accept; "
+                                                "try again in a minute.")
                 waiting = projects.pending_review(project_dir)
                 if waiting and waiting != fix_of:
                     raise projects.ProjectError(409, "review_pending", "Review the last run's changes first.")
@@ -450,8 +455,10 @@ class Runner:
         return paths
 
     def running_on(self, user: str, name: str) -> bool:
+        """A run, or the AGENTS.md update after an accept, is working on this project."""
         with self._lock:
-            return any(r.status == "running" and r.project == (user, name) for r in self._runs.values())
+            return any(r.status == "running" and r.project == (user, name) for r in self._runs.values()) or (
+                projects.project_dir(settings.runner_workspaces_dir, user, name, must_exist=False) in self._updating)
 
     def check_python(self, directory: Path, path: str, content: bytes) -> dict[str, object]:
         """``ty check`` on a copy of the project with ``path`` swapped in, in a sandbox with no network."""
@@ -709,6 +716,57 @@ class Runner:
             projects.save_review(project_dir, run.id, {**result, "started": started, "finished": time.time(),
                                                        "model": settings.runner_review_model, "cost_usd": run.review_cost})
 
+    def update_agents_md(self, directory: Path, commit: str, run_id: str) -> None:
+        """After an accept: a small run rewrites AGENTS.md on the accepted commit, in the background."""
+        if not settings.runner_agents_md_model:
+            return
+        with self._lock:
+            if directory in self._updating:
+                return
+            self._updating.add(directory)
+        threading.Thread(target=self._agents_md, args=(directory, commit, run_id), daemon=True).start()
+
+    def _agents_md(self, project_dir: Path, commit: str, run_id: str) -> None:
+        work = self.runs_dir / f"{run_id}-agents-md"
+        try:
+            with _REVIEWS:  # shares the reviewers' slots
+                shutil.rmtree(work, ignore_errors=True)
+                work.mkdir(parents=True)
+                workspace = work / settings.sandbox_workspace_dir
+                projects.clone_at(project_dir, workspace, commit)
+                ran = self.runs_dir / run_id  # the accepted run's own files, while they are kept
+                accepted = self._runs.get(run_id)  # its task, unless the runner restarted since
+                task = projects.agents_md_task(project_dir.name, run_id, accepted.task if accepted else "",
+                                               _read(ran / "answer.txt"), projects.run_trips(ran / "events.jsonl"),
+                                               projects.accepted_paths(project_dir, commit))
+                argv = [*_decode_cmd(), "run", task, "--max-requests", str(settings.runner_agents_md_max_requests),
+                        "--model", settings.runner_agents_md_model, "--summary-json", str(work / "summary.json")]
+                with (work / "answer.txt").open("wb") as out, (work / "stderr.txt").open("wb") as err:
+                    process = subprocess.Popen(
+                        argv, cwd=work, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                        env={**{k: v for k, v in os.environ.items() if k != "RUNNER_TOKEN"},
+                             "DECODE_LOG_FILE": str(work / "decode.log"), "BANCS_PROXY_URL": ""},  # no bank
+                        start_new_session=True)
+                try:
+                    process.wait(timeout=_AGENTS_MD_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    _kill_group(process)
+                    process.wait()
+                cost = 0.0
+                with contextlib.suppress(OSError, ValueError, TypeError, AttributeError):
+                    cost = float(json.loads((work / "summary.json").read_text(encoding="utf-8")).get("cost_usd") or 0)
+                misses = projects.house_check_agents_md(workspace, projects.accepted_paths(project_dir, commit))
+                note = f" (${cost:.2f}" + (f", {len(misses)} check misses" if misses else "") + ")"
+                saved = projects.save_agents_md(project_dir, commit, workspace, run_id, note)
+                logger.info("[runner] %s: AGENTS.md %s%s", run_id, "updated" if saved else "unchanged", note)
+        except Exception:  # the accept stands whatever happens here
+            logger.exception("[runner] %s: could not update AGENTS.md", run_id)
+        finally:
+            reap_workers(work)
+            shutil.rmtree(work, ignore_errors=True)
+            with self._lock:
+                self._updating.discard(project_dir)
+
     def _prune_old_dirs(self) -> None:
         cutoff = time.time() - _KEEP_RUN_DIRS_S
         for directory in self.runs_dir.glob("*"):
@@ -877,7 +935,7 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                     return True
             status, answer = projects.handle(method, parts, query, body, settings.runner_workspaces_dir,
                                              runner.finished_files, runner.locked, runner.check_python,
-                                             runner.running_on, runner.start_pipeline)
+                                             runner.running_on, runner.start_pipeline, runner.update_agents_md)
             self._send(status, answer)
             return True
 

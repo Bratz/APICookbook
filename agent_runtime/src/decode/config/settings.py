@@ -269,6 +269,10 @@ class Settings(BaseSettings):
     # model requests (its cost counts with the run's). Empty model = no review.
     runner_review_model: str = "claude-opus-5-5"
     runner_review_max_requests: int = Field(25, gt=0)
+    # AGENTS.md kept current after each accepted change: a small run on this model, capped at this many model
+    # requests (its cost is in the commit message). Empty model = no update.
+    runner_agents_md_model: str = "claude-haiku-5-5"
+    runner_agents_md_max_requests: int = Field(12, gt=0)
     # Where each run's directory (its harness home, workspace, answer and summary) lives; a run
     # directory older than a day is deleted when the next run starts.
     runner_runs_dir: Path = Path("/var/lib/decode/runs")

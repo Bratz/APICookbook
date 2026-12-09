@@ -2,6 +2,7 @@
 
 import base64
 import io
+import json
 import os
 import zipfile
 
@@ -561,3 +562,28 @@ def test_a_review_rides_with_its_change_and_a_fix_run_replaces_the_change(env, t
     projects.save_review(directory, fix_id, {"status": "done", "findings": []})
     env("POST", "alice/loans/review", body={"run": fix_id, "accept": ["new.py"]})
     assert projects.load_review(directory, fix_id) is None  # it goes with the review
+
+
+def test_agents_md_updates_learn_from_what_tripped_the_run_and_leave_a_users_edit_alone(env, tmp_path):
+    events = tmp_path / "events.jsonl"
+    events.write_text("\n".join(json.dumps(e) for e in [
+        {"type": "tool_call", "id": "1", "tool": "bash", "args": '{"command": "pytest -q"}'},
+        {"type": "tool_result", "id": "1", "tool": "bash", "ok": True, "output": "Exit code: 1. 1 failed: Decimal"},
+        {"type": "tool_call", "id": "2", "tool": "bash", "args": '{"command": "ls"}'},
+        {"type": "tool_result", "id": "2", "tool": "bash", "ok": True, "output": "Exit code: 0. app.py"},
+    ]))
+    trips = projects.run_trips(events)
+    assert len(trips) == 1 and "pytest -q" in trips[0] and "1 failed: Decimal" in trips[0]
+    task = projects.agents_md_task("loans", "a" * 32, "Project note.\n\nTask: add paging", "Done.", trips, ["app.py"])
+    assert "Task: add paging" not in task and "add paging" in task and "## Gotchas" in task
+    assert "python /steering/check.py --agents-md AGENTS.md app.py" in task
+
+    _saved(env)
+    directory = tmp_path / "workspaces" / "alice" / "loans"
+    base = projects.git(directory, "rev-parse", "HEAD").strip()
+    clone = tmp_path / "clone"
+    projects.clone_at(directory, clone, base)
+    (clone / "AGENTS.md").write_text("# loans\n")
+    assert projects.save_agents_md(directory, base, clone, "b" * 32, " ($0.02)")
+    assert projects.git(directory, "log", "-1", "--format=%s").strip() == "Update AGENTS.md after run bbbbbbbb ($0.02)"
+    assert projects.save_agents_md(directory, base, clone, "b" * 32, "") is None  # AGENTS.md moved on since base

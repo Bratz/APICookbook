@@ -556,6 +556,50 @@ def test_an_independent_reviewer_reads_each_change_and_a_fix_run_replaces_it(tmp
     assert projects.load_review(directory, fix.id)["status"] == "done"  # the fixed change is reviewed again
 
 
+_FAKE_BUILDER_OR_NOTE_KEEPER = (
+    "import json, pathlib, sys\n"
+    "args = sys.argv[1:]\n"
+    f"ws = pathlib.Path({str(runner_mod.settings.sandbox_workspace_dir)!r})\n"
+    "summary = args[args.index('--summary-json') + 1]\n"
+    "open(summary, 'w').write(json.dumps({'cost_usd': 0.03}))\n"
+    "if 'AGENTS.md of the project loans' in args[1]:\n"
+    "    assert args[args.index('--model') + 1] == 'claude-haiku-5-5'\n"
+    "    assert 'add agent.py' in args[1] and '--agents-md AGENTS.md agent.py' in args[1]\n"
+    "    (ws / 'AGENTS.md').write_text('# loans' + chr(10) + '- Layout: app.py starts it, agent.py prints.' + chr(10))\n"
+    "    (ws / 'app.py').write_text('the note keeper changes nothing else that is kept')\n"
+    "else:\n"
+    "    (ws / 'agent.py').write_text('print(1)' + chr(10))\n"
+)
+
+
+def test_an_accepted_change_gets_agents_md_updated_in_its_own_commit(tmp_path, monkeypatch):
+    from decode import projects
+
+    monkeypatch.setattr(runner_mod, "_decode_cmd", lambda: [sys.executable, "-c", _FAKE_BUILDER_OR_NOTE_KEEPER])
+    monkeypatch.setattr(runner_mod, "reap_workers", lambda run_dir: None)
+    monkeypatch.setattr(runner_mod.settings, "runner_workspaces_dir", tmp_path / "workspaces")
+    monkeypatch.setattr(runner_mod.settings, "runner_review_model", "")
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=2, timeout_s=20, max_requests=5)
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "app.py").write_text("x = 1\n")
+    projects.create_from(tmp_path / "workspaces", "alice", "loans", source, "first")
+    directory = tmp_path / "workspaces" / "alice" / "loans"
+    run = runner.start("add agent.py", None, "", None, ("alice", "loans"), "")
+    assert _wait(runner, run.id)["status"] == "completed"
+
+    done = projects._decide(tmp_path / "workspaces", "alice", "loans", {"run": run.id, "accept": ["agent.py"]},
+                            None, runner.update_agents_md)
+    assert done["agents_md"] == "updating"
+    deadline = time.time() + 20
+    while runner.running_on("alice", "loans") and time.time() < deadline:
+        time.sleep(0.1)
+    assert projects.git(directory, "log", "-1", "--format=%s").strip() == f"Update AGENTS.md after run {run.id[:8]} ($0.03)"
+    assert (directory / "AGENTS.md").read_text().startswith("# loans")
+    assert (directory / "app.py").read_text() == "x = 1\n"  # only AGENTS.md is taken from the update
+    assert not (tmp_path / "runs" / f"{run.id}-agents-md").exists()
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="the docker backend is POSIX-only")
 def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypatch):
     import shlex

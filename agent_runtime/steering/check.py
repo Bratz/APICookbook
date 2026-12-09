@@ -230,6 +230,67 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
                     0,
                     f"openapi.yaml does not name the route {route}.",
                 )
+    if "AGENTS.md" in paths:
+        misses += agents_md(root, paths)
+    return misses
+
+
+# A file named in AGENTS.md: a path or a name with one of these endings ("app.py", "static/app.js", "tests/").
+_NAMED = re.compile(
+    r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:py|js|html|css|sql|yaml|yml|json|md|toml)|[\w-]+/)(?![\w/-])"
+)
+
+
+def agents_md(root: Path, paths: list[str]) -> list[dict[str, object]]:
+    """AGENTS.md names only files that exist, and names each code file among ``paths`` (by path, name or folder)."""
+    try:
+        text = (root / "AGENTS.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return [
+            {
+                "rule": "agents_md",
+                "group": "AGENTS.md",
+                "path": "AGENTS.md",
+                "line": 0,
+                "message": "The project has no AGENTS.md.",
+            }
+        ]
+    names = {p.name for p in root.rglob("*") if not SKIP_DIRS & set(p.relative_to(root).parts)}
+    misses: list[dict[str, object]] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for named in _NAMED.findall(line):
+            if not (root / named).exists() and named.rstrip("/").rsplit("/", 1)[-1] not in names:
+                misses.append(
+                    {
+                        "rule": "agents_md_stale",
+                        "group": "AGENTS.md",
+                        "path": "AGENTS.md",
+                        "line": number,
+                        "message": f"AGENTS.md names {named}, which the project does not have.",
+                    }
+                )
+    named = set(_NAMED.findall(text))
+    for path in sorted(
+        p
+        for p in paths
+        if p.endswith((".py", ".js", ".html", ".css", ".sql")) and (root / p).is_file()
+    ):
+        parts = path.split("/")
+        if parts[-1] in ("conftest.py", "__init__.py"):  # boilerplate: nothing to say where it fits
+            continue
+        if not (
+            {path, parts[-1]} & named
+            or {"/".join(parts[:i]) + "/" for i in range(1, len(parts))} & named
+        ):
+            misses.append(
+                {
+                    "rule": "agents_md_missing_file",
+                    "group": "AGENTS.md",
+                    "path": "AGENTS.md",
+                    "line": 0,
+                    "message": f"AGENTS.md does not say where {path} fits (name it, or its folder).",
+                }
+            )
     return misses
 
 
@@ -255,8 +316,12 @@ def changed(root: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """``--agents-md FILE...``: only the AGENTS.md rules, for those files (the update after an accepted change)."""
     root = Path.cwd()
-    misses = check(root, argv or changed(root))
+    if argv[:1] == ["--agents-md"]:
+        misses = agents_md(root, argv[1:])
+    else:
+        misses = check(root, argv or changed(root))
     for m in misses:
         print(
             f"{m['path']}{':' + str(m['line']) if m['line'] else ''}  {m['rule']}: {m['message']}"

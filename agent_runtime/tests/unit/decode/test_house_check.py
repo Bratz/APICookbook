@@ -97,3 +97,28 @@ def test_changed_lists_what_the_run_added_or_changed(tmp_path):
     (tmp_path / "gone.py").unlink()
     (tmp_path / "new.py").write_text("z = 1\n")
     assert check.changed(tmp_path) == ["new.py", "old.py"]
+
+
+def test_agents_md_names_only_files_that_exist_and_each_code_file_touched(tmp_path):
+    files = {
+        "app.py": "",
+        "api/loans.py": "",
+        "static/app.js": "",
+        "conftest.py": "",
+        "AGENTS.md": "# loans\n- Layout: app.py starts it; api/ holds the routes.\n- Gone: old.py did the paging.\n",
+    }
+    _rules(tmp_path, files)  # writes them
+    found = {
+        (m["rule"], m["line"], m["message"].split(",")[0])
+        for m in check.check(tmp_path, list(files))
+        if m["group"] == "AGENTS.md"
+    }
+    assert found == {
+        ("agents_md_stale", 3, "AGENTS.md names old.py"),
+        ("agents_md_missing_file", 0, "AGENTS.md does not say where static/app.js fits (name it"),
+    }
+    assert check.agents_md(
+        tmp_path, ["static/app.js", "AGENTS.md"]
+    )  # the update's own check, by itself
+    (tmp_path / "AGENTS.md").unlink()
+    assert [m["rule"] for m in check.agents_md(tmp_path, ["app.py"])] == ["agents_md"]

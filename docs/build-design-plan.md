@@ -168,6 +168,18 @@ Decided by the owner on 2026-12-09: the house rules a plain text check can see a
 - **A miss warns:** the review shows a House rules box; Accept stays open ("Accept anyway"), and "Ask the agent to fix these" sends the misses with the independent review's findings as one fix run.
 - **Tried on the eval's references:** no false alarms after two fixes (an f-string with only UPPER_CASE constants and its values passed as parameters is fine; a one-file script needs no bank.py). The references predate some rules, so their real misses (no /healthz, hard deletes, no openapi.yaml) stay.
 
+## AGENTS.md kept current
+
+Decided by the owner on 2026-12-09: after each accepted change, a separate small run rewrites the project's AGENTS.md.
+
+- **When:** the accept makes a commit, and the runner starts the update in the background (`update_agents_md` in `runner.py`). New runs on that project wait for it (409 project_busy, "try again in a minute"); the accept itself never waits or fails for it.
+- **The run:** `claude-haiku-5-5` (`RUNNER_AGENTS_MD_MODEL`, empty turns it off), at most 12 model requests, five minutes, no bank, on a clone of the accepted commit. It gets the run's task, its answer and what tripped it (the last failed steps from its step log).
+- **What AGENTS.md keeps:** Run, Tests, Layout (every code file or its folder), Conventions, Gotchas (at most 10, newest first) and Recent changes (one line per accepted change, at most 10).
+- **The check:** `python /steering/check.py --agents-md` (rules agents_md, agents_md_stale, agents_md_missing_file): AGENTS.md exists, names only files that exist, and says where each code file the change touched fits. The update runs it and fixes misses; the runner runs it again and puts any left in the commit message. The same rules apply in a normal run when that run writes AGENTS.md.
+- **The commit:** only AGENTS.md is taken, as "Update AGENTS.md after run <id> ($cost)", and only when AGENTS.md is the same as at the accept (a user's own edit in between wins).
+- **Cost:** a few cents an update, shown in the commit message. It is not counted in cookbook-api's daily spending caps, which see only runs; the request cap and the small model bound it.
+- The run itself still writes AGENTS.md when a project has none (the eval's agents_md checks rely on it).
+
 ## Risks
 
 - **More writing per run.** Two more documents and more files: probably 20 to 40% more tokens on an open build. K4 measures it; decision 8 caps it.

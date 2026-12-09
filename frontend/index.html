@@ -4872,7 +4872,8 @@
            try {
                const done = await projJson(projPath('review'), { method: 'POST', body: JSON.stringify({ run, accept, resolved }) });
                const pipe = done.pipeline?.status === 'running' ? ' The pipeline is running: see History.' : '';
-               projSay(accept.length ? `Kept ${done.accepted.length} file${done.accepted.length === 1 ? '' : 's'}; rejected ${done.rejected.length}.${pipe}` : 'Rejected every change.', false);
+               const notes = done.agents_md === 'updating' ? ' AGENTS.md is being updated with what this change taught (about a minute; it lands as its own commit).' : '';
+               projSay(accept.length ? `Kept ${done.accepted.length} file${done.accepted.length === 1 ? '' : 's'}; rejected ${done.rejected.length}.${pipe}${notes}` : 'Rejected every change.', false);
            } catch (e) { projSay(e.message); return; }
            P.resolved = {};
            for (const path of accept) {  // reload what changed, unless the user has unsaved edits in it

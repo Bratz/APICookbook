@@ -691,11 +691,19 @@ def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
 _CHECK = Path(__file__).resolve().parents[2] / "steering" / "check.py"
 
 
-def house_check(workspace: Path, paths: list[str]) -> dict[str, Any]:
+def _check_module() -> Any:
     spec = importlib.util.spec_from_file_location("house_check", _CHECK)
     module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
     spec.loader.exec_module(module)  # type: ignore[union-attr]
-    return {"misses": module.check(workspace, paths)}
+    return module
+
+
+def house_check(workspace: Path, paths: list[str]) -> dict[str, Any]:
+    return {"misses": _check_module().check(workspace, paths)}
+
+
+def house_check_agents_md(workspace: Path, paths: list[str]) -> list[dict[str, Any]]:
+    return _check_module().agents_md(workspace, paths)
 
 
 def _checks_file(directory: Path, run_id: str) -> Path:
@@ -810,6 +818,88 @@ def clone_for_review(directory: Path, workspace: Path, run_id: str) -> None:
         git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", str(directory), str(workspace))
         git(workspace, "fetch", "--quiet", "--no-tags", "origin", f"refs/review/{_run_id(run_id)}")
     git(workspace, "checkout", "--quiet", "--detach", "FETCH_HEAD")
+
+
+# ---------------------------------------------------------------- AGENTS.md, kept current after each accepted change
+# The runner starts a small model run on the accepted commit; it rewrites AGENTS.md (run, tests, layout,
+# conventions, gotchas, recent changes), checks it with steering/check.py --agents-md, and the runner commits it.
+_FAILED = re.compile(r"Exit code: [1-9]|Traceback|\bFAILED\b|\bError\b")
+
+
+def run_trips(events_path: Path, most: int = 8) -> list[str]:
+    """What tripped a run, from its step log: the last failed steps, each its command and the start of the output."""
+    calls: dict[str, str] = {}
+    trips: list[str] = []
+    for line in _read_text(events_path).splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if event.get("type") == "tool_call":
+            calls[event.get("id", "")] = f"{event.get('tool')} {str(event.get('args', ''))[:200]}"
+        elif event.get("type") == "tool_result" and (event.get("ok") is False or _FAILED.search(str(event.get("output", "")))):
+            output = " ".join(str(event.get("output", "")).split())[:300]
+            trips.append(f"- {calls.get(event.get('id', ''), event.get('tool'))} -> {output}")
+    return trips[-most:]
+
+
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def accepted_paths(directory: Path, commit: str) -> list[str]:
+    """The files an accept commit added or changed."""
+    return sorted(git(directory, "diff", "--no-renames", "--diff-filter=d", "--name-only", f"{commit}^", commit).splitlines())
+
+
+def agents_md_task(project: str, run_id: str, task: str, answer: str, trips: list[str], paths: list[str]) -> str:
+    task = task.split(_TASK_START, 1)[-1]  # the visitor's own words, not cookbook-api's project note
+    return (
+        f"You keep the AGENTS.md of the project {project} current: the notes the next agent run reads first. "
+        f"A change from run {run_id[:8]} was just accepted; `git show HEAD` shows it and `git log` the ones before. "
+        "Read AGENTS.md if it exists, preview.json, and the files the change touched. Then write AGENTS.md with the "
+        "write tool, at most 60 lines of plain English, with these parts in this order:\n"
+        f"# {project}\n"
+        "## Run: how to start the app (the command and port in preview.json) and any environment variables.\n"
+        "## Tests: the command, and how the bank is stubbed.\n"
+        "## Layout: each file or folder and what lives there. Name every code file, or its folder.\n"
+        "## Conventions: the patterns the code follows that the next change must copy.\n"
+        "## Gotchas: what tripped a run and how it was solved, at most 10, newest first. Keep older ones that are "
+        "still true.\n"
+        f"## Recent changes: one line per accepted change, newest first, at most 10: \"{time.strftime('%Y-%m-%d')} "
+        f"run {run_id[:8]}: what changed\".\n"
+        "Keep what is still true, drop what is not, and name only files that exist. Change no other file, run "
+        "nothing but the check, and call no bank. Then run "
+        f"`python /steering/check.py --agents-md AGENTS.md {' '.join(paths)}` and fix AGENTS.md until it prints no "
+        "misses. Answer with one line: what you changed in AGENTS.md.\n\n"
+        f"The task of that run:\n{task[:2000]}\n\nWhat the run answered:\n{answer[-2000:] or '(nothing)'}\n\n"
+        f"What tripped it (failed steps, for Gotchas):\n{chr(10).join(trips) or '(nothing)'}\n"
+    )
+
+
+def clone_at(directory: Path, workspace: Path, commit: str) -> None:
+    """A throwaway copy of the project with ``commit`` checked out."""
+    with _lock(directory):
+        git(directory.parent, "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", str(directory), str(workspace))
+    git(workspace, "checkout", "--quiet", "--detach", commit)
+
+
+def save_agents_md(directory: Path, base: str, workspace: Path, run_id: str, note: str) -> str | None:
+    """Commit the AGENTS.md the update wrote; ``None`` when it wrote nothing new, or AGENTS.md changed meanwhile."""
+    new = (workspace / "AGENTS.md").read_bytes() if (workspace / "AGENTS.md").is_file() else None
+    if new is None or new == _blob(directory, f"{base}:AGENTS.md") or len(new) > 100_000:
+        return None
+    with _lock(directory):
+        if _blob(directory, f"{base}:AGENTS.md") != _blob(directory, "HEAD:AGENTS.md"):  # the user changed it: theirs wins
+            return None
+        (directory / "AGENTS.md").write_bytes(new)
+        git(directory, "add", "--", "AGENTS.md")
+        git(directory, "commit", "--quiet", "-m", f"Update AGENTS.md after run {run_id[:8]}{note}", "--", "AGENTS.md",
+            author=AGENT)
+        return git(directory, "rev-parse", "HEAD").strip()
 
 
 def drop_review(directory: Path, run_id: str) -> None:
@@ -1070,7 +1160,8 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
            locked: Callable[[str, str], set[str]] = lambda u, p: set(),
            check: Callable[[Path, str, bytes], dict[str, Any]] | None = None,
            running: Callable[[str, str], bool] = lambda u, p: False,
-           pipeline: Callable[[Path, str], dict[str, Any]] | None = None) -> tuple[int, Any]:
+           pipeline: Callable[[Path, str], dict[str, Any]] | None = None,
+           accepted: Callable[[Path, str, str], None] | None = None) -> tuple[int, Any]:
     """One ``/projects/<user>[/<project>[/<action>]]`` call; ``(status, JSON body)``.
 
     ``run_files(run_id)`` gives a finished run's workspace folder and its proxy base (or ``None``).
@@ -1127,7 +1218,7 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
             ("GET", "zip"): lambda: (200, {"zip_b64": base64.b64encode(zip_project(root, user, project)).decode()}),
             ("GET", "review"): lambda: (200, review(root, user, project, query.get("run"))),
             ("GET", "review-diff"): lambda: (200, review_diff(root, user, project, query.get("run"), query.get("path"))),
-            ("POST", "review"): lambda: (200, _decide(root, user, project, body, pipeline)),
+            ("POST", "review"): lambda: (200, _decide(root, user, project, body, pipeline, accepted)),
             ("POST", "pipeline"): lambda: (202, _pipeline(root, user, project, body.get("commit"), pipeline)),
             ("GET", "pipeline"): lambda: (200, _pipeline_result(root, user, project, query.get("commit"))),
             ("GET", "release"): lambda: (200, release(root, user, project, query.get("commit"))),
@@ -1192,9 +1283,13 @@ def _pipeline_result(root: Path, user: str, project: str, raw_commit: Any) -> di
 
 
 def _decide(root: Path, user: str, project: str, body: dict[str, Any],
-            start: Callable[[Path, str], dict[str, Any]] | None) -> dict[str, Any]:
-    """Accept a review; a new commit with a pipeline file starts its pipeline."""
+            start: Callable[[Path, str], dict[str, Any]] | None,
+            accepted: Callable[[Path, str, str], None] | None = None) -> dict[str, Any]:
+    """Accept a review; a new commit starts the AGENTS.md update, and its pipeline when it has a pipeline file."""
     done = decide(root, user, project, body)
+    if done.get("commit") and accepted is not None:
+        accepted(project_dir(root, user, project), done["commit"], done["run"])
+        done["agents_md"] = "updating"
     if done.get("commit") and start is not None:
         try:
             done["pipeline"] = _pipeline(root, user, project, done["commit"], start)
