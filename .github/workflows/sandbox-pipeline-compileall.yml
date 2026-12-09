@@ -58,4 +58,6 @@ jobs:
                 git(d, "add", ".ci/pipeline.yml")
                 git(d, "commit", "--quiet", "-m", "Pipeline: compile every file before the tests")
                 print(f"{name}: added, commit {git(d, 'rev-parse', '--short', 'HEAD').strip()}")
+            root = pathlib.Path("/var/lib/decode/workspaces")
+            print(f"{len(list(root.glob('*/*/.git')))} project(s), {len(list(root.glob('*/*/.ci/pipeline.yml')))} with a pipeline file")
             PY
