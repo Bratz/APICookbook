@@ -613,3 +613,29 @@ def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypa
     options = shlex.split(flag("--container-options"))
     assert {"--cap-drop", "ALL", "no-new-privileges", "runsc", "decode-pipeline=x"} <= set(options)
     assert "--privileged" not in options
+
+
+def test_a_commit_saved_while_a_pipeline_runs_waits_and_runs_next(tmp_path, monkeypatch, docker):
+    from decode import projects
+
+    project = tmp_path / "work" / "loans"
+    projects.init_repo(project)
+    (project / "a.py").write_text("x = 1\n")
+    first = projects.commit_all(project, "one", "alice")
+    (project / "a.py").write_text("x = 2\n")
+    second = projects.commit_all(project, "two", "alice")
+    (project / "a.py").write_text("x = 3\n")
+    third = projects.commit_all(project, "three", "alice")
+    monkeypatch.setattr(runner_mod.shutil, "which", lambda name: "/usr/bin/act")
+    monkeypatch.setattr(runner_mod, "_act_args", lambda label: [sys.executable, "-c", "import time; time.sleep(1)"])
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=1, timeout_s=20, max_requests=5)
+
+    assert runner.start_pipeline(project, first)["status"] == "running"
+    assert runner.start_pipeline(project, second)["status"] == "queued"
+    assert runner.start_pipeline(project, third)["status"] == "queued"  # only the newest waits
+    deadline = time.time() + 15
+    while time.time() < deadline and ((projects.load_pipeline(project, third) or {}).get("status") in (None, "running")):
+        time.sleep(0.1)
+    assert projects.load_pipeline(project, first)["status"] != "running"
+    assert projects.load_pipeline(project, second) is None
+    assert projects.load_pipeline(project, third)["status"] != "running"

@@ -511,6 +511,24 @@ def test_accepting_a_review_starts_the_pipeline_and_a_green_one_gives_a_release(
     assert len(list((directory / ".git" / "decode-releases").glob("*.zip"))) == projects.KEEP_RELEASES
 
 
+def test_saving_a_file_starts_the_pipeline_of_its_commit(env):
+    _saved(env)
+    started = []
+
+    def start(directory, commit):
+        started.append(commit)
+        return {"commit": commit, "status": "running"}
+
+    def save(path, text):
+        return projects.handle("PUT", ["alice", "loans", "file"], {"path": path}, {"content": text}, env.root,
+                               lambda r: None, pipeline=start)[1]
+
+    assert save("a.py", "x = 1\n")["pipeline"]["status"] == "not_started"  # no pipeline file yet: the save stands
+    done = save(".ci/pipeline.yml", GOOD_PIPELINE.decode())
+    assert started == [done["commit"]] and done["pipeline"]["status"] == "running"
+    assert "pipeline" not in save("a.py", "x = 1\n")  # nothing changed, no commit, no run
+
+
 def test_a_pipeline_the_host_lost_does_not_stay_running(env):
     _saved(env)
     directory = env.root / "alice" / "loans"

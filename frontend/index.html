@@ -4639,8 +4639,9 @@
            if (!f || !f.model || f.locked) return;
            const content = f.model.getValue();
            try {
-               await projJson(projPath('file', { path }), { method: 'PUT', body: JSON.stringify({ content }) });
-               f.saved = content; f.dirty = false; projRenderTabs(); projSay(`Saved ${path}.`, false);
+               const done = await projJson(projPath('file', { path }), { method: 'PUT', body: JSON.stringify({ content }) });
+               const pipe = { running: ' Its pipeline is running: see Pipelines.', queued: ' Its pipeline runs when the one running now ends.' }[done.pipeline?.status] || '';
+               f.saved = content; f.dirty = false; projRenderTabs(); projSay(`Saved ${path}.${pipe}`, false);
                projRefresh();
            } catch (e) { projSay(e.message); }
        }

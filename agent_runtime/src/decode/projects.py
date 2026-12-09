@@ -1203,8 +1203,7 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
                                              "locked": sorted(locked(user, project)),
                                              "review": pending_review(project_dir(root, user, project))}),
             ("GET", "file"): lambda: (200, read_file(root, user, project, query.get("path"))),
-            ("PUT", "file"): lambda: (200, write_files(root, user, project, [(query.get("path"), _content(body))],
-                                                       f"Edit {query.get('path')}", held)),
+            ("PUT", "file"): lambda: (200, _save(root, user, project, query.get("path"), _content(body), held, pipeline)),
             ("DELETE", "file"): lambda: (200, delete_path(root, user, project, query.get("path"), held)),
             ("POST", "folder"): lambda: (201, make_folder(root, user, project, body.get("path"))),
             ("POST", "move"): lambda: (200, move(root, user, project, body.get("from"), body.get("to"), held)),
@@ -1290,12 +1289,26 @@ def _decide(root: Path, user: str, project: str, body: dict[str, Any],
     if done.get("commit") and accepted is not None:
         accepted(project_dir(root, user, project), done["commit"], done["run"])
         done["agents_md"] = "updating"
+    _start_after(root, user, project, done, start)
+    return done
+
+
+def _save(root: Path, user: str, project: str, raw_path: Any, content: bytes, held: set[str],
+          start: Callable[[Path, str], dict[str, Any]] | None) -> dict[str, Any]:
+    """A save in the editor is a commit, so it starts that commit's pipeline too."""
+    done = write_files(root, user, project, [(raw_path, content)], f"Edit {raw_path}", held)
+    _start_after(root, user, project, done, start)
+    return done
+
+
+def _start_after(root: Path, user: str, project: str, done: dict[str, Any],
+                 start: Callable[[Path, str], dict[str, Any]] | None) -> None:
+    """Start the pipeline of a new commit; the commit stands whether or not it starts."""
     if done.get("commit") and start is not None:
         try:
             done["pipeline"] = _pipeline(root, user, project, done["commit"], start)
-        except ProjectError as exc:  # no pipeline file, a refused one, or the host is busy: the accept stands
+        except ProjectError as exc:  # no pipeline file, a refused one, or the host is busy
             done["pipeline"] = {"status": "not_started", "message": exc.message}
-    return done
 
 
 def _check(root: Path, user: str, project: str, body: dict[str, Any],

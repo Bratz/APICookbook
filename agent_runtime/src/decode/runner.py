@@ -173,6 +173,7 @@ class Runner:
         self._previews: dict[str, Preview] = {}
         self._lock = threading.Lock()
         self._pipelines: set[Path] = set()  # projects with a pipeline running
+        self._pipeline_next: dict[Path, str] = {}  # the newest commit that waits for that pipeline to end
         self._updating: set[Path] = set()  # projects whose AGENTS.md is being updated
 
     # ------------------------------------------------------------------ previews
@@ -515,12 +516,17 @@ class Runner:
 
     # ------------------------------------------------------------------ pipelines (docs/ci-pipeline-plan.md)
     def start_pipeline(self, directory: Path, commit: str) -> dict[str, object]:
-        """Run a commit's pipeline with act in the background; one per project, two on the host."""
+        """Run a commit's pipeline with act in the background; one per project, two on the host.
+
+        While one runs on the project, the newest commit asked for waits and runs next: quick saves in a row
+        test the last of them, not each one.
+        """
         if shutil.which("act") is None:
             raise projects.ProjectError(503, "no_act", "Pipelines are not set up on the sandbox host yet.")
         with self._lock:
             if directory in self._pipelines:
-                raise projects.ProjectError(409, "pipeline_busy", "A pipeline is already running on this project.")
+                self._pipeline_next[directory] = commit
+                return {"commit": commit, "status": "queued"}
             if not _PIPELINES.acquire(blocking=False):
                 raise projects.ProjectError(429, "host_busy", "Two pipelines are running; try again in a few minutes.")
             self._pipelines.add(directory)
@@ -562,8 +568,14 @@ class Runner:
             shutil.rmtree(scratch, ignore_errors=True)
             with self._lock:
                 self._pipelines.discard(directory)
+                waiting = self._pipeline_next.pop(directory, None)
             _PIPELINES.release()
         projects.save_pipeline(directory, commit, {**result, "started": started, "finished": time.time()})
+        if waiting and waiting != commit:
+            try:
+                self.start_pipeline(directory, waiting)
+            except projects.ProjectError as exc:  # the host is busy: the commit can still be run by hand
+                logger.info("[runner] the waiting pipeline on %s did not start: %s", directory.name, exc.message)
 
     def finished_files(self, run_id: str) -> tuple[Path, str] | None:
         """A finished run's Workspace folder and proxy base, for "Save as project"; None while it runs."""
