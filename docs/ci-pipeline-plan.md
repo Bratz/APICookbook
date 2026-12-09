@@ -28,8 +28,10 @@ Nothing stays running on the VM.
 3. **Where it runs.** The runner starts a pinned act, checked against its checksum, on a copy of
    the commit. act stays on the host; the agent never reaches it or the Docker socket. Every job
    runs in the sandbox image with our worker settings: gVisor, no capabilities, no new privileges,
-   and the same memory, CPU and process limits. The root stays writable because act copies the
-   files in. **No network**: a pipeline runs after the run that made the change has ended, so there
+   and the same memory, CPU and process limits. act binds the copy in (`--bind`): with no
+   `actions/checkout` it copies nothing, and until 2026-12-09 every step ran on an empty folder. The
+   runner makes the copy readable and writable for the job's user first, and Python's compiled files
+   and pytest's cache go to /tmp. **No network**: a pipeline runs after the run that made the change has ended, so there
    is no bank proxy for it; tests use recorded bank answers. No Docker socket
    (`--container-daemon-socket -`), no container settings from the file
    (`--container-options-policy restrict`), `--pull=false` and `--action-offline-mode`. A project

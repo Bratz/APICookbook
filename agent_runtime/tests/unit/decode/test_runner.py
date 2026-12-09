@@ -609,7 +609,7 @@ def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypa
     flag = lambda name: args[args.index(name) + 1]  # noqa: E731
     assert flag("-W") == ".ci/pipeline.yml" and flag("--network") == "none"
     assert flag("--container-daemon-socket") == "-" and flag("--container-options-policy") == "restrict"
-    assert "--action-offline-mode" in args and "--pull=false" in args
+    assert "--action-offline-mode" in args and "--pull=false" in args and "--bind" in args
     options = shlex.split(flag("--container-options"))
     assert {"--cap-drop", "ALL", "no-new-privileges", "runsc", "decode-pipeline=x"} <= set(options)
     assert "--privileged" not in options

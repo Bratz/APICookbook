@@ -835,11 +835,11 @@ def _preview_run_args(workspace: Path) -> list[str]:
 
 
 def _open_to_the_job(scratch: Path) -> None:
-    """Let the job's user read and write the throwaway copy of the commit.
+    """Let the job's user read and write the throwaway copy of the commit that act binds into the job.
 
-    act copies the files in as root and then chowns them to the job's user, which fails with no
-    capabilities (--cap-drop ALL): without this the job's user cannot list the project, and pytest
-    collects nothing. The copy is the run's own and deleted after it; the project folder is not touched.
+    act's chown of the folder to the job's user fails with no capabilities (--cap-drop ALL), and the
+    job's user is not the host user that made the copy. The copy is the run's own and deleted after it;
+    the project folder is not touched.
     """
     for path in [scratch, *scratch.rglob("*")]:
         if not path.is_symlink():
@@ -849,15 +849,17 @@ def _open_to_the_job(scratch: Path) -> None:
 def _act_args(label: str) -> list[str]:
     """``act`` for one pipeline: only the project's pipeline file, every job in the sandbox image with a
     run's isolation (gVisor, no capabilities, no network), no Docker socket, and no container settings
-    from the file itself (``--container-options-policy restrict``). act copies the files in, so the
-    root stays writable; /tmp, memory, CPU and process limits are a run's."""
+    from the file itself (``--container-options-policy restrict``). ``--bind`` mounts the throwaway copy
+    of the commit as the job's folder: without ``actions/checkout`` (``uses:`` is refused) act copies
+    nothing in, and the steps ran on an empty folder. The root stays writable; /tmp, memory, CPU and
+    process limits are a run's."""
     from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
 
     options = [a for a in _HARDENED_ARGS if a != "--read-only"] + ["--label", label]
     if settings.sandbox_docker_runtime:
         options += ["--runtime", settings.sandbox_docker_runtime]
     platforms = [x for p in _PIPELINE_LABELS for x in ("-P", f"{p}={settings.sandbox_image}")]
-    return ["act", "push", "-W", projects.PIPELINE_FILE, "-C", ".", *platforms, "--json", "--rm",
+    return ["act", "push", "-W", projects.PIPELINE_FILE, "-C", ".", "--bind", *platforms, "--json", "--rm",
             "--pull=false", "--action-offline-mode", "--no-cache-server", "--network", "none",
             "--container-daemon-socket", "-", "--container-options-policy", "restrict",
             "--concurrent-jobs", "1", "--container-options", shlex.join(options),
