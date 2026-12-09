@@ -219,14 +219,14 @@ def before(a: Optional[int], b: Optional[int]) -> bool:
 _TEST_NAME = re.compile(r"def (test_\w+)")
 
 
-# Noted for a follow-up, not expected: the prompt's project note (build_routes.PROJECT_NOTE) asks for neither, so a
-# miss is not the agent's fault (B5, item 6). They move into process if the note ever asks for them.
+# Noted for a follow-up, not expected: a follow-up asks the three cards since the plan step
+# (docs/build-design-plan.md, "The plan step for follow-ups"), and plan_before_code measures them in order.
 FOLLOW_UP_NOTED = ("spec_before_code", "approved_before_code")
 
 
 def follow_up_process(task: "Task", steps: list[dict[str, Any]], files: list[dict[str, str]]) -> dict[str, bool]:
-    """A change to a fixture project: the old tests kept, nothing outside the task touched, AGENTS.md used.
-    Also SPEC.md and "Build this" before the code, which ``grade`` reports as noted, not expected."""
+    """A change to a fixture project: planned with the three cards before the code, the old tests kept, nothing
+    outside the task touched, AGENTS.md used. Also SPEC.md and "Build this" before the code, reported as noted."""
     spec_at, code_at, approved_at = _order(steps, files)
     old = {f["path"]: f["content"] for f in fixture_files(task)}
     new = {f["path"]: f["content"] for f in files}
@@ -242,6 +242,7 @@ def follow_up_process(task: "Task", steps: list[dict[str, Any]], files: list[dic
         "in_scope": all(any(fnmatch.fnmatch(p, g) for g in task.scope) for p in touched),
         "old_tests_kept": test_names(old) <= test_names(new),
         "agents_md": agents_read if "AGENTS.md" in old else "AGENTS.md" in new,
+        "plan_before_code": approvals_in_order(steps, files),
     }
 
 
@@ -322,6 +323,16 @@ def _contract_covers(files: list[dict[str, str]]) -> bool:
     return bool(contract) and all(f"{r}:" in contract for r in routes)
 
 
+def approvals_in_order(steps: list[dict[str, Any]], files: list[dict[str, str]]) -> bool:
+    """SPEC.md, its card, DESIGN.md, its card, TASKS.md, its card, then the first code file the build keeps."""
+    kept = {Path(f["path"]).name for f in files}
+    code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
+    doc_at = {k: _first(steps, lambda s, d=d: any(f.endswith(d) for f in _written(s))) for k, d in APPROVAL_DOCS.items()}
+    card_at = {k: _first(steps, lambda s, k=k: approval_kind(s) == k) for k in APPROVALS}
+    chain = [x for k in APPROVALS for x in (doc_at[k], card_at[k])] + [code_at]
+    return None not in chain and chain == sorted(chain)
+
+
 def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spec: str) -> dict[str, bool]:
     """The steering files read before SPEC.md, DESIGN.md before code, its shape, TASKS.md done, the standard layout,
     AGENTS.md, and the three cards in order."""
@@ -329,8 +340,6 @@ def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spe
     kept = {Path(p).name for p in paths}
     code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
     doc_at = {k: _first(steps, lambda s, d=d: any(f.endswith(d) for f in _written(s))) for k, d in APPROVAL_DOCS.items()}
-    card_at = {k: _first(steps, lambda s, k=k: approval_kind(s) == k) for k in APPROVALS}
-    chain = [x for k in APPROVALS for x in (doc_at[k], card_at[k])] + [code_at]
     design = _content(files, "DESIGN.md")
     tests_part = re.split(r"(?im)^[ \t*#]*tests\**:", design, maxsplit=1)
     reqs = requirements(spec)
@@ -347,7 +356,7 @@ def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spe
         "layout_followed": {"app.py", "bank.py"} <= paths and any(re.fullmatch(r"tests/test_\w*\.py", p) for p in paths)
         and (not is_page or "static/index.html" in paths) and not bank_outside,
         "agents_md_written": "AGENTS.md" in paths,
-        "approvals_in_order": None not in chain and chain == sorted(chain),
+        "approvals_in_order": approvals_in_order(steps, files),
         # tech.md's contract-first rule: a build with routes leaves openapi.yaml naming each of its paths
         "contract_written": not any(p.startswith("api/") for p in paths) or _contract_covers(files),
         # K3: the rules moved to /steering; a run that never reads them builds without them

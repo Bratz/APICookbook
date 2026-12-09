@@ -22,45 +22,41 @@ def good_run(task, **over):
 
     An open build interviews once, then writes SPEC.md, DESIGN.md and TASKS.md, each approved on its own card,
     then the code in the standard layout (docs/build-design-plan.md)."""
+    def card(kind, label):
+        return [{"type": "tool_call", "tool": "ask_user",
+                 "args": json.dumps({"question": "...", "approval": kind,
+                                     "options": [{"label": label}, {"label": "Stop here"}]})},
+                {"type": "tool_result", "tool": "ask_user", "output": f"The visitor answered: {label}"}]
+
+    def write(path):
+        return {"type": "tool_call", "tool": "write", "path": f"/workspace/{path}"}
+
+    docs = ("SPEC.md", "DESIGN.md", "TASKS.md")
+    plan = [write("SPEC.md"), *card("requirements", "These are right"),  # the three cards (a follow-up's plan too)
+            write("DESIGN.md"), *card("design", "Use this design"),
+            write("TASKS.md"), *card("tasks", "Build this")]
+    cards = [{"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
+             for lab in ("These are right", "Use this design", "Build this")]
     if task.kind == "open-build":
         files = build_eval.reference_files(task)
         spec = next(f["content"] for f in files if f["path"] == "SPEC.md")
         interview = json.dumps({"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}],
                                 "more_questions": [{"question": "Which data?"}]})
-
-        def card(kind, label):
-            return [{"type": "tool_call", "tool": "ask_user",
-                     "args": json.dumps({"question": "...", "approval": kind,
-                                         "options": [{"label": label}, {"label": "Stop here"}]})},
-                    {"type": "tool_result", "tool": "ask_user", "output": f"The visitor answered: {label}"}]
-
-        def write(path):
-            return {"type": "tool_call", "tool": "write", "path": f"/workspace/{path}"}
-
-        docs = ("SPEC.md", "DESIGN.md", "TASKS.md")
         steps = [{"type": "tool_call", "tool": "ask_user", "args": interview},
                  {"type": "tool_result", "tool": "ask_user", "output": "Create, change and delete"},
                  {"type": "tool_call", "tool": "bash",
                   "args": json.dumps({"command": "cat /steering/tech.md /steering/structure.md"})},
-                 write("SPEC.md"), *card("requirements", "These are right"),
-                 write("DESIGN.md"), *card("design", "Use this design"),
-                 write("TASKS.md"), *card("tasks", "Build this"),
-                 *(write(f["path"]) for f in files if f["path"] not in docs)]
-        questions = [{"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}]},
-                     *({"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
-                       for lab in ("These are right", "Use this design", "Build this"))]
+                 *plan, *(write(f["path"]) for f in files if f["path"] not in docs)]
+        questions = [{"question": "What can a user do?", "options": [{"label": "a"}, {"label": "b"}]}, *cards]
         table = " ".join(f"R{n} done and tested." for n in build_eval.requirements(spec))
         answer = f"Run it with `{task.run}`. {table}"
     elif task.kind == "follow-up":
         files = build_eval.reference_files(task)
         before = {f["path"]: f["content"] for f in build_eval.fixture_files(task)}
-        changed = [f["path"] for f in files if before.get(f["path"]) != f["content"] and f["path"] != "SPEC.md"]
+        changed = [f["path"] for f in files if before.get(f["path"]) != f["content"] and f["path"] not in docs]
         steps = [{"type": "tool_call", "tool": "read", "args": json.dumps({"path": "/workspace/AGENTS.md"})},
-                 {"type": "tool_call", "tool": "write", "path": "/workspace/SPEC.md"},
-                 {"type": "tool_call", "tool": "ask_user", "args": "{}"},
-                 {"type": "tool_result", "tool": "ask_user", "output": "The visitor answered: Build this"},
-                 *({"type": "tool_call", "tool": "edit", "path": p} for p in changed)]
-        questions = [{"question": "R5 ...", "options": [{"label": "Build this"}, {"label": "Stop here"}]}]
+                 *plan, *({"type": "tool_call", "tool": "edit", "path": p} for p in changed)]
+        questions = cards
         answer = f"Run it with `{task.run}`."
     else:
         files = [{"path": f, "content": (task.folder / "reference" / f).read_text(encoding="utf-8")}
@@ -355,7 +351,8 @@ def test_a_follow_up_that_drops_a_test_and_strays_fails_its_process_and_coding_f
     steps = [{"type": "tool_call", "tool": "edit", "path": "app.py"}, *run["steps"]]
     graded = grade(task, {**run, "files": files, "steps": steps})
     process = graded["process"]
-    # the project note asks for no spec or approval (B5, item 6): noted, never a process miss
+    # coding before the plan's three cards is a process miss; the older two measures stay noted beside it
+    assert process["plan_before_code"] is False
     assert graded["noted"] == {"spec_before_code": False, "approved_before_code": False}
     assert "spec_before_code" not in process and "approved_before_code" not in process
     assert process["old_tests_kept"] is False and process["in_scope"] is False

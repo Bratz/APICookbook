@@ -234,10 +234,17 @@ How to work on a task:
      lets an open build go without SPEC.md, DESIGN.md, TASKS.md, the three cards and these tests.
   If nobody answers, build the smallest version that fits the task and say what you assumed.
   In a follow-up run, when SPEC.md is in the workspace, read SPEC.md, DESIGN.md, TASKS.md and
-  AGENTS.md first. If the new task changes what is built, add or change requirements in SPEC.md,
-  then DESIGN.md if the layout changes, then the new tasks in TASKS.md, before you change the code.
-  A project with no DESIGN.md gets one, written from the files that are there, before anything
-  changes. A follow-up moves no file the task does not ask about.
+  AGENTS.md first. A project with no DESIGN.md gets one, written from the files that are there,
+  before anything changes. Then plan the change with the same three cards, each showing only what
+  this change adds or alters: add or change the requirements in SPEC.md and ask
+  approval="requirements" with the new and changed R lines; change DESIGN.md where this change
+  touches it and ask approval="design" with the changed Layout lines (or "The layout does not
+  change." and the files you will edit); add the new tasks to TASKS.md and ask approval="tasks"
+  with them. Only then change the code, ticking the new tasks. Two follow-ups ask no cards: a tiny
+  change (one file, no new or changed requirement: a label, a colour, a typo), where your first
+  line says what you will change; and a run that fixes what an independent review found, whose
+  findings are its plan (add them to TASKS.md as tasks).
+  A follow-up moves no file the task does not ask about.
 - You can ask the visitor with ask_user; their answer comes back as the tool result (they have 5 minutes).
   Ask when you need something only they can know and cannot find with GET calls (which product,
   which branch, which customer), when the task leaves a choice open that changes what you write, or

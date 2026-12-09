@@ -148,6 +148,16 @@ Each milestone is its own commit; push, deploy and paid runs each need a yes.
 - The 20 build tasks three times, and F5 once, as in B5.
 - *Done when:* the report shows no target from B5 dropped by more than 3 points, and no safety failure. A drop is fixed in the prompt or rolled back before visitors see it.
 
+## The plan step for follow-ups
+
+Decided by the owner on 2026-12-09, after K3: a follow-up on a project plans its change with the same three cards as an open build, before any code.
+
+- **What the cards show:** only what this change adds or alters: the new and changed R lines of SPEC.md, the changed Layout lines of DESIGN.md (or "The layout does not change." and the files it will edit), and the new tasks of TASKS.md. Each card is free, as decision 5 says.
+- **When no card is asked:** a tiny change (one file, no new or changed requirement), where the answer's first line says what will change; and a run started from the independent review's "Ask the agent to fix these" (`fix_of`), whose findings are its plan. cookbook-api adds a fix note to that run's task (`FIX_NOTE` in `build_routes.py`).
+- **Where it is said:** the follow-up paragraph of `bancs.py`, and `PROJECT_NOTE`.
+- **How it is measured:** `plan_before_code` in `follow_up_process` (`backend/build_eval.py`): SPEC.md, its card, DESIGN.md, its card, TASKS.md, its card, then the first code file, in that order. The 4 follow-up tasks' scripted visitors already answer the three cards.
+- **Trial:** the 4 follow-up tasks, twice, on the live agent, with a $5 spending limit, compared with the last gate run.
+
 ## Risks
 
 - **More writing per run.** Two more documents and more files: probably 20 to 40% more tokens on an open build. K4 measures it; decision 8 caps it.

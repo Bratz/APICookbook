@@ -255,11 +255,16 @@ PROJECT_NOTE = (
     "Start by reading the house rules (cat /steering/*.md, then the project's own steering/ if it has one), "
     "then AGENTS.md, SPEC.md, DESIGN.md and TASKS.md where they exist, and find the rest with glob and grep. "
     "Change the code that is there rather than writing it again, and move no file the task does not ask "
-    "about. A project with no DESIGN.md gets one first, written from the files that are there. Add the new "
-    "requirements to SPEC.md and their tasks to TASKS.md before the code. If the project has no AGENTS.md, "
+    "about. A project with no DESIGN.md gets one first, written from the files that are there. Plan the change "
+    "with the three approval cards before the code (requirements, design, tasks: only what this change adds or "
+    "alters), unless it is a tiny change to one file with no new requirement. If the project has no AGENTS.md, "
     "end by writing one: the stack, how to run the tests and the preview, the folder layout and the "
     "conventions the code follows. "
-    "When you finish, your changes go to the user for review, file by file.\n\nTask: ")
+    "When you finish, your changes go to the user for review, file by file.\n\n{fix}Task: ")
+# A run that fixes what the independent review found (fix_of): the findings are its plan, so it asks no cards.
+FIX_NOTE = ("This run fixes what an independent review found in the change that waits for review; that change is "
+            "already in /workspace. The findings below are the plan: ask no approval cards, add each finding to "
+            "TASKS.md as a task and tick it when its test passes.\n\n")
 
 
 async def _start(body: StartRequest, operator: bool, token: str,
@@ -271,7 +276,7 @@ async def _start(body: StartRequest, operator: bool, token: str,
     proxy.visitor = not operator or body.answers == "eval"
     task, files = body.task, []
     if project:
-        task = PROJECT_NOTE.format(name=project[1]) + body.task
+        task = PROJECT_NOTE.format(name=project[1], fix=FIX_NOTE if body.fix_of else "") + body.task
     elif body.previous:
         try:
             task, files = await _follow_up(body.previous, body.task, proxy.token)

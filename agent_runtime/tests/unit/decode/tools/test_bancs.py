@@ -166,7 +166,7 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     assert "one test for each requirement" in rules and "test_r1_" in rules
     assert "You MUST get the visitor's answer to each card" in text
     assert (
-        "add or change requirements in SPEC.md" in text
+        "add or change the requirements in SPEC.md" in text
     )  # a follow-up keeps the documents current
     assert (
         "A project with no DESIGN.md gets one" in text
@@ -265,3 +265,11 @@ def test_a_build_writes_a_pipeline_act_will_run(monkeypatch):
     monkeypatch.setattr(settings, "bancs_proxy_url", PROXY + "/")
     text = bancs.instructions()
     assert ".ci/pipeline.yml" in text and "runs-on: ubuntu-latest" in text and "no network" in text
+
+
+def test_a_follow_up_plans_with_the_three_cards_unless_tiny_or_a_review_fix(monkeypatch):
+    monkeypatch.setattr(settings, "bancs_proxy_url", PROXY + "/")
+    text = " ".join(bancs.instructions().split())
+    assert "plan the change with the same three cards" in text and "Only then change the code" in text
+    assert "a tiny change (one file, no new or changed requirement" in text
+    assert "fixes what an independent review found" in text

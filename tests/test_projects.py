@@ -178,6 +178,10 @@ def test_a_project_run_goes_to_the_runner_with_the_project_and_a_note(api, open_
     fix = api.post("/api/build/projects/loans/runs", headers={"X-Build-Pass": _pass("alice")},
                    json={"task": "fix the review's findings", "fix_of": "a" * 32})
     assert fix.status_code == 202 and open_build[-1][2]["fix_of"] == "a" * 32  # it starts on the waiting change
+    # a follow-up plans with the three cards; a fix run's findings are its plan, so it asks none
+    assert "three approval cards" in body["task"] and "ask no approval cards" not in body["task"]
+    assert "ask no approval cards" in open_build[-1][2]["task"]
+    assert open_build[-1][2]["task"].endswith("Task: fix the review's findings")
     bad = api.post("/api/build/projects/loans/runs", headers={"X-Build-Pass": _pass("alice")},
                    json={"task": "x", "fix_of": "../x"})
     assert bad.status_code == 422
