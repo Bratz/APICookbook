@@ -1,0 +1,61 @@
+# One-off: add "python -m compileall -q ." before the pytest step of every saved project's
+# .ci/pipeline.yml on the sandbox host (the build agent writes it this way since 481313a).
+# apply=false (the default) only lists what would change. Each change is its own commit, like an
+# editor save; a direct commit starts no pipeline. Secrets: SANDBOX_HOST/USER/SSH_KEY.
+name: Sandbox pipelines add compileall
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Change and commit (false: only list)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sandbox-host
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Add the compile step
+        uses: appleboy/ssh-action@v1
+        env:
+          APPLY: ${{ inputs.apply }}
+        with:
+          host: ${{ secrets.SANDBOX_HOST }}
+          username: ${{ secrets.SANDBOX_USER }}
+          key: ${{ secrets.SANDBOX_SSH_KEY }}
+          envs: APPLY
+          script: |
+            sudo -u ubuntu APPLY="$APPLY" python3 - <<'PY'
+            import os, pathlib, re, subprocess
+            apply = os.environ.get("APPLY") == "true"
+            step = re.compile(r"^([ \t]*)- run:[ \t]*python -m pytest\b", re.MULTILINE)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_AUTHOR_NAME="Build & run", GIT_AUTHOR_EMAIL="build@build.local",
+                       GIT_COMMITTER_NAME="Build & run", GIT_COMMITTER_EMAIL="build@build.local")
+            def git(d, *a):
+                return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", *a],
+                                      cwd=d, env=env, capture_output=True, text=True, check=True).stdout
+            for f in sorted(pathlib.Path("/var/lib/decode/workspaces").glob("*/*/.ci/pipeline.yml")):
+                d, name = f.parents[1], "/".join(f.parts[-4:-2])
+                text = f.read_text(encoding="utf-8")
+                found = step.search(text)
+                if "compileall" in text:
+                    print(f"{name}: has it already"); continue
+                if not found:
+                    print(f"{name}: SKIPPED, no '- run: python -m pytest' step to put it before"); continue
+                if git(d, "status", "--porcelain"):
+                    print(f"{name}: SKIPPED, the folder has uncommitted changes"); continue
+                new = text[:found.start()] + f"{found[1]}- run: python -m compileall -q .\n" + text[found.start():]
+                if not apply:
+                    print(f"{name}: would add the compile step"); continue
+                f.write_text(new, encoding="utf-8")
+                git(d, "add", ".ci/pipeline.yml")
+                git(d, "commit", "--quiet", "-m", "Pipeline: compile every file before the tests")
+                print(f"{name}: added, commit {git(d, 'rev-parse', '--short', 'HEAD').strip()}")
+            PY
