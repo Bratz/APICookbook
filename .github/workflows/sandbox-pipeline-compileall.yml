@@ -50,6 +50,8 @@ jobs:
                 print(f"{name}: {message}, commit {git(d, 'rev-parse', '--short', 'HEAD').strip()}")
             for d in sorted(p.parent for p in root.glob("*/*/.git")):
                 name, f = "/".join(d.parts[-2:]), d / ".ci" / "pipeline.yml"
+                if d.parent.name == "eval":  # the build eval resets these to its fixture files before each run
+                    print(f"{name}: SKIPPED, an eval fixture"); continue
                 if git(d, "status", "--porcelain"):
                     print(f"{name}: SKIPPED, the folder has uncommitted changes"); continue
                 if not f.exists():
