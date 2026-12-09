@@ -95,6 +95,8 @@ class _FakeRunner:
         self.calls.append((method, path, json))
         if path.endswith("/zip"):
             return httpx.Response(200, json={"zip_b64": b64.b64encode(b"PK-zip").decode()})
+        if "/release?" in path:
+            return httpx.Response(200, json={"name": "loans-abc.zip", "zip_b64": b64.b64encode(b"PK-rel").decode()})
         return httpx.Response(200, json={"ok": True})
 
 
@@ -279,3 +281,16 @@ def test_python_checks_have_an_hourly_limit_per_user(api, runner, monkeypatch, t
              for _ in range(3)]
     assert codes == [200, 200, 429] and len(runner.calls) == 2
     assert runner.calls[0][1] == "/projects/Subrat.B/loans/check"
+
+
+def test_a_release_comes_back_as_a_file_and_pipelines_are_capped(api, runner, monkeypatch):
+    from backend import project_routes
+    headers = {"X-Build-Pass": _pass()}
+    got = api.get("/api/build/projects/loans/release?commit=" + "a" * 40, headers=headers)
+    assert got.status_code == 200 and got.content == b"PK-rel"
+    assert 'filename="loans-abc.zip"' in got.headers["content-disposition"]
+    monkeypatch.setattr(project_routes, "PIPELINES_PER_HOUR", 1)
+    assert api.post("/api/build/projects/loans/pipeline", headers=headers, json={}).status_code == 200
+    capped = api.post("/api/build/projects/loans/pipeline", headers=headers, json={})
+    assert capped.status_code == 429 and capped.json()["error"] == "pipeline_limit"
+    assert [c[:2] for c in runner.calls][-1] == ("POST", "/projects/alice/loans/pipeline")

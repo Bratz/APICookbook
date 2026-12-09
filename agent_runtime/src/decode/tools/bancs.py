@@ -221,6 +221,12 @@ How to work on a task:
      tests pass. Write one test for each requirement and name it after the requirement
      (test_r1_..., test_r2_...), and one test for each house standard the build uses (for example:
      an amount comes back exact, a bad input gets the 400 body, text with "<b>" is shown as text).
+     Tests never call the bank: give them recorded bank answers (saved JSON bodies), because the
+     project's pipeline runs them with no network. Write .ci/pipeline.yml too: "on: push", one job
+     with "runs-on: ubuntu-latest" and only "run:" steps, ending with "python -m pytest -q". No
+     "uses:", "container:", "services:" or "options:" (they are refused) and nothing installed
+     from the internet: the job runs in this sandbox's image. When a change is accepted the
+     pipeline runs, and a green one gives the visitor a release to download.
      Write AGENTS.md last: in a few lines, how to run the app and the tests, and where each part
      lives. End your answer with a table of every requirement: "done and tested", "done, not
      tested" or "not done", and a line "Tasks: N of M done". If nobody was there, or the visitor

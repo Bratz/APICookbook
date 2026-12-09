@@ -26,6 +26,7 @@ import threading
 import time
 import zipfile
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -409,7 +410,10 @@ def history(root: Path, user: str, project: str, limit: int = 50, offset: int = 
     commits = []
     for line in out.splitlines():
         sha, author, when, subject = ([*line.split("\x00"), "", "", "", ""])[:4]
-        commits.append({"commit": sha, "author": author, "when": when, "message": subject})
+        found = load_pipeline(directory, sha) if sha else None
+        pipeline = found and {"status": found.get("status"), "release": bool(found.get("release")),
+                             "started": found.get("started"), "finished": found.get("finished")}
+        commits.append({"commit": sha, "author": author, "when": when, "message": subject, "pipeline": pipeline})
     return {"commits": commits, "limit": limit, "offset": offset}
 
 
@@ -672,6 +676,133 @@ def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
         return None
 
 
+# ---------------------------------------------------------------- pipelines and releases (docs/ci-pipeline-plan.md)
+# The runner runs act on a commit; this part keeps the rules for the pipeline file, the results and the releases.
+# Both live in .git, never as project files.
+PIPELINE_FILE = ".ci/pipeline.yml"
+KEEP_RELEASES = 3
+_NOT_IN_PIPELINE = re.compile(r"^[ \t-]*(uses|container|services|options)\s*:", re.MULTILINE)
+_RUN_STEP = re.compile(r"^[ \t-]*run\s*:", re.MULTILINE)
+
+
+def pipeline_problem(text: str) -> str | None:
+    """Why act must not run this pipeline file, or ``None``. Only ``run:`` steps in the sandbox image:
+    ``uses:`` would download code, ``container:``/``services:``/``options:`` would pick other images or flags."""
+    found = _NOT_IN_PIPELINE.search(text)
+    if found:
+        return f'"{found[1]}:" is not allowed in {PIPELINE_FILE}: a pipeline only runs commands (run:) in the sandbox image.'
+    if not _RUN_STEP.search(text):
+        return f"{PIPELINE_FILE} has no run: steps."
+    return None
+
+
+def _act_time(entry: dict[str, Any]) -> float | None:
+    """An ``act --json`` line's time in seconds (it writes nanoseconds, Python reads up to micro)."""
+    try:
+        return datetime.fromisoformat(re.sub(r"(\.\d{6})\d+", r"\1", str(entry["time"])).replace("Z", "+00:00")).timestamp()
+    except (KeyError, ValueError):
+        return None
+
+
+def parse_act(output: str, exit_code: int) -> dict[str, Any]:
+    """``act --json`` output -> each step's outcome, time and log, and the lines outside any step."""
+    steps: list[dict[str, Any]] = []
+    log: list[str] = []
+    current: dict[str, dict[str, Any]] = {}  # job -> the step it is running
+    for line in output.splitlines():
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            entry = None
+        if not isinstance(entry, dict):
+            log.append(line)
+            continue
+        job, message = str(entry.get("job", ""))[:100], str(entry.get("msg", "")).rstrip()
+        name = str(entry.get("step", ""))[:200]
+        if name and entry.get("stage") == "Main" and current.get(job, {}).get("step") != name:
+            current[job] = {"job": job, "step": name, "lines": [], "from": _act_time(entry)}
+        step = current.get(job)
+        if message:
+            if step:
+                step["lines"].append(message)
+            else:
+                log.append(f"[{job}] {message}" if job else message)
+        if "stepResult" in entry and entry.get("stage") == "Main" and step:
+            began, ended = step.pop("from"), _act_time(entry)
+            step.update(ok=entry["stepResult"] == "success", result=str(entry["stepResult"])[:20],
+                        seconds=round(ended - began, 1) if began and ended else None,
+                        log="\n".join(step.pop("lines"))[-4000:])
+            steps.append(step)
+            del current[job]
+    status = "passed" if exit_code == 0 else "failed" if steps else "error"
+    return {"status": status, "steps": steps[:100], "output": "\n".join(log)[-6000:]}
+
+
+def _pipeline_file(directory: Path, commit: str) -> Path:
+    return directory / ".git" / "decode-pipelines" / f"{commit}.json"
+
+
+def save_pipeline(directory: Path, commit: str, result: dict[str, Any]) -> None:
+    target = _pipeline_file(directory, _commit_id(commit))
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(result), encoding="utf-8")
+
+
+def load_pipeline(directory: Path, commit: str) -> dict[str, Any] | None:
+    try:
+        found = json.loads(_pipeline_file(directory, commit).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if found.get("status") == "running" and time.time() - found.get("started", 0) > 900:  # the runner restarted
+        found = {**found, "status": "error", "steps": [], "output": "The pipeline stopped when the sandbox host restarted."}
+    return found
+
+
+def pipeline_at(directory: Path, commit: str) -> str:
+    """The commit's full id, once its pipeline file is there and allowed (else ProjectError)."""
+    sha = git(directory, "rev-parse", "--verify", "--quiet", f"{_commit_id(commit)}^{{commit}}", check=False).strip()
+    if not sha:
+        raise ProjectError(404, "no_commit", "There is no such commit in this project.")
+    text = git(directory, "show", f"{sha}:{PIPELINE_FILE}", check=False)
+    if not text:
+        raise ProjectError(404, "no_pipeline", f"This commit has no {PIPELINE_FILE}.")
+    problem = pipeline_problem(text)
+    if git(directory, "ls-tree", "--name-only", sha, ".actrc", check=False).strip():
+        problem = "Remove .actrc: act would read its own settings from it."  # e.g. --privileged
+    if problem:
+        raise ProjectError(422, "bad_pipeline", problem)
+    return sha
+
+
+def _releases(directory: Path) -> Path:
+    return directory / ".git" / "decode-releases"
+
+
+def make_release(directory: Path, commit: str, result: dict[str, Any]) -> str:
+    """Pack a green commit as a zip with RELEASE.md; keep the newest few. Returns the release's name."""
+    folder = _releases(directory)
+    folder.mkdir(exist_ok=True)
+    name = f"release-{commit[:12]}.zip"
+    git(directory, "archive", "--format=zip", "-o", str(folder / name), commit)
+    when = git(directory, "show", "-s", "--format=%cI", commit).strip()
+    passed = sum(s["ok"] for s in result.get("steps", []))
+    with zipfile.ZipFile(folder / name, "a") as archive:
+        archive.writestr("RELEASE.md", f"# Release {commit[:12]}\n\n- Commit: {commit}\n- Committed: {when}\n"
+                                       f"- Pipeline: passed, {passed} step(s)\n")
+    for old in sorted(folder.glob("release-*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)[KEEP_RELEASES:]:
+        old.unlink(missing_ok=True)
+    return name
+
+
+def release(root: Path, user: str, project: str, raw_commit: Any) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    found = load_pipeline(directory, _commit_id(raw_commit)) or {}
+    path = _releases(directory) / str(found.get("release") or "-")
+    if not path.is_file():
+        raise ProjectError(404, "no_release", "There is no release for this commit (only the last few are kept).")
+    return {"name": f"{project}-{raw_commit[:12]}.zip", "zip_b64": base64.b64encode(path.read_bytes()).decode()}
+
+
 def review_diff(root: Path, user: str, project: str, raw_run: Any, raw_path: Any) -> dict[str, Any]:
     directory = project_dir(root, user, project)
     run_id, path = _run_id(raw_run), clean_path(raw_path)
@@ -809,13 +940,15 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
            run_files: Callable[[str], tuple[Path, str | None] | None],
            locked: Callable[[str, str], set[str]] = lambda u, p: set(),
            check: Callable[[Path, str, bytes], dict[str, Any]] | None = None,
-           running: Callable[[str, str], bool] = lambda u, p: False) -> tuple[int, Any]:
+           running: Callable[[str, str], bool] = lambda u, p: False,
+           pipeline: Callable[[Path, str], dict[str, Any]] | None = None) -> tuple[int, Any]:
     """One ``/projects/<user>[/<project>[/<action>]]`` call; ``(status, JSON body)``.
 
     ``run_files(run_id)`` gives a finished run's workspace folder and its proxy base (or ``None``).
     ``locked(user, project)`` names the files a run on that project is changing.
     ``running(user, project)``: a run works on it now, so it may not be renamed or deleted.
     ``check(project folder, path, content)`` runs the Python check (the runner owns docker).
+    ``pipeline(project folder, commit)`` starts that commit's pipeline (the runner owns act).
     """
     body = body or {}
     try:
@@ -865,7 +998,10 @@ def handle(method: str, parts: list[str], query: dict[str, str], body: dict[str,
             ("GET", "zip"): lambda: (200, {"zip_b64": base64.b64encode(zip_project(root, user, project)).decode()}),
             ("GET", "review"): lambda: (200, review(root, user, project, query.get("run"))),
             ("GET", "review-diff"): lambda: (200, review_diff(root, user, project, query.get("run"), query.get("path"))),
-            ("POST", "review"): lambda: (200, decide(root, user, project, body)),
+            ("POST", "review"): lambda: (200, _decide(root, user, project, body, pipeline)),
+            ("POST", "pipeline"): lambda: (202, _pipeline(root, user, project, body.get("commit"), pipeline)),
+            ("GET", "pipeline"): lambda: (200, _pipeline_result(root, user, project, query.get("commit"))),
+            ("GET", "release"): lambda: (200, release(root, user, project, query.get("commit"))),
             ("POST", "check"): lambda: (200, _check(root, user, project, body, check)),
             ("GET", "files"): lambda: (200, preview_files(root, user, project, query.get("run"))),
         }
@@ -908,6 +1044,34 @@ def preview_files(root: Path, user: str, project: str, raw_run: Any = None) -> d
         files.append({"path": path, "content": data.decode()})
         total += len(data)
     return {"files": files, "skipped": skipped}
+
+
+def _pipeline(root: Path, user: str, project: str, raw_commit: Any,
+              start: Callable[[Path, str], dict[str, Any]] | None) -> dict[str, Any]:
+    directory = project_dir(root, user, project)
+    commit = pipeline_at(directory, raw_commit or git(directory, "rev-parse", "HEAD").strip())
+    if start is None:
+        raise ProjectError(503, "no_pipelines", "Pipelines do not run on this server.")
+    return start(directory, commit)
+
+
+def _pipeline_result(root: Path, user: str, project: str, raw_commit: Any) -> dict[str, Any]:
+    found = load_pipeline(project_dir(root, user, project), _commit_id(raw_commit))
+    if found is None:
+        raise ProjectError(404, "no_pipeline_run", "No pipeline has run on this commit.")
+    return found
+
+
+def _decide(root: Path, user: str, project: str, body: dict[str, Any],
+            start: Callable[[Path, str], dict[str, Any]] | None) -> dict[str, Any]:
+    """Accept a review; a new commit with a pipeline file starts its pipeline."""
+    done = decide(root, user, project, body)
+    if done.get("commit") and start is not None:
+        try:
+            done["pipeline"] = _pipeline(root, user, project, done["commit"], start)
+        except ProjectError as exc:  # no pipeline file, a refused one, or the host is busy: the accept stands
+            done["pipeline"] = {"status": "not_started", "message": exc.message}
+    return done
 
 
 def _check(root: Path, user: str, project: str, body: dict[str, Any],

@@ -87,6 +87,20 @@ sudo -u "$RUN_USER" -H bash -lc '
   cd '"$REPO_DIR"'/agent_runtime && uv sync --frozen --no-dev -q
 '
 
+step "act (project pipelines, docs/ci-pipeline-plan.md)"
+ACT_VERSION=v0.2.99   # pinned: a new version is a reviewed change to this line and the sums below
+case "$(dpkg --print-architecture)" in
+  amd64) ACT_ASSET=act_Linux_x86_64.tar.gz ACT_SHA=244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd ;;
+  arm64) ACT_ASSET=act_Linux_arm64.tar.gz ACT_SHA=e7544abd0d74a06fd63a158a45c0f935c54a3f8759bf4c615034b1eb66d3a950 ;;
+esac
+if [ "$(/usr/local/bin/act --version 2>/dev/null)" != "act version ${ACT_VERSION#v}" ]; then
+  curl -fsSL -o /tmp/act.tgz "https://github.com/nektos/act/releases/download/$ACT_VERSION/$ACT_ASSET"
+  echo "$ACT_SHA  /tmp/act.tgz" | sha256sum -c -
+  tar -xzf /tmp/act.tgz -C /usr/local/bin act && rm /tmp/act.tgz
+fi
+# act asks which image to use on its first run unless it has a config; the runner passes -P itself.
+sudo -u "$RUN_USER" -H bash -c 'install -d ~/.config/act && touch ~/.config/act/actrc && touch ~/.actrc'
+
 step "session image"
 docker build -q -t decode-session:latest "$REPO_DIR/agent_runtime/sandbox"
 

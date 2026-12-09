@@ -85,6 +85,33 @@ else
   echo "FAIL  worker cannot stop a process it started"; failures=$((failures + 1))
 fi
 rm -rf "$ws"
+
+# A project pipeline (docs/ci-pipeline-plan.md): act with the runner's own arguments; the job must be in
+# gVisor, with no capabilities, no network and no Docker socket. Only the two settings act needs are read.
+pipe=$(sudo -u ubuntu mktemp -d /var/lib/decode/runs/verify-pipeline-XXXX)
+sudo -u ubuntu bash -c "cd '$pipe' && git init -q && mkdir .ci && cat > .ci/pipeline.yml" <<'YML'
+on: push
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          dmesg 2>/dev/null | grep -qi gvisor
+          grep -q '^CapEff:\s*0*$' /proc/self/status
+          test ! -e /var/run/docker.sock
+          ! timeout 3 bash -c '</dev/tcp/10.0.0.49/7601'
+YML
+sudo -u ubuntu git -C "$pipe" add -A && sudo -u ubuntu git -C "$pipe" -c user.name=verify -c user.email=v@local commit -qm verify
+if sudo -u ubuntu env $(grep -E '^SANDBOX_(DOCKER_RUNTIME|IMAGE)=' /etc/decode/runner.env | xargs) \
+     bash -c "cd '$pipe' && /opt/apicookbook/agent_runtime/.venv/bin/python -c 'import subprocess, sys
+from decode.runner import _act_args
+sys.exit(subprocess.run(_act_args(\"decode-pipeline=verify\"), stdin=subprocess.DEVNULL, timeout=240).returncode)'" >/tmp/verify-pipeline.log 2>&1; then
+  echo "PASS  a pipeline job runs in gVisor with no capabilities, network or Docker socket"
+else
+  echo "FAIL  pipeline isolation (last lines below)"; tail -n 15 /tmp/verify-pipeline.log; failures=$((failures + 1))
+fi
+docker rm -f $(docker ps -aq --filter label=decode-pipeline=verify) >/dev/null 2>&1
+rm -rf "$pipe"
 echo "== runner health: $(curl -s --max-time 5 "http://$HOST_IP:7700/health" || echo unreachable)"
 
 [ "$failures" -eq 0 ] && echo "ALL CHECKS PASSED" || { echo "$failures CHECK(S) FAILED"; exit 1; }

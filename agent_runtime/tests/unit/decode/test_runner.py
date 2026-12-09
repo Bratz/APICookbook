@@ -503,3 +503,18 @@ def test_a_run_on_a_project_works_on_a_clone_and_ends_in_review(tmp_path, monkey
     with pytest.raises(projects.ProjectError) as waiting:
         runner.start("next", None, "", None, ("alice", "loans"), "")
     assert waiting.value.code == "review_pending"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the docker backend is POSIX-only")
+def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypatch):
+    import shlex
+
+    monkeypatch.setattr(runner_mod.settings, "sandbox_docker_runtime", "runsc")
+    args = runner_mod._act_args("decode-pipeline=x")
+    flag = lambda name: args[args.index(name) + 1]  # noqa: E731
+    assert flag("-W") == ".ci/pipeline.yml" and flag("--network") == "none"
+    assert flag("--container-daemon-socket") == "-" and flag("--container-options-policy") == "restrict"
+    assert "--action-offline-mode" in args and "--pull=false" in args
+    options = shlex.split(flag("--container-options"))
+    assert {"--cap-drop", "ALL", "no-new-privileges", "runsc", "decode-pipeline=x"} <= set(options)
+    assert "--privileged" not in options

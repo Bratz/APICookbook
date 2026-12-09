@@ -39,6 +39,7 @@ import json  # noqa: E402
 import logging  # noqa: E402
 import os  # noqa: E402
 import re  # noqa: E402
+import shlex  # noqa: E402
 import shutil  # noqa: E402
 import signal  # noqa: E402
 import stat  # noqa: E402
@@ -92,6 +93,9 @@ _CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every u
 _QUESTION_OPEN = "question.open"  # in the run's directory, outside its Workspace
 _CLOCK_TICK_S = 1.0
 _MAX_QUESTION_WAIT_S = 9 * 330  # 6 questions and 3 approval cards, each held up to 5.5 minutes
+_PIPELINES = threading.BoundedSemaphore(2)  # pipelines at once, across every user
+_PIPELINE_TIMEOUT_S = 300
+_PIPELINE_LABELS = ("ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04")  # runs-on values mapped to the sandbox image
 _MAX_PROJECT_BODY = 32_000_000  # one project request: a 20 MB file as base64, and room
 _PREVIEW_METHODS = {"GET", "POST", "PUT", "PATCH", "DELETE"}
 _PREVIEW_URL_PATH = re.compile(r"/[\x21-\x7e]{0,2000}")  # starts with "/", printable, no spaces
@@ -161,6 +165,7 @@ class Runner:
         self._runs: dict[str, Run] = {}
         self._previews: dict[str, Preview] = {}
         self._lock = threading.Lock()
+        self._pipelines: set[Path] = set()  # projects with a pipeline running
 
     # ------------------------------------------------------------------ previews
     def start_preview(
@@ -487,6 +492,58 @@ class Runner:
                 _docker("rm", "-f", container)
             shutil.rmtree(scratch, ignore_errors=True)
 
+    # ------------------------------------------------------------------ pipelines (docs/ci-pipeline-plan.md)
+    def start_pipeline(self, directory: Path, commit: str) -> dict[str, object]:
+        """Run a commit's pipeline with act in the background; one per project, two on the host."""
+        if shutil.which("act") is None:
+            raise projects.ProjectError(503, "no_act", "Pipelines are not set up on the sandbox host yet.")
+        with self._lock:
+            if directory in self._pipelines:
+                raise projects.ProjectError(409, "pipeline_busy", "A pipeline is already running on this project.")
+            if not _PIPELINES.acquire(blocking=False):
+                raise projects.ProjectError(429, "host_busy", "Two pipelines are running; try again in a few minutes.")
+            self._pipelines.add(directory)
+        try:
+            projects.save_pipeline(directory, commit, {"status": "running", "started": time.time()})
+            threading.Thread(target=self._pipeline, args=(directory, commit), daemon=True).start()
+        except BaseException:
+            with self._lock:
+                self._pipelines.discard(directory)
+            _PIPELINES.release()
+            raise
+        return {"commit": commit, "status": "running"}
+
+    def _pipeline(self, directory: Path, commit: str) -> None:
+        started, label = time.time(), f"decode-pipeline={uuid.uuid4().hex}"
+        scratch = self.runs_dir / f"decode-pipeline-{uuid.uuid4().hex}"
+        result: dict[str, object]
+        try:
+            projects.git(self.runs_dir, "clone", "--quiet", "--no-hardlinks", "--no-checkout", str(directory), str(scratch))
+            projects.git(scratch, "checkout", "--quiet", "--detach", commit)
+            if (scratch / ".actrc").exists():  # pipeline_at refuses one; never let act read flags from the project
+                raise RuntimeError(".actrc in the project")
+            try:
+                done = subprocess.run(_act_args(label), cwd=scratch, stdin=subprocess.DEVNULL, capture_output=True,
+                                      timeout=_PIPELINE_TIMEOUT_S, check=False)
+                result = projects.parse_act((done.stdout + done.stderr).decode("utf-8", "replace"), done.returncode)
+            except subprocess.TimeoutExpired:
+                result = {"status": "error", "steps": [],
+                          "output": f"The pipeline took over {_PIPELINE_TIMEOUT_S // 60} minutes and was stopped."}
+            if result["status"] == "passed":
+                result["release"] = projects.make_release(directory, commit, result)
+        except Exception as exc:  # a broken pipeline run must not stay "running" for ever
+            logger.exception("[runner] pipeline on %s failed to run", directory.name)
+            result = {"status": "error", "steps": [], "output": f"The pipeline could not run ({type(exc).__name__})."}
+        finally:
+            leftover = _docker("ps", "-aq", "--filter", f"label={label}").stdout.decode().split()
+            if leftover:
+                _docker("rm", "-f", *leftover)
+            shutil.rmtree(scratch, ignore_errors=True)
+            with self._lock:
+                self._pipelines.discard(directory)
+            _PIPELINES.release()
+        projects.save_pipeline(directory, commit, {**result, "started": started, "finished": time.time()})
+
     def finished_files(self, run_id: str) -> tuple[Path, str] | None:
         """A finished run's Workspace folder and proxy base, for "Save as project"; None while it runs."""
         with self._lock:
@@ -637,6 +694,23 @@ def _preview_run_args(workspace: Path) -> list[str]:
     return DockerBackend()._run_args(workspace)
 
 
+def _act_args(label: str) -> list[str]:
+    """``act`` for one pipeline: only the project's pipeline file, every job in the sandbox image with a
+    run's isolation (gVisor, no capabilities, no network), no Docker socket, and no container settings
+    from the file itself (``--container-options-policy restrict``). act copies the files in, so the
+    root stays writable; /tmp, memory, CPU and process limits are a run's."""
+    from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
+
+    options = [a for a in _HARDENED_ARGS if a != "--read-only"] + ["--label", label]
+    if settings.sandbox_docker_runtime:
+        options += ["--runtime", settings.sandbox_docker_runtime]
+    platforms = [x for p in _PIPELINE_LABELS for x in ("-P", f"{p}={settings.sandbox_image}")]
+    return ["act", "push", "-W", projects.PIPELINE_FILE, "-C", ".", *platforms, "--json", "--rm",
+            "--pull=false", "--action-offline-mode", "--no-cache-server", "--network", "none",
+            "--container-daemon-socket", "-", "--container-options-policy", "restrict",
+            "--concurrent-jobs", "1", "--container-options", shlex.join(options)]
+
+
 def _kill_group(process: subprocess.Popen[bytes]) -> None:
     """SIGTERM the run's process group, then SIGKILL it after a grace period."""
     for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -734,7 +808,7 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                     return True
             status, answer = projects.handle(method, parts, query, body, settings.runner_workspaces_dir,
                                              runner.finished_files, runner.locked, runner.check_python,
-                                             runner.running_on)
+                                             runner.running_on, runner.start_pipeline)
             self._send(status, answer)
             return True
 

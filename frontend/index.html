@@ -824,6 +824,8 @@
         .proj-review { flex: none; max-height: 40%; overflow: auto; padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); background: color-mix(in oklab, var(--color-warning) 8%, var(--color-paper)); }
         .proj-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
         .proj-review-files { list-style: none; margin: var(--space-2xs) 0 0; padding: 0; font-size: var(--text-sm); }
+        .proj-pipe-passed { color: var(--color-success); }
+        .proj-pipe-failed, .proj-pipe-error { color: var(--color-error); }
         .proj-review-tests { margin: var(--space-2xs) 0 0; font-size: var(--text-sm); }
         .proj-review-tests ul { margin: var(--space-3xs, 2px) 0 0; padding-left: 1.2em; }
         .proj-review-tests .bad { color: var(--color-error); }
@@ -837,6 +839,44 @@
         .proj-history { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
         .proj-history li { padding: var(--space-2xs) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
         .proj-patch { max-height: 18rem; overflow: auto; font-size: var(--text-xs); white-space: pre; }
+        /* Pipelines page: a list of runs, then one run's jobs, steps and logs. */
+        .proj-runs { flex: 1; min-height: 0; overflow: auto; padding: var(--space-md) var(--space-lg); }
+        .pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+        .pr-head h2 { margin: 0; font-size: var(--text-lg); }
+        .pr-head .pr-grow { flex: 1; }
+        .pr-head .form-input { width: auto; height: var(--control-h-sm); }
+        .pr-list { list-style: none; margin: 0; padding: 0; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); }
+        .pr-list li + li { border-top: var(--rule-hair) solid var(--color-rule); }
+        .pr-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); align-items: center; width: 100%; border: 0; background: none; padding: var(--space-xs) var(--space-sm); text-align: left; color: var(--color-ink); cursor: pointer; font: inherit; }
+        .pr-row:hover { background: var(--color-paper-2); }
+        .pr-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+        .pr-row strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pr-meta { display: grid; justify-items: end; gap: 2px; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
+        .pr-icon { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; flex: none; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--color-paper); background: var(--color-muted); }
+        .pr-icon.passed, .pr-icon.success { background: var(--color-success); }
+        .pr-icon.failed, .pr-icon.failure, .pr-icon.error { background: var(--color-error); }
+        .pr-icon.running { background: none; border: 2px solid var(--color-warning); border-top-color: transparent; animation: pr-spin 1s linear infinite; }
+        @keyframes pr-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .pr-icon.running { animation: none; } }
+        .pr-back { border: 0; background: none; padding: 0; color: var(--color-accent); cursor: pointer; font: inherit; font-size: var(--text-sm); margin-bottom: var(--space-xs); }
+        .pr-summary { display: flex; flex-wrap: wrap; gap: var(--space-lg); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); background: var(--color-paper-2); font-size: var(--text-sm); }
+        .pr-summary dt { color: var(--color-muted); font-size: var(--text-xs); }
+        .pr-summary dd { margin: 0; display: flex; align-items: center; gap: 6px; }
+        .pr-detail { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+        .pr-jobs { list-style: none; margin: 0; padding: 0; position: sticky; top: 0; }
+        .pr-jobs button { display: flex; align-items: center; gap: var(--space-xs); width: 100%; border: 0; background: none; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-chip); text-align: left; color: var(--color-ink-2); cursor: pointer; font: inherit; font-size: var(--text-sm); }
+        .pr-jobs button[aria-current="true"] { background: var(--color-accent-wash); color: var(--color-ink); }
+        .pr-job { border-radius: var(--radius-input); overflow: hidden; background: var(--color-graphite); color: var(--color-graphite-ink); }
+        .pr-job-head { padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--color-graphite-2); }
+        .pr-job-head strong { display: block; }
+        .pr-job details { border-bottom: 1px solid var(--color-graphite-2); }
+        .pr-job summary { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) var(--space-md); cursor: pointer; font-size: var(--text-sm); }
+        .pr-job summary:hover { background: var(--color-graphite-2); }
+        .pr-job summary .pr-time { margin-left: auto; font-size: var(--text-xs); opacity: .7; }
+        .pr-log { margin: 0; padding: var(--space-2xs) 0 var(--space-xs); max-height: 28rem; overflow: auto; font-family: var(--font-outlier); font-size: var(--text-xs); line-height: 1.6; counter-reset: line; }
+        .pr-log span { display: block; padding: 0 var(--space-md) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .pr-log span::before { counter-increment: line; content: counter(line); display: inline-block; width: 3.5em; padding-right: 1em; text-align: right; opacity: .45; user-select: none; }
+        @media (max-width: 760px) { .pr-detail { grid-template-columns: 1fr; } .pr-jobs { position: static; } .proj-runs { padding: var(--space-sm); } }
         .proj-menu { position: fixed; z-index: var(--z-toast); list-style: none; margin: 0; padding: var(--space-2xs); min-width: 11rem; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-input); box-shadow: var(--shadow-toast); }
         .proj-menu button { display: block; width: 100%; border: 0; background: none; text-align: left; padding: var(--space-2xs) var(--space-xs); font-size: var(--text-sm); color: var(--color-ink); cursor: pointer; border-radius: var(--radius-chip); }
         .proj-menu button:hover, .proj-menu button:focus-visible { background: var(--color-accent-wash); outline: none; }
@@ -1282,11 +1322,12 @@
                     <a href="#/build/apis" data-build-path="apis">Build with APIs</a>
                     <a href="#/build/data" data-build-path="data">Build with data</a>
                     <a href="#/build/projects" data-build-path="projects">Projects</a>
+                    <a href="#/build/pipelines" data-build-path="pipelines">Pipelines</a>
                 </nav>
-                <!-- One sign-in for all three paths: whichever is opened first asks, the others then open without asking -->
+                <!-- One sign-in for all four paths: whichever is opened first asks, the others then open without asking -->
                 <div class="card build-signin" id="buildSignIn" hidden>
                     <h1 class="tab-title">Sign in to Build &amp; run</h1>
-                    <p id="buildSignInState" class="text-muted" role="status">Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data and Projects.</p>
+                    <p id="buildSignInState" class="text-muted" role="status">Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data, Projects and Pipelines.</p>
                     <form id="dataSignIn" class="data-signin">
                         <label class="form-label" for="dataName">Name</label>
                         <input class="form-input" id="dataName" autocomplete="username" required>
@@ -1332,6 +1373,10 @@
 
                 <!-- Projects (docs/workspaces-plan.md): a Build with data user's lasting folders, shown like Zed:
                      a file tree, Monaco tabs and the agent. The Build with data sign-in is the gate. -->
+                <div class="chat-container hidden" id="buildPipelinesPane">
+                    <p class="proj-note fail text-small" id="pipeNote" role="alert" hidden></p>
+                    <section class="proj-runs" id="projRuns" aria-label="Pipelines"></section>
+                </div>
                 <div class="chat-container hidden" id="buildProjectsPane">
                     <div class="proj-gate" id="projGate">
                         <h1 class="tab-title">Projects</h1>
@@ -2559,7 +2604,7 @@
        function route() {
            const [page = '', sub, op] = location.hash.replace(/^#\/?/, '').split('/');
            const name = PAGE_OF[page] || 'home';
-           if (name === 'chat') { showPage('chat'); return showBuildPath(['data', 'projects'].includes(sub) ? sub : 'apis', op); }
+           if (name === 'chat') { showPage('chat'); return showBuildPath(['data', 'projects', 'pipelines'].includes(sub) ? sub : 'apis', op); }
            if (name === 'reference' && op) return showEndpointCard(decodeURIComponent(op), { fromRouter: true });
            if (name === 'reference' && sub && state.areas) {
                const area = Object.keys(state.areas).find(a => slugify(a) === sub);
@@ -2601,7 +2646,7 @@
            }
            document.getElementById('buildSignInState').textContent = state_ === 'off'
                ? 'Sign-in is not available on this address right now, so Build & run cannot start.'
-               : 'Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data and Projects.';
+               : 'Sign in with the name and password you were given. One sign-in opens Build with APIs, Build with data, Projects and Pipelines.';
            document.getElementById('dataSignIn').hidden = state_ === 'off';
            return state_ === 'in';
        }
@@ -2613,8 +2658,8 @@
                if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
                else link.removeAttribute('aria-current');
            });
-           document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
-           const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane' };
+           document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : path === 'pipelines' ? 'Pipelines' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
+           const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane', pipelines: 'buildPipelinesPane' };
            Object.values(panes).forEach(id => document.getElementById(id).classList.add('hidden'));
            const signedIn = await buildSignedIn();
            if (path !== buildPath) return;  // another path was opened while this one asked
@@ -2623,6 +2668,8 @@
            document.getElementById(panes[path]).classList.remove('hidden');
            if (path === 'data') dataStart();
            if (path === 'projects') projStart(project ? decodeURIComponent(project) : '');
+           clearTimeout(P.runsTimer);
+           if (path === 'pipelines') projRuns(project ? decodeURIComponent(project) : '');
        }
 
        function showPage(tabName) {
@@ -4278,7 +4325,7 @@
            if (!r.ok) throw new Error(d.message || (typeof d.detail === 'string' && d.detail) || `The request failed (${r.status}).`);
            return d;
        }
-       const projPath = (action, query) => `/${encodeURIComponent(P.name)}/${action}` + (query ? '?' + new URLSearchParams(query) : '');
+       const projPath = (action, query, name = P.name) => `/${encodeURIComponent(name)}/${action}` + (query ? '?' + new URLSearchParams(query) : '');
        function projSay(message, bad = true) {
            const note = document.getElementById('projEditorNote');
            note.textContent = message; note.hidden = !message; note.classList.toggle('fail', bad);
@@ -4753,7 +4800,8 @@
            const resolved = Object.fromEntries(Object.entries(P.resolved).filter(([p]) => accept.includes(p)));
            try {
                const done = await projJson(projPath('review'), { method: 'POST', body: JSON.stringify({ run, accept, resolved }) });
-               projSay(accept.length ? `Kept ${done.accepted.length} file${done.accepted.length === 1 ? '' : 's'}; rejected ${done.rejected.length}.` : 'Rejected every change.', false);
+               const pipe = done.pipeline?.status === 'running' ? ' The pipeline is running: see History.' : '';
+               projSay(accept.length ? `Kept ${done.accepted.length} file${done.accepted.length === 1 ? '' : 's'}; rejected ${done.rejected.length}.${pipe}` : 'Rejected every change.', false);
            } catch (e) { projSay(e.message); return; }
            P.resolved = {};
            for (const path of accept) {  // reload what changed, unless the user has unsaved edits in it
@@ -4799,6 +4847,8 @@
            close.onclick = () => { bottom.hidden = true; };
            head.append(title, close);
            const list = document.createElement('ul'); list.className = 'proj-history';
+           bottom.dataset.view = 'history';
+           let running = false;
            for (const c of log.commits) {
                const li = document.createElement('li');
                const when = document.createElement('span'); when.className = 'text-small text-muted';
@@ -4817,10 +4867,191 @@
                    try { await projJson(projPath('restore'), { method: 'POST', body: JSON.stringify({ revert: c.commit }) }); projSay('Undone.', false); projHistory(); projRefresh(); }
                    catch (e) { projSay(e.message); }
                };
-               li.append(when, msg, show, undo, out);
+               const pipe = projPipelineControls(c, out);
+               running ||= c.pipeline?.status === 'running';
+               li.append(when, msg, ...pipe, show, undo, out);
                list.append(li);
            }
            bottom.replaceChildren(head, list);
+           if (running) setTimeout(() => { if (!bottom.hidden && bottom.dataset.view === 'history') projHistory(); }, 5000);
+       }
+       // A commit's pipeline (docs/ci-pipeline-plan.md): its result, a way to run it, and its release.
+       const PIPE_LABEL = { passed: '✓ Pipeline passed', failed: '✗ Pipeline failed', error: '! Pipeline could not run', running: '… Pipeline running' };
+       function projPipelineControls(c, out) {
+           const parts = [];
+           const st = c.pipeline?.status;
+           if (st) {
+               const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost btn-sm proj-pipe proj-pipe-' + st;
+               b.textContent = PIPE_LABEL[st] || st;
+               b.onclick = async () => {
+                   if (!out.hidden && out.dataset.pipe) { out.hidden = true; return; }
+                   try {
+                       const r = await projJson(projPath('pipeline', { commit: c.commit }));
+                       const steps = (r.steps || []).map(x => `${x.ok ? '✓' : '✗'} ${x.job}: ${x.step}`).join('\n');
+                       out.textContent = (steps ? steps + '\n\n' : '') + (r.output || (st === 'running' ? 'Still running…' : ''));
+                       out.dataset.pipe = '1'; out.hidden = false;
+                   } catch (e) { projSay(e.message); }
+               };
+               parts.push(b);
+           }
+           if (st !== 'running') {
+               const run = document.createElement('button'); run.type = 'button'; run.className = 'btn btn-ghost btn-sm';
+               run.textContent = st ? 'Run again' : 'Run pipeline';
+               run.onclick = async () => {
+                   try { await projJson(projPath('pipeline'), { method: 'POST', body: JSON.stringify({ commit: c.commit }) }); projHistory(); }
+                   catch (e) { projSay(e.message); }
+               };
+               parts.push(run);
+           }
+           if (c.pipeline?.release) {
+               const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn btn-ghost btn-sm';
+               dl.textContent = 'Download release';
+               dl.onclick = () => projDownload(projPath('release', { commit: c.commit }), `${P.name}-${c.commit.slice(0, 12)}.zip`);
+               parts.push(dl);
+           }
+           return parts;
+       }
+       // ---- Pipelines page: every run of .ci/pipeline.yml in this project, then one run's jobs, steps and logs.
+       const PIPE_STATE = { passed: 'Passed', failed: 'Failed', error: 'Could not run', running: 'Running' };
+       const PIPE_MARK = { passed: '✓', success: '✓', failed: '✗', failure: '✗', error: '!', skipped: '–' };
+       function projEl(tag, cls, text) {
+           const e = document.createElement(tag);
+           if (cls) e.className = cls;
+           if (text != null) e.textContent = text;
+           return e;
+       }
+       const projIcon = (st, label) => { const i = projEl('span', 'pr-icon ' + st, PIPE_MARK[st] || ''); i.setAttribute('role', 'img'); i.setAttribute('aria-label', label || PIPE_STATE[st] || st); return i; };
+       const projSecs = s => s == null ? '' : s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+       function projAgo(t) {
+           const s = t - Date.now() / 1000, f = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+           for (const [unit, n] of [['day', 86400], ['hour', 3600], ['minute', 60]]) if (Math.abs(s) >= n) return f.format(Math.round(s / n), unit);
+           return f.format(Math.round(s), 'second');
+       }
+       function pipeSay(message) {
+           const note = document.getElementById('pipeNote');
+           note.textContent = message; note.hidden = !message;
+       }
+       // The Pipelines tab: runs of every project (or one, #/build/pipelines/<project>), then one run.
+       async function projRuns(project = '', commit = '') {
+           const page = document.getElementById('projRuns');
+           clearTimeout(P.runsTimer); pipeSay('');
+           P.runsAt = [project, commit].join('/');
+           const again = () => { if (buildPath === 'pipelines' && P.runsAt === [project, commit].join('/')) projRuns(project, commit); };
+           try {
+               await projPass();
+               if (commit) await projRunPage(page, project, commit, again);
+               else await projRunList(page, project, again);
+           } catch (e) {
+               if (e.message === 'signin') return buildSignedOut();
+               page.replaceChildren(projEl('p', 'text-muted', e.status ? 'Pipelines are not available on this server yet.' : e.message));
+           }
+       }
+       async function projRunList(page, project, again) {
+           P.runsList = project;
+           const names = ((await projJson('')).projects || []).map(p => p.name);
+           const logs = await Promise.all(names.filter(n => !project || n === project)
+               .map(n => projJson(projPath('history', { limit: 30 }, n)).then(l => l.commits.map(c => ({ ...c, project: n })), () => [])));
+           const runs = logs.flat().filter(c => c.pipeline)
+               .sort((x, y) => (y.pipeline.started || Date.parse(y.when) / 1000) - (x.pipeline.started || Date.parse(x.when) / 1000));
+           const head = projEl('div', 'pr-head');
+           const count = projEl('span', 'text-small text-muted', `${runs.length} run${runs.length === 1 ? '' : 's'}`);
+           const which = projEl('select', 'form-input'); which.setAttribute('aria-label', 'Project');
+           which.append(new Option('All projects', ''), ...names.map(n => new Option(n, n)));
+           which.value = project;
+           which.onchange = () => { location.hash = '#/build/pipelines' + (which.value ? '/' + encodeURIComponent(which.value) : ''); };
+           const filter = projEl('select', 'form-input'); filter.setAttribute('aria-label', 'Show runs');
+           filter.append(new Option('All statuses', ''), ...Object.entries(PIPE_STATE).map(([k, v]) => new Option(v, k)));
+           filter.value = P.runsFilter || '';
+           head.append(projEl('h2', '', 'Pipeline runs'), count, projEl('span', 'pr-grow'), which, filter);
+           if (project) {
+               const runNew = projEl('button', 'btn btn-secondary btn-sm', 'Run pipeline'); runNew.type = 'button';
+               runNew.title = `Run .ci/pipeline.yml of ${project} on its latest change`;
+               runNew.onclick = async () => { try { await projJson(projPath('pipeline', null, project), { method: 'POST', body: '{}' }); again(); } catch (e) { pipeSay(e.message); } };
+               head.append(runNew);
+           }
+           const list = projEl('ul', 'pr-list');
+           const draw = () => {
+               P.runsFilter = filter.value;
+               const shown = runs.filter(c => !filter.value || c.pipeline.status === filter.value);
+               list.replaceChildren(...shown.map(c => {
+                   const p = c.pipeline, row = projEl('button', 'pr-row'); row.type = 'button';
+                   const text = projEl('span'); text.append(projEl('strong', '', c.message),
+                       projEl('span', 'text-small text-muted', `${c.project} · ${PIPE_STATE[p.status] || p.status} · commit ${c.commit.slice(0, 7)} by ${c.author}`));
+                   const meta = projEl('span', 'pr-meta');
+                   meta.append(projEl('span', '', p.started ? projAgo(p.started) : new Date(c.when).toLocaleString()));
+                   if (p.finished && p.started) meta.append(projEl('span', '', '⏱ ' + projSecs(p.finished - p.started)));
+                   if (p.release) meta.append(projEl('span', '', '📦 Release'));
+                   row.append(projIcon(p.status), text, meta);
+                   row.onclick = () => projRuns(c.project, c.commit);
+                   const li = projEl('li'); li.append(row); return li;
+               }));
+               if (!shown.length) list.replaceChildren(projEl('li', 'pr-row text-muted', runs.length ? 'No runs match.' : !names.length
+                   ? 'You have no projects yet. Save a Build with APIs run as a project first.'
+                   : 'No pipeline runs yet. A run starts when you accept a change in a project that has .ci/pipeline.yml.'));
+           };
+           filter.onchange = draw; draw();
+           page.replaceChildren(head, list);
+           if (runs.some(c => c.pipeline.status === 'running')) P.runsTimer = setTimeout(again, 5000);
+       }
+       async function projRunPage(page, project, commit, again) {
+           const [r, log] = await Promise.all([projJson(projPath('pipeline', { commit }, project)), projJson(projPath('history', { limit: 50 }, project))]);
+           const c = log.commits.find(x => x.commit === commit) || { commit, message: commit.slice(0, 12), author: '' };
+           const back = projEl('button', 'pr-back', '← All runs'); back.type = 'button'; back.onclick = () => projRuns(P.runsList);
+           const head = projEl('div', 'pr-head');
+           const title = projEl('h2'); title.append(projIcon(r.status), ' ', c.message);
+           head.append(title, projEl('span', 'pr-grow'));
+           if (r.status !== 'running') {
+               const rerun = projEl('button', 'btn btn-secondary btn-sm', 'Run again'); rerun.type = 'button';
+               rerun.onclick = async () => { try { await projJson(projPath('pipeline', null, project), { method: 'POST', body: JSON.stringify({ commit }) }); again(); } catch (e) { pipeSay(e.message); } };
+               head.append(rerun);
+           }
+           const summary = projEl('dl', 'pr-summary');
+           const fact = (label, ...value) => { const d = projEl('div'); const dd = projEl('dd'); dd.append(...value); d.append(projEl('dt', '', label), dd); summary.append(d); };
+           fact('Status', projIcon(r.status), PIPE_STATE[r.status] || r.status);
+           fact('Total duration', r.finished ? projSecs(r.finished - r.started) : r.status === 'running' ? 'Running for ' + projSecs(Date.now() / 1000 - r.started) : '–');
+           const open = projEl('a', '', project); open.href = '#/build/projects/' + encodeURIComponent(project);
+           fact('Project', open);
+           fact('Commit', `${commit.slice(0, 7)}${c.author ? ' by ' + c.author : ''}`);
+           if (r.release) {
+               const dl = projEl('button', 'btn btn-ghost btn-sm', `📦 ${project}-${commit.slice(0, 12)}.zip`); dl.type = 'button';
+               dl.onclick = () => projDownload(projPath('release', { commit }, project), `${project}-${commit.slice(0, 12)}.zip`, pipeSay);
+               fact('Release', dl);
+           } else fact('Release', r.status === 'passed' ? 'Kept for the newest 3 green runs only' : 'Made when the pipeline passes');
+           const steps = r.steps || [], jobs = [...new Set(steps.map(x => x.job))];
+           if (!jobs.length) jobs.push('');
+           const detail = projEl('div', 'pr-detail'), side = projEl('ul', 'pr-jobs'), card = projEl('section', 'pr-job');
+           const showJob = job => {
+               P.runsJob = job;
+               side.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.job === job)));
+               const own = steps.filter(x => x.job === job);
+               const bad = own.some(x => !x.ok && x.result !== 'skipped');
+               const secs = own.reduce((t, x) => t + (x.seconds || 0), 0);
+               const jh = projEl('div', 'pr-job-head');
+               jh.append(projEl('strong', '', job || 'Pipeline'), projEl('span', 'text-small',
+                   r.status === 'running' ? 'Running…' : !own.length ? (PIPE_STATE[r.status] || r.status) : `${bad ? 'Failed' : 'Succeeded'}${secs ? ' in ' + projSecs(secs) : ''}`));
+               const rows = own.map(x => {
+                   const d = projEl('details'); d.open = !x.ok && x.result !== 'skipped';
+                   const sm = projEl('summary'); sm.append(projIcon(x.result || (x.ok ? 'success' : 'failure')), projEl('span', '', x.step), projEl('span', 'pr-time', projSecs(x.seconds)));
+                   const pre = projEl('pre', 'pr-log'); pre.append(...(x.log || '(no output)').split('\n').map(l => projEl('span', '', l)));
+                   d.append(sm, pre); return d;
+               });
+               const rest = projEl('details'); rest.open = !own.length;
+               const rs = projEl('summary'); rs.append(projEl('span', '', own.length ? 'Other output' : (r.status === 'running' ? 'Waiting for the first step…' : 'Output')));
+               const pre = projEl('pre', 'pr-log'); pre.append(...(r.output || (r.status === 'running' ? 'Still running…' : '(no output)')).split('\n').map(l => projEl('span', '', l)));
+               rest.append(rs, pre);
+               card.replaceChildren(jh, ...rows, rest);
+           };
+           side.append(...jobs.map(job => {
+               const own = steps.filter(x => x.job === job), bad = own.some(x => !x.ok && x.result !== 'skipped');
+               const b = projEl('button'); b.type = 'button'; b.dataset.job = job;
+               b.append(projIcon(r.status === 'running' ? 'running' : own.length ? (bad ? 'failed' : 'passed') : r.status), projEl('span', '', job || 'Pipeline'));
+               b.onclick = () => showJob(job);
+               const li = projEl('li'); li.append(b); return li;
+           }));
+           showJob(jobs.includes(P.runsJob) ? P.runsJob : (steps.find(x => !x.ok && x.result !== 'skipped')?.job ?? jobs[0]));
+           detail.append(side, card);
+           page.replaceChildren(back, head, summary, detail);
+           if (r.status === 'running') P.runsTimer = setTimeout(again, 5000);
        }
        function projPreview(button, run) {
            const bottom = document.getElementById('projBottom');
@@ -4829,16 +5060,18 @@
            const note = document.createElement('p'); note.className = 'text-small text-muted';
            note.textContent = (run ? 'A copy of the run’s version' : 'A copy of your project') + '. Changes made in the terminal are not saved back.';
            bottom.append(note);
+           bottom.dataset.view = 'preview';
            openPreview(bottom, '', '', button, () => projFetch(projPath('preview'), { method: 'POST', body: JSON.stringify(run ? { run } : {}) }));
        }
-       async function projZip() {
+       const projZip = () => projDownload(projPath('zip'), P.name + '.zip');
+       async function projDownload(path, name, say = projSay) {
            try {
-               const r = await projFetch(projPath('zip'));
+               const r = await projFetch(path);
                if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'The zip could not be made.'); }
                const url = URL.createObjectURL(await r.blob());
-               const a = document.createElement('a'); a.href = url; a.download = P.name + '.zip'; a.click();
+               const a = document.createElement('a'); a.href = url; a.download = name; a.click();
                setTimeout(() => URL.revokeObjectURL(url), 10000);
-           } catch (e) { projSay(e.message); }
+           } catch (e) { say(e.message); }
        }
 
        // ---- files: new, rename, delete, upload, the right-click menu

@@ -23,9 +23,10 @@ from backend import api_lookup, build_pass, build_proxy, build_routes
 router = APIRouter(prefix="/api/build/projects")
 MAX_BODY = 32_000_000  # a 20 MB file as base64, and room
 ACTIONS = {"tree", "file", "folder", "move", "upload", "history", "diff", "restore", "search", "zip",
-           "review", "review-diff", "check"}
+           "review", "review-diff", "check", "pipeline", "release"}
 PER_HOUR, DAILY_USD = 20, 10.0  # per signed-in user (docs/workspaces-plan.md §8)
 PREVIEWS_PER_HOUR = 10
+PIPELINES_PER_HOUR = 20  # each one runs act on the sandbox host (docs/ci-pipeline-plan.md)
 CHECKS_PER_HOUR = 600  # Python checks: one a second of typing, after the page's 1-second pause
 _PREVIEWS: dict[str, str] = {}  # user (a hash) -> the run id holding their open project preview
 
@@ -185,12 +186,17 @@ async def project_action(project: str, action: str, request: Request, user: str 
         who = _who(user)
         if build_routes._guard().check(f"check:{who}", per_hour=CHECKS_PER_HOUR, who=who):
             raise ProjectError(429, "check_limit", "Python checks are paused for a while; saving still works.")
+    if action == "pipeline" and request.method == "POST":
+        who = _who(user)
+        if build_routes._guard().check(f"pipeline:{who}", per_hour=PIPELINES_PER_HOUR, who=who):
+            raise ProjectError(429, "pipeline_limit", f"You have run {PIPELINES_PER_HOUR} pipelines in the last hour.")
     path = f"{_base(user)}/{quote(project, safe='')}/{action}"
     query = dict(request.query_params)
     body = await _body(request) if request.method in ("POST", "PUT") else None
     answer = await _runner(request.method, path, query, body)
-    if action == "zip" and answer.status_code == 200:
+    if action in ("zip", "release") and answer.status_code == 200:
         data = json.loads(answer.body)
+        name = data.get("name") or f"{project}.zip"
         return Response(base64.b64decode(data["zip_b64"]), media_type="application/zip",
-                        headers={"Content-Disposition": f'attachment; filename="{project}.zip"'})
+                        headers={"Content-Disposition": f'attachment; filename="{quote(name, safe=".-_")}"'})
     return answer

@@ -429,3 +429,85 @@ def test_a_runs_test_result_rides_with_its_review_and_goes_when_it_closes(env, t
     assert projects.git(directory, "status", "--porcelain") == ""  # not a project file
     env("POST", "alice/loans/review", body={"run": run_id, "accept": []})
     assert projects.load_tests(directory, run_id) is None
+
+
+# ---------------------------------------------------------------- pipelines (act) and releases
+
+GOOD_PIPELINE = b"on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python -m pytest -q\n"
+
+
+def test_a_pipeline_only_runs_commands_in_the_sandbox_image():
+    assert projects.pipeline_problem(GOOD_PIPELINE.decode()) is None
+    for bad in ("      - uses: actions/checkout@v4\n", "    container: python:3.12\n", "    services:\n",
+                "    container:\n      options: --privileged\n"):
+        assert "is not allowed" in projects.pipeline_problem(GOOD_PIPELINE.decode() + bad)
+    assert "no run:" in projects.pipeline_problem("on: push\njobs: {}\n")
+
+
+def test_act_json_output_gives_each_steps_outcome():
+    lines = [
+        '{"job":"test","msg":"🚀  Start image=decode-sandbox"}',
+        '{"job":"test","msg":"⭐ Run Main python -m pytest -q","stage":"Main","step":"python -m pytest -q",'
+        '"time":"2026-12-08T10:00:00.123456789Z"}',
+        '{"job":"test","msg":"| 1 failed","raw_output":true}',
+        '{"job":"test","msg":"❌  Failure - Main python -m pytest -q","stage":"Main","step":"python -m pytest -q",'
+        '"stepResult":"failure","time":"2026-12-08T10:00:02.623456789Z"}',
+        '{"job":"lint","msg":"ok","stage":"Main","step":"ruff","stepResult":"success"}',
+        "Error: Job 'test' failed",
+    ]
+    result = projects.parse_act("\n".join(lines), 1)
+    assert result["status"] == "failed"
+    assert result["steps"] == [
+        {"job": "test", "step": "python -m pytest -q", "ok": False, "result": "failure", "seconds": 2.5,
+         "log": "⭐ Run Main python -m pytest -q\n| 1 failed\n❌  Failure - Main python -m pytest -q"},
+        {"job": "lint", "step": "ruff", "ok": True, "result": "success", "seconds": None, "log": "ok"}]
+    assert "[test] 🚀  Start image=decode-sandbox" in result["output"] and "Job 'test' failed" in result["output"]
+    assert projects.parse_act("act: unknown flag", 1)["status"] == "error"
+    assert projects.parse_act(lines[3], 0)["status"] == "passed"
+
+
+def test_accepting_a_review_starts_the_pipeline_and_a_green_one_gives_a_release(env, tmp_path):
+    _saved(env)
+    root, started = env.root, []
+
+    def start(directory, commit):
+        started.append(commit)
+        return {"commit": commit, "status": "running"}
+
+    def call(method, action, query=None, body=None):
+        return projects.handle(method, ["alice", "loans", action], query or {}, body, root, lambda r: None,
+                               pipeline=start)
+
+    assert call("POST", "pipeline", body={})[1]["error"] == "no_pipeline"
+    projects.write_files(root, "alice", "loans", [(".ci/pipeline.yml", GOOD_PIPELINE + b"      - uses: x/y@v1\n")], "ci")
+    assert call("POST", "pipeline", body={})[0] == 422
+    projects.write_files(root, "alice", "loans", [(".ci/pipeline.yml", GOOD_PIPELINE), (".actrc", b"--privileged\n")], "ci")
+    assert ".actrc" in call("POST", "pipeline", body={})[1]["message"]
+    projects.delete_path(root, "alice", "loans", ".actrc", set())
+    directory, _, run_id = _agent_run(env, tmp_path)
+    status, done = call("POST", "review", body={"run": run_id, "accept": ["new.py"]})
+    assert status == 200 and started == [done["commit"]] and done["pipeline"]["status"] == "running"
+    commit = done["commit"]
+    assert call("GET", "release", {"commit": commit})[0] == 404
+    result = {"status": "passed", "steps": [{"job": "test", "step": "pytest", "ok": True}], "output": ""}
+    result["release"] = projects.make_release(directory, commit, result)
+    projects.save_pipeline(directory, commit, result)
+    _, got = call("GET", "release", {"commit": commit})
+    archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(got["zip_b64"])))
+    assert got["name"] == f"loans-{commit[:12]}.zip" and "new.py" in archive.namelist()
+    assert f"- Commit: {commit}" in archive.read("RELEASE.md").decode()
+    assert call("GET", "pipeline", {"commit": commit})[1]["status"] == "passed"
+    assert env("GET", "alice/loans/history")[1]["commits"][0]["pipeline"] == {"status": "passed", "release": True,
+                                                                               "started": None, "finished": None}
+    assert projects.git(directory, "status", "--porcelain") == ""  # results and releases are not project files
+    for line in projects.git(directory, "log", "--format=%H").split()[:4]:  # only the newest releases are kept
+        projects.make_release(directory, line, result)
+    assert len(list((directory / ".git" / "decode-releases").glob("*.zip"))) == projects.KEEP_RELEASES
+
+
+def test_a_pipeline_the_host_lost_does_not_stay_running(env):
+    _saved(env)
+    directory = env.root / "alice" / "loans"
+    commit = projects.git(directory, "rev-parse", "HEAD").strip()
+    projects.save_pipeline(directory, commit, {"status": "running", "started": 0})
+    assert projects.load_pipeline(directory, commit)["status"] == "error"

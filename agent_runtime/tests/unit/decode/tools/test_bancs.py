@@ -260,3 +260,8 @@ async def test_ask_visitor_returns_the_answer_or_why_there_is_none(monkeypatch):
     monkeypatch.setattr(settings, "bancs_proxy_url", "")
     assert "No visitor can answer" in await bancs.ask_visitor("Anyone?")
 
+
+def test_a_build_writes_a_pipeline_act_will_run(monkeypatch):
+    monkeypatch.setattr(settings, "bancs_proxy_url", PROXY + "/")
+    text = bancs.instructions()
+    assert ".ci/pipeline.yml" in text and "runs-on: ubuntu-latest" in text and "no network" in text
