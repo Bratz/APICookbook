@@ -613,6 +613,17 @@ def test_act_runs_a_pipeline_with_a_runs_isolation_and_no_docker_socket(monkeypa
     options = shlex.split(flag("--container-options"))
     assert {"--cap-drop", "ALL", "no-new-privileges", "runsc", "decode-pipeline=x"} <= set(options)
     assert "--privileged" not in options
+    assert {"PYTHONPYCACHEPREFIX=/tmp/pycache", "PYTEST_ADDOPTS=-p no:cacheprovider"} <= set(options)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX file modes")
+def test_the_jobs_copy_is_open_to_the_jobs_user(tmp_path):
+    (tmp_path / "tests").mkdir(mode=0o700)
+    (tmp_path / "tests" / "test_app.py").write_text("def test_x(): pass\n")
+    (tmp_path / "tests" / "test_app.py").chmod(0o600)
+    runner_mod._open_to_the_job(tmp_path)
+    assert (tmp_path / "tests").stat().st_mode & 0o777 == 0o777
+    assert (tmp_path / "tests" / "test_app.py").stat().st_mode & 0o666 == 0o666
 
 
 def test_a_commit_saved_while_a_pipeline_runs_waits_and_runs_next(tmp_path, monkeypatch, docker):

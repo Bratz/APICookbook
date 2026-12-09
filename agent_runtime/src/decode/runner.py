@@ -549,6 +549,7 @@ class Runner:
             projects.git(scratch, "checkout", "--quiet", "--detach", commit)
             if (scratch / ".actrc").exists():  # pipeline_at refuses one; never let act read flags from the project
                 raise RuntimeError(".actrc in the project")
+            _open_to_the_job(scratch)
             try:
                 done = subprocess.run(_act_args(label), cwd=scratch, stdin=subprocess.DEVNULL, capture_output=True,
                                       timeout=_PIPELINE_TIMEOUT_S, check=False)
@@ -833,6 +834,18 @@ def _preview_run_args(workspace: Path) -> list[str]:
     return DockerBackend()._run_args(workspace)
 
 
+def _open_to_the_job(scratch: Path) -> None:
+    """Let the job's user read and write the throwaway copy of the commit.
+
+    act copies the files in as root and then chowns them to the job's user, which fails with no
+    capabilities (--cap-drop ALL): without this the job's user cannot list the project, and pytest
+    collects nothing. The copy is the run's own and deleted after it; the project folder is not touched.
+    """
+    for path in [scratch, *scratch.rglob("*")]:
+        if not path.is_symlink():
+            path.chmod(0o777 if path.is_dir() else path.stat().st_mode | 0o666)
+
+
 def _act_args(label: str) -> list[str]:
     """``act`` for one pipeline: only the project's pipeline file, every job in the sandbox image with a
     run's isolation (gVisor, no capabilities, no network), no Docker socket, and no container settings
@@ -840,7 +853,9 @@ def _act_args(label: str) -> list[str]:
     root stays writable; /tmp, memory, CPU and process limits are a run's."""
     from decode.sandbox.docker_backend import _HARDENED_ARGS  # POSIX-only module (signals)
 
-    options = [a for a in _HARDENED_ARGS if a != "--read-only"] + ["--label", label]
+    # Python's compiled files and pytest's cache go to /tmp: act's top folder may stay root's.
+    options = [a for a in _HARDENED_ARGS if a != "--read-only"] + [
+        "--label", label, "-e", "PYTHONPYCACHEPREFIX=/tmp/pycache", "-e", "PYTEST_ADDOPTS=-p no:cacheprovider"]
     if settings.sandbox_docker_runtime:
         options += ["--runtime", settings.sandbox_docker_runtime]
     platforms = [x for p in _PIPELINE_LABELS for x in ("-P", f"{p}={settings.sandbox_image}")]

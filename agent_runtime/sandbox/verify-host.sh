@@ -112,6 +112,35 @@ else
 fi
 docker rm -f $(docker ps -aq --filter label=decode-pipeline=verify) >/dev/null 2>&1
 rm -rf "$pipe"
+
+# The project steps really run as the job's user: compileall compiles (and fails on a broken file), pytest
+# collects and passes a test. Before 2026-12-09 act's chown failed with no capabilities and pytest saw nothing.
+pipe=$(sudo -u ubuntu mktemp -d /var/lib/decode/runs/verify-pytest-XXXX)
+sudo -u ubuntu bash -c "cd '$pipe' && git init -q && mkdir .ci tests broken && echo 'X = 1' > app.py \
+  && printf 'from app import X\n\n\ndef test_x():\n    assert X == 1\n' > tests/test_app.py \
+  && echo 'def (' > broken/bad.py && cat > .ci/pipeline.yml" <<'YML'
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: python -m compileall -q -x broken .
+      - run: find /tmp/pycache -name 'app.*.pyc' | grep -q .
+      - run: "! python -m compileall -q broken"
+      - run: PYTHONPATH=. python -m pytest -q | tee /tmp/pytest.out; grep -q '1 passed' /tmp/pytest.out
+YML
+sudo -u ubuntu git -C "$pipe" add -A && sudo -u ubuntu git -C "$pipe" -c user.name=verify -c user.email=v@local commit -qm verify
+if sudo -u ubuntu env $(grep -E '^SANDBOX_(DOCKER_RUNTIME|IMAGE)=' /etc/decode/runner.env | xargs) \
+     bash -c "cd '$pipe' && /opt/apicookbook/agent_runtime/.venv/bin/python -c 'import pathlib, subprocess, sys
+from decode.runner import _act_args, _open_to_the_job
+_open_to_the_job(pathlib.Path(\".\"))
+sys.exit(subprocess.run(_act_args(\"decode-pipeline=verify\"), stdin=subprocess.DEVNULL, timeout=240).returncode)'" >/tmp/verify-pytest.log 2>&1; then
+  echo "PASS  a pipeline compiles the project and pytest runs its tests as the job's user"
+else
+  echo "FAIL  pipeline compileall/pytest (last lines below)"; tail -n 25 /tmp/verify-pytest.log; failures=$((failures + 1))
+fi
+docker rm -f $(docker ps -aq --filter label=decode-pipeline=verify) >/dev/null 2>&1
+rm -rf "$pipe"
 echo "== runner health: $(curl -s --max-time 5 "http://$HOST_IP:7700/health" || echo unreachable)"
 
 [ "$failures" -eq 0 ] && echo "ALL CHECKS PASSED" || { echo "$failures CHECK(S) FAILED"; exit 1; }
