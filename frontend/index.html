@@ -148,7 +148,7 @@
             position: sticky;
             top: 0;
             z-index: var(--z-sticky-nav);
-            height: var(--bar-h);
+            height: 56px;  /* not var(--bar-h): the script sets --bar-h from this height, so it must not feed back */
             background: var(--color-paper-2);
             border-bottom: var(--rule-hair) solid var(--color-rule);
         }
@@ -2630,6 +2630,11 @@
        const PAGE_OF = Object.fromEntries(Object.entries(ROUTE_OF).map(([page, route]) => [route, page]));
        const PAGE_TITLE = { home: '', chat: 'Build & run', reference: 'API reference', guides: 'Guides', playground: 'Playground', mcp: 'MCP server', history: 'History' };
        const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+       // --bar-h is the header's real height: below 60rem it wraps to two rows, and every 100dvh - var(--bar-h)
+       // would otherwise be too tall by the difference, so the whole page scrolled a little.
+       new ResizeObserver(([e]) => document.documentElement.style.setProperty('--bar-h', e.target.offsetHeight + 'px'))
+           .observe(document.querySelector('.header'));
 
        // Setting the address fires popstate and hashchange both: route it once. Direct route() calls always redraw.
        let routedHash = null;
