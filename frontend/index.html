@@ -774,6 +774,11 @@
         .build-paths a { flex: none; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-ink); text-decoration: none; padding-block: var(--space-2xs); }
         .build-paths a:hover { color: var(--color-accent); }
         .build-paths a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--color-accent); }
+        .build-paths.more { mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }  /* more tabs past the edge */
+        .pv-bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); min-width: 0; }
+        #projPreviewPage .run-preview-frame { height: max(20rem, calc(100dvh - 17.5rem)); }  /* the app fills the window: one scrollbar */
+        .pv-hint { margin: 0; padding: var(--space-2xs) var(--space-sm); }
+        @media (max-width: 600px) { .pv-note { display: none; } #projPreviewPage .run-preview-frame { height: max(20rem, calc(100dvh - 23rem)); } }
         .build-who { margin-left: auto; align-self: center; flex: none; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; }
         /* Projects: Zed's shape. Tree | editor | agent, a bar on top and a panel below. */
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -2683,14 +2688,19 @@
            document.getElementById('dataSignIn').hidden = state_ === 'off';
            return state_ === 'in';
        }
+       // On a phone the Build tabs scroll sideways: fade the edge while more tabs are past it.
+       const buildPathsMore = () => { const b = document.querySelector('.build-paths'); b.classList.toggle('more', b.scrollLeft + b.clientWidth < b.scrollWidth - 1); };
+       document.querySelector('.build-paths').addEventListener('scroll', buildPathsMore);
+       window.addEventListener('resize', buildPathsMore);
        function buildSignedOut() { buildUser = ''; P.pass = ''; showBuildPath(buildPath, buildProject); }
 
        async function showBuildPath(path, project) {
            buildPath = path; buildProject = project;
            document.querySelectorAll('.build-paths a').forEach(link => {
-               if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
+               if (link.dataset.buildPath === path) { link.setAttribute('aria-current', 'page'); link.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
                else link.removeAttribute('aria-current');
            });
+           buildPathsMore();
            document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : path === 'pipelines' ? 'Pipelines' : path === 'preview' ? 'Preview & terminal' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
            const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane', pipelines: 'buildPipelinesPane', preview: 'buildPreviewPane' };
            Object.values(panes).forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -5185,18 +5195,29 @@
                const names = ((await projJson('')).projects || []).map(p => p.name);
                const head = projEl('div', 'pr-head');
                const which = projEl('select', 'form-input'); which.setAttribute('aria-label', 'Project');
-               which.append(new Option('Pick a project', ''), ...names.map(n => new Option(n, n)));
+               const pick = new Option('Pick a project', '');
+               which.append(pick, ...names.map(n => new Option(n, n)));
                which.value = names.includes(project) ? project : '';
+               pick.hidden = pick.disabled = !!which.value;  // once a project is open, "Pick a project" is not a choice
                which.onchange = () => { location.hash = '#/build/preview' + (which.value ? '/' + encodeURIComponent(which.value) : ''); };
                const open = projEl('button', 'btn btn-primary btn-sm', 'Open preview'); open.type = 'button';
                open.disabled = !which.value;
-               head.append(projEl('h2', '', 'Preview & terminal'), projEl('span', 'pr-grow'), which, open);
-               const note = projEl('p', 'text-small text-muted', !names.length
+               const ver = projEl('span', 'status-chip subdued'); ver.hidden = true;
+               const bar = projEl('span', 'pv-bar');
+               head.append(projEl('h2', '', 'Preview & terminal'), bar, projEl('span', 'pr-grow'), which, open);
+               const note = projEl('p', 'text-small text-muted pv-note', !names.length
                    ? 'You have no projects yet. Save a Build with APIs run as a project first.'
-                   : 'Runs a copy of the project’s latest version in the sandbox: its page or API, and a terminal. Changes made in the terminal are not saved back.');
+                   : 'Runs a copy of the project’s latest version in the sandbox. Only this page can reach it, a bank write waits for your Approve, and changes made in the terminal are not saved back.');
                const box = projEl('div');
-               open.onclick = () => openPreview(box, '', '', open,
-                   () => projFetch(projPath('preview', null, which.value), { method: 'POST', body: '{}' }));
+               open.onclick = () => {
+                   // ponytail: the newest commit as the preview starts; the runner does not say which one it copied
+                   projJson(projPath('history', { limit: 1 }, which.value)).then(d => {
+                       const c = (d.commits || [])[0];
+                       ver.hidden = !c; if (c) { ver.textContent = 'commit ' + c.commit.slice(0, 7); ver.title = c.message; }
+                   }).catch(() => {});
+                   openPreview(box, '', '', open, () => projFetch(projPath('preview', null, which.value), { method: 'POST', body: '{}' }), bar)
+                       .then(() => { if (bar.childElementCount) bar.prepend(ver); });  // the commit shows while its preview runs
+               };
                page.replaceChildren(head, note, box);
                if (which.value) open.click();  // a project in the address (or from its Projects button) opens at once
            } catch (e) {
@@ -5631,9 +5652,12 @@
        // The pane has up to two views: the build's page or an API tester (what preview.json names), and a
        // terminal in the same sandbox container. A bank write from any of them waits for an approval card here.
        // opener: a project's preview starts elsewhere and answers with the run id and key to use (Projects).
-       async function openPreview(box, runId, runKey, button, opener) {
+       // bar: an element of the page's own header that takes the status and Close (else the preview draws its own).
+       async function openPreview(box, runId, runKey, button, opener, bar = null) {
            let pane = box.querySelector('.run-preview');
            if (!pane) { pane = document.createElement('div'); pane.className = 'run-preview'; box.appendChild(pane); }
+           pane.closePreview?.('');  // a second click restarts: the earlier preview's timer would end the new one
+           const at = (sel) => (bar && bar.querySelector(sel)) || pane.querySelector(sel);  // the head is in the bar or the pane
            button.disabled = true;
            pane.innerHTML = '<p class="text-small text-muted">Starting the sandbox…</p>';
            let started = null, info = {};
@@ -5653,7 +5677,7 @@
            let open = true, pending = 0;
            // One request to the app. A slow bank makes a slow app: say that a request is on its way.
            const call = async (method, path, contentType = '', bodyB64 = '') => {
-               const busy = pane.querySelector('[data-busy]');
+               const busy = at('[data-busy]');
                pending += 1;
                if (busy) busy.hidden = false;
                try {
@@ -5667,9 +5691,11 @@
            const tabs = [...(kind === 'script' ? [] : [[kind, kind === 'page' ? 'Page' : 'API']]), ['term', 'Terminal']];
            const routes = (info.routes || []).map((r, i) =>
                `<button type="button" class="btn btn-secondary btn-sm" data-route="${i}"><span class="method-badge method-${escapeHtml(r.method.toLowerCase())}">${escapeHtml(r.method)}</span> ${escapeHtml(r.label || r.path)}</button>`).join('');
-           pane.innerHTML = `<div class="run-files-head"><strong>Preview</strong>
-               <span class="text-small text-muted">runs in the sandbox · only this page can reach it · a bank write waits for your Approve · <span data-left></span><span data-busy hidden> · waiting for the app…</span></span>
-               <button type="button" class="btn btn-secondary btn-sm" data-stop>Close preview</button></div>
+           const status = `<span class="status-chip done" data-left>Running</span><span class="text-small text-muted" data-busy hidden>waiting for the app…</span>
+               <button type="button" class="btn btn-secondary btn-sm" data-stop>Close preview</button>`;
+           if (bar) bar.innerHTML = status;
+           pane.innerHTML = `${bar ? '' : `<div class="run-files-head"><strong>Preview</strong> ${status}
+               <span class="text-small text-muted pv-safe">runs in the sandbox · only this page can reach it · a bank write waits for your Approve</span></div>`}
                <div class="run-files-tabs" role="tablist">${tabs.map(([id, label]) =>
                    `<button type="button" role="tab" class="tab file-tab" data-tab="${id}">${label}</button>`).join('')}</div>
                <div class="run-preview-writes" data-writes></div>
@@ -5683,7 +5709,9 @@
                    <p class="text-small text-muted" data-status>Send a request to the API that this run built.</p>
                    <pre data-out hidden></pre>
                </div>
-               <div data-view="term" hidden><div class="run-term"></div></div>`;
+               <div data-view="term" hidden><p class="text-small text-muted pv-hint" data-hint>Click the terminal to type.</p><div class="run-term"></div></div>`;
+           const label = button.textContent, look = button.className;
+           button.textContent = 'Restart preview'; button.className = look.replace('btn-primary', 'btn-secondary');
 
            // ---- page: the app's HTML in a sandboxed frame, its fetch calls relayed from here
            const frame = pane.querySelector('iframe');
@@ -5740,6 +5768,7 @@
                }
                const term = new window.Terminal({ cols: 80, rows: 24, fontSize: 13, cursorBlink: true });
                term.open(host);
+               host.addEventListener('focusin', () => { const h = pane.querySelector('[data-hint]'); if (h) h.hidden = true; });
                let seen = 0, queue = '', sending = false;
                const take = (a) => {
                    const bytes = b64Bytes(a.data_b64), end = a.from + bytes.length;
@@ -5793,9 +5822,13 @@
            pane.querySelectorAll('[data-tab]').forEach(t => { t.onclick = () => show(t.dataset.tab); });
 
            const deadline = Date.now() + (info.expires_in || 600) * 1000;
-           const left = pane.querySelector('[data-left]');
+           const left = at('[data-left]');
            const close = (note) => {
+               if (!open && pane.closePreview !== close) return;
                open = false;
+               pane.closePreview = null;
+               if (bar) bar.replaceChildren();
+               button.textContent = label; button.className = look;
                window.removeEventListener('message', onMessage);
                clearInterval(timer);
                clearInterval(writesTimer);
@@ -5804,10 +5837,12 @@
            };
            const timer = setInterval(() => {
                const sec = Math.max(0, Math.round((deadline - Date.now()) / 1000));
-               left.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
+               left.textContent = `Running · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} left`;
+               left.className = 'status-chip ' + (sec <= 60 ? 'running' : 'done');  // amber in the last minute
                if (!sec || !open) close('The preview has ended. Open it again to restart it.');
            }, 1000);
-           pane.querySelector('[data-stop]').onclick = () => close('');
+           pane.closePreview = close;
+           at('[data-stop]').onclick = () => close('');
            show(tabs[0][0]);
        }
 
