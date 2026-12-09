@@ -134,6 +134,8 @@ Each milestone is its own commit; push, deploy and paid runs each need a yes.
 - `bancs.py`: the steering rules leave the prompt; it says to read the steering files, and gives the five steps, the three approval cards and the formats of DESIGN.md and TASKS.md. The "ONE page inline" rule is replaced by the `static/` rule in `tech.md`.
 - The Projects note (`PROJECT_NOTE` in `build_routes.py`): read the steering files, DESIGN.md and TASKS.md too; write DESIGN.md first when a project has none.
 - The page house standards stay word for word; only where they live and where the CSS and JS go change.
+- As built (2026-12-09): the steering files are split as the table above says. `product.md` holds the bank's rules (finding operations, real records, headers, writes, the call limit, what is installed), and `tech.md` the open build's (test client, preview.json, house standards and style). The prompt keeps what the agent needs before its first tool call: who it works for, deciding what the visitor wants (an off-topic request must use no tool), the steps and cards, ask_user, and how to write. A script reads `product.md`; an open build all three, with `cat`, before SPEC.md.
+- The eval gets `steering_read`: a `cat /steering/...` before SPEC.md is written (the risk below).
 - *Done when:* the `dry` gate passes with all 46 tasks, and the F5 smoke task still passes (the prompt got shorter, so its routing must not change).
 
 **K4. Trial (paid, $10).**

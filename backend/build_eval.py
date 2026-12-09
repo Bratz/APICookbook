@@ -315,7 +315,8 @@ def _content(files: list[dict[str, str]], name: str) -> str:
 
 
 def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spec: str) -> dict[str, bool]:
-    """DESIGN.md before code, its shape, TASKS.md done, the standard layout, AGENTS.md, and the three cards in order."""
+    """The steering files read before SPEC.md, DESIGN.md before code, its shape, TASKS.md done, the standard layout,
+    AGENTS.md, and the three cards in order."""
     paths = {f["path"] for f in files}
     kept = {Path(p).name for p in paths}
     code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
@@ -339,6 +340,9 @@ def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spe
         and (not is_page or "static/index.html" in paths) and not bank_outside,
         "agents_md_written": "AGENTS.md" in paths,
         "approvals_in_order": None not in chain and chain == sorted(chain),
+        # K3: the rules moved to /steering; a run that never reads them builds without them
+        "steering_read": before(_first(steps, lambda s: s.get("tool") == "bash"
+                                       and "/steering/" in str(_args(s).get("command", ""))), doc_at["requirements"]),
     }
 
 

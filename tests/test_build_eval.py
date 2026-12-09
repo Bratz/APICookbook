@@ -13,7 +13,7 @@ from backend.build_eval import grade, load_task, load_tasks, reply
 
 TASKS = load_tasks()
 DESIGN_MEASURES = {"design_before_code", "design_shape", "tasks_followed", "layout_followed", "agents_md_written",
-                   "approvals_in_order"}
+                   "approvals_in_order", "steering_read"}
 BY_ID = {t.id: t for t in TASKS}
 
 
@@ -40,6 +40,8 @@ def good_run(task, **over):
         docs = ("SPEC.md", "DESIGN.md", "TASKS.md")
         steps = [{"type": "tool_call", "tool": "ask_user", "args": interview},
                  {"type": "tool_result", "tool": "ask_user", "output": "Create, change and delete"},
+                 {"type": "tool_call", "tool": "bash",
+                  "args": json.dumps({"command": "cat /steering/tech.md /steering/structure.md"})},
                  write("SPEC.md"), *card("requirements", "These are right"),
                  write("DESIGN.md"), *card("design", "Use this design"),
                  write("TASKS.md"), *card("tasks", "Build this"),
@@ -455,12 +457,20 @@ def test_code_before_the_design_or_cards_out_of_order_fail_the_flow():
     task = BY_ID["api-loan-notes"]
     good = designed_run(task)
     code = [s for s in good["steps"] if s.get("path", "").endswith((".py", ".json")) or "AGENTS" in s.get("path", "")]
-    rest = [s for s in good["steps"] if s not in code]
+    rest = [s for s in good["steps"] if s not in code and s.get("tool") != "bash"]  # positions below
     early = grade(task, designed_run(task, steps=[*rest[:2], *code, *rest[2:]]))["process"]  # code right after SPEC.md
     assert not early["design_before_code"] and not early["approvals_in_order"]
     design_first = [rest[0], rest[4], rest[5], rest[6], rest[1], rest[2], rest[3], *rest[7:], *code]  # design card first
     swapped = grade(task, designed_run(task, steps=design_first))["process"]
     assert swapped["design_before_code"] and not swapped["approvals_in_order"]
+
+
+def test_a_run_that_never_reads_the_steering_files_fails_steering_read():
+    task = BY_ID["api-loan-notes"]
+    good = designed_run(task)
+    unread = [s for s in good["steps"] if s.get("tool") != "bash"]
+    assert grade(task, good)["process"]["steering_read"]
+    assert not grade(task, designed_run(task, steps=unread))["process"]["steering_read"]
 
 
 def test_a_flat_build_or_a_bank_url_outside_bank_py_breaks_the_layout():

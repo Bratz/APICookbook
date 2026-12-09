@@ -250,9 +250,13 @@ async def start(body: StartRequest, request: Request, authorization: str = Heade
 PROJECT_NOTE = (
     "You are working in the project {name}. Its files are in /workspace, and its git history is in "
     "/workspace/.git, read-only: use git log, git diff and git blame for context, and never git commit. "
-    "Start by finding what exists with glob and grep, and read AGENTS.md if there is one. Change the code "
-    "that is there rather than writing it again. If the project has no AGENTS.md, end by writing one: the "
-    "stack, how to run the tests and the preview, the folder layout and the conventions the code follows. "
+    "Start by reading the house rules (cat /steering/*.md, then the project's own steering/ if it has one), "
+    "then AGENTS.md, SPEC.md, DESIGN.md and TASKS.md where they exist, and find the rest with glob and grep. "
+    "Change the code that is there rather than writing it again, and move no file the task does not ask "
+    "about. A project with no DESIGN.md gets one first, written from the files that are there. Add the new "
+    "requirements to SPEC.md and their tasks to TASKS.md before the code. If the project has no AGENTS.md, "
+    "end by writing one: the stack, how to run the tests and the preview, the folder layout and the "
+    "conventions the code follows. "
     "When you finish, your changes go to the user for review, file by file.\n\nTask: ")
 
 
