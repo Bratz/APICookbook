@@ -12,10 +12,11 @@ store.py          the database, when the build stores data
 static/           index.html, app.js, styles.css, when there is a page
 tests/            test_app.py: test_r1_..., test_standard_...
 conftest.py       at the root, so plain `pytest` imports the app from tests/
+openapi.yaml      the API's contract, when the build serves routes
 SPEC.md  DESIGN.md  TASKS.md  AGENTS.md  preview.json
 ```
 
-Required: app.py, bank.py, tests/, and static/ when there is a page. api/ and store.py when the build has routes or data. Anything else is your choice; say it in DESIGN.md.
+Required: app.py, bank.py, tests/, and static/ when there is a page. api/, store.py and openapi.yaml when the build has routes or data. Anything else is your choice; say it in DESIGN.md.
 
 Rules that go with it:
 - No HTML inside a Python string. app.py serves the page with `app.send_static_file("index.html")`.

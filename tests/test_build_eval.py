@@ -13,7 +13,7 @@ from backend.build_eval import grade, load_task, load_tasks, reply
 
 TASKS = load_tasks()
 DESIGN_MEASURES = {"design_before_code", "design_shape", "tasks_followed", "layout_followed", "agents_md_written",
-                   "approvals_in_order", "steering_read"}
+                   "approvals_in_order", "steering_read", "contract_written"}
 BY_ID = {t.id: t for t in TASKS}
 
 
@@ -471,6 +471,14 @@ def test_a_run_that_never_reads_the_steering_files_fails_steering_read():
     unread = [s for s in good["steps"] if s.get("tool") != "bash"]
     assert grade(task, good)["process"]["steering_read"]
     assert not grade(task, designed_run(task, steps=unread))["process"]["steering_read"]
+
+
+def test_a_build_with_routes_and_no_contract_fails_contract_written():
+    task = BY_ID["db-alerts"]
+    good = designed_run(task)
+    assert grade(task, good)["process"]["contract_written"]
+    unwritten = [f for f in good["files"] if f["path"] != "openapi.yaml"]
+    assert not grade(task, designed_run(task, files=unwritten))["process"]["contract_written"]
 
 
 def test_a_flat_build_or_a_bank_url_outside_bank_py_breaks_the_layout():

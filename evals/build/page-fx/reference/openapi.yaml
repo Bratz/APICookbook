@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: page-fx
+  version: "1.0"
+paths:
+  /:
+    get:
+      responses:
+        "200": {description: OK}
+  /api/convert:
+    get:
+      responses:
+        "200": {description: OK}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /api/currencies:
+    get:
+      responses:
+        "200": {description: OK}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+components:
+  responses:
+    Error:
+      description: The error body, {"error", "message"}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, message]
+            properties:
+              error: {type: string}
+              message: {type: string}

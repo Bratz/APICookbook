@@ -68,11 +68,26 @@ td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.
   - API: JSON only. A bad input gets 400, a missing record 404 and a conflict 409, each with the
     body {"error": "<code>", "message": "<one sentence>"}. Check every input where it arrives.
     A list that can grow takes `limit` and `offset`.
+    The contract comes first: write openapi.yaml (OpenAPI 3.1) in the design step, with every
+    route, its parameters, its bodies and its error answers, and keep it true. A test checks that
+    the app's routes and openapi.yaml name the same methods and paths.
+    A POST that creates something takes an `Idempotency-Key` header: the same key again returns the
+    first answer and creates nothing. A record that can be changed has a `version` number; a PUT
+    or PATCH sends the version it read, and a stale one gets 409.
   - Data: keep money as an exact decimal (Python Decimal, stored as TEXT) or as whole minor units
     (INTEGER cents), never as a float or REAL. Keep times in UTC as ISO 8601 text. Put the rules in
     the database too (NOT NULL, FOREIGN KEY with `PRAGMA foreign_keys = ON`, CHECK). Use only
     parameterised SQL. Create the tables with a step that is safe to run again.
-  - History: when something that records money, a promise or a contact with a customer can be
-    changed or deleted, keep an append-only history of each change (what, when, the old and the
-    new value) and show it.
-  - Never write a secret or a customer's personal data to a log.
+  - Never hard delete: a delete sets the record's `status` to "deleted" and its `deleted_at`;
+    lists and reads leave deleted records out (a read of one answers 404), and a uniqueness rule
+    applies only to records that are not deleted.
+  - Audit: every create, change and delete writes a row to an append-only `audit` table in the
+    same transaction: when (UTC), the action, the record's kind and id, the old and the new value.
+    Nothing updates or deletes an audit row. When something records money, a promise or a contact
+    with a customer, show its history from the audit table.
+  - Logs follow OpenTelemetry's names, with Python's logging (the SDK is not installed): one JSON
+    line per request with `timestamp`, `severity_text`, `trace_id` (from the `traceparent` header,
+    else a new one), `span_id`, `http.request.method`, `http.route`, `http.response.status_code`
+    and `duration_ms`. Never write a secret or a customer's personal data to a log.
+  - Configuration comes from the environment, with working defaults (port, database path); no
+    secret in a file. A build that serves HTTP answers `GET /healthz` with {"status": "ok"}.

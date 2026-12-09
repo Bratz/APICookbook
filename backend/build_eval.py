@@ -314,6 +314,14 @@ def _content(files: list[dict[str, str]], name: str) -> str:
     return next((f["content"] for f in files if f["path"] == name), "")
 
 
+def _contract_covers(files: list[dict[str, str]]) -> bool:
+    """openapi.yaml exists and names every route path the api/ files declare (Flask's <x> as OpenAPI's {x})."""
+    contract = _content(files, "openapi.yaml")
+    routes = {re.sub(r"<(?:\w+:)?(\w+)>", r"{\1}", r) for f in files if f["path"].startswith("api/")
+              for r in re.findall(r"""(?m)^\s*@\w+\.(?:route|get|post|put|patch|delete)\(\s*["']([^"']+)""", f["content"])}
+    return bool(contract) and all(f"{r}:" in contract for r in routes)
+
+
 def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spec: str) -> dict[str, bool]:
     """The steering files read before SPEC.md, DESIGN.md before code, its shape, TASKS.md done, the standard layout,
     AGENTS.md, and the three cards in order."""
@@ -340,6 +348,8 @@ def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spe
         and (not is_page or "static/index.html" in paths) and not bank_outside,
         "agents_md_written": "AGENTS.md" in paths,
         "approvals_in_order": None not in chain and chain == sorted(chain),
+        # tech.md's contract-first rule: a build with routes leaves openapi.yaml naming each of its paths
+        "contract_written": not any(p.startswith("api/") for p in paths) or _contract_covers(files),
         # K3: the rules moved to /steering; a run that never reads them builds without them
         "steering_read": before(_first(steps, lambda s: s.get("tool") == "bash"
                                        and "/steering/" in str(_args(s).get("command", ""))), doc_at["requirements"]),

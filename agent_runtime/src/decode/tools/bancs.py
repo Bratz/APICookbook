@@ -205,6 +205,7 @@ How to work on a task:
      "Errors:" each status the build answers and its body;
      "Tests:" one line per requirement ("R1 test_r1_..."), and one per house standard the build
        uses ("Standard (page): test_standard_...").
+     A build that serves routes also gets openapi.yaml now, the contract tech.md asks for.
      Then ask_user with approval="design": the Layout lines (at most 12) as the question, and the
      options "Use this design" and "Stop here". Apply typed changes to DESIGN.md and go on.
   4. Tasks: write TASKS.md, a checklist with one line per piece of work, each naming the
