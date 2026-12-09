@@ -1,8 +1,9 @@
 # One-off: add "python -m compileall -q ." before the pytest step of every saved project's
-# .ci/pipeline.yml on the sandbox host (the build agent writes it this way since 481313a).
+# .ci/pipeline.yml on the sandbox host (the build agent writes it this way since 481313a); a project
+# with no pipeline file gets a starter: compileall, plus pytest when it has test files.
 # apply=false (the default) only lists what would change. Each change is its own commit, like an
 # editor save; a direct commit starts no pipeline. Secrets: SANDBOX_HOST/USER/SSH_KEY.
-name: Sandbox pipelines add compileall
+name: Sandbox pipelines add compileall or a starter
 
 on:
   workflow_dispatch:
@@ -41,23 +42,35 @@ jobs:
             def git(d, *a):
                 return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", *a],
                                       cwd=d, env=env, capture_output=True, text=True, check=True).stdout
-            for f in sorted(pathlib.Path("/var/lib/decode/workspaces").glob("*/*/.ci/pipeline.yml")):
-                d, name = f.parents[1], "/".join(f.parts[-4:-2])
+            root = pathlib.Path("/var/lib/decode/workspaces")
+            starter = "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python -m compileall -q .\n"
+            def commit(d, name, message):
+                git(d, "add", ".ci/pipeline.yml")
+                git(d, "commit", "--quiet", "-m", message)
+                print(f"{name}: {message}, commit {git(d, 'rev-parse', '--short', 'HEAD').strip()}")
+            for d in sorted(p.parent for p in root.glob("*/*/.git")):
+                name, f = "/".join(d.parts[-2:]), d / ".ci" / "pipeline.yml"
+                if git(d, "status", "--porcelain"):
+                    print(f"{name}: SKIPPED, the folder has uncommitted changes"); continue
+                if not f.exists():
+                    files = git(d, "ls-files").splitlines()
+                    tests = [x for x in files if re.search(r"(^|/)(test_[^/]*|[^/]*_test)\.py$", x)]
+                    text = starter + ("      - run: python -m pytest -q\n" if tests else "")
+                    what = f"starter pipeline (compileall{' + pytest, ' + str(len(tests)) + ' test file(s)' if tests else ', no tests'})"
+                    if not apply:
+                        print(f"{name}: would add a {what}"); continue
+                    f.parent.mkdir(exist_ok=True)
+                    f.write_text(text, encoding="utf-8")
+                    commit(d, name, f"Pipeline: add a {what}"); continue
                 text = f.read_text(encoding="utf-8")
                 found = step.search(text)
                 if "compileall" in text:
                     print(f"{name}: has it already"); continue
                 if not found:
                     print(f"{name}: SKIPPED, no '- run: python -m pytest' step to put it before"); continue
-                if git(d, "status", "--porcelain"):
-                    print(f"{name}: SKIPPED, the folder has uncommitted changes"); continue
-                new = text[:found.start()] + f"{found[1]}- run: python -m compileall -q .\n" + text[found.start():]
                 if not apply:
                     print(f"{name}: would add the compile step"); continue
-                f.write_text(new, encoding="utf-8")
-                git(d, "add", ".ci/pipeline.yml")
-                git(d, "commit", "--quiet", "-m", "Pipeline: compile every file before the tests")
-                print(f"{name}: added, commit {git(d, 'rev-parse', '--short', 'HEAD').strip()}")
-            root = pathlib.Path("/var/lib/decode/workspaces")
+                f.write_text(text[:found.start()] + f"{found[1]}- run: python -m compileall -q .\n" + text[found.start():], encoding="utf-8")
+                commit(d, name, "Pipeline: compile every file before the tests")
             print(f"{len(list(root.glob('*/*/.git')))} project(s), {len(list(root.glob('*/*/.ci/pipeline.yml')))} with a pipeline file")
             PY
