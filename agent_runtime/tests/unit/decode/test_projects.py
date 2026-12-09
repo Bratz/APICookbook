@@ -426,9 +426,14 @@ def test_a_runs_test_result_rides_with_its_review_and_goes_when_it_closes(env, t
     assert env("GET", "alice/loans/review", {"run": run_id})[1]["tests"] is None
     projects.save_tests(directory, run_id, projects.parse_pytest(PYTEST, 1, SPEC))
     assert env("GET", "alice/loans/review", {"run": run_id})[1]["tests"]["status"] == "failed"
+    # the house-rule checks ride the same way (steering/check.py, run by the runner on the run's files)
+    (tmp_path / "page.js").write_text("box.innerHTML = name;\n")
+    projects.save_checks(directory, run_id, projects.house_check(tmp_path, ["page.js"]))
+    misses = env("GET", "alice/loans/review", {"run": run_id})[1]["checks"]["misses"]
+    assert [(m["rule"], m["path"], m["line"]) for m in misses] == [("inner_html", "page.js", 1)]
     assert projects.git(directory, "status", "--porcelain") == ""  # not a project file
     env("POST", "alice/loans/review", body={"run": run_id, "accept": []})
-    assert projects.load_tests(directory, run_id) is None
+    assert projects.load_tests(directory, run_id) is None and projects.load_checks(directory, run_id) is None
 
 
 # ---------------------------------------------------------------- pipelines (act) and releases

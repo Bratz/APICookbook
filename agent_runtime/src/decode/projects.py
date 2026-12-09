@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -618,7 +619,7 @@ def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
     run_id = _run_id(raw_run)
     base, files = _changes(directory, run_id)
     return {"run": run_id, "base": base, "files": files, "tests": load_tests(directory, run_id),
-            "review": load_review(directory, run_id)}
+            "checks": load_checks(directory, run_id), "review": load_review(directory, run_id)}
 
 
 # ---------------------------------------------------------------- the run's tests, run again for its review
@@ -680,6 +681,36 @@ def save_tests(directory: Path, run_id: str, result: dict[str, Any]) -> None:
 def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
     try:
         return json.loads(_tests_file(directory, run_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- the house rules a text check can see
+# steering/check.py: the agent runs it in the sandbox before it finishes, and the runner runs the same file on the
+# files a run changed; the misses ride with the review, as the tests do.
+_CHECK = Path(__file__).resolve().parents[2] / "steering" / "check.py"
+
+
+def house_check(workspace: Path, paths: list[str]) -> dict[str, Any]:
+    spec = importlib.util.spec_from_file_location("house_check", _CHECK)
+    module = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return {"misses": module.check(workspace, paths)}
+
+
+def _checks_file(directory: Path, run_id: str) -> Path:
+    return directory / ".git" / "decode-checks" / f"{run_id}.json"
+
+
+def save_checks(directory: Path, run_id: str, result: dict[str, Any]) -> None:
+    target = _checks_file(directory, _run_id(run_id))
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(result), encoding="utf-8")
+
+
+def load_checks(directory: Path, run_id: str) -> dict[str, Any] | None:
+    try:
+        return json.loads(_checks_file(directory, run_id).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -785,8 +816,13 @@ def drop_review(directory: Path, run_id: str) -> None:
     """Close a review without taking anything (a fix run's change replaced it)."""
     with _lock(directory):
         git(directory, "update-ref", "-d", f"refs/review/{run_id}", check=False)
-    _tests_file(directory, run_id).unlink(missing_ok=True)
-    _review_file(directory, run_id).unlink(missing_ok=True)
+    _drop_results(directory, run_id)
+
+
+def _drop_results(directory: Path, run_id: str) -> None:
+    """What the runner kept for a review: its tests, the house-rule checks and the independent review."""
+    for file in (_tests_file(directory, run_id), _checks_file(directory, run_id), _review_file(directory, run_id)):
+        file.unlink(missing_ok=True)
 
 
 def _act_time(entry: dict[str, Any]) -> float | None:
@@ -971,8 +1007,7 @@ def decide(root: Path, user: str, project: str, body: dict[str, Any]) -> dict[st
         sha = git(directory, "rev-parse", f"refs/review/{run_id}").strip()
         git(directory, "update-ref", f"refs/runs/{run_id}", sha)
         git(directory, "update-ref", "-d", f"refs/review/{run_id}")
-        _tests_file(directory, run_id).unlink(missing_ok=True)
-        _review_file(directory, run_id).unlink(missing_ok=True)
+        _drop_results(directory, run_id)
         _prune_run_refs(directory)
     return {"run": run_id, "accepted": accept, "rejected": sorted(set(by_path) - set(accept)), "commit": commit}
 

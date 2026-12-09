@@ -25,7 +25,8 @@
     as command-line arguments with working defaults, and say the command in your answer (for
     example `python report.py 146020`).
   A bank write made in a preview waits for the visitor's approval, as in a run.
-- House standards: follow these in every layer you build, without being asked.
+- House standards: follow these in every layer you build, without being asked. `python /steering/check.py`
+  checks the ones a text check can see in the files you changed; run it before you finish.
   - Page: it works on a phone and a laptop with no sideways scrolling, not even inside a box: below
     600px wide, each table row becomes a card with each value under its column name; every input has a label and every control works from the keyboard; it shows a
     loading, an empty and an error state; amounts have thousands separators and their currency

@@ -1,0 +1,99 @@
+"""steering/check.py: the house rules a text check can see, on the files a change touches."""
+
+import importlib.util
+import subprocess
+
+from decode import projects
+
+spec = importlib.util.spec_from_file_location("house_check", projects._CHECK)
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
+
+STYLE = check.house_style(projects._CHECK.parent)
+
+
+def _rules(tmp_path, files: dict[str, str], paths: list[str] | None = None) -> set[tuple[str, str]]:
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    return {
+        (m["rule"], m["path"])
+        for m in check.check(tmp_path, paths if paths is not None else list(files))
+    }
+
+
+def test_each_rule_finds_its_miss(tmp_path):
+    found = _rules(
+        tmp_path,
+        {
+            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\n',
+            "store.py": "CREATE TABLE t (id INTEGER, amount REAL)\n"
+            'c.execute(f"SELECT * FROM t WHERE id = {tid}")\n'
+            'c.execute("DELETE FROM t WHERE id = ?", (tid,))\n'
+            'total = float(row["balance"])\n',
+            "config.py": 'API_KEY = "sk-live-abcdef123456"\n',
+            "app.py": 'from flask import Flask\napp = Flask(__name__)\n@app.get("/api/loans")\n'
+            'def loans():\n    return "<div>loans</div>"\n'
+            'URL = "https://demoapps.tcsbancs.com/Core/loans"\n',
+            "static/app.js": 'out.innerHTML = name;\nfetch("https://elsewhere.example/x");\n'
+            'row.innerText = "<td>1</td>";\n',
+            "static/styles.css": "body{margin:0}\n",
+        },
+    )
+    assert found == {
+        ("money_real", "store.py"),
+        ("sql_params", "store.py"),
+        ("hard_delete", "store.py"),
+        ("money_float", "store.py"),
+        ("secret_in_file", "config.py"),
+        ("html_in_python", "app.py"),
+        ("bank_outside", "app.py"),
+        ("inner_html", "static/app.js"),
+        ("fetch_relative", "static/app.js"),
+        ("data_label", "static/app.js"),
+        ("house_style", "static/styles.css"),
+        ("healthz", "app.py"),
+        ("openapi", "openapi.yaml"),
+    }
+
+
+def test_a_build_that_follows_the_rules_has_no_misses(tmp_path):
+    found = _rules(
+        tmp_path,
+        {
+            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\n',
+            "app.py": 'from flask import Flask\napp = Flask(__name__)\n@app.get("/healthz")\ndef health():\n'
+            '    return {"status": "ok"}\n@app.get("/api/loans/<int:lid>")\ndef loan(lid):\n'
+            '    row = db.execute(f"{COLUMNS} WHERE id = ?", (lid,))\n'
+            '    db.execute("UPDATE loan SET status = ?, deleted_at = ? WHERE id = ?", ("deleted", now, lid))\n',
+            "openapi.yaml": "paths:\n  /healthz:\n    get: {}\n  /api/loans/{lid}:\n    get: {}\n",
+            "static/app.js": 'cell.textContent = name;\ncell.dataset.label = "Name";\ndocument.createElement("td");\n'
+            'fetch("/api/loans");\n',
+            "static/styles.css": STYLE + ".extra{color:red}\n",
+            "tests/test_app.py": 'assert "<div>" in page\nc.execute("DELETE FROM t")\n',  # tests may clean up
+        },
+    )
+    assert found == set()
+
+
+def test_only_the_files_named_are_judged_and_a_script_needs_no_bank_py(tmp_path):
+    files = {
+        "report.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\n',
+        "old.js": "a.innerHTML = b;\n",
+    }
+    assert _rules(tmp_path, files, ["report.py"]) == set()
+
+
+def test_changed_lists_what_the_run_added_or_changed(tmp_path):
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    (tmp_path / "old.py").write_text("x = 1\n")
+    (tmp_path / "gone.py").write_text("y = 1\n")
+    git("add", ".")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "start")
+    (tmp_path / "old.py").write_text("x = 2\n")
+    (tmp_path / "gone.py").unlink()
+    (tmp_path / "new.py").write_text("z = 1\n")
+    assert check.changed(tmp_path) == ["new.py", "old.py"]

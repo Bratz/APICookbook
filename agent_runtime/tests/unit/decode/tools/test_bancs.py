@@ -272,4 +272,10 @@ def test_a_follow_up_plans_with_the_three_cards_unless_tiny_or_a_review_fix(monk
     text = " ".join(bancs.instructions().split())
     assert "plan the change with the same three cards" in text and "Only then change the code" in text
     assert "a tiny change (one file, no new or changed requirement" in text
-    assert "fixes what an independent review found" in text
+    assert "fixes what the review found (the house-rule checks or the independent reviewer)" in text
+
+
+def test_a_build_runs_the_house_rule_check_before_it_finishes(monkeypatch):
+    monkeypatch.setattr(settings, "bancs_proxy_url", PROXY + "/")
+    text = " ".join(bancs.instructions().split())
+    assert "run `python /steering/check.py` in /workspace" in text and "Fix each miss it prints" in text

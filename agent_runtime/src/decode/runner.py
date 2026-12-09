@@ -650,6 +650,12 @@ class Runner:
             except Exception:  # a failed hand-over must not leave the run "running"
                 changed = False
                 logger.exception("[runner] %s: could not park its changes for review", run.id)
+            if changed:  # the house rules, on the files this run changed (steering/check.py)
+                try:
+                    paths = sorted(p for p in projects.review_paths(project_dir, run.id) if (workspace / p).is_file())
+                    projects.save_checks(project_dir, run.id, projects.house_check(workspace, paths))
+                except Exception:  # a check that breaks must not cost the run its review
+                    logger.exception("[runner] %s: could not check the house rules", run.id)
             if changed and not run.stopped and settings.runner_review_model:
                 run.phase = "reviewing"
                 self._review(run, project_dir, tests)

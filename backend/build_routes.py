@@ -262,7 +262,7 @@ PROJECT_NOTE = (
     "conventions the code follows. "
     "When you finish, your changes go to the user for review, file by file.\n\n{fix}Task: ")
 # A run that fixes what the independent review found (fix_of): the findings are its plan, so it asks no cards.
-FIX_NOTE = ("This run fixes what an independent review found in the change that waits for review; that change is "
+FIX_NOTE = ("This run fixes what the review (the house-rule checks or the independent reviewer) found in the change that waits for review; that change is "
             "already in /workspace. The findings below are the plan: ask no approval cards, add each finding to "
             "TASKS.md as a task and tick it when its test passes.\n\n")
 

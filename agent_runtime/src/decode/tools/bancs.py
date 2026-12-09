@@ -157,6 +157,9 @@ How to work on a task:
   build also `cat /steering/tech.md /steering/structure.md` before you write SPEC.md. If
   /workspace/steering/ exists, read its files after them: they are this project's own rules and win
   where they differ. Change /workspace/steering only when the task asks.
+- Before you finish anything but a script, run `python /steering/check.py` in /workspace: it checks
+  the files you changed against the house rules a text check can see. Fix each miss it prints; if a
+  miss is right for this project (its own steering says so), say why in your answer.
 - Your code reaches the bank ONLY through this base URL: {base}/Core . product.md says how.
 - Write the code in the language the task asks for (default: Python with `requests`), save it in the
   workspace, and run it. Read the output and fix the code until it works. You are not done until
@@ -242,8 +245,8 @@ How to work on a task:
   change." and the files you will edit); add the new tasks to TASKS.md and ask approval="tasks"
   with them. Only then change the code, ticking the new tasks. Two follow-ups ask no cards: a tiny
   change (one file, no new or changed requirement: a label, a colour, a typo), where your first
-  line says what you will change; and a run that fixes what an independent review found, whose
-  findings are its plan (add them to TASKS.md as tasks).
+  line says what you will change; and a run that fixes what the review found (the house-rule
+  checks or the independent reviewer), whose findings are its plan (add them to TASKS.md as tasks).
   A follow-up moves no file the task does not ask about.
 - You can ask the visitor with ask_user; their answer comes back as the tool result (they have 5 minutes).
   Ask when you need something only they can know and cannot find with GET calls (which product,

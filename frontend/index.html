@@ -4706,14 +4706,27 @@
                list.append(li);
            }
            const tests = projTestsBox(P.review.tests);
+           const house = projHouseBox(P.review.checks);
            const checked = projReviewerBox(P.review.review, run);
            if (tests.failing) accept.textContent = 'Accept anyway (tests fail)';
-           else if (checked.mustFix) accept.textContent = 'Accept anyway (the review found problems)';
+           else if (checked.mustFix || house.items.length) accept.textContent = 'Accept anyway (the review found problems)';
+           const items = [...house.items, ...(checked.items || [])];
+           const fixBox = document.createElement('div'); fixBox.className = 'proj-review-tests';
+           if (items.length && !checked.waiting) {  // one button for both: the house rules and the independent review
+               const fix = document.createElement('button'); fix.type = 'button'; fix.className = 'btn btn-secondary btn-sm';
+               fix.textContent = 'Ask the agent to fix these';
+               fix.onclick = () => {
+                   let task = 'The review of your last change found these problems. Fix them, keep the tests passing, and add a test for each must-fix:\n' + items.join('\n');
+                   if (task.length > 3500) task = task.slice(0, 3500) + '\n(more findings were cut)';
+                   projSend({ run, task });
+               };
+               fixBox.append(fix);
+           }
            if (checked.waiting) { accept.disabled = reject.disabled = true; accept.title = reject.title = 'Wait for the independent review to finish.'; }
            accept.onclick = () => projDecide([...list.querySelectorAll('input:checked')].map(i => i.value));
            reject.onclick = () => { if (confirm('Reject every change from this run?')) projDecide([]); };
            preview.onclick = (e) => projPreview(e.target, run);
-           bar.replaceChildren(head, tests.box, checked.box, list);
+           bar.replaceChildren(head, tests.box, house.box, checked.box, fixBox, list);
            clearTimeout(P.reviewTimer);
            if (checked.waiting) P.reviewTimer = setTimeout(() => { if (P.tree?.review === run) projRenderReview(); }, 8000);
        }
@@ -4742,20 +4755,33 @@
                    ul.append(li);
                }
                box.append(ul);
-               const fix = document.createElement('button'); fix.type = 'button'; fix.className = 'btn btn-secondary btn-sm';
-               fix.textContent = 'Ask the agent to fix these';
-               fix.onclick = () => {
-                   const items = found.map(f => `- ${f.severity === 'must_fix' ? 'Must fix' : 'Worth a look'}${f.file ? ` (${f.file}${f.line ? ':' + f.line : ''})` : ''}: ${f.problem}${f.fix ? ' Fix: ' + f.fix : ''}`);
-                   let task = 'An independent review of your last change found these problems. Fix them, keep the tests passing, and add a test for each must-fix:\n' + items.join('\n');
-                   if (task.length > 3500) task = task.slice(0, 3500) + '\n(more findings were cut)';
-                   projSend({ run, task });
-               };
-               box.append(fix);
            } else if (r.text) {
                const d = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = 'What the reviewer said';
                const pre = document.createElement('pre'); pre.textContent = r.text; d.append(sm, pre); box.append(d);
            }
-           return { box, mustFix: must.length, waiting: false };
+           const items = found.map(f => `- ${f.severity === 'must_fix' ? 'Must fix' : 'Worth a look'}${f.file ? ` (${f.file}${f.line ? ':' + f.line : ''})` : ''}: ${f.problem}${f.fix ? ' Fix: ' + f.fix : ''}`);
+           return { box, mustFix: must.length, waiting: false, items };
+       }
+       // The house rules a text check can see (steering/check.py), run by the sandbox on the files this run changed.
+       function projHouseBox(c) {
+           const box = document.createElement('div'); box.className = 'proj-review-tests';
+           const line = document.createElement('div'); box.append(line);
+           if (!c) { line.className = 'text-muted'; line.textContent = 'House rules: not checked for this change.'; return { box, items: [] }; }
+           const misses = c.misses || [];
+           line.className = misses.length ? 'bad' : 'ok';
+           line.textContent = misses.length ? `House rules: ${misses.length} ${misses.length === 1 ? 'miss' : 'misses'} in the files this run changed.`
+               : 'House rules: no misses in the files this run changed.';
+           const where = m => m.path + (m.line ? ':' + m.line : '');
+           if (misses.length) {
+               const ul = document.createElement('ul');
+               for (const m of misses) {
+                   const li = document.createElement('li');
+                   const tag = document.createElement('strong'); tag.textContent = `${m.group} · ${where(m)}: `;
+                   li.append(tag, m.message); ul.append(li);
+               }
+               box.append(ul);
+           }
+           return { box, items: misses.map(m => `- Must fix (${where(m)}): house rule ${m.rule}. ${m.message}`) };
        }
        // The run's tests, run again by the sandbox after the run: shown before the files so a failure is seen first.
        function projTestsBox(t) {

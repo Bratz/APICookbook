@@ -158,6 +158,16 @@ Decided by the owner on 2026-12-09, after K3: a follow-up on a project plans its
 - **How it is measured:** `plan_before_code` in `follow_up_process` (`backend/build_eval.py`): SPEC.md, its card, DESIGN.md, its card, TASKS.md, its card, then the first code file, in that order. The 4 follow-up tasks' scripted visitors already answer the three cards.
 - **Trial:** the 4 follow-up tasks, twice, on the live agent, with a $5 spending limit, compared with the last gate run.
 
+## Automatic house-rule checks
+
+Decided by the owner on 2026-12-09: the house rules a plain text check can see are checked on every project run.
+
+- **One file, two users:** `agent_runtime/steering/check.py` (standard library only, mounted read-only at `/steering`). The agent runs `python /steering/check.py` before it finishes anything but a script and fixes each miss, or says why a miss is right for the project. The runner loads the same file after the run, on the files the run changed, and keeps the result in `.git/decode-checks/<run>.json`, beside the tests and the independent review.
+- **What it judges:** every file the change touches, whole (not only the new lines). The route rules (`GET /healthz`, openapi.yaml naming each route) look at the whole app when the change touches a file that declares routes.
+- **The rules:** money and data (no REAL or float for money, SQL only with parameters, no hard DELETE, no secret in a file); page (no innerHTML, relative fetch only, table cells with data-label, the house style unchanged at the top of styles.css); API and layout (no bank address outside bank.py when the build has one, no HTML in Python strings, GET /healthz, openapi.yaml). The house style is read from tech.md itself, so the two cannot drift.
+- **A miss warns:** the review shows a House rules box; Accept stays open ("Accept anyway"), and "Ask the agent to fix these" sends the misses with the independent review's findings as one fix run.
+- **Tried on the eval's references:** no false alarms after two fixes (an f-string with only UPPER_CASE constants and its values passed as parameters is fine; a one-file script needs no bank.py). The references predate some rules, so their real misses (no /healthz, hard deletes, no openapi.yaml) stay.
+
 ## Risks
 
 - **More writing per run.** Two more documents and more files: probably 20 to 40% more tokens on an open build. K4 measures it; decision 8 caps it.
