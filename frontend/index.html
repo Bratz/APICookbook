@@ -1344,6 +1344,7 @@
                     <a href="#/build/data" data-build-path="data">Build with data</a>
                     <a href="#/build/projects" data-build-path="projects">Projects</a>
                     <a href="#/build/pipelines" data-build-path="pipelines">Pipelines</a>
+                    <a href="#/build/preview" data-build-path="preview">Preview &amp; terminal</a>
                     <!-- One sign-in for the four paths, so who is signed in sits on their shared bar (NDS: the user at the right of the nav) -->
                     <span class="build-who" id="buildWho" hidden><span id="buildWhoName"></span>
                         <button type="button" class="linkish" id="buildSignOut">Sign out</button></span>
@@ -1400,6 +1401,9 @@
                 <div class="chat-container hidden" id="buildPipelinesPane">
                     <p class="proj-note fail text-small" id="pipeNote" role="alert" hidden></p>
                     <section class="proj-runs" id="projRuns" aria-label="Pipelines"></section>
+                </div>
+                <div class="chat-container hidden" id="buildPreviewPane">
+                    <section class="proj-runs" id="projPreviewPage" aria-label="Preview and terminal"></section>
                 </div>
                 <div class="chat-container hidden" id="buildProjectsPane">
                     <div class="proj-gate" id="projGate">
@@ -2619,15 +2623,20 @@
        const PAGE_TITLE = { home: '', chat: 'Build & run', reference: 'API reference', guides: 'Guides', playground: 'Playground', mcp: 'MCP server', history: 'History' };
        const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+       // Setting the address fires popstate and hashchange both: route it once. Direct route() calls always redraw.
+       let routedHash = null;
        function setRoute(route) {
            const hash = '#/' + route;
            if (location.hash !== hash && !(route === '' && (location.hash === '' || location.hash === '#/'))) history.pushState(null, '', hash);
+           routedHash = location.hash;
        }
 
+       const onAddress = () => { if (location.hash !== routedHash) route(); };
        function route() {
+           routedHash = location.hash;
            const [page = '', sub, op] = location.hash.replace(/^#\/?/, '').split('/');
            const name = PAGE_OF[page] || 'home';
-           if (name === 'chat') { showPage('chat'); return showBuildPath(['data', 'projects', 'pipelines'].includes(sub) ? sub : 'apis', op); }
+           if (name === 'chat') { showPage('chat'); return showBuildPath(['data', 'projects', 'pipelines', 'preview'].includes(sub) ? sub : 'apis', op); }
            if (name === 'reference' && op) return showEndpointCard(decodeURIComponent(op), { fromRouter: true });
            if (name === 'reference' && sub && state.areas) {
                const area = Object.keys(state.areas).find(a => slugify(a) === sub);
@@ -2645,8 +2654,8 @@
                document.getElementById('historyToggle').setAttribute('aria-expanded', 'false');
            }
        }
-       window.addEventListener('popstate', route);
-       window.addEventListener('hashchange', route);
+       window.addEventListener('popstate', onAddress);
+       window.addEventListener('hashchange', onAddress);
 
        function switchTab(tabName, tabElement) {
            showPage(tabName);
@@ -2682,8 +2691,8 @@
                if (link.dataset.buildPath === path) link.setAttribute('aria-current', 'page');
                else link.removeAttribute('aria-current');
            });
-           document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : path === 'pipelines' ? 'Pipelines' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
-           const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane', pipelines: 'buildPipelinesPane' };
+           document.title = `${path === 'data' ? 'Build with data' : path === 'projects' ? 'Projects' : path === 'pipelines' ? 'Pipelines' : path === 'preview' ? 'Preview & terminal' : 'Build with APIs'} · TCS BaNCS API Cookbook`;
+           const panes = { apis: 'buildApisPane', data: 'buildDataPane', projects: 'buildProjectsPane', pipelines: 'buildPipelinesPane', preview: 'buildPreviewPane' };
            Object.values(panes).forEach(id => document.getElementById(id).classList.add('hidden'));
            const signedIn = await buildSignedIn();
            if (path !== buildPath) return;  // another path was opened while this one asked
@@ -2695,6 +2704,7 @@
            if (path === 'projects') projStart(project ? decodeURIComponent(project) : '');
            clearTimeout(P.runsTimer);
            if (path === 'pipelines') projRuns(project ? decodeURIComponent(project) : '');
+           if (path === 'preview') previewStart(project ? decodeURIComponent(project) : '');
        }
 
        function showPage(tabName) {
@@ -4439,7 +4449,7 @@
            }
            P.open.forEach(f => f.model?.dispose()); P.open.clear(); P.order = []; P.current = ''; P.resolved = {};
            P.name = name;
-           history.replaceState(null, '', '#/build/projects/' + encodeURIComponent(name));
+           history.replaceState(null, '', '#/build/projects/' + encodeURIComponent(name)); routedHash = location.hash;
            document.getElementById('projBottom').hidden = true;
            projRenderTabs(); projShowEditor();
            await projRefresh();
@@ -5166,6 +5176,34 @@
            page.replaceChildren(back, head, summary, detail);
            if (r.status === 'running') P.runsTimer = setTimeout(again, 5000);
        }
+       // The Preview & terminal tab: a copy of a project's latest version in the sandbox (#/build/preview/<project>).
+       async function previewStart(project = '') {
+           const page = document.getElementById('projPreviewPage');
+           page.querySelector('[data-stop]')?.click();  // one preview at a time: close the one this page had open
+           try {
+               await projPass();
+               const names = ((await projJson('')).projects || []).map(p => p.name);
+               const head = projEl('div', 'pr-head');
+               const which = projEl('select', 'form-input'); which.setAttribute('aria-label', 'Project');
+               which.append(new Option('Pick a project', ''), ...names.map(n => new Option(n, n)));
+               which.value = names.includes(project) ? project : '';
+               which.onchange = () => { location.hash = '#/build/preview' + (which.value ? '/' + encodeURIComponent(which.value) : ''); };
+               const open = projEl('button', 'btn btn-primary btn-sm', 'Open preview'); open.type = 'button';
+               open.disabled = !which.value;
+               head.append(projEl('h2', '', 'Preview & terminal'), projEl('span', 'pr-grow'), which, open);
+               const note = projEl('p', 'text-small text-muted', !names.length
+                   ? 'You have no projects yet. Save a Build with APIs run as a project first.'
+                   : 'Runs a copy of the project’s latest version in the sandbox: its page or API, and a terminal. Changes made in the terminal are not saved back.');
+               const box = projEl('div');
+               open.onclick = () => openPreview(box, '', '', open,
+                   () => projFetch(projPath('preview', null, which.value), { method: 'POST', body: '{}' }));
+               page.replaceChildren(head, note, box);
+               if (which.value) open.click();  // a project in the address (or from its Projects button) opens at once
+           } catch (e) {
+               if (e.message === 'signin') return buildSignedOut();
+               page.replaceChildren(projEl('p', 'text-muted', e.status ? 'Previews are not available on this server yet.' : e.message));
+           }
+       }
        function projPreview(button, run) {
            const bottom = document.getElementById('projBottom');
            bottom.hidden = false;
@@ -5302,7 +5340,7 @@
                else if (act === 'search') projToggleSearch();
                else if (act === 'history') projHistory();
                else if (act === 'zip') projZip();
-               else if (act === 'preview') projPreview(b, '');
+               else if (act === 'preview') location.hash = '#/build/preview/' + encodeURIComponent(P.name);
                else if (act === 'rename') projRenameProject();
                else if (act === 'delete') projDeleteProject();
            });
