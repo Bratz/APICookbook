@@ -359,6 +359,25 @@ def test_a_follow_up_that_drops_a_test_and_strays_fails_its_process_and_coding_f
     assert process["agents_md"] is True  # it did read AGENTS.md
 
 
+def test_a_follow_ups_plan_may_write_a_document_early_but_no_code_before_the_tasks_card():
+    def card(kind):
+        return {"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "...", "approval": kind})}
+
+    def write(path, tool="write"):
+        return {"type": "tool_call", "tool": tool, "path": f"/workspace/{path}"}
+
+    files = [{"path": "app.py", "content": ""}]
+    # trial 2026-12-09, fu-accounts-currency: DESIGN.md written before the requirements card was answered
+    early = [write("SPEC.md"), write("DESIGN.md"), card("requirements"), write("TASKS.md"), card("design"),
+             card("tasks"), write("app.py", "edit")]
+    assert build_eval.plan_before_code(early, files) is True
+    assert build_eval.plan_before_code(early[:-2] + [early[-1], early[-2]], files) is False  # code, then tasks card
+    assert build_eval.plan_before_code(early[:-1], files) is True  # code changed out of the log's sight
+    assert build_eval.plan_before_code([early[0], card("requirements"), *early[4:]], files) is False  # no DESIGN.md
+    assert build_eval.plan_before_code([early[0], early[1], card("design"), card("requirements"), early[3],
+                                        card("tasks")], files) is False  # cards out of order
+
+
 def test_a_follow_up_without_agents_md_must_write_one():
     task = BY_ID["fu-watchlist-search"]
     run = good_run(task)
