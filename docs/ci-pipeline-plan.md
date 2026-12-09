@@ -19,9 +19,12 @@ Nothing stays running on the VM.
 
 1. **Pipeline file.** Each project keeps `.ci/pipeline.yml` in the GitHub Actions format. Only
    `run:` steps: a file with `uses:` is refused, so nothing is downloaded. The agent writes it as
-   part of a build (a house standard), next to the tests.
-2. **When it runs.** After every accepted review (a new commit on main), and from a "Run pipeline"
-   button in Projects. One at a time per project, two at a time on the host, five minutes at most.
+   part of a build (a house standard), next to the tests: `python -m compileall -q .` first, so a
+   file that does not compile fails the run, then `python -m pytest -q`.
+2. **When it runs.** After every accepted review and every save in the Projects editor (each a new
+   commit on main), and from a "Run pipeline" button in Projects. One at a time per project (the
+   newest commit asked for meanwhile waits and runs next), two at a time on the host, five minutes
+   at most.
 3. **Where it runs.** The runner starts a pinned act, checked against its checksum, on a copy of
    the commit. act stays on the host; the agent never reaches it or the Docker socket. Every job
    runs in the sandbox image with our worker settings: gVisor, no capabilities, no new privileges,

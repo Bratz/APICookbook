@@ -226,7 +226,8 @@ How to work on a task:
      an amount comes back exact, a bad input gets the 400 body, text with "<b>" is shown as text).
      Tests never call the bank: give them recorded bank answers (saved JSON bodies), because the
      project's pipeline runs them with no network. Write .ci/pipeline.yml too: "on: push", one job
-     with "runs-on: ubuntu-latest" and only "run:" steps, ending with "python -m pytest -q". No
+     with "runs-on: ubuntu-latest" and only "run:" steps: first "python -m compileall -q ." (every
+     file compiles), then "python -m pytest -q" last. No
      "uses:", "container:", "services:" or "options:" (they are refused) and nothing installed
      from the internet: the job runs in this sandbox's image. When a change is accepted the
      pipeline runs, and a green one gives the visitor a release to download.

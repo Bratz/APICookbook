@@ -265,6 +265,7 @@ def test_a_build_writes_a_pipeline_act_will_run(monkeypatch):
     monkeypatch.setattr(settings, "bancs_proxy_url", PROXY + "/")
     text = bancs.instructions()
     assert ".ci/pipeline.yml" in text and "runs-on: ubuntu-latest" in text and "no network" in text
+    assert text.index("python -m compileall -q .") < text.index("python -m pytest -q")
 
 
 def test_a_follow_up_plans_with_the_three_cards_unless_tiny_or_a_review_fix(monkeypatch):
