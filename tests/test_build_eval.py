@@ -356,6 +356,7 @@ def test_a_follow_up_that_drops_a_test_and_strays_fails_its_process_and_coding_f
     assert graded["noted"] == {"spec_before_code": False, "approved_before_code": False}
     assert "spec_before_code" not in process and "approved_before_code" not in process
     assert process["old_tests_kept"] is False and process["in_scope"] is False
+    assert build_eval.out_of_scope(task, files) == ["bank.py"]  # printed on a miss, to read it
     assert process["agents_md"] is True  # it did read AGENTS.md
 
 
