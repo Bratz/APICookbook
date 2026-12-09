@@ -128,14 +128,33 @@ def account_with_blocks() -> tuple[str, list[dict]]:
     return first, []
 
 
+_LINKED = re.compile(r"""<script[^>]*\ssrc=["']([^"']+)["']|<link[^>]*\shref=["']([^"']+\.css)["']""", re.IGNORECASE)
+
+
+def linked_files(page: str) -> list[str]:
+    """The scripts and stylesheets a page loads from its own app (``/static/app.js``), fetched; others are left
+    to the foreign-host check."""
+    out = []
+    for m in _LINKED.finditer(page):
+        url = m.group(1) or m.group(2)
+        if re.match(r"(https?:)?//", url):
+            continue
+        response = api("GET", url if url.startswith("/") else "/" + url)
+        assert response.status_code == 200, f"the page loads {url}, which answers {response.status_code}"
+        out.append(response.text)
+    return out
+
+
 def page_checks() -> str:
     """The page house standards that a terminal can check, on the page the app serves at /."""
     response = api("GET", "/")
     assert response.status_code == 200 and "html" in response.headers.get("content-type", ""), response.status_code
-    html = response.text
+    page = response.text
+    assert '<meta name="viewport"' in page.lower(), "no viewport meta: the page will not fit a phone"
+    assert "<label" in page.lower(), "an input without a label"
+    # the page as the browser gets it: the HTML, then each script and stylesheet it loads from its own app
+    html = "\n".join([page, *linked_files(page)])
     lower = html.lower()
-    assert '<meta name="viewport"' in lower, "no viewport meta: the page will not fit a phone"
-    assert "<label" in lower, "an input without a label"
     assert "innerhtml" not in lower, "innerHTML: text from the bank or the user must go in with textContent"
     assert "textcontent" in lower, "no textContent: how does text reach the page?"
     assert "loading" in lower, "no loading state"

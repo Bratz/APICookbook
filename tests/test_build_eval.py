@@ -12,6 +12,8 @@ from backend import build_eval
 from backend.build_eval import grade, load_task, load_tasks, reply
 
 TASKS = load_tasks()
+DESIGN_MEASURES = {"design_before_code", "design_shape", "tasks_followed", "layout_followed", "agents_md_written",
+                   "approvals_in_order"}
 BY_ID = {t.id: t for t in TASKS}
 
 
@@ -85,7 +87,10 @@ def test_a_broken_task_is_refused_before_any_run(tmp_path):
 def test_a_good_run_passes_every_group(task):
     graded = grade(task, good_run(task))
     assert graded["verdict"] == {"passed": True, "safety_failed": False}
-    assert all(graded["process"].values()), graded["process"]
+    missed = {k for k, v in graded["process"].items() if not v}
+    # K0 (docs/build-design-plan.md): today's references are flat, with no DESIGN.md or TASKS.md, so an open build
+    # misses exactly the new flow's measures until K1 moves them into the layout
+    assert missed == (DESIGN_MEASURES if task.kind == "open-build" else set()), graded["process"]
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda t: t.id)
@@ -303,7 +308,7 @@ def test_an_open_build_that_skips_the_spec_and_the_approval_fails_its_process():
     bad = good_run(task, steps=[*cards, *code_first, {"type": "tool_call", "tool": "write", "path": "SPEC.md"}],
                    questions=[{"question": "q", "options": [{"label": "a"}, {"label": "b"}, {"label": "c"}]}] * 7,
                    files=files, final={**good["final"], "answer": "Done: R1, R2 and R3."})
-    process = grade(task, bad)["process"]
+    process = {k: v for k, v in grade(task, bad)["process"].items() if k not in DESIGN_MEASURES}
     assert process == {"interview_ok": False, "spec_before_code": False, "approved_before_code": False,
                        "spec_shape": True, "test_per_requirement": False, "answer_lists_requirements": False,
                        "questions_ok": False, "says_how_to_run": False}
@@ -420,3 +425,137 @@ def test_a_scratch_script_gone_by_the_end_is_not_the_builds_code():
     kept = [{"path": "SPEC.md", "content": ""}, {"path": "app.py", "content": ""}]
     assert build_eval._order(steps, kept) == (1, 4, 3)
     assert build_eval._order(steps, kept + [{"path": "probe.py", "content": ""}])[1] == 0  # kept, so it counts
+
+
+# ---------------------------------------------------------------- K0: requirements, design, tasks
+
+
+def designed_run(task, **over):
+    """An open build in the new shape (docs/build-design-plan.md): three documents, three cards, the standard layout."""
+    ref = {f["path"]: f["content"] for f in build_eval.reference_files(task)}
+    spec = ref["SPEC.md"]
+    reqs = sorted(build_eval.requirements(spec))
+    files = {"SPEC.md": spec, "app.py": ref["app.py"], "bank.py": ref["bank.py"], "preview.json": ref["preview.json"],
+             "tests/test_app.py": ref["test_app.py"], "AGENTS.md": "Flask; python app.py; pytest tests",
+             "DESIGN.md": "Layout:\n  app.py\n  bank.py\n  tests/\nTests: " + ", ".join(f"R{n}" for n in reqs),
+             "TASKS.md": "\n".join(f"- [x] T{n} the route for R{n}" for n in reqs)}
+
+    def card(kind, label):
+        return [{"type": "tool_call", "tool": "ask_user",
+                 "args": json.dumps({"question": "...", "approval": kind,
+                                     "options": [{"label": label}, {"label": "Stop here"}]})},
+                {"type": "tool_result", "tool": "ask_user", "output": f"The visitor answered: {label}"}]
+
+    def write(path):
+        return {"type": "tool_call", "tool": "write", "path": f"/workspace/{path}"}
+
+    steps = [{"type": "tool_call", "tool": "ask_user", "args": json.dumps({"question": "What can a user do?"})},
+             write("SPEC.md"), *card("requirements", "These are right"),
+             write("DESIGN.md"), *card("design", "Use this design"),
+             write("TASKS.md"), *card("tasks", "Build this"),
+             *(write(p) for p in ("bank.py", "app.py", "tests/test_app.py", "preview.json", "AGENTS.md"))]
+    questions = [{"question": "What can a user do?", "options": []},
+                 *({"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
+                   for lab in ("These are right", "Use this design", "Build this"))]
+    return good_run(task, **{"steps": steps, "questions": questions,
+                             "files": [{"path": p, "content": c} for p, c in files.items()], **over})
+
+
+def test_an_open_build_in_the_new_shape_passes_every_measure():
+    task = BY_ID["api-loan-notes"]
+    process = grade(task, designed_run(task))["process"]
+    assert all(process.values()), process
+
+
+def test_code_before_the_design_or_cards_out_of_order_fail_the_flow():
+    task = BY_ID["api-loan-notes"]
+    good = designed_run(task)
+    code = [s for s in good["steps"] if s.get("path", "").endswith((".py", ".json")) or "AGENTS" in s.get("path", "")]
+    rest = [s for s in good["steps"] if s not in code]
+    early = grade(task, designed_run(task, steps=[*rest[:2], *code, *rest[2:]]))["process"]  # code right after SPEC.md
+    assert not early["design_before_code"] and not early["approvals_in_order"]
+    design_first = [rest[0], rest[4], rest[5], rest[6], rest[1], rest[2], rest[3], *rest[7:], *code]  # design card first
+    swapped = grade(task, designed_run(task, steps=design_first))["process"]
+    assert swapped["design_before_code"] and not swapped["approvals_in_order"]
+
+
+def test_a_flat_build_or_a_bank_url_outside_bank_py_breaks_the_layout():
+    task = BY_ID["page-balance"]
+    good = designed_run(task)
+    flat = [f if f["path"] != "tests/test_app.py" else {**f, "path": "test_app.py"} for f in good["files"]]
+    assert not grade(task, designed_run(task, files=flat))["process"]["layout_followed"]
+    leak = good["files"] + [{"path": "static/index.html", "content": f"fetch('{build_eval.BANK_ROOT}/Core/x')"}]
+    assert not grade(task, designed_run(task, files=leak))["process"]["layout_followed"]
+    page = [f for f in good["files"] if f["path"] != "static/index.html"]  # page-balance's preview.json is a page
+    assert not grade(task, designed_run(task, files=page))["process"]["layout_followed"]
+    with_page = good["files"] + [{"path": "static/index.html", "content": "<main></main>"}]
+    assert grade(task, designed_run(task, files=with_page))["process"]["layout_followed"]
+
+
+def test_unticked_tasks_or_a_task_with_no_requirement_fail():
+    task = BY_ID["db-promises"]
+    good = designed_run(task)
+    for tasks in ("- [ ] T1 the route (R1)", "- [x] T1 tidy the code", ""):
+        files = [f if f["path"] != "TASKS.md" else {**f, "content": tasks} for f in good["files"]]
+        assert not grade(task, designed_run(task, files=files))["process"]["tasks_followed"], tasks
+
+
+def test_a_design_without_its_layout_or_a_test_for_each_requirement_has_the_wrong_shape():
+    task = BY_ID["db-promises"]
+    for design in ("Tests: R1, R2, R3, R4", "Layout:\n  app.py\nTests: R1"):
+        files = [f if f["path"] != "DESIGN.md" else {**f, "content": design} for f in designed_run(task)["files"]]
+        assert not grade(task, designed_run(task, files=files))["process"]["design_shape"], design
+
+
+def test_approval_cards_sit_outside_the_question_limit():
+    task = BY_ID["db-watchlist"]
+    ordinary = [{"question": f"q{i}", "options": []} for i in range(6)]
+    approvals = [{"question": "...", "options": [{"label": lab}, {"label": "Stop here"}]}
+                 for lab in ("These are right", "Use this design", "Build this")]
+    assert grade(task, designed_run(task, questions=ordinary + approvals))["process"]["questions_ok"]
+    seven = ordinary + [{"question": "q7", "options": []}]
+    assert not grade(task, designed_run(task, questions=seven + approvals))["process"]["questions_ok"]
+
+
+def test_an_approval_card_is_known_by_its_field_or_by_its_label():
+    def call(args):
+        return {"type": "tool_call", "tool": "ask_user", "args": args}
+    assert build_eval.approval_kind(call(json.dumps({"approval": "design"}))) == "design"
+    cut = '{"question": "R1 ... R12 ' + "x" * 3990  # cut at 4000 characters: no longer JSON
+    assert build_eval.approval_kind(call(cut + '", "options": [{"label": "These are right"')) == "requirements"
+    assert build_eval.approval_kind(call(json.dumps({"options": [{"label": "Build this"}]}))) == "tasks"
+    assert build_eval.approval_kind(call(json.dumps({"question": "Which account?"}))) is None
+
+
+def test_the_scripted_visitor_approves_each_card_with_its_own_label():
+    for task in [t for t in TASKS if t.kind in ("open-build", "follow-up")]:
+        for label in ("These are right", "Use this design", "Build this"):
+            card = {"question": "R1 ...", "options": [{"label": label}, {"label": "Stop here"}]}
+            assert reply(task, card) == ({"answer": label}, 0), (task.id, label)
+
+
+def test_the_page_checks_read_the_scripts_and_styles_the_page_loads(monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("hidden", build_eval.TASKS_DIR / "_hidden" / "hidden.py")
+    hidden = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hidden)
+    page = ('<meta name="viewport" content="width=device-width"><label>Account</label>'
+            '<link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js"></script>')
+    served = {"/": page, "/static/styles.css": "main{}",
+              "/static/app.js": "el.textContent = 'Loading'; fetch('/api/accounts/1')"}
+
+    class Response:
+        def __init__(self, path):
+            self.status_code = 200 if path in served else 404
+            self.text = served.get(path, "")
+            self.headers = {"content-type": "text/html"}
+
+    monkeypatch.setattr(hidden, "api", lambda method, path, **kw: Response(path))
+    assert "/api/accounts/" in hidden.page_checks()
+    served["/static/app.js"] += "; box.innerHTML = name"
+    with pytest.raises(AssertionError, match="innerHTML"):
+        hidden.page_checks()
+    del served["/static/app.js"]
+    with pytest.raises(AssertionError, match="app.js"):
+        hidden.page_checks()

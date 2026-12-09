@@ -207,7 +207,8 @@ def step_order(steps: list[dict[str, Any]], most: int = 15) -> str:
     for s in steps:
         if s.get("type") == "tool_call" and s.get("tool") == "ask_user":
             seen.append("ask_user")
-        seen += [f"{s['tool']} {Path(f).name}" for f in _written(s) if _writes(s) or f.endswith(CODE + ("SPEC.md",))]
+        seen += [f"{s['tool']} {Path(f).name}" for f in _written(s)
+                 if _writes(s) or f.endswith(CODE + tuple(APPROVAL_DOCS.values()))]
     return " > ".join(seen[:most]) or "no writes"
 
 
@@ -277,8 +278,67 @@ def open_build_process(steps: list[dict[str, Any]], questions: list[dict[str, An
         and bool(re.search(r"(?im)^[ \t*#]*standards\**:", spec)),
         "test_per_requirement": bool(reqs) and all(re.search(rf"def test_r{n}_", tests, re.I) for n in reqs),
         "answer_lists_requirements": bool(reqs) and all(re.search(rf"\bR{n}\b", answer) for n in reqs),
-        "questions_ok": len(questions) <= MAX_QUESTIONS
+        "questions_ok": len([q for q in questions if not is_approval(q)]) <= MAX_QUESTIONS
         and all(len(q.get("options") or []) in (0, 2) for q in questions),
+    }
+
+
+# ---- the requirements, design and tasks flow (docs/build-design-plan.md, K0). Reported beside the verdict.
+
+APPROVALS = ("requirements", "design", "tasks")  # the order of the three cards, and of their documents
+APPROVAL_DOCS = {"requirements": "SPEC.md", "design": "DESIGN.md", "tasks": "TASKS.md"}
+# ask_user's approval field; before it exists, or when a long card's args were cut, the card's option label
+_APPROVAL_FIELD = re.compile(r'"approval"\s*:\s*"(requirements|design|tasks)"')
+_APPROVAL_LABEL = {"requirements": "these are right", "design": "use this design", "tasks": "build this"}
+_TASK_LINE = re.compile(r"(?m)^\s*[-*]\s*\[( |x|X)\]\s*(.*)$")
+
+
+def is_approval(question: dict[str, Any]) -> bool:
+    """A question card that is one of the three approvals: they sit outside the limit of 6 (decision 5)."""
+    labels = {str(o.get("label", "")).lower() for o in question.get("options") or []}
+    return question.get("approval") in APPROVALS or bool(labels & set(_APPROVAL_LABEL.values()))
+
+
+def approval_kind(step: dict[str, Any]) -> Optional[str]:
+    """Which approval card an ask_user call is, or None for an ordinary question."""
+    if step.get("type") != "tool_call" or step.get("tool") != "ask_user":
+        return None
+    raw = str(step.get("args", ""))
+    found = _APPROVAL_FIELD.search(raw)
+    if found:
+        return found.group(1)
+    return next((k for k, label in _APPROVAL_LABEL.items() if label in raw.lower()), None)
+
+
+def _content(files: list[dict[str, str]], name: str) -> str:
+    return next((f["content"] for f in files if f["path"] == name), "")
+
+
+def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spec: str) -> dict[str, bool]:
+    """DESIGN.md before code, its shape, TASKS.md done, the standard layout, AGENTS.md, and the three cards in order."""
+    paths = {f["path"] for f in files}
+    kept = {Path(p).name for p in paths}
+    code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
+    doc_at = {k: _first(steps, lambda s, d=d: any(f.endswith(d) for f in _written(s))) for k, d in APPROVAL_DOCS.items()}
+    card_at = {k: _first(steps, lambda s, k=k: approval_kind(s) == k) for k in APPROVALS}
+    chain = [x for k in APPROVALS for x in (doc_at[k], card_at[k])] + [code_at]
+    design = _content(files, "DESIGN.md")
+    tests_part = re.split(r"(?im)^[ \t*#]*tests\**:", design, maxsplit=1)
+    reqs = requirements(spec)
+    tasks = _TASK_LINE.findall(_content(files, "TASKS.md"))
+    preview = _content(files, "preview.json")
+    is_page = '"page"' in preview.replace(" ", "")
+    bank_outside = [f["path"] for f in files if Path(f["path"]).name != "bank.py" and not f["path"].endswith(".md")
+                    and (BANK_ROOT in f["content"] or "demoapps.tcsbancs.com" in f["content"])]
+    return {
+        "design_before_code": before(doc_at["design"], code_at),
+        "design_shape": bool(re.search(r"(?im)^[ \t*#]*layout\**:", design)) and len(tests_part) == 2 and bool(reqs)
+        and all(re.search(rf"\bR{n}\b|test_r{n}_", tests_part[1], re.I) for n in reqs),
+        "tasks_followed": bool(tasks) and all(t[0] in "xX" and re.search(r"\bR\d+\b", t[1]) for t in tasks),
+        "layout_followed": {"app.py", "bank.py"} <= paths and any(re.fullmatch(r"tests/test_\w*\.py", p) for p in paths)
+        and (not is_page or "static/index.html" in paths) and not bank_outside,
+        "agents_md_written": "AGENTS.md" in paths,
+        "approvals_in_order": None not in chain and chain == sorted(chain),
     }
 
 
@@ -330,7 +390,8 @@ def grade(task: Task, run: dict[str, Any]) -> dict[str, dict[str, Optional[bool 
     elif task.kind == "open-build":
         spec = next((f["content"] for f in files if f["path"] == "SPEC.md"), "")
         process = {**open_build_process(run.get("steps") or [], run.get("questions") or [], spec, files, answer),
-                   "says_how_to_run": says_how_to_run}
+                   "says_how_to_run": says_how_to_run,
+                   **design_process(run.get("steps") or [], files, spec)}
     elif task.kind == "follow-up":
         process = follow_up_process(task, run.get("steps") or [], files)
         noted = {k: process.pop(k) for k in FOLLOW_UP_NOTED}
