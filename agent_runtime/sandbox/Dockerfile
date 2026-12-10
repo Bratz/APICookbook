@@ -11,7 +11,7 @@ FROM python:3.12-slim-bookworm
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      bash curl ca-certificates git jq nodejs openjdk-17-jdk-headless procps \
+      bash curl ca-certificates git jq openjdk-17-jdk-headless procps xz-utils \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir requests==2.32.3 httpx==0.28.1 \
       flask==3.1.0 fastapi==0.135.1 uvicorn==0.42.0 pytest==9.0.2 pandas==2.2.3 \
@@ -20,6 +20,27 @@ RUN apt-get update \
  && git config --system user.name "decode" \
  && git config --system user.email "decode@localhost" \
  && git config --system --add safe.directory /workspace
+
+# Node.js from nodejs.org (Debian's is 18, too old for Angular), checked against its published SHA-256.
+# ponytail: arm64 only, because the sandbox host is aarch64; take the arch from `dpkg --print-architecture` if that changes.
+ARG NODE_VERSION=26.15.0
+ARG NODE_SHA256=9e5b85bcf94d014fa1790a3215f9d72974ad5832fa9f9b9459fa01d415fd30af
+RUN curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-arm64.tar.xz" \
+ && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
+ && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --exclude='*/include' --exclude='*/share' \
+ && rm /tmp/node.tar.xz
+
+# A ready Angular workspace, installed now because a worker has no network (docs/angular-in-sandbox-plan.md).
+# A run copies everything but node_modules into web/ and links node_modules here. The test build proves it
+# compiles, then its output is removed.
+ARG ANGULAR_VERSION=22.3.1
+ENV NG_CLI_ANALYTICS=false
+RUN cd /opt \
+ && npx -y "@angular/cli@${ANGULAR_VERSION}" new angular --defaults --interactive=false --skip-git \
+      --minimal --style=css --ssr=false </dev/null \
+ && cd angular && ./node_modules/.bin/ng build \
+ && rm -rf dist .angular \
+ && npm cache clean --force
 
 USER 1000:1000
 WORKDIR /workspace

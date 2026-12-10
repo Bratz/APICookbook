@@ -66,6 +66,25 @@ if docker run --rm --runtime runsc --cap-drop ALL --read-only --tmpfs /tmp:rw,no
 else
   echo "FAIL  worker's language server (ty) does not work in a hardened worker"; failures=$((failures + 1))
 fi
+# An Angular page builds in a worker with a run's limits (1 CPU, 1.5 GB), the way a run would do it: the
+# baked-in workspace copied without node_modules, which is linked. Prints the build's seconds: a run has 900.
+if ng=$(docker run --rm --runtime runsc --cap-drop ALL --read-only --tmpfs /tmp:rw,nosuid,size=256m -e HOME=/tmp \
+     --memory 1536m --memory-swap 1536m --cpus 1 --pids-limit 256 \
+     --user "$RUN_UID" -v "$ws:/workspace" -w /workspace decode-session:latest bash -c '
+       node --version | grep -q "^v26\." || { echo "node is $(node --version)"; exit 1; }
+       mkdir web && tar -C /opt/angular --exclude=./node_modules -cf - . | tar -C web -xf - \
+         && ln -s /opt/angular/node_modules web/node_modules || exit 1
+       cd web && start=$(date +%s)
+       ./node_modules/.bin/ng build > /tmp/ng.log 2>&1 && ls dist/*/browser/index.html > /dev/null \
+         || { tail -20 /tmp/ng.log; exit 1; }
+       echo $(( $(date +%s) - start ))
+       cd .. && rm -rf web
+     ' 2>&1); then
+  echo "PASS  worker builds an Angular page in ${ng}s (Node $(docker run --rm decode-session:latest node --version))"
+  [ "$ng" -gt 60 ] 2>/dev/null && echo "NOTE  the Angular build took over 60 s: decide before phase 2 (docs/angular-in-sandbox-plan.md)"
+else
+  echo "FAIL  worker cannot build an Angular page: $ng"; failures=$((failures + 1))
+fi
 # A run that starts a server must be able to stop it: by its saved PID (what the prompt teaches), and
 # procps is there for ps and pkill. Not `pkill -f <text>`: that also matches the shell running the command.
 if docker run --rm --runtime runsc --cap-drop ALL --read-only --user "$RUN_UID" -v "$ws:/workspace" -w /workspace \
