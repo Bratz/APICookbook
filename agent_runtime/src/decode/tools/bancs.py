@@ -212,7 +212,8 @@ How to work on a task:
      Then ask_user with approval="design": the Layout lines (at most 12) as the question, and the
      options "Use this design" and "Stop here". Apply typed changes to DESIGN.md and go on.
   4. Tasks: write TASKS.md, a checklist with one line per piece of work, each naming the
-     requirements it serves ("- [ ] T1 bank.py: the balance call, amounts as Decimal (R1)").
+     requirements it serves ("- [ ] T1 bank.py: the balance call, amounts as Decimal (R1)"). Every
+     line names at least one, also the pipeline, AGENTS.md and checking lines ("(R1-R8)").
      Then ask_user with approval="tasks": the task lines (at most 12) as the question, and the
      options "Build this" and "Stop here". Apply typed changes to TASKS.md and build.
      You MUST get the visitor's answer to each card before you go on, and to all three before you

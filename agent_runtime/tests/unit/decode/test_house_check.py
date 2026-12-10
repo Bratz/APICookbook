@@ -140,3 +140,9 @@ def test_an_angular_page_is_judged_by_its_source_not_its_build(tmp_path):
         ("data_label", "web/src/app/app.html"),
         ("house_style", "web/src/styles.css"),
     }
+
+
+def test_every_task_line_names_a_requirement(tmp_path):
+    tasks = "- [x] T1 bank.py: the call (R1)\n- [x] T2 pipeline and AGENTS.md\n- [ ] T3 checks (R1-R8)\nNotes, not a task\n"
+    (tmp_path / "TASKS.md").write_text(tasks, encoding="utf-8")
+    assert [(m["rule"], m["line"]) for m in check.check(tmp_path, ["TASKS.md"])] == [("task_requirement", 2)]

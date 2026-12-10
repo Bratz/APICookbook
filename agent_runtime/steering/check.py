@@ -235,6 +235,16 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
                 )
     if "AGENTS.md" in paths:
         misses += agents_md(root, paths)
+    if "TASKS.md" in paths:
+        for number, line in enumerate(read("TASKS.md").splitlines(), 1):
+            if re.match(r"\s*[-*]\s*\[[ xX]\]", line) and not re.search(r"\bR\d+\b", line):
+                miss(
+                    "task_requirement",
+                    "API and layout",
+                    "TASKS.md",
+                    number,
+                    'A task names no requirement. End it with the ones it serves, e.g. "(R1)" or "(R1-R8)".',
+                )
     return misses
 
 
