@@ -5634,6 +5634,15 @@
     const empty = [101, 204, 205, 304].includes(reply.status);
     return new Response(empty ? null : bytes, { status: reply.status, headers: { 'Content-Type': reply.contentType || 'text/plain' } });
   };
+  // A download link cannot save from the sandbox: this page fetches the file and saves it.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[download][href]');
+    if (!a) return;
+    const url = new URL(a.getAttribute('href'), 'http://preview.invalid/');
+    if (url.origin !== 'http://preview.invalid') return;
+    e.preventDefault();
+    parent.postMessage({ previewDownload: url.pathname + url.search, name: a.getAttribute('download') || '' }, '*');
+  }, true);
 })();</scr` + `ipt>`;
 
        // The terminal display (xterm.js), loaded when a terminal is first opened.
@@ -5728,7 +5737,23 @@
            const frame = pane.querySelector('iframe');
            const onMessage = async (e) => {
                const d = e.data;
-               if (e.source !== frame.contentWindow || !d || !d.previewCall) return;
+               if (e.source !== frame.contentWindow || !d) return;
+               if (d.previewDownload) {  // a download link in the page: fetch the file through the preview, save it here
+                   const path = String(d.previewDownload), answer = await call('GET', path);
+                   const busy = at('[data-busy]');
+                   if (answer.status >= 400) {
+                       if (busy) { const was = busy.textContent; busy.textContent = `The download failed (${answer.status}).`; busy.hidden = false;
+                           setTimeout(() => { busy.textContent = was; busy.hidden = pending <= 0; }, 6000); }
+                       return;
+                   }
+                   const name = String(d.name || '') || decodeURIComponent(path.split('?')[0].split('/').pop() || 'download');
+                   const url = URL.createObjectURL(new Blob([b64Bytes(answer.body_b64)], { type: answer.content_type || 'application/octet-stream' }));
+                   const a = Object.assign(document.createElement('a'), { href: url, download: name });
+                   document.body.append(a); a.click(); a.remove();
+                   setTimeout(() => URL.revokeObjectURL(url), 10000);
+                   return;
+               }
+               if (!d.previewCall) return;
                const answer = await call(String(d.method), String(d.path), String(d.contentType || ''), String(d.bodyB64 || ''));
                frame.contentWindow?.postMessage({ previewReply: d.previewCall, status: answer.status,
                    contentType: answer.content_type, bodyB64: answer.body_b64 }, '*');
