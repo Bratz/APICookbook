@@ -587,3 +587,13 @@ def test_an_angular_pages_starter_and_build_files_are_not_foreign_hosts_but_its_
              {"path": "web/tsconfig.json", "content": "// https://angular.dev/reference"},
              {"path": "web/src/app/app.ts", "content": "this.http.get('https://elsewhere.example/x')"}]
     assert build_eval._foreign_urls(files) == ["https://elsewhere.example/x"]
+
+
+def test_code_written_where_the_grader_cannot_see_it_still_needs_the_cards_in_order():
+    task = BY_ID["api-loan-notes"]
+    good = designed_run(task)
+    unseen = [s for s in good["steps"] if not s.get("path", "").endswith((".py", ".json")) and "AGENTS" not in s.get("path", "")]
+    assert grade(task, designed_run(task, steps=unseen))["process"]["approvals_in_order"]
+    rest = [s for s in unseen if s.get("tool") != "bash"]
+    swapped = [rest[0], rest[4], rest[5], rest[6], rest[1], rest[2], rest[3], *rest[7:]]
+    assert not grade(task, designed_run(task, steps=swapped))["process"]["approvals_in_order"]

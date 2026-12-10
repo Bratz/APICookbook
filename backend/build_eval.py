@@ -338,7 +338,10 @@ def approvals_in_order(steps: list[dict[str, Any]], files: list[dict[str, str]])
     code_at = _first(steps, lambda s: any(f.endswith(CODE) and Path(f).name in kept for f in _written(s)))
     doc_at = {k: _first(steps, lambda s, d=d: any(f.endswith(d) for f in _written(s))) for k, d in APPROVAL_DOCS.items()}
     card_at = {k: _first(steps, lambda s, k=k: approval_kind(s) == k) for k in APPROVALS}
-    chain = [x for k in APPROVALS for x in (doc_at[k], card_at[k])] + [code_at]
+    chain = [x for k in APPROVALS for x in (doc_at[k], card_at[k])]
+    # ponytail: code written by a script (a loop of write_text) is not seen, so code_at may be None, as in
+    # plan_before_code; the cards must still be in order, and the hidden tests judge the code
+    chain += [code_at] if code_at is not None else []
     return None not in chain and chain == sorted(chain)
 
 
