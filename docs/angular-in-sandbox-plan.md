@@ -42,8 +42,11 @@ preview command. Only the page's build step is new.
 ### 1. The sandbox image (agent_runtime, sandbox host)
 
 Progress 2026-12-10: the Dockerfile and verify-host.sh changes are written, with Node.js 26.15.0 (the current
-LTS, arm64 tarball checked by SHA-256) and Angular 22.3.1, which needs Node 22.22.3, 24.15 or 26+. Not yet
-built: the image builds only on the sandbox host, so the measurement waits for a deploy.
+LTS, arm64 tarball checked by SHA-256) and Angular 22.3.1, which needs Node 22.22.3, 24.15 or 26+.
+Deployed 2026-12-10 (commits d7209f7, 73400fa; the official arm64 Node needs libatomic1). Measured by
+verify-host.sh in a worker with a run's limits (gVisor, 1 CPU, 1.5 GB, read-only root, linked node_modules):
+**`ng build` of the starter page took 10 s.** All host checks passed. Phase 1 is done; the 60 s stop line
+was not reached.
 
 - `agent_runtime/sandbox/Dockerfile`:
   - Node.js 22 LTS from the official arm64 tarball (the sandbox host is aarch64), with npm, in place of
