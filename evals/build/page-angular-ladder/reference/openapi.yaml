@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: Guarantee expiry ladder
+  version: 1.0.0
+paths:
+  /api/ladder:
+    get:
+      summary: Expiry ladder of a customer's bank guarantees
+      parameters:
+        - name: customer
+          in: query
+          schema: {type: string, default: "146020"}
+        - name: asOf
+          in: query
+          description: Date as YYYY-MM-DD
+          schema: {type: string, default: "2030-07-01"}
+      responses:
+        "200":
+          description: Five buckets in order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customer: {type: string}
+                  asOf: {type: string}
+                  buckets:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: {type: string}
+                        count: {type: integer}
+                        amounts:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              currency: {type: string}
+                              amount: {type: string}
+        "400":
+          description: Bad date
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "502":
+          description: Bank call failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+  /healthz:
+    get:
+      summary: Health
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: {type: string}
+        message: {type: string}

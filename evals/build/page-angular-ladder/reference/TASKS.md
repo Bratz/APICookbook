@@ -1,0 +1,7 @@
+- [x] T1 bank.py: the guarantee list call over all pages, GET only (R5)
+- [x] T2 api/ladder.py: bucket rules, Decimal amounts per currency, error bodies (R1, R2, R3, R4, R6)
+- [x] T3 app.py: Flask app, /healthz, JSON request log, static folder (R8)
+- [x] T4 web/: Angular page with date input, table, loading, empty and error states; ng build (R1, R3, R7)
+- [x] T5 tests/test_app.py and conftest.py with recorded bank answers (R1-R8)
+- [x] T6 .ci/pipeline.yml, preview.json, AGENTS.md: run the page and the tests (R7, R8)
+- [x] T7 run against the bank and python /steering/check.py (R1-R8)

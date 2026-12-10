@@ -101,6 +101,16 @@ leaves out main-*.js; the project, its preview and its zip keep it. Not checked:
 
 ### 4. Tests and evals
 
+Result 2026-12-10: the eval task evals/build/page-angular-ladder (the ladder for 146020, with the route
+and bucket rules fixed in its instruction). Its reference is the trial project's files (favicons and
+package-lock.json left out). Hidden tests: the page is Angular built the house way (web/dist kept,
+node_modules linked, withFetch, no lazy routes or [innerHTML], the served page loads its module), the
+ladder matches the bank's own list on two dates, a bad date gets 400. The grader now reads only web/src
+of an Angular page for foreign URLs (the starter files and the build carry Angular's own links) and
+accepts web/src/index.html as the page. tests/test_build_eval.py: 100 passed. Not yet run: the
+operator's `python -m backend.build_eval references` on the VM, which checks the reference against the
+live bank, and a paid eval run of the task.
+
 - Angular's own unit tests need a browser, which the sandbox does not have. The project's tests stay
   pytest: API tests as today, plus checks that `web/dist` exists, `index.html` loads its bundle, and the
   page's text follows the page design rules.

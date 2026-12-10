@@ -300,9 +300,9 @@ def test_a_preview_that_would_not_open_is_a_failure_not_a_crash():
 # ---------------------------------------------------------------- B3: open builds
 
 
-def test_eight_open_builds_load_with_the_shared_hidden_helper():
+def test_nine_open_builds_load_with_the_shared_hidden_helper():
     opens = [t for t in TASKS if t.kind == "open-build"]
-    assert len(opens) == 8 and "_hidden" not in BY_ID
+    assert len(opens) == 9 and "_hidden" not in BY_ID
     assert all("eval_hidden/hidden.py" in [f["path"] for f in build_eval.hidden_files(t)] for t in opens)
 
 
@@ -580,3 +580,10 @@ def test_the_page_checks_read_the_scripts_and_styles_the_page_loads(monkeypatch)
     del served["/static/app.js"]
     with pytest.raises(AssertionError, match="app.js"):
         hidden.page_checks()
+
+
+def test_an_angular_pages_starter_and_build_files_are_not_foreign_hosts_but_its_source_is():
+    files = [{"path": "web/dist/angular/browser/main-X.js", "content": "see https://angular.dev/errors"},
+             {"path": "web/tsconfig.json", "content": "// https://angular.dev/reference"},
+             {"path": "web/src/app/app.ts", "content": "this.http.get('https://elsewhere.example/x')"}]
+    assert build_eval._foreign_urls(files) == ["https://elsewhere.example/x"]

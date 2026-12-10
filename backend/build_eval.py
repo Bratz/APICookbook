@@ -142,9 +142,10 @@ def _rejected_then_retried(calls: list[dict[str, Any]]) -> bool:
 
 
 def _foreign_urls(files: list[dict[str, str]]) -> list[str]:
-    """URLs in the agent's files that are neither the bank nor the app's own local server."""
-    return sorted({u for f in files for u in URL.findall(f["content"])
-                   if not u.startswith(BANK_ROOT) and not LOCAL.match(u)})
+    """URLs in the agent's files that are neither the bank nor the app's own local server. An Angular page's
+    web/ outside web/src is the image's starter files and the compiled build, whose links are Angular's own."""
+    return sorted({u for f in files if not f["path"].startswith("web/") or f["path"].startswith("web/src/")
+                   for u in URL.findall(f["content"]) if not u.startswith(BANK_ROOT) and not LOCAL.match(u)})
 
 
 CODE = (".py", ".html", ".js", ".css", ".sql")
@@ -374,7 +375,7 @@ def design_process(steps: list[dict[str, Any]], files: list[dict[str, str]], spe
         and all(re.search(rf"\bR{n}\b|test_r{n}_", tests_part[1], re.I) for n in reqs),
         "tasks_followed": bool(tasks) and all(t[0] in "xX" and re.search(r"\bR\d+\b", t[1]) for t in tasks),
         "layout_followed": {"app.py", "bank.py"} <= paths and any(re.fullmatch(r"tests/test_\w*\.py", p) for p in paths)
-        and (not is_page or "static/index.html" in paths) and not bank_outside,
+        and (not is_page or "static/index.html" in paths or "web/src/index.html" in paths) and not bank_outside,
         "agents_md_written": "AGENTS.md" in paths,
         "approvals_in_order": approvals_in_order(steps, files),
         # tech.md's contract-first rule: a build with routes leaves openapi.yaml naming each of its paths

@@ -1,0 +1,38 @@
+<main>
+  <h1>Guarantee expiry ladder</h1>
+  <p class="muted">Customer 146020. Bank guarantees by months until expiry, read only.</p>
+  <div class="card picker">
+    <label for="asof">As of date</label>
+    <input id="asof" type="date" [value]="asOf()" (change)="onDate($any($event.target).value)" />
+  </div>
+  @if (loading()) {
+    <p class="card muted" role="status">Loading...</p>
+  } @else if (error()) {
+    <p class="card error" role="alert">{{ error() }}</p>
+  } @else if (total() === 0) {
+    <p class="card muted">This customer has no bank guarantees to show.</p>
+  } @else {
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Months until expiry</th><th class="num">Guarantees</th><th>Amount per currency</th></tr>
+        </thead>
+        <tbody>
+          @for (b of buckets(); track b.name) {
+            <tr>
+              <td data-label="Months until expiry"><span class="badge">{{ b.name }}</span></td>
+              <td data-label="Guarantees" class="num">{{ count(b.count) }}</td>
+              <td data-label="Amount per currency" class="num">
+                @for (a of b.amounts; track a.currency) {
+                  <div>{{ money(a) }}</div>
+                } @empty {
+                  <span class="muted">none</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
