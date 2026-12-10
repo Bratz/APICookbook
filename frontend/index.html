@@ -5734,8 +5734,28 @@
                    contentType: answer.content_type, bodyB64: answer.body_b64 }, '*');
            };
            window.addEventListener('message', onMessage);
+           // The frame may load nothing itself, so the app's own stylesheets and scripts go in inline.
+           const inlineAssets = async (html) => {
+               const doc = new DOMParser().parseFromString(html, 'text/html');
+               const local = (src) => { try { const u = new URL(src, 'http://preview.invalid/'); return u.origin === 'http://preview.invalid' ? u.pathname + u.search : null; } catch (e) { return null; } };
+               const text = async (path) => { const a = await call('GET', path); return a.status < 400 ? new TextDecoder().decode(b64Bytes(a.body_b64)) : null; };
+               let changed = false;
+               await Promise.all([
+                   ...[...doc.querySelectorAll('link[rel~="stylesheet"][href]')].map(async (el) => {
+                       const p = local(el.getAttribute('href')), css = p && await text(p);
+                       if (css == null) return;
+                       const style = doc.createElement('style'); style.textContent = css; el.replaceWith(style); changed = true;
+                   }),
+                   ...[...doc.querySelectorAll('script[src]')].map(async (el) => {
+                       const p = local(el.getAttribute('src')), js = p && await text(p);
+                       if (js == null) return;
+                       el.removeAttribute('src'); el.textContent = js.replace(/<\/script/gi, '<\\/script'); changed = true;  // ponytail: a "</script" inside the code would end the tag early
+                   }),
+               ]);
+               return changed ? '<!doctype html>\n' + doc.documentElement.outerHTML : html;
+           };
            if (first) {
-               const html = new TextDecoder().decode(b64Bytes(first.body_b64));
+               const html = await inlineAssets(new TextDecoder().decode(b64Bytes(first.body_b64)));
                // The relay and the lock-down go in before the app's own markup, inside its <head> when it has one.
                frame.srcdoc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (head) => head + PREVIEW_HEAD) : PREVIEW_HEAD + html;
            }
