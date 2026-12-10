@@ -23,7 +23,8 @@ def test_the_page_is_angular_built_and_served_the_house_way():
     assert "withFetch()" in ts, "HttpClient without withFetch(): the preview passes only fetch"
     assert not re.search(r"loadComponent|loadChildren", ts), "lazy-loaded routes do not load in the preview"
     assert not re.search(r"\[(inner|outer)HTML\]|bypassSecurityTrust", ts + html), "text goes in as HTML"
-    assert "<label" in html and re.search(r"loading", html, re.I), "no label or no loading state"
+    # the template is in a .html file or inline in a component's .ts (template: `...`): both are Angular's way
+    assert "<label" in ts + html and re.search(r"loading", ts + html, re.I), "no label or no loading state"
     page = api("GET", "/")
     assert page.status_code == 200 and "<app-root" in page.text, page.status_code
     script = re.search(r'<script[^>]+src="([^"]+)"[^>]*type="module"|<script[^>]+type="module"[^>]+src="([^"]+)"',
