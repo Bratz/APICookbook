@@ -85,6 +85,12 @@ Change these together, as the Dockerfile header says:
 
 ### 3. The preview (frontend/index.html, Cookbook)
 
+Result 2026-12-10: no change needed. The trial project's built page (index.html, a 230 KB
+main-*.js module, styles-*.css) loads in the project preview through the inlining from c68a3f8, and
+its API calls go through the relay. Known gap: the run page lists files only up to 200 KB each, so it
+leaves out main-*.js; the project, its preview and its zip keep it. Not checked: the run page's own
+"Open preview" before saving.
+
 - Check an Angular build in the preview: `index.html` with `<script type="module" src="main-*.js">`,
   `polyfills-*.js` and `styles-*.css`. The inlining added in c68a3f8 should cover them; confirm with a
   real build.
@@ -103,6 +109,13 @@ Change these together, as the Dockerfile header says:
 - `agent_runtime` unit tests for the `check.py` changes.
 
 ### 5. Try it on a real project
+
+Result 2026-12-10: one run, 250 s, $0.86 (limit $3), saved as the project angular-ladder. The agent
+followed the new rules (web/ from /opt/angular with a linked node_modules, ng build, web/dist kept, app.py
+serving it); 8 of 8 requirements done and tested. The saved project has no node_modules or .angular.
+In the live preview, 146020 as of 2030-07-01 shows Expired 3 (USD 3,120), 0 to 6 months 8 (USD 16,000),
+6 to 12 months 3 (USD 3,000), as Trade Desk 360 does; moving the date to 2030-08-01 reloads it
+(6 expired, USD 9,820; the total stays USD 22,120).
 
 - One paid run, inside a spending limit the owner sets: an Angular version of one Trade Desk 360 panel
   (the expiry ladder), in a new project, so trade-desk-360 is not touched.
