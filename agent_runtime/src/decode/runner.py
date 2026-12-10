@@ -67,8 +67,10 @@ _RUN_PATH = re.compile(r"^/runs/([0-9a-f]{32})$")
 _EVENTS_PATH = re.compile(r"^/runs/([0-9a-f]{32})/events(?:\?after=(\d{1,6}))?$")
 _MAX_EVENTS_PER_READ = 200
 _FILES_PATH = re.compile(r"^/runs/([0-9a-f]{32})/files$")
-# ponytail: caps sized for scripts, not projects; a zip of the raw folder when someone needs more
-_MAX_FILES, _MAX_FILE_BYTES, _MAX_FILES_BYTES = 50, 200_000, 1_000_000
+# ponytail: caps sized for scripts, not projects; a zip of the raw folder when someone needs more.
+# One file may use the whole 1 MB: an Angular page's built bundle is over 200 KB, and the preview and the
+# build eval take a run's files from this list.
+_MAX_FILES, _MAX_FILE_BYTES, _MAX_FILES_BYTES = 50, 1_000_000, 1_000_000
 _SKIP_DIRS = {"__pycache__", "node_modules", "venv"}
 _SEED_PATH = projects.SEED_PATH  # relative, no hidden names
 # A preview: a visitor's built web app, running for a short time so its page can be tried.

@@ -173,6 +173,17 @@ def test_a_finished_runs_text_files_come_back_but_not_links_hidden_or_binary(run
     assert runner.files("0" * 32) is None
 
 
+def test_an_angular_bundle_over_200_kb_comes_back_with_the_run(runner):
+    run = runner.start("an angular page")
+    _wait(runner, run.id)
+    browser = run.directory / ".decode" / "sandbox" / "web" / "dist" / "angular" / "browser"
+    browser.mkdir(parents=True)
+    (browser / "main-X.js").write_text("x" * 230_000)
+    (browser / "index.html").write_text("<app-root></app-root>\n")
+    paths = [f["path"] for f in runner.files(run.id)["files"]]
+    assert "web/dist/angular/browser/main-X.js" in paths
+
+
 def test_files_come_back_over_http_only_after_the_run(server, runner):
     code, started = _call(f"{server}/runs", "POST", {"task": "sleep a while"})
     assert code == 202
