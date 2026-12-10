@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trade Desk 360 page design: the Ledger theme on Hallmark's app-screen rules, with customer 146020's real figures from the demo bank.">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;700&family=Newsreader:opsz,wght@6..72,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<title>Trade Desk 360 page design: Ledger</title>
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: polish
+ * paper: oklch(97% 0.005 106) · accent: oklch(47% 0.069 169) · display: Newsreader · body: Mulish
+ * nav: kept, one top bar · signature: the expiry ladder read against the as-of date · states: loading, empty, error, full
+ * axes: light/roman-serif/cool · posture: dense ledger · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, a familiar app shell; kept, since a reviewer must trust it at once */
+
+/* ---- Tokens: Cookbook brand on Hallmark's shared scale (4px space, 1.2 type ratio) ---- */
+:root{
+  --space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;
+  --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.2rem;--text-xl:1.44rem;
+  --dur-micro:120ms;--ease-out:cubic-bezier(.16,1,.3,1);
+  --container:1440px;--gutter:24px;--control:40px;
+  --radius-card:8px;--radius-control:6px;--radius-pill:999px;--rule-hair:1px;
+  --font-display:"Newsreader",ui-serif,Georgia,serif;--font-body:"Mulish",ui-sans-serif,system-ui,sans-serif;--font-ref:"JetBrains Mono",ui-monospace,monospace;
+}
+[data-theme="light"]{
+  --color-paper:#f6f6f2;--color-paper-2:#ededE7;--color-panel:#ffffff;
+  --color-ink:#111111;--color-ink-2:#3a3a3a;--color-muted:#5c5c55;
+  --color-rule:#e6e6e0;--color-rule-2:#d4d4cc;
+  --color-accent:#2b6653;--color-accent-ink:#ffffff;--color-accent-hover:#1b4338;--color-focus:#2b6653;--color-brand:#1b4338;
+  --color-bad:#b3261e;--color-bad-bg:#fbeceb;--color-warn:#7a4f00;--color-warn-bg:#f8efdc;--color-good:#2f7d4f;--color-good-bg:#e9f3ec;
+  --color-bar:#9a9a92;--color-skeleton:#ededE7;
+}
+[data-theme="dark"]{
+  --color-paper:#141714;--color-paper-2:#202521;--color-panel:#1b1f1c;
+  --color-ink:#ecebe6;--color-ink-2:#cfcec7;--color-muted:#a4a39b;
+  --color-rule:#2c322e;--color-rule-2:#3d4540;
+  --color-accent:#7db8a3;--color-accent-ink:#0f1a16;--color-accent-hover:#a3d3c1;--color-focus:#7db8a3;--color-brand:#a3d3c1;
+  --color-bad:#f2a59f;--color-bad-bg:#3a2321;--color-warn:#e8c37a;--color-warn-bg:#352c1b;--color-good:#8fd3a8;--color-good-bg:#1f3328;
+  --color-bar:#6d756f;--color-skeleton:#262b27;
+}
+
+/* ---- Base (Hallmark Floor) ---- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-muted) var(--color-paper)}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-size:var(--text-md);line-height:1.5;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent)}
+::selection{background:color-mix(in oklab,var(--color-accent) 22%,transparent);color:var(--color-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+h1,h2{margin:0;font-weight:700;line-height:1.2;overflow-wrap:break-word;min-width:0;text-wrap:balance}
+h1{font-family:var(--font-display);font-weight:500;font-size:var(--text-xl)}
+h2{font-size:var(--text-lg)}
+p{margin:0;text-wrap:pretty}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.muted{color:var(--color-muted)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---- Shell: one top bar, the page in one capped container ---- */
+.bar-top{position:sticky;top:0;z-index:200;background:var(--color-panel);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.bar-top .in{max-width:var(--container);margin-inline:auto;padding:var(--space-xs) var(--gutter);display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-md)}
+.mark{align-self:center;font-weight:700;color:var(--color-brand);margin-right:auto}
+main{max-width:var(--container);margin-inline:auto;padding:var(--space-lg) var(--gutter) var(--space-xl);display:grid;gap:var(--space-md);grid-template-columns:repeat(12,minmax(0,1fr))}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w4{grid-column:span 4}.w6{grid-column:span 6}
+@media (max-width:60rem){.w8,.w4,.w6{grid-column:span 12}}
+
+/* ---- One surface level: panels; everything inside sits on hairlines ---- */
+.panel{background:var(--color-panel);color:var(--color-ink);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-card);padding:var(--space-md)}
+.panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-xs);margin-bottom:var(--space-sm)}
+.who{display:flex;flex-direction:column;gap:var(--space-2xs)}
+
+/* ---- Controls: 40px, 44px hit area, all states ---- */
+label{display:block;font-size:var(--text-sm);color:var(--color-muted);margin-bottom:var(--space-2xs)}
+select,input,button{font:inherit;font-size:var(--text-sm);height:var(--control);border-radius:var(--radius-control);border:var(--rule-hair) solid var(--color-rule-2);background:var(--color-panel);color:var(--color-ink);padding:0 var(--space-sm);position:relative;transition:background-color var(--dur-micro) var(--ease-out),border-color var(--dur-micro) var(--ease-out)}
+button{font-weight:700;cursor:pointer;padding:0 var(--space-md)}
+button::after{content:"";position:absolute;inset:-2px}
+select:hover,input:hover,button:hover{border-color:var(--color-muted)}
+button:active{background:var(--color-paper-2)}
+button.primary{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-accent-ink)}
+button.primary:hover{background:var(--color-accent-hover);border-color:var(--color-accent-hover)}
+button.primary:active{background:var(--color-brand)}
+select:disabled,input:disabled,button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-busy="true"]{cursor:progress}
+
+/* ---- Figures: one stat row, no tiles ---- */
+.stats{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:var(--rule-hair) solid var(--color-rule)}
+@media (max-width:60rem){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{padding:var(--space-sm) var(--space-md) var(--space-sm) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
+.stats dt{font-variant-numeric:tabular-nums;font-size:var(--text-sm);color:var(--color-muted)}
+.stats dd{margin:var(--space-2xs) 0 0;font-size:var(--text-xl);font-weight:700;font-variant-numeric:tabular-nums}
+.stats dd.bad{color:var(--color-bad)}.stats dd.warn{color:var(--color-warn)}
+.stats .note{font-variant-numeric:tabular-nums;display:block;font-size:var(--text-sm);font-weight:400;color:var(--color-ink-2)}
+
+/* ---- Status: words on a tint, never colour alone ---- */
+.tag{display:inline-block;font-size:var(--text-xs);font-weight:700;padding:var(--space-3xs) var(--space-xs);border-radius:var(--radius-pill);background:var(--color-paper-2);color:var(--color-ink-2);white-space:nowrap}
+.tag.bad{background:var(--color-bad-bg);color:var(--color-bad)}.tag.warn{background:var(--color-warn-bg);color:var(--color-warn)}.tag.good{background:var(--color-good-bg);color:var(--color-good)}
+
+/* ---- Tables: tables before cards; labels in sentence case ---- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+thead th{font-weight:700;color:var(--color-muted);text-align:left;padding:var(--space-xs) var(--space-sm);border-bottom:var(--rule-hair) solid var(--color-rule-2)}
+thead th.num{text-align:right}
+td,tbody th{padding:var(--space-xs) var(--space-sm);border-bottom:var(--rule-hair) solid var(--color-rule);text-align:left;font-weight:400}
+td,thead th{white-space:nowrap}
+td[data-label="Beneficiary"]{white-space:normal;min-width:10rem}
+tbody tr:hover{background:var(--color-paper)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.ref{font-family:var(--font-ref);font-size:var(--text-xs)}
+.ladder tr.exp th{color:var(--color-bad);font-weight:700}
+.barcell{width:40%}
+.bar{display:block;height:var(--space-xs);border-radius:var(--space-2xs);background:var(--color-bar);transform-origin:left;transform:scaleX(var(--w))}
+.ladder tr.exp .bar{background:var(--color-bad)}
+@media (max-width:40rem){
+  .scroll thead{display:none}.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}
+  .scroll tr{padding:var(--space-xs) 0;border-bottom:var(--rule-hair) solid var(--color-rule)}
+  .scroll td{border:0;padding:var(--space-2xs) 0;display:flex;justify-content:space-between;gap:var(--space-sm);text-align:right}
+  .scroll td::before{content:attr(data-label);color:var(--color-muted);text-align:left}
+}
+
+/* ---- The other three states of a data region ---- */
+.states{display:grid;gap:var(--space-md);grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.state h3{margin:0 0 var(--space-xs);font-size:var(--text-md)}
+.skeleton{display:block;height:var(--space-sm);margin:var(--space-xs) 0;border-radius:var(--space-2xs);background:var(--color-skeleton)}
+.skeleton.s{width:60%}
+.state p+p{margin-top:var(--space-xs)}
+.state button{margin-top:var(--space-sm)}
+.source{grid-column:span 12;font-size:var(--text-sm);color:var(--color-muted)}
+</style>
+</head>
+<body>
+<header class="bar-top">
+  <div class="in">
+    <span class="mark">Trade Desk 360</span>
+    <div><label for="cust">Customer</label>
+      <select id="cust"><option>146020 SAI KRISH</option><option>100202 SREELATHA MANDA / AMAL FARAJ</option><option>124611 ABC ELECTRIC WORKS</option><option>146025 MANASA H</option></select></div>
+    <div><label for="asof">As of</label><input id="asof" type="date" value="2030-06-30"></div>
+    <button type="button" id="mode" aria-pressed="false">Dark mode</button>
+    <button type="button" class="primary">Download credit note</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel w12" aria-labelledby="h-cust">
+    <div class="panel-head">
+      <div class="who"><h1 id="h-cust">SAI KRISH</h1><span class="muted">Customer 146020</span></div>
+      <span class="muted">As of 30 Jun 2030. Read only.</span>
+    </div>
+    <dl class="stats">
+      <div><dt>Open guarantees</dt><dd>USD 22,120<span class="note">14 guarantees, 3 expired</span></dd></div>
+      <div><dt>Unpaid export bills</dt><dd>USD 15,169<span class="note">11 bills</span></dd></div>
+      <div><dt>Collateral cover</dt><dd class="bad">2.7%<span class="note">USD 1,000 against USD 37,289. Below 50%</span></dd></div>
+      <div><dt>Under-margined guarantees</dt><dd class="bad">13<span class="note">No margin or below 25%</span></dd></div>
+    </dl>
+    <p class="muted" style="margin-top:var(--space-sm)">No name checks recorded.</p>
+  </section>
+
+  <section class="panel w4" aria-labelledby="h-ladder">
+    <div class="panel-head"><h2 id="h-ladder">Expiry ladder</h2></div>
+    <table class="ladder"><thead><tr><th scope="col">Expires</th><th scope="col" class="num">Count</th><th scope="col" class="num">Amount</th><th scope="col"><span class="visually-hidden">Share</span></th></tr></thead>
+    <tbody><tr class="exp"><th scope="row">Expired, still open</th><td class="num">3</td><td class="num">USD 3,120</td><td class="barcell" aria-hidden="true"><span class="bar" style="--w:0.195"></span></td></tr><tr class=""><th scope="row">0 to 6 months</th><td class="num">8</td><td class="num">USD 16,000</td><td class="barcell" aria-hidden="true"><span class="bar" style="--w:1.000"></span></td></tr><tr class=""><th scope="row">6 to 12 months</th><td class="num">3</td><td class="num">USD 3,000</td><td class="barcell" aria-hidden="true"><span class="bar" style="--w:0.188"></span></td></tr><tr class=""><th scope="row">12 to 24 months</th><td class="num">0</td><td class="num"></td><td class="barcell" aria-hidden="true"><span class="bar" style="--w:0.000"></span></td></tr><tr class=""><th scope="row">24 months or more</th><td class="num">0</td><td class="num"></td><td class="barcell" aria-hidden="true"><span class="bar" style="--w:0.000"></span></td></tr></tbody></table>
+  </section>
+
+  <section class="panel w8" aria-labelledby="h-g">
+    <div class="panel-head"><h2 id="h-g">Guarantees</h2><span class="muted">14, by expiry</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Reference</th><th scope="col">Beneficiary</th><th scope="col" class="num">Amount</th><th scope="col">Expiry</th><th scope="col" class="num">Status</th><th scope="col">Margin cover</th></tr></thead>
+      <tbody><tr><td data-label="Reference" class="ref">0000000300010098</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Expiry"><span class="tag bad">Expired 06 May 2030</span></td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010099</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 1,009</td><td data-label="Expiry"><span class="tag bad">Expired 06 May 2030</span></td><td data-label="Status" class="num">12</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010109</td><td data-label="Beneficiary">REST API SANITY Check</td><td data-label="Amount" class="num">USD 1,111</td><td data-label="Expiry"><span class="tag bad">Expired 06 May 2030</span></td><td data-label="Status" class="num">12</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010103</td><td data-label="Beneficiary">HFC TRADING SYSTEM</td><td data-label="Amount" class="num">USD 1,200</td><td data-label="Expiry">06 Jul 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010104</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 2,500</td><td data-label="Expiry">06 Jul 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010105</td><td data-label="Beneficiary">SEOUL INC</td><td data-label="Amount" class="num">USD 3,000</td><td data-label="Expiry">06 Jul 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010107</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Expiry">06 Aug 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010097</td><td data-label="Beneficiary">AKER FLOATING PRODUCTION</td><td data-label="Amount" class="num">USD 2,500</td><td data-label="Expiry">06 Sep 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010108</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,300</td><td data-label="Expiry">06 Sep 2030</td><td data-label="Status" class="num">12</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010102</td><td data-label="Beneficiary">AKER FLOATING PRODUCTION</td><td data-label="Amount" class="num">USD 2,000</td><td data-label="Expiry">06 Oct 2030</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010106</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 2,500</td><td data-label="Expiry">06 Oct 2030</td><td data-label="Status" class="num">12</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010096</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Expiry">31 Mar 2031</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag good">50%, at least 25%</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010100</td><td data-label="Beneficiary">Beneficiary</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Expiry">06 Apr 2031</td><td data-label="Status" class="num">6</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr><tr><td data-label="Reference" class="ref">0000000300010101</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Expiry">06 Apr 2031</td><td data-label="Status" class="num">1</td><td data-label="Margin cover"><span class="tag bad">No margin recorded</span></td></tr></tbody></table></div>
+  </section>
+
+  <section class="panel w6" aria-labelledby="h-b">
+    <div class="panel-head"><h2 id="h-b">Export bills</h2><span class="muted">14 bills</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Bill</th><th scope="col">Beneficiary</th><th scope="col" class="num">Amount</th><th scope="col">Sent</th><th scope="col" class="num">Age</th><th scope="col">Status</th></tr></thead>
+      <tbody><tr><td data-label="Bill" class="ref">203000EDC0000016</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,009</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203000EDC0000017</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 1,000</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203000EDC0000018</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,008</td><td data-label="Sent">06 Apr 2031</td><td data-label="Age" class="num"></td><td data-label="Status"><span class="tag">Dated after the as-of date</span></td></tr><tr><td data-label="Bill" class="ref">203000EDC0000020</td><td data-label="Beneficiary">SAI KRISH</td><td data-label="Amount" class="num">USD 1,200</td><td data-label="Sent">07 Jun 2030</td><td data-label="Age" class="num">23 days</td><td data-label="Status">Unpaid</td></tr><tr><td data-label="Bill" class="ref">203001EDC0000021</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,002</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num"></td><td data-label="Status"><span class="tag good">Paid</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000024</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,007</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000025</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 2,200</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000027</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,600</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num"></td><td data-label="Status"><span class="tag good">Paid</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000028</td><td data-label="Beneficiary">REST API SANITY Check</td><td data-label="Amount" class="num">USD 1,111</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000029</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,700</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000030</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,800</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000031</td><td data-label="Beneficiary">RAhul</td><td data-label="Amount" class="num">USD 1,900</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203001EDC0000032</td><td data-label="Beneficiary">AMAL FARAJ</td><td data-label="Amount" class="num">USD 1,234</td><td data-label="Sent">06 Apr 2030</td><td data-label="Age" class="num">85 days</td><td data-label="Status"><span class="tag warn">Unpaid, 60 to 89 days</span></td></tr><tr><td data-label="Bill" class="ref">203101EDC0000038</td><td data-label="Beneficiary">LG SWEATERS MANUFACTURING CO LTD</td><td data-label="Amount" class="num">USD 1,111</td><td data-label="Sent">02 Jun 2031</td><td data-label="Age" class="num"></td><td data-label="Status"><span class="tag good">Paid</span></td></tr></tbody></table></div>
+  </section>
+
+  <section class="panel w6" aria-labelledby="h-l">
+    <div class="panel-head"><h2 id="h-l">Limits</h2><span class="muted">9 limits, 4 bank alerts. The bank sends limits without a currency.</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col" class="num">Limit</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Used</th><th scope="col" class="num">Use</th><th scope="col">Expiry</th><th scope="col">Next review</th></tr></thead>
+      <tbody><tr><td data-label="Limit" class="num">13139</td><td data-label="Amount" class="num">999,999,999,999</td><td data-label="Used" class="num">5,920</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">31 Mar 2031</td><td data-label="Next review">30 Apr 2030</td></tr><tr><td data-label="Limit" class="num">13140</td><td data-label="Amount" class="num">999,999,999,999</td><td data-label="Used" class="num">2,132.11</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">31 Mar 2031</td><td data-label="Next review">30 Apr 2030</td></tr><tr><td data-label="Limit" class="num">13141</td><td data-label="Amount" class="num">9,999,999,999</td><td data-label="Used" class="num">1,000</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">31 Dec 2030</td><td data-label="Next review">07 Mar 2030</td></tr><tr><td data-label="Limit" class="num">15015</td><td data-label="Amount" class="num">1,000</td><td data-label="Used" class="num">16.18</td><td data-label="Use" class="num">1.6%</td><td data-label="Expiry">02 Jun 2032</td><td data-label="Next review">02 Jul 2031</td></tr><tr><td data-label="Limit" class="num">19002</td><td data-label="Amount" class="num">5,000,000</td><td data-label="Used" class="num">0</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">31 Oct 2031</td><td data-label="Next review">30 Sep 2031</td></tr><tr><td data-label="Limit" class="num">19003</td><td data-label="Amount" class="num">6,000,000</td><td data-label="Used" class="num">0</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">30 Oct 2031</td><td data-label="Next review">30 Sep 2031</td></tr><tr><td data-label="Limit" class="num">19004</td><td data-label="Amount" class="num">70,000,000</td><td data-label="Used" class="num">0</td><td data-label="Use" class="num">0%</td><td data-label="Expiry">31 Oct 2031</td><td data-label="Next review">25 Sep 2031</td></tr><tr><td data-label="Limit" class="num">20001</td><td data-label="Amount" class="num">10,000</td><td data-label="Used" class="num">-610,284.33</td><td data-label="Use" class="num">-6102.8%</td><td data-label="Expiry">30 Sep 2040</td><td data-label="Next review">28 Feb 2032</td></tr><tr><td data-label="Limit" class="num">20003</td><td data-label="Amount" class="num">10,000</td><td data-label="Used" class="num">6,011</td><td data-label="Use" class="num">60.1%</td><td data-label="Expiry">01 Oct 2044</td><td data-label="Next review">31 May 2032</td></tr></tbody></table></div>
+  </section>
+
+  <section class="panel w12" aria-labelledby="h-c">
+    <div class="panel-head"><h2 id="h-c">Collateral and lines of credit</h2></div>
+    <dl class="stats">
+      <div><dt>Collateral, market value</dt><dd>USD 1,000</dd></div>
+      <div><dt>Line of credit</dt><dd>USD 1,000<span class="note">USD 983.82 available, expires 02 Jun 2032</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="panel w12" aria-labelledby="h-s">
+    <div class="panel-head"><h2 id="h-s">Every data region’s other states</h2></div>
+    <div class="states">
+      <div class="state" aria-busy="true"><h3>Loading</h3><span class="skeleton"></span><span class="skeleton s"></span><span class="skeleton"></span></div>
+      <div class="state"><h3>Empty</h3><p>No collateral is recorded for this customer.</p><p class="muted">Cover shows red until collateral is added in the bank.</p></div>
+      <div class="state"><h3>Error</h3><p>The bank did not answer for limits.</p><p class="muted">The other panels are current. Try limits again in a minute.</p><button type="button">Try again</button></div>
+    </div>
+  </section>
+
+  <p class="source">Figures read from the demo bank for customer 146020 on 9 Dec 2026, with GET calls only, worked out as of 30 Jun 2030.</p>
+</main>
+<script>
+const b=document.getElementById('mode');
+b.onclick=()=>{const r=document.documentElement,light=r.dataset.theme==='light';r.dataset.theme=light?'dark':'light';b.textContent=light?'Light mode':'Dark mode';b.setAttribute('aria-pressed',String(light));};
+</script>
+</body>
+</html>

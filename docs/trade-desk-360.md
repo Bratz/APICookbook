@@ -1,6 +1,7 @@
 # Trade Desk 360: a trade-finance cockpit for TCS BaNCS
 
-Status: brief, agreed with the owner on 2026-12-09 after the probe (`docs/trade-desk-probe.md`). Not built.
+Status: brief, agreed with the owner on 2026-12-09 after the probe (`docs/trade-desk-probe.md`). Built as
+the Build & run project `trade-desk-360`. The page design below (added 2026-12-10) is not applied to it yet.
 
 One page per corporate customer: the trade exposure the bank carries for it, whether that exposure
 sits inside its limits and is covered by margin and collateral, and what needs action. For a
@@ -10,7 +11,7 @@ version 1 makes no write of any kind.
 ## Screens
 
 1. **Customer picker:** the customers that have guarantees or export bills, by customer number and
-   name ("146020 · SAI KRISH"). Always the number with the name: the bank gives customer 100202 two
+   name ("146020 SAI KRISH"). Always the number with the name: the bank gives customer 100202 two
    names, so records are matched on the number, never on the name.
 2. **Cockpit**, in this order:
    1. **Headline:** open guarantees and unpaid export bills, **totalled by currency** (never mixed),
@@ -26,6 +27,61 @@ version 1 makes no write of any kind.
    7. **Group:** one line, only when the bank has a group for the customer ("Member of GALL Petro Group").
 3. **Credit note:** a one-page summary of the cockpit's figures, to download. Written from the
    figures by our own code: no model call.
+
+## Page design
+
+The page follows **Hallmark's app-screen rules** (a screen someone works in, not a marketing page)
+in the **"Ledger" theme**. The reference mockup is `docs/trade-desk-theme.html`: real figures for
+customer 146020 as of 30 June 2030, and Hallmark's linter reports it clean (0 FAIL, 0 REFLEX, 0 WARN).
+No glassmorphism: no see-through panels, background glow, blur or gradients.
+
+**Theme: Ledger.** The Cookbook's own brand, so the cockpit matches the site that hosts it.
+
+| Token | Light (default) | Dark |
+|---|---|---|
+| Page / panel | `#f6f6f2` / `#ffffff` | `#141714` / `#1b1f1c` |
+| Ink / muted | `#111111` / `#5c5c55` | `#ecebe6` / `#a4a39b` |
+| Hairline | `#e6e6e0` | `#2c322e` |
+| Accent (primary button, focus, selection only) | `#2b6653` | `#7db8a3` |
+| Red / amber / green status text | `#b3261e` / `#7a4f00` / `#2f7d4f` | `#f2a59f` / `#e8c37a` / `#8fd3a8` |
+
+Fonts: Mulish for everything, Newsreader for the customer's name only, JetBrains Mono for references.
+
+**Hallmark rules the page must meet** (Floor rules allow no exceptions):
+
+1. **Tokens only:** every colour and font comes from a token in `:root` or a theme block; no literal
+   colour or `font-family` below the token block.
+2. **One fixed scale:** spacing on the 4px scale (4, 8, 12, 16, 24, 40); type at a 1.2 ratio
+   (12, 14, 16, 19.2, 23px); body text 16px; tables 14px.
+3. **Labels are plain:** table heads, field labels and figure labels are the body face, one step
+   smaller, in sentence case, with no capitals and no letter-spacing.
+4. **No joined strings:** no "·" between values, no dashes in copy ("0 to 6 months", not "0–6"), no
+   decorative status dots. Separate values with line breaks, columns or hairlines.
+5. **One surface level:** panels with a hairline border and no shadow. Nothing inside a panel has
+   its own border or box: figures sit in one row divided by hairlines, tables sit directly on the panel.
+6. **Status is words:** every flag is its words on a tint ("No margin recorded", "Unpaid, 60 to 89
+   days"), never colour alone.
+7. **Accent is restrained:** only the primary button, focus and selection. Data marks (ladder bars)
+   are neutral grey, or red for expired.
+8. **Controls:** 40px tall with a 44px hit area, and styled states for hover, focus-visible (instant),
+   active and disabled. One primary button style on the page.
+9. **Tables before cards:** dense tables with tabular numbers. Cells stay on one line (beneficiary
+   names may wrap), and a wide table scrolls sideways inside its panel. Below 40rem each row becomes
+   a stack of label and value.
+10. **Four states per data region:** loading (a skeleton in the shape of the rows), empty (what belongs
+    there and how it gets filled), error (what broke and what to do) and full.
+11. **Real figures only:** never an invented number, name or sample row. Bank values are shown as the
+    bank sends them, including odd ones (a negative "used" on limit 20001, limits with no currency).
+12. **Layout:** one top bar (brand, customer picker, as-of date, mode switch, credit note), then one
+    container capped at 1440px. Figures, then the ladder beside the guarantees, then bills beside limits,
+    then collateral and lines of credit.
+13. **Page basics:** `lang`, a title and a meta description; `overflow-x: clip` on `html` and `body`;
+    `::selection`, caret and scrollbar colours themed; no motion except 120ms colour changes on controls.
+14. **Light first:** light mode by default, dark as an option.
+15. **Signature:** the expiry ladder read against the as-of date, with expired-but-open guarantees on top.
+
+**Check:** run Hallmark's linter on the page (`sloplint.mjs <page> --scope app`) and fix every FAIL
+and REFLEX before the page is accepted.
 
 ## Rules
 
