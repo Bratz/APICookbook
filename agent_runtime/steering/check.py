@@ -13,10 +13,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", "steering"}
+# dist and .angular: an Angular build's output and cache, generated code the rules do not judge
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", "steering", "dist", ".angular"}
 TEXT = (
     ".py",
     ".js",
+    ".ts",
     ".html",
     ".css",
     ".sql",
@@ -77,14 +79,14 @@ LINE_RULES = [
     (
         "inner_html",
         "Page",
-        (".js", ".html"),
-        re.compile(r"\.(?:inner|outer)HTML\s*\+?=|insertAdjacentHTML\("),
+        (".js", ".ts", ".html"),
+        re.compile(r"\.(?:inner|outer)HTML\s*\+?=|insertAdjacentHTML\(|\[(?:inner|outer)HTML\]|bypassSecurityTrust"),
         "Text goes on the page as HTML. Use textContent.",
     ),
     (
         "fetch_relative",
         "Page",
-        (".js", ".html"),
+        (".js", ".ts", ".html"),
         re.compile(r"""\bfetch\(\s*["'`](?!/)|\bXMLHttpRequest\b"""),
         'The page calls something other than its own API. Use fetch with a relative URL ("/api/...").',
     ),
@@ -138,6 +140,7 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
             return ""
 
     has_bank = (root / "bank.py").is_file()
+    paths = [p for p in paths if not SKIP_DIRS & set(p.split("/"))]
     texts = {p: read(p) for p in paths if p.endswith(TEXT) and (root / p).is_file()}
     for path, text in texts.items():
         lines = text.splitlines()
@@ -164,7 +167,7 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
         if (
             has_bank
             and path.rsplit("/", 1)[-1] != "bank.py"
-            and path.endswith((".py", ".js", ".html"))
+            and path.endswith((".py", ".js", ".ts", ".html"))
             and not test
         ):
             for number, line in enumerate(lines, 1):
@@ -176,7 +179,7 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
                         number,
                         "The bank's address is outside bank.py. Call the bank through bank.py.",
                     )
-        if path == "static/styles.css":
+        if path in ("static/styles.css", "web/src/styles.css"):
             style = house_style(steering)
             if style and not _squash(text).startswith(_squash(style)):
                 miss(

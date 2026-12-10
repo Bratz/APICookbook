@@ -62,6 +62,12 @@ was not reached.
 
 ### 2. The agent's instructions (agent_runtime/steering, the prompt)
 
+Progress 2026-12-10: written and tested, not deployed. tech.md, structure.md and product.md carry the
+Angular rules below; check.py judges web/src (.ts included) and skips web/dist and .angular; a run's
+commit leaves out the linked web/node_modules and .angular/ (projects.finish_run). The package list lives
+in product.md, which bancs.py loads, so bancs.py itself did not change. Decided while writing it: the
+built web/dist/ is committed, so the preview and the release serve it with no Node step.
+
 Change these together, as the Dockerfile header says:
 
 - `steering/product.md`: the installed list names Node.js 22 and the Angular workspace at `/opt/angular`;

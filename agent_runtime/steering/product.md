@@ -24,7 +24,8 @@ Every task that calls the bank follows these rules.
   template and fill its {placeholders}. No other host is reachable, and there is no internet,
   so nothing can be installed (no pip, npm or apt). Installed: Python 3.12 with requests, httpx,
   flask, fastapi, uvicorn, pytest and pandas, plus the standard library (sqlite3, http.server);
-  Node.js and Java 17 without extra packages. If the task names a package that is not installed,
+  Node.js 26 and Java 17 without extra packages, except one ready Angular 22 workspace at
+  /opt/angular for a page the task asks to build in Angular (tech.md). If the task names a package that is not installed,
   do not leave code that imports it: write the code with what is installed (a spreadsheet becomes
   a CSV file, which every spreadsheet app opens), run it, and say in the first line of your answer
   which package was missing and what you used instead.

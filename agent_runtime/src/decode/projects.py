@@ -40,7 +40,7 @@ MAX_FILES = 2_000
 MAX_SEARCH_HITS = 500
 MAX_DIFF_CHARS = 400_000
 MAX_ZIP_BYTES = 200_000_000
-SKIP_DIRS = {"__pycache__", "node_modules", ".venv", "venv", ".pytest_cache"}
+SKIP_DIRS = {"__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".angular"}
 GITIGNORE = "__pycache__/\n.venv/\nnode_modules/\n.pytest_cache/\n*.db\n*.sqlite\n*.sqlite3\n"
 AGENT = "Build & run agent"
 
@@ -545,6 +545,12 @@ def finish_run(directory: Path, workspace: Path, run_id: str, task: str, swap_ba
     start = git(workspace, "rev-parse", "--verify", "--quiet", "origin/HEAD^{commit}", check=False).strip()
     if start:
         git(workspace, "reset", "--quiet", "--soft", start)
+    # An Angular page links web/node_modules to the image's packages: a link, which "node_modules/" in a
+    # project's .gitignore does not match. Its build cache (.angular/) stays out too. Not a project file.
+    exclude = workspace / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(exist_ok=True)
+    with exclude.open("a", encoding="utf-8") as out:
+        out.write("\nnode_modules\n.angular/\n")
     first_line = (task.strip().splitlines() or [""])[0][:100]
     if commit_all(workspace, f"Run {run_id}: {first_line}", AGENT) is None:
         return False

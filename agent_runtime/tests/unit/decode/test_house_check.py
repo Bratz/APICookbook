@@ -122,3 +122,21 @@ def test_agents_md_names_only_files_that_exist_and_each_code_file_touched(tmp_pa
     )  # the update's own check, by itself
     (tmp_path / "AGENTS.md").unlink()
     assert [m["rule"] for m in check.agents_md(tmp_path, ["app.py"])] == ["agents_md"]
+
+
+def test_an_angular_page_is_judged_by_its_source_not_its_build(tmp_path):
+    found = _rules(
+        tmp_path,
+        {
+            "web/src/app/app.ts": "this.http.get('/api/loans');\n",
+            "web/src/app/app.html": '<td [innerHTML]="name"></td>\n',
+            "web/src/styles.css": "body{margin:0}\n",
+            "web/dist/angular/browser/main-X.js": "a.innerHTML=b;new XMLHttpRequest;\n",
+            "web/.angular/cache/x.js": "a.innerHTML=b;\n",
+        },
+    )
+    assert found == {
+        ("inner_html", "web/src/app/app.html"),
+        ("data_label", "web/src/app/app.html"),
+        ("house_style", "web/src/styles.css"),
+    }

@@ -605,3 +605,20 @@ def test_agents_md_updates_learn_from_what_tripped_the_run_and_leave_a_users_edi
     assert projects.save_agents_md(directory, base, clone, "b" * 32, " ($0.02)")
     assert projects.git(directory, "log", "-1", "--format=%s").strip() == "Update AGENTS.md after run bbbbbbbb ($0.02)"
     assert projects.save_agents_md(directory, base, clone, "b" * 32, "") is None  # AGENTS.md moved on since base
+
+
+def test_an_angular_pages_linked_node_modules_and_build_cache_stay_out_of_the_review(env, tmp_path):
+    _saved(env)
+    directory = env.root / "alice" / "loans"
+    run_id = "d" * 32
+    workspace = tmp_path / "runs" / run_id / "workspace"
+    workspace.parent.mkdir(parents=True)
+    projects.clone_for_run(directory, workspace, None)
+    (workspace / "web" / ".angular" / "cache").mkdir(parents=True)
+    (workspace / "web" / ".angular" / "cache" / "x.json").write_text("{}")
+    (workspace / "web" / "node_modules").write_text("/opt/angular/node_modules")  # a link is not a folder either
+    (workspace / "web" / "dist" / "angular" / "browser").mkdir(parents=True)
+    (workspace / "web" / "dist" / "angular" / "browser" / "index.html").write_text("<app-root></app-root>\n")
+    assert projects.finish_run(directory, workspace, run_id, "angular page", None)
+    _, listing = env("GET", "alice/loans/review", {"run": run_id})
+    assert [f["path"] for f in listing["files"]] == ["web/dist/angular/browser/index.html"]

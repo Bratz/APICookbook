@@ -17,6 +17,18 @@
     handle its own submit in JavaScript (preventDefault, then fetch); a form that posts to a URL
     does nothing in the preview. Show "Loading..." while a request is out: the bank can take
     several seconds for a customer with many accounts.
+  - A page in Angular, only when the task asks for Angular (otherwise plain JavaScript in static/):
+    the back end stays Python, and the page lives in web/. Start it with
+    `mkdir web && tar -C /opt/angular --exclude=./node_modules -cf - . | tar -C web -xf - && ln -s
+    /opt/angular/node_modules web/node_modules` (never copy or install node_modules; nothing can be
+    installed). Call the API with HttpClient and `provideHttpClient(withFetch())`, relative URLs
+    ("/api/..."); route with `withHashLocation()`; no lazy-loaded routes. Run
+    `cd web && ./node_modules/.bin/ng build` (about 10 s) before you finish and keep web/dist/: the
+    preview and the download use the built page. app.py serves web/dist/angular/browser/ as its
+    static folder (static_url_path=""), index.html at "/". No `ng test` (there is no browser): test
+    the API with pytest, and check in a test that web/dist/angular/browser/index.html exists. Put
+    text on the page with {{ }} or [textContent], never [innerHTML] or bypassSecurityTrust. The
+    house style starts web/src/styles.css.
   - An API with no page: {"kind": "api", "command": "python api.py", "port": 8000, "routes":
     [{"method": "GET", "path": "/customers/146020", "label": "One customer"}]}. List up to 12
     routes with real example values (and a "body" string for a POST); the visitor sends each
