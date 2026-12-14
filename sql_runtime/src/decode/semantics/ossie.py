@@ -1,8 +1,10 @@
-"""Read, write and validate Apache Ossie semantic files (schema version 0.2.0.dev0).
+"""Read, write and validate Apache Ossie semantic files (schema version 0.3.0.dev0).
 
-One YAML file per family. What Ossie has no field for goes into ``custom_extensions`` under our
-vendor name, as a JSON string: the structured default filters and the listed families of a dataset,
+One YAML file per family. What Ossie has no field for goes into ``nonportable_extensions`` under our
+vendor name, as an object: the structured default filters and the listed families of a dataset,
 the personal data mark of a field, and the confirmed mark and fixed columns of a relationship.
+``upgrade`` moves a file written for 0.2.0.dev0, which named that list ``custom_extensions`` and held
+its data as a JSON string.
 """
 
 from __future__ import annotations
@@ -15,7 +17,9 @@ from typing import Any
 import jsonschema
 import yaml
 
-OSSIE_VERSION = "0.2.0.dev0"
+OSSIE_VERSION = "0.3.0.dev0"
+OLD_VERSION = "0.2.0.dev0"
+EXTENSIONS = "nonportable_extensions"
 VENDOR = "APICOOKBOOK_SQL"
 # The C versions of the SAFE loader and dumper, when PyYAML has them: a real family file is large.
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -42,21 +46,50 @@ def schema_errors(model: dict[str, Any]) -> list[str]:
 
 def get_ext(entity: dict[str, Any]) -> dict[str, Any]:
     """Our extension data on a dataset, field or relationship (empty if there is none)."""
-    for extension in entity.get("custom_extensions", []):
+    for extension in entity.get(EXTENSIONS, []):
         if extension.get("vendor_name") == VENDOR:
-            return dict(json.loads(extension["data"]))
+            return dict(extension["data"])
     return {}
 
 
 def set_ext(entity: dict[str, Any], data: dict[str, Any]) -> None:
     """Replace our extension data on ``entity``; empty ``data`` removes it."""
-    others = [e for e in entity.get("custom_extensions", []) if e.get("vendor_name") != VENDOR]
+    others = [e for e in entity.get(EXTENSIONS, []) if e.get("vendor_name") != VENDOR]
     if data:
-        others.append({"vendor_name": VENDOR, "data": json.dumps(data, sort_keys=True)})
+        others.append({"vendor_name": VENDOR, "data": dict(sorted(data.items()))})
     if others:
-        entity["custom_extensions"] = others
+        entity[EXTENSIONS] = others
     else:
-        entity.pop("custom_extensions", None)
+        entity.pop(EXTENSIONS, None)
+
+
+def upgrade(model: dict[str, Any]) -> bool:
+    """Move a 0.2.0.dev0 model to 0.3.0.dev0 in place. True if it was one. Only the version and the
+    extension list changed between the two for what we write."""
+    if model.get("version") != OLD_VERSION:
+        return False
+    model["version"] = OSSIE_VERSION
+    entities = [model, *model.get("relationships", []), *model.get("metrics", [])]
+    for dataset in model.get("datasets", []):
+        entities += [dataset, *dataset.get("fields", []), *dataset.get("metrics", [])]
+    for entity in entities:
+        old = entity.pop("custom_extensions", None)
+        if old:
+            entity[EXTENSIONS] = [_object_data(e) for e in old]
+    return True
+
+
+def _object_data(extension: dict[str, Any]) -> dict[str, Any]:
+    data = extension.get("data")
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            # ponytail: another vendor's non-JSON string is kept, wrapped, rather than dropped.
+            data = {"value": extension.get("data")}
+    return {"vendor_name": extension.get("vendor_name", ""), "data": data or {}}
 
 
 def dump(model: dict[str, Any]) -> str:

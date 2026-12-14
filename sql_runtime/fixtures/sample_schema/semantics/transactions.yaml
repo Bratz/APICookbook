@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: transactions
 datasets:
 - name: TXN_JOURNAL_V
@@ -90,9 +90,10 @@ relationships:
   to_columns:
   - INST_ID
   - ACCT_NO
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: txn_journal_v__drcr__codes
   from: TXN_JOURNAL_V
   to: SYS_CODES_V
@@ -102,9 +103,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair
 - name: txn_journal_v__txn_type__codes
   from: TXN_JOURNAL_V
   to: SYS_CODES_V
@@ -114,6 +119,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair

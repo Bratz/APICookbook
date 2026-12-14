@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: reference
 datasets:
 - name: SYS_CODES_V
@@ -132,9 +132,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair
 - name: branch_v__region__codes
   from: BRANCH_V
   to: SYS_CODES_V
@@ -144,6 +148,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair

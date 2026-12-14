@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: customers
 datasets:
 - name: CUST_MASTER_V
@@ -28,9 +28,10 @@ datasets:
     ai_context:
       synonyms:
       - name
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDR_LINE
     expression:
       sql: ADDR_LINE
@@ -40,9 +41,10 @@ datasets:
     ai_context:
       synonyms:
       - address
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PHONE_NO
     expression:
       sql: PHONE_NO
@@ -54,9 +56,10 @@ datasets:
       - phone
       - telephone
       - mobile
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: SEGMENT_VAL
     expression:
       sql: SEGMENT_VAL
@@ -108,9 +111,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair
 - name: cust_master_v__segment__codes
   from: CUST_MASTER_V
   to: SYS_CODES_V
@@ -120,6 +127,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair

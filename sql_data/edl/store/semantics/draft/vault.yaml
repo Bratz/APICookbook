@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: vault
 datasets:
 - name: VAULT_ACCESS_DETAILS_VIEW
@@ -1248,9 +1248,10 @@ relationships:
   to_columns:
   - VALUT_CONTRACT_POS_NUM
   - VALUT_CONTRACT_POS_TYP_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: vault_contract_holders_view__vault_contract_view
   from: VAULT_CONTRACT_HOLDERS_VIEW
   to: VAULT_CONTRACT_VIEW
@@ -1260,9 +1261,10 @@ relationships:
   to_columns:
   - VALUT_CONTRACT_POS_NUM
   - VALUT_CONTRACT_POS_TYP_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: vault_master_view__branch_master_view
   from: VAULT_MASTER_VIEW
   to: BRANCH_MASTER_VIEW
@@ -1272,9 +1274,10 @@ relationships:
   to_columns:
   - BRANCH_NUMBER
   - ENTITY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: vault_master_view__vault_contract_view
   from: VAULT_MASTER_VIEW
   to: VAULT_CONTRACT_VIEW
@@ -1284,9 +1287,10 @@ relationships:
   to_columns:
   - VALUT_CONTRACT_POS_NUM
   - VALUT_CONTRACT_POS_TYP_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: vault_nominee_details_view__vault_contract_view
   from: VAULT_NOMINEE_DETAILS_VIEW
   to: VAULT_CONTRACT_VIEW
@@ -1296,9 +1300,10 @@ relationships:
   to_columns:
   - VALUT_CONTRACT_POS_NUM
   - VALUT_CONTRACT_POS_TYP_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: vault_access_details_view__valut_pos_type__codes
   from: VAULT_ACCESS_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1308,9 +1313,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_events_view__block_break_open_purpose__codes
   from: VAULT_CONTRACT_EVENTS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1320,9 +1329,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_events_view__block_purpose__codes
   from: VAULT_CONTRACT_EVENTS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1332,9 +1345,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_events_view__event_purpose__codes
   from: VAULT_CONTRACT_EVENTS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1344,9 +1361,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_events_view__event_status__codes
   from: VAULT_CONTRACT_EVENTS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1356,9 +1377,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_events_view__vault_size__codes
   from: VAULT_CONTRACT_EVENTS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1368,9 +1393,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_holders_view__holder_type__codes
   from: VAULT_CONTRACT_HOLDERS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1380,9 +1409,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_holders_view__status__codes
   from: VAULT_CONTRACT_HOLDERS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1392,9 +1425,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__advance_rent_account_type__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1404,9 +1441,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__mode_of_operation__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1416,9 +1457,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__mode_of_payment__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1428,9 +1473,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__rent_setlmnt_pos_type__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1440,9 +1489,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__security_deposit_pos_type__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1452,9 +1505,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__type_of_account__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1464,9 +1521,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__valut_contract_pos_typ__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1476,9 +1537,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_contract_view__vault_contract_status__codes
   from: VAULT_CONTRACT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1488,9 +1553,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_master_view__valut_pos_type__codes
   from: VAULT_MASTER_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1500,9 +1569,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_master_view__vault_size__codes
   from: VAULT_MASTER_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1512,9 +1585,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_master_view__vault_status__codes
   from: VAULT_MASTER_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1524,9 +1601,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_nominee_details_view__relation_type__codes
   from: VAULT_NOMINEE_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1536,9 +1617,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_nominee_details_view__valut_pos_type__codes
   from: VAULT_NOMINEE_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1548,9 +1633,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_view__vault_size__codes
   from: VAULT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1560,9 +1649,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: vault_view__vault_status__codes
   from: VAULT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1572,6 +1665,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair

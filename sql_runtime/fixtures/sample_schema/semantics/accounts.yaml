@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: accounts
 datasets:
 - name: ACCT_MASTER_V
@@ -77,10 +77,14 @@ datasets:
   description: 'Use for the facts of an account: its owner, product, branch, currency, status and its
     open and close dates. One row for each account. It holds no amounts: use ACCT_BALANCE_V for the balance
     today and ACCT_POSITION_V for a balance on a past date.'
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"default_filters": [{"column": "ACCT_STATUS_VAL", "note": "closed accounts are left out",
-      "op": "<>", "value": "C"}]}'
+    data:
+      default_filters:
+      - column: ACCT_STATUS_VAL
+        op: <>
+        value: C
+        note: closed accounts are left out
   ai_context:
     synonyms:
     - account
@@ -196,9 +200,10 @@ relationships:
   to_columns:
   - INST_ID
   - CUST_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: acct_master_v__product_v
   from: ACCT_MASTER_V
   to: PRODUCT_V
@@ -208,9 +213,10 @@ relationships:
   to_columns:
   - INST_ID
   - PRODUCT_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: acct_master_v__branch_v
   from: ACCT_MASTER_V
   to: BRANCH_V
@@ -220,9 +226,10 @@ relationships:
   to_columns:
   - INST_ID
   - BRANCH_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: acct_balance_v__acct_master_v
   from: ACCT_BALANCE_V
   to: ACCT_MASTER_V
@@ -232,9 +239,10 @@ relationships:
   to_columns:
   - INST_ID
   - ACCT_NO
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: acct_position_v__acct_master_v
   from: ACCT_POSITION_V
   to: ACCT_MASTER_V
@@ -244,9 +252,10 @@ relationships:
   to_columns:
   - INST_ID
   - ACCT_NO
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: acct_master_v__acct_status__codes
   from: ACCT_MASTER_V
   to: SYS_CODES_V
@@ -256,9 +265,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair
 - name: acct_balance_v__bal_type__codes
   from: ACCT_BALANCE_V
   to: SYS_CODES_V
@@ -268,6 +281,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LANG_CODE": "EN"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LANG_CODE: EN
+      kind: code_pair

@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: term_deposits
 datasets:
 - name: BULK_DEPOSIT_CHILD_VIEW
@@ -740,9 +740,10 @@ datasets:
     label: Party Name
     description: Primary Owner Name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: EVENT_REFERENCE
     expression:
       sql: EVENT_REFERENCE
@@ -1987,9 +1988,10 @@ datasets:
     label: Country
     description: Country
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PINCODE
     expression:
       sql: PINCODE
@@ -2000,99 +2002,110 @@ datasets:
       synonyms:
       - postal code
       - zip code
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: DISTRICT
     expression:
       sql: DISTRICT
     label: District
     description: District
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDRESS_LINE_1
     expression:
       sql: ADDRESS_LINE_1
     label: Address Line 1
     description: Address Line 1
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDRESS_LINE_2
     expression:
       sql: ADDRESS_LINE_2
     label: Address Line 2
     description: Address Line 2
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDRESS_LINE_3
     expression:
       sql: ADDRESS_LINE_3
     label: Address Line 3
     description: Address Line 3
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: VILLAGE
     expression:
       sql: VILLAGE
     label: Village
     description: Village
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TALUKA
     expression:
       sql: TALUKA
     label: Taluka
     description: Taluka
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: CITY
     expression:
       sql: CITY
     label: City
     description: City
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: HOME_CONTACT_NUMBER
     expression:
       sql: HOME_CONTACT_NUMBER
     label: Home Contact Number
     description: Home Contact Number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: WORK_CONTACT_NUMBER
     expression:
       sql: WORK_CONTACT_NUMBER
     label: Work Contact Number
     description: Work Contact Number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: MOBILE_CONTACT_NUMBER
     expression:
       sql: MOBILE_CONTACT_NUMBER
@@ -2102,27 +2115,30 @@ datasets:
     ai_context:
       synonyms:
       - mobile number
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ALTERNATE_MOBILE_NUMBER
     expression:
       sql: ALTERNATE_MOBILE_NUMBER
     label: Alternate Mobile Number
     description: Alternate Mobile Number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: FAX_NUMBER
     expression:
       sql: FAX_NUMBER
     label: Fax Number
     description: Fax Number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: EMAIL_PRIMARY
     expression:
       sql: EMAIL_PRIMARY
@@ -2132,27 +2148,30 @@ datasets:
     ai_context:
       synonyms:
       - email
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: EMAIL_SECONDARY
     expression:
       sql: EMAIL_SECONDARY
     label: Email Secondary
     description: Email Secondary
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: EMAIL_OTHER
     expression:
       sql: EMAIL_OTHER
     label: Email Other
     description: Email Other
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   description: Use this view for the addresses, phone numbers and e-mail ids of the customers of a deposit
     account. One row for each deposit, account, valid-from date and party, so many rows are possible for
     one deposit. It is not for nominee addresses (use DEP_ACC_NOMINEE_DETAILS_VIEW).
@@ -2194,9 +2213,10 @@ datasets:
     label: Nominee name
     description: Nominee name for the deposit account
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: NOMINEE_PERCENTAGE
     expression:
       sql: NOMINEE_PERCENTAGE
@@ -2239,18 +2259,20 @@ datasets:
     ai_context:
       synonyms:
       - nominee dob
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PIN_CODE
     expression:
       sql: PIN_CODE
     label: Pincode
     description: Pincode number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: RELATION_ID
     expression:
       sql: RELATION_ID
@@ -2263,81 +2285,90 @@ datasets:
     label: Address line 1
     description: Address line 1
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDRESS_LINE_2
     expression:
       sql: ADDRESS_LINE_2
     label: Address line 2
     description: Address line 2
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ADDRESS_LINE_3
     expression:
       sql: ADDRESS_LINE_3
     label: Address line 3
     description: Address line 3
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: DISTRICT
     expression:
       sql: DISTRICT
     label: District
     description: District
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: STATE
     expression:
       sql: STATE
     label: State
     description: State
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTRY
     expression:
       sql: COUNTRY
     label: Country
     description: Country
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: CONTACT_NUMBER
     expression:
       sql: CONTACT_NUMBER
     label: Contact Number
     description: Contact Number
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: GUARDIAN_NAME
     expression:
       sql: GUARDIAN_NAME
     label: Guardian Name
     description: Guardian Name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PURPOSE
     expression:
       sql: PURPOSE
     label: Purpose
     description: Purpose
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: NMN_GRDN_ID
     expression:
       sql: NMN_GRDN_ID
@@ -2392,9 +2423,10 @@ datasets:
     label: Customer Name
     description: Customer Name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: RELATION_ID
     expression:
       sql: RELATION_ID
@@ -2510,9 +2542,10 @@ datasets:
     label: Beneficiary Name
     description: Beneficiary Name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: BENEFICIARY_ADDRESS_TYPE_VAL
     expression:
       sql: BENEFICIARY_ADDRESS_TYPE_VAL
@@ -2532,36 +2565,40 @@ datasets:
     label: Beneficiary Address Line 1
     description: Beneficiary Address Line 1
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: BENEFICIARY_ADDRESS_LINE_2
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_2
     label: Beneficiary Address Line 2
     description: Beneficiary Address Line 2
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: BENEFICIARY_ADDRESS_LINE_3
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_3
     label: Beneficiary Address Line 3
     description: Beneficiary Address Line 3
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: BENEFICIARY_ADDRESS_LINE_4
     expression:
       sql: BENEFICIARY_ADDRESS_LINE_4
     label: Beneficiary Address Line 4
     description: Beneficiary Address Line 4
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTRY
     expression:
       sql: COUNTRY
@@ -2628,9 +2665,10 @@ datasets:
     label: Remitance Remarks
     description: Remitance Remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: URGENT_PAYMENT
     expression:
       sql: URGENT_PAYMENT
@@ -2655,45 +2693,50 @@ datasets:
     label: Remitance Information Line 1
     description: Remitance Information Line 1
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REMITANCE_INFORMATION_LINE_2
     expression:
       sql: REMITANCE_INFORMATION_LINE_2
     label: Remitance Information Line 2
     description: Remitance Information Line 2
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REMITANCE_INFORMATION_LINE_3
     expression:
       sql: REMITANCE_INFORMATION_LINE_3
     label: Remitance Information Line 3
     description: Remitance Information Line 3
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REMITANCE_INFORMATION_LINE_4
     expression:
       sql: REMITANCE_INFORMATION_LINE_4
     label: Remitance Information Line 4
     description: Remitance Information Line 4
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: SENDER_TO_RECEIVER_INFORMATION_72
     expression:
       sql: SENDER_TO_RECEIVER_INFORMATION_72
     label: Sender to receiver information _72
     description: Sender to receiver information _72
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: RENEWAL_OPTION_VAL
     expression:
       sql: RENEWAL_OPTION_VAL
@@ -3105,11 +3148,19 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["DEPOSIT_POS_ID",
-      "DEPOSIT_POS_TYPE_VAL"], "to": ["DEPOSIT_POS_ID", "DEPOSIT_INTERNAL_TYPE_VAL"]}}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
+      workbook_columns:
+        from:
+        - DEPOSIT_POS_ID
+        - DEPOSIT_POS_TYPE_VAL
+        to:
+        - DEPOSIT_POS_ID
+        - DEPOSIT_INTERNAL_TYPE_VAL
 - name: deposit_balances_view__deposit_view
   from: DEPOSIT_BALANCES_VIEW
   to: DEPOSIT_VIEW
@@ -3119,9 +3170,10 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: deposit_view__account_view
   from: DEPOSIT_VIEW
   to: ACCOUNT_VIEW
@@ -3133,9 +3185,10 @@ relationships:
   - ACNT_POS_ID
   - ACNT_POS_TYPE
   - ACCOUNT_SUB_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: deposit_view__branch_master_view
   from: DEPOSIT_VIEW
   to: BRANCH_MASTER_VIEW
@@ -3143,11 +3196,17 @@ relationships:
   - BRANCH_CODE
   to_columns:
   - BRANCH_CODE
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["BRANCH_CODE"],
-      "to": ["BRANCH_NUMBER"]}}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
+      workbook_columns:
+        from:
+        - BRANCH_CODE
+        to:
+        - BRANCH_NUMBER
 - name: dep_acc_address_view__deposit_view
   from: DEP_ACC_ADDRESS_VIEW
   to: DEPOSIT_VIEW
@@ -3157,9 +3216,10 @@ relationships:
   to_columns:
   - DEPOSIT_INTERNAL_REFERENCE
   - DEPOSIT_INTERNAL_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: dep_acc_nominee_details_view__deposit_view
   from: DEP_ACC_NOMINEE_DETAILS_VIEW
   to: DEPOSIT_VIEW
@@ -3169,9 +3229,10 @@ relationships:
   to_columns:
   - DEPOSIT_INTERNAL_REFERENCE
   - DEPOSIT_INTERNAL_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: dep_acc_relation_details_view__deposit_view
   from: DEP_ACC_RELATION_DETAILS_VIEW
   to: DEPOSIT_VIEW
@@ -3181,11 +3242,19 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)", "workbook_columns": {"from": ["DEPOSIT_POS_ID",
-      "DEPOSIT_POS_TYPE_VAL"], "to": ["DEPOSIT_INTERNAL_REFERENCE", "DEPOSIT_INTERNAL_TYPE_VAL"]}}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
+      workbook_columns:
+        from:
+        - DEPOSIT_POS_ID
+        - DEPOSIT_POS_TYPE_VAL
+        to:
+        - DEPOSIT_INTERNAL_REFERENCE
+        - DEPOSIT_INTERNAL_TYPE_VAL
 - name: dep_acc_settlment_details_view__deposit_view
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: DEPOSIT_VIEW
@@ -3195,9 +3264,10 @@ relationships:
   to_columns:
   - DEPOSIT_INTERNAL_REFERENCE
   - DEPOSIT_INTERNAL_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: dep_fund_hold_view__deposit_view
   from: DEP_FUND_HOLD_VIEW
   to: DEPOSIT_VIEW
@@ -3207,9 +3277,10 @@ relationships:
   to_columns:
   - DEPOSIT_INTERNAL_REFERENCE
   - DEPOSIT_INTERNAL_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: dep_interest_conditions_view__deposit_view
   from: DEP_INTEREST_CONDITIONS_VIEW
   to: DEPOSIT_VIEW
@@ -3219,9 +3290,10 @@ relationships:
   to_columns:
   - DEPOSIT_INTERNAL_REFERENCE
   - DEPOSIT_INTERNAL_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: deposit_activity_view__deposit_pos_type__codes
   from: DEPOSIT_ACTIVITY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3231,9 +3303,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_activity_view__deposit_type__codes
   from: DEPOSIT_ACTIVITY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3243,9 +3319,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_activity_view__event_purpose__codes
   from: DEPOSIT_ACTIVITY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3255,9 +3335,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_activity_view__event_status__codes
   from: DEPOSIT_ACTIVITY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3267,9 +3351,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_activity_view__payment_mode__codes
   from: DEPOSIT_ACTIVITY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3279,9 +3367,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_balances_view__deposit_pos_type__codes
   from: DEPOSIT_BALANCES_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3291,9 +3383,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_balances_view__deposit_status__codes
   from: DEPOSIT_BALANCES_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3303,9 +3399,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_balances_view__deposit_type__codes
   from: DEPOSIT_BALANCES_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3315,9 +3415,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__business_segment__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3327,9 +3431,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_opened_channel__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3339,9 +3447,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_pos_type__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3351,9 +3463,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_status__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3363,9 +3479,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_term_period_unit_1__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3375,9 +3495,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_term_period_unit__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3387,9 +3511,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__deposit_type__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3399,9 +3527,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__fa_classification__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3411,9 +3543,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__funding_payment_mode__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3423,9 +3559,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__funding_settlement_account__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3435,9 +3575,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__installment_funding_source__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3447,9 +3591,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__instruction_source__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3459,9 +3607,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__interest_settelment_frequency__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3471,9 +3623,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__mode_of_holding__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3483,9 +3639,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__mode_of_operation__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3495,9 +3655,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__new_term_for_renewal_unit_1__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3507,9 +3671,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__new_term_for_renewal_unit__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3519,9 +3687,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__payment_mode__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3531,9 +3703,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__renewal_option__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3543,9 +3719,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__settlement_mode__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3555,9 +3735,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_view__voucher_type__codes
   from: DEPOSIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3567,9 +3751,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: depost_deal_casa_link_view__status__codes
   from: DEPOST_DEAL_CASA_LINK_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3579,9 +3767,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_address_view__address_type__codes
   from: DEP_ACC_ADDRESS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3591,9 +3783,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_nominee_details_view__nominee_relationship__codes
   from: DEP_ACC_NOMINEE_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3603,9 +3799,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_relation_details_view__relationship_type__codes
   from: DEP_ACC_RELATION_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3615,9 +3815,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_relation_details_view__status__codes
   from: DEP_ACC_RELATION_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3627,9 +3831,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__beneficiary_address_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3639,9 +3847,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__beneficiary_bank_address_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3651,9 +3863,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__beneficiary_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3663,9 +3879,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__clearing_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3675,9 +3895,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__renewal_option__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3687,9 +3911,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__renewal_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3699,9 +3927,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_acc_settlment_details_view__source_account_type__codes
   from: DEP_ACC_SETTLMENT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3711,9 +3943,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_fund_hold_view__fund_hold_purpose__codes
   from: DEP_FUND_HOLD_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3723,9 +3959,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_fund_hold_view__status__codes
   from: DEP_FUND_HOLD_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3735,9 +3975,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_interest_conditions_view__interest_practice__codes
   from: DEP_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3747,9 +3991,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_interest_conditions_view__interest_rate_type__codes
   from: DEP_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3759,9 +4007,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_interest_conditions_view__interest_type__codes
   from: DEP_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3771,9 +4023,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: dep_interest_conditions_view__override_type__codes
   from: DEP_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -3783,9 +4039,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: deposit_activity_view__deposit_balances_view
   from: DEPOSIT_ACTIVITY_VIEW
   to: DEPOSIT_BALANCES_VIEW
@@ -3795,10 +4055,12 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
 - name: dep_acc_relation_details_view__deposit_balances_view
   from: DEP_ACC_RELATION_DETAILS_VIEW
   to: DEPOSIT_BALANCES_VIEW
@@ -3808,10 +4070,12 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
 - name: deposit_view__party_view
   from: DEPOSIT_VIEW
   to: PARTY_VIEW
@@ -3819,10 +4083,12 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
 - name: deposit_activity_view__party_view
   from: DEPOSIT_ACTIVITY_VIEW
   to: PARTY_VIEW
@@ -3830,7 +4096,9 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)

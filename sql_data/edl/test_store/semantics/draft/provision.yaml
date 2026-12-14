@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: provision
 datasets:
 - name: PROVISION_CLTRL_DATA_VIEW
@@ -77,9 +77,10 @@ datasets:
     ai_context:
       synonyms:
       - customer name
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COLLATERAL_NUMBER
     expression:
       sql: COLLATERAL_NUMBER
@@ -287,9 +288,10 @@ datasets:
     ai_context:
       synonyms:
       - customer name
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ACCOUNT_NAME
     expression:
       sql: ACCOUNT_NAME
@@ -822,9 +824,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_cltrl_data_view__module__codes
   from: PROVISION_CLTRL_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -834,9 +840,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_facility_data_view__module__codes
   from: PROVISION_FACILITY_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -846,9 +856,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_facility_data_view__product_type__codes
   from: PROVISION_FACILITY_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -858,9 +872,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_facility_txn_data_view__npl_rank_apl__codes
   from: PROVISION_FACILITY_TXN_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -870,9 +888,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_facility_txn_data_view__npl_status__codes
   from: PROVISION_FACILITY_TXN_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -882,9 +904,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: provision_facility_txn_data_view__provision_category__codes
   from: PROVISION_FACILITY_TXN_DATA_VIEW
   to: SYSTEM_CODES_VIEW
@@ -894,6 +920,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair

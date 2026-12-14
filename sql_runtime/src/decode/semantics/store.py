@@ -59,12 +59,34 @@ class SemanticStore:
             stamp = path.stat().st_mtime_ns
             cached = self._parsed.get(path.name)
             if cached is None or cached[0] != stamp:
-                cached = self._parsed[path.name] = (
-                    stamp,
-                    ossie.load(path.read_text(encoding="utf-8")),
-                )
+                text = path.read_text(encoding="utf-8")
+                model = ossie.load(text)
+                if ossie.upgrade(model):
+                    self._write_upgraded(path, text, model)
+                    stamp = path.stat().st_mtime_ns
+                cached = self._parsed[path.name] = (stamp, model)
             out[path.stem] = copy.deepcopy(cached[1])
         return out
+
+    def _write_upgraded(self, path: Path, old_text: str, model: dict[str, Any]) -> None:
+        """Write a draft moved from Ossie 0.2.0.dev0 to 0.3.0.dev0, and move the pin of every concept
+        approved against the old text to the new one: the model's meaning did not change."""
+        new_text = ossie.dump(model)
+        path.write_text(new_text, encoding="utf-8")
+        old_hash, new_hash = text_hash(old_text), text_hash(new_text)
+        for rule in sorted(self.rules_dir.glob("*.md")) if self.rules_dir.exists() else []:
+            meta, body = okf.parse(rule.read_text(encoding="utf-8"))
+            if okf.model_stem(meta) == path.stem and meta.get("semantic_model_version") == old_hash:
+                meta["semantic_model_version"] = new_hash
+                rule.write_text(okf.dump(meta, body), encoding="utf-8")
+        if self.rules_dir.exists():
+            self._log(f"{path.stem} moved from Ossie {ossie.OLD_VERSION} to {ossie.OSSIE_VERSION}")
+
+    def _model_hashes(self) -> dict[str, str]:
+        """The hash of each draft file, read after ``models`` has moved any old file to 0.3.0.dev0, so a
+        pin never holds the hash of a text that is about to be rewritten."""
+        self.models()
+        return okf.model_hashes(self.draft)
 
     def _write_model(self, model: dict[str, Any]) -> None:
         (self.draft / f"{model['name']}.yaml").write_text(ossie.dump(model), encoding="utf-8")
@@ -287,7 +309,7 @@ class SemanticStore:
         return out
 
     def rule_problems(self) -> dict[str, list[str]]:
-        models, hashes = self.models(), okf.model_hashes(self.draft)
+        models, hashes = self.models(), self._model_hashes()
         return {rid: okf.problems(meta, body, models, hashes) for rid, (meta, body) in self.rules().items()}
 
     def _log(self, line: str) -> None:
@@ -366,7 +388,7 @@ class SemanticStore:
         if self.lock_owner(f"RULE:{rid}") != user:
             raise StoreError(f"take the lock on the rule {rid} before you approve it")
         meta, body = self._rule(rid)
-        hashes = okf.model_hashes(self.draft)
+        hashes = self._model_hashes()
         meta = {**meta, "status": "stable"}
         meta.pop("superseded_by", None)
         if meta.get("semantic_model"):

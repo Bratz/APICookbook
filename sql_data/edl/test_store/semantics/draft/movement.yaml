@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: movement
 datasets:
 - name: MOVEMENT_NARRATION_ENRICH_DETAILS_VIEW
@@ -51,17 +51,19 @@ datasets:
       sql: NARRATN_TEXT
     datatype: String
     description: The full narration text.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: SHRT_NARRATIVE
     expression:
       sql: SHRT_NARRATIVE
     datatype: String
     description: The short narration text.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TXN_DATE
     expression:
       sql: TXN_DATE
@@ -210,9 +212,10 @@ datasets:
       synonyms:
       - narration
       - transaction description
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ACNTG_ENTRY_ID
     expression:
       sql: ACNTG_ENTRY_ID
@@ -319,9 +322,10 @@ datasets:
       movements only. For a cash account, reach the customer through ACCOUNT_VIEW. The name is misspelt
       in the model, so copy it letter for letter.
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REVERSAL_TXN_POS_TYPE
     expression:
       sql: REVERSAL_TXN_POS_TYPE
@@ -811,9 +815,10 @@ relationships:
   - ACNT_SUB_ID
   - ACNT_POS_ID
   - ACNT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true}'
+    data:
+      confirmed: true
 - name: movement_view__account_instrument_type__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -823,9 +828,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: movement_view__acnt_pos_type__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -835,9 +844,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: movement_view__channel_type__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -847,9 +860,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: movement_view__reversal_indicator__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -859,9 +876,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: movement_view__txn_component_type__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -871,9 +892,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: movement_view__txn_pos_type__codes
   from: MOVEMENT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -883,9 +908,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": true, "fixed": {"LNG_CODE": "1"}, "kind": "code_pair"}'
+    data:
+      confirmed: true
+      fixed:
+        LNG_CODE: '1'
+      kind: code_pair
 - name: glif_feed_view__glif_type__codes
   from: GLIF_FEED_VIEW
   to: SYSTEM_CODES_VIEW
@@ -895,9 +924,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: glif_feed_view__party_sub_ctgry__codes
   from: GLIF_FEED_VIEW
   to: SYSTEM_CODES_VIEW
@@ -907,9 +940,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: movement_view__loan_account_view
   from: MOVEMENT_VIEW
   to: LOAN_ACCOUNT_VIEW
@@ -919,10 +956,12 @@ relationships:
   to_columns:
   - LOAN_POS_ID
   - LOAN_POS_TYP_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)
 - name: movement_view__deposit_balances_view
   from: MOVEMENT_VIEW
   to: DEPOSIT_BALANCES_VIEW
@@ -932,7 +971,9 @@ relationships:
   to_columns:
   - DEPOSIT_POS_ID
   - DEPOSIT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "source": "suggested from the field maps and tested on the loaded rows
-      of the demo bank, 2026-11-30 (join_evidence.md)"}'
+    data:
+      confirmed: false
+      source: suggested from the field maps and tested on the loaded rows of the demo bank, 2026-11-30
+        (join_evidence.md)

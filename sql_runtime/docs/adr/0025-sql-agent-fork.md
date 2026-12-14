@@ -33,6 +33,9 @@ Build & run must keep working as it does today.
 7. **New packages:** `sqlglot`, `psycopg[binary]`, `openpyxl`, `jsonschema`.
 8. **The Ossie schema is pinned** at version `0.2.0.dev0`: `core-spec/ossie-schema.json` of
    `open-semantic-interchange/OSI` at commit `21e849da3bc207c03e79efa2a0f21b325fe3bf86`.
+   Amended 2026-12-14: pinned at `0.3.0.dev0`, `apache/ossie` commit
+   `55e6f902c86d84d2a1f01a67b7254a7e0a40ab4c`, because Ossie plans no `0.2.0` release. 0.3 renames
+   `custom_extensions` to `nonportable_extensions` with object data; `ossie.upgrade` moves old files.
 
 ## Consequences
 

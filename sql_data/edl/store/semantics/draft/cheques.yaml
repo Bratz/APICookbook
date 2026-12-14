@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: cheques
 datasets:
 - name: ACCOUNT_CHEQUE_DETAILS_VIEW
@@ -1131,9 +1131,10 @@ relationships:
   - ACNT_SUB_ID
   - ACNT_POS_ID
   - ACNT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: account_cheque_details_view__party_view
   from: ACCOUNT_CHEQUE_DETAILS_VIEW
   to: PARTY_VIEW
@@ -1141,9 +1142,10 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: cheque_request_view__account_view
   from: CHEQUE_REQUEST_VIEW
   to: ACCOUNT_VIEW
@@ -1155,9 +1157,10 @@ relationships:
   - ACNT_SUB_ID
   - ACNT_POS_ID
   - ACNT_POS_TYPE
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: stop_cheque_view__account_view
   from: STOP_CHEQUE_VIEW
   to: ACCOUNT_VIEW
@@ -1169,9 +1172,10 @@ relationships:
   - ACNT_SUB_ID
   - ACNT_POS_TYPE_VAL
   - ACNT_POS_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: value_dated_balances_view__account_view
   from: VALUE_DATED_BALANCES_VIEW
   to: ACCOUNT_VIEW
@@ -1181,9 +1185,10 @@ relationships:
   to_columns:
   - ACCOUNT_SUB_ID
   - ACNT_POS_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: account_cheque_details_view__acnt_pos_type__codes
   from: ACCOUNT_CHEQUE_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1193,9 +1198,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__acnt_pos_typ__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1205,9 +1214,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__cheque_type__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1217,9 +1230,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__cheuqe_book_category__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1229,9 +1246,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__delivery_mode__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1241,9 +1262,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__instruction_source__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1253,9 +1278,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__requested_channel__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1265,9 +1294,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__request_status__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1277,9 +1310,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__reservation_type__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1289,9 +1326,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cheque_request_view__stationary_type__codes
   from: CHEQUE_REQUEST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1301,9 +1342,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: stop_cheque_view__account_type__codes
   from: STOP_CHEQUE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1313,9 +1358,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: stop_cheque_view__cheque_cancellation_type__codes
   from: STOP_CHEQUE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1325,9 +1374,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: stop_cheque_view__cheque_transaction_status__codes
   from: STOP_CHEQUE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1337,9 +1390,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: stop_cheque_view__instruction_source__codes
   from: STOP_CHEQUE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1349,9 +1406,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: stop_cheque_view__source_channel__codes
   from: STOP_CHEQUE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1361,9 +1422,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: value_dated_balances_view__acnt_pos_typ__codes
   from: VALUE_DATED_BALANCES_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1373,6 +1438,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair

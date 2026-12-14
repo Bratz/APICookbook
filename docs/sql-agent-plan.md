@@ -21,7 +21,7 @@ Add a **SQL agent** to this repository. A signed-in user asks a business questio
 | New packages | `sqlglot` (parse and rebuild PostgreSQL), `psycopg[binary]` (driver), `openpyxl` (read the workbook). Approved 2026-11-29. `jsonschema`, `pyyaml` and the OpenTelemetry API are in the repository already. |
 | Sign-in | A users file outside git: name, role, scrypt password hash. A signed session cookie. A small command adds a user. No new package. |
 | Model | A setting (`SQL_MODEL`). The writer and the evaluator use the same model with different prompts. |
-| Semantic format | Apache Ossie YAML, schema version `0.2.0.dev0`. |
+| Semantic format | Apache Ossie YAML, schema version `0.3.0.dev0` (was `0.2.0.dev0` until 2026-12-14). |
 | Database | PostgreSQL. Tests use a throwaway local cluster (`initdb` into a temporary directory); CI uses a `postgres` service container. |
 | Deployment | **None in this plan.** The SQL agent runs on a developer machine and in GitHub Actions only. A deployment is a later decision of the owner. |
 | Sandbox | Not used. The SQL agents have no file or shell tools. The sandbox code stays in `sql_runtime/`, unused. |
@@ -33,7 +33,7 @@ The owner can change each of these at approval.
 1. **The Python package in `sql_runtime/` keeps the name `decode`.** A rename changes every import and every kept test for no gain. The two forks never share an environment: each has its own `pyproject.toml`, lock file and CI job.
 2. **The checks are a second small package, `sqlcheck`, inside `sql_runtime/src/`.** The validator, the proxy, the evaluator and the evals must import one module. The proxy is in `backend/`, so the module cannot be inside `decode`. `sqlcheck` imports only `sqlglot`. The backend files need `sql_runtime` installed (`pip install -e sql_runtime`).
 3. **One process per question.** The prompt says to run the agents in the runner process. decode keeps state per process (ADR 0024, amendment F1), so two questions cannot share a process. The runner starts one `decode run` process per question with `SANDBOX_MODE=none`, and no container. If the start time breaks the 30-second target in S5, this decision is changed then.
-4. **The Ossie schema is pinned by commit.** The schema file on Ossie's `main` is `0.3.0.dev0` today. The last commit with `0.2.0.dev0` is `21e849d` of `open-semantic-interchange/OSI`. That file is copied to `sql_runtime/src/sqlcheck/ossie-schema-0.2.0.dev0.json` with its Apache-2.0 notice.
+4. **The Ossie schema is pinned by commit.** The schema file on Ossie's `main` is `0.3.0.dev0` today. The last commit with `0.2.0.dev0` is `21e849d` of `open-semantic-interchange/OSI`. That file was copied to `sql_runtime/src/sqlcheck/ossie-schema-0.2.0.dev0.json`. On 2026-12-14 it was replaced by `ossie-schema-0.3.0.dev0.json`, from `apache/ossie` at commit `55e6f90`, credited in `sql_runtime/NOTICE`: Ossie said no `0.2.0` release is planned. A store moves an old draft to 0.3 the first time it reads it.
 5. **Long-lane results go to a SQLite file per job** under the storage root, with one table. The database user can only read, so it cannot hold result tables. A job's file is deleted after 24 hours.
 6. **The SQL proxy and the SQL routes are their own servers.** `backend/main.py` is not edited, so nothing in the public app imports them. Start: `python -m backend.sql_proxy` and `python -m backend.sql_routes`.
 7. **The chat page and the BA form are in `backend/sql_static/`**, served only by `backend/sql_routes.py`. `frontend/` goes to Vercel, which is public.

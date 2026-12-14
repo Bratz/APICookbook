@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: sod_matrix
 datasets:
 - name: ROLE_SERVICE_MAPPING_GBPBC
@@ -194,9 +194,10 @@ datasets:
       - login
       - user login
       - username
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: USER_NAME
     expression:
       sql: USER_NAME
@@ -207,9 +208,10 @@ datasets:
       synonyms:
       - user
       - staff name
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: USER_ID
     expression:
       sql: USER_ID

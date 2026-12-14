@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
-from decode.semantics import loader
+from decode.semantics import loader, ossie
 from decode.semantics import rules as okf
 from decode.semantics.store import SemanticStore, StoreError
 from fixtures.sample_schema import sample
-from sqlcheck.index import Index
+from sqlcheck.index import Index, text_hash
 
 
 @pytest.fixture
@@ -237,3 +238,42 @@ def test_a_live_metric_concept_is_held_when_its_model_changes_and_leaves_only_wh
     assert (
         store.index().views["TXN_JOURNAL_V"].metrics[0].dimensions == ()
     )  # the metric stays, unlimited
+
+
+def test_a_draft_from_ossie_0_2_is_moved_to_0_3_and_its_approved_concept_stays_approved(
+    store: SemanticStore,
+) -> None:
+    with_a_metric(store)
+    store.save_rule("total-amount", "ana", CONCEPT)
+    store.approve_rule("total-amount", "ana")
+    family = family_of(store, "TXN_JOURNAL_V")
+    path = store.draft / f"{family}.yaml"
+    # Write the family the way 0.2.0.dev0 did, and pin the concept to that text, as an approval then did.
+    old = ossie.load(path.read_text(encoding="utf-8"))
+    old["version"] = ossie.OLD_VERSION
+    entities = [*old.get("relationships", [])]
+    for dataset in old["datasets"]:
+        entities += [dataset, *dataset["fields"]]
+    for entity in entities:
+        for ext in entity.pop(ossie.EXTENSIONS, []):
+            entity.setdefault("custom_extensions", []).append(
+                {"vendor_name": ext["vendor_name"], "data": json.dumps(ext["data"])}
+            )
+    old_text = ossie.dump(old)
+    assert "custom_extensions" in old_text
+    path.write_text(old_text, encoding="utf-8")
+    rule = store.rules_dir / "total-amount.md"
+    meta, body = okf.parse(rule.read_text(encoding="utf-8"))
+    rule.write_text(
+        okf.dump({**meta, "semantic_model_version": text_hash(old_text)}, body), encoding="utf-8"
+    )
+
+    fresh = SemanticStore(store.root.parent)
+    model = fresh.models()[family]
+    assert model["version"] == ossie.OSSIE_VERSION and ossie.schema_errors(model) == []
+    assert "custom_extensions" not in path.read_text(encoding="utf-8")
+    assert any(ossie.get_ext(r) for r in model["relationships"])  # the extension data came through
+    assert fresh.rule_problems()["total-amount"] == []
+    assert f"{family} moved from Ossie 0.2.0.dev0 to 0.3.0.dev0" in (
+        fresh.rules_dir / "log.md"
+    ).read_text(encoding="utf-8")

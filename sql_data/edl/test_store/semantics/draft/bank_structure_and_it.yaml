@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: bank_structure_and_it
 datasets:
 - name: BANK_MASTER_VIEW
@@ -835,9 +835,10 @@ datasets:
     label: Party Name
     description: Party Name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ENTTY_NAME
     expression:
       sql: ENTTY_NAME
@@ -920,9 +921,10 @@ datasets:
     label: Remarks
     description: Remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: LAST_MODIFIED_DATE
     expression:
       sql: LAST_MODIFIED_DATE
@@ -947,9 +949,10 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: interest_transaction_history_view__account_view
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: ACCOUNT_VIEW
@@ -961,9 +964,10 @@ relationships:
   - ACNT_POS_ID
   - ACNT_POS_TYPE
   - ACCOUNT_SUB_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: branch_master_view__branch_category__codes
   from: BRANCH_MASTER_VIEW
   to: SYSTEM_CODES_VIEW
@@ -973,9 +977,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: branch_master_view__branch_type__codes
   from: BRANCH_MASTER_VIEW
   to: SYSTEM_CODES_VIEW
@@ -985,9 +993,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: exchange_rate_view__rate_prps__codes
   from: EXCHANGE_RATE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -997,9 +1009,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: exchange_rate_view__rate_src__codes
   from: EXCHANGE_RATE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1009,9 +1025,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: exchange_rate_view__rate_stat__codes
   from: EXCHANGE_RATE_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1021,9 +1041,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__account_type__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1033,9 +1057,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__acnt_pos_typ__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1045,9 +1073,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__instrmnt_type__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1057,9 +1089,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__interest_category__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1069,9 +1105,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__interest_practice_used__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1081,9 +1121,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: interest_transaction_history_view__type_of_record__codes
   from: INTEREST_TRANSACTION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1093,6 +1137,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair

@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: ibg
 datasets:
 - name: IBG_AMEND_VIEW
@@ -226,33 +226,37 @@ datasets:
     datatype: String
     description: Name of the counter party of the guarantee. Whether this is the beneficiary is not stated.
       (from the name only)
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE1
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE1
     datatype: String
     description: Line 1 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE2
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE2
     datatype: String
     description: Line 2 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE3
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE3
     datatype: String
     description: Line 3 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: CHARGE_ACCOUNT_NUMBER
     expression:
       sql: CHARGE_ACCOUNT_NUMBER
@@ -263,26 +267,29 @@ datasets:
       sql: COUNTER_PARTY_ADDRESS_LINE4
     datatype: String
     description: Line 4 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE5
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE5
     datatype: String
     description: Line 5 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PHONE_NUMBER
     expression:
       sql: PHONE_NUMBER
     datatype: Integer
     description: A phone number. It stands between the counter party columns, so it is likely the phone
       of the counter party. (from the name only)
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_TYPE
     expression:
       sql: COUNTER_PARTY_TYPE
@@ -293,9 +300,10 @@ datasets:
       sql: COUNTER_PARTY_EMAIL_ID
     datatype: String
     description: E-mail address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: RULE_APLCBL
     expression:
       sql: RULE_APLCBL
@@ -378,41 +386,46 @@ datasets:
       sql: APPLICANT_ADDRESS_LINE1
     datatype: String
     description: Line 1 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE2
     expression:
       sql: APPLICANT_ADDRESS_LINE2
     datatype: String
     description: Line 2 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_NAME
     expression:
       sql: APPLICANT_NAME
     datatype: String
     description: Name of the applicant of the guarantee.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE3
     expression:
       sql: APPLICANT_ADDRESS_LINE3
     datatype: String
     description: Line 3 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE4
     expression:
       sql: APPLICANT_ADDRESS_LINE4
     datatype: String
     description: Line 4 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PRPS_OF_MSG_22A
     expression:
       sql: PRPS_OF_MSG_22A
@@ -430,17 +443,19 @@ datasets:
       sql: APPLICANT_ADDRESS_LINE5
     datatype: String
     description: Line 5 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_PHONE_NUMBER
     expression:
       sql: APPLICANT_PHONE_NUMBER
     datatype: String
     description: Phone number of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_COUNTRY
     expression:
       sql: APPLICANT_COUNTRY
@@ -451,17 +466,19 @@ datasets:
       sql: APPLICANT_CITY
     datatype: String
     description: City of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_EMAIL_ID
     expression:
       sql: APPLICANT_EMAIL_ID
     datatype: String
     description: E-mail address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_STATE
     expression:
       sql: APPLICANT_STATE
@@ -472,9 +489,10 @@ datasets:
       sql: APPLICANT_POST_CODE
     datatype: String
     description: Post code of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REVISED_ISSUER_NAME
     expression:
       sql: REVISED_ISSUER_NAME
@@ -719,57 +737,64 @@ datasets:
       sql: APPLICANT_NAME
     datatype: String
     description: Name of the applicant of the guarantee.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE1
     expression:
       sql: APPLICANT_ADDRESS_LINE1
     datatype: String
     description: Line 1 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE2
     expression:
       sql: APPLICANT_ADDRESS_LINE2
     datatype: String
     description: Line 2 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE3
     expression:
       sql: APPLICANT_ADDRESS_LINE3
     datatype: String
     description: Line 3 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE4
     expression:
       sql: APPLICANT_ADDRESS_LINE4
     datatype: String
     description: Line 4 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_ADDRESS_LINE5
     expression:
       sql: APPLICANT_ADDRESS_LINE5
     datatype: String
     description: Line 5 of the address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_PHONE_NUMBER
     expression:
       sql: APPLICANT_PHONE_NUMBER
     datatype: String
     description: Phone number of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_COUNTRY
     expression:
       sql: APPLICANT_COUNTRY
@@ -785,25 +810,28 @@ datasets:
       sql: APPLICANT_CITY
     datatype: String
     description: City of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_POST_CODE
     expression:
       sql: APPLICANT_POST_CODE
     datatype: String
     description: Post code of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: APPLICANT_EMAIL_ID
     expression:
       sql: APPLICANT_EMAIL_ID
     datatype: String
     description: E-mail address of the applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: WITHIN_BANK
     expression:
       sql: WITHIN_BANK
@@ -815,57 +843,64 @@ datasets:
     datatype: String
     description: Name of the counter party of the guarantee. Whether this is the beneficiary is not stated.
       (from the name only)
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE1
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE1
     datatype: String
     description: Line 1 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE2
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE2
     datatype: String
     description: Line 2 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE3
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE3
     datatype: String
     description: Line 3 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE4
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE4
     datatype: String
     description: Line 4 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_ADDRESS_LINE5
     expression:
       sql: COUNTER_PARTY_ADDRESS_LINE5
     datatype: String
     description: Line 5 of the address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_PHONE_NUMBER
     expression:
       sql: COUNTER_PARTY_PHONE_NUMBER
     datatype: Integer
     description: Phone number of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_COUNTRY
     expression:
       sql: COUNTER_PARTY_COUNTRY
@@ -881,17 +916,19 @@ datasets:
       sql: COUNTER_PARTY_CITY
     datatype: String
     description: City of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_POST_CODE
     expression:
       sql: COUNTER_PARTY_POST_CODE
     datatype: Integer
     description: Post code of the counter party. The type is a number.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COUNTER_PARTY_TYPE
     expression:
       sql: COUNTER_PARTY_TYPE
@@ -902,9 +939,10 @@ datasets:
       sql: COUNTER_PARTY_EMAIL_ID
     datatype: String
     description: E-mail address of the counter party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: COMMUNICATION_MODE
     expression:
       sql: COMMUNICATION_MODE
@@ -999,33 +1037,37 @@ datasets:
     datatype: String
     description: Name of the other applicant, when the guarantee was issued for another applicant. (from
       the name only)
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: OTHER_APPLICANT_ADDRESS_LINE1
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE1
     datatype: String
     description: Line 1 of the address of the other applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: OTHER_APPLICANT_ADDRESS_LINE2
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE2
     datatype: String
     description: Line 2 of the address of the other applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: OTHER_APPLICANT_ADDRESS_LINE3
     expression:
       sql: OTHER_APPLICANT_ADDRESS_LINE3
     datatype: String
     description: Line 3 of the address of the other applicant.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: IBG_PURPOSE
     expression:
       sql: IBG_PURPOSE
@@ -1190,33 +1232,37 @@ datasets:
       sql: INSTRCTNG_PRTY_NAME_51
     datatype: String
     description: Name of the instructing party, SWIFT field 51. (from the name only)
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: INSTRCTNG_PRTY_ADRS1_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS1_51
     datatype: String
     description: Line 1 of the address of the instructing party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: INSTRCTNG_PRTY_ADRS2_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS2_51
     datatype: String
     description: Line 2 of the address of the instructing party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: INSTRCTNG_PRTY_ADRS3_51
     expression:
       sql: INSTRCTNG_PRTY_ADRS3_51
     datatype: String
     description: Line 3 of the address of the instructing party.
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ISSUER_52A
     expression:
       sql: ISSUER_52A
@@ -1306,6 +1352,7 @@ relationships:
   - IBG_POS_ID
   to_columns:
   - IBG_POS_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false

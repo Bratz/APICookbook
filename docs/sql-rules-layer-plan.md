@@ -57,7 +57,7 @@ Removing a rule sets `status: deprecated` (with `superseded_by` when another rul
 
 The model pin follows Google's guide to OKF with Ossie: `semantic_model` names the Ossie file and `semantic_model_version` holds its SHA-256 when an analyst approved the rule. At publish, a rule whose pinned hash no longer matches the model file is held back as "the model changed after approval" until someone approves it again. A rule with scope `all` pins no model. In the text, a rule refers to model entities as Google's guide does: `accounts.yaml#field:ACCOUNTS_V.CURRENCY_CODE`, `#metric:account_count`; publish refuses a reference to something that does not exist.
 
-Our Ossie files are pinned at schema `0.2.0.dev0`; Ossie's `main` is `0.3.0.dev0`. Moving to it is a separate change.
+Our Ossie files moved from schema `0.2.0.dev0` to `0.3.0.dev0` on 2026-12-14. A concept approved against an old file keeps its approval: the store moves the pin to the rewritten file.
 
 ## Metric concepts: the approved query surface
 

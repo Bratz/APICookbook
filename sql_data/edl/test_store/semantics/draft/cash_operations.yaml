@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: cash_operations
 datasets:
 - name: CASH_EXCESS_VIEW
@@ -137,9 +137,10 @@ datasets:
     label: Remarks
     description: remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TXN_DESCRIPTION
     expression:
       sql: TXN_DESCRIPTION
@@ -273,9 +274,10 @@ datasets:
     label: remarks
     description: remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: BRANCH_CODE
     expression:
       sql: BRANCH_CODE
@@ -300,27 +302,30 @@ datasets:
     label: created by
     description: created by
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: VERIFIED_BY
     expression:
       sql: VERIFIED_BY
     label: verified by
     description: verified by
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: AUTHORIZED_BY
     expression:
       sql: AUTHORIZED_BY
     label: authorized by
     description: authorized by
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TXN_TIME
     expression:
       sql: TXN_TIME
@@ -393,9 +398,10 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   description: 'Use this view for the header of a bulk cash deposit order: status, dates, channel, amounts,
     charge and the users who created, verified and authorised it. One row for each position id, position
     type and entity. It is not for the single deposit lines (use CASH_ORDER_BULK_DEPOSIT_TXN_VIEW).'
@@ -443,9 +449,10 @@ datasets:
     label: statement narrative
     description: statement narrative
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: DR_CR_FLG
     expression:
       sql: DR_CR_FLG
@@ -530,9 +537,10 @@ datasets:
     label: remarks
     description: remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: DEPOSIT_AMOUNT
     expression:
       sql: DEPOSIT_AMOUNT
@@ -554,9 +562,10 @@ datasets:
     label: dm user id
     description: dm user id
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: SEQ_ID
     expression:
       sql: SEQ_ID
@@ -591,9 +600,10 @@ datasets:
     label: Allocator
     description: allocator
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: ALLOCATOR_ID
     expression:
       sql: ALLOCATOR_ID
@@ -633,9 +643,10 @@ datasets:
     label: Requester
     description: requester
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: REQUESTER_ID
     expression:
       sql: REQUESTER_ID
@@ -767,9 +778,10 @@ datasets:
     label: user id
     description: user id
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   description: 'Use this view for the cash drawers of tellers: desk type, counter, status and the last
     opened and closed date. One row for each desk type, entity, branch and user id. It is not for the
     teller names (use COU_TELLER_DETAILS_VIEW).'
@@ -1017,18 +1029,20 @@ datasets:
     label: Remarks
     description: remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_FIRST_NAME
     expression:
       sql: TELLER_FIRST_NAME
     label: Teller First Name
     description: teller first name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_ID
     expression:
       sql: TELLER_ID
@@ -1038,36 +1052,40 @@ datasets:
     ai_context:
       synonyms:
       - teller login
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_LAST_NAME
     expression:
       sql: TELLER_LAST_NAME
     label: Teller Last Name
     description: teller last name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_MIDDLE_NAME
     expression:
       sql: TELLER_MIDDLE_NAME
     label: Teller Middle Name
     description: teller middle name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_NAME
     expression:
       sql: TELLER_NAME
     label: Teller Name
     description: teller name
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: TELLER_STATUS_CODE
     expression:
       sql: TELLER_STATUS_CODE
@@ -1157,9 +1175,10 @@ datasets:
     label: Remarks
     description: remarks
     datatype: String
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: STATUS_CODE
     expression:
       sql: STATUS_CODE
@@ -1184,9 +1203,10 @@ datasets:
     label: User ID
     description: user id
     datatype: Integer
-    custom_extensions:
+    nonportable_extensions:
     - vendor_name: APICOOKBOOK_SQL
-      data: '{"pii": true}'
+      data:
+        pii: true
   - name: PRODUCT_ID
     expression:
       sql: PRODUCT_ID
@@ -1213,9 +1233,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cash_request_details_view__status__codes
   from: CASH_REQUEST_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1225,9 +1249,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cash_request_details_view__transaction_type__codes
   from: CASH_REQUEST_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1237,9 +1265,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_cash_drawer_details_view__desk_type__codes
   from: COU_CASH_DRAWER_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1249,9 +1281,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_cash_drawer_details_view__status__codes
   from: COU_CASH_DRAWER_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1261,9 +1297,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_denomination_dtls_view__denomination_type__codes
   from: COU_DENOMINATION_DTLS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1273,9 +1313,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_teller_details_view__cou_status__codes
   from: COU_TELLER_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1285,9 +1329,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_teller_details_view__teller_status__codes
   from: COU_TELLER_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1297,9 +1345,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_teller_limit_details_view__limit_type__codes
   from: COU_TELLER_LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1309,9 +1361,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: cou_teller_limit_details_view__status__codes
   from: COU_TELLER_LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1321,6 +1377,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair

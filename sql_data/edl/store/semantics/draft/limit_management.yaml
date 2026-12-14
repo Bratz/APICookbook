@@ -1,4 +1,4 @@
-version: 0.2.0.dev0
+version: 0.3.0.dev0
 name: limit_management
 datasets:
 - name: LIMIT_CHANGE_SCHEDULE_VIEW
@@ -1341,9 +1341,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_eod_utilization_snapshot_view__limit_details_view
   from: LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1351,9 +1352,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_group_view__party_view
   from: LIMIT_GROUP_VIEW
   to: PARTY_VIEW
@@ -1361,9 +1363,10 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_overdraft_interest_conditions_view__account_view
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: ACCOUNT_VIEW
@@ -1375,9 +1378,10 @@ relationships:
   - ACCOUNT_SUB_ID
   - ACNT_POS_ID
   - ACNT_POS_TYPE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_overdraft_interest_conditions_view__limit_details_view
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1385,9 +1389,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_positions_list_view__party_view
   from: LIMIT_POSITIONS_LIST_VIEW
   to: PARTY_VIEW
@@ -1395,9 +1400,10 @@ relationships:
   - PARTY_ID
   to_columns:
   - PARTY_ID
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_td_details_view__limit_details_view
   from: LIMIT_TD_DETAILS_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1405,9 +1411,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_threshold_details_view__limit_details_view
   from: LIMIT_THRESHOLD_DETAILS_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1415,9 +1422,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_utilisation_history_view__limit_details_view
   from: LIMIT_UTILISATION_HISTORY_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1425,9 +1433,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: seasonal_limit_view__limit_details_view
   from: SEASONAL_LIMIT_VIEW
   to: LIMIT_DETAILS_VIEW
@@ -1435,9 +1444,10 @@ relationships:
   - LIMIT_REF
   to_columns:
   - LIMIT_REF
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false}'
+    data:
+      confirmed: false
 - name: limit_details_view__facility_keyword__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1447,9 +1457,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__limit_purpose__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1459,9 +1473,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__limit_status__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1471,9 +1489,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__limit_type__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1483,9 +1505,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__limit_valuation__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1495,9 +1521,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__nature_of_limit__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1507,9 +1537,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_details_view__sanction_authority__codes
   from: LIMIT_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1519,9 +1553,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_eod_utilization_snapshot_view__access_class__codes
   from: LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1531,9 +1569,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_eod_utilization_snapshot_view__market_segment__codes
   from: LIMIT_EOD_UTILIZATION_SNAPSHOT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1543,9 +1585,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_group_view__group_status__codes
   from: LIMIT_GROUP_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1555,9 +1601,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_group_view__group_type__codes
   from: LIMIT_GROUP_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1567,9 +1617,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_overdraft_interest_conditions_view__acnt_pos_type__codes
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1579,9 +1633,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_overdraft_interest_conditions_view__interest_application_frequency__codes
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1591,9 +1649,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_overdraft_interest_conditions_view__interest_practice__codes
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1603,9 +1665,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_overdraft_interest_conditions_view__rate_type__codes
   from: LIMIT_OVERDRAFT_INTEREST_CONDITIONS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1615,9 +1681,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_positions_list_view__balance_type__codes
   from: LIMIT_POSITIONS_LIST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1627,9 +1697,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_positions_list_view__level__codes
   from: LIMIT_POSITIONS_LIST_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1639,9 +1713,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_td_details_view__ext_int_typ__codes
   from: LIMIT_TD_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1651,9 +1729,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_td_details_view__status__codes
   from: LIMIT_TD_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1663,9 +1745,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_td_details_view__type__codes
   from: LIMIT_TD_DETAILS_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1675,9 +1761,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_utilisation_history_view__debit_credit_symbol__codes
   from: LIMIT_UTILISATION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1687,9 +1777,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: limit_utilisation_history_view__transaction_type__codes
   from: LIMIT_UTILISATION_HISTORY_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1699,9 +1793,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: seasonal_limit_view__changed_by__codes
   from: SEASONAL_LIMIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1711,9 +1809,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: seasonal_limit_view__frequency_change__codes
   from: SEASONAL_LIMIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1723,9 +1825,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: seasonal_limit_view__limit_change_type__codes
   from: SEASONAL_LIMIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1735,9 +1841,13 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
 - name: seasonal_limit_view__status__codes
   from: SEASONAL_LIMIT_VIEW
   to: SYSTEM_CODES_VIEW
@@ -1747,6 +1857,10 @@ relationships:
   to_columns:
   - CODE_ID
   - CODE_VAL
-  custom_extensions:
+  nonportable_extensions:
   - vendor_name: APICOOKBOOK_SQL
-    data: '{"confirmed": false, "fixed": {"LNG_CODE": "?"}, "kind": "code_pair"}'
+    data:
+      confirmed: false
+      fixed:
+        LNG_CODE: '?'
+      kind: code_pair
