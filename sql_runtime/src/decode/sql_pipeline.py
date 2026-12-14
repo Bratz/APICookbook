@@ -57,7 +57,7 @@ from sqlcheck.index import Index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "17"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
+PROMPT_VERSION = "19"  # change it when a prompt in agents/builtin/sql-*.md, in this file or in a tool's text changes
 BACK_TRANSLATION = "back_translation"
 VIEW_CHOICE = "view_choice"
 
@@ -87,6 +87,10 @@ class WriterOutput(BaseModel):
     metrics_used: list[str] = Field(
         default_factory=list,
         description="The metrics of the semantic layer that the statement computes. Usually empty.",
+    )
+    rules_used: list[str] = Field(
+        default_factory=list,
+        description="The ids of the house rules that the statement follows. Empty when none applies.",
     )
     reason: str = Field(
         "", description="When answerable is false: one or two sentences for the user."
@@ -184,7 +188,9 @@ def metric_pick_prompt(question: str, index: Index) -> list[Any]:
         for view in sorted(index.views.values(), key=lambda v: v.name)
         if view.metrics
     ]
-    return ["Task PICK.\n\nViews with metrics:\n\n" + "\n\n".join(blocks), CachePoint(), f"Question:\n{question}"]
+    rules = tools.rules_text(index.version, index.rules_for())
+    head = "Task PICK.\n\nViews with metrics:\n\n" + "\n\n".join(blocks) + (f"\n\n{rules}" if rules else "")
+    return [head, CachePoint(), f"Question:\n{question}"]
 
 
 def metric_prompt(question: str, index: Index, view_name: str) -> list[Any]:
@@ -193,7 +199,7 @@ def metric_prompt(question: str, index: Index, view_name: str) -> list[Any]:
     a cache point."""
     view = index.views[view_name]
     lines = [f"## {view.name}: {view.use_when}", "Metrics:"]
-    lines += [f"- {m.name}: {m.description}" for m in view.metrics]
+    lines += [f"- {m.name}: {m.description}{tools.metric_limits(m)}" for m in view.metrics]
     lines.append("Columns (name | type | business name | meaning):")
     lines += [
         f"- {f.name} | {f.datatype} | {f.label}"
@@ -201,6 +207,9 @@ def metric_prompt(question: str, index: Index, view_name: str) -> list[Any]:
         + (" | code column" if index.code_pair(view.name, f.name) else "")
         for f in view.fields.values()
     ]
+    rules = tools.rules_text(index.version, [r for r in index.rules if r.applies({view.name: view})])
+    if rules:
+        lines += ["", rules]
     return ["Task PLAN.\n\nThe view:\n\n" + "\n".join(lines), CachePoint(), f"Question:\n{question}"]
 
 
@@ -481,6 +490,14 @@ class Pipeline:
             # A metric the writer names must be in the statement with its fixed expression.
             if report.ok and answer.metrics_used:
                 report.failures += checks.check_metrics(report, index, answer.metrics_used)
+            # A rule the writer names must be a house rule of this run: an answer cannot cite a rule
+            # that does not exist.
+            known = {r.id for r in index.rules}
+            unknown = [r for r in answer.rules_used if r not in known]
+            if unknown:
+                raise ModelRetry(
+                    f"rules_used names no house rule: {', '.join(unknown)}. Use the ids from list_views."
+                )
             pipeline.log(
                 "static_check",
                 ok=report.ok,
@@ -764,6 +781,11 @@ class Pipeline:
                 written, messages = await self.write(repair_prompt(verdict), messages)
                 self.log_pruned()
 
+            # The house rules the statement follows, with the hash of the wording it followed.
+            used = set(written.rules_used)
+            out["rules"] = [
+                {"id": r.id, "title": r.title, "sha256": r.sha256} for r in self.index.rules if r.id in used
+            ]
             try:
                 ran = await tools.proxy_post(
                     "run",

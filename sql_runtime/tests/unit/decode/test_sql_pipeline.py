@@ -757,3 +757,66 @@ def test_the_metric_agent_sees_a_columns_meaning_unless_it_only_repeats_the_name
     lines = {line.split(" | ")[0][2:]: line for line in text.splitlines() if line.startswith("- ")}
     assert " | The posted amount, x" in lines["AMOUNT"] and len(lines["AMOUNT"]) < 220  # cut at 160
     assert lines["TXN_ID"] == "- TXN_ID | String | transaction number"  # a meaning that says nothing new
+
+
+# --- house rules (docs/sql-rules-layer-plan.md) ---------------------------------------------------------
+
+
+def test_the_house_rules_come_with_the_view_cards_and_the_metric_prompts(index: Index) -> None:
+    cards = tools.view_cards(index)
+    assert "House rules (semantic layer version 1" in cards
+    assert "- currency-by-currency (Amounts are shown currency by currency): Amounts in different" in cards
+    assert "House rules" in sql_pipeline.metric_pick_prompt("q", index)[0]
+    view = next(iter(index.views))
+    assert "currency-by-currency" in sql_pipeline.metric_prompt("q", index, view)[0]
+
+
+def test_a_rule_about_a_view_outside_the_role_or_the_families_stays_out(index: Index) -> None:
+    from dataclasses import replace
+
+    from sqlcheck.index import Rule
+
+    branch = Rule(id="branch-rule", title="Branches", text="About branches.", scope=("view:BRANCH_V",))
+    both = replace(index, rules=(*index.rules, branch))
+    assert [r.id for r in both.rules_for()] == ["currency-by-currency", "branch-rule"]
+    teller = sql_proxy.scoped(both, sql_proxy.Role(views=frozenset({"ACCT_MASTER_V", "SYS_CODES_V"})))
+    assert [r.id for r in teller.rules] == ["currency-by-currency"]
+    home = both.views["BRANCH_V"].family
+    other = next(v.family for v in both.views.values() if v.family != home)
+    assert "branch-rule" in tools.view_cards(both, frozenset({home}))
+    assert "branch-rule" not in tools.view_cards(both, frozenset({other}))
+
+
+async def test_the_answer_names_the_rules_the_statement_follows(run: sql_proxy.SqlRun, tmp_path: Path) -> None:
+    script = Script([SEMANTICS, CODES, answer(DORMANT, rules_used=["currency-by-currency"])], [PASS])
+    result, _ = await ask(script, tmp_path)
+    assert result["status"] == "answered"
+    assert [r["id"] for r in result["rules"]] == ["currency-by-currency"]
+    assert result["rules"][0]["sha256"].startswith("sha256:")
+
+
+async def test_a_rule_that_does_not_exist_goes_back_to_the_writer(run: sql_proxy.SqlRun, tmp_path: Path) -> None:
+    script = Script([SEMANTICS, CODES, answer(DORMANT, rules_used=["made-up"]), answer(DORMANT)], [PASS])
+    result, _ = await ask(script, tmp_path)
+    assert result["status"] == "answered" and result["rules"] == []
+    assert "rules_used names no house rule: made-up" in script.prompts["writer"][-1]
+
+
+async def test_a_metric_cut_outside_its_concept_goes_to_the_writer_and_the_prompt_says_why(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    from dataclasses import replace
+
+    give_a_metric(run)
+    view = run.index.views["TXN_JOURNAL_V"]
+    limited = replace(view.metrics[0], dimensions=("TXN_DT",), default_time="TXN_DT", concept="By day only.")
+    run.index = replace(run.index, views={**run.index.views, view.name: replace(view, metrics=(limited,))})
+    script = Script([SEMANTICS, CODES, answer(DORMANT)], [PASS])
+    script.metric_plan = PLAN  # grouped by INST_ID: not a dimension
+    result, lines = await ask(script, tmp_path)
+    assert result["status"] == "answered" and result["sql"] == DORMANT and "by_metric" not in result
+    static = next(line for line in lines if line.get("step") == "static_check")
+    assert static["failed"] == ["metric_dimensions"]
+    assert "Group, filter and sort it only by TXN_DT. A time period filters on TXN_DT. Why: By day only." in (
+        script.prompts["metric"][1]
+    )

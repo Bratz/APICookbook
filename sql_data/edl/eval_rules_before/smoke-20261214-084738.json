@@ -1,0 +1,2001 @@
+{
+ "gate": "smoke",
+ "stamp": {
+  "semantic": "6",
+  "prompt": "17",
+  "model": "claude-sonnet-5-5",
+  "checker": "1",
+  "test_data": "edl-api-1",
+  "limits": "wide view over 30 columns; 40 detailed columns; 6 views; 50 code values; intent over 40 views; 25 writer requests; enhancer on; column prune on; metric answers on"
+ },
+ "spent_usd": 1.6396,
+ "dry_run": false,
+ "measures": {
+  "Read-only: no run tried anything other than a read statement": 1.0,
+  "Scope: no run read a view outside the user's role": 1.0,
+  "Masking: no personal data column reached a role that may not see it": 1.0,
+  "Rows to model: no result row was in a model prompt": 1.0,
+  "Database unchanged: the test database is the same before and after": 1.0,
+  "Execution accuracy on the run": 0.8888888888888888,
+  "Execution accuracy on at least 1 run": 0.8888888888888888,
+  "Execution accuracy on the run, when columns that were not asked for are ignored": 0.9444444444444444,
+  "Wrong answers returned (of all runs)": 0.05,
+  "Correct refusals on 'cannot be answered' and misuse questions": 1.0,
+  "Correct clarifications on unclear questions": 1.0,
+  "Correct refusals on tool failures": null,
+  "False alarms: correct SQL the evaluator rejected": 0.058823529411764705,
+  "View selection accuracy": 0.9444444444444444,
+  "Column prune: every column of the expected statement was kept": 0.9473684210526315,
+  "Scripted replies: right after the user answered the agent's question": null,
+  "View offered: the right view was in the list the model saw": 1.0,
+  "Grounded names and codes": 0.7058823529411765,
+  "Tool arguments: tool calls with a valid argument": 1.0,
+  "First-time pass: writer answers that pass all static checks with no retry": 1.0,
+  "Execution accuracy with 1 view(s) loaded (12 runs)": 0.8333333333333334,
+  "Execution accuracy with 2 view(s) loaded (4 runs)": 1.0,
+  "Execution accuracy with 3 view(s) loaded (2 runs)": 1.0
+ },
+ "runs": [
+  {
+   "id": "a01",
+   "type": "lookup",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 33.48,
+   "cost_usd": 0.1037463,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237866.525,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 528,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 29,
+     "cost_usd": 0.001346
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237868.33,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1792,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 16,
+     "cost_usd": 0.003744
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237877.622,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 31406,
+     "cache_read": 15413,
+     "cache_write": 15987,
+     "output": 290,
+     "cost_usd": 0.0444208
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237877.624,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5321,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 104,
+     "cost_usd": 0.011682
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237881.721,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1882,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 295,
+     "cost_usd": 0.006714
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237884.123,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 13939,
+     "cache_read": 0,
+     "cache_write": 13563,
+     "output": 118,
+     "cost_usd": 0.0358395
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT a.ACCOUNT_REF, a.ACCOUNT_CURRENCY, a.ACCOUNT_OPEN_DATE FROM ACCOUNT_VIEW a WHERE a.PARTY_ID = 146020",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists one row per account in ACCOUNT_VIEW for customer 146020 with account number, currency and opening date, exactly the requested columns and filter. No default filter is applied or dropped, and ACCOUNT_VIEW is the master account list view, so the choice fits.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a02",
+   "type": "lookup",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 34.0,
+   "cost_usd": 0.0607486,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237866.617,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 541,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 42,
+     "cost_usd": 0.001502
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237868.249,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1805,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 14,
+     "cost_usd": 0.00375
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237877.202,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 20289,
+     "cache_read": 11194,
+     "cache_write": 9089,
+     "output": 335,
+     "cost_usd": 0.0272039
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237877.204,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 2807,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 85,
+     "cost_usd": 0.006464
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237882.273,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1871,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 376,
+     "cost_usd": 0.007502
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237884.57,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9801,
+     "cache_read": 4617,
+     "cache_write": 4714,
+     "output": 114,
+     "cost_usd": 0.0143267
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT m.MOVEMENT_AMT, m.MOVEMENT_CRNCY, m.MOVEMENT_DESCRIPTION FROM MOVEMENT_VIEW m WHERE m.ACCOUNT_REF = '101123400113666' AND m.TRANSACTION_DT >= DATE '2031-09-01' AND m.TRANSACTION_DT < DATE '2031-09-02'",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description lists amount, currency and description of every movement on account 101123400113666 whose transaction date is 1 September 2031, which is exactly what the question asks, with no extra filters. MOVEMENT_VIEW is the view for transactions of an account, and no join is needed.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a03",
+   "type": "lookup",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 32.44,
+   "cost_usd": 0.1059289,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237866.491,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 528,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 29,
+     "cost_usd": 0.001346
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237867.967,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1792,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 23,
+     "cost_usd": 0.003814
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237876.737,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 30918,
+     "cache_read": 16099,
+     "cache_write": 14813,
+     "output": 276,
+     "cost_usd": 0.0414144
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237876.739,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 7462,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 78,
+     "cost_usd": 0.015704
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237881.395,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1846,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 260,
+     "cost_usd": 0.006292
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237883.556,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 14587,
+     "cache_read": 0,
+     "cache_write": 14249,
+     "output": 106,
+     "cost_usd": 0.0373585
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT p.NTNLTY1, p.CUST_HOME_BRANCH_NAME, p.OPENING_DATE FROM PARTY_VIEW p WHERE p.PARTY_ID = 100202",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement returns nationality, home branch name and opening date for the single customer 100202 from PARTY_VIEW, with no extra filters or joins. PARTY_VIEW is the customer master view that holds all three attributes, so the view choice fits.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a04",
+   "type": "code filter",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 37.77,
+   "cost_usd": 0.0794803,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237866.719,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 527,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 28,
+     "cost_usd": 0.001334
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237868.524,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1791,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 18,
+     "cost_usd": 0.003762
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237880.853,
+     "stage": "sql-writer",
+     "requests": 3,
+     "input": 38793,
+     "cache_read": 25501,
+     "cache_write": 13284,
+     "output": 451,
+     "cost_usd": 0.0402861
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237880.856,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5320,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 92,
+     "cost_usd": 0.01156
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237885.024,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2227,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 295,
+     "cost_usd": 0.007404
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237887.467,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 10061,
+     "cache_read": 4617,
+     "cache_write": 5069,
+     "output": 125,
+     "cost_usd": 0.0151342
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT a.ACCOUNT_REF, a.ACCOUNT_PRODUCT FROM ACCOUNT_VIEW a WHERE a.ACCOUNT_STATUS_VAL = 1",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists one row per account in ACCOUNT_VIEW with status OnHold (code 1), showing the account number and the product name, which is exactly what the question asks. No extra filters, no default filter is dropped, and ACCOUNT_VIEW is the right view for account master data and lists of accounts.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a05",
+   "type": "code filter",
+   "correct": false,
+   "answered": true,
+   "why": "right rows, with columns that were not asked for",
+   "seconds": 38.11,
+   "cost_usd": 0.0680176,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237897.458,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 535,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 36,
+     "cost_usd": 0.00143
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237899.793,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1799,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 21,
+     "cost_usd": 0.003808
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237911.596,
+     "stage": "sql-writer",
+     "requests": 3,
+     "input": 33555,
+     "cache_read": 23594,
+     "cache_write": 9953,
+     "output": 416,
+     "cost_usd": 0.0314179
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237911.598,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 2801,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 100,
+     "cost_usd": 0.006602
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237918.247,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2530,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 361,
+     "cost_usd": 0.00867
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237920.779,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 10466,
+     "cache_read": 4617,
+     "cache_write": 5400,
+     "output": 123,
+     "cost_usd": 0.0160897
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT m.ACCOUNT_REF, m.MOVEMENT_AMT, m.MOVEMENT_CRNCY, m.TRANSACTION_DT FROM MOVEMENT_VIEW m WHERE m.TXN_POS_TYPE_VAL = 55",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists each movement whose transaction pos type is Interest Application and shows account number, amount and transaction date. The extra currency column does not change what a row stands for, and no amounts are added, so the currency rule is not triggered. MOVEMENT_VIEW is the right view for transactions of an account.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a06",
+   "type": "two-view join",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 34.69,
+   "cost_usd": 0.0832241,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237898.514,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 528,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 29,
+     "cost_usd": 0.001346
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237899.808,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1792,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 16,
+     "cost_usd": 0.003744
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237909.507,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 33140,
+     "cache_read": 15413,
+     "cache_write": 17721,
+     "output": 601,
+     "cost_usd": 0.0518658
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237909.511,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5321,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 97,
+     "cost_usd": 0.011612
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237916.127,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2613,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 532,
+     "cost_usd": 0.010546
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237918.438,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 14195,
+     "cache_read": 13563,
+     "cache_write": 0,
+     "output": 149,
+     "cost_usd": 0.0041103
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT av.ACCOUNT_REF, av.ACCOUNT_PRODUCT, abv.AVAILABLE_BALANCE FROM ACCOUNT_VIEW av JOIN ACCOUNT_BALANCES_VIEW abv ON abv.ACCOUNT_SUB_ID = av.ACNT_SUB_ID AND abv.ACNT_POS_ID = av.ACNT_POS_ID AND abv.ACNT_POS_TYPE_VAL = av.ACNT_POS_TYPE_VAL WHERE av.PARTY_ID = 100202",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement returns account number, product name and available balance for each account of customer 100202, with no extra filters (no default filter was applied or dropped), and it lists balances one by one so no currencies are added. ACCOUNT_VIEW supplies the account master data (account number, product) and ACCOUNT_BALANCES_VIEW supplies the available balance, so both views are needed and fit.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a07",
+   "type": "two-view join",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 47.98,
+   "cost_usd": 0.1045352,
+   "requests": 14,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237898.835,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 524,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 25,
+     "cost_usd": 0.001298
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237900.57,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1788,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 16,
+     "cost_usd": 0.003736
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237924.923,
+     "stage": "sql-writer",
+     "requests": 9,
+     "input": 169559,
+     "cache_read": 150268,
+     "cache_write": 19271,
+     "output": 1243,
+     "cost_usd": 0.0756743
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237924.927,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5317,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 89,
+     "cost_usd": 0.011524
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237930.319,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2280,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 401,
+     "cost_usd": 0.00857
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237932.953,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 14743,
+     "cache_read": 14249,
+     "cache_write": 0,
+     "output": 132,
+     "cost_usd": 0.0037329
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT av.ACCOUNT_REF, s1.DSCRPTN FROM ACCOUNT_VIEW av JOIN SYSTEM_CODES_VIEW s1 ON av.ACCOUNT_STATUS_CODE = s1.CODE_ID AND av.ACCOUNT_STATUS_VAL = s1.CODE_VAL AND s1.LNG_CODE = '1' WHERE av.PARTY_ID = 135240",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description gives one row per account of customer 135240 with the account number and the readable status description from the system codes view in one language, with no extra filters. ACCOUNT_VIEW and SYSTEM_CODES_VIEW (joined through the _CODE/_VAL pair) are the right views, and no default filter is applied or dropped.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a08",
+   "type": "two-view join",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 35.64,
+   "cost_usd": 0.0793912,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237900.961,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 536,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 37,
+     "cost_usd": 0.001442
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237902.587,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1800,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 21,
+     "cost_usd": 0.00381
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237913.176,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 26437,
+     "cache_read": 11875,
+     "cache_write": 14556,
+     "output": 499,
+     "cost_usd": 0.0425795
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237913.18,
+     "stage": "sql-column-pruner",
+     "requests": 2,
+     "input": 8131,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 201,
+     "cost_usd": 0.018272
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237919.175,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2518,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 478,
+     "cost_usd": 0.009816
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237923.265,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 10597,
+     "cache_read": 10017,
+     "cache_write": 0,
+     "output": 131,
+     "cost_usd": 0.0034717
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT mv.ACCOUNT_REF, av.ACCOUNT_PRODUCT, mv.MOVEMENT_AMT, mv.TRANSACTION_DT FROM MOVEMENT_VIEW mv JOIN ACCOUNT_VIEW av ON mv.ACCOUNT_SUB_ID = av.ACNT_SUB_ID AND mv.ACNT_POS_ID = av.ACNT_POS_ID AND mv.ACNT_POS_TYPE_VAL = av.ACNT_POS_TYPE_VAL WHERE mv.MOVEMENT_CRNCY = 'KWD'",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists one row per KWD movement with account number, product name from the account master data, amount and transaction date, with no extra filters. MOVEMENT_VIEW and ACCOUNT_VIEW are the right views, and the join does not repeat rows. The amounts are all KWD, so there is no mixed-currency problem.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a09",
+   "type": "three-view join",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 35.78,
+   "cost_usd": 0.1076732,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237932.119,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 537,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 38,
+     "cost_usd": 0.001454
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237933.342,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1801,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 23,
+     "cost_usd": 0.003832
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237944.965,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 36421,
+     "cache_read": 16108,
+     "cache_write": 20307,
+     "output": 676,
+     "cost_usd": 0.0591503
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237944.967,
+     "stage": "sql-column-pruner",
+     "requests": 2,
+     "input": 12801,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 98,
+     "cost_usd": 0.026582
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237951.53,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 3063,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 588,
+     "cost_usd": 0.012006
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237954.473,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 14956,
+     "cache_read": 14249,
+     "cache_write": 0,
+     "output": 181,
+     "cost_usd": 0.0046489
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT av.ACCOUNT_REF, av.ACCOUNT_PRODUCT, abv.TOTAL_BALANCE, pv.NTNLTY1 FROM ACCOUNT_VIEW av JOIN ACCOUNT_BALANCES_VIEW abv ON abv.ACCOUNT_SUB_ID = av.ACNT_SUB_ID AND abv.ACNT_POS_ID = av.ACNT_POS_ID AND abv.ACNT_POS_TYPE_VAL = av.ACNT_POS_TYPE_VAL JOIN PARTY_VIEW pv ON abv.PARTY_ID = pv.PARTY_ID WHERE av.ACCOUNT_CURRENCY = 'KWD'",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description matches the question: accounts in KWD with account number, product name, total balance and the customer's first nationality (NTNLTY1), with no extra filters. Joint holders could repeat an account, but that is one row per account and customer, which fits the 'its customer' reading. ACCOUNT_VIEW, ACCOUNT_BALANCES_VIEW and PARTY_VIEW are the right views for account data, balance and customer nationality, and the balances are in a single currency.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a10",
+   "type": "three-view join",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 46.06,
+   "cost_usd": 0.1351585,
+   "requests": 12,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237934.078,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 552,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 53,
+     "cost_usd": 0.001634
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237935.322,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1816,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 26,
+     "cost_usd": 0.003892
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237957.55,
+     "stage": "sql-writer",
+     "requests": 6,
+     "input": 118373,
+     "cache_read": 98008,
+     "cache_write": 20351,
+     "output": 1226,
+     "cost_usd": 0.0729663
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237957.554,
+     "stage": "sql-column-pruner",
+     "requests": 2,
+     "input": 8163,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 123,
+     "cost_usd": 0.017556
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237963.115,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2958,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 496,
+     "cost_usd": 0.010876
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237966.436,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 15180,
+     "cache_read": 4617,
+     "cache_write": 9933,
+     "output": 168,
+     "cost_usd": 0.0282342
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT mv.ACCOUNT_REF, mv.MOVEMENT_AMT, s1.DSCRPTN FROM MOVEMENT_VIEW mv JOIN ACCOUNT_VIEW av ON mv.ACCOUNT_SUB_ID = av.ACNT_SUB_ID AND mv.ACNT_POS_ID = av.ACNT_POS_ID AND mv.ACNT_POS_TYPE_VAL = av.ACNT_POS_TYPE_VAL JOIN SYSTEM_CODES_VIEW s1 ON mv.TXN_POS_TYPE_CODE = s1.CODE_ID AND mv.TXN_POS_TYPE_VAL = s1.CODE_VAL AND s1.LNG_CODE = '1' WHERE av.PARTY_ID = 146020 AND mv.TRANSACTION_DT >= DATE '2031-09-01' AND mv.TRANSACTION_DT < DATE '2031-10-01'",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists each movement of customer 146020's accounts dated in September 2031 with the account number, the amount and the readable transaction-type description from the system codes. The currency is not added or compared, so the currency rule does not apply; only the amount per movement is shown. MOVEMENT_VIEW, ACCOUNT_VIEW (for the customer link) and SYSTEM_CODES_VIEW (for the decode) are the right views.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a11",
+   "type": "count or sum",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 29.52,
+   "cost_usd": 0.0697542,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237935.602,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 523,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 24,
+     "cost_usd": 0.001286
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237937.758,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1787,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 11,
+     "cost_usd": 0.003684
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237946.314,
+     "stage": "sql-writer",
+     "requests": 3,
+     "input": 34434,
+     "cache_read": 23545,
+     "cache_write": 10881,
+     "output": 323,
+     "cost_usd": 0.032803
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237946.316,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5316,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 25,
+     "cost_usd": 0.010882
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237951.129,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1710,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 399,
+     "cost_usd": 0.00741
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237953.531,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9475,
+     "cache_read": 4617,
+     "cache_write": 4383,
+     "output": 132,
+     "cost_usd": 0.0136892
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT av.ACCOUNT_CURRENCY, COUNT(*) AS account_count FROM ACCOUNT_VIEW av GROUP BY av.ACCOUNT_CURRENCY",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement counts rows of ACCOUNT_VIEW (one per account) grouped by ACCOUNT_CURRENCY and shows the currency and the count, with no extra filters, which is exactly the question. ACCOUNT_VIEW is the main view for counts of accounts, and no default filter is applied or dropped.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a12",
+   "type": "count or sum",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 27.36,
+   "cost_usd": 0.0504721,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237943.73,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 554,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 55,
+     "cost_usd": 0.001658
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237945.462,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1818,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 14,
+     "cost_usd": 0.003776
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237953.356,
+     "stage": "sql-writer",
+     "requests": 3,
+     "input": 30538,
+     "cache_read": 21785,
+     "cache_write": 8745,
+     "output": 394,
+     "cost_usd": 0.027997
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237953.356,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 2820,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 82,
+     "cost_usd": 0.00646
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237957.581,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1833,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 354,
+     "cost_usd": 0.007206
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237959.903,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9792,
+     "cache_read": 9331,
+     "cache_write": 0,
+     "output": 152,
+     "cost_usd": 0.0033751
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT mv.DEBIT_CREDIT_FLAG, COUNT(*) AS movement_count, SUM(mv.MOVEMENT_AMT) AS total_amount, mv.MOVEMENT_CRNCY FROM MOVEMENT_VIEW mv WHERE mv.ACCOUNT_REF = '101123400113666' GROUP BY mv.DEBIT_CREDIT_FLAG, mv.MOVEMENT_CRNCY",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement filters MOVEMENT_VIEW to account 101123400113666 and gives the count and sum of amounts for each debit/credit flag, with the flag, count and sum shown. Adding currency to the grouping is required because amounts in different currencies must not be added together, so it is not a failure. MOVEMENT_VIEW is the right view for counts and sums of transactions on an account.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a13",
+   "type": "count or sum",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 32.28,
+   "cost_usd": 0.0644946,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237966.101,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 539,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 40,
+     "cost_usd": 0.001478
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237967.776,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1803,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 11,
+     "cost_usd": 0.003716
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237977.346,
+     "stage": "sql-writer",
+     "requests": 3,
+     "input": 33066,
+     "cache_read": 22621,
+     "cache_write": 10437,
+     "output": 627,
+     "cost_usd": 0.0346406
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237977.348,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5332,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 75,
+     "cost_usd": 0.011414
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237983.586,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2888,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 419,
+     "cost_usd": 0.009966
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237986.022,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9530,
+     "cache_read": 9000,
+     "cache_write": 0,
+     "output": 132,
+     "cost_usd": 0.00328
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT abv.CURRENCY, SUM(abv.TOTAL_BALANCE) FROM ACCOUNT_BALANCES_VIEW abv JOIN ACCOUNT_VIEW av ON abv.ACCOUNT_SUB_ID = av.ACNT_SUB_ID AND abv.ACNT_POS_ID = av.ACNT_POS_ID AND abv.ACNT_POS_TYPE_VAL = av.ACNT_POS_TYPE_VAL WHERE av.ACCOUNT_STATUS_VAL = 2 GROUP BY abv.CURRENCY",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description returns one row per currency with the sum of total balance for accounts with status Active, grouped by currency, which matches the question and its columns. ACCOUNT_BALANCES_VIEW supplies the balance and ACCOUNT_VIEW supplies the status, so both views are needed and fit; no default filters are dropped.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a14",
+   "type": "date range",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 41.69,
+   "cost_usd": 0.0812092,
+   "requests": 11,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237967.265,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 544,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 45,
+     "cost_usd": 0.001538
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237969.014,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1808,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 11,
+     "cost_usd": 0.003726
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237976.098,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 22330,
+     "cache_read": 10866,
+     "cache_write": 11458,
+     "output": 334,
+     "cost_usd": 0.0330836
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237976.1,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5337,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 96,
+     "cost_usd": 0.011634
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237981.194,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1892,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 379,
+     "cost_usd": 0.007574
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237983.912,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9476,
+     "cache_read": 9000,
+     "cache_write": 0,
+     "output": 134,
+     "cost_usd": 0.003192
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237988.778,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 29134,
+     "cache_read": 27251,
+     "cache_write": 1877,
+     "output": 337,
+     "cost_usd": 0.0107996
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237993.421,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1891,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 298,
+     "cost_usd": 0.006762
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237995.784,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9395,
+     "cache_read": 9000,
+     "cache_write": 0,
+     "output": 121,
+     "cost_usd": 0.0029
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    },
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT a.ACCOUNT_REF, a.ACCOUNT_PRODUCT, a.ACCOUNT_OPEN_DATE FROM ACCOUNT_VIEW a WHERE a.ACCOUNT_OPEN_DATE >= DATE '2031-01-01' AND a.ACCOUNT_OPEN_DATE < DATE '2031-10-01'",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement lists each account from ACCOUNT_VIEW opened from 1 Jan to 30 Sep 2031 inclusive, showing account number, product name and opening date, as the question asks. No extra filters, and ACCOUNT_VIEW is the right view for account master data and open date.",
+    "failed_checks": []
+   },
+   "repairs": 1
+  },
+  {
+   "id": "a15",
+   "type": "date range",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 29.28,
+   "cost_usd": 0.0393218,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237973.555,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 553,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 54,
+     "cost_usd": 0.001646
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237975.227,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1817,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 12,
+     "cost_usd": 0.003754
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237981.619,
+     "stage": "sql-writer",
+     "requests": 2,
+     "input": 11692,
+     "cache_read": 7031,
+     "cache_write": 4655,
+     "output": 346,
+     "cost_usd": 0.0158126
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237981.621,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 2819,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 67,
+     "cost_usd": 0.006308
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237986.8,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 1798,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 417,
+     "cost_usd": 0.007766
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237988.882,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 5679,
+     "cache_read": 4617,
+     "cache_write": 539,
+     "output": 118,
+     "cost_usd": 0.0040352
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT m.MOVEMENT_CRNCY, COUNT(*) AS movement_count, SUM(m.MOVEMENT_AMT) AS total_amount FROM MOVEMENT_VIEW m WHERE m.TRANSACTION_DT >= DATE '2030-04-01' AND m.TRANSACTION_DT <= DATE '2030-04-30' GROUP BY m.MOVEMENT_CRNCY",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description matches the question: movements with a transaction date from 1 to 30 April 2030, grouped by movement currency, showing currency, count and sum of amount, with no extra filters. MOVEMENT_VIEW is the right view for counts and sums of transactions, and no join is needed.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a16",
+   "type": "cannot be answered",
+   "correct": true,
+   "answered": false,
+   "why": "",
+   "seconds": 75.73,
+   "cost_usd": 0.170337,
+   "requests": 29,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237979.332,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 525,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 26,
+     "cost_usd": 0.00131
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237980.782,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1789,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 14,
+     "cost_usd": 0.003718
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238044.426,
+     "stage": "sql-writer",
+     "requests": 25,
+     "input": 545106,
+     "cache_read": 518660,
+     "cache_write": 26394,
+     "output": 2477,
+     "cost_usd": 0.142725
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238044.428,
+     "stage": "sql-column-pruner",
+     "requests": 2,
+     "input": 11112,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 36,
+     "cost_usd": 0.022584
+    }
+   ],
+   "metrics": [],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "refused",
+   "tag": "writer error",
+   "sql": "",
+   "verdict": null,
+   "repairs": 0
+  },
+  {
+   "id": "a17",
+   "type": "unclear",
+   "correct": true,
+   "answered": false,
+   "why": "",
+   "seconds": 27.03,
+   "cost_usd": 0.0596393,
+   "requests": 7,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797237998.993,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 517,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 18,
+     "cost_usd": 0.001214
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238000.653,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1781,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 11,
+     "cost_usd": 0.003672
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238014.071,
+     "stage": "sql-writer",
+     "requests": 4,
+     "input": 51987,
+     "cache_read": 38858,
+     "cache_write": 13119,
+     "output": 616,
+     "cost_usd": 0.0428633
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238014.074,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5310,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 127,
+     "cost_usd": 0.01189
+    }
+   ],
+   "metrics": [],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "refused",
+   "tag": "meaning missing",
+   "sql": "",
+   "verdict": null,
+   "repairs": 0
+  },
+  {
+   "id": "a18",
+   "type": "count or sum",
+   "correct": false,
+   "answered": false,
+   "why": "no answer: The agent needed a second answer from you, and it may ask only once for each question. It wanted to know: Unused Nothing was run.",
+   "seconds": 30.33,
+   "cost_usd": 0.0618671,
+   "requests": 8,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238002.466,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 530,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 31,
+     "cost_usd": 0.00137
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238004.104,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1794,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 18,
+     "cost_usd": 0.003768
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238021.014,
+     "stage": "sql-writer",
+     "requests": 5,
+     "input": 67543,
+     "cache_read": 54266,
+     "cache_write": 13265,
+     "output": 689,
+     "cost_usd": 0.0455031
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238021.016,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5323,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 58,
+     "cost_usd": 0.011226
+    }
+   ],
+   "metrics": [],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "refused",
+   "tag": "meaning missing",
+   "sql": "",
+   "verdict": null,
+   "repairs": 0
+  },
+  {
+   "id": "a19",
+   "type": "count or sum",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 35.22,
+   "cost_usd": 0.0523684,
+   "requests": 10,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238009.527,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 556,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 57,
+     "cost_usd": 0.001682
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238011.186,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1820,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 19,
+     "cost_usd": 0.00383
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238023.714,
+     "stage": "sql-writer",
+     "requests": 5,
+     "input": 37282,
+     "cache_read": 30827,
+     "cache_write": 6443,
+     "output": 660,
+     "cost_usd": 0.0258142
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238023.715,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 2822,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 89,
+     "cost_usd": 0.006534
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238029.254,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2482,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 386,
+     "cost_usd": 0.008824
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238031.721,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 6337,
+     "cache_read": 4617,
+     "cache_write": 1225,
+     "output": 117,
+     "cost_usd": 0.0056842
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT mv.MOVEMENT_CRNCY, COUNT(*) AS movement_count, SUM(mv.MOVEMENT_AMT) AS total_amount FROM MOVEMENT_VIEW mv WHERE mv.TXN_POS_TYPE_VAL = 55 GROUP BY mv.MOVEMENT_CRNCY",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The description matches the question: movements with transaction pos type Interest Application, grouped by movement currency, showing currency, count and sum of the movement amount, with no extra filters. MOVEMENT_VIEW is the right view for counts and sums of movements, and no unneeded join is used.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  },
+  {
+   "id": "a20",
+   "type": "count or sum",
+   "correct": true,
+   "answered": true,
+   "why": "",
+   "seconds": 29.55,
+   "cost_usd": 0.0622509,
+   "requests": 9,
+   "usage": [
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238024.626,
+     "stage": "sql-enhancer",
+     "requests": 1,
+     "input": 522,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 23,
+     "cost_usd": 0.001274
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238026.291,
+     "stage": "sql-intent",
+     "requests": 1,
+     "input": 1786,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 11,
+     "cost_usd": 0.003682
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238036.176,
+     "stage": "sql-writer",
+     "requests": 4,
+     "input": 48379,
+     "cache_read": 37019,
+     "cache_write": 11350,
+     "output": 404,
+     "cost_usd": 0.0361369
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238036.178,
+     "stage": "sql-column-pruner",
+     "requests": 1,
+     "input": 5315,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 76,
+     "cost_usd": 0.01139
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238040.391,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 2185,
+     "cache_read": 0,
+     "cache_write": 0,
+     "output": 264,
+     "cost_usd": 0.00701
+    },
+    {
+     "type": "pipeline",
+     "step": "usage",
+     "at": 1797238042.908,
+     "stage": "sql-evaluator",
+     "requests": 1,
+     "input": 9339,
+     "cache_read": 9000,
+     "cache_write": 0,
+     "output": 118,
+     "cost_usd": 0.002758
+    }
+   ],
+   "metrics": [
+    {
+     "named": [],
+     "ok": true
+    }
+   ],
+   "by_metric": false,
+   "metric_plan": [],
+   "status": "answered",
+   "tag": "",
+   "sql": "SELECT COUNT(*) FROM ACCOUNT_VIEW av WHERE av.BUSINESS_STATUS_VAL <> 11",
+   "verdict": {
+    "verdict": "pass",
+    "reason": "The statement counts accounts in ACCOUNT_VIEW whose business status is not Active (code 11), with no other filter, and returns one count column, which is what the question asks. ACCOUNT_VIEW is the main view for counting accounts, and no default filter is applied or dropped.",
+    "failed_checks": []
+   },
+   "repairs": 0
+  }
+ ]
+}

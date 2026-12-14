@@ -166,6 +166,26 @@ def view_cards(index: Index, families: frozenset[str] | None = None) -> str:
         if view.metrics:
             also += f" Metrics: {'; '.join(f'{m.name} ({m.description})' for m in view.metrics)}."
         lines.append(f"- {view.name} (family: {view.family}). {view.use_when}{also}")
+    rules = rules_text(index.version, index.rules_for(families))
+    return "\n".join(lines) + (f"\n\n{rules}" if rules else "")
+
+
+def metric_limits(metric: Any) -> str:
+    """What a metric's Metric concept allows, for a prompt; empty when it has none."""
+    if not metric.dimensions:
+        return ""
+    time = f" A time period filters on {metric.default_time}." if metric.default_time else ""
+    return (f" Group, filter and sort it only by {', '.join(metric.dimensions)}.{time}"
+            + (f" Why: {metric.concept}" if metric.concept else ""))
+
+
+def rules_text(version: int, rules: list[Any]) -> str:
+    """The house rules for a prompt: what analysts published with this semantic version. The writer
+    names the ones it follows by id."""
+    if not rules:
+        return ""
+    lines = [f"House rules (semantic layer version {version}; the analysts own them):"]
+    lines += [f"- {r.id} ({r.title}): {r.text}" for r in rules]
     return "\n".join(lines)
 
 
@@ -252,7 +272,7 @@ def view_semantics(
         for metric in view.metrics:
             lines.append(
                 f"Metric {metric.name}: {metric.description} It is always computed as {metric.expression} "
-                "(write the alias of this view on each column)."
+                "(write the alias of this view on each column)." + metric_limits(metric)
             )
         fields = list(view.fields.values())
         if columns is not None:

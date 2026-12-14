@@ -289,3 +289,52 @@ def test_an_analyst_adds_edits_and_removes_a_metric_on_the_form(client, tmp_path
     sign_in(client, "ana")
     assert client.put(f"{path}/X", json=body).status_code == 403
     assert client.delete(f"{path}/TOTAL_AMOUNT").status_code == 403
+
+
+def test_an_analyst_writes_approves_publishes_and_retires_a_house_rule(client, tmp_path):
+    sign_in(client, "ana")
+    assert client.get("/sql/semantics/rules").status_code == 403  # only a BA role edits rules
+    sign_in(client, "bea")
+    for view, edit in sample.ANALYST_EDITS.items():
+        client.post(f"/sql/semantics/views/{view}/lock")
+        client.put(f"/sql/semantics/views/{view}", json=edit)
+    listing = client.get("/sql/semantics/rules").json()
+    assert [r["id"] for r in listing["rules"]] == ["currency-by-currency"]  # moved from the prompts
+    assert listing["rules"][0]["status"] == "stable" and not listing["rules"][0]["live"]
+
+    rule = {"title": "Only open accounts are counted", "text": "A count of accounts leaves closed ones out.",
+            "scope": ["view:ACCT_MASTER_V"]}
+    saved = client.put("/sql/semantics/rules/open-accounts", json=rule).json()
+    mine = next(r for r in saved["rules"] if r["id"] == "open-accounts")
+    assert mine["status"] == "draft" and mine["locked_by"] == "bea" and mine["problems"] == []
+    sign_in(client, "bob")
+    assert client.put("/sql/semantics/rules/open-accounts", json=rule).status_code == 409
+    assert client.post("/sql/semantics/rules/open-accounts/approve").status_code == 409
+    assert client.put("/sql/semantics/rules/x", json={**rule, "scope": "all"}).status_code == 400
+
+    sign_in(client, "bea")
+    assert client.post("/sql/semantics/rules/open-accounts/approve").status_code == 200
+    assert client.post("/sql/semantics/publish", json={}).status_code == 200
+    live = {r["id"]: r["live"] for r in client.get("/sql/semantics/rules").json()["rules"]}
+    assert live == {"currency-by-currency": True, "open-accounts": True}
+    assert [r.id for r in SemanticStore(tmp_path).index().rules] == ["currency-by-currency", "open-accounts"]
+
+    client.post("/sql/semantics/rules/open-accounts/retire", json={})
+    client.post("/sql/semantics/publish", json={})
+    assert [r.id for r in SemanticStore(tmp_path).index().rules] == ["currency-by-currency"]
+
+
+def test_an_analyst_adds_a_metric_concept_on_the_form(client, tmp_path):
+    sign_in(client, "bea")
+    client.post("/sql/semantics/views/TXN_JOURNAL_V/lock")
+    SemanticStore(tmp_path).save_metric("TXN_JOURNAL_V", "bea", "TOTAL_AMOUNT", "SUM(AMOUNT)", "The sum.")
+    assert client.get("/sql/semantics/rules").json()["metrics"] == ["TOTAL_AMOUNT"]
+    concept = {"type": "Metric", "title": "Total amount", "text": "By day only.", "metric": "TOTAL_AMOUNT",
+               "dimensions": ["TXN_DT"], "default_time": "TXN_DT"}
+    assert client.put("/sql/semantics/rules/total-amount", json={**concept, "dimensions": "TXN_DT"}).status_code == 400
+    saved = client.put("/sql/semantics/rules/total-amount", json=concept).json()
+    mine = next(r for r in saved["rules"] if r["id"] == "total-amount")
+    assert (mine["type"], mine["metric"], mine["dimensions"], mine["default_time"]) == (
+        "Metric", "TOTAL_AMOUNT", ["TXN_DT"], "TXN_DT")
+    assert mine["problems"] == [] and mine["status"] == "draft"
+    assert client.post("/sql/semantics/rules/total-amount/approve").status_code == 200

@@ -46,6 +46,7 @@ STATIC_CHECKS = (
 DATABASE_CHECKS = (CODES_VALID, PLAN, FAN_OUT)
 # Not one of the ten: it runs only when the writer says that its statement computes a metric.
 METRIC = "metric"
+DIMENSIONS = "metric_dimensions"
 
 # Functions sqlglot does not know by type arrive as "anonymous". Only these may be called.
 ALLOWED_FUNCTIONS = frozenset({"TO_CHAR", "DATE_TRUNC", "DATE_PART", "AGE"})
@@ -266,6 +267,11 @@ def static_checks(
             fail(ROW_LIMIT, f"LIMIT must be a plain number, at most {max_rows}.")
         elif int(count) > max_rows:
             fail(ROW_LIMIT, f"LIMIT {count} is over the maximum of {max_rows}.")
+
+    # A metric with a Metric concept may be cut only by its dimensions. Here, not in the pipeline
+    # alone, so that the proxy holds to it too, whoever wrote the statement.
+    if not report.failures:
+        report.failures += check_dimensions(report)
     return report
 
 
@@ -614,11 +620,10 @@ def output_columns(report: Report) -> list[tuple[str, bool]]:
     return out
 
 
-def pii_conditions(report: Report) -> list[str]:
-    """The personal data fields (``VIEW.COLUMN``) that the statement filters, groups, sorts or
-    compares on: in WHERE, GROUP BY, HAVING, ORDER BY, or against a value in a JOIN's ON. Masking
-    hides a shown value, not these: ``WHERE name = 'X'`` with a count, or one group per person,
-    tells what the mask hides. A confirmed join's key pair is not a condition."""
+def _condition_columns(report: Report) -> list[tuple[str, str, exp.Column]]:
+    """(alias, column, node) for each column the statement filters, groups, sorts or compares on: in
+    WHERE, GROUP BY, HAVING, ORDER BY, or against a value in a JOIN's ON. A confirmed join's key
+    pair is not a condition."""
     assert report.tree is not None
     tree = report.tree
     nodes: list[exp.Expression] = [
@@ -630,15 +635,63 @@ def pii_conditions(report: Report) -> list[str]:
             # pair, which check 3 holds to a confirmed join.
             if _column_literal(part) is not None:
                 nodes.append(part)
-    found: list[str] = []
+    out: list[tuple[str, str, exp.Column]] = []
     for node in nodes:
         for column in node.find_all(exp.Column):
             owner = _resolve(column, report.aliases)
-            if owner and report.aliases[owner[0]].fields[owner[1]].pii:
-                name = f"{report.aliases[owner[0]].name}.{owner[1]}"
-                if name not in found:
-                    found.append(name)
+            if owner:
+                out.append((owner[0], owner[1], column))
+    return out
+
+
+def pii_conditions(report: Report) -> list[str]:
+    """The personal data fields (``VIEW.COLUMN``) that the statement uses in a condition (see
+    :func:`_condition_columns`). Masking hides a shown value, not these: ``WHERE name = 'X'`` with a
+    count, or one group per person, tells what the mask hides."""
+    found: list[str] = []
+    for alias, name, _ in _condition_columns(report):
+        if report.aliases[alias].fields[name].pii and f"{report.aliases[alias].name}.{name}" not in found:
+            found.append(f"{report.aliases[alias].name}.{name}")
     return found
+
+
+def check_dimensions(report: Report) -> list[Failure]:
+    """A metric that has a Metric concept, computed by the statement (named or not), may be grouped,
+    filtered and sorted only by its ``dimensions``. A column inside an aggregate (HAVING SUM(x) > 0)
+    and a default filter's column are not a cut.
+
+    ponytail: only columns of the metric's own view are judged; a cut by a joined view's column
+    (a branch name over BRANCH_V) passes. Judge those too when a concept needs it."""
+    if report.tree is None:
+        return []
+
+    def by_view(node: exp.Expression) -> exp.Expression:
+        if isinstance(node, exp.Column) and (hit := _resolve(node, report.aliases)) is not None:
+            return exp.column(hit[1], table=report.aliases[hit[0]].name)
+        return node
+
+    statement = report.tree.copy().transform(by_view)
+    conditions = _condition_columns(report)
+    failures: list[Failure] = []
+    for alias, view in report.aliases.items():
+        fixed = {f.column for f in view.default_filters}
+        for metric in view.metrics:
+            tree = _metric_tree(metric.expression) if metric.dimensions else None
+            want = _on_view(tree, view.name) if tree is not None else None
+            if want is None or not any(node == want for node in statement.find_all(type(want))):
+                continue
+            outside = list(dict.fromkeys(
+                name for a, name, node in conditions
+                if a == alias and name not in metric.dimensions and name not in fixed
+                and node.find_ancestor(exp.AggFunc) is None
+            ))
+            if outside:
+                failures.append(Failure(
+                    DIMENSIONS,
+                    f"The metric {metric.name} may be grouped, filtered or sorted only by "
+                    f"{', '.join(metric.dimensions)}, not by {', '.join(outside)}. {metric.concept}".strip(),
+                ))
+    return failures
 
 
 def columns_read(report: Report) -> dict[str, set[str]]:

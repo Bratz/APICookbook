@@ -4114,7 +4114,7 @@
        function dataDetails(a) {
            const stamp = a.stamp ? Object.entries(a.stamp).filter(([, v]) => v).map(([k, v]) => `${escapeHtml(k)} ${escapeHtml(String(v))}`).join(' · ') : '';
            return `<details><summary class="text-small">SQL, views and filters used</summary><pre><code>${escapeHtml(a.sql || '')}</code></pre>
-               <p class="text-muted text-small">Views: ${escapeHtml((a.views || []).join(', ') || 'none')}<br>Filters: ${escapeHtml((a.filters || []).join(' AND ') || 'none')}<br>${stamp}</p></details>`;
+               <p class="text-muted text-small">Views: ${escapeHtml((a.views || []).join(', ') || 'none')}<br>Filters: ${escapeHtml((a.filters || []).join(' AND ') || 'none')}<br>${(a.rules || []).length ? 'Rules followed: ' + a.rules.map((r) => escapeHtml(r.title) + ' (' + escapeHtml(r.id) + ')').join('; ') + '<br>' : ''}${stamp}</p></details>`;
        }
 
        function dataCheck(a) {

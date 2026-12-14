@@ -106,7 +106,7 @@ function table(columns, rows, masked) {
 function details(a) {
   const stamp = a.stamp ? Object.entries(a.stamp).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ") : "";
   return `<details><summary>SQL, views and filters used</summary><pre>${esc(a.sql || "")}</pre>
-    <p class="soft">Views: ${esc((a.views || []).join(", ") || "none")}<br>Filters: ${esc((a.filters || []).join(" AND ") || "none")}<br>${stamp}</p></details>`;
+    <p class="soft">Views: ${esc((a.views || []).join(", ") || "none")}<br>Filters: ${esc((a.filters || []).join(" AND ") || "none")}<br>${(a.rules || []).length ? "Rules followed: " + a.rules.map((r) => esc(r.title) + " (" + esc(r.id) + ")").join("; ") + "<br>" : ""}${stamp}</p></details>`;
 }
 function verdictLine(a) {
   const v = a.verdict || {};

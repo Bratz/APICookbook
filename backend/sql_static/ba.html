@@ -55,6 +55,7 @@
 </main>
 <main id="app" hidden>
   <nav class="card"><p class="soft" id="version"></p><div id="errors" class="soft"></div>
+    <p><button id="openRules" style="width:100%">House rules</button></p>
     <input id="find" type="search" placeholder="Find a view" aria-label="Find a view" style="margin:6px 0">
     <ul class="views" id="views"></ul></nav>
   <section class="card" id="editor"><p class="soft">Choose a view.</p></section>
@@ -158,6 +159,7 @@ $("find").addEventListener("input", drawViews);
 $("views").addEventListener("click", (e) => { if (e.target.closest("input, label")) return; const li = e.target.closest("li[data-v]"); if (li) openView(li.dataset.v); });
 
 async function openView(name) {
+  await leaveRule();
   if (current && current !== name) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {});
   current = name;
   let view, mine = false;
@@ -239,12 +241,63 @@ $("publish").addEventListener("click", async () => {
   try { const out = await api("POST", "/semantics/publish", {views: [...picked]}); picked.clear(); say(`Published version ${out.version}: ${out.views} views. ` + out.next); loadViews(); }
   catch (error) { say(error.message, true); }
 });
+// --- house rules: an OKF bundle of rules that hold across views ---
+let editingRule = null, ruleData = null;
+async function leaveRule() { if (editingRule) await api("DELETE", `/semantics/rules/${editingRule}/lock`).catch(() => {}); editingRule = null; }
+function ruleState(r) {
+  if (r.problems.length) return `<span class="bad">${r.problems.map(esc).join("; ")}</span>`;
+  if (r.status === "deprecated") return `<span class="soft">retired${r.live ? ", leaves the agent at the next publish" : ""}</span>`;
+  if (r.status === "draft") return `<span class="soft">draft: approve it to publish it</span>`;
+  return r.live ? `<span class="ok">live</span>` : `<span class="soft">approved, goes live at the next publish</span>`;
+}
+async function openRules() {
+  if (current) { await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); current = null; drawViews(); }
+  await leaveRule(); ruleData = await api("GET", "/semantics/rules"); drawRules();
+}
+function drawRules() {
+  const d = ruleData;
+  const models = (sel) => `<option value="">No model pin</option>` + d.models.map((m) => `<option ${m === sel ? "selected" : ""}>${esc(m)}</option>`).join("");
+  const form = (r, fresh) => { const mine = fresh || editingRule === r.id; const off = mine ? "" : "disabled"; return `<div class="rule" data-r="${esc(r.id)}" data-type="${esc(r.type)}" style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px">
+    <div class="row">${fresh ? `<input class="rid" placeholder="Name, such as amounts-by-currency" aria-label="Name of the new rule" maxlength="63">` : `<strong>${esc(r.id)}${r.locked_by ? " 🔒 " + esc(r.locked_by) : ""}</strong>`}${fresh ? "" : ruleState(r)}</div>
+    <label>Title</label><input class="rt" ${off} value="${esc(r.title)}" aria-label="Title of ${esc(r.id || "the new rule")}">
+    <label>The rule, in plain words (the writer, the judge and the metric step read it)</label><textarea class="rx" ${off} style="min-height:90px" aria-label="Text of ${esc(r.id || "the new rule")}">${esc(r.text)}</textarea>
+    ${r.type === "Metric" ? `<div class="row"><div><label>Metric</label><select class="rmet" ${off} aria-label="Metric of ${esc(r.id || "the new concept")}">${d.metrics.map((m) => `<option ${m === r.metric ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
+      <div><label>Time column (one of the dimensions, or empty)</label><input class="rtime" ${off} value="${esc(r.default_time)}" aria-label="Time column of ${esc(r.id || "the new concept")}"></div></div>
+      <label>It may be grouped, filtered and sorted only by these columns of its view (comma-separated)</label><input class="rdim" ${off} value="${esc(r.dimensions.join(", "))}" aria-label="Dimensions of ${esc(r.id || "the new concept")}">`
+    : `<div class="row"><div><label>Applies to (all, family:NAME or view:NAME, comma-separated)</label><input class="rs" ${off} value="${esc(r.scope.join(", "))}" aria-label="Scope of ${esc(r.id || "the new rule")}"></div>
+      <div><label>Model it was checked against</label><select class="rm" ${off} aria-label="Model of ${esc(r.id || "the new rule")}">${models(r.semantic_model)}</select></div></div>`}
+    ${r.approved_by ? `<p class="soft">Last approved by ${esc(r.approved_by)} at ${esc(r.approved_at)}.</p>` : ""}
+    <div class="row" style="margin-top:8px">${fresh ? `<button class="rsave primary" style="flex:none">Add the rule</button>`
+      : mine ? `<button class="rsave primary" style="flex:none">Save</button><button class="rapprove" style="flex:none">Approve</button><button class="rretire" style="flex:none">Retire</button>`
+      : `<button class="redit" style="flex:none">Edit</button>`}</div></div>`; };
+  $("editor").innerHTML = `<h2 style="margin:0">House rules</h2>
+    <p class="soft">A house rule holds across views, such as how amounts in different currencies are shown. Families: ${esc(d.families.join(", "))}. A saved rule is a draft; an approved rule goes live at the next publish, and a pinned rule needs a new approval after its model changes. Retire a rule to take it away; its file stays.</p>
+    ${d.rules.map((r) => form(r, false)).join("") || "<p class='soft'>No rules yet.</p>"}
+    <h3>New rule</h3>${form({id: "", type: "Rule", title: "", text: "", scope: ["all"], semantic_model: ""}, true)}
+    ${d.metrics.length ? `<h3>New metric concept</h3><p class="soft">Limits how one metric may be broken down; the text says why. A breakdown by any other column is refused.</p>${form({id: "", type: "Metric", title: "", text: "", metric: d.metrics[0], dimensions: [], default_time: ""}, true)}` : ""}`;
+}
+$("openRules").addEventListener("click", () => openRules().catch((error) => say(error.message, true)));
+$("editor").addEventListener("click", async (e) => {
+  const t = e.target, box = t.closest(".rule");
+  if (!box || t.tagName !== "BUTTON") return;
+  const id = (box.dataset.r || box.querySelector(".rid").value).trim();
+  const value = (cls) => box.querySelector(cls)?.value || "";
+  const body = () => ({type: box.dataset.type, title: value(".rt"), text: value(".rx"), scope: list(value(".rs")),
+    semantic_model: value(".rm"), metric: value(".rmet"), dimensions: list(value(".rdim")), default_time: value(".rtime")});
+  try {
+    if (t.classList.contains("redit")) { await leaveRule(); ruleData = await api("POST", `/semantics/rules/${id}/lock`); editingRule = id; say("You are editing the rule " + id + "."); }
+    else if (t.classList.contains("rsave")) { if (!id) { say("Give the rule a name.", true); return; } ruleData = await api("PUT", `/semantics/rules/${id}`, body()); editingRule = id; say("Saved " + id + " as a draft. Approve it to publish it."); }
+    else if (t.classList.contains("rapprove")) { ruleData = await api("POST", `/semantics/rules/${id}/approve`); say("Approved " + id + ". It goes live at the next publish."); }
+    else if (t.classList.contains("rretire")) { if (!confirm("Retire the rule " + id + "? It leaves the agent at the next publish.")) return; ruleData = await api("POST", `/semantics/rules/${id}/retire`, {}); say("Retired " + id + "."); }
+    drawRules();
+  } catch (error) { say(error.message, true); }
+});
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   try { await api("POST", "/login", {name: $("name").value, password: $("password").value}); $("password").value = ""; say(""); start(); }
   catch (error) { say(error.message, true); }
 });
-$("out").addEventListener("click", async () => { if (current) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); await api("POST", "/logout", {}); current = null; start(); });
+$("out").addEventListener("click", async () => { await leaveRule(); if (current) await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); await api("POST", "/logout", {}); current = null; start(); });
 start();
 </script>
 </body>

@@ -25,16 +25,18 @@ import re
 import secrets
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
 import httpx
 from decode.semantics import ossie
+from decode.semantics import rules as okf
 from decode.semantics.store import SemanticStore, StoreError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
+from sqlcheck.index import text_hash
 
 from backend import build_pass, sql_proxy
 
@@ -445,6 +447,89 @@ async def confirm_join(name: str, request: Request, user: User = Depends(semanti
     return {"ok": True}
 
 
+def _rules_payload() -> dict[str, Any]:
+    """The house rules as the form shows them: each draft with its problems, whether the published
+    version holds the same wording (``live``), who holds its lock; and what a scope can name."""
+    semantic_store = store()
+    found = semantic_store.rule_problems()
+    index = semantic_store.index() if semantic_store.current_version() else None
+    live = {r.id: r.sha256 for r in index.rules} if index else {}
+    live_concepts = {m.name: m.concept for v in index.views.values() for m in v.metrics if m.dimensions} if index else {}
+    locks = semantic_store._locks()
+    models = semantic_store.models()
+    out = []
+    for rid, (meta, body) in semantic_store.rules().items():
+        verified = meta.get("verified") or []
+        last = (verified[-1] if isinstance(verified, list) else verified) if verified else {}
+        out.append({
+            "id": rid, "title": meta.get("title", ""), "text": body, "status": meta.get("status", "stable"),
+            "scope": list(okf.scope_of(meta)), "semantic_model": okf.model_stem(meta),
+            "approved_by": last.get("by", ""), "approved_at": last.get("at", ""),
+            "problems": found.get(rid, []),
+            "live": live_concepts.get(str(meta.get("metric", "")).upper()) == body
+            if meta.get("type") == okf.METRIC else live.get(rid) == text_hash(body),
+            "locked_by": (locks.get(f"RULE:{rid.upper()}") or {}).get("user"),
+            "type": meta.get("type", okf.TYPE), "metric": meta.get("metric", ""),
+            "dimensions": list(okf.dimensions_of(meta)),
+            "default_time": "".join(okf.dimensions_of({"dimensions": meta.get("default_time_dimension") or ""})),
+        })
+    metrics = sorted(m["name"] for model in models.values() for d in model.get("datasets", []) for m in d.get("metrics", []))
+    return {"rules": out, "families": sorted(m["name"] for m in models.values()), "models": sorted(models),
+            "metrics": metrics}
+
+
+def _rule_call(action: Callable[[], None]) -> Any:
+    try:
+        action()
+    except StoreError as exc:
+        raise _refuse(exc) from None
+    return _rules_payload()
+
+
+@app.get("/sql/semantics/rules")
+def semantic_rules(user: User = Depends(semantic_editor)) -> Any:
+    return _rules_payload()
+
+
+@app.post("/sql/semantics/rules/{rid}/lock")
+def lock_rule(rid: str, user: User = Depends(semantic_editor)) -> Any:
+    return _rule_call(lambda: store().lock_rule(rid, user.name))
+
+
+@app.delete("/sql/semantics/rules/{rid}/lock")
+def unlock_rule(rid: str, user: User = Depends(semantic_editor)) -> Any:
+    return _rule_call(lambda: store().unlock_rule(rid, user.name))
+
+
+@app.put("/sql/semantics/rules/{rid}")
+async def save_rule(rid: str, request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """Add or change a house rule. It is a draft until an analyst approves it, and it reaches the agent
+    at the next publish."""
+    data = await _json(request)
+    scope = data.get("scope") or ["all"]
+    if not isinstance(scope, list) or not all(isinstance(x, str) for x in scope):
+        raise HTTPException(status_code=400, detail="scope must be a list of texts.")
+    dimensions = data.get("dimensions") or []
+    if not isinstance(dimensions, list) or not all(isinstance(x, str) for x in dimensions):
+        raise HTTPException(status_code=400, detail="dimensions must be a list of texts.")
+    edit = {"title": str(data.get("title", "")), "text": str(data.get("text", "")), "scope": scope,
+            "semantic_model": str(data.get("semantic_model", "")), "type": str(data.get("type", "Rule")),
+            "metric": str(data.get("metric", "")), "dimensions": dimensions,
+            "default_time_dimension": str(data.get("default_time", ""))}
+    return _rule_call(lambda: store().save_rule(rid, user.name, edit))
+
+
+@app.post("/sql/semantics/rules/{rid}/approve")
+def approve_rule(rid: str, user: User = Depends(semantic_editor)) -> Any:
+    return _rule_call(lambda: store().approve_rule(rid, user.name))
+
+
+@app.post("/sql/semantics/rules/{rid}/retire")
+async def retire_rule(rid: str, request: Request, user: User = Depends(semantic_editor)) -> Any:
+    data = await _json(request)
+    return _rule_call(lambda: store().deprecate_rule(rid, user.name, str(data.get("superseded_by", ""))))
+
+
 @app.post("/sql/semantics/publish")
 async def publish(request: Request, user: User = Depends(semantic_editor)) -> Any:
     """Publish the views with no rule error as a new version. A view with an error is held back as a
@@ -633,6 +718,7 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
         "sql": result.get("sql", ""), "views": result.get("views", []), "filters": [],
         "verdict": result.get("verdict"), "tag": result.get("tag", ""), "cached": bool(result.get("cached")),
         "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [], "empty": [],
+        "rules": list(result.get("rules") or []),
     }
     if answer["status"] == "answered":
         if run.result is None:  # the pipeline says "answered" but the proxy holds no rows: never trust that
@@ -650,7 +736,7 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
         answer.update(status="refused", message=NOT_AVAILABLE, tag="data")
     turn.answer = answer
     usage = summary or {}
-    logged = {k: answer[k] for k in ("run_id", "status", "question", "restated", "sql", "views", "verdict", "tag", "cached", "stamp")}
+    logged = {k: answer[k] for k in ("run_id", "status", "question", "restated", "sql", "views", "verdict", "tag", "cached", "stamp", "rules")}
     logged.update(user=turn.user, session_id=turn.session_id, row_count=len(answer["rows"]),
                   seconds=round(time.time() - turn.started, 2), cost_usd=usage.get("cost_usd"),
                   requests=usage.get("requests"), message=answer["message"])

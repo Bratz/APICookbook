@@ -6,6 +6,7 @@ joins and the code pairs. Nothing here calls a model or a database.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import deque
 from dataclasses import dataclass, field
@@ -45,6 +46,68 @@ class Metric:
     expression: str
     description: str = ""
     datatype: str = ""
+    # From its Metric concept (OKF ``type: Metric``), when analysts approved one: the only columns of
+    # the view it may be grouped, filtered or sorted by, the column a time period filters on, and why.
+    dimensions: tuple[str, ...] = ()
+    default_time: str = ""
+    concept: str = ""
+
+
+@dataclass(frozen=True)
+class Rule:
+    """A house rule that analysts own: an OKF concept (``type: Rule``) published with the semantic
+    version. ``scope`` holds ``all``, ``family:<name>`` or ``view:<VIEW>`` entries; ``sha256`` is the
+    hash of ``text``, so an answer can say exactly which wording it followed."""
+
+    id: str
+    title: str
+    text: str
+    scope: tuple[str, ...] = ("all",)
+    sha256: str = ""
+
+    def applies(self, views: dict[str, View], families: frozenset[str] | None = None) -> bool:
+        """True when the rule is about the views in ``views``, cut to ``families`` when given."""
+        for entry in self.scope:
+            kind, _, name = entry.partition(":")
+            if kind == "all":
+                return True
+            if (
+                kind == "family"
+                and (families is None or name in families)
+                and any(v.family == name for v in views.values())
+            ):
+                return True
+            if (
+                kind == "view"
+                and name.upper() in views
+                and (families is None or views[name.upper()].family in families)
+            ):
+                return True
+        return False
+
+
+CURRENCY_TEXT = (
+    "Amounts in different currencies are never added together. A statement that adds, averages or "
+    "compares amounts (SUM, AVG, MIN, MAX) that can be in more than one currency shows the currency "
+    "column of those amounts and groups by it, even when the question does not ask for it. That column "
+    "is expected, never an extra column. A count is not an amount. When a view has no currency column "
+    'for its amounts, follow its "use when" note; when the note gives no way, the question cannot be '
+    "answered, and the answer says that the amounts are in different currencies and the data does not "
+    "say which."
+)
+# An index published before rules existed has no "rules" key: it gets this rule, which until then
+# was written into the prompts. An index that has the key, even empty, gets what it holds.
+LEGACY_RULES: tuple[Rule, ...] = (
+    Rule(
+        id="currency-by-currency",
+        title="Amounts are shown currency by currency",
+        text=CURRENCY_TEXT,
+    ),
+)
+
+
+def text_hash(text: str) -> str:
+    return "sha256:" + hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -103,6 +166,11 @@ class Index:
     code_pairs: tuple[CodePair, ...]
     codes_view: str = ""
     families: dict[str, str] = field(default_factory=dict)  # family name -> what it is about
+    rules: tuple[Rule, ...] = ()
+
+    def rules_for(self, families: frozenset[str] | None = None) -> list[Rule]:
+        """The rules about this index's views, cut to ``families`` when given."""
+        return [r for r in self.rules if r.applies(self.views, families)]
 
     def view(self, name: str) -> View | None:
         return self.views.get(name.upper())
@@ -204,6 +272,15 @@ class Index:
                                     "expression": m.expression,
                                     "description": m.description,
                                     "datatype": m.datatype,
+                                    **(
+                                        {
+                                            "dimensions": list(m.dimensions),
+                                            "default_time": m.default_time,
+                                            "concept": m.concept,
+                                        }
+                                        if m.dimensions
+                                        else {}
+                                    ),
                                 }
                                 for m in v.metrics
                             ]
@@ -229,6 +306,16 @@ class Index:
                 {"view": p.view, "val": p.val_column, "code": p.code_column}
                 for p in self.code_pairs
             ],
+            "rules": [
+                {
+                    "id": r.id,
+                    "title": r.title,
+                    "text": r.text,
+                    "scope": list(r.scope),
+                    "sha256": r.sha256,
+                }
+                for r in self.rules
+            ],
         }
 
     @classmethod
@@ -242,7 +329,10 @@ class Index:
                 primary_key=tuple(v.get("primary_key", [])),
                 synonyms=tuple(v.get("synonyms", [])),
                 default_filters=tuple(Filter(**f) for f in v.get("default_filters", [])),
-                metrics=tuple(Metric(**m) for m in v.get("metrics", [])),
+                metrics=tuple(
+                    Metric(**{**m, "dimensions": tuple(m.get("dimensions", ()))})
+                    for m in v.get("metrics", [])
+                ),
                 fields={
                     fname: Field(
                         name=fname,
@@ -279,6 +369,18 @@ class Index:
             code_pairs=pairs,
             codes_view=data.get("codes_view", ""),
             families=dict(data.get("families", {})),
+            rules=tuple(
+                Rule(
+                    id=r["id"],
+                    title=r.get("title", ""),
+                    text=r["text"],
+                    scope=tuple(r.get("scope") or ("all",)),
+                    sha256=r.get("sha256", ""),
+                )
+                for r in data["rules"]
+            )
+            if "rules" in data
+            else tuple(Rule(**{**r.__dict__, "sha256": text_hash(r.text)}) for r in LEGACY_RULES),
         )
 
     @classmethod

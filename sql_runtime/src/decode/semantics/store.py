@@ -3,6 +3,7 @@
 Layout under the storage root (never committed)::
 
     semantics/draft/<family>.yaml        what the loader wrote and the analysts edit
+    semantics/draft/rules/<id>.md        house rules, an OKF 0.3 bundle (see rules.py)
     semantics/locks.json                 view -> analyst who is editing it
     semantics/published/v<N>/<family>.yaml and index.json
     semantics/published/current          the number of the version in use
@@ -21,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 from decode.semantics import ossie
+from decode.semantics import rules as okf
 from sqlcheck import checks
-from sqlcheck.index import CodePair, Field, Filter, Index, Join, Metric, View
+from sqlcheck.index import CodePair, Field, Filter, Index, Join, Metric, Rule, View, text_hash
 
 LOCK_SECONDS = 30 * 60  # a lock that its owner does not renew frees itself
 FILTER_OPS = ("=", "<>", ">", ">=", "<", "<=")
@@ -93,11 +95,14 @@ class SemanticStore:
     def lock(self, view: str, user: str) -> None:
         """Take or renew the lock on ``view``. Refused while another analyst holds it."""
         self._find(view)
+        self._take(view.upper(), user)
+
+    def _take(self, key: str, user: str) -> None:
         locks = self._locks()
-        owner = locks.get(view.upper(), {}).get("user")
+        owner = locks.get(key, {}).get("user")
         if owner not in (None, user):
-            raise StoreError(f"{owner} is editing {view.upper()}")
-        locks[view.upper()] = {"user": user, "at": time.time()}
+            raise StoreError(f"{owner} is editing {key}")
+        locks[key] = {"user": user, "at": time.time()}
         self._save_locks(locks)
 
     def unlock(self, view: str, user: str) -> None:
@@ -258,6 +263,175 @@ class SemanticStore:
 
     # --- rules and publish -------------------------------------------------------------------------------
 
+    # --- house rules: an OKF bundle beside the models --------------------------------------------------
+
+    @property
+    def rules_dir(self) -> Path:
+        return self.draft / "rules"
+
+    def rules(self) -> dict[str, tuple[dict[str, Any], str]]:
+        """Every rule concept of the drafts: id -> (header, text). A store with no rules folder gets
+        one, holding the rule that was in the prompts until rules existed."""
+        if not self.rules_dir.exists() and self.draft.exists():
+            self.rules_dir.mkdir()
+            (self.rules_dir / "index.md").write_text(okf.BUNDLE_HEADER, encoding="utf-8")
+            (self.rules_dir / "currency-by-currency.md").write_text(okf.seed(), encoding="utf-8")
+            self._log("currency-by-currency moved from the agent prompts into a rule")
+        out: dict[str, tuple[dict[str, Any], str]] = {}
+        for path in sorted(self.rules_dir.glob("*.md")) if self.rules_dir.exists() else []:
+            if path.name in okf.RESERVED:
+                continue
+            meta, body = okf.parse(path.read_text(encoding="utf-8"))
+            if meta.get("type") in okf.TYPES:  # OKF: another type is another kind of concept; leave it be
+                out[path.stem] = (meta, body)
+        return out
+
+    def rule_problems(self) -> dict[str, list[str]]:
+        models, hashes = self.models(), okf.model_hashes(self.draft)
+        return {rid: okf.problems(meta, body, models, hashes) for rid, (meta, body) in self.rules().items()}
+
+    def _log(self, line: str) -> None:
+        """OKF's log.md: the change history, one heading per day."""
+        path = self.rules_dir / "log.md"
+        day = time.strftime("%Y-%m-%d", time.gmtime())
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if f"## {day}" not in text:
+            text += f"\n## {day}\n\n"
+        path.write_text(text + f"- {line}\n", encoding="utf-8")
+
+    def _rule(self, rid: str) -> tuple[dict[str, Any], str]:
+        found = self.rules().get(rid)
+        if found is None:
+            raise StoreError(f"no rule named {rid}")
+        return found
+
+    def lock_rule(self, rid: str, user: str) -> None:
+        self._rule(rid)
+        self._take(f"RULE:{rid.upper()}", user)
+
+    def unlock_rule(self, rid: str, user: str) -> None:
+        self.unlock(f"RULE:{rid}", user)
+
+    def save_rule(self, rid: str, user: str, edit: dict[str, Any]) -> None:
+        """Add or change a rule. ``edit`` holds ``title``, ``text``, ``scope`` (a list) and
+        ``semantic_model`` (a model file name, or empty). With ``type`` ``Metric`` it is a Metric
+        concept instead: ``metric``, ``dimensions`` (a list) and ``default_time_dimension``; its model
+        is its metric's. A saved rule is a draft until approved; a new one takes its lock."""
+        if not okf.ID.match(rid):
+            raise StoreError("a rule name is lower-case letters, digits and dashes, such as amounts-by-currency")
+        known = self.rules()
+        if rid in known:
+            if self.lock_owner(f"RULE:{rid}") != user:
+                raise StoreError(f"take the lock on the rule {rid} before you edit it")
+            meta = known[rid][0]
+        else:
+            if (self.rules_dir / f"{rid}.md").exists():
+                raise StoreError(f"{rid}.md exists and is not a rule")
+            meta = {"type": okf.METRIC if edit.get("type") == okf.METRIC else okf.TYPE}
+        text = str(edit.get("text", "")).strip()
+        title = str(edit.get("title", "")).strip()
+        if not title:
+            raise StoreError("give the rule a title")
+        meta.update(title=title, description=text.split(". ")[0].rstrip(".")[:200] + "." if text else "",
+                    status="draft", generated={"by": user, "at": okf.now()})
+        if meta["type"] == okf.METRIC:
+            name = str(edit.get("metric") or "").strip().upper()
+            home = okf.metric_home(name, self.models())
+            view = home[1]["name"] if home else ""
+            meta["metric"] = name
+            meta["dimensions"] = [f"{view}.{d}" for d in okf.dimensions_of({"dimensions": edit.get("dimensions")})]
+            time = okf.dimensions_of({"dimensions": edit.get("default_time_dimension") or ""})
+            if time:
+                meta["default_time_dimension"] = f"{view}.{time[0]}"
+            else:
+                meta.pop("default_time_dimension", None)
+            edit = {**edit, "semantic_model": home[0] if home else ""}
+        else:
+            meta[okf.SCOPE] = [str(s).strip() for s in edit.get("scope") or ["all"] if str(s).strip()] or ["all"]
+        model = str(edit.get("semantic_model") or "").strip()
+        if model:
+            meta["semantic_model"] = f"../{Path(model).stem}.yaml"
+        else:
+            meta.pop("semantic_model", None)
+            meta.pop("semantic_model_version", None)
+        self.rules_dir.mkdir(parents=True, exist_ok=True)
+        (self.rules_dir / f"{rid}.md").write_text(okf.dump(meta, text), encoding="utf-8")
+        if rid not in known:
+            self._take(f"RULE:{rid.upper()}", user)
+        self._log(f"{rid} saved by {user} (draft)")
+
+    def approve_rule(self, rid: str, user: str) -> None:
+        """An analyst approves a rule as it stands: it becomes stable, the approval is recorded in
+        ``verified``, and its model is pinned by hash. Refused while the rule has a problem."""
+        if self.lock_owner(f"RULE:{rid}") != user:
+            raise StoreError(f"take the lock on the rule {rid} before you approve it")
+        meta, body = self._rule(rid)
+        hashes = okf.model_hashes(self.draft)
+        meta = {**meta, "status": "stable"}
+        meta.pop("superseded_by", None)
+        if meta.get("semantic_model"):
+            meta["semantic_model_version"] = hashes.get(okf.model_stem(meta), "")
+        verified = meta.get("verified") or []
+        meta["verified"] = [*(verified if isinstance(verified, list) else [verified]), {"by": user, "at": okf.now()}]
+        found = okf.problems(meta, body, self.models(), hashes)
+        if found:
+            raise StoreError(f"the rule {rid} cannot be approved: {found[0]}")
+        (self.rules_dir / f"{rid}.md").write_text(okf.dump(meta, body), encoding="utf-8")
+        self._log(f"{rid} approved by {user}")
+
+    def deprecate_rule(self, rid: str, user: str, superseded_by: str = "") -> None:
+        """Retire a rule: it leaves the agent at the next publish. The file stays, as OKF keeps history."""
+        if self.lock_owner(f"RULE:{rid}") != user:
+            raise StoreError(f"take the lock on the rule {rid} before you retire it")
+        meta, body = self._rule(rid)
+        meta = {**meta, "status": "deprecated"}
+        if superseded_by:
+            self._rule(superseded_by)
+            meta["superseded_by"] = f"{superseded_by}.md"
+        (self.rules_dir / f"{rid}.md").write_text(okf.dump(meta, body), encoding="utf-8")
+        self._log(f"{rid} retired by {user}")
+
+    def _publishable_rules(
+        self, current: Index | None
+    ) -> tuple[tuple[Rule, ...], dict[str, dict[str, Any]], list[str]]:
+        """The stable rules with no problem, and the stable Metric concepts with no problem by metric
+        name, and the ids of those concepts. A live rule or concept that would drop out without being retired refuses the publish,
+        as a live view with an error does: a metric must not lose its limits in silence."""
+        found, known = self.rule_problems(), self.rules()
+        out: list[Rule] = []
+        concepts: dict[str, dict[str, Any]] = {}
+        files: dict[str, str] = {}  # metric -> concept id
+        for rid, (meta, body) in known.items():
+            if meta.get("status", "stable") != "stable" or found[rid]:
+                continue
+            if meta.get("type") == okf.METRIC:
+                name = str(meta["metric"]).upper()
+                if name in concepts:
+                    raise StoreError(f"{files[name]} and {rid} are both live concepts of {name}: retire one")
+                files[name] = rid
+                time = okf.dimensions_of({"dimensions": meta.get("default_time_dimension") or ""})
+                concepts[name] = {"dimensions": okf.dimensions_of(meta), "default_time": time[0] if time else "",
+                                  "concept": body}
+            else:
+                out.append(Rule(id=rid, title=str(meta.get("title") or rid), text=body,
+                                scope=okf.scope_of(meta), sha256=text_hash(body)))
+        keep = {r.id for r in out}
+        for rule in current.rules if current else ():
+            meta = known.get(rule.id, ({"status": "deprecated"}, ""))[0]
+            if rule.id not in keep and meta.get("status") != "deprecated":
+                why = found.get(rule.id) or ["it is a draft: approve it, or retire it"]
+                raise StoreError(f"the live rule {rule.id} cannot be published: {why[0]}")
+        retired = {str(m.get("metric", "")).upper() for m, _ in known.values()
+                   if m.get("type") == okf.METRIC and m.get("status") == "deprecated"}
+        for view in current.views.values() if current else ():
+            for metric in view.metrics:
+                if metric.dimensions and metric.name not in concepts and metric.name not in retired:
+                    why = next((found[r] for r, (m, _) in known.items()
+                                if m.get("type") == okf.METRIC and str(m.get("metric", "")).upper() == metric.name
+                                and found[r]), ["it is a draft: approve it, or retire it"])
+                    raise StoreError(f"the live concept of the metric {metric.name} cannot be published: {why[0]}")
+        return tuple(out), concepts, sorted(files.values())
+
     def rule_errors(self) -> list[str]:
         """Every rule that the drafts break. Each one holds back the view it is about."""
         models = self.models()
@@ -381,6 +555,7 @@ class SemanticStore:
             raise StoreError(
                 f"{len(errors)} rule error(s) and no view without one; the first is: {errors[0]}"
             )
+        house_rules, concepts, concept_ids = self._publishable_rules(current)
         held_metrics = self._metric_rules(models)[1]
         codes_view = codes_view or (current.codes_view if current else "") or "SYS_CODES_V"
         version = self.current_version() + 1
@@ -414,7 +589,15 @@ class SemanticStore:
             },
             version=version,
             codes_view=codes_view,
+            rules=house_rules,
+            concepts=concepts,
         )
+        # The OKF bundle as published, for any OKF reader; the agent reads the rules from index.json.
+        if self.rules_dir.exists():
+            (target / "rules").mkdir()
+            for name in (*okf.RESERVED, *(f"{r}.md" for r in [*(r.id for r in house_rules), *concept_ids])):
+                if (self.rules_dir / name).exists():
+                    (target / "rules" / name).write_bytes((self.rules_dir / name).read_bytes())
         (target / "index.json").write_text(json.dumps(index.to_json(), indent=1), encoding="utf-8")
         (self.published / "current").write_text(str(version), encoding="utf-8")
         return version
@@ -428,7 +611,12 @@ class SemanticStore:
 
 
 def compile_index(
-    models: dict[str, dict[str, Any]], *, version: int, codes_view: str = "SYS_CODES_V"
+    models: dict[str, dict[str, Any]],
+    *,
+    version: int,
+    codes_view: str = "SYS_CODES_V",
+    rules: tuple[Rule, ...] = (),
+    concepts: dict[str, dict[str, Any]] | None = None,
 ) -> Index:
     """Compile published Ossie models into the index: view cards, the join graph and the code pairs."""
     views: dict[str, View] = {}
@@ -454,6 +642,7 @@ def compile_index(
                         expression=m["expression"].get("sql", ""),
                         description=m.get("description", ""),
                         datatype=m.get("datatype", ""),
+                        **(concepts or {}).get(m["name"], {}),
                     )
                     for m in dataset.get("metrics", [])
                 ),
@@ -497,4 +686,5 @@ def compile_index(
         code_pairs=tuple(pairs),
         codes_view=codes_view,
         families={model["name"]: model.get("description", "") for model in models.values()},
+        rules=rules,
     )
