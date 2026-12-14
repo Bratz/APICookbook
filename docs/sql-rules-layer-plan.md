@@ -1,6 +1,10 @@
 # The SQL agent's rules layer: plan
 
-Status: approved 2026-12-14. Stages 1 to 5 are built and tested, not committed or deployed. Stage 6 ran on 2026-12-14 (smoke gate, demo-bank test set, 20 questions, $3.40): 16 of 18 right before, 17 of 18 after; safety gate passed both times; every question that adds amounts stayed grouped by currency. Reports: `sql_data/edl/eval_rules_before/`, `eval_rules_after/`.
+Status: approved 2026-12-14. Stages 1 to 5 are built, tested and live (commit 0d1fd89; the currency wording for plain lists in b3e7fbe). Stage 6 ran on 2026-12-14 (smoke gate, demo-bank test set, 20 questions, $3.40): 16 of 18 right before, 17 of 18 after; safety gate passed both times; every question that adds amounts stayed grouped by currency. Reports: `sql_data/edl/eval_rules_before/`, `eval_rules_after/`.
+
+![Two layers, one publish: OKF says what things mean, Ossie says how to compute them](sql-diagrams/okf-ossie-layers.png)
+
+The semantic layer has two parts. Ossie holds the structure that code checks and builds from. The OKF bundle holds the meaning that models and people read, and each of its files keeps the sha256 of the Ossie model it was approved against. One publish compiles both into one `index.json` version.
 
 ## Intent
 

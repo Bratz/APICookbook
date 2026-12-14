@@ -96,6 +96,10 @@ Browser (signed in) ── POST /sql/ask (SSE) ──▶ sql_routes ──▶ sq
                                                                           PostgreSQL (one read-only user per bank project)
 ```
 
+The semantic layer the tools and the proxy read has two parts since 14 December: Ossie for structure and an OKF bundle for house rules and metric concepts, published together. See `sql-rules-layer-plan.md`.
+
+![Two layers, one publish: OKF says what things mean, Ossie says how to compute them](sql-diagrams/okf-ossie-layers.png)
+
 Design points:
 
 1. **The proxy is the boundary.** The agent sends SQL text. The proxy parses it, runs checks 1 to 7, and runs the statement that it rebuilds from the parsed form, never the text it got. The database user can only read, and only the in-scope views.
