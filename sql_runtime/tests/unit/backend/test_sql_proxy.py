@@ -148,6 +148,20 @@ def test_a_view_outside_the_role_is_refused_by_scope(proxy, index):
     assert proxy.post(f"/r/{run.token}/run", json={"sql": GOOD}).json()["status"] == "refused"
 
 
+def test_a_condition_on_personal_data_is_refused_unless_the_role_may_see_it(proxy, index):
+    sql = "SELECT COUNT(*) AS n FROM CUST_MASTER_V c WHERE c.FULL_NAME = 'Mara Ellison'"
+    run = start(index)  # ANALYST: may not see personal data
+    out = proxy.post(f"/r/{run.token}/check", json={"sql": sql}).json()
+    assert not out["ok"] and [f["check"] for f in out["failures"]] == ["personal_data"]
+    assert "CUST_MASTER_V.FULL_NAME" in out["failures"][0]["message"]
+    assert passed(proxy, run, sql)["verdict"] == "fail"  # the judge's pass cannot overrule it
+    assert proxy.post(f"/r/{run.token}/run", json={"sql": sql}).json()["status"] == "refused"
+    officer = start(index, role=OFFICER)
+    assert proxy.post(f"/r/{officer.token}/check", json={"sql": sql}).json()["ok"]
+    # showing it stays allowed, masked: the GOOD statement shows FULL_NAME
+    assert proxy.post(f"/r/{run.token}/check", json={"sql": GOOD}).json()["ok"]
+
+
 def test_check_names_the_failed_checks_and_the_lane(proxy, index):
     run = start(index)
     out = proxy.post(f"/r/{run.token}/check", json={"sql": GOOD}).json()

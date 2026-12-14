@@ -47,6 +47,7 @@ from sqlcheck.index import Index
 logger = logging.getLogger(__name__)
 
 SCOPE = "scope"  # the proxy's own check: a view outside the user's role
+PII = "personal_data"  # the proxy's own check: a condition on personal data, for a role that cannot see it
 MASK = "***"
 VERDICTS = ("pass", "fail", "unsure")
 
@@ -260,6 +261,13 @@ def _static(run: SqlRun, sql: str, dropped: list[str]) -> Checked:
             name = table.name.upper()
             if name in run.all_views and name not in run.index.views:
                 failures.append(checks.Failure(SCOPE, f"The user's role cannot read {name}."))
+        # Masking hides a shown value, not a condition: a count WHERE name = 'X', or one group per
+        # person, tells what the mask hides. So a role without personal data cannot use it in one.
+        if not run.role.pii and report.ok:
+            names = checks.pii_conditions(report)
+            if names:
+                failures.append(checks.Failure(PII, f"The user's role cannot filter, group, sort or compare on "
+                                               f"personal data: {', '.join(names)}. Such a column can only be shown, masked."))
     checked = Checked(report=report, failures=failures)
     if not failures:
         checked.statement = checks.rebuild(report, run.index, max_rows=LIMITS.long_rows)

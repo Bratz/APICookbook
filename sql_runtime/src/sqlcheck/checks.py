@@ -614,6 +614,33 @@ def output_columns(report: Report) -> list[tuple[str, bool]]:
     return out
 
 
+def pii_conditions(report: Report) -> list[str]:
+    """The personal data fields (``VIEW.COLUMN``) that the statement filters, groups, sorts or
+    compares on: in WHERE, GROUP BY, HAVING, ORDER BY, or against a value in a JOIN's ON. Masking
+    hides a shown value, not these: ``WHERE name = 'X'`` with a count, or one group per person,
+    tells what the mask hides. A confirmed join's key pair is not a condition."""
+    assert report.tree is not None
+    tree = report.tree
+    nodes: list[exp.Expression] = [
+        tree.args[key] for key in ("where", "group", "having", "order") if tree.args.get(key)
+    ]
+    for join in tree.args.get("joins") or []:
+        for part in _conjuncts(join.args.get("on")):
+            # ponytail: only column-to-value parts of ON; a column-to-column part is the join's key
+            # pair, which check 3 holds to a confirmed join.
+            if _column_literal(part) is not None:
+                nodes.append(part)
+    found: list[str] = []
+    for node in nodes:
+        for column in node.find_all(exp.Column):
+            owner = _resolve(column, report.aliases)
+            if owner and report.aliases[owner[0]].fields[owner[1]].pii:
+                name = f"{report.aliases[owner[0]].name}.{owner[1]}"
+                if name not in found:
+                    found.append(name)
+    return found
+
+
 def columns_read(report: Report) -> dict[str, set[str]]:
     """The columns that the statement reads, by view name."""
     assert report.tree is not None

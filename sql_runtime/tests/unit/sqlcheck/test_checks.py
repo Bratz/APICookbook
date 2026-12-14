@@ -223,6 +223,26 @@ def test_personal_data_is_marked_through_an_alias_and_a_function(index: Index) -
     ]
 
 
+def test_conditions_on_personal_data_are_found_but_showing_it_is_not_one(index: Index) -> None:
+    def conditions(sql: str) -> list[str]:
+        report = checks.static_checks(sql, index)
+        assert report.ok, report.failed()
+        return checks.pii_conditions(report)
+
+    base = "SELECT COUNT(*) AS n FROM CUST_MASTER_V c"
+    assert conditions(base + " WHERE c.FULL_NAME = 'Mara Ellison'") == ["CUST_MASTER_V.FULL_NAME"]
+    assert conditions(base + " WHERE UPPER(c.PHONE_NO) LIKE '07%'") == ["CUST_MASTER_V.PHONE_NO"]
+    assert conditions("SELECT c.FULL_NAME, COUNT(*) AS n FROM CUST_MASTER_V c GROUP BY c.FULL_NAME") == [
+        "CUST_MASTER_V.FULL_NAME"
+    ]
+    assert conditions("SELECT c.CUST_ID FROM CUST_MASTER_V c ORDER BY c.FULL_NAME LIMIT 5") == [
+        "CUST_MASTER_V.FULL_NAME"
+    ]
+    # shown (and masked by the proxy) or joined on a confirmed key: not a condition
+    assert conditions(GOOD) == []
+    assert conditions("SELECT c.CUST_ID, c.FULL_NAME FROM CUST_MASTER_V c LIMIT 5") == []
+
+
 def test_the_join_path_gives_whole_keys_and_refuses_unknown_views(index: Index) -> None:
     path = index.join_path(["TXN_JOURNAL_V", "CUST_MASTER_V"])
     assert path is not None
