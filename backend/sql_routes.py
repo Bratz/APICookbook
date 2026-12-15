@@ -813,10 +813,10 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
 
 
 def _run_limit(run: sql_proxy.SqlRun) -> float:
-    """How long a question may run. RUN_MAX_S is the agent's own working time; once the agent has
-    asked the user something, the time it may wait for the answer comes on top, so the agent's own
-    "no answer" path ends the run rather than this limit (the runner's own limit is 900 s)."""
-    return RUN_MAX_S + (sql_proxy.LIMITS.question_timeout_s if run.questions else 0.0)
+    """How long a question may run. RUN_MAX_S is the agent's own working time; each question the
+    agent asks the user adds the time it may wait for the answer, so the agent's own "no answer"
+    path ends the run rather than this limit (two questions: 780 s, under the runner's 900 s)."""
+    return RUN_MAX_S + sql_proxy.LIMITS.question_timeout_s * len(run.questions)
 
 
 @app.post("/sql/ask")

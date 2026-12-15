@@ -316,7 +316,7 @@ async def test_the_users_answer_to_the_clarifying_question_reaches_the_judge_and
     assert keys and all("dormant ones only" in key for key in keys)
 
 
-async def test_a_second_clarifying_question_ends_the_run_and_tells_the_user_what_was_open(
+async def test_a_third_clarifying_question_ends_the_run_and_tells_the_user_what_was_open(
     run: sql_proxy.SqlRun, tmp_path: Path
 ) -> None:
     first = ("ask_user", {"question": "Which balance?", "options": [{"label": "Ledger"}, {"label": "Available"}]})
@@ -325,8 +325,8 @@ async def test_a_second_clarifying_question_ends_the_run_and_tells_the_user_what
     script = Script([first, second, second, second, answer(DORMANT)], [PASS])
     result, _ = await ask(script, tmp_path, "What is the balance of the active accounts?")
     assert result["status"] == "refused" and result["tag"] == "meaning missing" and result["sql"] == ""
-    assert "may ask only once" in result["message"] and "Then which status means active?" in result["message"]
-    assert len(script.writer) == 3  # it stopped at the second question: three scripted steps were never used
+    assert "may ask at most twice" in result["message"] and "Then which status means active?" in result["message"]
+    assert len(script.writer) == 2  # it stopped at the third question: two scripted steps were never used
 
 
 async def test_three_searches_of_a_code_list_with_no_match_end_the_run(

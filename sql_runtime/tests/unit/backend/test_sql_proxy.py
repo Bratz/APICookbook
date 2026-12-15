@@ -447,11 +447,32 @@ def test_one_clarifying_question_is_held_until_the_user_answers(proxy, index):
     proxy.portal.start_task_soon(lambda: sql_proxy.answer_question(run.token, question.id, "Today"))
     asker.join(timeout=10)
     assert answers == {"answer": "Today"}
-    # a second question in the same run is not asked
-    assert (
-        "One clarifying question"
-        in proxy.post(f"/r/{run.token}/_ask", json={"question": "And?"}).json()["message"]
+    # a second question after an answer is asked; a third one is not
+    asker = threading.Thread(
+        target=lambda: answers.update(
+            proxy.post(f"/r/{run.token}/_ask", json={"question": "Joint accounts once?"}).json()
+        )
     )
+    asker.start()
+    for _ in range(100):
+        if len(run.questions) == 2:
+            break
+        time.sleep(0.05)
+    second = next(q for q in run.questions.values() if q.id != question.id)
+    proxy.portal.start_task_soon(lambda: sql_proxy.answer_question(run.token, second.id, "Yes"))
+    asker.join(timeout=10)
+    assert answers == {"answer": "Yes"}
+    third = proxy.post(f"/r/{run.token}/_ask", json={"question": "And?"}).json()
+    assert third["stop"] and "No more clarifying questions" in third["message"]
+
+
+def test_after_an_unanswered_question_the_agent_may_not_ask_again(proxy, index, monkeypatch):
+    monkeypatch.setattr(sql_proxy.LIMITS, "question_timeout_s", 0.2)
+    run = start(index)
+    first = proxy.post(f"/r/{run.token}/_ask", json={"question": "Which one?"}).json()
+    assert first["answer"] == "" and "did not answer in time" in first["message"]
+    second = proxy.post(f"/r/{run.token}/_ask", json={"question": "Which one, then?"}).json()
+    assert second["stop"] and len(run.questions) == 1
 
 
 def test_nobody_answers_in_an_eval_run(proxy, index):

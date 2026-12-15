@@ -91,6 +91,9 @@ class Role:
         return "*" in self.views or view.upper() in self.views
 
 
+MAX_ASKS = 2  # clarifying questions in one run
+
+
 @dataclass
 class HeldQuestion:
     id: str
@@ -731,11 +734,14 @@ async def ask(token: str, request: Request) -> Any:
     if not text:
         raise HTTPException(status_code=400, detail="The question is empty.")
     run.asks += 1
-    if run.asks > 1:
+    # Two questions: on 2026-12-15 a user answered what "CASA" means, and the agent then rightly
+    # asked whether joint accounts count once. A question left unanswered gets no second one: the
+    # user is not there, and the run would wait for nothing.
+    if run.asks > MAX_ASKS or any(q.status == "timeout" for q in run.questions.values()):
         # "stop" ends the run on the agent's side. Words alone did not: a run of 2026-12-02 was told
         # this twice, went on, and used all 40 of its model requests.
         return {"answer": "", "stop": True,
-                "message": "One clarifying question for each run. Do not guess: say what is still unclear."}
+                "message": "No more clarifying questions in this run. Do not guess: say what is still unclear."}
     if not run.visitor:
         return {"answer": "", "message": "Nobody can answer in this run. Do not guess: say that the question is unclear."}
     question = HeldQuestion(id=uuid.uuid4().hex[:12], question=text, options=options)

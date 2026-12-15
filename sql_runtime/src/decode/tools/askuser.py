@@ -181,11 +181,13 @@ async def ask_through_proxy(
         )
     data = response.json() if response.status_code == 200 else {}
     if data.get("stop"):
-        # A second question in one run. The pipeline ends the run and tells the user what was open.
+        # A question past the run's limit, or after one left unanswered. The pipeline ends the run
+        # and tells the user what was open.
         from decode.tools.sql import Stop
 
         raise Stop(
-            "The agent needed a second answer from you, and it may ask only once for each question. "
+            "The agent needed one more answer from you, and it may ask at most twice for each "
+            "question, and not again after a question went unanswered. "
             f"It wanted to know: {question.strip()[:300]}"
         )
     answer = str(data.get("answer") or "").strip()
