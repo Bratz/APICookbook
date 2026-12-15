@@ -97,7 +97,9 @@ jobs:
           } > report.txt 2>&1
           rm -f vm.key sb.key
           echo "report: $(wc -l < report.txt) lines for $DAY"
-          openssl rand -out key.bin 32
+          # Hex text, not raw bytes: -pass file: reads one text line, so a raw zero or newline byte cut
+          # the password short (11 bytes on 2026-12-15), and a 0x1A byte ended it early on Windows.
+          openssl rand -hex -out key.bin 32
           openssl enc -aes-256-cbc -pbkdf2 -salt -in report.txt -out report.enc -pass file:key.bin
           openssl pkeyutl -encrypt -pubin -inkey .github/keys/logs-public.pem -in key.bin -out key.enc \
             -pkeyopt rsa_padding_mode:oaep
