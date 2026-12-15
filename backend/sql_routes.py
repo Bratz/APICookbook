@@ -739,7 +739,11 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
     logged = {k: answer[k] for k in ("run_id", "status", "question", "restated", "sql", "views", "verdict", "tag", "cached", "stamp", "rules")}
     logged.update(user=turn.user, session_id=turn.session_id, row_count=len(answer["rows"]),
                   seconds=round(time.time() - turn.started, 2), cost_usd=usage.get("cost_usd"),
-                  requests=usage.get("requests"), message=answer["message"])
+                  requests=usage.get("requests"), message=answer["message"],
+                  # for the analysts' inbox (below): what the agent asked, and what it looked up in vain
+                  asked=[{"question": q.question, "options": [o["label"] for o in q.options],
+                          "status": q.status, "answer": q.answer} for q in run.questions.values()],
+                  misses=list(run.misses))
     _append("questions.jsonl", logged)
     if answer["status"] == "refused":
         _append("queue.jsonl", {**logged, "source": "refusal"})
@@ -924,6 +928,150 @@ async def feedback(request: Request, user: User = Depends(current_user)) -> Any:
                             "user": user.name, "tag": tag, "source": "user", "note": str(data.get("note", ""))[:1000]})
     return {"ok": True}
 
+
+
+# ---------------------------------------------------------------- the analysts' inbox
+# What users ran into, grouped by the term the agent did not know (docs/sql-feedback-loop-plan.md).
+# Built from the log files at each request, by plain code: no model, and no user names in the output.
+
+
+def _words(text: str) -> str:
+    return " ".join("".join(c if c.isalnum() else " " for c in str(text).lower()).split())
+
+
+def _log_lines(name: str) -> list[dict[str, Any]]:
+    path = data_dir() / "logs" / name
+    if not path.exists():
+        return []
+    lines = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        with contextlib.suppress(ValueError):
+            lines.append(json.loads(line))
+    return lines
+
+
+def _inbox_path() -> Path:
+    return data_dir() / "data" / "inbox.json"
+
+
+def _inbox_state() -> dict[str, Any]:
+    with contextlib.suppress(OSError, ValueError):
+        state = json.loads(_inbox_path().read_text(encoding="utf-8"))
+        return {"merged": dict(state.get("merged") or {}), "dismissed": dict(state.get("dismissed") or {})}
+    return {"merged": {}, "dismissed": {}}
+
+
+def _save_inbox_state(state: dict[str, Any]) -> None:
+    # ponytail: read, change, write without a lock; two analysts clicking at the same moment can lose one
+    # click. Add a file lock if the inbox gets more than a few analysts.
+    path = _inbox_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _terms_of(line: dict[str, Any]) -> set[str]:
+    """The words the agent searched the code lists for and found nothing; else the restated question."""
+    searched = {_words(m.get("search", "")) for m in line.get("misses") or []} - {""}
+    return searched or {_words(line.get("restated") or line.get("question") or "")} - {""}
+
+
+def _top(counter: dict[str, int], n: int) -> list[list[Any]]:
+    return [[k, v] for k, v in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
+
+
+def inbox_rows() -> list[dict[str, Any]]:
+    state = _inbox_state()
+    wrong: dict[str, list[str]] = {}
+    for item in _log_lines("queue.jsonl"):
+        if item.get("source") == "user":
+            wrong.setdefault(str(item.get("run_id", "")), []).append(str(item.get("note") or "")[:300])
+
+    def merged(term: str) -> str:
+        for _ in range(10):  # a chain of merges; ten is more than anyone makes by hand
+            term = state["merged"].get(term, term)
+        return term
+
+    rows: dict[str, dict[str, Any]] = {}
+    for line in _log_lines("questions.jsonl"):
+        asked = line.get("asked") or []
+        refused = line.get("status") == "refused"
+        notes = wrong.get(str(line.get("run_id", "")), [])
+        if not (asked or line.get("misses") or refused or notes):
+            continue
+        for term in {merged(t) for t in _terms_of(line)}:
+            row = rows.setdefault(term, {"term": term, "runs": 0, "asked": 0, "answered": 0, "unanswered": 0,
+                                         "refusals": {}, "wrong": 0, "notes": [], "answers": {}, "agent_asked": {},
+                                         "misses": {}, "questions": {}, "first": line.get("at", 0), "last": 0})
+            row["runs"] += 1
+            row["first"], row["last"] = min(row["first"], line.get("at", 0)), max(row["last"], line.get("at", 0))
+            row["questions"][line.get("question", "")] = row["questions"].get(line.get("question", ""), 0) + 1
+            for q in asked:
+                row["asked"] += 1
+                row["agent_asked"][q.get("question", "")] = row["agent_asked"].get(q.get("question", ""), 0) + 1
+                if q.get("status") == "answered":
+                    row["answered"] += 1
+                    row["answers"][q.get("answer", "")] = row["answers"].get(q.get("answer", ""), 0) + 1
+                else:
+                    row["unanswered"] += 1
+            for m in line.get("misses") or []:
+                key = f"{m.get('view')}.{m.get('column')}" + (f' "{m["search"]}"' if m.get("search") else " (no values)")
+                row["misses"][key] = row["misses"].get(key, 0) + 1
+            if refused:
+                tag = line.get("tag") or "refused"
+                row["refusals"][tag] = row["refusals"].get(tag, 0) + 1
+            row["wrong"] += len(notes)
+            row["notes"] += [n for n in notes if n][:3]
+    out = []
+    for term, row in rows.items():
+        gone = state["dismissed"].get(term)
+        row["status"] = "open" if not gone else ("came back" if row["last"] > gone["at"] else "dismissed")
+        row["dismissed"] = gone
+        row["merged_from"] = sorted(t for t in state["merged"] if merged(t) == term)
+        for key, n in (("answers", 5), ("agent_asked", 3), ("misses", 5), ("questions", 5)):
+            row[key] = _top(row[key], n)
+        row["notes"] = row["notes"][:3]
+        out.append(row)
+    return sorted(out, key=lambda r: (r["status"] == "dismissed", -r["last"]))
+
+
+@app.get("/sql/semantics/inbox")
+def inbox(user: User = Depends(semantic_editor)) -> Any:
+    """What users ran into, one row for each term: the agent's questions and the answers given, the code
+    lookups that found nothing, refusals and answers marked wrong. For analysts only; no user names."""
+    return {"rows": inbox_rows()}
+
+
+@app.post("/sql/semantics/inbox/merge")
+async def inbox_merge(request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """Count the row ``term`` under ``into`` from now on; an empty ``into`` undoes the merge."""
+    data = await _json(request)
+    term, into = _words(data.get("term", "")), _words(data.get("into", ""))
+    if not term or term == into:
+        raise HTTPException(status_code=400, detail="Give a row and another row to merge it into.")
+    state = _inbox_state()
+    if into:
+        state["merged"][term] = into
+    else:
+        state["merged"].pop(term, None)
+    _save_inbox_state(state)
+    return {"rows": inbox_rows()}
+
+
+@app.post("/sql/semantics/inbox/dismiss")
+async def inbox_dismiss(request: Request, user: User = Depends(semantic_editor)) -> Any:
+    """Set a row aside with a reason. It comes back when the term turns up again later. An empty reason
+    opens the row again."""
+    data = await _json(request)
+    term, reason = _words(data.get("term", "")), str(data.get("reason", "")).strip()[:300]
+    if not term:
+        raise HTTPException(status_code=400, detail="Give the row to set aside.")
+    state = _inbox_state()
+    if reason:
+        state["dismissed"][term] = {"reason": reason, "by": user.name, "at": round(time.time(), 3)}
+    else:
+        state["dismissed"].pop(term, None)
+    _save_inbox_state(state)
+    return {"rows": inbox_rows()}
 
 def main() -> None:
     import argparse

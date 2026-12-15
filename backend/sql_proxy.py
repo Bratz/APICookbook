@@ -141,6 +141,7 @@ class SqlRun:
     checks_log: list[dict[str, Any]] = field(default_factory=list)  # every check, verdict and run, in order
     questions: dict[str, HeldQuestion] = field(default_factory=dict)
     asks: int = 0  # how often the agent called its question tool in this run, answered or not
+    misses: list[dict[str, str]] = field(default_factory=list)  # code lookups that found nothing, for the inbox
     result: Optional[dict[str, Any]] = None  # the short-lane answer for the user: columns, rows, sql, ...
     job_id: str = ""
     cached: bool = False  # the answer came from the verified statement cache
@@ -358,6 +359,10 @@ async def codes(token: str, view: str, column: str, q: str = "", value: str = ""
         rows = await asyncio.to_thread(_query, statement, [*join.fixed.values(), q, f"%{q}%", f"%{q}%", value, value])
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"The code lookup failed: {_first_line(exc)}") from None
+    if not rows:  # the analysts' inbox groups these by the word searched for (sql_routes.py)
+        miss = {"view": target.name, "column": pair.val_column, "search": (q or value).strip()[:80]}
+        if miss not in run.misses:
+            run.misses.append(miss)
     # One row more than the cap was asked for: "more" says that the list was cut, so that no reader
     # takes a value that is not shown for a value that does not exist.
     return {"view": target.name, "column": pair.val_column, "more": len(rows) > LIMITS.code_rows,

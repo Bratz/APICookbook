@@ -344,6 +344,45 @@ def test_a_run_stopped_while_its_question_waits_says_the_question_had_no_answer(
 
 
 
+
+def test_the_inbox_groups_what_users_ran_into_by_the_word_the_agent_did_not_know(chat, tmp_path):
+    # 2026-12-15: "CASA" was asked about many times, answered in different ways, and looked up in vain.
+    unclear = "It is not clear which accounts are CASA."
+    casa = ("lookup_codes", {"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": "casa"})
+    ask_casa = ("ask_user", {"question": "Which accounts are CASA?", "options": [{"label": "Dormant"}, {"label": "All"}]})
+
+    def reply(run_id, question):
+        chat.post(f"/sql/runs/{run_id}/questions/{question['id']}", json={"answer": "Dormant"})
+
+    ask(chat, "total casa balance", Script([casa, ask_casa, answer(reason=unclear, failure_tag="meaning missing")]),
+        on_question=reply)  # fmt: skip
+    ask(chat, "CASA balances please", Script([casa, answer(reason=unclear, failure_tag="meaning missing")]))
+    ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))  # answered, nothing to learn: no row
+    (logged, *_) = log(tmp_path, "questions.jsonl")
+    assert logged["asked"] == [{"question": "Which accounts are CASA?", "options": ["Dormant", "All"],
+                                "status": "answered", "answer": "Dormant"}]  # fmt: skip
+    assert logged["misses"] == [{"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": "casa"}]
+
+    assert chat.get("/sql/semantics/inbox").status_code == 403  # an analyst does not edit the layer
+    sql_routes.add_user("bea", "ba", PASSWORD)
+    chat.post("/sql/login", json={"name": "bea", "password": PASSWORD})
+    (row,) = chat.get("/sql/semantics/inbox").json()["rows"]
+    assert row["term"] == "casa" and row["status"] == "open" and row["runs"] == 2
+    assert (row["asked"], row["answered"], row["refusals"]) == (1, 1, {"meaning missing": 2})
+    assert row["answers"] == [["Dormant", 1]] and row["misses"] == [['ACCT_MASTER_V.ACCT_STATUS_VAL "casa"', 2]]
+    assert "ana" not in json.dumps(row)  # no user names
+
+    rows = chat.post("/sql/semantics/inbox/dismiss", json={"term": "CASA", "reason": "fixed by rule casa"}).json()["rows"]
+    assert rows[0]["status"] == "dismissed" and rows[0]["dismissed"]["reason"] == "fixed by rule casa"
+    chat.post("/sql/login", json={"name": "ana", "password": PASSWORD})
+    ask(chat, "casa total", Script([casa, answer(reason=unclear, failure_tag="meaning missing")]))
+    chat.post("/sql/login", json={"name": "bea", "password": PASSWORD})
+    (row,) = chat.get("/sql/semantics/inbox").json()["rows"]
+    assert row["status"] == "came back" and row["runs"] == 3  # the term turned up after it was set aside
+
+    rows = chat.post("/sql/semantics/inbox/merge", json={"term": "casa", "into": "current and savings"}).json()["rows"]
+    assert [r["term"] for r in rows] == ["current and savings"] and rows[0]["merged_from"] == ["casa"]
+
 def test_a_user_marks_an_answer_as_wrong_and_it_is_queued_as_an_evaluator_miss(chat, tmp_path):
     final = ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))[-1][1]
     assert chat.post(
