@@ -795,7 +795,14 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
         else:
             with contextlib.suppress(Exception):
                 await _runner("DELETE", f"/runs/{runner_id}")
-            result = {"status": "refused", "message": "The question took too long. Nothing was run.", "tag": "data"}
+            waiting = any(q.status == "pending" for q in run.questions.values())
+            message = (
+                f"The agent asked you a question and had no answer within {RUN_MAX_S / 60:g} minutes, so it "
+                "stopped. Nothing was run. Ask again and choose one of its answers, or say it in the question."
+                if waiting
+                else "The question took too long. Nothing was run."
+            )
+            result = {"status": "refused", "message": message, "tag": "data"}
     except Exception:
         logger.warning("the question %s failed; refusing", turn.run_id, exc_info=True)
     finally:

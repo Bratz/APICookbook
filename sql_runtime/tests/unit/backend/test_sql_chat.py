@@ -312,6 +312,19 @@ def test_a_clarifying_question_is_shown_and_the_answer_goes_back_to_the_writer(c
     assert "The user answered: Ledger" in script.prompts["writer"][1]
 
 
+
+def test_a_clarifying_question_left_unanswered_says_so_not_that_it_took_too_long(
+    chat, monkeypatch
+):
+    monkeypatch.setattr(sql_routes, "RUN_MAX_S", 1.5)
+    monkeypatch.setattr(sql_proxy.LIMITS, "question_timeout_s", 3.0)
+    script = Script([("ask_user", {"question": "Count what?", "options": [{"label": "Accounts"}]})])
+    events = ask(chat, "TELL ME MY TOTAL NUMBER OF COUNTS", script)
+    assert [d["question"] for n, d in events if n == "question"] == ["Count what?"]
+    final = events[-1][1]
+    assert final["status"] == "refused" and "had no answer within 0.025 minutes" in final["message"]
+    assert "took too long" not in final["message"]
+
 def test_a_user_marks_an_answer_as_wrong_and_it_is_queued_as_an_evaluator_miss(chat, tmp_path):
     final = ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))[-1][1]
     assert chat.post(
