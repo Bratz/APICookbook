@@ -18,7 +18,7 @@ import sys
 import uuid
 import time
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Union, TYPE_CHECKING
+from typing import Dict, Any, Optional, Union
 from datetime import datetime, timezone
 from pydantic import BaseModel, Field, validator
 import httpx
@@ -124,269 +124,9 @@ def sanitize_text(text: str) -> str:
     
     return text
 
-# ============= BASE MODELS (Always defined) =============
-class ChatMessageBase(BaseModel):
-    """Base chat message model"""
-    message: str
-    context: Optional[Union[List[Dict[str, Any]], Dict[str, Any]]] = Field(default_factory=list)
-    
-    def get_context_list(self) -> List[Dict[str, Any]]:
-        """Ensure context is always a list"""
-        if isinstance(self.context, dict):
-            return [self.context]
-        return self.context or []
-
-class ChatResponseBase(BaseModel):
-    """Base chat response model"""
-    response: str
-    code_examples: Optional[List[Dict[str, Any]]] = None
-    metadata: Optional[Dict[str, Any]] = None
-    confidence: float = 0.8
-    mcp_available: bool = False
-    api_references: List[Dict[str, Any]] = Field(default_factory=list)
-
-class CookbookRecipeBase(BaseModel):
-    """Base cookbook recipe model"""
-    id: str
-    title: str
-    description: str
-    icon: str = "📚"
-    tags: List[str] = Field(default_factory=list)
-    content: Optional[str] = None
-    category: str = "general"
-
-# ============= FALLBACK CLASSES =============
-class SimpleKnowledgeBase:
-    """Minimal knowledge base implementation for fallback"""
-    def __init__(self):
-        self.endpoints = {
-            "GetAccountBalance": {
-                "method": "GET",
-                "url": "/account/balance/{accountId}",
-                "description": "Get account balance",
-                "category": "account",
-                "parameters": {
-                    "accountId": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Account identifier"
-                    }
-                }
-            },
-            "GetCustomerDetails": {
-                "method": "GET",
-                "url": "/customer/{customerId}",
-                "description": "Get customer details",
-                "category": "customer",
-                "parameters": {
-                    "customerId": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Customer identifier"
-                    }
-                }
-            }
-        }
-        self.mcp_tools = []
-        self.http_client = None
-        self.api_categories = {}
-    
-    async def load_specifications(self):
-        """Load basic endpoint specifications"""
-        logger.info("Loaded fallback knowledge base with basic endpoints")
-        return self.endpoints
-    
-    async def list_endpoints(self, category=None):
-        """List endpoints, optionally filtered by category"""
-        endpoints = []
-        for name, endpoint in self.endpoints.items():
-            if category and endpoint.get('category') != category:
-                continue
-            endpoints.append({
-                "name": name,
-                "method": endpoint.get("method", "GET"),
-                "path": endpoint.get("url", "/"),
-                "description": endpoint.get("description", ""),
-                "category": endpoint.get("category", "general")
-            })
-        return endpoints
-    
-    async def get_cookbook_recipes(self, category=None):
-        """Get cookbook recipes"""
-        recipes = []
-        for name, endpoint in self.endpoints.items():
-            if category and endpoint.get('category') != category:
-                continue
-            recipes.append({
-                "id": name.lower(),
-                "title": name,
-                "description": endpoint.get("description", ""),
-                "category": endpoint.get("category", "general"),
-                "icon": "[DOCS]",
-                "tags": [endpoint.get("method", "GET"), endpoint.get("category", "general")]
-            })
-        return recipes
-    
-    async def get_recipe(self, recipe_id):
-        """Get a specific recipe"""
-        for name, endpoint in self.endpoints.items():
-            if name.lower() == recipe_id:
-                return {
-                    "id": recipe_id,
-                    "title": name,
-                    "description": endpoint.get("description", ""),
-                    "endpoint": endpoint
-                }
-        return None
-    
-    async def generate_openapi_spec(self, version="3.0"):
-        """Generate basic OpenAPI spec"""
-        spec = {
-            "openapi": f"{version}.0",
-            "info": {
-                "title": "TCS BaNCS API",
-                "version": "1.0.0",
-                "description": "TCS BaNCS Banking API Documentation"
-            },
-            "servers": [
-                {
-                    "url": "https://demoapps.tcsbancs.com",
-                    "description": "BaNCS API Server"
-                }
-            ],
-            "paths": {}
-        }
-        
-        for name, endpoint in self.endpoints.items():
-            path = endpoint.get("url", "/")
-            method = endpoint.get("method", "GET").lower()
-            
-            if path not in spec["paths"]:
-                spec["paths"][path] = {}
-            
-            spec["paths"][path][method] = {
-                "summary": endpoint.get("description", name),
-                "operationId": name,
-                "responses": {
-                    "200": {"description": "Success"},
-                    "400": {"description": "Bad Request"},
-                    "500": {"description": "Internal Server Error"}
-                }
-            }
-        
-        return spec
-
-class SimpleAPIWeaver:
-    """Minimal API weaver for fallback"""
-    def __init__(self):
-        self.apis = {
-            "default": {
-                "name": "Default API",
-                "endpoints": []
-            }
-        }
-        self.http_clients = {}
-    
-    async def _execute_api_call(self, api_name, endpoint_name, params, ctx):
-        """Simulate API call execution"""
-        return {
-            "success": False,
-            "message": "APIWeaver not available - running in fallback mode",
-            "api": api_name,
-            "endpoint": endpoint_name
-        }
-
-# ============= COMPONENT CHECKING =============
-def check_required_components():
-    """Check all required components are available"""
-    components = {
-        'config': False,
-        'knowledge_base': False,
-        'apiweaver': False,
-        'models': False
-    }
-    
-    imports = {}
-    
-    # Check config
-    try:
-        from backend.config import settings
-        components['config'] = True
-        imports['settings'] = settings
-    except ImportError as e:
-        logger.warning(f"Could not import config: {e}")
-        # Create fallback settings
-        class Settings:
-            app_name = "TCS BaNCS API Cookbook"
-            app_version = "1.0.0"
-            api_port = 7600
-            host = "127.0.0.1"
-            debug = False
-            mcp_enabled = True
-            cors_origins = ["http://localhost:7600", "http://127.0.0.1:7600"]
-            cors_allow_credentials = True
-            cors_allow_methods = ["*"]
-            cors_allow_headers = ["*"]
-            api_timeout = 30
-            search_threshold = 60
-            bancs_entity = "GPRDTTSTOU"
-            bancs_user_id = "1"
-            bancs_language_code = "1"
-            api_base_url = "https://demoapps.tcsbancs.com"
-            hoppscotch_port = 7550
-            hoppscotch_enabled = True
-            hoppscotch_self_hosted = True
-            cache_ttl = 300
-            rag_enabled = False
-            rag_embedding_model = "BAAI/bge-small-en-v1.5"
-        imports['settings'] = Settings()
-    
-    # Check models - use base models if import fails
-    try:
-        from backend.models import ChatMessage, ChatResponse, CookbookRecipe
-        components['models'] = True
-        imports['ChatMessage'] = ChatMessage
-        imports['ChatResponse'] = ChatResponse
-        imports['CookbookRecipe'] = CookbookRecipe
-    except ImportError:
-        logger.warning("Could not import models, using base models")
-        imports['ChatMessage'] = ChatMessageBase
-        imports['ChatResponse'] = ChatResponseBase
-        imports['CookbookRecipe'] = CookbookRecipeBase
-    
-    # Check knowledge base
-    try:
-        from backend.knowledge_base import UnifiedAPIKnowledgeBase
-        components['knowledge_base'] = True
-        imports['UnifiedAPIKnowledgeBase'] = UnifiedAPIKnowledgeBase
-    except ImportError:
-        logger.warning("Could not import knowledge_base, using fallback")
-        imports['UnifiedAPIKnowledgeBase'] = SimpleKnowledgeBase
-    
-    # Check APIWeaver
-    try:
-        from backend.apiweaver import BaNCSAPIWeaver
-        components['apiweaver'] = True
-        imports['BaNCSAPIWeaver'] = BaNCSAPIWeaver
-    except ImportError:
-        logger.warning("Could not import apiweaver, using fallback")
-        imports['BaNCSAPIWeaver'] = SimpleAPIWeaver
-    
-    # Log component status
-    logger.info(f"Component status: {components}")
-    
-    return components, imports
-
-# Initialize components
-components_loaded, imports = check_required_components()
-
-# Extract imports
-settings = imports['settings']
-ChatMessage = imports['ChatMessage']
-ChatResponse = imports['ChatResponse']
-CookbookRecipe = imports['CookbookRecipe']
-UnifiedAPIKnowledgeBase = imports['UnifiedAPIKnowledgeBase']
-BaNCSAPIWeaver = imports['BaNCSAPIWeaver']
+from backend.apiweaver import BaNCSAPIWeaver
+from backend.config import settings
+from backend.knowledge_base import UnifiedAPIKnowledgeBase
 
 # The MCP endpoint (decided 2026-11-09): APIWeaver's four tools over streamable HTTP at /api/mcp/, for any
 # MCP client, behind a per-IP limit. Writes are held until a person approves them on the site (apiweaver.py).
@@ -398,33 +138,7 @@ if settings.mcp_enabled:
         MCP_HTTP = MCP_WEAVER.mcp.http_app(path="/") if getattr(MCP_WEAVER, "mcp", None) else None
     except Exception as e:  # the site works without MCP; the badge says so
         logger.warning(f"MCP unavailable: {e}")
-        MCP_WEAVER = SimpleAPIWeaver()
-
-# Log configuration
-def check_and_log_configuration():
-    """Check and log system configuration"""
-    config = {
-        "Python Version": sys.version.split()[0],
-        "Platform": sys.platform,
-        "MCP Enabled": getattr(settings, 'mcp_enabled', False),
-        "Debug Mode": getattr(settings, 'debug', False),
-        "API Port": getattr(settings, 'api_port', 7600),
-        "RAG Enabled": getattr(settings, 'rag_enabled', False)
-    }
-    
-    logger.info("=" * 60)
-    logger.info("System Configuration:")
-    for key, value in config.items():
-        logger.info(f"  {key}: {value}")
-    logger.info("=" * 60)
-    
-    # Warnings
-    if sys.platform == "win32":
-        logger.info("Windows detected - emojis will be replaced with text")
-    
-    return config
-
-system_config = check_and_log_configuration()
+        MCP_WEAVER = None
 
 # ============= ENHANCED MODELS =============
 class PlaygroundRequest(BaseModel):
@@ -461,76 +175,44 @@ class PlaygroundRequest(BaseModel):
             raise ValueError("Tool name is required for MCP requests")
         return v
 
-class HoppscotchCollection(BaseModel):
-    """Hoppscotch collection model"""
-    v: int = 1
-    name: str
-    folders: List[Dict[str, Any]] = []
-    requests: List[Dict[str, Any]] = []
-
 # ============= ENHANCED LIFESPAN MANAGEMENT =============
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifecycle management with enhanced error handling"""
     logger.info(f"Starting {settings.app_name} v{settings.app_version}")
-    logger.info(f"Components loaded: {components_loaded}")
-    
-    # Initialize with defaults even if components fail
-    app.state.kb = None
-    app.state.apiweaver = None
-    app.state.playground_sessions = {}
-    app.state.is_fallback_mode = False
     app.state.rag_engine = None
-
-    try:
-        # Initialize knowledge base
+    # No stand-in: a knowledge base that cannot load stops the start, loudly.
+    app.state.kb = UnifiedAPIKnowledgeBase()
+    await app.state.kb.load_specifications()
+    logger.info("Knowledge base initialized successfully")
+    # ============= RAG ENGINE INITIALIZATION =============
+    # Initialize RAG engine with auto-training
+    if hasattr(settings, 'rag_enabled') and settings.rag_enabled:
         try:
-            app.state.kb = UnifiedAPIKnowledgeBase()
-            await app.state.kb.load_specifications()
-            logger.info("Knowledge base initialized successfully")
+            from backend.rag_engine import LightweightRAG
+
+            # Embeds every endpoint once (cached under models/rag_cache; rebuilt
+            # only when the endpoints, model or index version change)
+            app.state.rag_engine = LightweightRAG(
+                knowledge_base=app.state.kb,
+                embedding_model=getattr(settings, 'rag_embedding_model', 'BAAI/bge-small-en-v1.5'),
+                auto_train=True
+            )
+            logger.info(f"RAG engine initialized with {len(app.state.rag_engine.documents)} documents")
+
         except Exception as e:
-            logger.warning(f"Failed to initialize knowledge base: {e}, using fallback")
-            app.state.kb = SimpleKnowledgeBase()
-            await app.state.kb.load_specifications()
-            app.state.is_fallback_mode = True
+            logger.warning(f"Could not initialize RAG engine: {e}")
+            app.state.rag_engine = None
+    else:
+        logger.info("RAG is disabled in configuration")
+    # ============= END RAG ENGINE SECTION =============
 
-        # ============= RAG ENGINE INITIALIZATION =============
-        # Initialize RAG engine with auto-training
-        if hasattr(settings, 'rag_enabled') and settings.rag_enabled:
-            try:
-                from backend.rag_engine import LightweightRAG
+    # MCP: the weaver was built at import (it is mounted at /api/mcp); register the APIs it loaded.
+    app.state.apiweaver = MCP_WEAVER
+    if hasattr(MCP_WEAVER, 'process_pending_registrations'):
+        await MCP_WEAVER.process_pending_registrations()
 
-                # Embeds every endpoint once (cached under models/rag_cache; rebuilt
-                # only when the endpoints, model or index version change)
-                app.state.rag_engine = LightweightRAG(
-                    knowledge_base=app.state.kb,
-                    embedding_model=getattr(settings, 'rag_embedding_model', 'BAAI/bge-small-en-v1.5'),
-                    auto_train=True
-                )
-                logger.info(f"RAG engine initialized with {len(app.state.rag_engine.documents)} documents")
-
-            except Exception as e:
-                logger.warning(f"Could not initialize RAG engine: {e}")
-                app.state.rag_engine = None
-        else:
-            logger.info("RAG is disabled in configuration")
-        # ============= END RAG ENGINE SECTION =============
-
-        # MCP: the weaver was built at import (it is mounted at /api/mcp); register the APIs it loaded.
-        app.state.apiweaver = MCP_WEAVER
-        if hasattr(MCP_WEAVER, 'process_pending_registrations'):
-            await MCP_WEAVER.process_pending_registrations()
-
-        # Initialize playground state
-        app.state.playground_sessions = {}
-        
-        logger.info(f"API Server ready on port {settings.api_port}")
-        logger.info(f"Fallback mode: {app.state.is_fallback_mode}")
-        
-    except Exception as e:
-        logger.error(f"Critical error during initialization: {e}", exc_info=True)
-        # Continue with degraded functionality rather than failing
-        app.state.is_fallback_mode = True
+    logger.info(f"API Server ready on port {settings.api_port}")
     
     # Build & run's BaNCS proxy (docs/decode-fork-plan.md, F2a): a second server in this process, so it
     # shares the knowledge base and the approvals the /api/build routes record. Off unless a port is set.
@@ -557,9 +239,6 @@ async def lifespan(app: FastAPI):
     cleanup_tasks = []
     
     # Cleanup HTTP clients
-    if hasattr(app.state, 'kb') and hasattr(app.state.kb, 'http_client') and app.state.kb.http_client:
-        cleanup_tasks.append(app.state.kb.http_client.aclose())
-    
     # Cleanup APIWeaver HTTP clients
     if hasattr(app.state, 'apiweaver') and hasattr(app.state.apiweaver, 'http_clients'):
         for client in app.state.apiweaver.http_clients.values():
@@ -639,31 +318,6 @@ async def mcp_decide_write(write_id: str, body: WriteDecision):
     return write
 
 
-# Process time header middleware
-@app.middleware("http")
-async def add_process_time_header(request: Request, call_next):
-    """Add process time header to responses"""
-    start_time = time.time()
-    response = await call_next(request)
-    process_time = time.time() - start_time
-    response.headers["X-Process-Time"] = str(f"{process_time:.3f}")
-    return response
-
-# Request logging middleware
-@app.middleware("http")
-async def log_requests(request: Request, call_next):
-    """Log all requests"""
-    request_id = str(uuid.uuid4())[:8]
-    logger.info(f"[{request_id}] {request.method} {request.url.path}")
-    
-    try:
-        response = await call_next(request)
-        logger.info(f"[{request_id}] Response status: {response.status_code}")
-        return response
-    except Exception as e:
-        logger.error(f"[{request_id}] Request failed: {e}", exc_info=True)
-        raise
-
 # ============= STATIC FILES =============
 # Mount frontend with validation
 frontend_path = Path("frontend")
@@ -683,49 +337,7 @@ async def root():
     frontend_file = Path("frontend/index.html")
     if frontend_file.exists():
         return FileResponse(frontend_file)
-    
-    # Sanitize text for display
-    status_icon = sanitize_text("✅")
-    warning_icon = sanitize_text("⚠️")
-    
-    # Fallback HTML if frontend not found
-    return HTMLResponse(content=f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>{settings.app_name}</title>
-        <style>
-            body {{ font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }}
-            .container {{ max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }}
-            h1 {{ color: #333; }}
-            .status {{ padding: 10px; background: #e8f5e9; border-radius: 4px; margin: 10px 0; }}
-            .links {{ margin-top: 20px; }}
-            .links a {{ display: inline-block; margin: 5px 10px 5px 0; padding: 8px 16px; background: #2196F3; color: white; text-decoration: none; border-radius: 4px; }}
-            .links a:hover {{ background: #1976D2; }}
-            .warning {{ background: #fff3e0; padding: 10px; border-radius: 4px; margin: 10px 0; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <h1>{settings.app_name}</h1>
-            <div class="status">{status_icon} API Server is running!</div>
-            {"<div class='warning'>" + warning_icon + " Running in fallback mode - some features may be limited</div>" if app.state.is_fallback_mode else ""}
-            <p>Version: {settings.app_version}</p>
-            <div class="links">
-                <a href="/api/docs">API Documentation</a>
-                <a href="/health">Health Check</a>
-                <a href="/api/endpoints">API Endpoints</a>
-            </div>
-            <h3>Quick Start:</h3>
-            <ol>
-                <li>Check the <a href="/api/docs">API Documentation</a> for available endpoints</li>
-                <li>Use the <a href="/health">Health Check</a> to verify service status</li>
-                <li>View available <a href="/api/endpoints">API Endpoints</a></li>
-            </ol>
-        </div>
-    </body>
-    </html>
-    """)
+    raise HTTPException(status_code=404, detail="frontend/index.html is missing")
 
 @app.get("/health")
 async def health_check():
@@ -734,20 +346,17 @@ async def health_check():
         "status": "healthy",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "version": settings.app_version,
-        "fallback_mode": app.state.is_fallback_mode,
         "services": {
             "api": "running",
             "mcp": "disabled" if not settings.mcp_enabled else (
-                "running" if app.state.apiweaver and not isinstance(app.state.apiweaver, SimpleAPIWeaver) else "fallback"
+                "running" if app.state.apiweaver else "fallback"
             ),
             "hoppscotch": "enabled" if settings.hoppscotch_enabled else "disabled",
-            "knowledge_base": "fallback" if isinstance(app.state.kb, SimpleKnowledgeBase) else "running",
+            "knowledge_base": "running",
             "rag": "enabled" if app.state.rag_engine else "disabled"
         },
-        "components": components_loaded,
         "stats": {
             "endpoints_loaded": len(app.state.kb.endpoints) if app.state.kb else 0,
-            "mcp_tools": len(getattr(app.state.kb, 'mcp_tools', []))
         },
         "configuration": {
             "rag_enabled": getattr(settings, 'rag_enabled', False)
@@ -761,12 +370,7 @@ async def health_check():
             "using_embeddings": bool(app.state.rag_engine.embedding_model),
             "model": app.state.rag_engine.embedding_model_name
         }
-    
-    # Determine overall health
-    if app.state.is_fallback_mode:
-        health_status["status"] = "degraded"
-        health_status["message"] = "Running with limited functionality in fallback mode"
-    
+
     return health_status
 
 # ============= KNOWLEDGE BASE ENDPOINTS =============
@@ -1394,7 +998,7 @@ async def list_mcp_tools():
         logger.error(f"MCP tools error: {e}")
         return {"tools": [], "total": 0, "error": str(e), "enabled": True}
     return {"tools": tools, "total": len(tools), "enabled": True,
-            "fallback": isinstance(app.state.apiweaver, SimpleAPIWeaver)}
+            "fallback": app.state.apiweaver is None}
 
 # ============= ENHANCED PLAYGROUND ENDPOINTS =============
 @app.post("/api/playground/execute")
@@ -1549,28 +1153,3 @@ async def general_exception_handler(request: Request, exc: Exception):
 if MCP_HTTP is not None:
     app.mount("/api/mcp", MCP_HTTP)  # MCP clients: https://apicookbook.vercel.app/api/mcp
 
-
-if __name__ == "__main__":
-    import uvicorn
-    
-    # Configuration
-    host = getattr(settings, 'host', '0.0.0.0')
-    port = getattr(settings, 'api_port', 7600)
-    debug = getattr(settings, 'debug', False)
-    
-    logger.info("=" * 60)
-    logger.info(f"Starting {settings.app_name} v{settings.app_version}")
-    logger.info(f"Host: {host}:{port}")
-    logger.info(f"Debug Mode: {debug}")
-    logger.info(f"MCP: {'Enabled' if settings.mcp_enabled else 'Disabled'}")
-    logger.info("=" * 60)
-    
-    # Run server
-    uvicorn.run(
-        app,
-        host=host,
-        port=port,
-        reload=debug,
-        log_level="info" if not debug else "debug",
-        access_log=True
-    )

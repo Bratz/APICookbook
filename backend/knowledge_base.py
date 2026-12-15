@@ -8,48 +8,28 @@ import json
 import yaml
 from typing import Dict, List, Optional, Any, Tuple
 from pathlib import Path
-import httpx
 from difflib import SequenceMatcher
 import logging
-import re
 
 from .config import settings
-
-# Try importing MCP components
-try:
-    from mcp import Tool, Resource
-    MCP_AVAILABLE = True
-except ImportError:
-    MCP_AVAILABLE = False
-    Tool = None
-    Resource = None
 
 logger = logging.getLogger(__name__)
 
 class UnifiedAPIKnowledgeBase:
     """
-    Unified knowledge base that automatically generates MCP tools from API specifications
+    The BaNCS endpoints, loaded from the API specifications
     """
     
     def __init__(self):
         self.endpoints = {}
         self.definitions = {}  # Swagger 2.0 schema definitions, for request-body schemas
-        self.mcp_tools = []
         self.api_categories = {}
-        self.http_client = httpx.AsyncClient(
-            timeout=settings.api_timeout,
-            limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
-        )
         
         # Initialize with default endpoints
         self._initialize_default_endpoints()
         
         # Load API specifications synchronously during init
         self._load_api_specifications()
-        
-        # Automatically generate MCP tools from loaded specifications
-        if settings.mcp_enabled and MCP_AVAILABLE:
-            self._auto_generate_mcp_tools()
     
     def _initialize_default_endpoints(self):
         """Initialize with default BaNCS endpoints"""
@@ -340,40 +320,6 @@ class UnifiedAPIKnowledgeBase:
         
         return params
     
-    def _auto_generate_mcp_tools(self):
-        """Automatically generate MCP tools from loaded specifications"""
-        logger.info("Auto-generating MCP tools from API endpoints...")
-        
-        if not MCP_AVAILABLE:
-            logger.warning("MCP not available, skipping tool generation")
-            return
-        
-        for endpoint_name, endpoint in self.endpoints.items():
-            if endpoint.get("mcp_enabled"):
-                tool = self._create_mcp_tool(endpoint_name, endpoint)
-                if tool:
-                    self.mcp_tools.append(tool)
-        
-        logger.info(f"Generated {len(self.mcp_tools)} MCP tools")
-    
-    def _create_mcp_tool(self, name: str, endpoint: Dict[str, Any]):
-        """Create an MCP tool from an endpoint"""
-        if not Tool:
-            return None
-        
-        return Tool(
-            name=endpoint.get("mcp_name", name.lower()),
-            description=endpoint["description"],
-            inputSchema={
-                "type": "object",
-                "properties": endpoint.get("parameters", {}),
-                "required": [
-                    k for k, v in endpoint.get("parameters", {}).items()
-                    if v.get("required", False)
-                ]
-            }
-        )
-    
     async def load_specifications(self):
         """Async method to load specifications - for compatibility with main.py"""
         # Since we already load in __init__, this is just a placeholder
@@ -394,13 +340,6 @@ class UnifiedAPIKnowledgeBase:
         scored = [(name, round(100 * SequenceMatcher(None, wanted, key(name)).ratio())) for name in self.endpoints]
         scored.sort(key=lambda pair: -pair[1])
         return [(name, score) for name, score in scored[:5] if score > settings.search_threshold]
-
-    def get_endpoint_by_mcp_name(self, mcp_name: str) -> Optional[Dict[str, Any]]:
-        """Get endpoint by MCP tool name"""
-        for endpoint in self.endpoints.values():
-            if endpoint.get("mcp_name") == mcp_name:
-                return endpoint
-        return None
 
 # ============= ADD THIS TO THE END OF backend/knowledge_base.py =============
 
@@ -444,53 +383,6 @@ class UnifiedAPIKnowledgeBase:
                 endpoints_list.append(endpoint_info)
         
         return endpoints_list
-    
-    async def get_cookbook_recipes(self, category=None):
-        """Get cookbook recipes from endpoints"""
-        recipes = []
-        
-        # Group endpoints by category
-        categories = {}
-        for name, endpoint in self.endpoints.items():
-            cat = endpoint.get("category", "general")
-            if cat not in categories:
-                categories[cat] = []
-            categories[cat].append((name, endpoint))
-        
-        # Create recipes from endpoints
-        recipe_id = 0
-        for cat_name, endpoints in categories.items():
-            if category and category != cat_name:
-                continue
-                
-            for endpoint_name, endpoint in endpoints:
-                recipe = {
-                    "id": f"recipe_{recipe_id}",
-                    "title": endpoint_name,
-                    "description": endpoint.get("description", f"API endpoint: {endpoint_name}"),
-                    "category": cat_name,
-                    "icon": self._get_icon_for_category(cat_name),
-                    "tags": [
-                        endpoint.get("method", "GET"),
-                        cat_name
-                    ],
-                    "endpoint": endpoint_name,
-                    "method": endpoint.get("method", "GET"),
-                    "url": endpoint.get("url", "/"),
-                    "parameters": endpoint.get("parameters", {})
-                }
-                recipes.append(recipe)
-                recipe_id += 1
-        
-        return recipes
-    
-    async def get_recipe(self, recipe_id):
-        """Get a specific recipe"""
-        recipes = await self.get_cookbook_recipes()
-        for recipe in recipes:
-            if recipe["id"] == recipe_id:
-                return recipe
-        return None
     
     async def generate_openapi_spec(self, version="3.0"):
         """Generate OpenAPI specification from endpoints"""
@@ -564,27 +456,3 @@ class UnifiedAPIKnowledgeBase:
             spec["paths"][path][method] = operation
         
         return spec
-    
-    def _get_icon_for_category(self, category):
-        """Get an icon for a category"""
-        icons = {
-            "account": "💰",
-            "customer": "👤",
-            "loan": "💳",
-            "transaction": "💸",
-            "general": "📚",
-            "authentication": "🔐",
-            "reporting": "📊"
-        }
-        return icons.get(category, "📌")
-    
-    def export_mcp_tools(self):
-        """Export MCP tools information"""
-        tools = []
-        for tool in self.mcp_tools:
-            tools.append({
-                'name': tool.name,
-                'description': tool.description,
-                'inputSchema': tool.inputSchema
-            })
-        return tools

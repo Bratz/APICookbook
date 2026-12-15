@@ -5,12 +5,10 @@ Complete replacement with all features from the advanced version
 """
 
 import json
-import asyncio
 import secrets
 import time
-import inspect
-from typing import Dict, Any, Optional, List, Union
-from urllib.parse import urljoin, quote
+from typing import Dict, Any, Optional, List
+from urllib.parse import quote
 import httpx
 import os
 # Set required environment variable for FastMCP 2.8.1+
@@ -651,17 +649,6 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
         
         return client
     
-    def _generate_param_docs(self, endpoint: APIEndpoint) -> str:
-        """Generate parameter documentation for the tool."""
-        docs = []
-        for param in endpoint.params:
-            required_str = "required" if param.required else "optional"
-            default_str = f" (default: {param.default})" if param.default is not None else ""
-            example_str = f" (example: {param.example})" if param.example else ""
-            desc = param.description or ""
-            docs.append(f"- {param.name} ({param.type}, {required_str}){default_str}{example_str}: {desc}")
-        return "\n".join(docs) if docs else "No parameters"
-    
     async def _execute_api_call(self, api_name: str, endpoint_name: str, params: Dict[str, Any],
                                 ctx: Optional[Context] = None, bank_token: str = "") -> Any:
         """Execute an API call with the given parameters."""
@@ -1060,14 +1047,6 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
             write["status"], write["error"] = "failed", f"{type(e).__name__}: {e}"[:300]
         return self.held_write(write_id)
 
-    def run(self, **kwargs):
-        """Run the MCP server."""
-        if self.mcp:
-            return self.mcp.run(**kwargs)
-        else:
-            logger.warning("Cannot run MCP server - FastMCP not available")
-            return None
-
 def _bank_token() -> str:
     """The caller's BaNCS access token: the MCP client's Accesstoken header, or the Playground's (set in-process)."""
     try:
@@ -1076,7 +1055,3 @@ def _bank_token() -> str:
     except Exception:
         token = ""
     return (token or BANK_TOKEN.get()).strip()
-
-
-# Maintain backward compatibility
-APIWeaver = BaNCSAPIWeaver

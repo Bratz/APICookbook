@@ -25,7 +25,6 @@ def test_ui_served(client):
 def test_health(client):
     data = client.get("/health").json()
     assert data["status"] == "healthy"
-    assert data["fallback_mode"] is False
     assert data["stats"]["endpoints_loaded"] > 0
 
 

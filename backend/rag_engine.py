@@ -88,53 +88,16 @@ class LightweightRAG:
             self._auto_train_if_needed()
     
     def _initialize_embedding_model(self):
-        """Initialize embedding model"""
-        try:
-            from sentence_transformers import SentenceTransformer
-            
-            # Latest small embedding models (2024)
-            small_models = {
-                "BAAI/bge-small-en-v1.5": 33,  # 33M params
-                "BAAI/bge-micro-v2": 17,  # 17M params
-                "thenlper/gte-small": 33,  # 33M params
-                "sentence-transformers/all-MiniLM-L6-v2": 22,  # 22M params
-                "jinaai/jina-embeddings-v3-small": 33,  # New Jina v3
-                "nomic-ai/nomic-embed-text-v1.5": 137,  # Nomic's latest
-                "Snowflake/snowflake-arctic-embed-s": 33,  # Snowflake's small
-            }
-            
-            # Choose the best available model
-            model_to_use = self.embedding_model_name
-            if model_to_use not in small_models:
-                logger.warning(f"Unknown model {model_to_use}, using default")
-                model_to_use = "BAAI/bge-small-en-v1.5"
-            
-            self.embedding_model = SentenceTransformer(model_to_use)
-            self.embedding_model_name = model_to_use
+        """Load the embedding model. Without sentence-transformers this raises, and the app falls back
+        to keyword search (main.py), so there is no second search engine here."""
+        from sentence_transformers import SentenceTransformer
 
-            # FP16 only helps on GPU; on CPU it is slower and loses precision
-            if self.embedding_model.device.type == "cuda":
-                self.embedding_model.half()
+        self.embedding_model = SentenceTransformer(self.embedding_model_name)
+        # FP16 only helps on GPU; on CPU it is slower and loses precision
+        if self.embedding_model.device.type == "cuda":
+            self.embedding_model.half()
+        logger.info(f"Loaded embedding model: {self.embedding_model_name}")
 
-            logger.info(f"Loaded embedding model: {model_to_use} ({small_models.get(model_to_use, 'Unknown')}M params)")
-            
-        except ImportError:
-            logger.warning("sentence-transformers not installed, using TF-IDF fallback")
-            self._use_numpy_embeddings = True
-            self._initialize_tfidf()
-    
-    def _initialize_tfidf(self):
-        """Initialize TF-IDF as fallback"""
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        
-        self.tfidf_vectorizer = TfidfVectorizer(
-            max_features=2000,
-            stop_words='english',
-            ngram_range=(1, 3),
-            use_idf=True,
-            sublinear_tf=True
-        )
-    
     def _get_kb_hash(self) -> str:
         """Generate hash of knowledge base for cache invalidation"""
         if not self.kb or not hasattr(self.kb, 'endpoints'):
@@ -143,7 +106,7 @@ class LightweightRAG:
         # Create deterministic hash of KB content + how it was embedded,
         # so switching model (or TF-IDF <-> embeddings) rebuilds the cache
         kb_summary = {
-            'model': self.embedding_model_name if self.embedding_model else 'tfidf',
+            'model': self.embedding_model_name,
             'version': self.INDEX_VERSION,
             'count': len(self.kb.endpoints),
             'endpoints': sorted([
@@ -275,18 +238,6 @@ class LightweightRAG:
 
     def _generate_embeddings(self):
         """Generate embeddings for all documents"""
-        if hasattr(self, '_use_numpy_embeddings') and self._use_numpy_embeddings:
-            # Use TF-IDF fallback
-            self._generate_tfidf_embeddings()
-            return
-        
-        if not self.embedding_model:
-            # Fallback to random embeddings for testing
-            for doc in self.documents:
-                doc.embedding = np.random.randn(384).astype(np.float32)
-            self.embeddings_matrix = np.vstack([doc.embedding for doc in self.documents])
-            return
-        
         # Batch encode all documents
         texts = [doc.content for doc in self.documents]
         
@@ -313,21 +264,6 @@ class LightweightRAG:
         
         self.embeddings_matrix = embeddings
     
-    def _generate_tfidf_embeddings(self):
-        """Generate TF-IDF embeddings as fallback"""
-        texts = [doc.content for doc in self.documents]
-        
-        # Fit and transform
-        tfidf_matrix = self.tfidf_vectorizer.fit_transform(texts)
-        
-        # Convert to dense and store
-        embeddings = tfidf_matrix.toarray().astype(np.float32)
-        
-        for doc, embedding in zip(self.documents, embeddings):
-            doc.embedding = embedding
-        
-        self.embeddings_matrix = embeddings
-    
     def search(
         self, 
         query: str, 
@@ -343,14 +279,6 @@ class LightweightRAG:
         """
         floor = self.MIN_SCORE if min_score is None else min_score
 
-        if hasattr(self, '_use_numpy_embeddings') and self._use_numpy_embeddings:
-            # Use TF-IDF search
-            return self._tfidf_search(query, top_k, filter_category)
-        
-        if not self.embedding_model:
-            # Fallback to keyword search
-            return self._keyword_search(query, top_k, filter_category)
-        
         # bge models expect this instruction on short retrieval queries (not on documents)
         query_embedding = self.embedding_model.encode(
             self.QUERY_PREFIX + query,
@@ -370,68 +298,6 @@ class LightweightRAG:
         top_indices = np.argsort(similarities)[-top_k:][::-1]
         return [(self.documents[i], float(similarities[i]))
                 for i in top_indices if similarities[i] >= floor]
-    
-    def _tfidf_search(self, query: str, top_k: int, filter_category: Optional[str]) -> List[Tuple[Document, float]]:
-        """TF-IDF based search"""
-        # Transform query
-        query_vec = self.tfidf_vectorizer.transform([query])
-        
-        # Calculate similarities
-        similarities = (self.embeddings_matrix @ query_vec.T).toarray().flatten()
-        
-        # Apply filter
-        if filter_category:
-            for i, doc in enumerate(self.documents):
-                if doc.metadata.get("category") != filter_category:
-                    similarities[i] = 0
-        
-        # Get top-k
-        top_indices = np.argsort(similarities)[-top_k:][::-1]
-        
-        results = []
-        for idx in top_indices:
-            if similarities[idx] > 0:
-                results.append((self.documents[idx], float(similarities[idx])))
-        
-        return results
-    
-    def _keyword_search(self, query: str, top_k: int, filter_category: Optional[str] = None) -> List[Tuple[Document, float]]:
-        """Fallback keyword search"""
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.metrics.pairwise import cosine_similarity
-        
-        # Create corpus
-        corpus = [doc.content for doc in self.documents]
-        corpus.append(query)
-        
-        # Vectorize
-        vectorizer = TfidfVectorizer(
-            max_features=1000,
-            stop_words='english',
-            ngram_range=(1, 2)
-        )
-        tfidf_matrix = vectorizer.fit_transform(corpus)
-        
-        # Calculate similarities
-        query_vec = tfidf_matrix[-1]
-        doc_vecs = tfidf_matrix[:-1]
-        similarities = cosine_similarity(query_vec, doc_vecs)[0]
-        
-        # Apply filter
-        if filter_category:
-            for i, doc in enumerate(self.documents):
-                if doc.metadata.get("category") != filter_category:
-                    similarities[i] = 0
-        
-        # Get top-k
-        top_indices = np.argsort(similarities)[-top_k:][::-1]
-        
-        results = []
-        for idx in top_indices:
-            if similarities[idx] > 0:
-                results.append((self.documents[idx], float(similarities[idx])))
-        
-        return results
     
     def save_index(self, path: str):
         """Save RAG index to disk"""

@@ -7,7 +7,6 @@ Complete version with ALL required attributes
 from typing import List, Optional, Any
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, field_validator
-import os
 
 class Settings(BaseSettings):
     """Application settings with all required attributes"""
@@ -112,26 +111,6 @@ class Settings(BaseSettings):
         description="Enable Hoppscotch export"
     )
 
-    # ===================== Cache Settings =====================
-    cache_ttl: int = Field(
-        default=300,
-        description="Cache TTL in seconds"
-    )
-    
-    # ===================== Logging Settings =====================
-    log_level: str = Field(
-        default="INFO",
-        description="Logging level"
-    )
-    log_format: str = Field(
-        default="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        description="Log format string"
-    )
-    log_file: Optional[str] = Field(
-        default=None,
-        description="Log file path"
-    )
-    
     # ===================== RAG Settings =====================
     rag_enabled: bool = Field(
         default=False,
@@ -144,43 +123,14 @@ class Settings(BaseSettings):
     
     # ===================== Field Validators for Pydantic v2 =====================
     
-    @field_validator('cors_origins', mode='before')
+    @field_validator('cors_origins', 'cors_allow_methods', 'cors_allow_headers', mode='before')
     @classmethod
-    def parse_cors_origins(cls, v: Any) -> List[str]:
-        """Parse CORS origins from string or list"""
+    def parse_list(cls, v: Any) -> List[str]:
+        """A comma-separated string from the environment, or a list."""
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(',') if origin.strip()]
-        elif isinstance(v, list):
-            return v
-        else:
-            return ["http://localhost:7600"]
-    
-    @field_validator('cors_allow_methods', mode='before')
-    @classmethod
-    def parse_cors_methods(cls, v: Any) -> List[str]:
-        """Parse CORS methods from string or list"""
-        if isinstance(v, str):
-            if v == "*":
-                return ["*"]
-            return [method.strip() for method in v.split(',') if method.strip()]
-        elif isinstance(v, list):
-            return v
-        else:
-            return ["*"]
-    
-    @field_validator('cors_allow_headers', mode='before')
-    @classmethod
-    def parse_cors_headers(cls, v: Any) -> List[str]:
-        """Parse CORS headers from string or list"""
-        if isinstance(v, str):
-            if v == "*":
-                return ["*"]
-            return [header.strip() for header in v.split(',') if header.strip()]
-        elif isinstance(v, list):
-            return v
-        else:
-            return ["*"]
-    
+            return [item.strip() for item in v.split(',') if item.strip()]
+        return v
+
     # ===================== Model Configuration for Pydantic v2 =====================
     model_config = SettingsConfigDict(
         env_file=".env",
