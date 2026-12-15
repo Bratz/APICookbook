@@ -589,7 +589,7 @@ How it is run, all by hand from GitHub Actions:
 What protects it:
 
 - **Users.** The first user is added with a command on the VM. A role with the right `manage_users` (the `ba` role) adds, changes and removes users on the meanings page. Nobody can change their own role or remove themselves.
-- **Spend.** A question is refused before the model is called when the user has spent 2 USD today, or all users together 10 USD. Both numbers are settings.
+- **Spend.** A question is refused before the model is called when the user has spent 10 USD today, or all users together 30 USD (2 and 10 until 2026-12-15, raised by the owner). Both numbers are settings.
 - **Sign-in.** After 5 wrong passwords a name waits 5 minutes. A session lasts 8 hours.
 
 What is true of the data:

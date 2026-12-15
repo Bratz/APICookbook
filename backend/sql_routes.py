@@ -662,8 +662,8 @@ def stamp_of(result: dict[str, Any]) -> dict[str, str]:
 
 # ---------------------------------------------------------------- the daily spend cap
 
-DAILY_USD_PER_USER = float(os.environ.get("SQL_DAILY_USD_PER_USER", "2"))
-DAILY_USD = float(os.environ.get("SQL_DAILY_USD", "10"))  # all users together
+DAILY_USD_PER_USER = float(os.environ.get("SQL_DAILY_USD_PER_USER", "10"))  # 2 until 2026-12-15
+DAILY_USD = float(os.environ.get("SQL_DAILY_USD", "30"))  # all users together; 10 until 2026-12-15
 RESERVED_USD = 0.10  # held for a question while it runs, and charged when the runner reports no cost
 
 
