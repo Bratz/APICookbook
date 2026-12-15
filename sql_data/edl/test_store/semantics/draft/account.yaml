@@ -3698,9 +3698,10 @@ datasets:
     expression:
       sql: ACCOUNT_TYPE_VAL
     label: account type code
-    description: 'The type of account as a code: 40 is a savings account and 48 a current account. A few
-      rows carry 0, which nobody has explained. No code list is loaded for it, so the names cannot be
-      looked up; filter on the numbers.'
+    description: 'The type of the account, as text: ''40'' a savings account, ''48'' a current account,
+      ''0'' neither (in this data 82, 19 and 6 accounts). Current and savings accounts together are CASA.
+      Compare it with text values, such as ACCOUNT_TYPE_VAL IN (''40'', ''48''). ACCOUNT_TYPE_CODE is
+      empty, so the values have no code list.'
     datatype: String
   - name: ACCOUNT_TYPE_CODE
     expression:
@@ -6875,22 +6876,6 @@ relationships:
   - vendor_name: APICOOKBOOK_SQL
     data:
       confirmed: true
-      fixed:
-        LNG_CODE: '1'
-      kind: code_pair
-- name: account_view__account_type__codes
-  from: ACCOUNT_VIEW
-  to: SYSTEM_CODES_VIEW
-  from_columns:
-  - ACCOUNT_TYPE_CODE
-  - ACCOUNT_TYPE_VAL
-  to_columns:
-  - CODE_ID
-  - CODE_VAL
-  nonportable_extensions:
-  - vendor_name: APICOOKBOOK_SQL
-    data:
-      confirmed: false
       fixed:
         LNG_CODE: '1'
       kind: code_pair

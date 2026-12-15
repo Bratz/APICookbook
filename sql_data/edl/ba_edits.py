@@ -30,6 +30,11 @@ LIMIT_DETAILS_VIEW holds PARTY_ID, the key of PARTY_VIEW: JOINS adds that join, 
 checker could not rule out that LOAN_LOC_BALANCE_VIEW repeats a loan, as its key allows (balance type, event,
 sequence), and held back a right statement. In the demo bank rows it has 87 rows for 87 loan positions, one
 BAL_TYPE, one BAL_SEQ_ID and no REPORTING_DATE: the note says so.
+
+2026-12-15, from "I want total CASA balances": the owner set CASA = ACCOUNT_VIEW.ACCOUNT_TYPE_VAL 40 or 48
+(house rule "casa"). ACCOUNT_TYPE_CODE is empty in all 107 rows, so the code link of ACCOUNT_TYPE_VAL found no
+code list, and the checker refused every value of it. DROP_JOINS removes that link; the column's meaning
+says what 40, 48 and 0 are (40 = SavingsAcnt and 48 = Current in code list 100000, account usage).
 """
 import sys
 from pathlib import Path
@@ -67,7 +72,14 @@ LOAN_BALANCE_NOTE = (
     "by currency. It is not for the loan terms or status (use LOAN_ACCOUNT_VIEW) and not for the repayment schedule "
     "(use REPAYMENT_SCHEDULE_VIEW)."
 )
+ACCOUNT_TYPE_NOTE = (
+    "The type of the account, as text: '40' a savings account, '48' a current account, '0' neither (in this data "
+    "82, 19 and 6 accounts). Current and savings accounts together are CASA. Compare it with text values, such "
+    "as ACCOUNT_TYPE_VAL IN ('40', '48'). ACCOUNT_TYPE_CODE is empty, so the values have no code list."
+)
+
 EDITS: list[tuple[str, dict]] = [
+    ("ACCOUNT_VIEW", {"fields": {"ACCOUNT_TYPE_VAL": {"description": ACCOUNT_TYPE_NOTE}}}),
     ("LOAN_LOC_BALANCE_VIEW", {"use_when": LOAN_BALANCE_NOTE}),
     ("LIMIT_DETAILS_VIEW", {
         "use_when": LIMIT_NOTE,
@@ -116,6 +128,18 @@ JOINS: list[tuple[str, str, tuple[str, ...], str, tuple[str, ...]]] = [
 ]
 WHY = "asked for by the owner, 2026-12-05: a limit's customer is its PARTY_ID (ba_edits.py)"
 
+# Joins an analyst removes, by name: a code link whose code id column is empty in the data.
+DROP_JOINS: list[str] = ["account_view__account_type__codes"]
+
+
+def drop_joins(store: SemanticStore) -> None:
+    for model in store.models().values():
+        relations = model.get("relationships", [])
+        kept = [r for r in relations if r["name"] not in DROP_JOINS]
+        if len(kept) != len(relations):
+            model["relationships"] = kept
+            store._write_model(model)
+
 
 def add_joins(store: SemanticStore) -> None:
     models = store.models()
@@ -142,6 +166,7 @@ def apply(store: SemanticStore) -> list[str]:
         finally:
             store.unlock(view, USER)
     add_joins(store)
+    drop_joins(store)
     return [view for view, _ in EDITS]
 
 
