@@ -86,6 +86,8 @@ async function api(method, path, body) {
   return data;
 }
 function say(text, bad) { $("msg").textContent = text; $("msg").className = bad ? "bad" : "soft"; }
+// In one column (the @media rule above) the panel sits below the list of views, thousands of pixels down.
+function showPanel() { if (matchMedia("(max-width: 760px)").matches) $("editor").scrollIntoView({block: "start"}); }
 
 async function start() {
   try { me = await api("GET", "/me"); } catch { me = null; }
@@ -166,7 +168,7 @@ async function openView(name) {
   let view, mine = false;
   try { view = await api("POST", `/semantics/views/${name}/lock`); mine = true; say("You are editing " + name + "."); }
   catch (error) { view = await api("GET", `/semantics/views/${name}`); say(error.message + " You can read it.", true); }
-  draw(view, mine); loadViews();
+  draw(view, mine); loadViews(); showPanel();
 }
 function draw(view, mine) {
   const off = mine ? "" : "disabled";
@@ -253,7 +255,7 @@ function ruleState(r) {
 }
 async function openRules() {
   if (current) { await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); current = null; drawViews(); }
-  await leaveRule(); ruleData = await api("GET", "/semantics/rules"); drawRules();
+  await leaveRule(); ruleData = await api("GET", "/semantics/rules"); drawRules(); showPanel();
 }
 function drawRules() {
   const d = ruleData;
@@ -283,7 +285,7 @@ $("openRules").addEventListener("click", () => openRules().catch((error) => say(
 let inboxRows = [];
 async function openInbox() {
   if (current) { await api("DELETE", `/semantics/views/${current}/lock`).catch(() => {}); current = null; drawViews(); }
-  await leaveRule(); inboxRows = (await api("GET", "/semantics/inbox")).rows; drawInbox();
+  await leaveRule(); inboxRows = (await api("GET", "/semantics/inbox")).rows; drawInbox(); showPanel();
 }
 function drawInbox() {
   const when = (at) => at ? new Date(at * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "";
