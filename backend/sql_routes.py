@@ -741,7 +741,7 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
                   seconds=round(time.time() - turn.started, 2), cost_usd=usage.get("cost_usd"),
                   requests=usage.get("requests"), message=answer["message"],
                   # for the analysts' inbox (below): what the agent asked, and what it looked up in vain
-                  asked=[{"question": q.question, "options": [o["label"] for o in q.options],
+                  asked=[{"question": q.question, "term": q.term, "options": [o["label"] for o in q.options],
                           "status": q.status, "answer": q.answer} for q in run.questions.values()],
                   misses=list(run.misses))
     _append("questions.jsonl", logged)
@@ -970,9 +970,11 @@ def _save_inbox_state(state: dict[str, Any]) -> None:
 
 
 def _terms_of(line: dict[str, Any]) -> set[str]:
-    """The words the agent searched the code lists for and found nothing; else the restated question."""
+    """The unclear words the agent named when it asked; else the words it searched the code lists for
+    and found nothing; else the restated question."""
+    named = {_words(q.get("term", "")) for q in line.get("asked") or []} - {""}
     searched = {_words(m.get("search", "")) for m in line.get("misses") or []} - {""}
-    return searched or {_words(line.get("restated") or line.get("question") or "")} - {""}
+    return named or searched or {_words(line.get("restated") or line.get("question") or "")} - {""}
 
 
 def _top(counter: dict[str, int], n: int) -> list[list[Any]]:

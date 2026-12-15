@@ -101,6 +101,7 @@ class HeldQuestion:
     options: list[dict[str, str]]
     status: str = "pending"  # pending | answered | timeout
     answer: str = ""
+    term: str = ""  # the unclear word, as the agent names it: the analysts' inbox groups by it
     event: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
 
 
@@ -749,7 +750,8 @@ async def ask(token: str, request: Request) -> Any:
                 "message": "No more clarifying questions in this run. Do not guess: say what is still unclear."}
     if not run.visitor:
         return {"answer": "", "message": "Nobody can answer in this run. Do not guess: say that the question is unclear."}
-    question = HeldQuestion(id=uuid.uuid4().hex[:12], question=text, options=options)
+    question = HeldQuestion(id=uuid.uuid4().hex[:12], question=text, options=options,
+                            term=str(data.get("term") or "").strip()[:60])
     run.questions[question.id] = question
     with contextlib.suppress(asyncio.TimeoutError):
         await asyncio.wait_for(question.event.wait(), LIMITS.question_timeout_s)

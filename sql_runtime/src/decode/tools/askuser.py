@@ -76,6 +76,7 @@ async def deny_user_question_resolver(
     question: str,
     options: list[dict[str, str]] | None = None,
     more: list[dict[str, object]] | None = None,
+    term: str = "",
 ) -> str:
     """The safe headless default: there is no interactive user, so refuse to answer.
 
@@ -92,6 +93,7 @@ async def ask_user(
     question: str,
     options: list[PlanOption] | None = None,
     more_questions: list[MoreQuestion] | None = None,
+    term: str = "",
 ) -> str:
     """Ask the human ``question`` and return their typed answer (ADR-0002 §2,7).
 
@@ -103,6 +105,9 @@ async def ask_user(
     ``more_questions``: at most two further questions shown on the same card and answered together
     (an interview before a larger build), each with its own two ``options`` or none. The answers
     come back as one text, a line per question.
+
+    ``term``: the word or words of the user's question that are unclear, as the user wrote them
+    ("CASA"). Analysts see the questions grouped by it, to add the meaning to the semantic layer.
 
     Emits an :class:`~decode.entities.events.AskUserRequested` event so the TUI renders the
     question, then awaits the human's free-text answer on ``ctx.deps.resolve_user_question`` —
@@ -121,14 +126,14 @@ async def ask_user(
     try:
         # APICookbook fork: options go only to a resolver that shows them (the user's page), so
         # every other resolver keeps upstream's one-argument shape.
-        choices = plan_choices(options)
-        more = more_choices(more_questions)
-        if more:
-            answer = await ctx.deps.resolve_user_question(question, options=choices, more=more)
-        elif choices:
-            answer = await ctx.deps.resolve_user_question(question, options=choices)
-        else:
-            answer = await ctx.deps.resolve_user_question(question)
+        extra: dict[str, object] = {}
+        if more := more_choices(more_questions):
+            extra.update(options=plan_choices(options), more=more)
+        elif choices := plan_choices(options):
+            extra["options"] = choices
+        if term.strip():
+            extra["term"] = term.strip()[:60]
+        answer = await ctx.deps.resolve_user_question(question, **extra)
     except NoInteractiveUserError as exc:
         logger.debug("ask_user has no interactive user (question=%r)", question)
         raise ModelRetry(str(exc)) from exc
@@ -153,6 +158,7 @@ async def ask_through_proxy(
     question: str,
     options: list[dict[str, str]] | None = None,
     more: list[dict[str, object]] | None = None,
+    term: str = "",
 ) -> str:
     """The ``ask_user`` resolver of a run with a proxy: the question goes to the user's page.
 
@@ -172,6 +178,7 @@ async def ask_through_proxy(
                     "question": question,
                     "options": list(options or [])[:2],
                     "more": list(more or [])[:2],
+                    "term": term,
                 },
             )
     except httpx.HTTPError as exc:

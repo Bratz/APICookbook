@@ -1,6 +1,6 @@
 # The semantic layer's feedback loop: plan
 
-Status: plan, 2026-12-15. Stages 1 and 3 are built (the logging and the inbox); the rest is not.
+Status: plan, 2026-12-15. Stages 1 to 3 are built (the logging, the agent's term and the inbox); the rest is not.
 
 ## Intent
 
@@ -68,8 +68,8 @@ CASA                       open   9 questions · 6 clarifying questions (2 answe
 ```
 
 - **Grouping** is by the term in lower case, words only (the rule the verified-statement cache already
-  uses for questions). Until stage 2 gives the agent's own term, a run's terms are the words it searched
-  the code lists for and found nothing; a run with none groups by its restated question. Lines logged
+  uses for questions). A run's terms are the words the agent named when it asked; else the words it
+  searched the code lists for and found nothing; a run with none groups by its restated question. Lines logged
   before stage 1 have neither, so they group by question. An analyst can merge two rows ("casa",
   "current and savings") into one, and split them again.
 - **Draft a house rule** opens the rule editor with the term as the title and, as a comment, the
@@ -102,7 +102,7 @@ its counts before and after its fix. These are counts from the log files, with n
 | Stage | What | Where | Check |
 |---|---|---|---|
 | 1 | Log the clarifying questions and answers (`asked`) and the empty code lookups (`misses`) on the run's line. **Built.** | app (`sql_routes.py`, `sql_proxy.py`) | chat test: a run with a question logs its text, options and answer; an empty lookup is logged once |
-| 2 | `term` argument of `ask_user`, one line in the writer's prompt. | runner (`askuser.py`, `sql-writer.md`), runner setup | pipeline test; the prompt version goes up |
+| 2 | `term` argument of `ask_user`, one line in the writer's prompt (prompt version 21). **Built.** | runner (`askuser.py`, `sql-writer.md`), runner setup | pipeline test; the prompt version goes up |
 | 3 | Inbox endpoint and tab: grouping, merge, set aside, evidence. **Built:** `GET /sql/semantics/inbox`, `POST …/inbox/merge` and `…/inbox/dismiss`, the BA form's "From the chat". "Draft a house rule" opens the new-rule form with the name and title filled in. | app (`sql_routes.py`), BA form (`ba.html`) | chat test: two CASA runs make one row; a row set aside comes back when the term turns up again; a merge moves it |
 | 4 | Actions: draft a rule, edit a meaning, add a synonym, make a test question; link a row to its fix; reopen after a publish. | app, BA form | a fixed term that comes back reopens its row |
 | 5 | Broken code links: the count at publish, the list, "Remove this code link". | store, BA form | the sample store with one empty code id column |

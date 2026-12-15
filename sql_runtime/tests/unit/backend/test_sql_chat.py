@@ -349,7 +349,8 @@ def test_the_inbox_groups_what_users_ran_into_by_the_word_the_agent_did_not_know
     # 2026-12-15: "CASA" was asked about many times, answered in different ways, and looked up in vain.
     unclear = "It is not clear which accounts are CASA."
     casa = ("lookup_codes", {"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": "casa"})
-    ask_casa = ("ask_user", {"question": "Which accounts are CASA?", "options": [{"label": "Dormant"}, {"label": "All"}]})
+    ask_casa = ("ask_user", {"question": "Which accounts are CASA?", "term": "CASA ",
+                             "options": [{"label": "Dormant"}, {"label": "All"}]})  # fmt: skip
 
     def reply(run_id, question):
         chat.post(f"/sql/runs/{run_id}/questions/{question['id']}", json={"answer": "Dormant"})
@@ -359,7 +360,7 @@ def test_the_inbox_groups_what_users_ran_into_by_the_word_the_agent_did_not_know
     ask(chat, "CASA balances please", Script([casa, answer(reason=unclear, failure_tag="meaning missing")]))
     ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))  # answered, nothing to learn: no row
     (logged, *_) = log(tmp_path, "questions.jsonl")
-    assert logged["asked"] == [{"question": "Which accounts are CASA?", "options": ["Dormant", "All"],
+    assert logged["asked"] == [{"question": "Which accounts are CASA?", "term": "CASA", "options": ["Dormant", "All"],
                                 "status": "answered", "answer": "Dormant"}]  # fmt: skip
     assert logged["misses"] == [{"view": "ACCT_MASTER_V", "column": "ACCT_STATUS_VAL", "search": "casa"}]
 

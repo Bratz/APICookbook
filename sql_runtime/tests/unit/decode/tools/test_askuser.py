@@ -224,7 +224,7 @@ async def test_ask_through_proxy_returns_the_answer_or_why_there_is_none(monkeyp
     )
     assert "could not be asked (404)" in await askuser_module.ask_through_proxy("Again?")
     assert str(asked[0].url) == f"{_PROXY}/_ask"
-    assert json.loads(asked[0].content) == {"question": "Which product?", "options": [], "more": []}
+    assert json.loads(asked[0].content) == {"question": "Which product?", "options": [], "more": [], "term": ""}
     replies = iter([httpx.Response(200, json={"answer": "Scan 250", "message": ""})])
     two = [
         {"label": "Scan 250", "detail": "About 250 rows"},
