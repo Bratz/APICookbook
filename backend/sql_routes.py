@@ -763,7 +763,7 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
             raise RuntimeError(f"the runner answered {started.status_code}")
         runner_id = started.json()["id"]
         cursor, asked, last_sent = 0, set(), time.monotonic()
-        while time.time() - turn.started < RUN_MAX_S:
+        while time.time() - turn.started < _run_limit(run):
             page = (await _runner("GET", f"/runs/{runner_id}/events?after={cursor}")).json()
             cursor = page.get("next", cursor)
             out = []
@@ -797,7 +797,7 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
                 await _runner("DELETE", f"/runs/{runner_id}")
             waiting = any(q.status == "pending" for q in run.questions.values())
             message = (
-                f"The agent asked you a question and had no answer within {RUN_MAX_S / 60:g} minutes, so it "
+                f"The agent asked you a question and had no answer within {sql_proxy.LIMITS.question_timeout_s / 60:g} minutes, so it "
                 "stopped. Nothing was run. Ask again and choose one of its answers, or say it in the question."
                 if waiting
                 else "The question took too long. Nothing was run."
@@ -809,6 +809,14 @@ async def _stream(turn: Turn, run: sql_proxy.SqlRun, history: list[str]) -> Asyn
         answer = _finish(turn, run, result, summary, ran=bool(runner_id))
         sql_proxy.end_run(run.token)
     yield _sse("answer", answer)
+
+
+
+def _run_limit(run: sql_proxy.SqlRun) -> float:
+    """How long a question may run. RUN_MAX_S is the agent's own working time; once the agent has
+    asked the user something, the time it may wait for the answer comes on top, so the agent's own
+    "no answer" path ends the run rather than this limit (the runner's own limit is 900 s)."""
+    return RUN_MAX_S + (sql_proxy.LIMITS.question_timeout_s if run.questions else 0.0)
 
 
 @app.post("/sql/ask")

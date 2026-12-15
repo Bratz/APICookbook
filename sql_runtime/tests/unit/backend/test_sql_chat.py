@@ -313,17 +313,36 @@ def test_a_clarifying_question_is_shown_and_the_answer_goes_back_to_the_writer(c
 
 
 
-def test_a_clarifying_question_left_unanswered_says_so_not_that_it_took_too_long(
+def test_the_wait_for_an_answer_does_not_count_against_the_run_and_the_agent_ends_it(
     chat, monkeypatch
 ):
-    monkeypatch.setattr(sql_routes, "RUN_MAX_S", 1.5)
-    monkeypatch.setattr(sql_proxy.LIMITS, "question_timeout_s", 3.0)
-    script = Script([("ask_user", {"question": "Count what?", "options": [{"label": "Accounts"}]})])
+    # The run's own limit is shorter than the wait for the user. Before, the run was stopped while
+    # the question still waited, and the user read "The question took too long".
+    monkeypatch.setattr(sql_routes, "RUN_MAX_S", 0.5)
+    monkeypatch.setattr(sql_proxy.LIMITS, "question_timeout_s", 1.0)
+    unclear = "It is not clear what to count: accounts or customers. Ask again and say which."
+    script = Script(
+        [("ask_user", {"question": "Count what?", "options": [{"label": "Accounts"}]}),
+         answer(reason=unclear, failure_tag="meaning missing")],
+    )  # fmt: skip
     events = ask(chat, "TELL ME MY TOTAL NUMBER OF COUNTS", script)
     assert [d["question"] for n, d in events if n == "question"] == ["Count what?"]
     final = events[-1][1]
-    assert final["status"] == "refused" and "had no answer within 0.025 minutes" in final["message"]
+    assert final["status"] == "refused" and final["message"] == unclear
+    assert "The user did not answer in time" in json.dumps(script.prompts["writer"])
+
+
+def test_a_run_stopped_while_its_question_waits_says_the_question_had_no_answer(
+    chat, monkeypatch
+):
+    monkeypatch.setattr(sql_routes, "_run_limit", lambda run: 1.0)  # the agent's path never comes
+    monkeypatch.setattr(sql_proxy.LIMITS, "question_timeout_s", 120.0)
+    script = Script([("ask_user", {"question": "Count what?", "options": [{"label": "Accounts"}]})])
+    final = ask(chat, "TELL ME MY TOTAL NUMBER OF COUNTS", script)[-1][1]
+    assert final["status"] == "refused" and "had no answer within 2 minutes" in final["message"]
     assert "took too long" not in final["message"]
+
+
 
 def test_a_user_marks_an_answer_as_wrong_and_it_is_queued_as_an_evaluator_miss(chat, tmp_path):
     final = ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))[-1][1]
