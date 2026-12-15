@@ -1,0 +1,112 @@
+# ============================================================================
+# Who used the portal on one day, in full (read-only).
+#
+#   - the SQL app's questions log on the main VM: user, time, question, status, the whole refusal
+#     message, SQL, cost (/data/logs/questions.jsonl in cookbook-sql-app)
+#   - every SQL agent run of that day on the sandbox host: each step and tool call (the questions
+#     the agent asked the user included), the answer and the end of stderr
+#   - the cookbook API's container log of that day (Build with APIs, sign-ins)
+#
+# This repository is public, and so are its workflow logs. So nothing is printed: the report is
+# encrypted on the runner with .github/keys/logs-public.pem and uploaded as an artifact that only
+# the holder of the private key can open (kept outside the repo). To read it:
+#   gh run download <run id> -n questions-log
+#   openssl pkeyutl -decrypt -inkey <private key> -in key.enc -out key.bin -pkeyopt rsa_padding_mode:oaep
+#   openssl enc -d -aes-256-cbc -pbkdf2 -in report.enc -out report.txt -pass file:key.bin
+# ============================================================================
+name: "Portal: questions log (encrypted)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "The day, YYYY-MM-DD in UTC (empty: yesterday)"
+        type: string
+        default: ""
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/keys
+
+      - name: Collect, encrypt, print nothing
+        env:
+          DAY_IN: ${{ inputs.day }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          SANDBOX_HOST: ${{ secrets.SANDBOX_HOST }}
+          SANDBOX_USER: ${{ secrets.SANDBOX_USER }}
+          SANDBOX_SSH_KEY: ${{ secrets.SANDBOX_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          DAY="${DAY_IN:-$(date -u -d yesterday +%F)}"
+          [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "day must be YYYY-MM-DD"; exit 1; }
+          NEXT=$(date -u -d "$DAY + 1 day" +%F)
+          umask 077
+          printf '%s\n' "$VM_SSH_KEY" > vm.key
+          printf '%s\n' "$SANDBOX_SSH_KEY" > sb.key
+          SSH="ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=20"
+          {
+            echo "# Portal use on $DAY (UTC)"
+            echo
+            echo "## Build with data: the questions log (main VM)"
+            $SSH -i vm.key "$VM_USER@$VM_HOST" "DAY=$DAY bash -s" <<'REMOTE' || echo "(could not read the questions log)"
+          sudo docker exec -i cookbook-sql-app python - "$DAY" <<'PY'
+          import datetime as dt, json, sys
+          day = sys.argv[1]
+          keys = ("user", "status", "question", "restated", "message", "tag", "sql", "views",
+                  "verdict", "cached", "cost_usd", "requests", "seconds", "row_count", "run_id",
+                  "session_id", "rules")
+          try:
+              lines = open("/data/logs/questions.jsonl", encoding="utf-8")
+          except OSError as error:
+              sys.exit(f"no questions log: {error}")
+          for line in lines:
+              record = json.loads(line)
+              at = dt.datetime.fromtimestamp(record["at"], dt.timezone.utc)
+              if at.strftime("%Y-%m-%d") == day:
+                  shown = {"time": at.strftime("%H:%M:%S"), **{k: record.get(k) for k in keys}}
+                  print(json.dumps(shown, ensure_ascii=False, indent=1))
+          PY
+          REMOTE
+            echo
+            echo "## Build with data: every agent run (sandbox host)"
+            $SSH -i sb.key "$SANDBOX_USER@$SANDBOX_HOST" "DAY=$DAY bash -s" <<'REMOTE' || echo "(could not read the runs)"
+          RUNS=/var/lib/decode-sql/runs
+          for d in $(sudo ls -1tr "$RUNS"); do
+            [ "$(sudo date -r "$RUNS/$d" -u +%F)" = "$DAY" ] || continue
+            echo; echo "### run $d, $(sudo date -r "$RUNS/$d" -u +%H:%M:%S) UTC"
+            echo "summary: $(sudo cat "$RUNS/$d/summary.json" 2>/dev/null || echo none)"
+            echo "--- steps and tool calls"
+            sudo jq -c 'select(.type=="pipeline" or .type=="tool_call" or .type=="tool_result")' \
+              "$RUNS/$d/events.jsonl" 2>/dev/null | cut -c1-3000
+            echo "--- answer"; sudo cat "$RUNS/$d/answer.txt" 2>/dev/null; echo
+            echo "--- stderr, last lines"; sudo tail -n 25 "$RUNS/$d/stderr.txt" 2>/dev/null
+          done
+          REMOTE
+            echo
+            echo "## The cookbook API's log (main VM)"
+            $SSH -i vm.key "$VM_USER@$VM_HOST" \
+              "sudo docker logs --since ${DAY}T00:00:00Z --until ${NEXT}T00:00:00Z cookbook-api 2>&1 | grep -v -E 'GET /health|GET /api/health' | tail -n 3000" \
+              || echo "(could not read the cookbook API log)"
+          } > report.txt 2>&1
+          rm -f vm.key sb.key
+          echo "report: $(wc -l < report.txt) lines for $DAY"
+          openssl rand -out key.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in report.txt -out report.enc -pass file:key.bin
+          openssl pkeyutl -encrypt -pubin -inkey .github/keys/logs-public.pem -in key.bin -out key.enc \
+            -pkeyopt rsa_padding_mode:oaep
+          shred -u report.txt key.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: questions-log
+          path: |
+            report.enc
+            key.enc
+          retention-days: 1
