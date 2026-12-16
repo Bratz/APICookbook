@@ -2,7 +2,7 @@
 
 Spawns one stdio Language Server (``ty server`` by default) per project root — lazily, cached,
 best-effort — and exposes the four Code Intelligence ops (definition / references / hover /
-diagnostics), the enricher's sync bridge (``diagnostics_on_edit``), and ``shutdown_all``.
+diagnostics) and the enricher's sync bridge (``diagnostics_on_edit``).
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from decode.services.lsp.service import (
     diagnostics_on_edit,
     hover,
     references,
-    shutdown_all,
 )
 from decode.services.lsp.types import UNAVAILABLE, Diagnostic, Location, Unavailable
 
@@ -27,5 +26,4 @@ __all__ = [
     "diagnostics_on_edit",
     "hover",
     "references",
-    "shutdown_all",
 ]

@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 _PLACEHOLDER_SECRETS = frozenset({"changeme", "change-me", "your-key-here", "todo", "xxx"})
 
 # The secret fields the placeholder scrub covers: every one gates a startup presence check.
-_SCRUBBED_SECRET_FIELDS = ("anthropic_api_key", "sandbox_git_token")
+_SCRUBBED_SECRET_FIELDS = ("anthropic_api_key",)
 
 
 class Settings(BaseSettings):
@@ -91,27 +91,14 @@ class Settings(BaseSettings):
     # Per-request best-effort wall-clock timeout (seconds); ``initialize`` is bounded too.
     lsp_request_timeout_s: float = Field(10.0, gt=0)
 
-    # --- Headless runtime (ADR-0019 §1) ---
-    # ``runtime_enabled`` master-gates the WHOLE headless feature: ``False`` → ``decode run`` exits
-    # with a friendly line and never builds an agent. The durable-flow knobs
-    # (``RUNTIME_CHECKPOINT_STRATEGY`` / ``RUNTIME_WAIT_TIMEOUT_S``) died with the flow — a clean
-    # break, no shim: a stale entry in a developer's ``.env`` is silently ignored.
-    runtime_enabled: bool = True
-    # The default request ceiling for a headless run — the number of model requests after which
-    # ``decode run`` stops with one friendly line and a non-zero exit instead of looping on. ``None``
-    # (the default) is unbounded, byte-identical to the REPL; ``decode run --max-requests N``
-    # overrides it per run. A background run (a cron job, a webhook, a CI step) has nobody watching
-    # its token bill, which is what this ceiling is for.
-    runtime_max_requests: int | None = Field(None, gt=0)
-
     # --- Sandboxing (ADR-0012; ADR-0011 §1,§5-7 retained) ---
     # ``sandbox_mode`` selects the ``CommandExecutor`` for the whole process (chosen once at
     # startup); ``none`` (default) keeps the host ``LocalExecutor``, byte-unchanged. An unavailable
     # backend is a friendly startup / pre-flight error (presence, not correctness).
     sandbox_mode: Literal["none", "docker"] = "none"
     # The worker image docker pulls. Must include ``bash``. The uv variant of python-slim means the
-    # sandbox runs python via ``uv`` out of the box (skill payloads say ``uv run …``). git is NOT in
-    # the slim base, so the backend adds it.
+    # sandbox runs python via ``uv`` out of the box. The sandbox host sets its own image, which
+    # bakes git.
     sandbox_image: str = "ghcr.io/astral-sh/uv:python3.12-bookworm-slim"
     # --- APICookbook fork (F1): the docker worker on the public sandbox host ---
     # The OCI runtime for the worker container: "runsc" (gVisor) on the sandbox host; empty keeps
@@ -120,10 +107,6 @@ class Settings(BaseSettings):
     # A pre-created docker network for the worker (the host's locked one, whose only destination is
     # the BaNCS proxy); empty keeps docker's default bridge, as upstream.
     sandbox_docker_network: str = ""
-    # Hardened worker: no capabilities, read-only root, the Workspace owner's uid, limits, and no
-    # per-session apt install (the image bakes git, and the locked network blocks apt anyway).
-    # Off keeps upstream's worker byte-identical.
-    sandbox_docker_hardened: bool = False
     # --- APICookbook fork (F2a): the run's BaNCS proxy, http://10.0.0.49:7601/r/<token> ---
     # Set per run by the runner. Empty: the BaNCS tools say so and the prompt has no BaNCS part.
     bancs_proxy_url: str = ""
@@ -153,23 +136,9 @@ class Settings(BaseSettings):
     runner_runs_dir: Path = Path("/var/lib/decode/runs")
     # Build & run projects, one git repository per user and project (APICookbook docs/workspaces-plan.md).
     runner_workspaces_dir: Path = Path("/var/lib/decode/workspaces")
-    # The git identity preconfigured in the sandbox so a model ``git commit`` succeeds. Defaults to
-    # the same identity the hand-back stamps its capture commit with (``sandbox/handback.py``);
-    # override to author as yourself or a bot, set both empty to skip.
-    sandbox_git_user_name: str = "decode"
-    sandbox_git_user_email: str = "decode@localhost"
-    # The one git token for BOTH sandboxes' git push / PRs, direct-injected into the Worker env as
-    # ``GITHUB_TOKEN`` + git's credential helper — one mechanism, both backends (ADR-0016 §2). Empty
-    # injects nothing: no env var, no helper — rely on the host-side hand-back, which never puts a
-    # credential in the sandbox. A sandboxed process CAN read this token, so use a fine-grained,
-    # revocable PAT scoped to the target repo, never a broad classic one.
-    sandbox_git_token: SecretStr | None = None
     # The HOST directory bind-mounted at the docker Worker's ``/workspace`` — it IS the isolated
     # Workspace. File tools operate on it THROUGH the backend, never on the host repo tree.
     sandbox_workspace_dir: Path = Path(".decode/sandbox")
-    # The repo cloned host-side into the Workspace at launch (URL or local path, ambient git creds);
-    # empty → an empty Workspace. ``--repo`` overrides it; consumed only in a sandbox mode (ADR-0012 §3).
-    sandbox_repo: str = ""
 
     @model_validator(mode="after")
     def _scrub_placeholder_secrets(self) -> Settings:
@@ -185,9 +154,7 @@ class Settings(BaseSettings):
         ``model_fields_set``; the operator DID set it, they just set it to a placeholder.
         """
         for name in _SCRUBBED_SECRET_FIELDS:
-            current: SecretStr | None = getattr(self, name)
-            if current is None:
-                continue
+            current: SecretStr = getattr(self, name)
             value = current.get_secret_value()
             if value.strip().lower() in _PLACEHOLDER_SECRETS or not value.strip():
                 if value:  # a name, never the value — the placeholder itself is not worth echoing

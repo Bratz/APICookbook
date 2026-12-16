@@ -1,18 +1,14 @@
 """Isolated-Workspace capstone (ADR-0012, tasks 078-085): the whole feature end to end.
 
 Proves that in a sandbox mode the agent's whole tool scope — file/search tools AND ``bash``
-— is one isolated ``/workspace`` (a ``--repo`` clone or empty scratch, backed by the host
-``.decode/sandbox``), driven by ONE fresh-exec SandboxExecutor over the SandboxBackend seam;
-harness artifacts stay at Harness Home; results ship back via the host-side git hand-back;
-``none`` mode stays byte-identical to M1. Offline vs real split: Part 1 always runs offline
-(REAL executor / gate / registry / file-tool seams / hand-back / git-token injection; FAKED: a
-scripted FunctionModel, recording / local-exec SandboxBackend doubles, a monkeypatched
-``Settings`` field for the token, a stubbed LSP call — no daemon, no
-network, no ANTHROPIC_API_KEY); Part 2 is skipif-guarded real-infra smokes (docker probe —
-SKIP, never fail) that reap all infra in ``finally``. The exhaustive matrices
-live in the per-backend files; this capstone is the integrated proof they hang together. The Credential-Proxy
-boundary this file used to prove against a live mitmproxy container is gone with the proxy
-(ADR-0016 §1): ``SANDBOX_GIT_TOKEN`` is now direct-injected in BOTH backends, asserted instead.
+— is one isolated ``/workspace`` (backed by the host ``.decode/sandbox``), driven by ONE fresh-exec
+SandboxExecutor over the SandboxBackend seam; harness artifacts stay at Harness Home; ``none`` mode
+stays byte-identical to M1. Offline vs real split: Part 1 always runs offline (REAL executor / gate /
+registry / file-tool seams; FAKED: a scripted FunctionModel, recording / local-exec SandboxBackend
+doubles, a stubbed LSP call — no daemon, no network, no ANTHROPIC_API_KEY); Part 2 is a
+skipif-guarded real-infra smoke (docker probe — SKIP, never fail) that reaps all infra in
+``finally``. The exhaustive matrices live in the per-backend files; this capstone is the integrated
+proof they hang together.
 """
 
 from __future__ import annotations
@@ -37,14 +33,9 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.config.settings import settings
-from decode.entities import events
 from decode.permissions.types import PermissionMode
-from decode.sandbox import docker_backend
 from decode.sandbox.docker_backend import DockerBackend
 from decode.sandbox.executor import FileStat, SandboxExecutor, WorkspaceEscape
-from decode.sandbox.handback import ShipResult, ship_workspace
-from decode.sandbox.workspace import GIT_TOKEN_ENV, prepare_workspace, sandbox_git_token
 from decode.tools import bash as bash_mod
 from decode.tools import files as files_mod
 from decode.tools.askuser import deny_user_question_resolver
@@ -211,7 +202,6 @@ def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
     """A pre-approved RunContext whose ``deps.cwd`` is the (logical) Workspace root."""
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -242,21 +232,17 @@ def _bash_stream_model(command: str) -> FunctionModel:
     return FunctionModel(stream_function=stream_function)
 
 
-async def _drive_one_gated_bash_turn(
-    command: str, *, cwd: Path
-) -> tuple[list[str], list[events.Event]]:
-    """Drive ONE gated ``bash(command)`` through the real agent + registry; return returns+events.
+async def _drive_one_gated_bash_turn(command: str, *, cwd: Path) -> list[str]:
+    """Drive ONE gated ``bash(command)`` through the real agent + registry; return the returns.
 
     Builds the real :func:`~decode.agent.factory.build_agent` agent, overrides its model with
     :func:`_bash_stream_model`, and runs it with ``agent.run`` under BYPASS. Which executor
     runs the command is whatever ``SANDBOX_MODE`` selects (``none`` → the real
     :class:`~decode.tools.exec.LocalExecutor`; a sandbox mode → whatever :func:`decode.sandbox.select_executor`
-    is patched to return). Returns every ``bash`` tool-return string and the emitted events.
+    is patched to return). Returns every ``bash`` tool-return string.
     """
-    emitted: list[events.Event] = []
     deps = AgentDeps(
         cwd=cwd,
-        emit=emitted.append,
         resolve_user_question=deny_user_question_resolver,
         mode=PermissionMode.BYPASS,
     )
@@ -271,7 +257,7 @@ async def _drive_one_gated_bash_turn(
         for part in message.parts
         if isinstance(part, ToolReturnPart) and part.tool_name == _BASH
     ]
-    return returns, emitted
+    return returns
 
 
 # PART 1 — the always-run offline slice.
@@ -286,7 +272,7 @@ async def test_none_mode_command_round_trips_the_run_seam_and_renders(tmp_path: 
     The default-path anchor (byte-identical to M1). A gated ``bash`` runs inline under BYPASS, the real :class:`~decode.tools.exec.LocalExecutor` runs the command under ``cwd``, and
     its :class:`~decode.tools.exec.ExecResult` renders the exit code + stdout back to the model.
     """
-    returns, _emitted = await _drive_one_gated_bash_turn("echo capstone-none-ok", cwd=tmp_path)
+    returns = await _drive_one_gated_bash_turn("echo capstone-none-ok", cwd=tmp_path)
 
     assert returns, "the bash result must reach the model as a tool return"
     assert any("Exit code: 0" in r and "capstone-none-ok" in r for r in returns)
@@ -526,7 +512,6 @@ async def test_harness_home_split_memory_and_skills_read_home_not_the_workspace_
     deps = AgentDeps(
         cwd=workspace,
         harness_home=home,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     captured: dict[str, str] = {}
@@ -562,7 +547,6 @@ async def _bash_description_the_model_sees(mode: str, monkeypatch, cwd: Path) ->
 
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     with agent.override(model=FunctionModel(model_fn)):
@@ -588,39 +572,6 @@ async def test_bash_description_is_unified_across_backends(monkeypatch, tmp_path
     assert "do NOT carry over" in docker_desc  # fresh-exec: cd/export do not persist
 
 
-def test_offline_clone_populates_the_workspace(tmp_path: Path) -> None:
-    """Workspace prep (ADR-0012 §3): a local ``--repo`` is host-side cloned into ``.decode/sandbox`` at HEAD.
-
-    Hermetic (a local git repo, no network): the committed tree lands in the Workspace with a real
-    ``.git`` and a recoverable origin — the substrate the hand-back branches, secures, and pushes.
-    """
-    source = _make_git_repo(tmp_path / "source", content="cloned-into-workspace\n")
-
-    workspace = prepare_workspace(tmp_path / "home", repo=str(source))
-
-    assert workspace == (tmp_path / "home" / ".decode" / "sandbox").resolve()
-    assert (workspace / "README.md").read_text(encoding="utf-8") == "cloned-into-workspace\n"
-    assert (workspace / ".git").is_dir()
-    assert _git_out(workspace, "remote", "get-url", "origin") == str(source)
-
-
-def test_repo_with_none_mode_is_a_friendly_guard_line(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``--repo`` / ``SANDBOX_REPO`` with ``SANDBOX_MODE=none`` is a friendly config error (ADR-0012 §3).
-
-    The clone-at-launch only makes sense in a sandbox mode (the Workspace only exists there), so a
-    resolved repo with ``none`` mode returns the friendly guard line; no repo is always fine, and a
-    sandbox mode is fine.
-    """
-    from decode import cli
-
-    monkeypatch.setattr(cli.settings, "sandbox_mode", "none")
-    assert cli._sandbox_repo_config_error("some/repo") == cli._SANDBOX_REPO_NONE_MODE_MESSAGE
-    assert cli._sandbox_repo_config_error(None) is None  # no repo → always fine
-
-    monkeypatch.setattr(cli.settings, "sandbox_mode", "docker")
-    assert cli._sandbox_repo_config_error("some/repo") is None  # a sandbox mode is fine
-
-
 def test_lsp_posture_none_and_docker_enrich(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -642,165 +593,14 @@ def test_lsp_posture_none_and_docker_enrich(
         assert enriched != base and "undefined name" in enriched  # ty ran, errors appended
 
 
-# 4. Git hand-back (offline, hermetic) — a local repo + a local ``--repo`` origin, NO network.
-
-
-def test_dirty_workspace_lands_on_a_local_branch_even_when_push_fails(tmp_path: Path) -> None:
-    """A dirty Workspace lands on ``decode/<id>`` locally with the uncommitted work — push failing (§8).
-
-    The never-lose-results core: the local branch + its capture commit are created BEFORE the push, so an
-    unreachable origin still leaves the results on a local branch. Push failure is forced by deleting the
-    origin source (recovery reads only local refs, so it still works).
-    """
-    source = _make_git_repo(tmp_path / "source")
-    home = tmp_path / "home"
-    workspace = _clone_workspace(source, home)
-    (workspace / "agent_work.txt").write_text("uncommitted results\n", encoding="utf-8")
-    import shutil
-
-    shutil.rmtree(source)  # make the push impossible; the local git stays intact
-
-    result = ship_workspace(home, repo=str(source), session_id="abcd1234-5678-9012")
-
-    assert isinstance(result, ShipResult)
-    assert result.pushed is False
-    assert result.branch == "decode/abcd1234"
-    assert ".decode/sandbox" in result.message  # names the local branch's location
-    assert _branch_exists(workspace, "decode/abcd1234")
-    assert "agent_work.txt" in _git_out(workspace, "ls-tree", "--name-only", "decode/abcd1234")
-
-
-def test_push_to_local_origin_lands_the_branch(tmp_path: Path) -> None:
-    """``git push origin decode/<id>`` lands the branch in the local source repo, credential-free (§8)."""
-    source = _make_git_repo(tmp_path / "source")
-    home = tmp_path / "home"
-    workspace = _clone_workspace(source, home)
-    _commit_change(workspace, filename="CHANGE.md", content="agent work\n")
-
-    result = ship_workspace(home, repo=str(source), session_id="deadbeef-1111")
-
-    assert result.pushed is True
-    assert result.branch == "decode/deadbeef"
-    assert _branch_exists(source, "decode/deadbeef")
-    assert "CHANGE.md" in _git_out(source, "ls-tree", "--name-only", "decode/deadbeef")
-
-
-def test_unchanged_workspace_ships_nothing(tmp_path: Path) -> None:
-    """A clean Workspace with ``HEAD == origin/HEAD`` (no work) is skipped: branch=None (§8)."""
-    source = _make_git_repo(tmp_path / "source")
-    home = tmp_path / "home"
-    _clone_workspace(source, home)  # a fresh clone: clean AND HEAD == origin/HEAD
-
-    result = ship_workspace(home, repo=str(source), session_id="11112222-3333")
-
-    assert result.branch is None
-    assert result.pushed is False
-    assert "unchanged" in result.message.lower()
-
-
-def test_no_repo_ships_nothing_the_friendly_none_mode_line(tmp_path: Path) -> None:
-    """No ``--repo`` (``none`` / no-repo auto-ship + ``/ship``) is a friendly no-op, never a crash (§8)."""
-    home = tmp_path / "home"
-
-    result = ship_workspace(home, repo=None, session_id="whatever-5555")
-
-    assert result.branch is None
-    assert result.pushed is False
-    assert "nothing to hand back" in result.message.lower()
-
-
-def test_handback_git_runs_host_side_never_through_the_sandbox_seam(mocker, tmp_path: Path) -> None:
-    """The security crux (ADR-0012 §8): every git op is a HOST ``git`` — no credential enters a sandbox.
-
-    Records every subprocess the hand-back makes and asserts each is a host ``git`` against
-    ``.decode/sandbox`` (never ``executor.run`` / ``backend.exec``), that no credential/token is injected
-    into any env, and — structurally — that the hand-back module imports **no** sandbox executor/backend
-    seam, so a git command *cannot* route through one.
-    """
-    source = _make_git_repo(tmp_path / "source")
-    home = tmp_path / "home"
-    workspace = _clone_workspace(source, home)
-    (workspace / "work.txt").write_text("results\n", encoding="utf-8")
-
-    calls: list[tuple[list[str], dict]] = []
-    real_run = subprocess.run
-
-    def _record(cmd, **kwargs):
-        calls.append((list(cmd), kwargs))
-        return real_run(cmd, **kwargs)
-
-    mocker.patch("decode.sandbox.handback.subprocess.run", side_effect=_record)
-
-    result = ship_workspace(home, repo=str(source), session_id="beefcafe-8888")
-
-    assert result.branch == "decode/beefcafe"
-    assert calls, "the hand-back must run git commands"
-    for cmd, kwargs in calls:
-        assert cmd[0] == "git"  # the HOST git binary, never a sandbox seam
-        assert "-C" in cmd and str(workspace) in cmd  # host-side, against .decode/sandbox
-        env = kwargs.get("env")
-        if env is not None:
-            assert set(env) - set(os.environ) <= {"GIT_TERMINAL_PROMPT"}  # no injected credential
-
-    import decode.sandbox.handback as handback_module
-
-    for seam in (
-        "SandboxExecutor",
-        "SandboxBackend",
-        "DockerBackend",
-        "select_executor",
-    ):
-        assert not hasattr(handback_module, seam)
-
-
-# 5. Git-token injection (ONE mechanism, both backends) · replay-safety config · REPL-free (none
-#    imports no sandbox module; importing ``decode.cli`` imports no kitaru).
-
-_CRED_SECRET = "ghp_capstone_secret_token_value"
-
-
-def test_the_git_token_is_direct_injected_in_the_docker_backend(
-    monkeypatch, tmp_path: Path
-) -> None:
-    """One knob, one mechanism: ``SANDBOX_GIT_TOKEN`` → ``$GITHUB_TOKEN`` (ADR-0016 §2).
-
-    Asserted offline: docker hands the value to the container through the docker **client's env** —
-    the argv only names the var, so no ``ps`` and no rendered error can read it. The token is never
-    carried in a command line.
-    """
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr(_CRED_SECRET))
-
-    assert sandbox_git_token() == _CRED_SECRET
-
-    # docker: ``-e GITHUB_TOKEN`` is value-less in the argv; the value rides the client env only.
-    run_args = DockerBackend()._run_args(tmp_path)
-    assert run_args.count("-e") == 1 and GIT_TOKEN_ENV in run_args
-    assert not any(_CRED_SECRET in arg for arg in run_args)  # SECURITY: never in an argv
-    run_env = docker_backend._run_env()
-    assert run_env is not None and run_env[GIT_TOKEN_ENV] == _CRED_SECRET
-    setup = docker_backend._git_setup_command()
-    assert setup.endswith(docker_backend.GIT_CREDENTIAL_HELPER)
-    assert _CRED_SECRET not in setup  # the helper reads $GITHUB_TOKEN at push time, never the value
-
-
-def test_no_token_means_no_credential_machinery_anywhere() -> None:
-    """Unset (the default) → no env var, no helper, and a ``docker run`` argv byte-identical to before.
-
-    The property that keeps the default path clean: opting out of ``SANDBOX_GIT_TOKEN`` leaves the
-    sandbox with **no credentials at all** — hand-back still ships the work, host-side (ADR-0016 §4).
-    """
-    args = DockerBackend()._run_args(Path("/ws"))
-
-    assert "-e" not in args
-    assert docker_backend._run_env() is None
-    assert "credential.helper" not in docker_backend._git_setup_command()
+# 4. Import hygiene: ``none`` imports no sandbox module; importing ``decode.cli`` imports no kitaru.
 
 
 # The bypass agent's replay-safety checkpoint config (a ``{"cache": False}`` ``bash`` checkpoint so a
 # Replay re-executed it) is GONE with the Durable Flow it configured — kitaru 0.22.2 has no
 # checkpoints, so there is nothing to make replay-safe and nothing left to spy on (ADR-0019 §1).
 # The headless runner's own sandbox wiring is proved in tests/unit/decode/runtime/test_headless.py
-# (Workspace prep + warm-up, executor reap, host-side hand-back) and, against real docker, in
+# (Workspace warm-up, executor reap) and, against real docker, in
 # tests/integration/test_sandbox_teardown.py.
 
 
@@ -844,7 +644,7 @@ def test_importing_the_cli_imports_no_kitaru() -> None:
     assert result.returncode == 0, result.stderr
 
 
-# The offline fixtures + git helpers the git-hand-back tests (§4) and the real smokes (Part 2) share.
+# The offline fixture the glob/grep parity tests share.
 
 
 def _seed_tree(root: Path) -> None:
@@ -857,62 +657,6 @@ def _seed_tree(root: Path) -> None:
     (root / "src" / "main.py").write_text("def main():\n    return 1  # TODO\n", encoding="utf-8")
     (root / "src" / "pkg" / "util.py").write_text("def util():\n    pass\n", encoding="utf-8")
     (root / "docs" / "note.md").write_text("a TODO here\n", encoding="utf-8")
-
-
-def _git(cwd: Path, *args: str) -> None:
-    """Run ``git <args>`` in ``cwd``, raising on a non-zero exit (test setup helper)."""
-    subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True)
-
-
-def _git_out(cwd: Path, *args: str) -> str:
-    """Run ``git <args>`` in ``cwd`` and return its stripped stdout (test assertion helper)."""
-    return subprocess.run(
-        ["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True
-    ).stdout.strip()
-
-
-def _configure_identity(repo: Path) -> None:
-    """Configure a local git identity (never the developer's global config) so commits are hermetic."""
-    _git(repo, "config", "user.email", "test@decode.local")
-    _git(repo, "config", "user.name", "decode test")
-    _git(repo, "config", "commit.gpgsign", "false")
-
-
-def _make_git_repo(path: Path, *, content: str = "hello\n") -> Path:
-    """Create a local git repo at ``path`` with one committed ``README.md``; return ``path``."""
-    path.mkdir(parents=True, exist_ok=True)
-    _git(path, "init", "-q")
-    _configure_identity(path)
-    (path / "README.md").write_text(content, encoding="utf-8")
-    _git(path, "add", "README.md")
-    _git(path, "commit", "-q", "-m", "initial commit")
-    return path
-
-
-def _clone_workspace(source: Path, home: Path) -> Path:
-    """Clone ``source`` into ``<home>/.decode/sandbox`` (the Workspace) via the real ``prepare_workspace``."""
-    return prepare_workspace(home, repo=str(source))
-
-
-def _commit_change(repo: Path, *, filename: str, content: str) -> str:
-    """Commit a new file in ``repo`` (models the agent committing in the Workspace); return the HEAD."""
-    _configure_identity(repo)
-    (repo / filename).write_text(content, encoding="utf-8")
-    _git(repo, "add", filename)
-    _git(repo, "commit", "-q", "-m", "workspace change")
-    return _git_out(repo, "rev-parse", "HEAD")
-
-
-def _branch_exists(repo: Path, branch: str) -> bool:
-    """True if ``branch`` (a local ref) exists in ``repo``."""
-    return (
-        subprocess.run(
-            ["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"],
-            capture_output=True,
-            text=True,
-        ).returncode
-        == 0
-    )
 
 
 # PART 2 — the skipif-guarded real-infra smokes. Each SKIPS (never fails) when its infra is absent,
@@ -961,18 +705,18 @@ def _wait_until_gone(name_or_id: str, timeout_s: float = 5.0) -> bool:
 
 
 @pytest.mark.skipif(not _DOCKER_AVAILABLE, reason="the docker daemon is not reachable")
-async def test_real_docker_isolated_workspace_roundtrip_and_handback(tmp_path: Path) -> None:
-    """The real Docker isolated Workspace, end to end — else SKIP (ADR-0012 §2-4, §8).
+async def test_real_docker_isolated_workspace_roundtrip(tmp_path: Path) -> None:
+    """The real Docker isolated Workspace, end to end — else SKIP (ADR-0012 §2-4).
 
-    One session container over a bind-mounted ``--repo`` clone: (1) ``bash`` AND the file backend see the
-    cloned file — one truthful tree; (2) a ``bash``-written file is host-visible in ``.decode/sandbox``
+    One session container over a bind-mounted Workspace: (1) ``bash`` AND the file backend see the
+    seeded file — one truthful tree; (2) a ``bash``-written file is host-visible in ``.decode/sandbox``
     (the mount); (3) fresh-exec — ``cd`` / ``export`` do NOT persist; (4) a timeout kills only the command,
-    the container + fs survive; (5) the host-side git **hand-back** secures + pushes ``decode/<id>`` to the
-    local origin; (6) ``aclose`` removes the container. Reaps in a ``finally`` so the suite stays hermetic.
+    the container + fs survive; (5) ``aclose`` removes the container. Reaps in a ``finally`` so the
+    suite stays hermetic.
     """
-    source = _make_git_repo(tmp_path / "source", content="cloned-into-workspace\n")
-    home = tmp_path / "home"
-    workspace = _clone_workspace(source, home)  # host-side clone at <home>/.decode/sandbox
+    workspace = tmp_path / "home" / ".decode" / "sandbox"
+    workspace.mkdir(parents=True)
+    (workspace / "README.md").write_text("cloned-into-workspace\n", encoding="utf-8")
     executor = SandboxExecutor(DockerBackend())
     container_id: str | None = None
     try:
@@ -1002,78 +746,8 @@ async def test_real_docker_isolated_workspace_roundtrip_and_handback(tmp_path: P
         after = await executor.run("cat new.txt", cwd=workspace, timeout_s=30.0)
         assert "agent-made" in after.stdout
 
-        # 5. The git hand-back secures + pushes decode/<id> to the local origin, host-side.
-        result = ship_workspace(home, repo=str(source), session_id="dckr0000-9999")
-        assert result.pushed is True and result.branch == "decode/dckr0000"
-        assert "new.txt" in _git_out(source, "ls-tree", "-r", "--name-only", "decode/dckr0000")
-
-        # 6. aclose stops + removes the session container.
+        # 5. aclose stops + removes the session container.
         await executor.aclose()
         assert _wait_until_gone(container_id), "aclose must stop and remove the session container"
     finally:
         await executor.aclose()  # idempotent safety net — no leaked container
-
-
-@pytest.mark.skipif(not _DOCKER_AVAILABLE, reason="the docker daemon is not reachable")
-async def test_real_docker_workspace_has_git(tmp_path: Path) -> None:
-    """git is available AND identity-configured in the default docker Workspace — else SKIP.
-
-    The slim base image ships no git (ADR-0012); ``DockerBackend.create`` installs it AND sets the
-    ``SANDBOX_GIT_USER_*`` identity (default ``decode``) best-effort for an unwired worker, so a model
-    ``git commit`` works. Proven end to end: ``git --version`` exits 0 and ``git config user.name`` is the
-    configured identity. Reaps in ``finally``.
-    """
-    workspace = tmp_path / ".decode" / "sandbox"
-    workspace.mkdir(parents=True)
-    executor = SandboxExecutor(DockerBackend())
-    try:
-        await executor.start(
-            workspace
-        )  # create() installs + configures git before the first command
-        result = await executor.run("git --version", cwd=workspace, timeout_s=60.0)
-        assert result.exit_code == 0, result.stderr or result.stdout
-        assert "git version" in result.stdout
-        ident = await executor.run("git config --global user.name", cwd=workspace, timeout_s=30.0)
-        assert ident.stdout.strip() == settings.sandbox_git_user_name  # the preconfigured identity
-    finally:
-        await executor.aclose()
-
-
-# --- The real docker git-token injection (ADR-0016 §2) ------------------------------------------
-
-_DOCKER_TOKEN = "dummy-token-not-real"
-
-
-@pytest.mark.skipif(not _DOCKER_AVAILABLE, reason="the docker daemon is not reachable")
-async def test_real_docker_injects_the_git_token_into_the_worker(
-    monkeypatch, tmp_path: Path
-) -> None:
-    """SANDBOX_GIT_TOKEN reaches a REAL docker worker as $GITHUB_TOKEN + git's helper — else SKIP.
-
-    The docker half of the one-mechanism claim (ADR-0016 §2), proven against a live daemon WITHOUT any
-    GitHub call: a DUMMY token set on ``Settings`` shows up as ``$GITHUB_TOKEN`` inside the container
-    (docker filled the value-less ``-e GITHUB_TOKEN`` from the client's env) and ``git config
-    credential.helper`` is wired to read it, so a real ``git push`` would authenticate. Reaps the container in
-    ``finally``.
-    """
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr(_DOCKER_TOKEN))
-    monkeypatch.setattr(settings, "sandbox_workspace_dir", tmp_path / ".decode" / "sandbox")
-    workspace = tmp_path / ".decode" / "sandbox"
-    workspace.mkdir(parents=True)
-    executor = SandboxExecutor(DockerBackend())
-    worker_id: str | None = None
-    try:
-        await executor.start(workspace)  # docker run + the per-session git/gh install
-        worker_id = executor._backend._container_id
-
-        env = await executor.run("printenv GITHUB_TOKEN", cwd=workspace, timeout_s=60.0)
-        assert env.stdout.strip() == _DOCKER_TOKEN  # the client env reached the container env
-
-        helper = await executor.run(
-            "git config --global credential.helper", cwd=workspace, timeout_s=60.0
-        )
-        assert "GITHUB_TOKEN" in helper.stdout  # the helper reads the runtime token at push time
-    finally:
-        await executor.aclose()
-
-    assert worker_id is None or _wait_until_gone(worker_id)  # no docker litter left behind

@@ -73,62 +73,6 @@ def test_sandbox_config_error_none_returns_none_and_runs_no_probe(mocker):
 # task 071: the sandbox guard in the REPL startup chain (friendly line, no traceback)
 
 
-# task 082: the Workspace repo resolution + the none-mode guard (ADR-0012 §3)
-#
-# ``_resolve_sandbox_repo`` (--repo > SANDBOX_REPO > None) and ``_sandbox_repo_config_error`` (a repo
-# requested while SANDBOX_MODE=none is a config error) are the decidable helpers; the CLI-level tests
-# below prove the exit code + no-traceback behaviour and the flag threading into ``run_app``.
-
-
-def test_resolve_sandbox_repo_flag_wins_over_the_setting(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-
-    assert cli_mod._resolve_sandbox_repo("/flag/repo") == "/flag/repo"
-
-
-def test_resolve_sandbox_repo_falls_back_to_the_setting(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-
-    assert cli_mod._resolve_sandbox_repo(None) == "https://from.env/repo.git"
-
-
-def test_resolve_sandbox_repo_none_when_neither_is_set(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_repo", "")  # the default (unset)
-
-    assert cli_mod._resolve_sandbox_repo(None) is None
-
-
-def test_sandbox_repo_config_error_repo_in_none_mode_returns_the_message(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_mode", "none")
-
-    msg = cli_mod._sandbox_repo_config_error("/some/repo")
-
-    assert msg is not None
-    assert "--repo/SANDBOX_REPO" in msg
-    assert "SANDBOX_MODE=docker" in msg
-    assert ".env.example" in msg
-
-
-def test_sandbox_repo_config_error_repo_in_a_sandbox_mode_returns_none(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_mode", "docker")
-
-    assert cli_mod._sandbox_repo_config_error("/some/repo") is None
-
-
-def test_sandbox_repo_config_error_no_repo_returns_none(mocker):
-    mocker.patch.object(cli_mod.settings, "sandbox_mode", "none")
-
-    assert cli_mod._sandbox_repo_config_error(None) is None
-
-
-def test_cli_repo_and_local_flags_are_documented():
-    result = CliRunner().invoke(cli, ["run", "--help"])
-
-    assert result.exit_code == 0
-    assert "--repo" in result.output
-    assert "--local" in result.output
-
-
 # --version flag
 
 

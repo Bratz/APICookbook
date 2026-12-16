@@ -1,1 +1,1 @@
-"""Shared domain models used across modules (events, tasks, agents)."""
+"""Shared domain models used across modules (tasks, agents)."""

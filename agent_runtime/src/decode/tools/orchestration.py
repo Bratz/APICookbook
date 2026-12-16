@@ -4,8 +4,8 @@ Ungated session controls that flip the run's mode: ``enter_plan_mode`` switches 
 ``exit_plan_mode`` is the plan-approval HITL — it asks the human via the same single Decision
 Channel ``ask_user`` uses, switching to ``EDIT`` on approve and staying in ``PLAN`` on deny
 (headless / cancelled approvals map to a :class:`pydantic_ai.ModelRetry`, never a hang).
-``sleep``'s body lives in :mod:`decode.tools.sleep`; its name constant stays here because this
-module owns the orchestration tool-name constants the agents-catalog loader validates against.
+``sleep``'s body lives in :mod:`decode.tools.sleep`; its name constant stays here with the other
+orchestration tool names.
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ import logging
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities import events
 from decode.permissions.types import PermissionMode
 from decode.tools.askuser import NoInteractiveUserError
 
@@ -25,11 +24,6 @@ logger = logging.getLogger(__name__)
 ENTER_PLAN_MODE_TOOL_NAME = "enter_plan_mode"
 EXIT_PLAN_MODE_TOOL_NAME = "exit_plan_mode"
 SLEEP_TOOL_NAME = "sleep"
-
-# Unioned with the registry's tool names to form the allowlist-validation set.
-ORCHESTRATION_TOOL_NAMES: frozenset[str] = frozenset(
-    {ENTER_PLAN_MODE_TOOL_NAME, EXIT_PLAN_MODE_TOOL_NAME, SLEEP_TOOL_NAME}
-)
 
 # Acknowledgements + approval cue, as named constants so tests pin the exact contract.
 _ENTERED_PLAN_MESSAGE = "Entered plan mode: read-only. Present your plan, then call exit_plan_mode."
@@ -88,7 +82,6 @@ async def exit_plan_mode(ctx: RunContext[AgentDeps], plan: str) -> str:
     :class:`pydantic_ai.ModelRetry` — never a hang — and leaves the mode untouched (stays ``PLAN``).
     """
     question = f"{plan}\n\n{_APPROVAL_CUE}"
-    ctx.deps.emit(events.AskUserRequested(tool_call_id=ctx.tool_call_id, question=question))
     logger.debug("exit_plan_mode awaiting plan approval (%d chars)", len(plan))
     try:
         answer = await ctx.deps.resolve_user_question(question)

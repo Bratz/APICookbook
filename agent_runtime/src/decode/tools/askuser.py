@@ -17,7 +17,6 @@ from pydantic import BaseModel
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities import events
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +119,6 @@ async def ask_user(
     user is attached (:class:`NoInteractiveUserError`) or the pending request is cancelled
     (turn aborted / REPL shutting down), so the model can proceed without the answer.
     """
-    ctx.deps.emit(events.AskUserRequested(tool_call_id=ctx.tool_call_id, question=question))
     logger.debug("ask_user awaiting an answer (question=%r)", question)
     try:
         # APICookbook fork: options go only to a resolver that shows them (the visitor's page), so

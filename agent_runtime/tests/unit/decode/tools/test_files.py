@@ -29,7 +29,6 @@ from decode.tools.askuser import deny_user_question_resolver
 def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -616,7 +615,6 @@ async def _run_bypass(agent, cwd: Path, prompt: str) -> None:
     """Run ``prompt`` to completion under BYPASS (gated tools run inline), streaming the model."""
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
         mode=PermissionMode.BYPASS,
     )

@@ -28,31 +28,18 @@ _SANDBOX_DOCKER_UNREACHABLE_MESSAGE = (
     "(see .env.example)."
 )
 
-# A --repo/SANDBOX_REPO with SANDBOX_MODE=none is a config error — the isolated Workspace only
-# exists in a sandbox mode (ADR-0012 §3).
-_SANDBOX_REPO_NONE_MODE_MESSAGE = (
-    "Decode: --repo/SANDBOX_REPO clones a repo into the isolated sandbox Workspace, which only exists "
-    "in a sandbox mode — set SANDBOX_MODE=docker, or drop --repo/SANDBOX_REPO "
-    "(see .env.example)."
-)
-
 
 # Deliberately short: a healthy local daemon answers near-instantly, and startup must not hang on it.
 _DOCKER_PROBE_TIMEOUT_S = 5.0
 
-# Friendly line when ``decode run`` is invoked with RUNTIME_ENABLED=false (ADR-0019 §1).
-_RUNTIME_DISABLED_MESSAGE = (
-    "Decode: the headless runtime is disabled — set RUNTIME_ENABLED=true in your environment "
-    "or .env to use `decode run` (see .env.example)."
+# Friendly line when a headless run hits its request ceiling (``--max-requests``).
+_MAX_REQUESTS_MESSAGE = (
+    "Decode: the run stopped at its request ceiling ({detail}). Re-run with a larger "
+    "--max-requests if the task needs more."
 )
 
-# Friendly line when a headless run hits its request ceiling (``--max-requests`` /
-# ``RUNTIME_MAX_REQUESTS``): the work done so far is already handed back; only the answer is missing.
-_MAX_REQUESTS_MESSAGE = (
-    "Decode: the run stopped at its request ceiling ({detail}). Work done so far was handed back "
-    "where a sandbox repo applies; re-run with a larger --max-requests (or RUNTIME_MAX_REQUESTS) "
-    "if the task needs more."
-)
+# The one friendly line for "no task".
+_NO_TASK_MESSAGE = 'decode run needs a TASK to run: pass it as an argument (decode run "<task>").'
 
 
 def _provider_config_error() -> str | None:
@@ -99,50 +86,20 @@ def _sandbox_config_error() -> str | None:
     return None  # ``none``: no probe, byte-identical to the LocalExecutor path.
 
 
-def _resolve_sandbox_repo(repo_flag: str | None) -> str | None:
-    """Resolve the Workspace source repo: ``--repo`` flag > ``SANDBOX_REPO`` > None (ADR-0012 §3).
-
-    The single resolution point shared by the REPL and headless entrypoints, so the precedence can
-    never drift. An empty ``SANDBOX_REPO`` (the default) is treated as unset.
-    """
-    return repo_flag or settings.sandbox_repo or None
-
-
-def _sandbox_repo_config_error(repo: str | None) -> str | None:
-    """One friendly line if a repo is requested while ``SANDBOX_MODE=none``, else None (ADR-0012 §3)."""
-    if repo is not None and settings.sandbox_mode == "none":
-        return _SANDBOX_REPO_NONE_MODE_MESSAGE
-    return None
-
-
-def _runtime_config_preflight(repo: str | None = None) -> str | None:
+def _runtime_config_preflight() -> str | None:
     """The headless guard chain for ``decode run``; the FIRST friendly error line, or None.
 
-    Order is load-bearing:
-
-    1. The provider key guard — the first thing that can be wrong.
-    2. ``RUNTIME_ENABLED`` — a disabled runtime never builds an agent.
-    3. Sandbox backend guard, then the sandbox-repo guard. ``repo`` is the ``--repo`` flag, resolved
-       against ``SANDBOX_REPO`` inside.
+    The provider key guard first, then the sandbox backend guard.
     """
     config_error = _provider_config_error()
     if config_error is not None:
         logger.debug("provider misconfigured; refusing to run")
         return config_error
 
-    if not settings.runtime_enabled:
-        logger.debug("runtime disabled; refusing to run")
-        return _RUNTIME_DISABLED_MESSAGE
-
     sandbox_error = _sandbox_config_error()
     if sandbox_error is not None:
         logger.debug("sandbox backend %s unavailable; refusing to run", settings.sandbox_mode)
         return sandbox_error
-
-    repo_error = _sandbox_repo_config_error(_resolve_sandbox_repo(repo))
-    if repo_error is not None:
-        logger.debug("sandbox repo requested in none mode; refusing to run")
-        return repo_error
 
     return None
 
@@ -170,27 +127,13 @@ def cli(ctx: click.Context) -> None:
     help=("Model id for this run, e.g. claude-opus-5-5 (default: ANTHROPIC_MODEL)."),
 )
 @click.option(
-    "--repo",
-    "repo",
-    default=None,
-    metavar="URL-OR-PATH",
-    help="Clone this repo (a URL or a local path) into the isolated sandbox Workspace; overrides "
-    "SANDBOX_REPO. Requires a sandbox mode (SANDBOX_MODE=docker).",
-)
-@click.option(
-    "--local",
-    "local",
-    is_flag=True,
-    help="Use a fast local clone (git clone --local) when --repo is a local path.",
-)
-@click.option(
     "--max-requests",
     "max_requests",
     default=None,
     type=click.IntRange(min=1),
     metavar="N",
-    help="Stop the run after N model requests (one friendly line, non-zero exit); overrides "
-    "RUNTIME_MAX_REQUESTS. Unset = unbounded. A cron or webhook run has nobody watching its bill.",
+    help="Stop the run after N model requests (one friendly line, non-zero exit). "
+    "Unset = unbounded. A cron or webhook run has nobody watching its bill.",
 )
 @click.option(
     "--summary-json",
@@ -198,8 +141,8 @@ def cli(ctx: click.Context) -> None:
     default=None,
     metavar="PATH",
     type=click.Path(dir_okay=False, path_type=Path),
-    help="Write this run's summary (session id, exit reason, requests, tokens, cost, hand-back "
-    "branch, output) as ONE JSON object at PATH; parent dirs are created. Nothing else changes.",
+    help="Write this run's summary (session id, exit reason, requests, tokens, cost, output) as "
+    "ONE JSON object at PATH; parent dirs are created. Nothing else changes.",
 )
 @click.option(
     "--events-jsonl",
@@ -213,76 +156,53 @@ def cli(ctx: click.Context) -> None:
 def run(
     task: str | None,
     model: str | None,
-    repo: str | None,
-    local: bool,
     max_requests: int | None,
     summary_json: Path | None,
     events_jsonl: Path | None,
 ) -> None:
     """Run a single TASK headlessly, then print the agent's answer (ADR-0019 §1).
 
-    The autonomous counterpart to the REPL: ``decode run "<task>"`` builds the SAME agent the TUI
-    does and drives it to completion in one ``asyncio.run``. Every gated tool runs inline with no
-    prompt (the mode is bypass) and ``ask_user`` is a headless no-op — there is no pause, ever.
+    ``decode run "<task>"`` builds the agent and drives it to completion in one ``asyncio.run``.
+    Every gated tool runs inline with no prompt (the mode is bypass).
 
     TASK is required: with none, ``decode run`` exits non-zero with one line saying so.
 
     ``--model ID`` overrides the Claude model id for this run. Presence, not correctness: a wrong
     model id is not validated here (matching the key guard) — it fails at the first model request.
 
-    In a sandbox mode ``--repo <url-or-local-path>`` clones a repo into the isolated Workspace
-    (overriding ``SANDBOX_REPO``) and ``--local`` picks a fast local clone; on completion the
-    Workspace ships back as a ``decode/<session-id>`` branch (ADR-0012 §3,8).
-
-    ``--max-requests N`` caps the run at N model requests (else ``RUNTIME_MAX_REQUESTS``, else
-    unbounded): past the cap the run stops with one friendly stderr line and a non-zero exit, and
-    the Hand-back still ships whatever the Workspace holds. The ceiling exists for runs nobody
-    watches — a cron job, a webhook, a CI step — whose only stop condition would otherwise be the
-    model's own.
+    ``--max-requests N`` caps the run at N model requests (unset = unbounded): past the cap the run
+    stops with one friendly stderr line and a non-zero exit.
 
     ``--summary-json PATH`` additionally writes ONE JSON object describing the run — session id,
-    exit reason (``completed`` / ``request_limit`` / ``error``), requests, tokens, cost, the
-    hand-back branch and the final answer — after the Hand-back. It is what a benchmark trial reads
-    as ground truth instead of parsing traces (ADR-0022 §1); the run's stdout, stderr and exit code
-    are untouched, and a write failure is a log line only.
+    exit reason (``completed`` / ``request_limit`` / ``error``), requests, tokens, cost and the final
+    answer. The run's stdout, stderr and exit code are untouched, and a write failure is a log line
+    only.
 
     The agent's answer prints on **stdout** and nothing else does, so a piped ``decode run`` yields
     exactly the answer; diagnostics go to stderr.
 
-    Guards (same friendly-line-on-stderr, non-zero-exit contract as the REPL): the per-provider
-    config guard, then ``RUNTIME_ENABLED`` — a disabled runtime never builds an agent — then the
-    sandbox backend / repo guards.
+    Guards (one friendly line on stderr, non-zero exit): the provider config guard, then the
+    sandbox backend guard.
     """
-    # Settle "which task?" before any guard reads config.
-    from decode.runtime.task_inputs import WorkerTaskInputError, resolve_task_and_model
-
-    try:
-        task, model = resolve_task_and_model(task, model)
-    except WorkerTaskInputError as exc:
-        logger.debug("no runnable task for `decode run`; refusing to start", exc_info=True)
-        click.echo(f"Decode: {exc}", err=True)
-        raise click.exceptions.Exit(1) from exc
+    task = (task or "").strip()
+    if not task:
+        logger.debug("no runnable task for `decode run`; refusing to start")
+        click.echo(f"Decode: {_NO_TASK_MESSAGE}", err=True)
+        raise click.exceptions.Exit(1)
+    model = (model or "").strip() or None
 
     # The headless guard chain; any failure exits non-zero here, before any agent is built.
-    config_error = _runtime_config_preflight(repo=repo)
+    config_error = _runtime_config_preflight()
     if config_error is not None:
         click.echo(config_error, err=True)
         raise click.exceptions.Exit(1)
 
-    # Resolve the Workspace source once (ADR-0012 §3); guaranteed ``None`` in ``none`` mode by the
-    # guard above.
-    resolved_repo = _resolve_sandbox_repo(repo)
-
-    # Imported inside the subcommand so the REPL path loads no headless machinery.
-    from decode.runtime import run_headless_task
+    from decode.runtime.headless import run_headless_task
 
     logger.debug(
-        "decode run starting (task=%r, model=%r, repo=%r, local=%s, max_requests=%r, "
-        "summary_json=%r)",
+        "decode run starting (task=%r, model=%r, max_requests=%r, summary_json=%r)",
         task,
         model,
-        resolved_repo,
-        local,
         max_requests,
         summary_json,
     )
@@ -290,22 +210,17 @@ def run(
         output = run_headless_task(
             task,
             model=model,
-            repo=resolved_repo,
-            local=local,
             max_requests=max_requests,
             summary_json=summary_json,
             events_jsonl=events_jsonl,
         )
     except UsageLimitExceeded as exc:
-        # The request ceiling (``--max-requests`` / ``RUNTIME_MAX_REQUESTS``) fired: the run did
-        # real work up to the cap (the Hand-back already shipped it) but has no final answer, so
-        # stdout stays empty and the one stderr line says which cap and why (ADR-0019 §1).
+        # The request ceiling fired: the run has no final answer, so stdout stays empty and the one
+        # stderr line says which cap (ADR-0019 §1).
         logger.warning("decode run stopped at its request ceiling", exc_info=True)
         click.echo(_MAX_REQUESTS_MESSAGE.format(detail=exc), err=True)
         raise click.exceptions.Exit(1) from exc
     click.echo(output)  # stdout: only the clean agent answer (pipe-safe)
-    # The Git hand-back (ADR-0012 §8) runs inside ``run_headless_task``, right after the sandbox
-    # executor is reaped — the runner process is the one that owns the Workspace.
 
 
 if __name__ == "__main__":

@@ -1,11 +1,10 @@
 """``decode run "<task>"`` — the headless subcommand end to end (ADR-0019 §1).
 
 Drives the real Click ``run`` subcommand through ``CliRunner`` with the runner boundary swapped at
-``decode.runtime.run_headless_task``. Covers the UX contract the durable runtime used to own:
-stdout carries ONLY the agent's answer (pipe-safe), ``--model`` / ``--repo`` / ``--local`` thread
-through, and the pre-flight guard chain — provider config,
-``RUNTIME_ENABLED``, sandbox backend, sandbox repo — each a friendly stderr line + non-zero exit
-that never builds an agent.
+``decode.runtime.headless.run_headless_task``. Covers the UX contract: stdout carries ONLY the
+agent's answer (pipe-safe), ``--model`` threads through, and the pre-flight guard chain — provider
+config, then sandbox backend — each a friendly stderr line + non-zero exit that never builds an
+agent.
 """
 
 from __future__ import annotations
@@ -15,7 +14,7 @@ from click.testing import CliRunner
 from pydantic import SecretStr
 
 import decode.cli as cli_mod
-import decode.runtime as runtime_mod
+import decode.runtime.headless as runtime_mod
 from decode.cli import cli
 
 
@@ -23,14 +22,13 @@ from decode.cli import cli
 def _provider_ok(monkeypatch):
     """Seed the Anthropic key so the ``decode run`` provider guard passes (offline)."""
     monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr("test-key"))
-    monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
 
 
 def _recording_runner(monkeypatch, text: str) -> dict[str, object]:
     """Replace the headless runner with a fake recording its kwargs; it returns ``text``.
 
-    The cli imports the runner lazily (``from decode.runtime import run_headless_task``), so
-    patching the attribute on ``decode.runtime`` is what the ``run`` body resolves at call time.
+    The cli imports the runner lazily (``from decode.runtime.headless import run_headless_task``),
+    so patching the attribute on ``decode.runtime.headless`` is what the ``run`` body resolves at call time.
     """
     captured: dict[str, object] = {}
 
@@ -83,8 +81,6 @@ def test_run_threads_the_task_and_defaults_into_the_runner(monkeypatch, _provide
     assert result.exit_code == 0
     assert captured["task"] == "list the files"
     assert captured["model"] is None
-    assert captured["repo"] is None
-    assert captured["local"] is False
     assert captured["max_requests"] is None
 
 
@@ -131,7 +127,6 @@ def test_run_help_documents_the_max_requests_flag():
 
     assert result.exit_code == 0
     assert "--max-requests" in result.output
-    assert "RUNTIME_MAX_REQUESTS" in result.output
 
 
 def test_run_without_a_task_is_a_friendly_line(monkeypatch, _provider_ok):
@@ -144,6 +139,19 @@ def test_run_without_a_task_is_a_friendly_line(monkeypatch, _provider_ok):
     assert "TASK" in result.stderr
     assert "Traceback" not in result.stderr
     assert result.stdout == ""
+
+
+def test_run_strips_the_task_and_a_blank_model_means_the_default(monkeypatch, _provider_ok):
+    captured = _recording_runner(monkeypatch, "answer")
+
+    assert CliRunner().invoke(cli, ["run", "--model", "  ", "  list the files \n"]).exit_code == 0
+    assert captured["task"] == "list the files"
+    assert captured["model"] is None
+
+    _no_runner_tripwire(monkeypatch)
+    result = CliRunner().invoke(cli, ["run", "   "])
+    assert result.exit_code == 1
+    assert result.stderr.startswith("Decode: decode run needs a TASK")
 
 
 # --- the deleted surfaces: `decode replay` and `decode run --hitl` -------------------------------
@@ -202,36 +210,14 @@ def test_run_model_flag_threads_the_override_to_the_runner(monkeypatch, _provide
 # --- the guard chain: one friendly stderr line, non-zero exit, no agent built ---------------------
 
 
-def test_run_command_disabled_runtime_guard_does_not_build_an_agent(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "runtime_enabled", False)
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "do it"])
-
-    assert result.exit_code != 0
-    assert "headless runtime is disabled" in result.stderr
-    assert "RUNTIME_ENABLED=true" in result.stderr
-
-
 def test_run_command_provider_guard_fires_without_a_key(monkeypatch):
     monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr(""))
-    monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
     _no_runner_tripwire(monkeypatch)
 
     result = CliRunner().invoke(cli, ["run", "do it"])
 
     assert result.exit_code != 0
     assert "ANTHROPIC_API_KEY" in result.stderr
-
-
-def test_run_model_does_not_bypass_the_disabled_runtime_guard(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "runtime_enabled", False)
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "--model", "claude-opus-5-5", "do it"])
-
-    assert result.exit_code != 0
-    assert "headless runtime is disabled" in result.stderr
 
 
 # The sandbox backend guard shares the `decode run` pre-flight (ADR-0011 §1). The probes are PATCHED
@@ -254,63 +240,6 @@ def test_run_sandbox_none_default_runs_no_probe_and_runs_the_task(monkeypatch, _
     assert result.exit_code == 0
     assert "the headless answer" in result.stdout
     assert calls == {"docker": 0}  # none mode probes nothing
-
-
-# --- the Workspace repo: threaded into the runner, guarded in none mode (ADR-0012 §3) ------------
-
-
-def test_run_help_documents_the_repo_and_local_flags():
-    result = CliRunner().invoke(cli, ["run", "--help"])
-
-    assert result.exit_code == 0
-    assert "--repo" in result.output
-    assert "--local" in result.output
-
-
-def test_run_repo_and_local_threaded_into_the_runner(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", lambda: True)
-    captured = _recording_runner(monkeypatch, "the sandbox answer")
-
-    result = CliRunner().invoke(cli, ["run", "--repo", "/some/repo", "--local", "build it"])
-
-    assert result.exit_code == 0
-    assert captured["repo"] == "/some/repo"
-    assert captured["local"] is True
-    assert "the sandbox answer" in result.stdout
-
-
-def test_run_repo_falls_back_to_sandbox_repo_setting(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", lambda: True)
-    captured = _recording_runner(monkeypatch, "answer")
-
-    result = CliRunner().invoke(cli, ["run", "build it"])
-
-    assert result.exit_code == 0
-    assert captured["repo"] == "https://from.env/repo.git"
-
-
-def test_run_repo_in_none_mode_is_a_friendly_line_no_agent(monkeypatch, _provider_ok):
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "--repo", "/some/repo", "do it"])
-
-    assert result.exit_code != 0
-    assert "--repo/SANDBOX_REPO" in result.stderr
-    assert "SANDBOX_MODE=docker" in result.stderr  # names the fix
-    assert "Traceback" not in result.stderr
-
-
-def test_run_sandbox_repo_env_in_none_mode_is_a_friendly_line_no_agent(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "list the files"])
-
-    assert result.exit_code != 0
-    assert "--repo/SANDBOX_REPO" in result.stderr
 
 
 # --- `--summary-json`: the Benchmark Job's ground truth (ADR-0022 §1) ----------------------------

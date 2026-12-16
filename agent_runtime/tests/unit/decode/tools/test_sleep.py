@@ -24,7 +24,6 @@ def _ctx() -> RunContext[AgentDeps]:
     """A minimal RunContext; ``sleep`` ignores ``ctx`` but the signature is context-aware."""
     deps = AgentDeps(
         cwd=Path("."),
-        emit=lambda _e: None,  # type: ignore[arg-type]
         resolve_user_question=_no_user_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=False)  # type: ignore[arg-type]

@@ -15,22 +15,16 @@ import os
 from pathlib import Path
 
 import pytest
-from pydantic import SecretStr
 
 from decode.config.settings import settings
 from decode.sandbox.docker_backend import (
     _DAEMON_LOST_EXIT,
-    _GH_INSTALL_CMD,
-    _GIT_INSTALL_CMD,
     _TIMEOUT_EXIT,
     _WORKSPACE,
     STEERING_DIR,
     DockerBackend,
-    _git_setup_command,
-    _run_env,
 )
 from decode.sandbox.executor import FileStat, WorkspaceEscape
-from decode.sandbox.workspace import GIT_CREDENTIAL_HELPER, GIT_TOKEN_ENV
 
 
 def _fake_proc(mocker, *, stdout=b"", stderr=b"", returncode=0):
@@ -43,73 +37,17 @@ def _fake_proc(mocker, *, stdout=b"", stderr=b"", returncode=0):
     return proc
 
 
-# docker run argv — ONE shape; the only variation is the GITHUB_TOKEN pass-through (ADR-0016 §2)
-
-_NO_TOKEN_ARGS = [
-    "run",
-    "-d",
-    "--rm",
-    "-v",
-    f"/ws:{_WORKSPACE}",
-    "-w",
-    _WORKSPACE,
-    settings.sandbox_image,
-    "sleep",
-    "infinity",
-]
+# docker run argv — always the hardened worker (APICookbook fork F1)
 
 
-def test_run_args_mount_the_workspace_and_nothing_else():
-    # No SANDBOX_GIT_TOKEN (the conftest default): mount the resolved Workspace at /workspace, run a
-    # bare ``sleep infinity``. No -e, no --network, no CA mount. No skills mount either (they are
-    # seeded host-side, ADR-0012 §5).
+def test_run_args_mount_the_workspace_and_carry_no_credential():
+    # Mount the resolved Workspace at /workspace and run a bare ``sleep infinity``. No skills mount
+    # (they are seeded host-side, ADR-0012 §5) and no git token: no credential enters the worker.
     args = DockerBackend()._run_args(Path("/ws"))
 
-    assert args == _NO_TOKEN_ARGS
-
-
-def test_run_args_add_a_valueless_token_passthrough_when_the_token_is_set(monkeypatch):
-    # A set token adds ``-e GITHUB_TOKEN`` — with NO value: docker fills it from the client env
-    # (``_run_env``), so the secret never enters an argv a host ``ps`` or a rendered error could read.
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr("ghp_secret_value"))
-
-    args = DockerBackend()._run_args(Path("/ws"))
-
-    assert args == [
-        "run",
-        "-d",
-        "--rm",
-        "-v",
-        f"/ws:{_WORKSPACE}",
-        "-w",
-        _WORKSPACE,
-        "-e",
-        GIT_TOKEN_ENV,
-        settings.sandbox_image,
-        "sleep",
-        "infinity",
-    ]
-    assert not any("ghp_secret_value" in arg for arg in args)  # SECURITY: no token in the argv
-
-
-def test_run_args_are_byte_identical_for_an_empty_token(monkeypatch):
-    # An explicit ``SANDBOX_GIT_TOKEN=`` parses to SecretStr("") — it must inject NOTHING, leaving the
-    # default path byte-identical (the property that keeps the no-token run clean).
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr(""))
-
-    assert DockerBackend()._run_args(Path("/ws")) == _NO_TOKEN_ARGS
-
-
-def test_run_env_is_none_without_a_token_and_carries_the_token_when_set(monkeypatch):
-    # No token → ``None`` (the docker client just inherits os.environ; the default path is untouched).
-    assert _run_env() is None
-
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr("ghp_secret_value"))
-    env = _run_env()
-
-    assert env is not None
-    assert env[GIT_TOKEN_ENV] == "ghp_secret_value"  # the token's ONLY carrier: the client's env
-    assert env["PATH"] == os.environ["PATH"]  # the rest of the host env still rides along
+    assert args[:7] == ["run", "-d", "--rm", "-v", f"{Path('/ws')}:{_WORKSPACE}", "-w", _WORKSPACE]
+    assert args[-3:] == [settings.sandbox_image, "sleep", "infinity"]
+    assert "GITHUB_TOKEN" not in args
 
 
 def test_construction_is_inert():
@@ -124,9 +62,8 @@ def test_construction_is_inert():
 
 async def test_create_starts_the_container_and_caches_the_id(mocker, tmp_path):
     run_proc = _fake_proc(mocker, stdout=b"container123\n")
-    git_proc = _fake_proc(mocker, stdout=b"ok\n")  # the default worker's apt-get install git
     spawn = mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc, git_proc])
+        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc])
     )
     backend = DockerBackend()
 
@@ -135,7 +72,7 @@ async def test_create_starts_the_container_and_caches_the_id(mocker, tmp_path):
 
     assert backend._container_id == "container123"
     assert backend._workspace == tmp_path.resolve()
-    assert spawn.await_count == 2  # one docker run + one git install — no second container
+    assert spawn.await_count == 1  # one docker run, no apt install, no second container
     argv = spawn.await_args_list[0].args
     assert argv[0] == "docker"
     assert list(argv[1:]) == backend._run_args(tmp_path.resolve())
@@ -153,121 +90,19 @@ async def test_create_raises_on_a_docker_run_failure(mocker, tmp_path):
     assert backend._container_id is None  # nothing cached → a later create re-attempts
 
 
-async def test_create_inherits_the_host_env_when_no_token_is_set(mocker, tmp_path):
-    # The default path is untouched: ``env=None`` → the docker client just inherits os.environ, so a
-    # no-token session is byte-identical to the pre-injection behaviour.
+async def test_create_inherits_the_host_env(mocker, tmp_path):
+    # No ``env=`` at all: the docker client just inherits os.environ.
     run_proc = _fake_proc(mocker, stdout=b"cid\n")
-    git_proc = _fake_proc(mocker, stdout=b"ok\n")
     spawn = mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc, git_proc])
+        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc])
     )
 
     await DockerBackend().create(tmp_path)
 
-    assert spawn.await_args_list[0].kwargs["env"] is None
-    assert GIT_TOKEN_ENV not in spawn.await_args_list[0].args  # no -e at all in the argv
+    assert "env" not in spawn.await_args_list[0].kwargs
 
 
-async def test_create_hands_the_token_to_the_container_through_the_client_env(
-    mocker, monkeypatch, tmp_path
-):
-    # ADR-0016 §2: a set SANDBOX_GIT_TOKEN reaches the worker as $GITHUB_TOKEN. The VALUE rides the
-    # docker client's env; the argv only NAMES the var — so no failure path can render the secret.
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr("ghp_injected"))
-    run_proc = _fake_proc(mocker, stdout=b"container123\n")
-    git_proc = _fake_proc(mocker, stdout=b"ok\n")
-    spawn = mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc, git_proc])
-    )
-
-    await DockerBackend().create(tmp_path)
-
-    run_call = spawn.await_args_list[0]
-    assert run_call.kwargs["env"][GIT_TOKEN_ENV] == "ghp_injected"  # docker fills -e from here
-    assert list(run_call.args[1:]).count("-e") == 1  # the value-less pass-through, once
-    assert not any("ghp_injected" in arg for arg in run_call.args)  # SECURITY: never in the argv
-
-
-# create: git install (the slim base ships none)
-
-
-async def test_create_installs_and_configures_git_for_a_default_worker(mocker, tmp_path):
-    # The slim base has no git, so create runs ONE ``sh -c`` that installs git AND sets its identity.
-    run_proc = _fake_proc(mocker, stdout=b"container123\n")
-    git_proc = _fake_proc(mocker, stdout=b"done\n")
-    spawn = mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc, git_proc])
-    )
-
-    await DockerBackend().create(tmp_path)
-
-    git_argv = spawn.await_args_list[1].args
-    assert list(git_argv) == ["docker", "exec", "container123", "sh", "-c", _git_setup_command()]
-
-
-def test_git_setup_command_appends_the_default_identity():
-    # One ``&&``-chain: install git, then set the default decode identity (so git commit works).
-    cmd = _git_setup_command()
-    assert cmd.startswith(_GIT_INSTALL_CMD)
-    assert "&& git config --global user.name decode" in cmd
-    assert "&& git config --global user.email decode@localhost" in cmd
-
-
-def test_git_setup_command_skips_config_when_the_identity_is_cleared(monkeypatch):
-    # Both SANDBOX_GIT_USER_* empty → no ``git config`` appended, just the two installs.
-    monkeypatch.setattr(settings, "sandbox_git_user_name", "")
-    monkeypatch.setattr(settings, "sandbox_git_user_email", "")
-    assert _git_setup_command() == f"{_GIT_INSTALL_CMD} && {_GH_INSTALL_CMD}"
-
-
-def test_git_setup_command_installs_gh_alongside_git(monkeypatch):
-    """gh ships in every worker (ADR-0012 §10): a model that pushes is asked to open the PR too.
-
-    Without it the turn dies on ``gh: command not found`` *after* the push has already landed — the
-    exact failure this guards. gh is not in Debian bookworm, so the command must add GitHub's apt repo.
-    """
-    cmd = _git_setup_command()
-
-    assert "install -y --no-install-recommends git" in cmd  # git still installed
-    assert cmd.index(_GIT_INSTALL_CMD) < cmd.index(_GH_INSTALL_CMD)  # git+curl BEFORE the gh repo
-    assert "https://cli.github.com/packages" in cmd  # GitHub's apt repo, not Debian's
-    assert cmd.rstrip().endswith("git config --global user.email decode@localhost")
-
-
-async def test_create_survives_a_git_install_failure(mocker, tmp_path):
-    # git install is best-effort: a non-zero apt leaves the session up (no git), never crashes create.
-    run_proc = _fake_proc(mocker, stdout=b"container123\n")
-    git_proc = _fake_proc(mocker, stdout=b"E: could not resolve mirror\n", returncode=100)
-    mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc, git_proc])
-    )
-    backend = DockerBackend()
-
-    await backend.create(tmp_path)  # does not raise
-
-    assert (
-        backend._container_id == "container123"
-    )  # the session is up despite the failed git install
-
-
-def test_git_setup_command_adds_the_credential_helper_when_a_token_is_set(monkeypatch):
-    # ADR-0016 §2: with a token injected, the worker's git learns to read $GITHUB_TOKEN at push time
-    # (the same helper modal bakes into its image) — so a model ``git push`` over HTTPS authenticates.
-    monkeypatch.setattr(settings, "sandbox_git_token", SecretStr("ghp_secret_value"))
-
-    cmd = _git_setup_command()
-
-    assert cmd.endswith(GIT_CREDENTIAL_HELPER)  # chained on last, after the identity config
-    assert "$GITHUB_TOKEN" in cmd  # read at push time from the env ...
-    assert "ghp_secret_value" not in cmd  # ... never baked into the command (SECURITY)
-
-
-def test_git_setup_command_omits_the_credential_helper_without_a_token():
-    # No token → no helper: a token-free worker gets no credential machinery at all.
-    assert "credential.helper" not in _git_setup_command()
-
-
-# exec: a fresh ``docker exec`` per call
+# exec: a fresh docker exec per command
 
 
 async def test_exec_runs_a_fresh_docker_exec_with_separate_streams(mocker):
@@ -519,7 +354,6 @@ async def test_destroy_is_a_safe_noop_when_nothing_was_created(mocker):
 def test_hardened_worker_runs_under_gvisor_on_the_locked_network(monkeypatch):
     monkeypatch.setattr(settings, "sandbox_docker_runtime", "runsc")
     monkeypatch.setattr(settings, "sandbox_docker_network", "bancs-only")
-    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
 
     args = DockerBackend()._run_args(Path("/ws"))
     pairs = set(itertools.pairwise(args))
@@ -536,7 +370,6 @@ def test_hardened_worker_runs_under_gvisor_on_the_locked_network(monkeypatch):
 
 def test_a_project_clone_keeps_its_git_history_read_only(monkeypatch, tmp_path):
     # APICookbook projects (docs/workspaces-plan.md §4): git log and blame work; commits do not.
-    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
     assert not any(
         ".git:" in a for a in DockerBackend()._run_args(tmp_path)
     )  # no clone, no extra mount
@@ -550,28 +383,10 @@ def test_a_project_clone_keeps_its_git_history_read_only(monkeypatch, tmp_path):
 
 def test_a_hardened_worker_gets_the_steering_files_read_only(monkeypatch):
     # docs/build-design-plan.md K2: outside /workspace, so a run's files and a project's review never hold them.
-    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
     args = DockerBackend()._run_args(Path("/ws"))
 
     assert ("-v", f"{STEERING_DIR}:/steering:ro") in set(itertools.pairwise(args))
     assert {"product.md", "tech.md", "structure.md"} <= {p.name for p in STEERING_DIR.iterdir()}
-    monkeypatch.setattr(settings, "sandbox_docker_hardened", False)
-    assert not any(
-        "/steering" in a for a in DockerBackend()._run_args(Path("/ws"))
-    )  # upstream's argv unchanged
-
-
-async def test_a_hardened_worker_skips_the_apt_install(mocker, monkeypatch, tmp_path):
-    # Its image bakes git, and it has neither root nor a network that reaches apt.
-    monkeypatch.setattr(settings, "sandbox_docker_hardened", True)
-    run_proc = _fake_proc(mocker, stdout=b"cid\n")
-    spawn = mocker.patch(
-        "asyncio.create_subprocess_exec", new=mocker.AsyncMock(side_effect=[run_proc])
-    )
-
-    await DockerBackend().create(tmp_path)
-
-    assert spawn.await_count == 1  # docker run only
 
 
 async def test_the_backend_spawns_with_docker_exec_and_piped_stdio(mocker):

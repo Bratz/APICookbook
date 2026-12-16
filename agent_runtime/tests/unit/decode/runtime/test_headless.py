@@ -3,8 +3,8 @@
 Drives the REAL :func:`decode.runtime.headless.run_headless_task` with only the model boundary
 swapped (a scripted ``FunctionModel`` agent through the ``_build_headless_agent`` seam), so every
 property the deleted Durable Flow used to own is proved on the plain path: bypass permissions,
-``ask_user`` as a headless no-op, the Workspace warm-up, the sandbox executor reap on a dedicated
-loop, and the host-side Hand-back. No kitaru, no local stack, no network.
+``ask_user`` as a headless no-op, the Workspace warm-up and the sandbox executor reap on a dedicated
+loop. No network.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def test_no_model_override_passes_none_to_the_agent_build(monkeypatch):
     assert captured["model"] is None
 
 
-# --- the request ceiling: --max-requests / RUNTIME_MAX_REQUESTS ------------------------------------
+# --- the request ceiling: --max-requests --------------------------------------------------------
 
 
 def test_a_run_past_its_request_ceiling_raises_usage_limit_exceeded(monkeypatch):
@@ -100,24 +100,21 @@ def test_a_run_past_its_request_ceiling_raises_usage_limit_exceeded(monkeypatch)
     assert counter["legs"] == 3
 
 
-def test_the_ceiling_still_reaps_and_hands_back(monkeypatch, mocker):
-    """The ``finally`` runs on a capped run too: work done up to the cap ships (ADR-0012 §8)."""
+def test_the_ceiling_still_reaps(monkeypatch, mocker):
+    """The ``finally`` runs on a capped run too."""
     from pydantic_ai.exceptions import UsageLimitExceeded
 
     _patch_agent(monkeypatch, [_call("bash", command="echo looping")])
     reap = mocker.patch.object(hl, "_reap_executor")
-    ship = mocker.patch.object(hl, "_ship_headless_workspace")
 
     with pytest.raises(UsageLimitExceeded):
         hl.run_headless_task("loop forever", max_requests=2)
 
     reap.assert_called_once()
-    ship.assert_called_once()
 
 
 def test_an_unbounded_run_passes_no_usage_limits_at_all(monkeypatch):
-    """Unset at both levels → ``usage_limits=None``, byte-identical to the REPL's ``agent.run``."""
-    monkeypatch.setattr(hl.settings, "runtime_max_requests", None)
+    """No ``--max-requests`` → ``usage_limits=None``."""
     agent, _ = make_scripted_agent([_text("done")])
     seen: dict[str, object] = {}
     original_run = agent.run
@@ -131,26 +128,6 @@ def test_an_unbounded_run_passes_no_usage_limits_at_all(monkeypatch):
 
     assert hl.run_headless_task("finish") == "done"
     assert seen["usage_limits"] is None
-
-
-def test_the_setting_is_the_default_ceiling_and_the_flag_wins(monkeypatch):
-    monkeypatch.setattr(hl.settings, "runtime_max_requests", 7)
-
-    assert hl.resolve_max_requests(None) == 7
-    assert hl.resolve_max_requests(2) == 2
-    assert hl._usage_limits(7).request_limit == 7
-    assert hl._usage_limits(None) is None
-
-
-def test_the_setting_alone_caps_a_run(monkeypatch):
-    from pydantic_ai.exceptions import UsageLimitExceeded
-
-    monkeypatch.setattr(hl.settings, "runtime_max_requests", 2)
-    counter = _patch_agent(monkeypatch, [_call("bash", command="echo looping")])
-
-    with pytest.raises(UsageLimitExceeded):
-        hl.run_headless_task("loop forever")
-    assert counter["legs"] == 2
 
 
 def test_a_deferred_tool_request_is_a_defensive_error_not_a_hang(monkeypatch):
@@ -329,113 +306,33 @@ async def test_none_mode_tool_scope_is_the_launch_cwd_and_warms_nothing(monkeypa
     monkeypatch.setattr(hl, "warm_executor", warm)
     monkeypatch.setattr(hl.settings, "sandbox_mode", "none")
 
-    scope = await hl._prepare_headless_tool_scope(None, False)
+    scope = await hl._prepare_headless_tool_scope()
 
     assert scope == tmp_path
     warm.assert_not_awaited()
 
 
-async def test_a_sandbox_mode_clones_then_warms_the_workspace(monkeypatch, mocker, tmp_path):
-    workspace = tmp_path / ".decode" / "sandbox"
-    prepare = mocker.patch(
-        "decode.sandbox.workspace.prepare_workspace_or_empty", return_value=(workspace, None)
-    )
+async def test_a_sandbox_mode_warms_the_workspace(monkeypatch, tmp_path):
     warm = AsyncMock()
     monkeypatch.setattr(hl, "warm_executor", warm)
     monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
 
-    scope = await hl._prepare_headless_tool_scope("/some/repo", True)
+    scope = await hl._prepare_headless_tool_scope()
 
-    assert scope == workspace
-    assert prepare.call_args.kwargs == {"repo": "/some/repo", "local": True}
-    warm.assert_awaited_once_with(workspace)
-
-
-async def test_a_clone_failure_is_fatal_for_a_headless_run(monkeypatch, mocker, tmp_path):
-    """Nobody is watching, so degrading to an empty Workspace would burn the whole run silently."""
-    mocker.patch(
-        "decode.sandbox.workspace.prepare_workspace_or_empty",
-        return_value=(tmp_path, "fatal: repository not found"),
-    )
-    monkeypatch.setattr(hl, "warm_executor", AsyncMock())
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-
-    with pytest.raises(RuntimeError, match="nothing to work on"):
-        await hl._prepare_headless_tool_scope("/missing/repo", False)
+    assert scope == (tmp_path / ".decode" / "sandbox").resolve()
+    assert scope.is_dir()
+    warm.assert_awaited_once_with(scope)
 
 
-async def test_a_warm_up_failure_degrades_to_a_lazy_start(monkeypatch, mocker, tmp_path, caplog):
-    workspace = tmp_path / ".decode" / "sandbox"
-    mocker.patch(
-        "decode.sandbox.workspace.prepare_workspace_or_empty", return_value=(workspace, None)
-    )
+async def test_a_warm_up_failure_degrades_to_a_lazy_start(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(hl, "warm_executor", AsyncMock(side_effect=RuntimeError("no daemon")))
     monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
 
     with caplog.at_level(logging.WARNING, logger="decode.runtime.headless"):
-        scope = await hl._prepare_headless_tool_scope(None, False)
+        scope = await hl._prepare_headless_tool_scope()
 
-    assert scope == workspace  # the run continues; the first bash retries the start
+    assert scope == (tmp_path / ".decode" / "sandbox").resolve()  # the first bash retries the start
     assert "warm-up failed" in caplog.text
-
-
-# --- host-side Hand-back -------------------------------------------------------------------------
-
-
-def test_a_completed_run_hands_the_workspace_back_after_the_reap(monkeypatch, mocker, tmp_path):
-    """AC5 wiring: reap FIRST (it sweeps a modal sandbox), then ship — from this host-side process."""
-    order: list[str] = []
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(hl, "_prepare_headless_tool_scope", AsyncMock(return_value=tmp_path))
-    monkeypatch.setattr(
-        hl, "close_executor", AsyncMock(side_effect=lambda: order.append("reap") and None)
-    )
-    ship = mocker.patch(
-        "decode.sandbox.handback.ship_workspace",
-        side_effect=lambda *a, **k: (
-            order.append("ship")
-            or SimpleNamespace(branch="decode/abc", pushed=True, message="handed back")
-        ),
-    )
-    _patch_agent(monkeypatch, [_text("done")])
-
-    assert hl.run_headless_task("build it", repo="/some/repo") == "done"
-    assert order == ["reap", "ship"]
-    assert ship.call_args.args[0] == tmp_path  # harness home = the launch cwd
-    assert ship.call_args.kwargs["repo"] == "/some/repo"
-
-
-def test_no_repo_means_no_hand_back(monkeypatch, mocker):
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(hl, "_prepare_headless_tool_scope", AsyncMock(return_value=Path.cwd()))
-    ship = mocker.patch("decode.sandbox.handback.ship_workspace")
-    _patch_agent(monkeypatch, [_text("done")])
-
-    hl.run_headless_task("do it")
-
-    ship.assert_not_called()
-
-
-def test_none_mode_never_hands_back(monkeypatch, mocker):
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "none")
-    ship = mocker.patch("decode.sandbox.handback.ship_workspace")
-    _patch_agent(monkeypatch, [_text("done")])
-
-    hl.run_headless_task("do it", repo="/some/repo")
-
-    ship.assert_not_called()
-
-
-def test_a_hand_back_failure_never_fails_a_completed_run(monkeypatch, mocker, caplog):
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(hl, "_prepare_headless_tool_scope", AsyncMock(return_value=Path.cwd()))
-    mocker.patch("decode.sandbox.handback.ship_workspace", side_effect=RuntimeError("git exploded"))
-    _patch_agent(monkeypatch, [_text("done")])
-
-    with caplog.at_level(logging.WARNING, logger="decode.runtime.headless"):
-        assert hl.run_headless_task("do it", repo="/some/repo") == "done"
-
-    assert "hand-back failed" in caplog.text
 
 
 # --- the run summary: `--summary-json` (ADR-0022 §1) ---------------------------------------------
@@ -446,48 +343,19 @@ def _summary(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_a_completed_run_writes_its_summary_after_the_hand_back(monkeypatch, mocker, tmp_path):
-    """The summary carries the Session Branch, so it is written AFTER the Hand-back that made it."""
-    order: list[str] = []
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(hl, "_prepare_headless_tool_scope", AsyncMock(return_value=Path.cwd()))
-    mocker.patch(
-        "decode.sandbox.handback.ship_workspace",
-        side_effect=lambda *a, **k: (
-            order.append("ship")
-            or SimpleNamespace(branch="decode/abc12345", pushed=True, message="handed back")
-        ),
-    )
+def test_a_completed_run_writes_its_summary(monkeypatch, tmp_path):
     _patch_agent(monkeypatch, [_text("the answer")])
     target = tmp_path / "trial" / "agent" / "summary.json"
 
-    assert hl.run_headless_task("do it", repo="/some/repo", summary_json=target) == "the answer"
+    assert hl.run_headless_task("do it", summary_json=target) == "the answer"
 
     summary = _summary(target)
-    assert order == ["ship"]
     assert summary["exit_reason"] == "completed"
     assert summary["error"] is None
     assert summary["output"] == "the answer"
-    assert summary["handback"] == {"branch": "decode/abc12345", "pushed": True}
     assert summary["requests"] == 1
     assert summary["input_tokens"] > 0
-    assert UUID(summary["session_id"])  # the run's session id — the Session Branch id
-
-
-def test_the_summary_session_id_is_the_hand_back_session_id(monkeypatch, mocker, tmp_path):
-    """One id joins the summary, the trace thread and the Session Branch (ADR-0022 §10)."""
-    monkeypatch.setattr(hl.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(hl, "_prepare_headless_tool_scope", AsyncMock(return_value=Path.cwd()))
-    ship = mocker.patch(
-        "decode.sandbox.handback.ship_workspace",
-        return_value=SimpleNamespace(branch="decode/x", pushed=False, message="local only"),
-    )
-    _patch_agent(monkeypatch, [_text("done")])
-    target = tmp_path / "summary.json"
-
-    hl.run_headless_task("do it", repo="/some/repo", summary_json=target)
-
-    assert _summary(target)["session_id"] == ship.call_args.kwargs["session_id"]
+    assert UUID(summary["session_id"])  # the run's session id
 
 
 def test_a_capped_run_reports_the_requests_it_actually_spent(monkeypatch, tmp_path):
@@ -521,17 +389,6 @@ def test_a_failed_run_names_its_exception_type_and_message(monkeypatch, tmp_path
     assert summary["exit_reason"] == "error"
     assert summary["error"] == "RuntimeError: the provider fell over"
     assert summary["requests"] == 0
-    assert summary["handback"] is None
-
-
-def test_the_summary_reports_a_null_kitaru_session_id(monkeypatch, tmp_path):
-    """The adapter exposes no public Session accessor, so the join stays the decode session id."""
-    _patch_agent(monkeypatch, [_text("done")])
-    target = tmp_path / "summary.json"
-
-    hl.run_headless_task("do it", summary_json=target)
-
-    assert _summary(target)["kitaru_session_id"] is None
 
 
 def test_without_the_flag_no_summary_file_is_written(monkeypatch, tmp_path, capsys):

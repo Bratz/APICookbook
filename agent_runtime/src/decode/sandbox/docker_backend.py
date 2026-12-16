@@ -4,9 +4,8 @@ One keeper container per session (``docker run -d --rm -v <workspace>:/workspace
 **Fresh-exec**: each command is a new ``docker exec`` (``cd`` / ``export`` do not persist; the
 filesystem does); on timeout only the exec client dies — the container and its filesystem survive.
 File ops are plain :mod:`pathlib` on the **live bind mount** (always truthful, zero remote plumbing),
-so there is nothing to sweep back. A set ``SANDBOX_GIT_TOKEN`` is **direct-injected** into the worker env as
-``GITHUB_TOKEN`` (+ git's credential helper) — the same mechanism modal uses (ADR-0016 §2); unset,
-the ``docker run`` is byte-identical to the no-token case. Docker is driven via the CLI (no SDK)
+so there is nothing to sweep back. The worker is always the hardened one (APICookbook fork F1), and
+no credential enters it. Docker is driven via the CLI (no SDK)
 with fresh subprocesses per call, so teardown is loop-independent. No docker type leaks past this
 module: callers see only :class:`~decode.tools.exec.ExecResult` and
 :class:`~decode.sandbox.executor.FileStat`.
@@ -18,19 +17,12 @@ import asyncio
 import contextlib
 import logging
 import os
-import shlex
 import shutil
 import signal
 from pathlib import Path, PurePosixPath
 
 from decode.config.settings import settings
 from decode.sandbox.executor import FileStat, WorkspaceEscape
-from decode.sandbox.workspace import (
-    GIT_CREDENTIAL_HELPER,
-    GIT_TOKEN_ENV,
-    git_config_pairs,
-    sandbox_git_token,
-)
 from decode.tools.exec import ExecResult, LocalExecutor, _decode
 
 logger = logging.getLogger(__name__)
@@ -50,27 +42,7 @@ _TIMEOUT_EXIT = -signal.SIGKILL
 _DAEMON_LOST_EXIT = 125
 _DAEMON_LOST_NOTE = "The docker sandbox became unreachable — the session was lost."
 
-# The slim uv base ships no git and no gh; both are installed once per session container (see
-# ``_install_git``). ``curl`` + ``ca-certificates`` are pulled in because the gh install needs them.
-_GIT_INSTALL_CMD = (
-    "apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates"
-)
-# ``gh`` is not in Debian bookworm — it comes from GitHub's own apt repo (keyring + source list).
-# It authenticates off the ``GITHUB_TOKEN`` in the worker env when one is injected (ADR-0016 §2).
-_GH_INSTALL_CMD = (
-    "mkdir -p -m 755 /etc/apt/keyrings && "
-    "curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg "
-    "-o /etc/apt/keyrings/githubcli-archive-keyring.gpg && "
-    "chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg && "
-    'echo "deb [arch=$(dpkg --print-architecture) '
-    "signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] "
-    'https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list && '
-    "apt-get update && apt-get install -y --no-install-recommends gh"
-)
-# Bound (seconds) for that install — ~20s for git+gh on a warm network; only caps a wedged/offline apt.
-_GIT_INSTALL_TIMEOUT_S = 180.0
-
-# APICookbook fork (F1): the hardened worker for anonymous visitors' code (``SANDBOX_DOCKER_HARDENED``).
+# APICookbook fork (F1): the hardened worker for anonymous visitors' code.
 # No capabilities and no privilege gain, a read-only root (only /workspace and a small /tmp are
 # writable), the host uid that owns the bind-mounted Workspace (added in ``_run_args``), and limits.
 # ponytail: fixed limits sized for the 1-OCPU / 6 GB host (2 sessions); make them settings if the
@@ -107,8 +79,7 @@ class DockerBackend:
         """Start the keeper container, bind-mounting ``workspace`` at ``/workspace``.
 
         Idempotent. A failed ``docker run`` raises :class:`RuntimeError` (the executor renders it; the
-        warm-up call site degrades to lazy). A set ``SANDBOX_GIT_TOKEN`` is handed to the container
-        through the docker **client's own env** (:func:`_run_env`), never through the argv.
+        warm-up call site degrades to lazy).
         """
         if self._container_id is not None:
             return
@@ -121,7 +92,6 @@ class DockerBackend:
             *self._run_args(workspace),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            env=_run_env(),
         )
         stdout, stderr = await proc.communicate()
         if proc.returncode != 0:
@@ -133,12 +103,6 @@ class DockerBackend:
         logger.info(
             "[sandbox] docker start %s image=%s", self._container_id, settings.sandbox_image
         )
-        # Install git + gh in EVERY worker (the slim base ships none), and — when a token was
-        # injected — git's credential helper alongside. Best-effort: a failed install leaves the
-        # session up with no git. A hardened worker skips it: its image bakes git, and it has
-        # neither root nor a network that reaches apt.
-        if not settings.sandbox_docker_hardened:
-            await self._install_git(self._container_id)
 
     async def destroy(self) -> None:
         """Force-remove the session container — ``docker rm -f`` (loop-free, idempotent, best-effort).
@@ -297,85 +261,31 @@ class DockerBackend:
     # --- docker run argv ------------------------------------------------------------------------
 
     def _run_args(self, workspace: Path) -> list[str]:
-        """Build the ``docker run`` argv for the keeper container — ONE shape (ADR-0016 §1,2).
+        """Build the ``docker run`` argv for the hardened keeper container (ADR-0016 §1; fork F1).
 
-        Mount ``workspace`` at ``/workspace`` and run ``sleep infinity``. The only variation: a set
-        ``SANDBOX_GIT_TOKEN`` adds a **value-less** ``-e GITHUB_TOKEN``, which docker fills from the
-        client's env (:func:`_run_env`) — so the secret never enters an argv a host ``ps`` (or a
-        rendered error) could read. Unset → byte-identical to the no-token run. No skills mount —
-        skills are seeded host-side into the Workspace (ADR-0012 §5).
+        Mount ``workspace`` at ``/workspace`` and run ``sleep infinity``. No skills mount — skills
+        are seeded host-side into the Workspace (ADR-0012 §5).
         """
         args = ["run", "-d", "--rm", "-v", f"{workspace}:{_WORKSPACE}", "-w", _WORKSPACE]
-        if (workspace / ".git").is_dir() and settings.sandbox_docker_hardened:
+        if (workspace / ".git").is_dir():
             # APICookbook projects: the run's clone keeps its history readable (git log, diff, blame)
             # but never writable; the runner commits on the host (docs/workspaces-plan.md §4).
             args += ["-v", f"{workspace}/.git:{_WORKSPACE}/.git:ro"]
-        if sandbox_git_token():
-            args += ["-e", GIT_TOKEN_ENV]
-        # APICookbook fork (F1): the public sandbox host's isolation; every value empty/False keeps
-        # upstream's argv byte-identical.
+        # APICookbook fork (F1): the public sandbox host's isolation.
         if settings.sandbox_docker_runtime:
             args += ["--runtime", settings.sandbox_docker_runtime]
         if settings.sandbox_docker_network:
             args += ["--network", settings.sandbox_docker_network]
-        if settings.sandbox_docker_hardened:
-            # The label lets the host's runner reap this worker even when ``decode run`` is killed
-            # mid-run (a hard stop never reaches ``destroy``).
-            # Run as the uid/gid that owns the Workspace (this process created it), so the worker can
-            # write there; a fixed uid breaks on hosts whose user isn't 1000.
-            args += [*_HARDENED_ARGS, "--user", f"{os.getuid()}:{os.getgid()}"]
-            args += ["--label", f"{WORKSPACE_LABEL}={workspace}"]
-            if STEERING_DIR.is_dir():
-                args += ["-v", f"{STEERING_DIR}:{_STEERING}:ro"]
+        # The label lets the host's runner reap this worker even when ``decode run`` is killed
+        # mid-run (a hard stop never reaches ``destroy``).
+        # Run as the uid/gid that owns the Workspace (this process created it), so the worker can
+        # write there; a fixed uid breaks on hosts whose user isn't 1000.
+        args += [*_HARDENED_ARGS, "--user", f"{os.getuid()}:{os.getgid()}"]
+        args += ["--label", f"{WORKSPACE_LABEL}={workspace}"]
+        if STEERING_DIR.is_dir():
+            args += ["-v", f"{STEERING_DIR}:{_STEERING}:ro"]
         args += [settings.sandbox_image, "sleep", "infinity"]
         return args
-
-    async def _install_git(self, container_id: str) -> None:
-        """Best-effort ``apt-get install`` of git + gh, then git config, in the fresh worker.
-
-        One ``sh -c`` installs git, adds GitHub's apt repo and installs gh, then (``&&``-chained, only
-        after a successful install) sets the ``SANDBOX_GIT_USER_*`` identity and — when a token was
-        injected — git's credential helper (:func:`_git_setup_command`). ``ponytail:`` installed per
-        session rather than baking a fatter image — keeps the slim base and the worker's
-        ``ancestor=<image>`` identity, at the cost of a one-off ~20 s apt (bake git + gh into a custom
-        ``SANDBOX_IMAGE`` to skip it). A failure logs a warning and leaves the session running without
-        them, never a crash. Bounded by :data:`_GIT_INSTALL_TIMEOUT_S`.
-        """
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                "docker",
-                "exec",
-                container_id,
-                "sh",
-                "-c",
-                _git_setup_command(),
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.STDOUT,  # one stream: apt chats on both
-            )
-        except OSError as exc:
-            logger.warning(
-                "[sandbox] git+gh install could not spawn: %s (continuing without them)", exc
-            )
-            return
-        try:
-            stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=_GIT_INSTALL_TIMEOUT_S)
-        except TimeoutError:
-            proc.kill()
-            with contextlib.suppress(Exception):
-                await proc.wait()  # reap the killed exec (no zombie / ResourceWarning)
-            logger.warning(
-                "[sandbox] git+gh install timed out after %gs (continuing without them)",
-                _GIT_INSTALL_TIMEOUT_S,
-            )
-            return
-        if proc.returncode != 0:
-            logger.warning(
-                "[sandbox] git+gh install failed (exit %s; continuing without them): %s",
-                proc.returncode,
-                _decode(stdout).strip()[-500:],
-            )
-            return
-        logger.info("[sandbox] git + gh installed in worker %s", container_id[:12])
 
 
 async def _run_docker_quiet(*args: str) -> None:
@@ -388,35 +298,3 @@ async def _run_docker_quiet(*args: str) -> None:
             stderr=asyncio.subprocess.PIPE,
         )
         await proc.communicate()  # reap the process + close its pipe transports (no leak)
-
-
-def _run_env() -> dict[str, str] | None:
-    """The env for the ``docker run`` **client** process — the token's only carrier (ADR-0016 §2).
-
-    ``None`` (inherit) when no ``SANDBOX_GIT_TOKEN`` is set: the default path is untouched. When one
-    is set, the value rides here and the argv only names the var (``-e GITHUB_TOKEN``), so the token
-    is never visible in a process listing nor in any argv a failure could render.
-    """
-    token = sandbox_git_token()
-    if not token:
-        return None
-    return {**os.environ, GIT_TOKEN_ENV: token}
-
-
-def _git_setup_command() -> str:
-    """The ``sh -c`` line installing git + gh and (only on success) configuring git in the worker.
-
-    ``gh`` ships alongside git because a model that can `git push` is asked, in the same breath, to
-    open the PR — and without it the turn dies on ``gh: command not found`` after the push (ADR-0012
-    §10); it authenticates off the injected ``GITHUB_TOKEN`` natively. Each identity value is
-    ``shlex.quote``d so a spaced / quoted name stays one safe shell token. With a token set, git's
-    credential helper is chained on last (the modal image bakes the identical line into a layer) —
-    it reads ``$GITHUB_TOKEN`` from the worker env at push time, so no secret is in this string.
-    """
-    parts = [_GIT_INSTALL_CMD, _GH_INSTALL_CMD]
-    parts += [
-        f"git config --global {key} {shlex.quote(value)}" for key, value in git_config_pairs()
-    ]
-    if sandbox_git_token():
-        parts.append(GIT_CREDENTIAL_HELPER)
-    return " && ".join(parts)

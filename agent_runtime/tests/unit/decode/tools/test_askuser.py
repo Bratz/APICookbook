@@ -1,8 +1,7 @@
 """Unit tests for the blocking ``ask_user`` tool (``decode.tools.askuser``) — ADR-0002 §2,7.
 
 ``ask_user`` is ungated (it IS the human-interaction tool — gating it would double-prompt).
-These tests pin its contract without a model or terminal: it emits ``AskUserRequested``,
-returns the resolved free-text answer, and maps a missing interactive user (headless) or a
+These tests pin its contract without a model or terminal: it returns the resolved free-text answer, and maps a missing interactive user (headless) or a
 cancelled request (abort/shutdown) to a clean ``ModelRetry`` — never a hang.
 """
 
@@ -13,36 +12,18 @@ import pytest
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps, UserQuestionResolver
-from decode.entities import events
 from decode.tools import askuser as askuser_module
 
 
 def _ctx(
     *,
     resolve_user_question: UserQuestionResolver,
-    emit: object = None,
 ) -> RunContext[AgentDeps]:
-    sink = emit if emit is not None else (lambda _e: None)
     deps = AgentDeps(
         cwd=Path("."),
-        emit=sink,  # type: ignore[arg-type]
         resolve_user_question=resolve_user_question,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=False)  # type: ignore[arg-type]
-
-
-async def test_ask_user_emits_ask_user_requested_with_the_question():
-    emitted: list[events.Event] = []
-
-    async def resolver(question: str) -> str:
-        return "blue"
-
-    ctx = _ctx(resolve_user_question=resolver, emit=emitted.append)
-    await askuser_module.ask_user(ctx, question="what is your favourite colour?")
-
-    asks = [e for e in emitted if isinstance(e, events.AskUserRequested)]
-    assert asks, "ask_user must surface the question via an AskUserRequested event"
-    assert asks[0].question == "what is your favourite colour?"
 
 
 async def test_ask_user_passes_two_labelled_options_or_none():

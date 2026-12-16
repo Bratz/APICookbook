@@ -26,7 +26,7 @@ from pydantic_ai.tools import ToolDefinition
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agents.loader import load_agent
+from decode.agents import BUILD, EXPLORE
 from decode.tools import bash as bash_mod
 from decode.tools.askuser import deny_user_question_resolver
 from decode.tools.exec import ExecResult, LocalExecutor
@@ -37,7 +37,6 @@ def _ctx(cwd: Path) -> RunContext[AgentDeps]:
     """A pre-approved RunContext so ``bash`` runs the command (mirrors ``test_bash.py``)."""
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=True)  # type: ignore[arg-type]
@@ -47,7 +46,7 @@ class _AgentCtx:
     """A minimal ctx exposing ``deps.active_agent`` for the registry ``prepare`` callback."""
 
     def __init__(self, agent_name: str) -> None:
-        self.deps = SimpleNamespace(active_agent=load_agent(agent_name))
+        self.deps = SimpleNamespace(active_agent={"build": BUILD, "explore": EXPLORE}[agent_name])
 
 
 # _get_executor: lazy selection + memo
@@ -374,7 +373,6 @@ async def _bash_description_via_agent(mode: str, monkeypatch, cwd: Path) -> str:
 
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     with agent.override(model=FunctionModel(model_fn)):

@@ -4,8 +4,7 @@ One Language Server per project root, spawned on first use via the patchable :fu
 seam and cached in :data:`_CLIENTS`; a failed spawn caches :data:`_BROKEN` (no retry storm), while
 a mid-session crash respawns once. Every op is best-effort: it returns a decode-native value object,
 ``None`` for "found nothing", or ``UNAVAILABLE`` — never a raw LSP dict, never an exception.
-:func:`diagnostics_on_edit` is the sync bridge for the Diagnostics Enricher; :func:`shutdown_all`
-the app-exit entry. See ADR-0007.
+:func:`diagnostics_on_edit` is the sync bridge for the Diagnostics Enricher. See ADR-0007.
 """
 
 from __future__ import annotations
@@ -175,17 +174,3 @@ def diagnostics_on_edit(cwd: Path, path: str) -> list[Diagnostic] | None:
     if result is UNAVAILABLE:
         return None
     return result
-
-
-# --- shutdown (app-exit path, task 054) --------------------------------------------------------
-
-
-async def shutdown_all() -> None:
-    """Shut every spawned Language Server down (``run_app`` exit path). Idempotent; never raises."""
-    for root, client in list(_CLIENTS.items()):
-        if isinstance(client, LspClient):
-            try:
-                await client.shutdown()
-            except Exception as exc:
-                logger.debug("lsp: shutdown of %s failed: %s", root, exc)
-    _CLIENTS.clear()

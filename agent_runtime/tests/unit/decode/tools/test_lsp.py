@@ -42,7 +42,6 @@ def _ctx(
 ) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -348,7 +347,6 @@ async def test_lsp_runs_inline_through_the_agent_under_bypass(tmp_path: Path, mo
     _patch_op(mocker, "definition", Location(path=path, line=1, column=1))
     deps = AgentDeps(
         cwd=tmp_path,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
         mode=PermissionMode.BYPASS,
     )

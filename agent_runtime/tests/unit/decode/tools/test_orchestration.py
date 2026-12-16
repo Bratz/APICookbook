@@ -11,7 +11,6 @@ import pytest
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps, UserQuestionResolver
-from decode.entities import events
 from decode.permissions.types import PermissionMode
 from decode.tools import orchestration
 from decode.tools.askuser import NoInteractiveUserError
@@ -27,12 +26,9 @@ def _ctx(
     *,
     mode: PermissionMode,
     resolve_user_question: UserQuestionResolver = _no_user_resolver,
-    emit: object = None,
 ) -> RunContext[AgentDeps]:
-    sink = emit if emit is not None else (lambda _e: None)
     deps = AgentDeps(
         cwd=Path("."),
-        emit=sink,  # type: ignore[arg-type]
         mode=mode,
         resolve_user_question=resolve_user_question,
     )
@@ -103,22 +99,6 @@ async def test_exit_plan_mode_deny_stays_in_plan_and_asks_to_refine():
     assert ctx.deps.mode is PermissionMode.PLAN
     assert "not approved" in result.lower()
     assert "exit_plan_mode" in result
-
-
-async def test_exit_plan_mode_surfaces_the_plan_and_approval_cue():
-    emitted: list[events.Event] = []
-    mode = PermissionMode.PLAN
-
-    async def approve(question: str) -> str:
-        return "yes"
-
-    ctx = _ctx(mode=mode, resolve_user_question=approve, emit=emitted.append)
-    await orchestration.exit_plan_mode(ctx, plan="THE PLAN BODY")
-
-    asks = [e for e in emitted if isinstance(e, events.AskUserRequested)]
-    assert asks, "exit_plan_mode must surface the plan + cue via an AskUserRequested event"
-    assert "THE PLAN BODY" in asks[0].question
-    assert "[y/N]" in asks[0].question
 
 
 async def test_exit_plan_mode_passes_the_plan_and_cue_to_the_resolver():

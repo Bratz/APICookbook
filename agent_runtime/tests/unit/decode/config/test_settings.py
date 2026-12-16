@@ -18,10 +18,6 @@ _LSP_ENV_VARS = (
     "LSP_REQUEST_TIMEOUT_S",
 )
 
-# Headless runtime vars (ADR-0019 §1). Only the master gate survives: the durable-flow knobs
-# (RUNTIME_CHECKPOINT_STRATEGY / RUNTIME_WAIT_TIMEOUT_S) died with the flow.
-_RUNTIME_ENV_VARS = ("RUNTIME_ENABLED",)
-
 # Sandboxing vars (ADR-0011). The Credential-Proxy knobs are gone with the proxy (ADR-0016 §1) —
 # a clean break: a retired key left in a ``.env`` is simply ignored (``extra="ignore"``).
 _SANDBOX_ENV_VARS = (
@@ -35,6 +31,7 @@ _SUBAGENT_ENV_VARS = (
     "SUBAGENT_MAX_REQUESTS",
     "SUBAGENT_RESULT_MAX_BYTES",
 )
+
 
 def test_defaults(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -98,20 +95,10 @@ def test_scrub_leaves_a_real_key_alone(monkeypatch):
     assert s.anthropic_api_key.get_secret_value() == "sk-changeme-not-really"
 
 
-def test_scrub_covers_every_gated_secret(monkeypatch):
+def test_scrub_covers_the_gated_secret(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "changeme")
-    monkeypatch.setenv("SANDBOX_GIT_TOKEN", "changeme")
     s = Settings(_env_file=None)
     assert s.anthropic_api_key.get_secret_value() == ""
-    assert s.sandbox_git_token is not None
-    assert s.sandbox_git_token.get_secret_value() == ""
-
-
-def test_unset_sandbox_git_token_stays_none(monkeypatch):
-    """``None`` (never set) is distinct from a scrubbed empty and must survive the scrub."""
-    monkeypatch.delenv("SANDBOX_GIT_TOKEN", raising=False)
-    s = Settings(_env_file=None)
-    assert s.sandbox_git_token is None
 
 
 def test_secret_not_in_repr():
@@ -177,28 +164,6 @@ def test_rejects_a_non_positive_lsp_request_timeout(monkeypatch, bad):
         Settings(_env_file=None)
 
 
-def test_runtime_defaults(monkeypatch):
-    for var in _RUNTIME_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    s = Settings(_env_file=None)
-    assert s.runtime_enabled is True
-
-
-def test_reads_runtime_vars_from_process_env(monkeypatch):
-    monkeypatch.setenv("RUNTIME_ENABLED", "false")
-    s = Settings(_env_file=None)
-    assert s.runtime_enabled is False
-
-
-def test_loads_runtime_vars_from_a_dotenv_file(tmp_path, monkeypatch):
-    for var in _RUNTIME_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-    env = tmp_path / ".env"
-    env.write_text("RUNTIME_ENABLED=false\n")
-    s = Settings(_env_file=str(env))
-    assert s.runtime_enabled is False
-
-
 def test_stale_durable_flow_env_vars_are_silently_ignored(monkeypatch):
     """ADR-0019 §1 (clean break): the Durable Flow's knobs are deleted, not shimmed.
 
@@ -212,22 +177,8 @@ def test_stale_durable_flow_env_vars_are_silently_ignored(monkeypatch):
 
     s = Settings(_env_file=None)
 
-    surviving = {"runtime_enabled", "runtime_max_requests"}
-    retired = [f for f in Settings.model_fields if f.startswith("runtime_") and f not in surviving]
-    assert retired == []
-    assert s.runtime_enabled is True  # the surviving gate is untouched by the stale entries
-
-
-def test_runtime_max_requests_is_unbounded_by_default_and_a_positive_count_when_set(monkeypatch):
-    """The headless request ceiling: unset = unbounded (REPL-identical); ``0`` is not a ceiling."""
-    assert Settings(_env_file=None).runtime_max_requests is None
-
-    monkeypatch.setenv("RUNTIME_MAX_REQUESTS", "200")
-    assert Settings(_env_file=None).runtime_max_requests == 200
-
-    monkeypatch.setenv("RUNTIME_MAX_REQUESTS", "0")
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
+    assert [f for f in Settings.model_fields if f.startswith("runtime_")] == []
+    assert not hasattr(s, "runtime_checkpoint_strategy")
 
 
 # Sandboxing — config surface only; the default ``sandbox_mode="none"`` means no sandbox var is

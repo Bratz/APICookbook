@@ -181,7 +181,6 @@ def _ctx(cwd: Path) -> RunContext[AgentDeps]:
     """A pre-approved RunContext whose ``deps.cwd`` is the logical Workspace root."""
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=True)  # type: ignore[arg-type]

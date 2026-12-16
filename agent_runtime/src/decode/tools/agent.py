@@ -34,7 +34,6 @@ from pydantic_ai.messages import ModelResponse, ToolCallPart
 
 from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
-from decode.entities import events
 from decode.permissions.types import PermissionMode
 
 if TYPE_CHECKING:
@@ -47,9 +46,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 AGENT_TOOL_NAME = "agent"
-
-# The ONE subagent persona that ships (ADR-0013 §3): a read-only Explore child.
-_SUBAGENT_PERSONA = "explore"
 
 # Widest fan-out one ``agent`` call may request (ADR-0017 §2). A module constant, NOT a setting:
 # least mechanism for a number nobody tunes. Distinct from ``settings.subagent_max_parallel`` (the
@@ -268,11 +264,6 @@ def _reset_semaphores() -> None:
     _SEMAPHORES.clear()
 
 
-def _silent_emit(event: events.Event) -> None:
-    """The child's event sink: children are silent, so their events only log (ADR-0013 §8)."""
-    logger.debug("subagent event (silent): %s", type(event).__name__)
-
-
 async def _drain(_ctx: RunContext[AgentDeps], stream: AsyncIterable[AgentStreamEvent]) -> None:
     """The child's event stream handler. It reads nothing, but its presence makes pydantic-ai send
     the child's model request as a stream, as it always has."""
@@ -402,31 +393,25 @@ async def _spawn_child(
 async def _run_attempt(ctx: RunContext[AgentDeps], prompt: str, *, index: int) -> str | None:
     """ONE child attempt: its report text, or ``None`` if the report is BAD (ADR-0013 §5,7,8).
 
-    Builds FRESH, narrowed deps — the parent's ``cwd`` + ``harness_home`` (the child's read scope), a
-    silent event sink, mode ``BYPASS``, a fresh empty ``task_store``, the headless deny resolver, and ``active_agent=explore`` — then, under
+    Builds FRESH, narrowed deps — the parent's ``cwd`` + ``harness_home`` (the child's read scope),
+    mode ``BYPASS``, the headless deny resolver, and ``active_agent=explore`` — then, under
     the per-loop concurrency semaphore, re-enters the installed main Agent via a nested ``agent.run()``.
     The child is bounded by ``UsageLimits(request_limit=settings.subagent_max_requests)`` and does
     **not** thread ``usage=ctx.usage`` (so the parent's context gauge stays parent-only, ADR-0013 §7,10).
     A retry is just another attempt: fresh deps, a fresh semaphore acquisition, the same limits.
     """
-    # Lazy imports: ``load_agent`` would form a tools -> agents -> tools cycle at module load.
-    from decode.agents.loader import load_agent
+    # Lazy imports: ``decode.agents`` would form a tools -> agents -> tools cycle at module load.
+    from decode.agents import EXPLORE
     from decode.tools.askuser import deny_user_question_resolver
-
-    explore = load_agent(_SUBAGENT_PERSONA)
-    # You may only spawn a *subagent*, never a primary (ADR-0013 §3).
-    assert explore.subagent, f"the {_SUBAGENT_PERSONA!r} persona must declare subagent: true"
 
     child_deps = AgentDeps(
         cwd=ctx.deps.cwd,
         harness_home=ctx.deps.harness_home,
-        emit=_silent_emit,
         # BYPASS: nothing resolves a child's deferred approval, so its read-only tools must run
         # inline (never raise ApprovalRequired) — ADR-0013 §2,5.
         mode=PermissionMode.BYPASS,
         resolve_user_question=deny_user_question_resolver,
-        active_agent=explore,
-        # ``task_store`` omitted: the default_factory gives each child a fresh empty list.
+        active_agent=EXPLORE,
     )
 
     logger.debug("spawning explore subagent %d (prompt=%r)", index, prompt)

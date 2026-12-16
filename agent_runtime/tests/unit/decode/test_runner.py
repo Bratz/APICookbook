@@ -453,7 +453,6 @@ def test_the_terminal_over_http_needs_a_well_formed_request(server, runner, dock
 def test_a_preview_worker_gets_the_same_isolation_as_a_runs_worker(tmp_path, monkeypatch):
     monkeypatch.setattr(runner_mod.settings, "sandbox_docker_runtime", "runsc")
     monkeypatch.setattr(runner_mod.settings, "sandbox_docker_network", "bancs-only")
-    monkeypatch.setattr(runner_mod.settings, "sandbox_docker_hardened", True)
 
     args = runner_mod._preview_run_args(tmp_path)
 

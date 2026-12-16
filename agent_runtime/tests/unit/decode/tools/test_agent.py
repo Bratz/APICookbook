@@ -43,7 +43,6 @@ from support.registered_tools import registered_tools
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
 from decode.config.settings import settings
-from decode.entities import events
 from decode.permissions.types import PermissionMode
 from decode.tools import KNOWN_TOOL_NAMES
 from decode.tools import agent as agent_module
@@ -87,7 +86,6 @@ def _tool_ctx(cwd: Path, *, usage: RunUsage | None = None) -> RunContext[AgentDe
     """A hand-built :class:`RunContext` whose deps stand in for the PARENT run's deps."""
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,  # type: ignore[arg-type]
         resolve_user_question=_direct_no_user,
     )
     return RunContext(deps=deps, model=None, usage=usage, tool_call_approved=False)  # type: ignore[arg-type]
@@ -174,12 +172,10 @@ def test_build_agent_registers_agent_and_sets_the_seam(mocker):
 def test_primary_agents_grant_agent_tool_and_explore_never_does():
     # ADR-0013 §4: the ``agent`` tool is granted to every PRIMARY persona, never to the explore
     # subagent (recursion default-deny — a child cannot spawn a child).
-    from decode.agents.loader import load_builtin_agents
+    from decode.agents import BUILD, EXPLORE
 
-    agents = load_builtin_agents()
-    assert set(agents) == {"build", "explore"}
-    assert "agent" in agents["build"].tools  # ADR-0013 §4
-    assert "agent" not in agents["explore"].tools  # never — recursion default-deny
+    assert "agent" in BUILD.tools  # ADR-0013 §4
+    assert "agent" not in EXPLORE.tools  # never — recursion default-deny
 
 
 # loop-driven harness: one FunctionModel drives parent AND child
@@ -198,10 +194,9 @@ def agent(mocker):
     return build_agent()
 
 
-def _loop_deps(emit, *, cwd: Path) -> AgentDeps:
+def _loop_deps(*, cwd: Path) -> AgentDeps:
     return AgentDeps(
         cwd=cwd,
-        emit=emit,
         resolve_user_question=_direct_no_user,
         mode=PermissionMode.BYPASS,  # every headless run (ADR-0019 §1)
     )
@@ -340,8 +335,7 @@ def _child_model(text: str) -> FunctionModel:
 
 async def test_spawn_through_a_real_run_folds_the_child_report(agent, tmp_path):
     """A parent ``agent(...)`` spawn runs inline: the child report folds back."""
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
 
     with agent.override(model=_fanout_model(_child_globs_then_reports("CHILD-REPORT"))):
         messages = await _drive(agent, deps)
@@ -352,7 +346,7 @@ async def test_spawn_through_a_real_run_folds_the_child_report(agent, tmp_path):
 
 
 async def test_spawn_builds_fresh_narrowed_read_only_child_deps(agent, tmp_path):
-    """The runner constructs FRESH deps: BYPASS, own task_store, silent emit, explore persona."""
+    """The runner constructs FRESH deps: BYPASS, explore persona."""
     captured: dict[str, object] = {}
     real_run = agent.run
 
@@ -363,27 +357,20 @@ async def test_spawn_builds_fresh_narrowed_read_only_child_deps(agent, tmp_path)
 
     agent.run = spy_run  # only the CHILD spawn goes through agent.run; ``_drive`` skips the spy
 
-    emitted: list[events.Event] = []
-    parent_deps = _loop_deps(emitted.append, cwd=tmp_path)
+    parent_deps = _loop_deps(cwd=tmp_path)
     with agent.override(model=_fanout_model(_child_globs_then_reports("CHILD-REPORT"))):
         await _drive(agent, parent_deps)
 
     kwargs = captured["kwargs"]
     child_deps = kwargs["deps"]
     assert isinstance(child_deps, AgentDeps)
-    # Fresh, isolated collaborators — never the parent's mutable task_store (ADR-0013 §5).
-    assert child_deps.task_store is not parent_deps.task_store
-    assert child_deps.task_store == []
     # BYPASS: a plain ``agent.run()`` has nothing to resolve a deferred approval with, so read-only
     # tools must run inline (never raise ApprovalRequired) — ADR-0013 §2,5.
     assert child_deps.mode is PermissionMode.BYPASS
-    # Silent (ADR-0013 §8): the child's events never reach the parent's sink.
-    assert child_deps.emit is agent_module._silent_emit
     # Each child run still gets a stream handler (one that discards events).
     assert kwargs["event_stream_handler"] is agent_module._drain
     # The child IS the explore subagent; scope (cwd / harness_home) is inherited from the parent.
     assert child_deps.active_agent.name == "explore"
-    assert child_deps.active_agent.subagent is True
     assert child_deps.cwd == parent_deps.cwd
     assert child_deps.harness_home == parent_deps.harness_home
     # Bounded by the request cap, and WITHOUT threading the parent usage (ADR-0013 §7,10).
@@ -413,8 +400,7 @@ async def test_child_toolset_is_exactly_read_glob_grep_lsp(agent, tmp_path):
         seen.append({t.name for t in info.function_tools})
         return _child_globs_then_reports("CHILD-REPORT")(messages, info)
 
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
     with agent.override(model=_fanout_model(capture)):
         await _drive(agent, deps)
 
@@ -436,8 +422,7 @@ async def test_child_read_only_tool_runs_without_asking_the_user(agent, tmp_path
             )
         return ModelResponse(parts=[TextPart(content="CHILD-REPORT")])
 
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
     with agent.override(model=_fanout_model(child_globs_then_reports)):
         messages = await _drive(agent, deps)
 
@@ -1143,8 +1128,7 @@ async def test_a_real_child_that_reads_code_then_reports_is_never_retried(agent,
         return await real_run(prompt, **kwargs)
 
     agent.run = spy_run
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
 
     with agent.override(model=_fanout_model(_child_globs_then_reports("EVIDENCED-REPORT"))):
         messages = await _drive(agent, deps)
@@ -1169,8 +1153,7 @@ async def test_a_real_text_only_child_is_retried_then_gives_up_with_the_note(age
         return await real_run(prompt, **kwargs)
 
     agent.run = spy_run
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
 
     with agent.override(model=_fanout_model(_child_returns_text("decode surely uses a gate."))):
         messages = await _drive(agent, deps)
@@ -1205,8 +1188,7 @@ async def test_a_real_child_that_reads_code_only_on_the_nudged_retry_folds_its_r
             return ModelResponse(parts=[TextPart(content="From memory: it uses a gate.")])  # BAD
         return _child_globs_then_reports("REPORT-AFTER-NUDGE")(messages, info)
 
-    emitted: list[events.Event] = []
-    deps = _loop_deps(emitted.append, cwd=tmp_path)
+    deps = _loop_deps(cwd=tmp_path)
     with agent.override(model=_fanout_model(child)):
         messages = await _drive(agent, deps)
 

@@ -347,25 +347,3 @@ def test_diagnostics_on_edit_swallows_bridge_failure(tmp_path: Path, mocker):
     )
 
     assert lsp_service.diagnostics_on_edit(tmp_path, "pkg/mod.py") is None
-
-
-# shutdown (app-exit path)
-
-
-async def test_shutdown_all_terminates_and_clears(tmp_path: Path, mocker):
-    fake = FakeLanguageServer(_canned(tmp_path))
-    _patch_spawn(mocker, fake)
-    path = _seed_root(tmp_path)
-    await lsp_service.definition(tmp_path, str(path), line=10, column=5)
-
-    await lsp_service.shutdown_all()
-
-    assert "shutdown" in fake.received and "exit" in fake.received  # graceful shutdown handshake
-    assert fake.returncode == 0  # subprocess terminated
-    assert lsp_service._CLIENTS == {}  # cache cleared
-    await lsp_service.shutdown_all()  # idempotent: a second call is a harmless no-op
-
-
-async def test_shutdown_all_noop_when_nothing_spawned():
-    await lsp_service.shutdown_all()  # never spawned → no error
-    assert lsp_service._CLIENTS == {}

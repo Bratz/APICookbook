@@ -1,7 +1,6 @@
-"""The Agent (persona) entity for the Agents Catalog (ADR-0003 §5).
+"""The Agent (persona) entity: the two built-ins live in :mod:`decode.agents` (ADR-0003 §5).
 
-An :class:`AgentDef` is the parsed + validated result of one catalog Markdown file (YAML
-frontmatter + system-prompt body). It scopes a persona by ``prompt`` and ``tools`` allowlist.
+An :class:`AgentDef` scopes a persona by ``prompt`` and ``tools`` allowlist.
 There is no ``model`` field — agents ride the configured model. The entity owns its validation;
 frozen + slotted like the other entities.
 """
@@ -15,18 +14,15 @@ from decode.tools import KNOWN_TOOL_NAMES
 
 @dataclass(frozen=True, slots=True)
 class AgentDef:
-    """One Agents Catalog persona: prompt + tool allowlist (ADR-0003 §5).
+    """One persona: prompt + tool allowlist (ADR-0003 §5).
 
-    ``tools`` is validated against :data:`decode.tools.KNOWN_TOOL_NAMES`. ``subagent`` places the
-    persona on the primary/subagent axis (ADR-0013 §3): ``False`` is the main agent, ``True`` is spawnable only via the ``agent`` tool. Construction raises :class:`ValueError` on the first
-    problem.
+    ``tools`` is validated against :data:`decode.tools.KNOWN_TOOL_NAMES`. Construction raises
+    :class:`ValueError` on the first problem.
     """
 
     name: str
-    description: str
     tools: tuple[str, ...]
     prompt: str
-    subagent: bool = False
 
     def __post_init__(self) -> None:
         if not self.name.strip():

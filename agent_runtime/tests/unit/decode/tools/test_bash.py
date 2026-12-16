@@ -31,7 +31,6 @@ def _ctx(
 ) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -266,7 +265,6 @@ async def test_bash_runs_through_the_agent_under_bypass(tmp_path: Path, mocker):
     """
     deps = AgentDeps(
         cwd=tmp_path,
-        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
         mode=PermissionMode.BYPASS,
     )

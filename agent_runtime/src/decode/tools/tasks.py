@@ -1,10 +1,8 @@
 """The gated ``todo_write`` tool — the in-memory TodoWrite task list (ADR-0002 §7).
 
-TodoWrite *replace* semantics: the model passes the full desired list every call and the tool
-rewrites ``AgentDeps.task_store`` in place, then emits a ``TaskListUpdated`` event with
-status-marked lines so the TUI redraws. Self-gates via :class:`pydantic_ai.ApprovalRequired` (no prompt
-under ``BYPASS``).
-In-memory, per-run only.
+TodoWrite *replace* semantics: the model passes the full desired list every call; the list helps
+the model plan and is kept nowhere else (no TUI reads it). Self-gates via
+:class:`pydantic_ai.ApprovalRequired` (no prompt under ``BYPASS``).
 """
 
 from __future__ import annotations
@@ -14,7 +12,6 @@ import logging
 from pydantic_ai import ApprovalRequired, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities import events
 from decode.entities.task import Task
 from decode.tools.approval import needs_approval
 
@@ -22,14 +19,9 @@ logger = logging.getLogger(__name__)
 
 TODO_WRITE_TOOL_NAME = "todo_write"
 
-# Status -> checklist marker, so the TUI renderer never has to know the Task status vocabulary.
-_STATUS_MARKERS: dict[str, str] = {
-    "pending": "[ ]",
-    "in_progress": "[~]",
-    "completed": "[x]",
-}
 
-
+# ponytail: the docstring is the model-facing tool description, so it stays word for word; the list
+# itself is no longer stored or shown anywhere.
 def todo_write(ctx: RunContext[AgentDeps], tasks: list[Task]) -> str:
     """Replace the session task list with ``tasks`` and redraw it in the TUI (ADR-0002 §7).
 
@@ -46,13 +38,5 @@ def todo_write(ctx: RunContext[AgentDeps], tasks: list[Task]) -> str:
         logger.debug("todo_write requires approval (%d task(s))", len(tasks))
         raise ApprovalRequired
 
-    # Replace in place so the loop/TUI keep the same list object (clear + extend, not rebind).
-    ctx.deps.task_store[:] = tasks
-    ctx.deps.emit(events.TaskListUpdated(tasks=_checklist_lines(tasks)))
-    logger.debug("todo_write replaced the task store with %d task(s)", len(tasks))
+    logger.debug("todo_write got %d task(s)", len(tasks))
     return f"Updated task list ({len(tasks)} task(s))."
-
-
-def _checklist_lines(tasks: list[Task]) -> tuple[str, ...]:
-    """Render each task as a status-marked checklist line (e.g. ``"[~] build"``) for the event."""
-    return tuple(f"{_STATUS_MARKERS[task.status]} {task.content}" for task in tasks)

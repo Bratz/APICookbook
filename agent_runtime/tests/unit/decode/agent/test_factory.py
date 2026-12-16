@@ -28,7 +28,7 @@ from pydantic_ai.models.test import TestModel
 from decode.agent import factory
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agents.loader import load_agent
+from decode.agents import BUILD, EXPLORE
 from decode.entities.agent_def import AgentDef
 from decode.tools import agent as agent_tool_module
 
@@ -75,7 +75,6 @@ def _deps(cwd: Path, *, active_agent: AgentDef | None = None) -> AgentDeps:
         resolver = _benign_user_resolver
     return AgentDeps(
         cwd=cwd,
-        emit=lambda event: None,
         resolve_user_question=resolver,
         **kwargs,  # type: ignore[arg-type]
     )
@@ -155,7 +154,6 @@ async def test_memory_injection_reads_harness_home_then_the_workspace_notes(tmp_
     deps = AgentDeps(
         cwd=workspace,
         harness_home=home,
-        emit=lambda event: None,
         resolve_user_question=_no_user_resolver,
     )
 
@@ -313,7 +311,7 @@ async def test_explore_agent_run_omits_write_edit_and_bash_from_the_visible_tool
     )
     mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
     agent = build_agent()
-    explore = load_agent("explore")
+    explore = EXPLORE
 
     with agent.override(model=TestModel(custom_output_text="ok")):
         result = await agent.run("hi", deps=_deps(tmp_path, active_agent=explore))
@@ -333,7 +331,7 @@ async def test_build_agent_run_offers_the_full_mutating_tool_set(tmp_path, mocke
     )
     mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
     agent = build_agent()
-    build = load_agent("build")
+    build = BUILD
 
     with agent.override(model=TestModel(custom_output_text="ok")):
         result = await agent.run("hi", deps=_deps(tmp_path, active_agent=build))
@@ -348,8 +346,8 @@ async def test_tool_visibility_follows_the_active_agent_per_run_without_rebuild(
     )
     mocker.patch.object(agent_tool_module, "_require_main_agent", return_value=_StubSpawnAgent())
     agent = build_agent()  # built ONCE
-    explore = load_agent("explore")
-    build = load_agent("build")
+    explore = EXPLORE
+    build = BUILD
 
     with agent.override(model=TestModel(custom_output_text="ok")):
         explore_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=explore))
@@ -367,7 +365,7 @@ async def test_active_agent_prompt_is_injected_into_the_run_instructions(tmp_pat
         "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()
-    explore = load_agent("explore")
+    explore = EXPLORE
 
     with agent.override(model=TestModel(call_tools=[], custom_output_text="ok")):
         result = await agent.run("hi", deps=_deps(tmp_path, active_agent=explore))
@@ -386,8 +384,8 @@ async def test_switching_active_agent_changes_the_prompt_on_the_next_turn(tmp_pa
         "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     agent = build_agent()  # built ONCE
-    explore = load_agent("explore")
-    build = load_agent("build")
+    explore = EXPLORE
+    build = BUILD
 
     with agent.override(model=TestModel(call_tools=[], custom_output_text="ok")):
         first_run = await agent.run("hi", deps=_deps(tmp_path, active_agent=explore))

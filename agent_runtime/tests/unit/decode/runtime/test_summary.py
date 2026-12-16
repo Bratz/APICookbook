@@ -1,9 +1,9 @@
 """Unit tests for the `decode run --summary-json` payload (ADR-0022 §1).
 
-Every helper here is pure over a pydantic-ai message history plus a :class:`ShipResult`, so the
-tests are hermetic and keyless: no agent, no sandbox, no network. They pin the JSON contract the
-Benchmark Job reads as ground truth — key set, exit reasons, the `handback` shape, and the usage
-totals the `request_limit` / `error` paths must still report.
+Every helper here is pure over a pydantic-ai message history, so the tests are hermetic and
+keyless: no agent, no sandbox, no network. They pin the JSON contract the Benchmark Job reads as
+ground truth — key set, exit reasons, and the usage totals the `request_limit` / `error` paths must
+still report.
 """
 
 from __future__ import annotations
@@ -26,19 +26,16 @@ from pydantic_ai.usage import RequestUsage
 from decode.config.settings import settings
 from decode.runtime import summary as summary_module
 from decode.runtime.summary import build_summary, summarize_usage, write_summary
-from decode.sandbox.handback import ShipResult
 
 # The exact key set the Benchmark Job (task 160) reads — a missing key is a broken contract.
 SUMMARY_KEYS = {
     "session_id",
-    "kitaru_session_id",
     "exit_reason",
     "error",
     "requests",
     "input_tokens",
     "output_tokens",
     "cost_usd",
-    "handback",
     "output",
 }
 
@@ -115,54 +112,18 @@ def test_summarize_usage_cost_is_null_when_nothing_can_price_the_run():
 def test_build_summary_carries_every_key_the_benchmark_reads():
     summary = build_summary(
         session_id="abc-123",
-        kitaru_session_id=None,
         exit_reason="completed",
         error=None,
         usage=summarize_usage([_response(input_tokens=10, output_tokens=1)]),
-        handback=ShipResult("decode/abc-123", True, "shipped"),
         output="the answer",
     )
 
     assert set(summary) == SUMMARY_KEYS
     assert summary["session_id"] == "abc-123"
-    assert summary["kitaru_session_id"] is None
     assert summary["exit_reason"] == "completed"
     assert summary["error"] is None
     assert summary["requests"] == 1
-    assert summary["handback"] == {"branch": "decode/abc-123", "pushed": True}
     assert summary["output"] == "the answer"
-
-
-def test_build_summary_reports_a_skipped_handback_as_null():
-    """A skip (no ``--repo``, ``none`` mode, unchanged Workspace) has no branch to name."""
-    for handback in (None, ShipResult(None, False, "nothing to hand back")):
-        summary = build_summary(
-            session_id="s",
-            kitaru_session_id=None,
-            exit_reason="completed",
-            error=None,
-            usage=summarize_usage([]),
-            handback=handback,
-            output="",
-        )
-
-        assert summary["handback"] is None
-
-
-def test_build_summary_keeps_an_unpushed_branch_with_pushed_false():
-    """Never-lose-results: the local branch is named even when the push did not land."""
-    summary = build_summary(
-        session_id="s",
-        kitaru_session_id=None,
-        exit_reason="error",
-        error="RuntimeError: boom",
-        usage=summarize_usage([]),
-        handback=ShipResult("decode/s", False, "could not push"),
-        output="",
-    )
-
-    assert summary["handback"] == {"branch": "decode/s", "pushed": False}
-    assert summary["error"] == "RuntimeError: boom"
 
 
 # --- writing -------------------------------------------------------------------------------------
@@ -175,11 +136,9 @@ def test_write_summary_writes_one_json_object_creating_parent_dirs(tmp_path):
         target,
         build_summary(
             session_id="s",
-            kitaru_session_id=None,
             exit_reason="request_limit",
             error=None,
             usage=summarize_usage([_response(input_tokens=5, output_tokens=1)]),
-            handback=None,
             output="",
         ),
     )
@@ -210,11 +169,9 @@ def test_write_summary_json_is_serialisable_with_a_catalog_price(tmp_path):
         target,
         build_summary(
             session_id="s",
-            kitaru_session_id=None,
             exit_reason="completed",
             error=None,
             usage=summarize_usage([priced]),
-            handback=None,
             output="ok",
         ),
     )
@@ -256,11 +213,9 @@ def test_write_summary_never_leaves_a_half_written_file_and_a_rerun_overwrites(
     def summary(session_id: str) -> dict[str, object]:
         return build_summary(
             session_id=session_id,
-            kitaru_session_id=None,
             exit_reason="completed",
             error=None,
             usage=summarize_usage([_response(input_tokens=5, output_tokens=1)]),
-            handback=None,
             output="ok",
         )
 

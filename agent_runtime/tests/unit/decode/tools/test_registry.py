@@ -99,7 +99,7 @@ async def test_restrict_to_active_agent_hides_disallowed_tools(monkeypatch):
     """
     from pydantic_ai.tools import ToolDefinition
 
-    from decode.agents.loader import load_agent
+    from decode.agents import BUILD, EXPLORE
     from decode.tools.registry import _restrict_to_active_agent
 
     prepare = _restrict_to_active_agent("bash")
@@ -107,7 +107,7 @@ async def test_restrict_to_active_agent_hides_disallowed_tools(monkeypatch):
 
     class _Ctx:
         def __init__(self, agent_name: str) -> None:
-            self.deps = type("D", (), {"active_agent": load_agent(agent_name)})()
+            self.deps = type("D", (), {"active_agent": {"build": BUILD, "explore": EXPLORE}[agent_name]})()
 
     # explore omits bash → hidden; build includes bash → shown (returns the same definition).
     assert await prepare(_Ctx("explore"), tool_def) is None  # type: ignore[arg-type]

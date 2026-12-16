@@ -7,14 +7,9 @@ Gated tools raise :class:`pydantic_ai.ApprovalRequired` until approved unless th
 
 from __future__ import annotations
 
-from decode.tools.orchestration import ORCHESTRATION_TOOL_NAMES
 from decode.tools.registry import TOOL_SPECS
 
-# Every tool name an agent's catalog allowlist may reference (ADR-0003 §5). The union with
-# ORCHESTRATION_TOOL_NAMES is belt-and-suspenders: it keeps allowlist validation honest even if
-# a name is ever declared before its registry spec lands.
-KNOWN_TOOL_NAMES: frozenset[str] = (
-    frozenset(spec.name for spec in TOOL_SPECS) | ORCHESTRATION_TOOL_NAMES
-)
+# Every tool name a persona's allowlist may reference (ADR-0003 §5).
+KNOWN_TOOL_NAMES: frozenset[str] = frozenset(spec.name for spec in TOOL_SPECS)
 
 __all__ = ["KNOWN_TOOL_NAMES"]
