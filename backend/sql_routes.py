@@ -25,6 +25,7 @@ import re
 import secrets
 import time
 import uuid
+from collections import Counter
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -371,10 +372,10 @@ def semantic_views(user: User = Depends(semantic_editor)) -> Any:
     published = set(semantic_store.index().views) if version else set()
     locks = semantic_store._locks()  # read once: a real store has hundreds of views
     # An error starts with "VIEW:" or "VIEW.ATTRIBUTE:"; a join error is counted for no view here.
-    counts: dict[str, int] = {}
+    counts: Counter[str] = Counter()
     for error in errors:
         head = error.split(":", 1)[0].split(".", 1)[0]
-        counts[head] = counts.get(head, 0) + 1
+        counts[head] += 1
     return {
         "published_version": version,
         "rule_errors": errors,
@@ -935,10 +936,6 @@ async def feedback(request: Request, user: User = Depends(current_user)) -> Any:
 # Built from the log files at each request, by plain code: no model, and no user names in the output.
 
 
-def _words(text: str) -> str:
-    return " ".join("".join(c if c.isalnum() else " " for c in str(text).lower()).split())
-
-
 def _log_lines(name: str) -> list[dict[str, Any]]:
     path = data_dir() / "logs" / name
     if not path.exists():
@@ -972,9 +969,9 @@ def _save_inbox_state(state: dict[str, Any]) -> None:
 def _terms_of(line: dict[str, Any]) -> set[str]:
     """The unclear words the agent named when it asked; else the words it searched the code lists for
     and found nothing; else the restated question."""
-    named = {_words(q.get("term", "")) for q in line.get("asked") or []} - {""}
-    searched = {_words(m.get("search", "")) for m in line.get("misses") or []} - {""}
-    return named or searched or {_words(line.get("restated") or line.get("question") or "")} - {""}
+    named = {sql_proxy._cache_key(str(q.get("term", ""))) for q in line.get("asked") or []} - {""}
+    searched = {sql_proxy._cache_key(str(m.get("search", ""))) for m in line.get("misses") or []} - {""}
+    return named or searched or {sql_proxy._cache_key(str(line.get("restated") or line.get("question") or ""))} - {""}
 
 
 def _top(counter: dict[str, int], n: int) -> list[list[Any]]:
@@ -997,27 +994,28 @@ def inbox_rows() -> list[dict[str, Any]]:
             continue
         for term in _terms_of(line):
             row = rows.setdefault(term, {"term": term, "runs": 0, "asked": 0, "answered": 0, "unanswered": 0,
-                                         "refusals": {}, "wrong": 0, "notes": [], "answers": {}, "agent_asked": {},
-                                         "misses": {}, "questions": {}, "first": line.get("at", 0), "last": 0})
+                                         "refusals": Counter(), "wrong": 0, "notes": [], "answers": Counter(),
+                                         "agent_asked": Counter(), "misses": Counter(), "questions": Counter(),
+                                         "last": 0})
             row["runs"] += 1
-            row["first"], row["last"] = min(row["first"], line.get("at", 0)), max(row["last"], line.get("at", 0))
-            row["questions"][line.get("question", "")] = row["questions"].get(line.get("question", ""), 0) + 1
+            row["last"] = max(row["last"], line.get("at", 0))
+            row["questions"][line.get("question", "")] += 1
             for q in asked:
                 row["asked"] += 1
-                row["agent_asked"][q.get("question", "")] = row["agent_asked"].get(q.get("question", ""), 0) + 1
+                row["agent_asked"][q.get("question", "")] += 1
                 if q.get("status") == "answered":
                     row["answered"] += 1
-                    row["answers"][q.get("answer", "")] = row["answers"].get(q.get("answer", ""), 0) + 1
+                    row["answers"][q.get("answer", "")] += 1
                 else:
                     row["unanswered"] += 1
             for m in line.get("misses") or []:
                 key = f"{m.get('view')}.{m.get('column')}" + (f' "{m["search"]}"' if m.get("search") else " (no values)")
-                row["misses"][key] = row["misses"].get(key, 0) + 1
+                row["misses"][key] += 1
             if refused:
                 tag = line.get("tag") or "refused"
-                row["refusals"][tag] = row["refusals"].get(tag, 0) + 1
+                row["refusals"][tag] += 1
             row["wrong"] += len(notes)
-            row["notes"] += [n for n in notes if n][:3]
+            row["notes"] += [n for n in notes if n]
     out = []
     for term, row in rows.items():
         gone = state["dismissed"].get(term)
@@ -1042,7 +1040,7 @@ async def inbox_dismiss(request: Request, user: User = Depends(semantic_editor))
     """Set a row aside with a reason. It comes back when the term turns up again later. An empty reason
     opens the row again."""
     data = await _json(request)
-    term, reason = _words(data.get("term", "")), str(data.get("reason", "")).strip()[:300]
+    term, reason = sql_proxy._cache_key(str(data.get("term", ""))), str(data.get("reason", "")).strip()[:300]
     if not term:
         raise HTTPException(status_code=400, detail="Give the row to set aside.")
     state = _inbox_state()

@@ -3308,10 +3308,6 @@
            showNotification('Ready to test MCP tool', 'success');
        }
        
-       function showMCPTools() {
-           switchTab('mcp');
-       }
-       
        // Utility functions
        async function fetchWithRetry(url, options = {}, retries = config.maxRetries) {
            for (let i = 0; i < retries; i++) {
@@ -3972,10 +3968,6 @@
            }).join('');
        }
        document.querySelectorAll('[data-icon]').forEach(el => { el.outerHTML = twoTone(el.dataset.icon); });
-
-       function showOverview() {
-           switchTab('home');
-       }
 
        // The visitor's BaNCS access token. It stays in this tab (sessionStorage) and rides as Accesstoken on
        // every call to /api; the server passes it to the bank, which checks it, and never stores it.

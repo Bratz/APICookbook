@@ -4,7 +4,7 @@ Configuration management for TCS BaNCS API Cookbook
 Complete version with ALL required attributes
 """
 
-from typing import List, Optional, Any
+from typing import List, Any
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, field_validator
 
@@ -24,30 +24,14 @@ class Settings(BaseSettings):
         default=False,
         description="Debug mode"
     )
-    environment: str = Field(
-        default="development",
-        description="Environment (development, staging, production)"
-    )
     
     # ===================== API Settings =====================
     api_base_url: str = Field(
         default="https://demoapps.tcsbancs.com",
         description="BaNCS API base URL"
     )
-    api_timeout: int = Field(
-        default=30,
-        description="API request timeout in seconds"
-    )
-    api_key: Optional[str] = Field(
-        default=None,
-        description="API key if required"
-    )
     
     # ===================== Server Settings =====================
-    host: str = Field(
-        default="127.0.0.1",  # no auth on any route - set HOST=0.0.0.0 only behind a trusted network/proxy
-        description="Server host"
-    )
     api_port: int = Field(
         default=7600,
         description="API server port"

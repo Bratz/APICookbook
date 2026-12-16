@@ -259,11 +259,6 @@ def kb_body_schema(token: str, name: str) -> Any:
     return api_lookup.get_body_schema(_kb()[0], name)  # already compacted to the tool size cap
 
 
-def kb_area(token: str, area: str) -> Any:
-    _run_or_404(token)
-    return api_lookup.list_endpoints(_kb()[0], area)
-
-
 def _plan_options(raw: Any) -> list[dict[str, str]]:
     """Exactly two {label, detail} choices, or none. A bare string is a label without a detail."""
     picked = []
@@ -410,9 +405,6 @@ class _QuietServer(uvicorn.Server):
     @contextlib.contextmanager
     def capture_signals(self):  # uvicorn >= 0.29
         yield
-
-    def install_signal_handlers(self) -> None:  # older uvicorn
-        pass
 
 
 def server(port: int) -> uvicorn.Server:

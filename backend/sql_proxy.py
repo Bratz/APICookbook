@@ -768,9 +768,6 @@ class _QuietServer(uvicorn.Server):
     def capture_signals(self):  # uvicorn >= 0.29
         yield
 
-    def install_signal_handlers(self) -> None:  # older uvicorn
-        pass
-
 
 def server(port: int, host: str = "127.0.0.1") -> uvicorn.Server:
     """The proxy's server; the SQL app's lifespan runs ``serve()`` as a task."""
