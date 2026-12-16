@@ -1805,13 +1805,6 @@
     </div>
     
     <script>
-        // Configuration
-        const config = {
-            apiBaseUrl: window.location.origin,
-            maxRetries: 3,
-            retryDelay: 1000
-        };
-        
         // State management
         const state = {
             conversationContext: [],
@@ -1976,7 +1969,7 @@
                 
                 if (!params.api_name) {
                     // First, get list of APIs
-                    const response = await fetchWithRetry('/api/playground/execute', {
+                    const response = await fetch('/api/playground/execute', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -2003,7 +1996,7 @@
                     endpoint_name: params.endpoint_name || null
                     };
                 
-                const response = await fetchWithRetry('/api/playground/execute', {
+                const response = await fetch('/api/playground/execute', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -2122,7 +2115,7 @@
         // Check API and MCP status
         async function checkStatus() {
             try {
-                const response = await fetchWithRetry('/health');
+                const response = await fetch('/health');
                 const data = await response.json();
                 
                 // Update API status
@@ -2167,7 +2160,7 @@
         // Load API endpoints
         async function loadEndpoints() {
             try {
-                const response = await fetchWithRetry('/api/endpoints');
+                const response = await fetch('/api/endpoints');
                 const endpoints = await response.json();
                 state.endpoints = endpoints;
                 displayEndpoints(endpoints);
@@ -2274,7 +2267,7 @@
         // Load MCP tools
         async function loadMCPTools() {
             try {
-                const response = await fetchWithRetry('/api/mcp/tools');
+                const response = await fetch('/api/mcp/tools');
                 const data = await response.json();
                 
                 if (!data.error) {
@@ -2333,7 +2326,7 @@
             showTypingIndicator();
             
             try {
-                const response = await fetchWithRetry('/api/knowledge/search', {
+                const response = await fetch('/api/knowledge/search', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -2467,7 +2460,7 @@
                const context = Array.isArray(state.conversationContext) ? state.conversationContext : [];
                
                {
-                   const response = await fetchWithRetry('/api/chat', {
+                   const response = await fetch('/api/chat', {
                        method: 'POST',
                        headers: {
                            'Content-Type': 'application/json',
@@ -2853,7 +2846,7 @@
                        }
                    }
                    
-                   const response = await fetchWithRetry('/api/playground/execute', {
+                   const response = await fetch('/api/playground/execute', {
                        method: 'POST',
                        headers: {
                            'Content-Type': 'application/json',
@@ -2892,7 +2885,7 @@
                        }
                    }
                    
-                   const response = await fetchWithRetry('/api/playground/execute', {
+                   const response = await fetch('/api/playground/execute', {
                        method: 'POST',
                        headers: {
                            'Content-Type': 'application/json',
@@ -3306,23 +3299,6 @@
            document.getElementById('mcpToolSelect').value = toolName;
            updateMCPToolParams();
            showNotification('Ready to test MCP tool', 'success');
-       }
-       
-       // Utility functions
-       async function fetchWithRetry(url, options = {}, retries = config.maxRetries) {
-           for (let i = 0; i < retries; i++) {
-               try {
-                   const response = await fetch(config.apiBaseUrl + url, options);
-                   if (!response.ok && i < retries - 1) {
-                       await new Promise(resolve => setTimeout(resolve, config.retryDelay));
-                       continue;
-                   }
-                   return response;
-               } catch (error) {
-                   if (i === retries - 1) throw error;
-                   await new Promise(resolve => setTimeout(resolve, config.retryDelay));
-               }
-           }
        }
        
        function showNotification(message, type = 'info', duration = 3000) {
