@@ -3,7 +3,7 @@
 Four ops via one ``op`` argument — ``definition`` / ``references`` / ``hover`` / ``diagnostics``
 — returning model-readable strings. Line/column are 1-based (the service converts to LSP's
 0-based wire basis); the three position ops require both, ``diagnostics`` needs only ``path``.
-READ_ONLY, so the gate auto-allows it in every mode. Every recoverable problem (unknown op,
+Gated like ``read``. Every recoverable problem (unknown op,
 missing position, bad path, service UNAVAILABLE) maps to a :class:`pydantic_ai.ModelRetry` —
 UNAVAILABLE means "no answer at all" and points the model at ``read``/``grep``, while an empty
 answer is a plain ``"no X found"`` string. Path safety reuses the file tools' containment helper.

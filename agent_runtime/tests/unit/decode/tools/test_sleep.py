@@ -13,13 +13,7 @@ import pytest
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.tools import sleep as sleep_module
-
-
-async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 async def _no_user_resolver(question: str) -> str:  # pragma: no cover - sleep never asks
@@ -31,8 +25,6 @@ def _ctx() -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,  # type: ignore[arg-type]
-        gate=PermissionGate(),
-        resolve_permission=_deny_permission_resolver,
         resolve_user_question=_no_user_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=False)  # type: ignore[arg-type]

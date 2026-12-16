@@ -4,7 +4,7 @@ One keeper container per session (``docker run -d --rm -v <workspace>:/workspace
 **Fresh-exec**: each command is a new ``docker exec`` (``cd`` / ``export`` do not persist; the
 filesystem does); on timeout only the exec client dies — the container and its filesystem survive.
 File ops are plain :mod:`pathlib` on the **live bind mount** (always truthful, zero remote plumbing),
-so ``export`` is a no-op. A set ``SANDBOX_GIT_TOKEN`` is **direct-injected** into the worker env as
+so there is nothing to sweep back. A set ``SANDBOX_GIT_TOKEN`` is **direct-injected** into the worker env as
 ``GITHUB_TOKEN`` (+ git's credential helper) — the same mechanism modal uses (ADR-0016 §2); unset,
 the ``docker run`` is byte-identical to the no-token case. Docker is driven via the CLI (no SDK)
 with fresh subprocesses per call, so teardown is loop-independent. No docker type leaks past this
@@ -31,7 +31,7 @@ from decode.sandbox.workspace import (
     git_config_pairs,
     sandbox_git_token,
 )
-from decode.tools.exec import ExecResult
+from decode.tools.exec import ExecResult, LocalExecutor, _decode
 
 logger = logging.getLogger(__name__)
 
@@ -41,9 +41,6 @@ _WORKSPACE = "/workspace"
 # structure.md), mounted read-only outside /workspace, so a run reads them but never changes or ships them.
 STEERING_DIR = Path(__file__).resolve().parents[3] / "steering"
 _STEERING = "/steering"
-
-# Grace between SIGTERM and the SIGKILL escalation for a timed-out ``docker exec`` client.
-_KILL_GRACE_S = 2.0
 
 # Killed-by-signal sentinel for a timeout (mirrors ``LocalExecutor``).
 _TIMEOUT_EXIT = -signal.SIGKILL
@@ -143,10 +140,6 @@ class DockerBackend:
         if not settings.sandbox_docker_hardened:
             await self._install_git(self._container_id)
 
-    async def export(self) -> None:
-        """No-op: the bind mount is live, so the host Workspace already IS the sandbox filesystem (§5)."""
-        return None
-
     async def destroy(self) -> None:
         """Force-remove the session container — ``docker rm -f`` (loop-free, idempotent, best-effort).
 
@@ -204,7 +197,7 @@ class DockerBackend:
         comm = asyncio.ensure_future(proc.communicate())
         done, _ = await asyncio.wait({comm}, timeout=timeout_s)
         if not done:
-            stdout, stderr = await self._terminate(proc, comm)
+            stdout, stderr = await LocalExecutor._terminate(proc, comm)
             logger.debug(
                 "[sandbox] $ %s timed out after %gs → exec killed (container survives)",
                 args,
@@ -239,21 +232,6 @@ class DockerBackend:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL,
         )
-
-    @staticmethod
-    async def _terminate(
-        proc: asyncio.subprocess.Process, comm: asyncio.Future[tuple[bytes, bytes]]
-    ) -> tuple[bytes, bytes]:
-        """Kill the timed-out ``docker exec`` client's process group and drain its partial output.
-
-        SIGTERM, then SIGKILL after :data:`_KILL_GRACE_S`; ``await`` the already-running
-        ``communicate`` task (a fresh one would return empty). Mirrors ``LocalExecutor._terminate``.
-        """
-        _signal_group(proc, signal.SIGTERM)
-        done, _ = await asyncio.wait({comm}, timeout=_KILL_GRACE_S)
-        if not done:
-            _signal_group(proc, signal.SIGKILL)
-        return await comm
 
     # --- file ops (pathlib on the bind mount; ADR-0012 §4) --------------------------------------
 
@@ -400,18 +378,6 @@ class DockerBackend:
         logger.info("[sandbox] git + gh installed in worker %s", container_id[:12])
 
 
-def _signal_group(process: asyncio.subprocess.Process, sig: signal.Signals) -> None:
-    """Send ``sig`` to the ``docker exec`` client's whole process group; tolerate an already-dead one.
-
-    ``start_new_session=True`` makes the client's PID its process-group id (mirrors ``LocalExecutor``).
-    ``ponytail:`` the in-container command may outlive it — reaped when the container is destroyed.
-    """
-    if process.returncode is not None:
-        return
-    with contextlib.suppress(ProcessLookupError, PermissionError):
-        os.killpg(process.pid, sig)
-
-
 async def _run_docker_quiet(*args: str) -> None:
     """Run ``docker <args>`` to completion, discarding output; swallow every failure (best-effort)."""
     with contextlib.suppress(Exception):
@@ -422,11 +388,6 @@ async def _run_docker_quiet(*args: str) -> None:
             stderr=asyncio.subprocess.PIPE,
         )
         await proc.communicate()  # reap the process + close its pipe transports (no leak)
-
-
-def _decode(raw: bytes) -> str:
-    """Decode captured subprocess bytes as UTF-8, replacing undecodable bytes (never crash)."""
-    return raw.decode("utf-8", errors="replace")
 
 
 def _run_env() -> dict[str, str] | None:

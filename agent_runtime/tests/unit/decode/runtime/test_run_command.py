@@ -21,9 +21,8 @@ from decode.cli import cli
 
 @pytest.fixture
 def _provider_ok(monkeypatch):
-    """Seed the gemini provider config so the ``decode run`` provider guard passes (offline)."""
-    monkeypatch.setattr(cli_mod.settings, "llm_provider", "gemini")
-    monkeypatch.setattr(cli_mod.settings, "gemini_api_key", SecretStr("test-key"))
+    """Seed the Anthropic key so the ``decode run`` provider guard passes (offline)."""
+    monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr("test-key"))
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
 
 
@@ -186,17 +185,17 @@ def test_run_help_documents_the_model_flag():
 
     assert result.exit_code == 0
     assert "--model" in result.output
-    assert "gemini-2.5-pro" in result.output  # the help's example model id
-    assert "LLM_PROVIDER" in result.output  # notes it does NOT change the provider
+    assert "claude-opus-5-5" in result.output  # the help's example model id
+    assert "ANTHROPIC_MODEL" in result.output  # names the default it overrides
 
 
 def test_run_model_flag_threads_the_override_to_the_runner(monkeypatch, _provider_ok):
     captured = _recording_runner(monkeypatch, "the overridden answer")
 
-    result = CliRunner().invoke(cli, ["run", "--model", "gemini-2.5-pro", "refactor the parser"])
+    result = CliRunner().invoke(cli, ["run", "--model", "claude-opus-5-5", "refactor the parser"])
 
     assert result.exit_code == 0
-    assert captured["model"] == "gemini-2.5-pro"
+    assert captured["model"] == "claude-opus-5-5"
     assert "the overridden answer" in result.stdout
 
 
@@ -215,40 +214,24 @@ def test_run_command_disabled_runtime_guard_does_not_build_an_agent(monkeypatch,
 
 
 def test_run_command_provider_guard_fires_without_a_key(monkeypatch):
-    monkeypatch.setattr(cli_mod.settings, "llm_provider", "gemini")
-    monkeypatch.setattr(cli_mod.settings, "gemini_api_key", SecretStr(""))
+    monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr(""))
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
     _no_runner_tripwire(monkeypatch)
 
     result = CliRunner().invoke(cli, ["run", "do it"])
 
     assert result.exit_code != 0
-    assert "GEMINI_API_KEY" in result.stderr
+    assert "ANTHROPIC_API_KEY" in result.stderr
 
 
 def test_run_model_does_not_bypass_the_disabled_runtime_guard(monkeypatch, _provider_ok):
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", False)
     _no_runner_tripwire(monkeypatch)
 
-    result = CliRunner().invoke(cli, ["run", "--model", "gemini-2.5-pro", "do it"])
+    result = CliRunner().invoke(cli, ["run", "--model", "claude-opus-5-5", "do it"])
 
     assert result.exit_code != 0
     assert "headless runtime is disabled" in result.stderr
-
-
-# ADR-0021 §1: every DECODE_ENV reads the same chain, so a remote environment has no extra way to
-# fail at pre-flight — it just names the nested sandbox app after itself.
-
-
-@pytest.mark.parametrize("env", ["local", "staging", "prod"])
-def test_a_remote_env_runs_the_task_like_local_does(monkeypatch, _provider_ok, env):
-    monkeypatch.setattr(cli_mod.settings, "decode_env", env)
-    _recording_runner(monkeypatch, "the answer")
-
-    result = CliRunner().invoke(cli, ["run", "summarize the repo"])
-
-    assert result.exit_code == 0, result.stderr
-    assert "the answer" in result.stdout
 
 
 # The sandbox backend guard shares the `decode run` pre-flight (ADR-0011 §1). The probes are PATCHED

@@ -4,7 +4,7 @@ The autonomous counterpart to the TUI, and nothing more (ADR-0019 §1). The dura
 replaces (Kitaru ``@flow`` + checkpoints + HITL waits) is deleted — upstream removed the
 primitives — so a headless run is now a plain async agent run:
 
-* **Bypass**: the gate runs in :data:`~decode.permissions.types.PermissionMode.BYPASS`, so every
+* **Bypass**: the run's mode is :data:`~decode.permissions.types.PermissionMode.BYPASS`, so every
   gated tool runs inline with no prompt; ``ask_user`` is the headless no-op resolver. No wait, no
   pause, ever.
 * **Workspace**: in a sandbox mode the tool scope is the prepared + warmed Workspace, while
@@ -36,13 +36,10 @@ from pydantic_ai import Agent, DeferredToolRequests, UsageLimits, capture_run_me
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import ModelMessage
 
-from decode.agent.context_window import resolve_context_window
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
 from decode.config.settings import settings
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.permissions.types import PermissionMode
 from decode.runtime.events import event_writer
 from decode.runtime.summary import (
@@ -67,16 +64,6 @@ def _headless_emit(event: events.Event) -> None:
     logger.debug("headless event: %s", type(event).__name__)
 
 
-async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDecision:
-    """Deny safety-net for ``resolve_permission`` — never reached under BYPASS (ADR-0019 §1).
-
-    Exists only to satisfy the :class:`~decode.agent.deps.AgentDeps` contract; denying is the safe
-    default for an unattended run if the posture ever changes.
-    """
-    logger.debug("headless permission resolver denying tool=%s", request.tool_name)
-    return PermissionDecision.deny(reason="No interactive approver in the headless runner.")
-
-
 def _build_headless_agent(model: str | None = None) -> Agent[AgentDeps, str | DeferredToolRequests]:
     """The patchable runner seam: the SAME ``build_agent()`` the REPL uses (ADR-0019 §1).
 
@@ -86,28 +73,24 @@ def _build_headless_agent(model: str | None = None) -> Agent[AgentDeps, str | De
     return build_agent(model=model)
 
 
-def _build_headless_deps(cwd: Path, model: str | None = None) -> AgentDeps:
+def _build_headless_deps(cwd: Path) -> AgentDeps:
     """Construct the headless BYPASS :class:`~decode.agent.deps.AgentDeps` (ADR-0012 §6; ADR-0019 §1).
 
     ``cwd`` is the tool scope (the Workspace in a sandbox mode, else the launch cwd);
-    ``harness_home`` always stays the launch cwd. The gate is BYPASS so every gated tool runs
-    inline, and both decision resolvers are the headless defaults so ``ask_user`` /
-    ``exit_plan_mode`` map to a ``ModelRetry`` instead of hanging. ``model`` is threaded in only to
-    resolve THIS run's compaction window: ``decode run --model <smaller-window-id>`` must compact
-    against that id.
+    ``harness_home`` always stays the launch cwd. The mode is BYPASS so every gated tool runs
+    inline, and the ``ask_user`` resolver reaches the visitor (or, with no proxy, maps
+    ``ask_user`` / ``exit_plan_mode`` to a ``ModelRetry`` instead of hanging).
     """
     home = Path.cwd()
     return AgentDeps(
         cwd=cwd,
         harness_home=home,
         emit=_headless_emit,
-        gate=PermissionGate(mode=PermissionMode.BYPASS),
-        resolve_permission=_deny_permission_resolver,
+        mode=PermissionMode.BYPASS,
         # In a Build & run (a proxy is set) ask_user reaches the visitor's page; elsewhere nobody can answer.
         resolve_user_question=ask_visitor
         if settings.bancs_proxy_url
         else deny_user_question_resolver,
-        context_window_tokens=resolve_context_window(model),
     )
 
 
@@ -232,7 +215,7 @@ async def _run_task(
     tool_scope = await _prepare_headless_tool_scope(repo, local)
     # The Kitaru Recording Seam was removed in the APICookbook fork: the agent runs bare.
     agent = _build_headless_agent(model)
-    deps = _build_headless_deps(tool_scope, model)
+    deps = _build_headless_deps(tool_scope)
     # ``capture_run_messages`` is the only source that survives a raising run: the result object
     # does not exist when the request ceiling fires or the provider errors, but the messages the
     # run DID exchange are already in this list, so the summary reports what was really spent

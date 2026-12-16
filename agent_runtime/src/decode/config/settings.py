@@ -3,11 +3,8 @@
 Import the module-level ``settings`` singleton where you need configuration; never read
 ``os.environ`` deep in call sites. Every variable here is mirrored in ``.env.example``.
 
-``Settings`` is the SINGLE config surface, with ONE source chain at every environment (ADR-0021):
-``init > process env > .env > defaults``. ``DECODE_ENV`` names the environment and nothing else —
-it suffixes the Modal Secret / app names and the nested sandbox app, and never
-changes where a value is read from. The store that feeds the chain is the platform's own: a
-developer's ``.env`` on a laptop, the ``decode-<app>-<env>`` Modal Secret in a container.
+``Settings`` is the SINGLE config surface, with ONE source chain (ADR-0021):
+``init > process env > .env > defaults``.
 """
 
 from __future__ import annotations
@@ -21,8 +18,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
 
-DecodeEnv = Literal["local", "dev", "staging", "prod"]
-
 # Literals that mean "I copied .env.example and have not filled this in yet", matched
 # case-insensitively after stripping. A secret holding one of these reads as UNSET, so the startup
 # preflight prints its one friendly line instead of the provider rejecting the placeholder mid-turn:
@@ -31,57 +26,7 @@ DecodeEnv = Literal["local", "dev", "staging", "prod"]
 _PLACEHOLDER_SECRETS = frozenset({"changeme", "change-me", "your-key-here", "todo", "xxx"})
 
 # The secret fields the placeholder scrub covers: every one gates a startup presence check.
-_SCRUBBED_SECRET_FIELDS = (
-    "anthropic_api_key",
-    "gemini_api_key",
-    "openrouter_api_key",
-    "modal_proxy_token_id",
-    "modal_proxy_token_secret",
-    "sandbox_git_token",
-)
-
-# Known MAX INPUT windows in tokens, matched case-insensitively as a SUBSTRING of the active
-# provider's model id, most-specific first. Substring (not equality) because ids carry vendor
-# prefixes and quantization suffixes the window does not depend on:
-# ``Qwen/Qwen3.6-35B-A3B-FP8`` and a future ``…-AWQ`` share one window.
-#
-# Provenance matters — a guessed number reintroduces exactly the bug this table fixes:
-#   * qwen3.6-35b-a3b — 262144, READ from the served endpoint (``GET /v1/models`` → max_model_len).
-#   * gemini-3.8 — 1048576, READ from the provider (``models.get("gemini-3.8-flash")`` →
-#     input_token_limit); gemini-3.5 / gemini-2.5 — 1048576, the published 1M input window for
-#     those Flash/Pro lines.
-# Anything absent falls back to :data:`UNKNOWN_MODEL_CONTEXT_WINDOW` with a startup warning; add a
-# row here (with its source) rather than widening a pattern on a hunch.
-MODEL_CONTEXT_WINDOWS: tuple[tuple[str, int], ...] = (
-    # Claude 5-generation models: 1M input window (Anthropic's model table, 2026-10-06). APICookbook fork.
-    ("claude-sonnet-5", 1_000_000),
-    ("claude-opus-5", 1_000_000),
-    ("claude-haiku-5", 1_000_000),
-    ("claude-fable-5", 1_000_000),
-    ("qwen3.6-35b-a3b", 262_144),
-    ("gemini-3.8", 1_048_576),
-    ("gemini-3.5", 1_048_576),
-    ("gemini-2.5", 1_048_576),
-)
-
-# The window assumed for a model absent from the table. Deliberately CONSERVATIVE: under-estimating
-# only makes compaction fire early (a cheaper turn), while over-estimating silently overruns the
-# endpoint. 200k clears every model in the course catalog's documented ">=128k long-context" tier
-# without assuming a 1M frontier window.
-UNKNOWN_MODEL_CONTEXT_WINDOW = 200_000
-
-
-def context_window_for(model_id: str) -> int | None:
-    """The known input window for ``model_id``, or ``None`` when no table row matches.
-
-    ``None`` (rather than the fallback) is the signal the caller needs to warn — the fallback is a
-    guess, and a guess the operator never sees is how a 4x-wrong window survives for months.
-    """
-    lowered = model_id.lower()
-    for pattern, window in MODEL_CONTEXT_WINDOWS:
-        if pattern in lowered:
-            return window
-    return None
+_SCRUBBED_SECRET_FIELDS = ("anthropic_api_key", "sandbox_git_token")
 
 
 class Settings(BaseSettings):
@@ -89,53 +34,19 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # --- Environments: the NAMING suffix, and nothing else (ADR-0021 §1) ---
-    # Read from the same chain as every other field (process env > ``.env`` > default). It suffixes
-    # names — the nested sandbox app ``decode-sandbox-<env>`` and
-    # (deploy-side) the Modal app + Secret — and changes NOTHING about where config is read from, nor
-    # session dirs, log paths or ``MEMORY.md``. A new environment is a code change, deliberately.
-    decode_env: DecodeEnv = "local"
-
-    # --- Inference: one of four providers behind LLM_PROVIDER (ADR-0005). ---
-    # APICookbook fork: ``anthropic`` (Claude) is added and is the default. The upstream three stay
-    # selectable but dormant, so upstream's tests keep running (docs/decode-fork-plan.md).
-    llm_provider: Literal["anthropic", "gemini", "openrouter", "modal"] = "anthropic"
-
-    # anthropic (default): Claude via the Anthropic API key.
+    # --- Inference: Claude via the Anthropic API (APICookbook fork). ---
     anthropic_api_key: SecretStr = SecretStr("")
     anthropic_model: str = "claude-sonnet-5-5"
     # Thinking depth on Claude 5.5 models (low / medium / high / xhigh / max); "medium" is what
     # APICookbook's milestone-1 measurement chose for multi-step tool use.
     anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
 
-    # gemini (default): google-genai API-key path.
-    gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = "gemini-3.8-flash"
-
-    # openrouter: the default ``openrouter/free`` router spreads across free models and auto-filters
-    # for tool-calling, so one congested upstream cannot hard-block with 429s; pin a :free id for a
-    # stricter guarantee.
-    openrouter_api_key: SecretStr = SecretStr("")
-    openrouter_model: str = "openrouter/free"
-
-    # modal Auto Endpoint: OpenAI-compatible ``/v1``. Endpoint vars are DISTINCT from the
-    # MODAL_TOKEN_* account tokens; the url is per-user deploy output (used as ``{url}/v1``); proxy
-    # tokens are optional (empty = --unauthenticated), both-or-neither.
-    modal_endpoint_url: str = ""
-    # More on supported models: running_the_code/02_modal_endpoints.md
-    modal_endpoint_model: str = "Qwen/Qwen3.6-35B-A3B-FP8"
-    modal_proxy_token_id: SecretStr = SecretStr("")  # Modal-Key: wk-... request header
-    modal_proxy_token_secret: SecretStr = SecretStr("")  # Modal-Secret: ws-... request header
-
     # --- Logging ---
     log_level: str = "INFO"
 
     # --- Run cost (reported by ``decode run --summary-json``) ---
-    # USD per MILLION tokens, for a PER-TOKEN model the genai-prices catalog does not know — an
-    # OpenRouter slug missing from it is the case these exist for. Deliberately NOT the answer for
-    # ``modal``: a self-hosted endpoint bills GPU-seconds, so a per-token rate there would report a
-    # number nobody is charged. Both 0.0 (the default) means "unknown", and decode reports no cost
-    # rather than inventing one (ADR-0014 §8).
+    # USD per MILLION tokens, for a model the genai-prices catalog does not know. Both 0.0 (the
+    # default) means "unknown", and decode reports no cost rather than inventing one (ADR-0014 §8).
     llm_cost_input_usd_per_mtok: float = Field(0.0, ge=0)
     llm_cost_output_usd_per_mtok: float = Field(0.0, ge=0)
 
@@ -143,7 +54,6 @@ class Settings(BaseSettings):
     bash_timeout_s: float = 120.0
     max_output_lines: int = 2000
     max_output_bytes: int = 50_000
-    web_fetch_timeout_s: float = 30.0
 
     # --- Orchestration (ADR-0003 §8) ---
     # ``sleep(seconds)`` is capped to this value (never rejected) so a model cannot stall a turn.
@@ -164,40 +74,8 @@ class Settings(BaseSettings):
     memory_max_lines: int = 200
     memory_max_bytes: int = 25_000
 
-    # --- Context compaction (ADR-0006): window-relative two-tier cascade. ---
-    # ``compaction_enabled`` gates ONLY the automatic cascade; manual ``/compact`` ignores it.
-    compaction_enabled: bool = True
-    # The active model's MAX *input* window, in tokens — the single source of truth (pydantic-ai
-    # exposes no model window, so this number is the contract). DERIVED from the active provider's
-    # model id via :data:`MODEL_CONTEXT_WINDOWS` unless explicitly set; the declared default below is
-    # cosmetic, :meth:`_derive_compaction_context_window` supplies the real one. A wrong value here is
-    # not cosmetic: too LARGE and both compaction tiers fire above the endpoint's hard ceiling, so the
-    # request is truncated or rejected before compaction ever runs.
-    compaction_context_window_tokens: int = Field(1_048_576, gt=0)
-    # A tier fires when input_tokens >= window * (1 - reserve). INVARIANT: micro reserves more than
-    # full so it fires first — ``microcompaction_reserve_fraction > compaction_reserve_fraction``.
-    compaction_reserve_fraction: float = Field(0.20, ge=0.0, le=1.0)
-    microcompaction_reserve_fraction: float = Field(0.40, ge=0.0, le=1.0)
-    # Token budget of the recent tail full compaction keeps verbatim (microcompaction's "recent" cutoff).
-    compaction_keep_recent_tokens: int = 20_000
-    # When set, the on-exit MEMORY.md LLM compressor runs at the ``memory_max_lines`` cap instead of
-    # pure drop-oldest.
-    memory_compression_enabled: bool = True
-
     # --- Harness artifacts: everything decode writes lives under <cwd>/.decode. ---
     decode_dir: Path = Path(".decode")
-
-    # --- Persistence: JSONL session log ---
-    sessions_dir: Path = Path(".decode/sessions")
-
-    # --- Permissions: optional {"permissions": {"allow": [...], "deny": [...]}} rules file. ---
-    # Missing/malformed is non-fatal (the gate falls back to mode-only).
-    permissions_file: Path = Path(".decode/settings.json")
-
-    # --- Skills: project-local skills directory (ADR-0004 §3) ---
-    # ``<name>/SKILL.md`` directories keyed by frontmatter ``name`` (directory name cosmetic); a
-    # same-``name`` directory overrides a built-in skill. Missing dir → built-ins only.
-    skills_dir: Path = Path(".decode/skills")
 
     # --- LSP / code intelligence (ADR-0007) ---
     # ``lsp_enabled`` master-gates the WHOLE feature (the ``lsp`` tool, the Diagnostics Enricher, any
@@ -225,9 +103,6 @@ class Settings(BaseSettings):
     # overrides it per run. A background run (a cron job, a webhook, a CI step) has nobody watching
     # its token bill, which is what this ceiling is for.
     runtime_max_requests: int | None = Field(None, gt=0)
-    # Secrets are NOT a runtime knob any more: the retired ``RUNTIME_SECRET_*`` family is deleted,
-    # with no shim — config comes from ``DECODE_ENV`` (above), in the TUI and headless alike, and a
-    # stale entry in a developer's ``.env`` is silently ignored (ADR-0015 §4; loud in .env.example).
 
     # --- Sandboxing (ADR-0012; ADR-0011 §1,§5-7 retained) ---
     # ``sandbox_mode`` selects the ``CommandExecutor`` for the whole process (chosen once at
@@ -290,8 +165,7 @@ class Settings(BaseSettings):
     # revocable PAT scoped to the target repo, never a broad classic one.
     sandbox_git_token: SecretStr | None = None
     # The HOST directory bind-mounted at the docker Worker's ``/workspace`` — it IS the isolated
-    # Workspace. File tools operate on it THROUGH the backend seam, never on the host repo tree;
-    # skills are seeded in host-side by ``seed_skills``, not mounted.
+    # Workspace. File tools operate on it THROUGH the backend, never on the host repo tree.
     sandbox_workspace_dir: Path = Path(".decode/sandbox")
     # The repo cloned host-side into the Workspace at launch (URL or local path, ambient git creds);
     # empty → an empty Workspace. ``--repo`` overrides it; consumed only in a sandbox mode (ADR-0012 §3).
@@ -306,7 +180,7 @@ class Settings(BaseSettings):
         message, with nothing pointing back at ``.env``. Scrubbing here means one friendly startup
         line instead.
 
-        Whitespace-only values scrub too — ``GEMINI_API_KEY=" "`` is the same mistake. Writes via
+        Whitespace-only values scrub too — ``ANTHROPIC_API_KEY=" "`` is the same mistake. Writes via
         ``object.__setattr__`` so the field keeps its "explicitly supplied" mark in
         ``model_fields_set``; the operator DID set it, they just set it to a placeholder.
         """
@@ -319,60 +193,6 @@ class Settings(BaseSettings):
                 if value:  # a name, never the value — the placeholder itself is not worth echoing
                     logger.debug("ignoring placeholder value for %s", name.upper())
                 object.__setattr__(self, name, SecretStr(""))
-        return self
-
-    @property
-    def active_model(self) -> str:
-        """The model id of the ACTIVE provider — the one :func:`decode.agent.factory` will build.
-
-        Note this is the configured model, not necessarily the model a given run uses: ``--model``
-        overrides the id per run (ADR-0010 §2) while ``Settings`` is process-scoped, so a run that
-        overrides to a differently-sized model keeps the window derived from configuration here.
-        """
-        if self.llm_provider == "anthropic":
-            return self.anthropic_model
-        if self.llm_provider == "openrouter":
-            return self.openrouter_model
-        if self.llm_provider == "modal":
-            return self.modal_endpoint_model
-        return self.gemini_model
-
-    @property
-    def context_window_is_assumed(self) -> bool:
-        """True when the window was FILLED IN from the fallback rather than known or set.
-
-        The cli reads this to warn once at startup. False when the operator set the value
-        explicitly (they own the number) or the model matched a table row (it is known).
-        """
-        return (
-            "compaction_context_window_tokens" not in self.model_fields_set
-            and context_window_for(self.active_model) is None
-        )
-
-    @model_validator(mode="after")
-    def _derive_compaction_context_window(self) -> Settings:
-        """Default the compaction window to the active model's, or the conservative fallback.
-
-        "Explicit wins", decided by pydantic's ``model_fields_set``: any settings source that
-        supplied ``COMPACTION_CONTEXT_WINDOW_TOKENS`` marks the field in ``model_fields_set`` and is
-        left untouched, so an operator who knows their endpoint can always override the table.
-
-        Runs after the provider fields are populated (``mode="after"``), so ``active_model`` reads
-        the resolved id. The fallback is logged at DEBUG here rather than WARNING — the cli emits the
-        one user-facing line via :attr:`context_window_is_assumed`, and library code that warns on
-        every import makes the tests noisy under ``filterwarnings=["error"]``.
-        """
-        if "compaction_context_window_tokens" in self.model_fields_set:
-            return self
-        known = context_window_for(self.active_model)
-        window = known if known is not None else UNKNOWN_MODEL_CONTEXT_WINDOW
-        if known is None:
-            logger.debug(
-                "no known context window for model %r; assuming %d tokens",
-                self.active_model,
-                window,
-            )
-        object.__setattr__(self, "compaction_context_window_tokens", window)
         return self
 
 

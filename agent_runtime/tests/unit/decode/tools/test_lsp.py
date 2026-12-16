@@ -4,11 +4,11 @@ Covers the four-op surface (definition/references/hover/diagnostics), 1-based re
 sandbox postures (docker operates on the workspace), and error mapping:
 ``UNAVAILABLE`` ("no answer at all") → ``ModelRetry``, while ``None``/empty ("answered, found
 nothing") → the plain "no X" string, not a retry. No real ``ty``: the four async ops on the
-``decode.services.lsp`` seam are patched; one run through a real agent proves auto-allow.
+``decode.services.lsp`` seam are patched; one run through a real agent under BYPASS.
 """
 
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import pytest
@@ -24,36 +24,25 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
-from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.harness.runner import TurnContext
-from decode.permissions.gate import PermissionGate
-from decode.permissions.types import ToolKind
+from decode.permissions.types import PermissionMode
 from decode.services import lsp as lsp_service
 from decode.services.lsp import UNAVAILABLE, Diagnostic, Location
 from decode.tools import lsp as lsp_module
+from decode.tools.agent import _drain
 from decode.tools.askuser import deny_user_question_resolver
-from decode.tools.registry import TOOL_KIND, TOOL_SPECS
+from decode.tools.registry import TOOL_SPECS
 
 _POSITION_OPS = ("definition", "references", "hover")
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(
     cwd: Path,
     *,
     approved: bool = True,
-    resolve: Callable[[PermissionRequest], Awaitable[PermissionDecision]] = _deny_resolver,
 ) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=resolve,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -78,8 +67,6 @@ def _patch_op(mocker, op_name: str, result: object) -> None:
 
 
 def test_lsp_is_registered_read_only():
-    # ADR-0007: lsp only reads code intelligence → READ_ONLY, so the gate auto-allows it everywhere.
-    assert TOOL_KIND["lsp"] is ToolKind.READ_ONLY
     assert "lsp" in {spec.name for spec in TOOL_SPECS}
 
 
@@ -314,13 +301,13 @@ async def test_lsp_unavailable_returns_model_retry(tmp_path: Path, mocker, op, k
     assert "read" in message and "grep" in message
 
 
-# through a real agent: forced lsp call auto-allows
+# through a real agent: a forced lsp call runs inline under BYPASS
 
 
 def _agent(mocker):
     """A real ``decode`` agent built with a dummy key (the model is overridden per test)."""
     mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     return build_agent()
 
@@ -355,58 +342,25 @@ def _lsp_then_text(path: str) -> FunctionModel:
     return FunctionModel(stream_function=stream)
 
 
-async def test_lsp_auto_allows_and_runs_through_the_agent(tmp_path: Path, mocker):
-    """A forced ``lsp`` call is auto-allowed by the gate (READ_ONLY), then actually runs.
-
-    Mirrors the ``web_fetch`` auto-allow test: under DEFAULT mode the gate auto-allows the READ_ONLY
-    ``lsp`` call, so it surfaces **no** ``PermissionRequested`` event and never calls the human
-    resolver. The whole path runs: the model calls ``lsp`` → it raises ``ApprovalRequired`` → the leg
-    resolves to ``DeferredToolRequests`` → the gate auto-allows by mode x kind → ``lsp`` runs on the
-    resume leg (against the faked service, no ``ty``) and its result reaches the model as a tool return.
-    """
+async def test_lsp_runs_inline_through_the_agent_under_bypass(tmp_path: Path, mocker):
+    """A forced ``lsp`` call runs inline (BYPASS) and its result reaches the model as a tool return."""
     path = _source_file(tmp_path)
     _patch_op(mocker, "definition", Location(path=path, line=1, column=1))
-
-    emitted: list[events.Event] = []
-    resolver_calls: list[PermissionRequest] = []
-
-    async def guard_resolver(request: PermissionRequest) -> PermissionDecision:
-        resolver_calls.append(request)  # pragma: no cover - must never run on an auto-allow
-        return PermissionDecision.allow()
-
     deps = AgentDeps(
         cwd=tmp_path,
-        emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=guard_resolver,
+        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
+        mode=PermissionMode.BYPASS,
     )
     agent = _agent(mocker)
-    handler = AgentTurnHandler(agent, deps=deps)
-    model = _lsp_then_text(path)
 
-    async def _run() -> None:
-        import contextlib
+    with agent.override(model=_lsp_then_text(path)):
+        # A stream handler makes the run stream, which the stream-only FunctionModel needs.
+        result = await agent.run("where is f defined?", deps=deps, event_stream_handler=_drain)
 
-        agen = handler(TurnContext(0, "where is f defined?", emitted.append))
-        with contextlib.suppress(StopAsyncIteration):
-            await agen.asend(None)
-            while True:
-                await agen.asend([])
-        await agen.aclose()
-
-    with agent.override(model=model):
-        await _run()
-
-    # The read-only lsp call auto-allowed: no prompt surfaced, the resolver never ran.
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert not perms, "a read-only tool must auto-allow with no PermissionRequested"
-    assert resolver_calls == [], "an auto-allowed call must not reach the human resolver"
-
-    # lsp actually executed on the resume leg: its result reached the model as a tool return.
     returns = [
         str(part.content)
-        for message in handler.message_history
+        for message in result.all_messages()
         if isinstance(message, ModelRequest)
         for part in message.parts
         if isinstance(part, ToolReturnPart) and part.tool_name == "lsp"

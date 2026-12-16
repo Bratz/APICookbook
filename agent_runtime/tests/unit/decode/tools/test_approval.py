@@ -1,7 +1,7 @@
 """The bypass-aware gated-tool approval predicate (ADR-0003 §1,3; ADR-0019 §1).
 
 :func:`decode.tools.approval.needs_approval` is the single guard every gated tool opens with. It
-must keep the interactive modes deferring (so decode's loop resolves them through the gate) and let
+must keep the non-bypass modes deferring and let
 the headless ``bypass`` posture run every gated tool inline. The third posture it used to carry —
 headless HITL, where mutating tools deferred into a durable wait — is gone with the Durable Flow;
 there is no wait primitive left to defer into.
@@ -13,7 +13,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from decode.permissions.gate import PermissionGate
 from decode.permissions.types import PermissionMode
 from decode.tools.approval import needs_approval
 
@@ -23,7 +22,7 @@ def _ctx(*, approved: bool, mode: PermissionMode, tool_name: str = "write"):
     return SimpleNamespace(
         tool_call_approved=approved,
         tool_name=tool_name,
-        deps=SimpleNamespace(gate=PermissionGate(mode=mode)),
+        deps=SimpleNamespace(mode=mode),
     )
 
 

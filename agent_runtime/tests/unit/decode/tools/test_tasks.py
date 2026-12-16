@@ -2,7 +2,7 @@
 
 Pins the tool's two states (unapproved → raises; approved → replaces ``ctx.deps.task_store``
 in place + emits ``TaskListUpdated``), the replace semantics, and one run through a real agent
-with ``TestModel`` forcing the call (READ_ONLY → auto-allowed, no prompt). No network.
+with ``TestModel`` forcing the call under ``BYPASS``. No network.
 """
 
 from pathlib import Path
@@ -14,26 +14,17 @@ from pydantic_ai.models.test import TestModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.entities.task import Task
-from decode.harness.runner import Boundary, TurnContext
-from decode.permissions.gate import PermissionGate
+from decode.permissions.types import PermissionMode
 from decode.tools import tasks as tasks_module
 from decode.tools.askuser import deny_user_question_resolver
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _deps(*, emit=None, task_store: list[Task] | None = None) -> AgentDeps:
     return AgentDeps(
         cwd=Path("."),
         emit=emit if emit is not None else (lambda _e: None),
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
         task_store=task_store if task_store is not None else [],
     )
@@ -115,58 +106,25 @@ def test_todo_write_can_clear_the_store():
 
 def _agent(mocker):
     mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     return build_agent()
 
 
-async def _drive_collecting(handler: AgentTurnHandler, ctx: TurnContext) -> list[Boundary]:
-    """Drive the handler to completion, draining nothing at each boundary (like the runner)."""
-    boundaries: list[Boundary] = []
-    agen = handler(ctx)
-    boundary = await agen.asend(None)
-    while True:
-        boundaries.append(boundary)
-        try:
-            boundary = await agen.asend([])
-        except StopAsyncIteration:
-            break
-    await agen.aclose()
-    return boundaries
-
-
-async def test_todo_write_auto_allows_and_runs_through_a_real_agent(mocker):
-    """TestModel forces the ``todo_write`` call; the gate auto-allows it and it runs end to end.
-
-    ``todo_write`` is READ_ONLY (ADR-0003 §2): under DEFAULT mode the gate auto-allows it, so it
-    runs with **no** ``PermissionRequested`` event and **without** the human resolver.
-    """
+async def test_todo_write_runs_inline_through_a_real_agent_under_bypass(mocker):
+    """TestModel forces the ``todo_write`` call; under BYPASS (every headless run) it runs inline."""
     agent = _agent(mocker)
     emitted: list[events.Event] = []
-    resolver_calls: list[PermissionRequest] = []
-
-    async def guard_resolver(request: PermissionRequest) -> PermissionDecision:
-        resolver_calls.append(request)  # pragma: no cover - must never run on an auto-allow
-        return PermissionDecision.allow()
-
     deps = AgentDeps(
         cwd=Path("."),
         emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=guard_resolver,
         resolve_user_question=deny_user_question_resolver,
+        mode=PermissionMode.BYPASS,
         task_store=[],
     )
-    handler = AgentTurnHandler(agent, deps=deps)
-    ctx = TurnContext(0, "track the work", emitted.append)
 
     with agent.override(model=TestModel(call_tools=["todo_write"])):
-        await _drive_collecting(handler, ctx)
+        await agent.run("track the work", deps=deps)
 
-    # The read-only tool auto-allowed: no prompt was surfaced and the resolver never ran...
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert not perms, "a read-only tool must auto-allow with no PermissionRequested"
-    assert resolver_calls == [], "an auto-allowed call must not reach the human resolver"
-    # ...and it still ran: the store was populated and a TaskListUpdated emitted.
-    assert deps.task_store, "auto-allowed todo_write must populate the task store"
+    assert deps.task_store, "todo_write must populate the task store"
     assert any(isinstance(e, events.TaskListUpdated) for e in emitted)

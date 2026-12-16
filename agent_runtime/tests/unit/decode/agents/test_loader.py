@@ -1,8 +1,8 @@
 """Unit tests for the Agents Catalog loader (``decode.agents.loader``) — ADR-0003 §5.
 
-Pins the four built-ins (tools/mode/rules, the explore subagent flag), the packaged-data path
-(``importlib.resources``, not a hard-coded repo path), ``load_agent`` /
-``load_primary_agent`` error messages, and the frontmatter/body parsing rules.
+Pins the two built-ins (tools, the explore subagent flag), the packaged-data path
+(``importlib.resources``, not a hard-coded repo path), ``load_agent`` error messages, and the
+frontmatter/body parsing rules.
 """
 
 import importlib.resources
@@ -11,20 +11,18 @@ import pytest
 
 from decode.agents import loader
 from decode.entities.agent_def import AgentDef
-from decode.permissions.rules import Rule
-from decode.permissions.types import PermissionMode
 from decode.tools import agent as agent_tool
 
-_BUILTIN_NAMES = {"build", "plan", "explore", "code-reviewer"}
+_BUILTIN_NAMES = {"build", "explore"}
 # ``lsp`` (task 052 / ADR-0007) is a read-only Code Intelligence tool, so every persona that has
 # ``read``/``grep`` carries it too.
 _READ_ONLY_TOOLS = {"read", "glob", "grep", "lsp", "todo_write"}
 
 
-# the four built-ins
+# the built-ins
 
 
-def test_load_builtin_agents_returns_the_four_personas():
+def test_load_builtin_agents_returns_the_two_personas():
     agents = loader.load_builtin_agents()
 
     assert set(agents) == _BUILTIN_NAMES
@@ -32,10 +30,9 @@ def test_load_builtin_agents_returns_the_four_personas():
     assert all(name == agent.name for name, agent in agents.items())
 
 
-def test_build_agent_has_the_full_tool_set_and_default_mode():
+def test_build_agent_has_the_full_tool_set():
     build = loader.load_agent("build")
 
-    assert build.mode is PermissionMode.DEFAULT
     expected = {
         "search_api", "get_endpoint", "get_body_schema",
         "read", "glob", "grep", "lsp", "write", "edit", "bash", "todo_write",
@@ -45,27 +42,12 @@ def test_build_agent_has_the_full_tool_set_and_default_mode():
     assert build.prompt.strip()
 
 
-def test_plan_agent_is_plan_mode_and_read_only():
-    plan = loader.load_agent("plan")
-
-    assert plan.mode is PermissionMode.PLAN
-    assert set(plan.tools) == _READ_ONLY_TOOLS | {
-        "enter_plan_mode",
-        "exit_plan_mode",
-        "ask_user",
-        "agent",  # a primary may spawn read-only Explore subagents (ADR-0013 §4)
-    }
-    for mutating in ("write", "edit", "bash"):
-        assert mutating not in plan.tools
-
-
-def test_explore_agent_is_a_read_only_default_mode_subagent():
+def test_explore_agent_is_a_read_only_subagent():
     # ADR-0013 §3: explore is demoted to a subagent with a minimal read-only toolset — exactly
     # ``read`` / ``glob`` / ``grep`` / ``lsp`` (no ``web_fetch`` / ``todo_write`` / ``ask_user`` /
     # ``skill``: a subagent cannot ask, and child bookkeeping/fetching is out of scope).
     explore = loader.load_agent("explore")
 
-    assert explore.mode is PermissionMode.DEFAULT
     assert explore.subagent is True
     assert explore.tools == ("read", "glob", "grep", "lsp")
     for excluded in ("web_fetch", "todo_write", "ask_user", "skill", "write", "edit", "bash"):
@@ -73,12 +55,12 @@ def test_explore_agent_is_a_read_only_default_mode_subagent():
 
 
 def test_only_explore_is_a_subagent():
-    # The primary/subagent axis (ADR-0013 §3): explore is the one subagent; the other three
-    # built-ins stay primaries (``subagent is False``) selectable as the main agent.
+    # The primary/subagent axis (ADR-0013 §3): explore is the one subagent; build
+    # stays the primary (``subagent is False``).
     agents = loader.load_builtin_agents()
 
     assert agents["explore"].subagent is True
-    for primary in ("build", "plan", "code-reviewer"):
+    for primary in ("build",):
         assert agents[primary].subagent is False
 
 
@@ -90,15 +72,6 @@ def test_all_builtin_personas_expose_the_lsp_tool():
     assert set(agents) == _BUILTIN_NAMES
     for name, agent in agents.items():
         assert "lsp" in agent.tools, f"{name} persona must expose the lsp tool"
-
-
-def test_code_reviewer_carries_the_git_allow_rule():
-    reviewer = loader.load_agent("code-reviewer")
-
-    assert reviewer.mode is PermissionMode.DEFAULT
-    assert set(reviewer.tools) == _READ_ONLY_TOOLS | {"bash", "ask_user", "agent"}
-    assert "bash(git *)" in reviewer.allow
-    assert Rule(tool_name="bash", pattern="git *") in reviewer.allow_rules
 
 
 # the explore body — the Subagent Report contract (ADR-0017 §8)
@@ -125,7 +98,7 @@ def test_no_builtin_persona_body_carries_the_synthesis_instruction(name):
     # FOOTER's job — appended just-in-time by the harness to every aggregated ``agent`` result. It
     # lives in exactly ONE place so a future persona author CANNOT forget it, and so it costs nothing
     # on the (many) turns that fan out no children. Both halves of that break if a persona also
-    # carries the wording: the PARENTS (build / plan / code-reviewer) would pay for it every turn and
+    # carries the wording: the PARENTS (build) would pay for it every turn and
     # drift out of sync with the harness, and the CHILD (explore) would be told to do its parent's
     # job. Pinned on stable markers, not sentences, so a footer re-wording cannot shatter this.
     body = loader.load_agent(name).prompt.lower()
@@ -178,7 +151,7 @@ def test_builtin_files_are_packaged_data_not_a_repo_path():
     files = importlib.resources.files("decode.agents.builtin")
     names = {entry.name for entry in files.iterdir() if entry.name.endswith(".md")}
 
-    assert names == {"build.md", "plan.md", "explore.md", "code-reviewer.md"}
+    assert names == {"build.md", "explore.md"}
     # Each is readable as package data.
     for md in names:
         assert (files / md).read_text(encoding="utf-8").strip()
@@ -206,37 +179,6 @@ def test_load_builtin_agents_is_independent_per_call():
     assert first is not second
 
 
-# load_primary_agent
-
-
-def test_load_primary_agent_returns_a_primary():
-    build = loader.load_primary_agent("build")
-
-    assert build.name == "build"
-    assert build.subagent is False
-
-
-def test_load_primary_agent_rejects_the_explore_subagent_listing_only_primaries():
-    # A subagent cannot be selected as the main agent — the friendly line offers only the primaries
-    # (build / code-reviewer / plan), never the subagent-only explore.
-    with pytest.raises(ValueError) as excinfo:
-        loader.load_primary_agent("explore")
-
-    message = str(excinfo.value)
-    assert "explore" in message  # names what the user tried
-    assert "subagent" in message  # explains why it was rejected
-    assert "available agents: build, code-reviewer, plan" in message
-
-
-def test_load_primary_agent_unknown_name_lists_only_primaries():
-    with pytest.raises(ValueError) as excinfo:
-        loader.load_primary_agent("nope")
-
-    message = str(excinfo.value)
-    assert "nope" in message
-    assert "available agents: build, code-reviewer, plan" in message
-
-
 # frontmatter / body parsing
 
 
@@ -246,7 +188,6 @@ def test_parse_agent_file_splits_frontmatter_and_body():
         "name: demo\n"
         "description: a demo agent\n"
         "tools: [read, glob]\n"
-        "mode: default\n"
         "---\n"
         "You are the demo agent.\n"
     )
@@ -255,7 +196,6 @@ def test_parse_agent_file_splits_frontmatter_and_body():
 
     assert agent.name == "demo"
     assert agent.tools == ("read", "glob")
-    assert agent.mode is PermissionMode.DEFAULT
     assert agent.prompt.strip() == "You are the demo agent."
 
 
@@ -264,24 +204,15 @@ def test_parse_agent_file_rejects_a_missing_frontmatter_block():
         loader.parse_agent_file("no frontmatter here, just a body\n")
 
 
-def test_parse_agent_file_rejects_a_bad_mode():
-    text = "---\nname: demo\ndescription: x\ntools: [read]\nmode: turbo\n---\nBody.\n"
-
-    with pytest.raises(ValueError, match="mode"):
-        loader.parse_agent_file(text)
-
-
 def test_parse_agent_file_rejects_an_unknown_tool():
-    text = "---\nname: demo\ndescription: x\ntools: [read, nope]\nmode: default\n---\nBody.\n"
+    text = "---\nname: demo\ndescription: x\ntools: [read, nope]\n---\nBody.\n"
 
     with pytest.raises(ValueError, match="nope"):
         loader.parse_agent_file(text)
 
 
 def test_parse_agent_file_reads_the_subagent_flag():
-    text = (
-        "---\nname: demo\ndescription: x\ntools: [read]\nmode: default\nsubagent: true\n---\nB.\n"
-    )
+    text = "---\nname: demo\ndescription: x\ntools: [read]\nsubagent: true\n---\nB.\n"
 
     agent = loader.parse_agent_file(text)
 
@@ -289,7 +220,7 @@ def test_parse_agent_file_reads_the_subagent_flag():
 
 
 def test_parse_agent_file_defaults_subagent_to_false_when_absent():
-    text = "---\nname: demo\ndescription: x\ntools: [read]\nmode: default\n---\nBody.\n"
+    text = "---\nname: demo\ndescription: x\ntools: [read]\n---\nBody.\n"
 
     agent = loader.parse_agent_file(text)
 
@@ -299,10 +230,7 @@ def test_parse_agent_file_defaults_subagent_to_false_when_absent():
 def test_parse_agent_file_rejects_a_non_bool_subagent():
     # Present-but-not-a-bool is a catalog authoring error surfaced loudly (mirrors the ``allow`` /
     # ``deny`` list validation) — ``not-a-bool`` parses to a YAML string, not a boolean.
-    text = (
-        "---\nname: demo\ndescription: x\ntools: [read]\nmode: default\n"
-        "subagent: not-a-bool\n---\nBody.\n"
-    )
+    text = "---\nname: demo\ndescription: x\ntools: [read]\nsubagent: not-a-bool\n---\nBody.\n"
 
     with pytest.raises(ValueError, match="subagent"):
         loader.parse_agent_file(text)
@@ -310,16 +238,7 @@ def test_parse_agent_file_rejects_a_non_bool_subagent():
 
 def test_parse_agent_file_ignores_unknown_frontmatter_keys():
     # A future ``model`` key (step 3) must not break the loader (forward-compatible).
-    text = (
-        "---\n"
-        "name: demo\n"
-        "description: x\n"
-        "tools: [read]\n"
-        "mode: default\n"
-        "model: gemini-2.5-pro\n"
-        "---\n"
-        "Body.\n"
-    )
+    text = "---\nname: demo\ndescription: x\ntools: [read]\nmodel: gemini-2.5-pro\n---\nBody.\n"
 
     agent = loader.parse_agent_file(text)
 

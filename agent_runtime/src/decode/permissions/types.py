@@ -1,9 +1,6 @@
-"""Narrow types for the permission gate (ADR-0003 §1-2).
+"""The permission mode a run evaluates gated tools under (ADR-0003 §1).
 
-:class:`PermissionMode` (``default/plan/edit/bypass``) and :class:`ToolKind`
-(``read_only/file_edit/other``) drive every gate decision. Kept here (not ``entities/``)
-because mode + kind are internal policy vocabulary; the cross-boundary models live in
-:mod:`decode.entities.permissions`.
+Read by :func:`decode.tools.approval.needs_approval`; flipped by the plan-mode tools.
 """
 
 from __future__ import annotations
@@ -12,25 +9,14 @@ import enum
 
 
 class PermissionMode(enum.Enum):
-    """How the gate decides on a tool call (ADR-0003 §1).
+    """How gated tools behave (ADR-0003 §1).
 
-    ``DEFAULT`` auto-allows read-only, asks for mutations; ``PLAN`` denies any mutation;
-    ``EDIT`` additionally auto-allows file edits; ``BYPASS`` allows everything.
+    ``BYPASS`` runs every gated tool inline (every headless run starts here); any other mode makes a
+    gated tool defer for an approval nothing in a headless run gives, so the run stops.
+    ``enter_plan_mode`` / ``exit_plan_mode`` switch to ``PLAN`` / ``EDIT``.
     """
 
     DEFAULT = "default"
     PLAN = "plan"
     EDIT = "edit"
     BYPASS = "bypass"
-
-
-class ToolKind(enum.Enum):
-    """A tool's permission classification (ADR-0003 §2).
-
-    ``READ_ONLY`` = no disk/exec side effect; ``FILE_EDIT`` = mutates the file tree (``write`` /
-    ``edit``); ``OTHER`` = everything else (``bash``, and the default for an unclassified tool).
-    """
-
-    READ_ONLY = "read_only"
-    FILE_EDIT = "file_edit"
-    OTHER = "other"

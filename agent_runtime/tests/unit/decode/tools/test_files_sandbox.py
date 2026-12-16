@@ -21,16 +21,10 @@ import pytest
 from pydantic_ai import ApprovalRequired, ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.sandbox.executor import FileStat, WorkspaceEscape
 from decode.tools import files
 from decode.tools.askuser import deny_user_question_resolver
 from decode.tools.exec import ExecResult
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
@@ -38,8 +32,6 @@ def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]

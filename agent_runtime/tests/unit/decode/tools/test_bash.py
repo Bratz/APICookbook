@@ -2,14 +2,12 @@
 
 Covers gating, stdout/stderr/exit-code capture, cwd, timeout (kill + partial output + child
 reaping + the clamped ceiling), truncation with temp-file spill, ``ExecResult.note`` rendering,
-and one run through a real agent (``TestModel(call_tools=["bash"])`` + an approving resolver).
+and one run through a real agent (``TestModel(call_tools=["bash"])`` under BYPASS).
 All commands are real-but-tiny so the suite stays hermetic and fast — no network.
 """
 
 import asyncio
-import contextlib
 import sys
-from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import pytest
@@ -20,31 +18,20 @@ from pydantic_ai.models.test import TestModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
-from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.harness.runner import TurnContext
-from decode.permissions.gate import PermissionGate
+from decode.permissions.types import PermissionMode
 from decode.tools import bash as bash_module
 from decode.tools.askuser import deny_user_question_resolver
 from decode.tools.exec import ExecResult
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(
     cwd: Path,
     *,
     approved: bool = True,
-    resolve: Callable[[PermissionRequest], Awaitable[PermissionDecision]] = _deny_resolver,
 ) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=resolve,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -258,69 +245,42 @@ def test_render_includes_the_note_even_when_streams_are_empty():
     assert rendered.endswith("Note: reset.")
 
 
-# through a real agent: forced bash call, approved
+# through a real agent: forced bash call under BYPASS
 
 
 def _agent(mocker):
     """A real ``decode`` agent built with a dummy key (the model is overridden per test)."""
     mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     return build_agent()
 
 
-async def test_bash_runs_through_the_agent_when_approved(tmp_path: Path, mocker):
-    """``TestModel(call_tools=["bash"])`` forces the gated bash call; approving resumes the turn.
-
-    This proves the whole path: the model calls ``bash`` → it raises ``ApprovalRequired`` →
-    the leg resolves to ``DeferredToolRequests`` → the gate surfaces a ``PermissionRequested``
-    event → the approving resolver allows it → bash actually runs on the resume leg and its
-    result (the exit-code report) is fed back to the model as a tool return.
+async def test_bash_runs_through_the_agent_under_bypass(tmp_path: Path, mocker):
+    """``TestModel(call_tools=["bash"])`` forces the gated bash call; BYPASS runs it inline.
 
     ``TestModel`` synthesises the ``command`` argument itself (we cannot pin it), so we assert
     the *gated-then-executed* contract rather than a specific command's side effect: the bash
     result returned to the model carries the ``Exit code:`` header the tool emits, proving the
-    executor seam actually ran on the approved resume leg.
+    executor seam actually ran.
     """
-    emitted: list[events.Event] = []
-
-    async def approving_resolver(request: PermissionRequest) -> PermissionDecision:
-        return PermissionDecision.allow()
-
     deps = AgentDeps(
         cwd=tmp_path,
-        emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=approving_resolver,
+        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
+        mode=PermissionMode.BYPASS,
     )
     agent = _agent(mocker)
-    handler = AgentTurnHandler(agent, deps=deps)
 
-    # call_tools=["bash"] forces the model to call bash on the first leg (with a generated
-    # command arg), then return text on the resume leg so the turn terminates.
-    model = TestModel(call_tools=["bash"])
+    # call_tools=["bash"] forces the model to call bash (with a generated command arg), then
+    # return text so the run terminates.
+    with agent.override(model=TestModel(call_tools=["bash"])):
+        result = await agent.run("run a command", deps=deps)
 
-    async def _run() -> None:
-        agen = handler(TurnContext(0, "run a command", emitted.append))
-        with contextlib.suppress(StopAsyncIteration):
-            await agen.asend(None)
-            while True:
-                await agen.asend([])
-        await agen.aclose()
-
-    with agent.override(model=model):
-        await _run()
-
-    # The gated bash call was surfaced and approved.
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert perms and perms[0].name == "bash"
-
-    # bash actually executed on the resume leg: its result (the Exit-code report) reached the
-    # model as a tool return — the deferred gate did not short-circuit execution.
+    # bash actually executed: its result (the Exit-code report) reached the model as a tool return.
     returns = [
         str(part.content)
-        for message in handler.message_history
+        for message in result.all_messages()
         if isinstance(message, ModelRequest)
         for part in message.parts
         if isinstance(part, ToolReturnPart) and part.tool_name == "bash"

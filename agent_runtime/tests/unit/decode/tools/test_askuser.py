@@ -14,13 +14,7 @@ from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps, UserQuestionResolver
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.tools import askuser as askuser_module
-
-
-async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(
@@ -32,8 +26,6 @@ def _ctx(
     deps = AgentDeps(
         cwd=Path("."),
         emit=sink,  # type: ignore[arg-type]
-        gate=PermissionGate(),
-        resolve_permission=_deny_permission_resolver,
         resolve_user_question=resolve_user_question,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=False)  # type: ignore[arg-type]

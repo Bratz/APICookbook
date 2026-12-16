@@ -1,30 +1,20 @@
-"""Host-side Workspace helpers — resolve, clone, seed skills, bootstrap-tar (ADR-0012 §3,5,6).
+"""Host-side Workspace helpers — resolve and clone (ADR-0012 §3,6).
 
-Pure, synchronous building blocks for the isolated Workspace, kept free of any docker/modal import
-so they compose with either backend and unit-test against plain local git repos. Cloning runs
-host-side with the user's ambient git credentials — no credential enters the sandbox. The retired
-per-call mtime-delta sync is gone (ADR-0012 §5 rejects it); :func:`tar_dir` / :func:`extract_tar`
-are the only transport helpers.
+Pure, synchronous building blocks for the isolated Workspace, kept free of any docker import so they
+unit-test against plain local git repos. Cloning runs host-side with the user's ambient git
+credentials — no credential enters the sandbox.
 """
 
 from __future__ import annotations
 
-import contextlib
-import io
 import logging
 import os
-import shutil
-import stat
 import subprocess
-import tarfile
 from pathlib import Path
 
 from decode.config.settings import settings
 
 logger = logging.getLogger(__name__)
-
-# decode's own namespace inside the Workspace (seeded skills today) — never "the user's project".
-_DECODE_SCAFFOLDING = ".decode"
 
 
 def workspace_dir(harness_home: Path) -> Path:
@@ -90,12 +80,6 @@ def prepare_workspace(harness_home: Path, *, repo: str | None = None, local: boo
 
     ``repo`` is passed through :func:`normalize_repo` first, so a browser URL clones the repo it
     obviously means instead of failing.
-
-    "Populated" is judged by :func:`is_populated`, which ignores decode's own ``.decode/``
-    scaffolding: an earlier no-repo session seeds ``.decode/skills`` into the Workspace, and that
-    leftover alone must not make a later ``--repo`` launch skip the clone (the model would then see
-    an empty tree). Because ``git clone`` refuses a non-empty target, the scaffolding is dropped
-    first — :func:`seed_skills` re-creates it at sandbox creation, so nothing is lost.
     """
     workspace = workspace_dir(harness_home)
     if repo is None:
@@ -103,26 +87,17 @@ def prepare_workspace(harness_home: Path, *, repo: str | None = None, local: boo
     if is_populated(workspace):
         logger.debug("[sandbox] workspace %s already populated — reusing (no clone)", workspace)
         return workspace
-    _drop_decode_scaffolding(workspace)
     _git_clone(normalize_repo(repo), workspace, local=local)
     return workspace
 
 
 def is_populated(workspace: Path) -> bool:
-    """``True`` when ``workspace`` holds anything besides decode's own ``.decode/`` scaffolding.
+    """``True`` when ``workspace`` holds anything.
 
     The one "is there a project here?" predicate, shared by :func:`prepare_workspace` and the REPL's
     "cloning…" progress line so both agree on when a clone will happen.
     """
-    return any(entry.name != _DECODE_SCAFFOLDING for entry in workspace.iterdir())
-
-
-def _drop_decode_scaffolding(workspace: Path) -> None:
-    """Remove ``<workspace>/.decode`` (regenerable seed) so ``git clone`` gets the empty target it needs."""
-    scaffolding = workspace / _DECODE_SCAFFOLDING
-    if scaffolding.is_dir() and not scaffolding.is_symlink():
-        shutil.rmtree(scaffolding)
-        logger.debug("[sandbox] dropped stale %s before cloning", scaffolding)
+    return any(workspace.iterdir())
 
 
 def prepare_workspace_or_empty(
@@ -211,74 +186,3 @@ def _git_clone(repo: str, workspace: Path, *, local: bool) -> None:
             f"git clone of {repo!r} failed (exit {completed.returncode}): {completed.stderr.strip()}"
         )
     logger.info("[sandbox] cloned %s into %s", repo, workspace)
-
-
-def seed_skills(workspace: Path) -> None:
-    """Copy ``<harness_home>/.decode/skills`` into ``<workspace>/.decode/skills`` (ADR-0012 §5).
-
-    One host-side copy replacing the docker read-only mount and the modal ``add_local_dir`` seeding,
-    so cwd-relative skill-script paths resolve inside the Workspace. A no-op when the project ships
-    no skills; ``dirs_exist_ok=True`` lets a re-seed merge rather than crash.
-    """
-    source = workspace.parent / "skills"
-    if not source.is_dir():
-        logger.debug("[sandbox] no skills to seed at %s", source)
-        return
-    destination = workspace / ".decode" / "skills"
-    shutil.copytree(source, destination, dirs_exist_ok=True)
-    logger.debug("[sandbox] seeded skills %s → %s", source, destination)
-
-
-def tar_dir(directory: Path) -> bytes:
-    """Pack ``directory``'s contents into an in-memory uncompressed tar under ``arcname="."``.
-
-    Backend-agnostic bootstrap-transfer helper; :func:`extract_tar` auto-detects compression on read.
-    """
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w") as tar:
-        tar.add(directory, arcname=".")
-    return buffer.getvalue()
-
-
-def _make_tree_writable(directory: Path) -> None:
-    """Add owner-write across ``directory`` so a re-:func:`extract_tar` can overwrite read-only files.
-
-    ``tar.extractall`` raises ``PermissionError`` on existing read-only targets — exactly a clone's
-    0444 ``.git`` loose objects. Owner-``rwx`` on dirs so the walk can still descend; symlinks are
-    skipped in :func:`_add_owner_write`. Best-effort per path — a chmod failure is left for
-    ``extractall`` to surface as the real error.
-    """
-    for root, dirnames, filenames in os.walk(directory):
-        base = Path(root)
-        for name in dirnames:
-            _add_owner_write(base / name, stat.S_IRWXU)
-        for name in filenames:
-            _add_owner_write(base / name, stat.S_IWUSR)
-
-
-def _add_owner_write(path: Path, bits: int) -> None:
-    """OR ``bits`` into ``path``'s mode, best-effort (``OSError`` suppressed), **skipping symlinks**.
-
-    ``Path.chmod`` FOLLOWS symlinks, so chmod'ing a link escaping the Workspace would touch an
-    out-of-tree host target — a containment breach. A symlink never needs owner-write for the
-    extract (the ``data`` filter neutralizes symlink members) and ``os.walk`` never recurses into
-    symlinked dirs, so skipping the entry fully closes the surface.
-    """
-    with contextlib.suppress(OSError):
-        if path.is_symlink():
-            return
-        path.chmod(path.stat().st_mode | bits)
-
-
-def extract_tar(data: bytes, directory: Path) -> None:
-    """Extract a :func:`tar_dir` archive into ``directory`` (created if missing), overlaying it.
-
-    The ``data`` filter sanitizes member paths and silences the ``DeprecationWarning`` that
-    ``filterwarnings=["error"]`` would fail on. The destination tree is made owner-writable first so
-    the Modal export sweep over a clone's read-only ``.git`` objects overwrites instead of aborting
-    (ADR-0012 §5,8).
-    """
-    directory.mkdir(parents=True, exist_ok=True)
-    _make_tree_writable(directory)
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tar:
-        tar.extractall(directory, filter="data")

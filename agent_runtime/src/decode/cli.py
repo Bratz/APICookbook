@@ -17,29 +17,9 @@ from pathlib import Path  # noqa: E402
 import click  # noqa: E402
 from pydantic_ai.exceptions import UsageLimitExceeded  # noqa: E402
 
-from decode.agent.context_window import resolve_context_window_detail  # noqa: E402
 from decode.config.settings import settings  # noqa: E402
-from decode.context.session_log import list_sessions  # noqa: E402
 
 logger = logging.getLogger(__name__)
-
-# Friendly line when no Gemini key is configured, instead of a raw pydantic_ai.UserError
-# traceback from build_agent() (ADR-0002 §1).
-_NO_KEY_MESSAGE = (
-    "Decode: set GEMINI_API_KEY in your environment or .env to start (see .env.example)."
-)
-
-# The friendly line shown when ``LLM_PROVIDER=openrouter`` is selected without its API key.
-_OPENROUTER_NO_KEY_MESSAGE = (
-    "Decode: LLM_PROVIDER=openrouter needs OPENROUTER_API_KEY set in your environment or .env "
-    "(see .env.example)."
-)
-
-# Modal proxy tokens are both-or-neither (neither = an --unauthenticated endpoint) — ADR-0005 §5.
-_MODAL_PROXY_TOKENS_MESSAGE = (
-    "Decode: LLM_PROVIDER=modal proxy tokens are both-or-neither — set both MODAL_PROXY_TOKEN_ID "
-    "and MODAL_PROXY_TOKEN_SECRET, or neither for an --unauthenticated endpoint (see .env.example)."
-)
 
 # Docker daemon reachability guard — presence only; fires in both the REPL and the headless
 # pre-flight (ADR-0011 §1).
@@ -76,72 +56,15 @@ _MAX_REQUESTS_MESSAGE = (
 
 
 def _provider_config_error() -> str | None:
-    """One friendly line if the selected provider's required config is missing, else None (ADR-0005 §6).
+    """One friendly line if the Anthropic key is missing, else None (ADR-0005 §6).
 
-    Presence / both-or-neither shape only — never correctness (a wrong key fails at the first model
-    request). ``modal`` needs only url + model; its proxy tokens are optional but both-or-neither.
+    Presence only — never correctness (a wrong key fails at the first model request).
     """
-    provider = settings.llm_provider
-    if provider == "anthropic":
-        if not settings.anthropic_api_key.get_secret_value():
-            return "Decode: set ANTHROPIC_API_KEY in your environment or .env to start (see .env.example)."
-        return None
-    if provider == "gemini":
-        if not settings.gemini_api_key.get_secret_value():
-            return _NO_KEY_MESSAGE
-        return None
-    if provider == "openrouter":
-        if not settings.openrouter_api_key.get_secret_value():
-            return _OPENROUTER_NO_KEY_MESSAGE
-        return None
-    if provider == "modal":
-        missing = [
-            name
-            for name, value in (
-                ("MODAL_ENDPOINT_URL", settings.modal_endpoint_url),
-                ("MODAL_ENDPOINT_MODEL", settings.modal_endpoint_model),
-            )
-            if not value
-        ]
-        if missing:
-            return (
-                f"Decode: LLM_PROVIDER=modal needs {' and '.join(missing)} set in your "
-                "environment or .env (see .env.example)."
-            )
-        token_id = settings.modal_proxy_token_id.get_secret_value()
-        token_secret = settings.modal_proxy_token_secret.get_secret_value()
-        if bool(token_id) != bool(token_secret):
-            return _MODAL_PROXY_TOKENS_MESSAGE
-        return None
-    return None  # defensive: the settings ``Literal`` blocks any other value upstream.
-
-
-def _context_window_notice(model: str | None = None) -> str | None:
-    """One stderr line when the compaction window is an ASSUMPTION, else ``None``.
-
-    Non-blocking, unlike the guards around it: an unknown model is a perfectly runnable
-    configuration, just one whose window decode had to guess. Silence here is what let a 1M
-    Gemini default sit in front of a 262k endpoint — both compaction tiers then fire above the
-    endpoint's ceiling, so the request is truncated before compaction ever runs.
-
-    Resolution runs through the task-123 seam, so the notice only claims "assumed" when NEITHER the
-    provider probe NOR the static table produced a number — warning after a successful probe would
-    train the operator to ignore the line. ``model`` is the ``--model`` override, so a headless run
-    warns about the model it will actually use.
-
-    This is an inference path (a REPL or a ``decode run`` is starting), which is exactly where a
-    probe is allowed; the memo makes the resolution the agent build does moments later free.
-    ``--help`` / ``--version`` never reach here.
-    """
-    resolved = resolve_context_window_detail(model)
-    if not resolved.is_assumed:
-        return None
-    return (
-        f"Decode: no known context window for model {model or settings.active_model!r}; assuming "
-        f"{resolved.tokens:,} tokens for compaction. Set "
-        "COMPACTION_CONTEXT_WINDOW_TOKENS to the model's real max input window if that is wrong "
-        "(an OpenAI-compatible endpoint reports it as max_model_len on GET /v1/models)."
-    )
+    if not settings.anthropic_api_key.get_secret_value():
+        return (
+            "Decode: set ANTHROPIC_API_KEY in your environment or .env to start (see .env.example)."
+        )
+    return None
 
 
 def _docker_daemon_reachable() -> bool:
@@ -197,15 +120,14 @@ def _runtime_config_preflight(repo: str | None = None) -> str | None:
 
     Order is load-bearing:
 
-    1. Per-provider config guard — the provider key comes from the same chain at every
-       ``DECODE_ENV`` (ADR-0021 §1), so this is the first thing that can be wrong.
+    1. The provider key guard — the first thing that can be wrong.
     2. ``RUNTIME_ENABLED`` — a disabled runtime never builds an agent.
     3. Sandbox backend guard, then the sandbox-repo guard. ``repo`` is the ``--repo`` flag, resolved
        against ``SANDBOX_REPO`` inside.
     """
     config_error = _provider_config_error()
     if config_error is not None:
-        logger.debug("provider %s misconfigured; refusing to run", settings.llm_provider)
+        logger.debug("provider misconfigured; refusing to run")
         return config_error
 
     if not settings.runtime_enabled:
@@ -232,7 +154,7 @@ def cli(ctx: click.Context) -> None:
     """Decode, APICookbook fork: runs one task headlessly (``decode run "<task>"``).
 
     The interactive terminal REPL was removed in the fork (docs/decode-fork-plan.md): the website
-    drives the agent through ``decode run`` on Modal. ``decode sessions`` lists session logs.
+    drives the agent through ``decode run`` on the sandbox host.
     """
     if ctx.invoked_subcommand is None:
         click.echo(ctx.get_help())
@@ -245,10 +167,7 @@ def cli(ctx: click.Context) -> None:
     "model",
     default=None,
     metavar="ID",
-    help=(
-        "Override the active provider's model id for this run (e.g. gemini-2.5-pro); defaults to the "
-        "provider's configured model. Does not change the provider (set LLM_PROVIDER for that)."
-    ),
+    help=("Model id for this run, e.g. claude-opus-5-5 (default: ANTHROPIC_MODEL)."),
 )
 @click.option(
     "--repo",
@@ -304,14 +223,12 @@ def run(
 
     The autonomous counterpart to the REPL: ``decode run "<task>"`` builds the SAME agent the TUI
     does and drives it to completion in one ``asyncio.run``. Every gated tool runs inline with no
-    prompt (the gate is in bypass) and ``ask_user`` is a headless no-op — there is no pause, ever.
+    prompt (the mode is bypass) and ``ask_user`` is a headless no-op — there is no pause, ever.
 
     TASK is required: with none, ``decode run`` exits non-zero with one line saying so.
 
-    ``--model ID`` overrides the active provider's model id for this run; the provider itself stays
-    selected by ``LLM_PROVIDER`` (no cross-provider swap). Presence, not correctness: a model id
-    wrong for the provider is not validated here (matching the key guards) — it fails at the first
-    model request.
+    ``--model ID`` overrides the Claude model id for this run. Presence, not correctness: a wrong
+    model id is not validated here (matching the key guard) — it fails at the first model request.
 
     In a sandbox mode ``--repo <url-or-local-path>`` clones a repo into the isolated Workspace
     (overriding ``SANDBOX_REPO``) and ``--local`` picks a fast local clone; on completion the
@@ -352,13 +269,6 @@ def run(
         click.echo(config_error, err=True)
         raise click.exceptions.Exit(1)
 
-    # Same non-blocking window notice the REPL emits — a headless run is exactly where an assumed
-    # window goes unnoticed, since nobody is watching a status bar. ``model`` rides along so the
-    # notice describes the model ``--model`` actually selected.
-    window_notice = _context_window_notice(model)
-    if window_notice is not None:
-        click.echo(window_notice, err=True)
-
     # Resolve the Workspace source once (ADR-0012 §3); guaranteed ``None`` in ``none`` mode by the
     # guard above.
     resolved_repo = _resolve_sandbox_repo(repo)
@@ -396,24 +306,6 @@ def run(
     click.echo(output)  # stdout: only the clean agent answer (pipe-safe)
     # The Git hand-back (ADR-0012 §8) runs inside ``run_headless_task``, right after the sandbox
     # executor is reaped — the runner process is the one that owns the Workspace.
-
-
-@cli.command("sessions")
-def sessions() -> None:
-    """List this directory's sessions, most recent first.
-
-    A local file listing and nothing more: no provider key, no sandbox backend, no agent is
-    needed to read it. Each row's id is what ``decode --resume <session-id>`` takes.
-    """
-    rows = list_sessions(settings.sessions_dir)
-    if not rows:
-        # Not an error: a directory with no sessions yet is the normal first-run state.
-        click.echo(f"Decode: no sessions yet in {settings.sessions_dir}.")
-        return
-
-    for row in rows:
-        turns = "turn" if row.turns == 1 else "turns"
-        click.echo(f"{row.created_at:%Y-%m-%d %H:%M:%SZ}  {row.session_id}  {row.turns:>4} {turns}")
 
 
 if __name__ == "__main__":

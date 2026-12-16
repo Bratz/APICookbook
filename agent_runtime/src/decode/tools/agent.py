@@ -2,7 +2,7 @@
 
 ``agent(prompts)`` spawns ONE read-only **Explore Subagent** per prompt, concurrently, and folds ONE
 labelled aggregate back (ADR-0017 §1). Each child is the *same* Pydantic-AI Agent re-entered via a
-nested ``agent.run()`` with fresh, narrowed deps (``active_agent=explore``, gate in BYPASS, no-op
+nested ``agent.run()`` with fresh, narrowed deps (``active_agent=explore``, mode BYPASS, no-op
 event sink, deny resolvers), so ``prepare=`` collapses the child's toolset to ``read/glob/grep/lsp``
 and recursion is structurally impossible. Deterministic guards run BEFORE any child spawns (empty
 list, width cap, and the per-prompt SUBSTANCE guard of §3 — a lazy prompt is nagged back to the
@@ -27,23 +27,21 @@ from __future__ import annotations
 import asyncio
 import logging
 import weakref
-from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from pydantic_ai import DeferredToolRequests, ModelRetry, RunContext, UsageLimits
-from pydantic_ai.messages import FunctionToolCallEvent, ModelResponse, ToolCallPart
+from pydantic_ai.messages import ModelResponse, ToolCallPart
 
-from decode.agent.deps import AgentDeps, EventSink
+from decode.agent.deps import AgentDeps
 from decode.config.settings import settings
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.permissions.types import PermissionMode
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterable
 
     from pydantic_ai import Agent
-    from pydantic_ai.agent import AgentRunResult, EventStreamHandler
+    from pydantic_ai.agent import AgentRunResult
     from pydantic_ai.messages import AgentStreamEvent
 
 logger = logging.getLogger(__name__)
@@ -271,63 +269,15 @@ def _reset_semaphores() -> None:
 
 
 def _silent_emit(event: events.Event) -> None:
-    """The child's event sink: children are silent in the TUI, so their events only log (ADR-0013 §8)."""
+    """The child's event sink: children are silent, so their events only log (ADR-0013 §8)."""
     logger.debug("subagent event (silent): %s", type(event).__name__)
 
 
-def _make_child_emit(parent: AgentDeps, index: int) -> EventSink:
-    """The child's sink: :func:`_silent_emit` by default, the PARENT's sink in Verbose Mode (§8 amendment).
-
-    ``parent.verbose.enabled`` is read at EMIT time — never captured when the child is spawned —
-    because the user presses Ctrl+O *while* a fan-out is running: the very next child event must
-    obey the new state. A child's tool call rides the parent's sink tagged with ``child_index``
-    (its 1-based prompt index), so decode's own renderer indents and labels it ``[child N]``.
-    """
-
-    def child_emit(event: events.Event) -> None:
-        if not parent.verbose.enabled:
-            _silent_emit(event)
-            return
-        if isinstance(event, events.ToolCallStarted):
-            event = replace(event, child_index=index)
-        parent.emit(event)
-
-    return child_emit
-
-
-def _make_child_stream_handler(emit: EventSink) -> EventStreamHandler[AgentDeps]:
-    """Turn the child's run-event stream into decode ``ToolCallStarted`` events on ``emit``.
-
-    A child runs as a nested ``agent.run()``, which does NOT pass through decode's own agent loop —
-    so nothing would otherwise surface its tool calls at all. ``event_stream_handler`` is pydantic-ai's
-    live seam for exactly that (``agent/abstract.py``): it hands us the same ``FunctionToolCallEvent``
-    the parent loop maps, as the child makes each call. Attached on EVERY child (not only when
-    verbose is on) — the toggle is decided downstream, at emit time, in :func:`_make_child_emit`;
-    with it off these events end in ``_silent_emit`` and the TUI is byte-identical to before.
-    Only the CALL is forwarded, never the result: a child's tool outputs are what its report already
-    compresses, and panelling them would bury the parent's own output.
-    """
-
-    async def handler(_ctx: RunContext[AgentDeps], stream: AsyncIterable[AgentStreamEvent]) -> None:
-        async for event in stream:
-            if isinstance(event, FunctionToolCallEvent):
-                call = event.part
-                emit(
-                    events.ToolCallStarted(
-                        tool_call_id=call.tool_call_id,
-                        name=call.tool_name,
-                        args=call.args_as_json_str(),
-                    )
-                )
-
-    return handler
-
-
-async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDecision:
-    """Deny safety-net for a child's ``resolve_permission`` — never reached, a read-only child
-    never resolves to an ASK; denying is the safe default for an unattended child (ADR-0013 §5)."""
-    logger.debug("subagent permission resolver denying tool=%s", request.tool_name)
-    return PermissionDecision.deny(reason="A subagent runs read-only with no interactive approver.")
+async def _drain(_ctx: RunContext[AgentDeps], stream: AsyncIterable[AgentStreamEvent]) -> None:
+    """The child's event stream handler. It reads nothing, but its presence makes pydantic-ai send
+    the child's model request as a stream, as it always has."""
+    async for _event in stream:
+        pass
 
 
 async def agent(ctx: RunContext[AgentDeps], prompts: list[str]) -> str:
@@ -452,10 +402,8 @@ async def _spawn_child(
 async def _run_attempt(ctx: RunContext[AgentDeps], prompt: str, *, index: int) -> str | None:
     """ONE child attempt: its report text, or ``None`` if the report is BAD (ADR-0013 §5,7,8).
 
-    Builds FRESH, narrowed deps — the parent's ``cwd`` + ``harness_home`` (the child's read scope), its
-    own event sink (silent in the TUI unless Verbose Mode is on — :func:`_make_child_emit`, and
-    ``index`` is what labels its lines ``[child N]``), a fresh :class:`~decode.permissions.gate.PermissionGate`, a
-    fresh empty ``task_store``, the headless deny resolvers, and ``active_agent=explore`` — then, under
+    Builds FRESH, narrowed deps — the parent's ``cwd`` + ``harness_home`` (the child's read scope), a
+    silent event sink, mode ``BYPASS``, a fresh empty ``task_store``, the headless deny resolver, and ``active_agent=explore`` — then, under
     the per-loop concurrency semaphore, re-enters the installed main Agent via a nested ``agent.run()``.
     The child is bounded by ``UsageLimits(request_limit=settings.subagent_max_requests)`` and does
     **not** thread ``usage=ctx.usage`` (so the parent's context gauge stays parent-only, ADR-0013 §7,10).
@@ -463,27 +411,21 @@ async def _run_attempt(ctx: RunContext[AgentDeps], prompt: str, *, index: int) -
     """
     # Lazy imports: ``load_agent`` would form a tools -> agents -> tools cycle at module load.
     from decode.agents.loader import load_agent
-    from decode.permissions.gate import PermissionGate
     from decode.tools.askuser import deny_user_question_resolver
 
     explore = load_agent(_SUBAGENT_PERSONA)
     # You may only spawn a *subagent*, never a primary (ADR-0013 §3).
     assert explore.subagent, f"the {_SUBAGENT_PERSONA!r} persona must declare subagent: true"
 
-    child_emit = _make_child_emit(ctx.deps, index)
     child_deps = AgentDeps(
         cwd=ctx.deps.cwd,
         harness_home=ctx.deps.harness_home,
-        emit=child_emit,
-        # A FRESH gate in BYPASS: no harness loop resolves a child's deferred approval, so its
-        # read-only tools must run inline (never raise ApprovalRequired) — ADR-0013 §2,5.
-        gate=PermissionGate(mode=PermissionMode.BYPASS),
-        resolve_permission=_deny_permission_resolver,
+        emit=_silent_emit,
+        # BYPASS: nothing resolves a child's deferred approval, so its read-only tools must run
+        # inline (never raise ApprovalRequired) — ADR-0013 §2,5.
+        mode=PermissionMode.BYPASS,
         resolve_user_question=deny_user_question_resolver,
         active_agent=explore,
-        # Inherited, never re-resolved: the child reuses the parent's Agent and therefore its model
-        # (ADR-0013 §6), so its window is the parent's — and re-resolving would risk a second probe.
-        context_window_tokens=ctx.deps.context_window_tokens,
         # ``task_store`` omitted: the default_factory gives each child a fresh empty list.
     )
 
@@ -493,9 +435,7 @@ async def _run_attempt(ctx: RunContext[AgentDeps], prompt: str, *, index: int) -
             prompt,
             deps=child_deps,
             usage_limits=UsageLimits(request_limit=settings.subagent_max_requests),
-            # The child's live tool-call feed (a nested ``run()`` bypasses decode's loop, so this is
-            # the only place its calls exist). It lands in ``child_emit``, which decides — at emit
-            # time — whether Verbose Mode shows it or ``_silent_emit`` swallows it.
-            event_stream_handler=_make_child_stream_handler(child_emit),
+            # Without a handler pydantic-ai sends the child's request non-streaming.
+            event_stream_handler=_drain,
         )
     return _usable_report(result)

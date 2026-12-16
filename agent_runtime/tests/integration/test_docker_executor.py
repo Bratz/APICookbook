@@ -30,8 +30,6 @@ import pytest
 from pydantic_ai import ModelRetry, RunContext
 
 from decode.agent.deps import AgentDeps
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.sandbox.docker_backend import DockerBackend
 from decode.sandbox.executor import FileStat, SandboxExecutor, WorkspaceEscape
 from decode.tools import files
@@ -179,17 +177,11 @@ async def test_file_ops_and_bash_share_one_truthful_tree(executor: SandboxExecut
     ).stdout.strip() == "gone"
 
 
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
-
-
 def _ctx(cwd: Path) -> RunContext[AgentDeps]:
     """A pre-approved RunContext whose ``deps.cwd`` is the logical Workspace root."""
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=True)  # type: ignore[arg-type]

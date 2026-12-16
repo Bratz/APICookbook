@@ -1,6 +1,6 @@
 """The orchestration control tools — ``enter_plan_mode`` / ``exit_plan_mode`` (ADR-0003 §8).
 
-Ungated session controls that flip the gate's mode: ``enter_plan_mode`` switches to ``PLAN``;
+Ungated session controls that flip the run's mode: ``enter_plan_mode`` switches to ``PLAN``;
 ``exit_plan_mode`` is the plan-approval HITL — it asks the human via the same single Decision
 Channel ``ask_user`` uses, switching to ``EDIT`` on approve and staying in ``PLAN`` on deny
 (headless / cancelled approvals map to a :class:`pydantic_ai.ModelRetry`, never a hang).
@@ -36,7 +36,7 @@ _ENTERED_PLAN_MESSAGE = "Entered plan mode: read-only. Present your plan, then c
 _PLAN_APPROVED_MESSAGE = "Plan approved — entering edit mode."
 _PLAN_DENIED_MESSAGE = "Plan not approved — refine it and call exit_plan_mode again."
 _APPROVAL_CUE = "Approve this plan and start editing? [y/N]"
-# Model-readable fallbacks when the human cannot answer; the gate stays in PLAN in both cases.
+# Model-readable fallbacks when the human cannot answer; the mode stays PLAN in both cases.
 _NO_INTERACTIVE_USER_MESSAGE = (
     "No interactive user is attached to approve the plan, so plan mode was not exited. "
     "Refine the plan or proceed read-only."
@@ -66,8 +66,8 @@ async def enter_plan_mode(ctx: RunContext[AgentDeps], plan: str = "") -> str:
     """
     if plan:
         logger.debug("enter_plan_mode: ignoring a premature plan argument (%d chars)", len(plan))
-    ctx.deps.gate.set_mode(PermissionMode.PLAN)
-    logger.debug("enter_plan_mode: gate switched to PLAN")
+    ctx.deps.mode = PermissionMode.PLAN
+    logger.debug("enter_plan_mode: mode switched to PLAN")
     return _ENTERED_PLAN_MESSAGE
 
 
@@ -100,8 +100,8 @@ async def exit_plan_mode(ctx: RunContext[AgentDeps], plan: str) -> str:
         raise ModelRetry(_CANCELLED_MESSAGE) from exc
 
     if answer.strip().lower() in _APPROVE_ANSWERS:
-        ctx.deps.gate.set_mode(PermissionMode.EDIT)
-        logger.debug("exit_plan_mode approved: gate switched to EDIT")
+        ctx.deps.mode = PermissionMode.EDIT
+        logger.debug("exit_plan_mode approved: mode switched to EDIT")
         return _PLAN_APPROVED_MESSAGE
     logger.debug("exit_plan_mode denied: staying in PLAN")
     return _PLAN_DENIED_MESSAGE

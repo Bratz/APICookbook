@@ -28,7 +28,7 @@ from decode.tools.truncate import Truncated, truncate
 
 if TYPE_CHECKING:
     # Typing-only: a runtime import would break the ``none`` path's sandbox laziness (ADR-0012 §9).
-    from decode.sandbox.executor import SandboxBackend
+    from decode.sandbox.docker_backend import DockerBackend
 
 logger = logging.getLogger(__name__)
 
@@ -141,21 +141,7 @@ async def close_executor() -> None:
         close()
 
 
-async def export_executor() -> None:
-    """Sweep the live sandbox Workspace back to the host **mid-session**, leaving it alive (ADR-0012 §5,8).
-
-    The mid-session ``/ship`` hook: awaits a duck-typed async ``export`` when present (docker =
-    bind-mount no-op; modal = tar sweep to the host ``.decode/sandbox``). Unlike
-    :func:`close_executor` it neither resets the memo nor destroys the sandbox; safe no-op in
-    ``none`` mode and when nothing was ever selected.
-    """
-    executor = _EXECUTOR
-    export = getattr(executor, "export", None)
-    if export is not None:
-        await export()
-
-
-def active_backend(cwd: Path) -> SandboxBackend | None:
+def active_backend(cwd: Path) -> DockerBackend | None:
     """Return the active session's **created** sandbox backend, or ``None`` in ``none`` mode (ADR-0012 §4).
 
     The file-tool half of the executor seam: ``none`` returns ``None`` **before touching the

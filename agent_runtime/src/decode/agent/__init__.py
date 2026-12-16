@@ -1,5 +1,1 @@
-"""The Pydantic AI ReAct loop (LLM ⇄ tools): factory builds the Agent, loop drives it.
-
-:mod:`decode.agent.loop` drives ``agent.iter()`` as the harness ``TurnHandler``, streaming
-model nodes into the canonical :mod:`decode.entities.events` (ADR-0002 §1-2).
-"""
+"""The Pydantic AI agent: :mod:`decode.agent.factory` builds it, :mod:`decode.agent.deps` is what it carries (ADR-0002 §1-2)."""

@@ -1,25 +1,18 @@
 """Unit tests for :class:`decode.agent.deps.AgentDeps`.
 
 The deps object is what the agent loop hands to Pydantic AI as ``deps``. For chat-only
-(task 004) it carries the working directory and an event sink the loop uses to stream
-:mod:`decode.entities.events` to the TUI. Task 005 widens it with the permission ``gate``
-(policy) and the async ``resolve_permission`` hook (route an ``ask`` to the human); task 011
-adds the ``resolve_user_question`` hook (route the ``ask_user`` tool's question to the human).
-Later tasks widen it further (session_log/task_store).
+(task 004) it carries the working directory and an event sink; task 011 adds the
+``resolve_user_question`` hook (route the ``ask_user`` tool's question to the human), and the
+permission ``mode`` the gated tools read.
 """
 
 from pathlib import Path
 
-from decode.agent.deps import AgentDeps, VerboseFlag
+from decode.agent.deps import AgentDeps
 from decode.agents.loader import load_agent
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
 from decode.entities.task import Task
-from decode.permissions.gate import PermissionGate
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny(reason="test default")
+from decode.permissions.types import PermissionMode
 
 
 async def _user_resolver(question: str) -> str:
@@ -31,33 +24,26 @@ def test_agent_deps_carries_cwd_and_event_sink():
     deps = AgentDeps(
         cwd=Path("/tmp/project"),
         emit=seen.append,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
     assert deps.cwd == Path("/tmp/project")
 
     # The sink is a plain callable that pushes one event downstream.
-    event = events.AssistantTextDelta(text="hi")
+    event = events.TaskListUpdated(tasks=("hi",))
     deps.emit(event)
     assert seen == [event]
 
 
-def test_agent_deps_carries_gate_and_resolver():
-    gate = PermissionGate()
+def test_agent_deps_carries_the_resolver_and_defaults_to_default_mode():
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=gate,
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
-    assert deps.gate is gate
-    assert deps.resolve_permission is _deny_resolver
-    # Task 011: the ask_user hook rides alongside the permission resolver.
     assert deps.resolve_user_question is _user_resolver
+    assert deps.mode is PermissionMode.DEFAULT
 
 
 def test_agent_deps_task_store_defaults_to_an_empty_list():
@@ -65,15 +51,11 @@ def test_agent_deps_task_store_defaults_to_an_empty_list():
     first = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
     second = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
@@ -88,8 +70,6 @@ def test_agent_deps_carries_a_supplied_task_store():
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
         task_store=store,
     )
@@ -103,8 +83,6 @@ def test_agent_deps_active_agent_defaults_to_build(mocker):
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
@@ -116,11 +94,9 @@ def test_agent_deps_active_agent_is_mutable(mocker):
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
-    plan = load_agent("plan")
+    plan = load_agent("explore")
 
     deps.active_agent = plan
 
@@ -128,12 +104,10 @@ def test_agent_deps_active_agent_is_mutable(mocker):
 
 
 def test_agent_deps_carries_a_supplied_active_agent():
-    plan = load_agent("plan")
+    plan = load_agent("explore")
     deps = AgentDeps(
         cwd=Path("."),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
         active_agent=plan,
     )
@@ -147,8 +121,6 @@ def test_agent_deps_harness_home_defaults_to_cwd():
     deps = AgentDeps(
         cwd=Path("/tmp/project"),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
@@ -163,45 +135,12 @@ def test_agent_deps_harness_home_is_independent_of_cwd_when_supplied():
         cwd=Path("/tmp/project/.decode/sandbox"),
         harness_home=Path("/tmp/project"),
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
 
     assert deps.cwd == Path("/tmp/project/.decode/sandbox")
     assert deps.harness_home == Path("/tmp/project")
     assert deps.harness_home != deps.cwd
-
-
-def test_agent_deps_verbose_flag_defaults_off_and_is_per_instance():
-    # The Ctrl+O verbose toggle: OFF by default, and a MUTABLE per-instance object (like the gate),
-    # so the TUI keybind can flip it live mid-turn and every reader sees the new value.
-    first = AgentDeps(
-        cwd=Path("."),
-        emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
-        resolve_user_question=_user_resolver,
-    )
-    second = AgentDeps(
-        cwd=Path("."),
-        emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
-        resolve_user_question=_user_resolver,
-    )
-
-    assert first.verbose.enabled is False
-    assert first.verbose is not second.verbose  # per-instance, never a shared default
-
-
-def test_verbose_flag_toggle_flips_in_place_and_reports_the_new_state():
-    flag = VerboseFlag()
-
-    assert flag.toggle() is True
-    assert flag.enabled is True
-    assert flag.toggle() is False
-    assert flag.enabled is False
 
 
 def test_agent_deps_emit_is_a_callable_field():
@@ -211,14 +150,12 @@ def test_agent_deps_emit_is_a_callable_field():
     deps = AgentDeps(
         cwd=Path("."),
         emit=first.append,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=_user_resolver,
     )
-    deps.emit(events.ThinkingDelta(text="a"))
+    deps.emit(events.TaskListUpdated(tasks=("a",)))
 
     deps.emit = second.append
-    deps.emit(events.ThinkingDelta(text="b"))
+    deps.emit(events.TaskListUpdated(tasks=("b",)))
 
-    assert [e.text for e in first] == ["a"]
-    assert [e.text for e in second] == ["b"]
+    assert [e.tasks for e in first] == [("a",)]
+    assert [e.tasks for e in second] == [("b",)]

@@ -513,14 +513,6 @@ async def test_destroy_is_a_safe_noop_when_nothing_was_created(mocker):
     reap.assert_not_awaited()  # no container → nothing to remove
 
 
-async def test_export_is_a_noop(tmp_path):
-    # Docker's mount is live, so export sweeps nothing — a plain no-op that never touches the daemon.
-    backend = DockerBackend()
-    backend._workspace = tmp_path
-
-    assert await backend.export() is None
-
-
 # --- APICookbook fork (F1): the hardened worker on the public sandbox host ---
 
 

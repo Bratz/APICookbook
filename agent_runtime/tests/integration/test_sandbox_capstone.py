@@ -8,19 +8,15 @@ harness artifacts stay at Harness Home; results ship back via the host-side git 
 (REAL executor / gate / registry / file-tool seams / hand-back / git-token injection; FAKED: a
 scripted FunctionModel, recording / local-exec SandboxBackend doubles, a monkeypatched
 ``Settings`` field for the token, a stubbed LSP call — no daemon, no
-network, no GEMINI_API_KEY); Part 2 is skipif-guarded real-infra smokes (docker probe —
+network, no ANTHROPIC_API_KEY); Part 2 is skipif-guarded real-infra smokes (docker probe —
 SKIP, never fail) that reap all infra in ``finally``. The exhaustive matrices
-live in the per-backend files; this capstone is the integrated proof they hang together. A
-bug it surfaced: the modal export sweep could not overwrite a clone's read-only ``.git``
-objects — ``extract_tar`` now makes the tree writable first
-(:func:`test_modal_export_over_a_clone_round_trips_git` pins the fix). The Credential-Proxy
+live in the per-backend files; this capstone is the integrated proof they hang together. The Credential-Proxy
 boundary this file used to prove against a live mitmproxy container is gone with the proxy
 (ADR-0016 §1): ``SANDBOX_GIT_TOKEN`` is now direct-injected in BOTH backends, asserted instead.
 """
 
 from __future__ import annotations
 
-import contextlib
 import functools
 import json
 import os
@@ -41,12 +37,9 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
 from decode.config.settings import settings
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.harness.runner import TurnContext
-from decode.permissions.gate import PermissionGate
+from decode.permissions.types import PermissionMode
 from decode.sandbox import docker_backend
 from decode.sandbox.docker_backend import DockerBackend
 from decode.sandbox.executor import FileStat, SandboxExecutor, WorkspaceEscape
@@ -65,10 +58,10 @@ _BASH = bash_mod.BASH_TOOL_NAME
 
 
 @pytest.fixture(autouse=True)
-def _fake_gemini_key(mocker) -> None:
-    """Let ``build_agent`` construct the Gemini provider offline (the model is always overridden)."""
+def _fake_anthropic_key(mocker) -> None:
+    """Let ``build_agent`` construct the Anthropic model offline (the model is always overridden)."""
     mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
 
 
@@ -101,7 +94,6 @@ class _RecordingBackend:
 
     def __init__(self) -> None:
         self.create_calls = 0
-        self.export_calls = 0
         self.destroy_calls = 0
         self.exec_args: list[tuple[str, ...]] = []
         self.reads: list[str] = []
@@ -149,9 +141,6 @@ class _RecordingBackend:
     async def remove(self, rel: str) -> None:
         self._bytes.pop(rel, None)
         self._stats.pop(rel, None)
-
-    async def export(self) -> None:
-        self.export_calls += 1
 
     async def destroy(self) -> None:
         self.destroy_calls += 1
@@ -218,17 +207,11 @@ class _EscapingBackend:
         raise self._escape
 
 
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
-
-
 def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
     """A pre-approved RunContext whose ``deps.cwd`` is the (logical) Workspace root."""
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -262,44 +245,28 @@ def _bash_stream_model(command: str) -> FunctionModel:
 async def _drive_one_gated_bash_turn(
     command: str, *, cwd: Path
 ) -> tuple[list[str], list[events.Event]]:
-    """Drive ONE gated ``bash(command)`` through the real agent + gate + registry; return returns+events.
+    """Drive ONE gated ``bash(command)`` through the real agent + registry; return returns+events.
 
     Builds the real :func:`~decode.agent.factory.build_agent` agent, overrides its model with
-    :func:`_bash_stream_model`, and runs it through the real :class:`~decode.agent.loop.AgentTurnHandler`
-    with a real :class:`~decode.permissions.gate.PermissionGate` + an approving resolver. Which executor
+    :func:`_bash_stream_model`, and runs it with ``agent.run`` under BYPASS. Which executor
     runs the command is whatever ``SANDBOX_MODE`` selects (``none`` → the real
     :class:`~decode.tools.exec.LocalExecutor`; a sandbox mode → whatever :func:`decode.sandbox.select_executor`
     is patched to return). Returns every ``bash`` tool-return string and the emitted events.
     """
     emitted: list[events.Event] = []
-
-    async def _approve(request: PermissionRequest) -> PermissionDecision:
-        return PermissionDecision.allow()
-
     deps = AgentDeps(
         cwd=cwd,
         emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=_approve,
         resolve_user_question=deny_user_question_resolver,
+        mode=PermissionMode.BYPASS,
     )
     agent = build_agent()
-    handler = AgentTurnHandler(agent, deps=deps)
-
-    async def _run() -> None:
-        agen = handler(TurnContext(0, "run a command", emitted.append))
-        with contextlib.suppress(StopAsyncIteration):
-            await agen.asend(None)
-            while True:
-                await agen.asend([])
-        await agen.aclose()
-
     with agent.override(model=_bash_stream_model(command)):
-        await _run()
+        result = await agent.run("run a command", deps=deps)
 
     returns = [
         str(part.content)
-        for message in handler.message_history
+        for message in result.all_messages()
         if isinstance(message, ModelRequest)
         for part in message.parts
         if isinstance(part, ToolReturnPart) and part.tool_name == _BASH
@@ -314,17 +281,13 @@ async def _drive_one_gated_bash_turn(
 
 
 async def test_none_mode_command_round_trips_the_run_seam_and_renders(tmp_path: Path) -> None:
-    """``none`` mode: a real ``echo`` runs through the real gate + the host LocalExecutor and renders.
+    """``none`` mode: a real ``echo`` runs through the real agent + the host LocalExecutor and renders.
 
-    The default-path anchor (byte-identical to M1). A gated ``bash`` is surfaced to the permission gate
-    and approved, the real :class:`~decode.tools.exec.LocalExecutor` runs the command under ``cwd``, and
+    The default-path anchor (byte-identical to M1). A gated ``bash`` runs inline under BYPASS, the real :class:`~decode.tools.exec.LocalExecutor` runs the command under ``cwd``, and
     its :class:`~decode.tools.exec.ExecResult` renders the exit code + stdout back to the model.
     """
-    returns, emitted = await _drive_one_gated_bash_turn("echo capstone-none-ok", cwd=tmp_path)
+    returns, _emitted = await _drive_one_gated_bash_turn("echo capstone-none-ok", cwd=tmp_path)
 
-    assert any(isinstance(e, events.PermissionRequested) and e.name == _BASH for e in emitted), (
-        "the gated bash call must be surfaced to the permission gate"
-    )
     assert returns, "the bash result must reach the model as a tool return"
     assert any("Exit code: 0" in r and "capstone-none-ok" in r for r in returns)
 
@@ -564,8 +527,6 @@ async def test_harness_home_split_memory_and_skills_read_home_not_the_workspace_
         cwd=workspace,
         harness_home=home,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     captured: dict[str, str] = {}
@@ -602,8 +563,6 @@ async def _bash_description_the_model_sees(mode: str, monkeypatch, cwd: Path) ->
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     with agent.override(model=FunctionModel(model_fn)):
@@ -850,8 +809,7 @@ def _run_isolated(code: str, *, mode: str) -> subprocess.CompletedProcess[str]:
     env = {
         **os.environ,
         "SANDBOX_MODE": mode,
-        "GEMINI_API_KEY": "test-key",
-        "LLM_PROVIDER": "gemini",
+        "ANTHROPIC_API_KEY": "test-key",
         "DECODE_LOG_FILE": "",
     }
     return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
@@ -1079,39 +1037,6 @@ async def test_real_docker_workspace_has_git(tmp_path: Path) -> None:
         assert ident.stdout.strip() == settings.sandbox_git_user_name  # the preconfigured identity
     finally:
         await executor.aclose()
-
-
-def test_modal_export_over_a_clone_round_trips_git(tmp_path: Path) -> None:
-    """The Modal export sweep OVER a ``--repo`` clone round-trips git — the hand-back's substrate (§5,8).
-
-    ``ModalBackend.export`` sweeps ``/workspace`` down with a remote ``tar -c`` +
-    :func:`~decode.sandbox.workspace.extract_tar` into the host ``.decode/sandbox`` — which for a ``--repo``
-    session is a real ``git clone`` whose ``.git`` loose objects are read-only (0444). This exercises that
-    exact host-side transport (``tar_dir`` → ``extract_tar`` over the clone) and asserts the agent's work
-    **and** a valid ``.git`` survive the sweep. It pins the fixed product bug: ``extract_tar`` used to
-    abort with :class:`PermissionError` overwriting the read-only objects (a modal ``--repo`` session then
-    swept *nothing* and the hand-back captured no work); it now makes the destination tree writable first,
-    so the export lands and the git hand-back reads a valid repo. Docker is unaffected (live bind mount).
-    """
-    from decode.sandbox.workspace import extract_tar, tar_dir
-
-    source = _make_git_repo(tmp_path / "source")
-    workspace = _clone_workspace(
-        source, tmp_path / "home"
-    )  # read-only .git objects, like production
-    cloned_head = _git_out(workspace, "rev-parse", "HEAD")
-    (workspace / "agent_work.txt").write_text("session results\n", encoding="utf-8")
-
-    # The modal export transport: pack /workspace (tar_dir) and sweep it into the host clone (extract_tar).
-    extract_tar(tar_dir(workspace), workspace)
-
-    # The agent's uncommitted work survived the sweep ...
-    assert (workspace / "agent_work.txt").read_text(encoding="utf-8") == "session results\n"
-    # ... and the swept-back .git is a VALID repo the hand-back reads: HEAD + the loose objects (log) are
-    # intact and the untracked agent file shows in a working ``git status`` — i.e. the sweep captured work.
-    assert _git_out(workspace, "rev-parse", "HEAD") == cloned_head
-    assert _git_out(workspace, "log", "-1", "--format=%s") == "initial commit"
-    assert "agent_work.txt" in _git_out(workspace, "status", "--porcelain")
 
 
 # --- The real docker git-token injection (ADR-0016 §2) ------------------------------------------

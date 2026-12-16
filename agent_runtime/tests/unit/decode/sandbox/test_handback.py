@@ -19,7 +19,7 @@ from pydantic import SecretStr
 
 from decode.config.settings import settings
 from decode.sandbox.handback import ShipResult, _https_push_target, ship_workspace
-from decode.sandbox.workspace import prepare_workspace, seed_skills, workspace_dir
+from decode.sandbox.workspace import prepare_workspace, workspace_dir
 
 
 def _git(cwd: Path, *args: str) -> None:
@@ -53,17 +53,11 @@ def _make_git_repo(path: Path, *, filename: str = "README.md", content: str = "h
 
 
 def _seed_decode_skills(home: Path, workspace: Path) -> None:
-    """Seed a skill into ``<workspace>/.decode/skills`` exactly as a real sandbox session does.
-
-    Mirrors the executor's ``_ensure_created`` → :func:`seed_skills` step (ADR-0012 §5): the harness's
-    ``<home>/.decode/skills`` is copied into the Workspace so skill scripts resolve. That injects
-    decode's own ``.decode/`` scaffolding into the user's clone — which the hand-back must NOT ship.
-    """
-    (home / ".decode" / "skills" / "greet").mkdir(parents=True, exist_ok=True)
-    (home / ".decode" / "skills" / "greet" / "SKILL.md").write_text(
+    """Put decode's own ``.decode/`` scaffolding into the Workspace — the hand-back must NOT ship it."""
+    (workspace / ".decode" / "skills" / "greet").mkdir(parents=True, exist_ok=True)
+    (workspace / ".decode" / "skills" / "greet" / "SKILL.md").write_text(
         "name: greet\n", encoding="utf-8"
     )
-    seed_skills(workspace)
 
 
 def _clone_workspace(source: Path, home: Path) -> Path:

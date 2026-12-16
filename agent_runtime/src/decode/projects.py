@@ -157,8 +157,7 @@ def init_repo(directory: Path) -> None:
 
 def _size(directory: Path) -> int:
     total = 0
-    for here, dirs, names in os.walk(directory):
-        dirs[:] = [d for d in dirs]  # .git counts too: it is the user's disk
+    for here, _dirs, names in os.walk(directory):  # .git counts too: it is the user's disk
         for name in names:
             with contextlib.suppress(OSError):
                 total += (Path(here) / name).lstat().st_size

@@ -4,10 +4,9 @@ Covers ``read``/``glob``/``grep``/``write``/``edit``: gating via ``ApprovalRequi
 resolution + containment under ``ctx.deps.cwd`` (dotdot/absolute/symlink escapes refused),
 ``ModelRetry`` on bad input, BOM/EOL preservation, and the passive LSP Diagnostics Enricher
 (seam patched — no real ``ty``/subprocess). Tools are driven directly with a hand-built
-:class:`RunContext` on ``tmp_path``; the through-the-agent wiring rides ``FunctionModel``.
+:class:`RunContext` on ``tmp_path``; the through-the-agent wiring rides ``FunctionModel`` (BYPASS).
 """
 
-import contextlib
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -19,27 +18,18 @@ from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.agent.loop import AgentTurnHandler
-from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.harness.runner import TurnContext
-from decode.permissions.gate import PermissionGate
+from decode.permissions.types import PermissionMode
 from decode.services import lsp as lsp_service
 from decode.services.lsp import Diagnostic
 from decode.tools import files
+from decode.tools.agent import _drain
 from decode.tools.askuser import deny_user_question_resolver
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(cwd: Path, *, approved: bool = True) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=approved)  # type: ignore[arg-type]
@@ -591,13 +581,13 @@ def test_mutating_file_tools_are_tagged_not_read_only():
     assert files.FILE_TOOLS_MUTATING == {"write": False, "edit": False}
 
 
-# through a real agent: gated write/edit, then approve
+# through a real agent: gated write/edit run inline under BYPASS
 
 
 def _agent(mocker):
     """A real `decode` agent built with a dummy key (the model is overridden per test)."""
     mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), create=False
     )
     return build_agent()
 
@@ -605,9 +595,8 @@ def _agent(mocker):
 def _tool_then_text(tool_name: str, json_args: str, final_text: str = "done"):
     """A streaming FunctionModel that calls ``tool_name`` on leg 1, then returns text.
 
-    The first model request streams a single tool call (which raises ``ApprovalRequired``
-    until approved, so the leg resolves to ``DeferredToolRequests``); every later (resume) leg
-    streams ``final_text`` so the turn terminates.
+    The first model request streams a single tool call; every later request streams
+    ``final_text`` so the run terminates.
     """
     state = {"calls": 0}
 
@@ -623,35 +612,19 @@ def _tool_then_text(tool_name: str, json_args: str, final_text: str = "done"):
     return FunctionModel(stream_function=stream_function)
 
 
-def _drive_to_completion(handler: AgentTurnHandler, prompt: str, sink: list[events.Event]):
-    """Drive a turn handler to completion, approving at every model-request boundary."""
-
-    async def _run() -> None:
-        agen = handler(TurnContext(0, prompt, sink.append))
-        with contextlib.suppress(StopAsyncIteration):
-            await agen.asend(None)
-            while True:
-                await agen.asend([])
-        await agen.aclose()
-
-    return _run
-
-
-async def test_write_runs_through_the_agent_when_approved(tmp_path: Path, mocker):
-    emitted: list[events.Event] = []
-
-    async def approving_resolver(request: PermissionRequest) -> PermissionDecision:
-        return PermissionDecision.allow()
-
+async def _run_bypass(agent, cwd: Path, prompt: str) -> None:
+    """Run ``prompt`` to completion under BYPASS (gated tools run inline), streaming the model."""
     deps = AgentDeps(
-        cwd=tmp_path,
-        emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=approving_resolver,
+        cwd=cwd,
+        emit=lambda _e: None,
         resolve_user_question=deny_user_question_resolver,
+        mode=PermissionMode.BYPASS,
     )
+    await agent.run(prompt, deps=deps, event_stream_handler=_drain)
+
+
+async def test_write_runs_through_the_agent_under_bypass(tmp_path: Path, mocker):
     agent = _agent(mocker)
-    handler = AgentTurnHandler(agent, deps=deps)
 
     model = _tool_then_text(
         files.WRITE_TOOL_NAME,
@@ -659,32 +632,17 @@ async def test_write_runs_through_the_agent_when_approved(tmp_path: Path, mocker
         final_text="wrote the file",
     )
     with agent.override(model=model):
-        await _drive_to_completion(handler, "create out.txt", emitted)()
+        await _run_bypass(agent, tmp_path, "create out.txt")
 
-    # The gated write was surfaced, approved, and actually hit disk.
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert perms and perms[0].name == "write"
+    # The gated write ran inline and actually hit disk.
     assert (tmp_path / "out.txt").read_text(encoding="utf-8") == "written by the agent\n"
 
 
-async def test_edit_runs_through_the_agent_when_approved(tmp_path: Path, mocker):
+async def test_edit_runs_through_the_agent_under_bypass(tmp_path: Path, mocker):
     target = tmp_path / "f.txt"
     target.write_text("the quick brown fox\n", encoding="utf-8")
 
-    emitted: list[events.Event] = []
-
-    async def approving_resolver(request: PermissionRequest) -> PermissionDecision:
-        return PermissionDecision.allow()
-
-    deps = AgentDeps(
-        cwd=tmp_path,
-        emit=emitted.append,
-        gate=PermissionGate(),
-        resolve_permission=approving_resolver,
-        resolve_user_question=deny_user_question_resolver,
-    )
     agent = _agent(mocker)
-    handler = AgentTurnHandler(agent, deps=deps)
 
     model = _tool_then_text(
         files.EDIT_TOOL_NAME,
@@ -692,10 +650,8 @@ async def test_edit_runs_through_the_agent_when_approved(tmp_path: Path, mocker)
         final_text="edited the file",
     )
     with agent.override(model=model):
-        await _drive_to_completion(handler, "edit f.txt", emitted)()
+        await _run_bypass(agent, tmp_path, "edit f.txt")
 
-    perms = [e for e in emitted if isinstance(e, events.PermissionRequested)]
-    assert perms and perms[0].name == "edit"
     assert target.read_text(encoding="utf-8") == "the slow brown fox\n"
 
 

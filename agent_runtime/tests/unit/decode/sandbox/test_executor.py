@@ -2,8 +2,8 @@
 
 These pin the backend-agnostic :class:`SandboxExecutor` contract with a **fake backend** (no docker,
 no modal): fresh-exec ``run`` = ensure-created → ``backend.exec("bash","-lc", command)``; one create
-per session (memoized); ``start(workspace)`` sets the canonical Workspace + seeds skills; the lazy
-``run(cwd=…)`` fallback derives ``workspace_dir(cwd)``; ``aclose`` = ``export()`` then ``destroy()``;
+per session (memoized); ``start(workspace)`` sets the canonical Workspace; the lazy
+``run(cwd=…)`` fallback derives ``workspace_dir(cwd)``; ``aclose`` = ``destroy()``;
 and a backend create failure renders a crash-free exit-125 :class:`~decode.tools.exec.ExecResult`.
 """
 
@@ -19,14 +19,13 @@ from decode.tools.exec import ExecResult
 
 
 class _FakeBackend:
-    """A recording :class:`~decode.sandbox.executor.SandboxBackend` — no infra, just call capture."""
+    """A recording stand-in for :class:`~decode.sandbox.docker_backend.DockerBackend` — no infra."""
 
     def __init__(self, *, create_error: Exception | None = None) -> None:
         self.created: list[Path] = []
         self.exec_calls: list[tuple[tuple[str, ...], float]] = []
-        self.export_count = 0
         self.destroy_count = 0
-        self.events: list[str] = []  # ordered lifecycle log (proves export-before-destroy)
+        self.events: list[str] = []  # ordered lifecycle log
         self._create_error = create_error
         self.result = ExecResult(stdout="ok", stderr="", exit_code=0, timed_out=False)
 
@@ -39,10 +38,6 @@ class _FakeBackend:
     async def exec(self, *args: str, timeout_s: float) -> ExecResult:
         self.exec_calls.append((args, timeout_s))
         return self.result
-
-    async def export(self) -> None:
-        self.events.append("export")
-        self.export_count += 1
 
     async def destroy(self) -> None:
         self.events.append("destroy")
@@ -87,14 +82,12 @@ async def test_run_ignores_cwd_for_the_workdir_and_derives_the_workspace(tmp_pat
     assert backend.created == [expected]
 
 
-# start: the canonical Workspace + skills seeding
+# start: the canonical Workspace
 
 
-async def test_start_sets_the_workspace_verbatim_and_seeds_skills(mocker, tmp_path):
+async def test_start_sets_the_workspace_verbatim(tmp_path):
     # ``start`` receives the already-resolved Workspace (the call site passes ``workspace_dir(cwd)``):
-    # it is stored verbatim — never re-derived into a nested ``.decode/sandbox`` under it — and skills
-    # are seeded into it before create (so a bootstrap-uploading backend carries them, ADR-0012 §5).
-    seed = mocker.patch("decode.sandbox.executor.seed_skills")
+    # it is stored verbatim — never re-derived into a nested ``.decode/sandbox`` under it.
     backend = _FakeBackend()
     executor = SandboxExecutor(backend)
     workspace = tmp_path / ".decode" / "sandbox"
@@ -103,11 +96,9 @@ async def test_start_sets_the_workspace_verbatim_and_seeds_skills(mocker, tmp_pa
 
     assert executor._workspace == workspace
     assert backend.created == [workspace]  # verbatim — no double-nesting
-    seed.assert_called_once_with(workspace)
 
 
-async def test_start_then_run_reuses_the_started_workspace(mocker, tmp_path):
-    mocker.patch("decode.sandbox.executor.seed_skills")
+async def test_start_then_run_reuses_the_started_workspace(tmp_path):
     backend = _FakeBackend()
     executor = SandboxExecutor(backend)
     workspace = tmp_path / "ws"
@@ -119,8 +110,7 @@ async def test_start_then_run_reuses_the_started_workspace(mocker, tmp_path):
     assert backend.created == [workspace]
 
 
-async def test_start_is_idempotent(mocker, tmp_path):
-    mocker.patch("decode.sandbox.executor.seed_skills")
+async def test_start_is_idempotent(tmp_path):
     backend = _FakeBackend()
     executor = SandboxExecutor(backend)
     workspace = tmp_path / "ws"
@@ -159,18 +149,17 @@ async def test_file_backend_reuses_the_backend_bash_already_created(tmp_path):
     assert len(backend.created) == 1  # not re-created — shares the create memo with run()
 
 
-# aclose / export: session teardown
+# aclose: session teardown
 
 
-async def test_aclose_exports_then_destroys(tmp_path):
+async def test_aclose_destroys(tmp_path):
     backend = _FakeBackend()
     executor = SandboxExecutor(backend)
     await executor.run("echo hi", cwd=tmp_path, timeout_s=5.0)
 
     await executor.aclose()
 
-    assert backend.events[-2:] == ["export", "destroy"]  # sweep before teardown
-    assert backend.export_count == 1
+    assert backend.events[-1] == "destroy"
     assert backend.destroy_count == 1
 
 
@@ -181,33 +170,8 @@ async def test_aclose_is_idempotent_and_safe_when_never_started():
     await executor.aclose()
     await executor.aclose()  # double aclose must not raise
 
-    # export/destroy are delegated unconditionally (the backends no-op when nothing was created).
+    # destroy is delegated unconditionally (the backends no-op when nothing was created).
     assert backend.destroy_count == 2
-
-
-async def test_aclose_destroys_even_when_export_raises(tmp_path):
-    class _ExportBoom(_FakeBackend):
-        async def export(self) -> None:
-            self.events.append("export")
-            raise RuntimeError("sweep failed")
-
-    backend = _ExportBoom()
-    executor = SandboxExecutor(backend)
-    await executor.run("echo hi", cwd=tmp_path, timeout_s=5.0)
-
-    with pytest.raises(RuntimeError, match="sweep failed"):
-        await executor.aclose()
-
-    assert backend.destroy_count == 1  # destroy still ran despite the export failure
-
-
-async def test_export_passthrough_reaches_the_backend():
-    backend = _FakeBackend()
-    executor = SandboxExecutor(backend)
-
-    await executor.export()
-
-    assert backend.export_count == 1
 
 
 # create failure → a rendered, crash-free infra failure

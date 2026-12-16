@@ -39,7 +39,7 @@ from decode.tools.truncate import truncate
 
 if TYPE_CHECKING:
     # Typing-only: a runtime import would break the ``none`` path's sandbox laziness (ADR-0012 §9).
-    from decode.sandbox.executor import SandboxBackend
+    from decode.sandbox.docker_backend import DockerBackend
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ def _contain(base: Path, matches: list[Path]) -> list[Path]:
     return sorted(m for m in matches if m.is_file() and _is_within(base, m.resolve()))
 
 
-def _active_backend(cwd: Path) -> SandboxBackend | None:
+def _active_backend(cwd: Path) -> DockerBackend | None:
     """The active session's sandbox backend for byte transport, or ``None`` in ``none`` mode (§4).
 
     Thin, lazily-importing indirection over :func:`decode.tools.bash.active_backend` (the ``none``
@@ -239,7 +239,7 @@ def _render_numbered(content: str, path: str, *, offset: int | None, limit: int 
     return text
 
 
-async def _sandbox_read_content(backend: SandboxBackend, path: str, rel: str) -> str:
+async def _sandbox_read_content(backend: DockerBackend, path: str, rel: str) -> str:
     """Read + decode the logical Workspace path ``rel`` via the backend seam (ADR-0012 §4).
 
     ``stat`` first for the same missing / is-a-directory :class:`pydantic_ai.ModelRetry`\\ s
@@ -309,7 +309,7 @@ def glob(ctx: RunContext[AgentDeps], pattern: str) -> str:
 _FIND_ALL_FILES = "find . -type f"
 
 
-async def _sandbox_glob(backend: SandboxBackend, pattern: str) -> list[str]:
+async def _sandbox_glob(backend: DockerBackend, pattern: str) -> list[str]:
     """List Workspace files matching ``pattern`` via a backend ``find`` exec (ADR-0012 §4).
 
     Enumerates every file, filters host-side with :func:`_glob_match`, and sorts — the same
@@ -422,7 +422,7 @@ def _render_grep_hits(hits: list[str]) -> str:
 
 
 async def _sandbox_grep(
-    backend: SandboxBackend, pattern: str, path: str | None, glob: str | None
+    backend: DockerBackend, pattern: str, path: str | None, glob: str | None
 ) -> list[str]:
     """Search the Workspace via a backend ``grep`` exec, returning sorted ``path:lineno:line`` hits (§4).
 
@@ -536,7 +536,7 @@ def write(ctx: RunContext[AgentDeps], path: str, content: str) -> str:
     return _enrich(base, ctx.deps.cwd, path)
 
 
-async def _sandbox_write_bytes(backend: SandboxBackend, path: str, rel: str, data: bytes) -> None:
+async def _sandbox_write_bytes(backend: DockerBackend, path: str, rel: str, data: bytes) -> None:
     """Write ``data`` to the logical Workspace path ``rel`` via the backend seam (ADR-0012 §4).
 
     ``stat`` first for the same is-a-directory :class:`pydantic_ai.ModelRetry` ``none`` mode
@@ -620,7 +620,7 @@ def _apply_edit(raw_text: str, old_string: str, new_string: str) -> str:
 
 
 async def _sandbox_edit_bytes(
-    backend: SandboxBackend, path: str, rel: str, old_string: str, new_string: str
+    backend: DockerBackend, path: str, rel: str, old_string: str, new_string: str
 ) -> None:
     """Read → replace → write the logical Workspace path ``rel`` via the backend seam (ADR-0012 §4).
 

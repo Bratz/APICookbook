@@ -25,11 +25,9 @@ classifiers = [
 dependencies = [
     "pydantic>=2.0,<3",  # major bound only: the old <2.13 zenml cap died with kitaru 0.22 (ADR-0019)
     "pydantic-settings>=2.4",
-    "python-dotenv>=1",  # explicit .env-file parsing for pydantic-settings (env_file=".env")
     "click>=8.1,<9",  # major bound only: the old <8.3 zenml cap died with kitaru 0.22 (ADR-0019)
-    "rich>=13",
     # APICookbook fork: Kitaru removed, so the pin follows APICookbook (anthropic extra added)
-    "pydantic-ai-slim[anthropic,google,openai]==2.66.0",
+    "pydantic-ai-slim[anthropic]==2.66.0",
     "httpx>=0.28.1",
     "pyyaml>=6.0.3",
     "anyio>=4.14.2",
@@ -81,8 +79,8 @@ python_functions = "test_*"
 addopts = "-ra --strict-markers --import-mode=importlib"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-# ``tests/support`` carries shared test-only helpers (e.g. the gated ``noop`` tool the
-# permission/loop/e2e tests drive) that the shipped ``decode`` package must not contain. ``.`` puts the
+# ``tests/support`` carries shared test-only helpers that the shipped ``decode`` package must
+# not contain. ``.`` puts the
 # repo root on the path so the unit tests can import the operator scripts in ``scripts/`` (unpackaged).
 pythonpath = ["src", "tests", "."]
 filterwarnings = [

@@ -1,10 +1,9 @@
 """The flat tool registry — the one place tools are declared and wired.
 
 A plain list of :class:`ToolSpec` (no plugin machinery): :func:`register_tools` registers each
-spec's function on the Agent, and :data:`TOOL_KIND` is derived from the same list so a tool's
-kind is declared exactly once. Gated tools raise :class:`pydantic_ai.ApprovalRequired` so the
-loop routes them through the gate; the ungated tools (``ask_user``, the orchestration controls,
-``skill``) never raise it and never reach the gate. See ADR-0002 §7, ADR-0003 §2,§8, ADR-0004 §7.
+spec's function on the Agent. Gated tools raise :class:`pydantic_ai.ApprovalRequired` unless the
+run's mode is ``BYPASS``; the ungated tools (``ask_user``, the orchestration controls) never
+raise it. See ADR-0002 §7, ADR-0003 §2,§8, ADR-0004 §7.
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ from pydantic_ai import Agent, DeferredToolRequests, RunContext
 from pydantic_ai.tools import ToolDefinition
 
 from decode.agent.deps import AgentDeps
-from decode.permissions.types import ToolKind
 from decode.tools import agent as agent_module
 from decode.tools import askuser as askuser_module
 from decode.tools import bancs as bancs_module
@@ -34,10 +32,9 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class ToolSpec:
-    """One registered tool: ``name``, ``func``, its :class:`~decode.permissions.types.ToolKind`, ``retries``.
+    """One registered tool: ``name``, ``func``, ``retries``.
 
-    ``kind`` is the tool's permission classification (ADR-0003 §2): the gate evaluates it against
-    the active mode to decide allow/ask/deny. ``func`` is the bare tool function (it takes ``ctx``
+    ``func`` is the bare tool function (it takes ``ctx``
     as its first parameter) — Pydantic AI builds the model-facing schema from its signature and
     docstring. ``retries`` is the per-tool ``ModelRetry`` budget: ``None`` = the Agent default
     (the factory sets 5); overridden only where a tool wants its own cap (``agent``, ADR-0017 §3).
@@ -45,86 +42,50 @@ class ToolSpec:
 
     name: str
     func: Callable[..., object]
-    kind: ToolKind
     retries: int | None = None
 
 
-# The flat catalogue. Source of truth for registration and the tool-kind map.
+# The flat catalogue. Source of truth for registration.
 TOOL_SPECS: list[ToolSpec] = [
-    # Read-only file tools: no disk/exec side effect → auto-allowed by the gate.
-    ToolSpec(name=files.READ_TOOL_NAME, func=files.read, kind=ToolKind.READ_ONLY),
-    ToolSpec(name=files.GLOB_TOOL_NAME, func=files.glob, kind=ToolKind.READ_ONLY),
-    ToolSpec(name=files.GREP_TOOL_NAME, func=files.grep, kind=ToolKind.READ_ONLY),
-    # Mutating file tools: FILE_EDIT — edit mode auto-allows them, default asks.
-    ToolSpec(name=files.WRITE_TOOL_NAME, func=files.write, kind=ToolKind.FILE_EDIT),
-    ToolSpec(name=files.EDIT_TOOL_NAME, func=files.edit, kind=ToolKind.FILE_EDIT),
+    # Read-only file tools: no disk/exec side effect.
+    ToolSpec(name=files.READ_TOOL_NAME, func=files.read),
+    ToolSpec(name=files.GLOB_TOOL_NAME, func=files.glob),
+    ToolSpec(name=files.GREP_TOOL_NAME, func=files.grep),
+    # Mutating file tools.
+    ToolSpec(name=files.WRITE_TOOL_NAME, func=files.write),
+    ToolSpec(name=files.EDIT_TOOL_NAME, func=files.edit),
     # BaNCS API knowledge through the run's proxy (APICookbook fork F2a): read-only lookups.
-    ToolSpec(
-        name=bancs_module.SEARCH_TOOL_NAME,
-        func=bancs_module.search_api,
-        kind=ToolKind.READ_ONLY,
-    ),
-    ToolSpec(
-        name=bancs_module.ENDPOINT_TOOL_NAME,
-        func=bancs_module.get_endpoint,
-        kind=ToolKind.READ_ONLY,
-    ),
-    ToolSpec(
-        name=bancs_module.BODY_SCHEMA_TOOL_NAME,
-        func=bancs_module.get_body_schema,
-        kind=ToolKind.READ_ONLY,
-    ),
-    # Bash: shell execution behind the executor seam → OTHER (edit mode still asks).
-    ToolSpec(name=bash_module.BASH_TOOL_NAME, func=bash_module.bash, kind=ToolKind.OTHER),
-    # In-memory TodoWrite checklist: no disk/exec side effect → READ_ONLY (works in plan mode).
-    ToolSpec(
-        name=tasks_module.TODO_WRITE_TOOL_NAME,
-        func=tasks_module.todo_write,
-        kind=ToolKind.READ_ONLY,
-    ),
-    # LSP (ADR-0007): reads code intelligence only → READ_ONLY, auto-allowed in every mode.
-    ToolSpec(
-        name=lsp_module.LSP_TOOL_NAME,
-        func=lsp_module.lsp,
-        kind=ToolKind.READ_ONLY,
-    ),
+    ToolSpec(name=bancs_module.SEARCH_TOOL_NAME, func=bancs_module.search_api),
+    ToolSpec(name=bancs_module.ENDPOINT_TOOL_NAME, func=bancs_module.get_endpoint),
+    ToolSpec(name=bancs_module.BODY_SCHEMA_TOOL_NAME, func=bancs_module.get_body_schema),
+    # Bash: shell execution behind the executor seam.
+    ToolSpec(name=bash_module.BASH_TOOL_NAME, func=bash_module.bash),
+    # In-memory TodoWrite checklist: no disk/exec side effect.
+    ToolSpec(name=tasks_module.TODO_WRITE_TOOL_NAME, func=tasks_module.todo_write),
+    # LSP (ADR-0007): reads code intelligence only.
+    ToolSpec(name=lsp_module.LSP_TOOL_NAME, func=lsp_module.lsp),
     # AskUser: the one blocking tool. NOT gated — gating the human-interaction tool would
-    # double-prompt; it never raises ApprovalRequired (kind OTHER, never consulted).
-    ToolSpec(
-        name=askuser_module.ASK_USER_TOOL_NAME,
-        func=askuser_module.ask_user,
-        kind=ToolKind.OTHER,
-    ),
-    # Orchestration + sleep (ADR-0003 §8): ungated control signals; kind OTHER, never consulted.
+    # double-prompt; it never raises ApprovalRequired.
+    ToolSpec(name=askuser_module.ASK_USER_TOOL_NAME, func=askuser_module.ask_user),
+    # Orchestration + sleep (ADR-0003 §8): ungated control signals.
     ToolSpec(
         name=orchestration_module.ENTER_PLAN_MODE_TOOL_NAME,
         func=orchestration_module.enter_plan_mode,
-        kind=ToolKind.OTHER,
     ),
     ToolSpec(
-        name=orchestration_module.EXIT_PLAN_MODE_TOOL_NAME,
-        func=orchestration_module.exit_plan_mode,
-        kind=ToolKind.OTHER,
+        name=orchestration_module.EXIT_PLAN_MODE_TOOL_NAME, func=orchestration_module.exit_plan_mode
     ),
-    ToolSpec(
-        name=sleep_module.SLEEP_TOOL_NAME,
-        func=sleep_module.sleep,
-        kind=ToolKind.OTHER,
-    ),
+    ToolSpec(name=sleep_module.SLEEP_TOOL_NAME, func=sleep_module.sleep),
     # Agent tool (ADR-0013, ADR-0017): ONE call fans out N read-only Explore subagents in-process.
-    # READ_ONLY → runs inline, auto-allowed; explore itself omits it (recursion default-deny). Its
+    # Ungated; explore itself omits it (recursion default-deny). Its
     # structural guards nag via ``ModelRetry`` on a deliberate budget of its own (ADR-0017 §3) —
     # exhausting it aborts the run with ``UnexpectedModelBehavior``.
     ToolSpec(
         name=agent_module.AGENT_TOOL_NAME,
         func=agent_module.agent,
-        kind=ToolKind.READ_ONLY,
         retries=agent_module.AGENT_TOOL_RETRIES,
     ),
 ]
-
-# Each tool's kind, derived from TOOL_SPECS; unknown tools default to OTHER (mutating → gated).
-TOOL_KIND: dict[str, ToolKind] = {spec.name: spec.kind for spec in TOOL_SPECS}
 
 
 def register_tools(agent: Agent[AgentDeps, str | DeferredToolRequests]) -> None:

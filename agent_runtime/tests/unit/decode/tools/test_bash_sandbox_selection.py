@@ -1,6 +1,6 @@
 """Unit tests for the ``bash`` executor-selection seam + mode-specific description (ADR-0011 §4).
 
-Covers lazy ``_get_executor()`` selection + memoization, ``reset``/``close``/``warm``/``export``
+Covers lazy ``_get_executor()`` selection + memoization, ``reset``/``close``/``warm``
 lifecycle hooks, the ``active_backend`` file-tool seam, ``bash_description()`` + registry
 ``prepare`` composition (none byte-identical; docker adds one paragraph), end-to-end routing through the
 selected executor, and import-laziness (no sandbox/kitaru/modal modules leak). Hermetic: the
@@ -27,16 +27,10 @@ from pydantic_ai.tools import ToolDefinition
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
 from decode.agents.loader import load_agent
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.tools import bash as bash_mod
 from decode.tools.askuser import deny_user_question_resolver
 from decode.tools.exec import ExecResult, LocalExecutor
 from decode.tools.registry import _prepare_for
-
-
-async def _deny_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(cwd: Path) -> RunContext[AgentDeps]:
@@ -44,8 +38,6 @@ def _ctx(cwd: Path) -> RunContext[AgentDeps]:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=True)  # type: ignore[arg-type]
@@ -247,34 +239,6 @@ async def test_warm_executor_failure_propagates_and_keeps_the_memo(monkeypatch, 
     assert bash_mod._get_executor() is executor  # memo kept — the first bash retries through it
 
 
-# export_executor: the mid-session /ship sweep hook
-
-
-async def test_export_executor_awaits_export_without_resetting_the_memo(monkeypatch):
-    # /ship sweeps the live Workspace to the host mid-session: export is awaited, but — unlike
-    # close_executor — the memo is NOT reset and the sandbox is NOT destroyed (the session continues).
-    export = AsyncMock()
-    executor = SimpleNamespace(export=export)
-    monkeypatch.setattr(bash_mod, "_EXECUTOR", executor)
-    monkeypatch.setattr(bash_mod, "_executor_selected", True)
-
-    await bash_mod.export_executor()
-
-    export.assert_awaited_once()
-    assert bash_mod._EXECUTOR is executor  # still live — no reset, no destroy
-    assert bash_mod._executor_selected is True
-
-
-async def test_export_executor_is_a_safe_noop_in_none_mode():
-    # The LocalExecutor default has no ``export`` (duck-typed like warm/close): export_executor must
-    # not raise, and the "nothing was selected" case (a fresh reset memo) is the same path.
-    bash_mod.reset_executor()
-
-    await bash_mod.export_executor()
-
-    assert isinstance(bash_mod._EXECUTOR, LocalExecutor)  # untouched
-
-
 # active_backend: the file-tool seam
 
 
@@ -369,12 +333,12 @@ async def test_bash_prepare_docker_appends_the_paragraph(monkeypatch):
 
 
 async def test_bash_prepare_still_hides_bash_when_the_agent_omits_it(monkeypatch):
-    # The description composition never overrides the active-agent restriction: plan omits bash.
+    # The description composition never overrides the active-agent restriction: explore omits bash.
     monkeypatch.setattr(bash_mod.settings, "sandbox_mode", "docker")
     prepare = _prepare_for("bash")
     td = ToolDefinition(name="bash", parameters_json_schema={"type": "object"}, description="BASE")
 
-    assert await prepare(_AgentCtx("plan"), td) is None  # type: ignore[arg-type]
+    assert await prepare(_AgentCtx("explore"), td) is None  # type: ignore[arg-type]
 
 
 async def test_prepare_for_non_bash_ignores_sandbox_mode(monkeypatch):
@@ -397,7 +361,7 @@ async def _bash_description_via_agent(mode: str, monkeypatch, cwd: Path) -> str:
     """Build a real agent in ``mode`` and return the ``bash`` description the model is handed."""
     monkeypatch.setattr(bash_mod.settings, "sandbox_mode", mode)
     monkeypatch.setattr(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), raising=False
+        "decode.agent.factory.settings.anthropic_api_key", SecretStr("test-key"), raising=False
     )
     agent = build_agent()
     captured: dict[str, str | None] = {}
@@ -411,8 +375,6 @@ async def _bash_description_via_agent(mode: str, monkeypatch, cwd: Path) -> str:
     deps = AgentDeps(
         cwd=cwd,
         emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_deny_resolver,
         resolve_user_question=deny_user_question_resolver,
     )
     with agent.override(model=FunctionModel(model_fn)):
@@ -509,8 +471,7 @@ def _run_isolated(code: str, *, mode: str) -> subprocess.CompletedProcess[str]:
     env = {
         **os.environ,
         "SANDBOX_MODE": mode,
-        "GEMINI_API_KEY": "test-key",
-        "LLM_PROVIDER": "gemini",
+        "ANTHROPIC_API_KEY": "test-key",
         "DECODE_LOG_FILE": "",
     }
     return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)

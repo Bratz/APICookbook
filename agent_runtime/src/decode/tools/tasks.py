@@ -2,8 +2,8 @@
 
 TodoWrite *replace* semantics: the model passes the full desired list every call and the tool
 rewrites ``AgentDeps.task_store`` in place, then emits a ``TaskListUpdated`` event with
-status-marked lines so the TUI redraws. Self-gates via :class:`pydantic_ai.ApprovalRequired` but
-is classified READ_ONLY (no disk/exec side effect), so the gate auto-allows it in every mode.
+status-marked lines so the TUI redraws. Self-gates via :class:`pydantic_ai.ApprovalRequired` (no prompt
+under ``BYPASS``).
 In-memory, per-run only.
 """
 

@@ -25,7 +25,6 @@ from support.runtime_agents import make_scripted_agent
 
 import decode.runtime.headless as hl
 import decode.tools.bash as bash_mod
-from decode.entities.permissions import PermissionOutcome
 from decode.permissions.types import PermissionMode
 
 
@@ -69,8 +68,8 @@ def test_the_model_override_reaches_the_agent_build(monkeypatch):
 
     monkeypatch.setattr(hl, "build_agent", _build_agent)
 
-    assert hl.run_headless_task("do it", model="gemini-2.5-pro") == "done"
-    assert captured["model"] == "gemini-2.5-pro"
+    assert hl.run_headless_task("do it", model="claude-opus-5-5") == "done"
+    assert captured["model"] == "claude-opus-5-5"
 
 
 def test_no_model_override_passes_none_to_the_agent_build(monkeypatch):
@@ -175,16 +174,10 @@ def test_the_headless_deps_are_bypass_and_anchor_artifacts_to_the_launch_cwd(tmp
 
     deps = hl._build_headless_deps(workspace)
 
-    assert deps.gate.mode is PermissionMode.BYPASS  # every gated tool runs inline
+    assert deps.mode is PermissionMode.BYPASS  # every gated tool runs inline
     assert deps.cwd == workspace  # tool scope = the Workspace
     assert deps.harness_home == tmp_path  # harness artifacts stay at the launch cwd
     assert deps.resolve_user_question is hl.deny_user_question_resolver
-
-
-async def test_the_deny_permission_resolver_is_a_never_reached_safety_net():
-    decision = await hl._deny_permission_resolver(SimpleNamespace(tool_name="write"))
-
-    assert decision.outcome is PermissionOutcome.DENY
 
 
 def test_a_gated_bash_call_runs_inline_with_no_approval_pause(monkeypatch, tmp_path):
@@ -283,11 +276,11 @@ def test_the_executor_is_reaped_even_when_the_run_raises(monkeypatch):
     aclose.assert_awaited_once()
 
 
-def test_the_reap_runs_on_a_fresh_loop_and_sweeps_then_destroys(monkeypatch, caplog):
+def test_the_reap_runs_on_a_fresh_loop_and_destroys(monkeypatch, caplog):
     """Re-homed from the flow: the reap runs on its OWN loop, distinct from the run's (ADR-0012 §2).
 
     Fresh-exec holds no loop-bound subprocess, so a cross-loop teardown is trivially clean: the
-    backend's ``export`` then ``destroy`` run and nothing warns. A recording backend stands in for
+    backend's ``destroy`` runs and nothing warns. A recording backend stands in for
     docker.
     """
     from decode.sandbox.executor import SandboxExecutor
@@ -302,15 +295,12 @@ def test_the_reap_runs_on_a_fresh_loop_and_sweeps_then_destroys(monkeypatch, cap
         async def exec(self, *args, timeout_s):  # pragma: no cover - not exercised here
             raise AssertionError("exec must not run during teardown")
 
-        async def export(self) -> None:
-            self.events.append(f"export:{id(asyncio.get_running_loop())}")
-
         async def destroy(self) -> None:
-            self.events.append("destroy")
+            self.events.append(f"destroy:{id(asyncio.get_running_loop())}")
 
     backend = _RecordingBackend()
     executor = SandboxExecutor(backend)
-    executor._created = True  # a live session so aclose exports + destroys
+    executor._created = True  # a live session so aclose destroys
     monkeypatch.setattr(bash_mod, "_EXECUTOR", executor)
     monkeypatch.setattr(bash_mod, "_executor_selected", True)
 
@@ -318,7 +308,7 @@ def test_the_reap_runs_on_a_fresh_loop_and_sweeps_then_destroys(monkeypatch, cap
         hl._reap_executor()
 
     assert "headless sandbox teardown failed" not in caplog.text
-    assert [event.split(":")[0] for event in backend.events] == ["export", "destroy"]
+    assert [event.split(":")[0] for event in backend.events] == ["destroy"]
     assert bash_mod._executor_selected is False
 
 
