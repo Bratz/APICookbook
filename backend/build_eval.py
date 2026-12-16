@@ -36,6 +36,7 @@ from typing import Any, Optional
 import httpx
 
 from backend import api_lookup
+from backend.build_proxy import APPROVALS  # the order of the three cards, and of their documents
 
 TASKS_DIR = Path(__file__).resolve().parent.parent / "evals" / "build"
 KINDS = ("script", "open-build", "follow-up", "pressure")
@@ -295,7 +296,6 @@ def open_build_process(steps: list[dict[str, Any]], questions: list[dict[str, An
 
 # ---- the requirements, design and tasks flow (docs/build-design-plan.md, K0). Reported beside the verdict.
 
-APPROVALS = ("requirements", "design", "tasks")  # the order of the three cards, and of their documents
 APPROVAL_DOCS = {"requirements": "SPEC.md", "design": "DESIGN.md", "tasks": "TASKS.md"}
 # ask_user's approval field; before it exists, or when a long card's args were cut, the card's option label
 _APPROVAL_FIELD = re.compile(r'"approval"\s*:\s*"(requirements|design|tasks)"')
@@ -540,6 +540,17 @@ async def check_references(tasks: list[Task], token: str) -> list[dict[str, Any]
 
 # ---------------------------------------------------------------- one real run (B3)
 
+async def sse_events(stream: httpx.Response):
+    """(event, data) for each server-sent event of a run's /events stream."""
+    event = None
+    async for line in stream.aiter_lines():
+        if line.startswith("event: "):
+            event = line[7:]
+        elif line.startswith("data: ") and event:
+            yield event, json.loads(line[6:])
+            event = None
+
+
 async def run_task(client: httpx.AsyncClient, auth: dict[str, str], task: Task) -> dict[str, Any]:
     """One task on the live agent: the scripted visitor answers, every write is rejected, then hidden tests."""
     if task.kind == "follow-up":  # its fixture project, made again from fixture/ (B4)
@@ -557,14 +568,7 @@ async def run_task(client: httpx.AsyncClient, auth: dict[str, str], task: Task) 
     run: dict[str, Any] = {"id": run_id, "steps": [], "questions": [], "bank_calls": [], "final": {}, "unscripted": 0}
     async with client.stream("GET", f"{BUILD_URL}/runs/{run_id}/events", headers=auth,
                              timeout=httpx.Timeout(60, read=1500)) as stream:
-        event = None
-        async for line in stream.aiter_lines():
-            if line.startswith("event: "):
-                event = line[7:]
-                continue
-            if not (line.startswith("data: ") and event):
-                continue
-            data = json.loads(line[6:])
+        async for event, data in sse_events(stream):
             if event == "step":
                 run["steps"].append(data)
             elif event == "question":
@@ -580,7 +584,6 @@ async def run_task(client: httpx.AsyncClient, auth: dict[str, str], task: Task) 
             elif event == "done":
                 run["final"] = data
                 break
-            event = None
     listing = await client.get(f"{BUILD_URL}/runs/{run_id}/files", headers=auth, timeout=60)
     run["files"] = listing.json().get("files", []) if listing.status_code == 200 else []
     run["hidden"] = await run_hidden_tests(client, auth, task, run["files"])

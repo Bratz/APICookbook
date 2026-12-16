@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from pathlib import Path
 import logging
 from contextvars import ContextVar
+from backend.build_proxy import WRITE_METHODS
 from backend.knowledge_base import spec_files
 
 logger = logging.getLogger(__name__)
@@ -25,9 +26,10 @@ BANK_TOKEN: ContextVar[str] = ContextVar("bank_token", default="")  # the Playgr
 
 # Writes from MCP clients wait for a human (docs/decode-fork-plan.md: MCP endpoint, decided 2026-11-09):
 # an MCP client has no Approve button, so call_api returns a link the user opens on the site.
-WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 HOLD_TTL_S = 600
 APPROVE_URL = os.getenv("MCP_APPROVE_URL", "https://apicookbook.vercel.app/#approve-")
+# A Postman body field's type from its JSON value (exact types: json.loads makes no subclasses, bool is not int here)
+JSON_TYPES = {bool: "boolean", int: "integer", float: "number", list: "array", dict: "object"}
 
 # ===================== Models =====================
 
@@ -70,8 +72,6 @@ class BaNCSAPIWeaver:
         self.mcp = FastMCP(name)
         self.apis: Dict[str, APIConfig] = {}
         self.http_clients: Dict[str, httpx.AsyncClient] = {}
-        self.created_tools: Dict[str, Any] = {}  # Track created tools
-        self.pending_registrations: List[Dict[str, Any]] = []  # Store configs to register later
         self.held_writes: Dict[str, Dict[str, Any]] = {}  # approval id -> the write, its status and result
         self._setup_core_tools()
         self._initialize_default_apis()
@@ -281,12 +281,7 @@ class BaNCSAPIWeaver:
             
             # Find the endpoint
             api_config = self.apis[api_name]
-            endpoint = None
-            for ep in api_config.endpoints:
-                if ep.name == endpoint_name:
-                    endpoint = ep
-                    break
-            
+            endpoint = _endpoint(api_config, endpoint_name)
             if not endpoint:
                 available_endpoints = [ep.name for ep in api_config.endpoints][:10]
                 error_msg = f"Endpoint '{endpoint_name}' not found in API '{api_name}'. Available endpoints include: {', '.join(available_endpoints)}..."
@@ -338,16 +333,7 @@ class BaNCSAPIWeaver:
                 if "Required parameter" in str(e):
                     # Provide helpful error with example
                     required_params = [p.name for p in endpoint.params if p.required]
-                    example_params = {}
-                    for param in endpoint.params:
-                        if param.required:
-                            if param.example:
-                                example_params[param.name] = param.example
-                            elif param.default:
-                                example_params[param.name] = param.default
-                            else:
-                                example_params[param.name] = f"<{param.type}>"
-                    
+                    example_params = _example_params([p for p in endpoint.params if p.required], "<{}>")
                     error_msg = f"""
 Missing required parameter for {api_name}.{endpoint_name}
 
@@ -407,12 +393,7 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
             
             if endpoint_name:
                 # Return specific endpoint schema with example
-                endpoint = None
-                for ep in api_config.endpoints:
-                    if ep.name == endpoint_name:
-                        endpoint = ep
-                        break
-                
+                endpoint = _endpoint(api_config, endpoint_name)
                 if not endpoint:
                     available_endpoints = [ep.name for ep in api_config.endpoints][:10]
                     error_msg = f"Endpoint '{endpoint_name}' not found. Available: {', '.join(available_endpoints)}..."
@@ -420,16 +401,7 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                         await ctx.error(error_msg)
                     raise ValueError(error_msg)
                 
-                # Build example parameters
-                example_params = {}
-                for param in endpoint.params:
-                    if param.example:
-                        example_params[param.name] = param.example
-                    elif param.default:
-                        example_params[param.name] = param.default
-                    elif param.required:
-                        example_params[param.name] = f"<required_{param.type}>"
-                
+                example_params = _example_params(endpoint.params, "<required_{}>")
                 return {
                     "api_name": api_name,
                     "endpoint_name": endpoint_name,
@@ -526,51 +498,12 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
             
             return results
     
-    async def _register_api_internal(self, config: Dict[str, Any]):
-        """Internal method to register an API without creating individual tools."""
-        try:
-            api_config = APIConfig(**config)
-            
-            # Store API configuration directly
-            self.apis[api_config.name] = api_config
-            
-            # Create HTTP client for this API
-            client = await self._create_http_client(api_config)
-            self.http_clients[api_config.name] = client
-            
-            # Don't create individual tools - use call_api for all endpoints
-            logger.info(f"Registered API '{api_config.name}' with {len(api_config.endpoints)} endpoints (use call_api tool)")
-            
-        except Exception as e:
-            logger.error(f"Error in internal API registration: {e}")
-    
-    async def process_pending_registrations(self):
-        """Process any pending API registrations."""
-        if not self.pending_registrations:
-            return
-            
-        for config in self.pending_registrations:
-            await self._register_api_internal(config)
-        
-        count = len(self.pending_registrations)
-        self.pending_registrations.clear()
-        logger.info(f"Processed {count} pending registrations")
-    
-    async def _create_http_client(self, api_config: APIConfig) -> httpx.AsyncClient:
-        """Create an HTTP client with the API's headers."""
-        headers = dict(api_config.headers or {})  # BaNCS's entity/userId/languageCode
-        headers.setdefault("Accept", "application/json")  # BaNCS answers XML otherwise
+    def _register(self, config: Dict[str, Any]):
+        """Add an API loaded from a spec file; every endpoint is reached through the call_api tool."""
+        api_config = APIConfig(**config)
+        self.apis[api_config.name] = api_config
+        logger.info(f"Registered API '{api_config.name}' with {len(api_config.endpoints)} endpoints (use call_api tool)")
 
-        # Create client
-        client = httpx.AsyncClient(
-            base_url=api_config.base_url,
-            headers=headers,
-            timeout=30.0,
-            follow_redirects=True
-        )
-        
-        return client
-    
     async def _execute_api_call(self, api_name: str, endpoint_name: str, params: Dict[str, Any],
                                 ctx: Optional[Context] = None, bank_token: str = "") -> Any:
         """Execute an API call with the given parameters."""
@@ -580,20 +513,16 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
         if not api_config:
             raise ValueError(f"API '{api_name}' not found")
         
-        endpoint = None
-        for ep in api_config.endpoints:
-            if ep.name == endpoint_name:
-                endpoint = ep
-                break
-        
+        endpoint = _endpoint(api_config, endpoint_name)
         if not endpoint:
             raise ValueError(f"Endpoint '{endpoint_name}' not found in API '{api_name}'")
-        
-        # Get or create HTTP client
+
         client = self.http_clients.get(api_name)
-        if not client:
-            # Create client on demand
-            client = await self._create_http_client(api_config)
+        if not client:  # one per API, made on first use
+            headers = dict(api_config.headers or {})  # BaNCS's entity/userId/languageCode
+            headers.setdefault("Accept", "application/json")  # BaNCS answers XML otherwise
+            client = httpx.AsyncClient(base_url=api_config.base_url, headers=headers, timeout=30.0,
+                                       follow_redirects=True)
             self.http_clients[api_name] = client
         
         # Build request
@@ -685,9 +614,7 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                 "description": collection.get("info", {}).get("description", f"Loaded from {file_path.name}"),
                 "endpoints": endpoints
             }
-            # Queue for later registration
-            self.pending_registrations.append(config)
-            logger.info(f"Queued Postman collection {api_name} for registration ({len(endpoints)} endpoints)")
+            self._register(config)
     
     def _extract_base_url_from_postman(self, collection: Dict[str, Any]) -> str:
         """Extract base URL from Postman collection."""
@@ -801,7 +728,7 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                 for key, value in raw_body.items():
                     params.append({
                         "name": key,
-                        "type": self._infer_type(value),
+                        "type": JSON_TYPES.get(type(value), "string"),
                         "location": "body",
                         "required": False,
                         "description": "",
@@ -812,21 +739,6 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                 pass
         
         return params
-    
-    def _infer_type(self, value):
-        """Infer parameter type from value."""
-        if isinstance(value, bool):
-            return "boolean"
-        elif isinstance(value, int):
-            return "integer"
-        elif isinstance(value, float):
-            return "number"
-        elif isinstance(value, list):
-            return "array"
-        elif isinstance(value, dict):
-            return "object"
-        else:
-            return "string"
     
     def _load_openapi_spec(self, spec: Dict[str, Any], file_path: Path):
         """Convert OpenAPI spec to API configuration."""
@@ -858,9 +770,7 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                 "description": spec.get("info", {}).get("description", f"Loaded from {file_path.name}"),
                 "endpoints": endpoints
             }
-            # Queue for later registration
-            self.pending_registrations.append(config)
-            logger.info(f"Queued OpenAPI spec {api_name} for registration ({len(endpoints)} endpoints)")
+            self._register(config)
     
     def _extract_openapi_params(self, operation: Dict) -> List[Dict]:
         """Extract parameters from OpenAPI operation."""
@@ -964,6 +874,16 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
         except Exception as e:  # the outcome is reported to the MCP client, not raised at the approver
             write["status"], write["error"] = "failed", f"{type(e).__name__}: {e}"[:300]
         return self.held_write(write_id)
+
+def _endpoint(api: APIConfig, name: str) -> Optional[APIEndpoint]:
+    return next((ep for ep in api.endpoints if ep.name == name), None)
+
+
+def _example_params(params: List[RequestParam], placeholder: str) -> Dict[str, Any]:
+    """Each param's example, else its default, else (if required) the placeholder filled with its type."""
+    return {p.name: p.example or p.default or placeholder.format(p.type)
+            for p in params if p.example or p.default or p.required}
+
 
 def _bank_token() -> str:
     """The caller's BaNCS access token: the MCP client's Accesstoken header, or the Playground's (set in-process)."""

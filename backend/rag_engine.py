@@ -14,6 +14,8 @@ import pickle
 import hashlib
 from datetime import datetime
 
+from backend import api_lookup
+
 logger = logging.getLogger(__name__)
 
 @dataclass
@@ -21,7 +23,6 @@ class Document:
     """Document chunk for RAG"""
     content: str
     metadata: Dict[str, Any]
-    embedding: Optional[np.ndarray] = None
     chunk_id: str = ""
 
 class LightweightRAG:
@@ -77,8 +78,7 @@ class LightweightRAG:
         # Caching paths
         self.cache_dir = Path("models/rag_cache")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.index_path = self.cache_dir / "rag_index.pkl"
-        self.hash_path = self.cache_dir / "kb_hash.txt"
+        self.index_path = self.cache_dir / "rag_index.pkl"  # holds the KB hash it was built from
         
         # Initialize embedding model
         self._initialize_embedding_model()
@@ -118,29 +118,25 @@ class LightweightRAG:
         kb_str = json.dumps(kb_summary, sort_keys=True)
         return hashlib.sha256(kb_str.encode()).hexdigest()[:16]
     
-    def _needs_training(self) -> bool:
-        """Check if retraining is needed"""
-        if not self.index_path.exists() or not self.hash_path.exists():
-            return True
-        
-        try:
-            with open(self.hash_path, 'r') as f:
-                stored_hash = f.read().strip()
-            
-            current_hash = self._get_kb_hash()
-            needs_update = stored_hash != current_hash
-            
-            if needs_update:
-                logger.info(f"RAG: KB changed (hash: {stored_hash[:8]}... -> {current_hash[:8]}...)")
-            
-            return needs_update
-        except Exception as e:
-            logger.error(f"RAG: Error checking hash: {e}")
-            return True
-    
     def _auto_train_if_needed(self):
-        """Auto-train if KB has changed"""
-        if self._needs_training():
+        """Load the cached index if it was built from this KB; otherwise (or if it is unreadable, or an
+        older format without "kb_hash") build it again."""
+        current_hash = self._get_kb_hash()
+        try:
+            with open(self.index_path, "rb") as f:
+                data = pickle.load(f)
+            stored_hash = data.get("kb_hash") if isinstance(data, dict) else None
+        except Exception as e:
+            data, stored_hash = None, None
+            if self.index_path.exists():
+                logger.warning(f"RAG: unreadable index cache, rebuilding: {e}")
+        if stored_hash == current_hash:
+            self.documents = data["documents"]
+            self.embeddings_matrix = data["embeddings_matrix"]
+            logger.info(f"RAG: Loaded cached index with {len(self.documents)} documents")
+        else:
+            if stored_hash:
+                logger.info(f"RAG: KB changed (hash: {stored_hash[:8]}... -> {current_hash[:8]}...)")
             start_time = datetime.now()
             logger.info(f"RAG: Training on {len(self.kb.endpoints)} endpoints...")
             
@@ -150,18 +146,10 @@ class LightweightRAG:
             # Add documents from KB
             self.add_documents_from_apis(self.kb.endpoints)
             
-            # Save index and hash
-            self.save_index(str(self.index_path))
-            with open(self.hash_path, 'w') as f:
-                f.write(self._get_kb_hash())
-            
+            self.save_index(str(self.index_path), current_hash)
+
             elapsed = (datetime.now() - start_time).total_seconds()
             logger.info(f"RAG: Training completed in {elapsed:.2f}s")
-        else:
-            # Load existing index
-            if self.index_path.exists():
-                self.load_index(str(self.index_path))
-                logger.info(f"RAG: Loaded cached index with {len(self.documents)} documents")
     
     def add_documents_from_apis(self, api_endpoints: Dict[str, Any]):
         """Add one document per API endpoint.
@@ -170,11 +158,8 @@ class LightweightRAG:
         parameter/keyword chunks ranked worse than the main chunk alone and the
         parameter chunks tripled CPU build time. The main chunk lists the first 5 params.
         """
-        from collections import Counter
-        counts = Counter(k for ep in api_endpoints.values()
-                         if isinstance(ep.get("parameters"), dict) for k in ep["parameters"])
         # headers like Accesstoken or Channel Type sit on nearly every call and make all documents alike
-        self._common_params = {k for k, c in counts.items() if c > 0.3 * max(len(api_endpoints), 1)}
+        self._common_params = api_lookup._common(self.kb)
 
         for endpoint_name, endpoint in api_endpoints.items():
             self.documents.append(Document(
@@ -237,32 +222,14 @@ class LightweightRAG:
         return " ".join(p for p in parts if p)
 
     def _generate_embeddings(self):
-        """Generate embeddings for all documents"""
-        # Batch encode all documents
-        texts = [doc.content for doc in self.documents]
-        
-        # Process in batches for memory efficiency
-        batch_size = 32
-        all_embeddings = []
-        
-        for i in range(0, len(texts), batch_size):
-            batch_texts = texts[i:i+batch_size]
-            batch_embeddings = self.embedding_model.encode(
-                batch_texts,
-                batch_size=batch_size,
-                show_progress_bar=False,
-                convert_to_numpy=True,
-                normalize_embeddings=True  # L2 normalization
-            )
-            all_embeddings.append(batch_embeddings)
-        
-        embeddings = np.vstack(all_embeddings).astype(np.float32)
-
-        # Store embeddings
-        for doc, embedding in zip(self.documents, embeddings):
-            doc.embedding = embedding
-        
-        self.embeddings_matrix = embeddings
+        """Embed every document, L2-normalized, into one float32 matrix (row i = self.documents[i])"""
+        self.embeddings_matrix = self.embedding_model.encode(
+            [doc.content for doc in self.documents],
+            batch_size=32,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True
+        ).astype(np.float32)
     
     def search(
         self, 
@@ -299,25 +266,16 @@ class LightweightRAG:
         return [(self.documents[i], float(similarities[i]))
                 for i in top_indices if similarities[i] >= floor]
     
-    def save_index(self, path: str):
-        """Save RAG index to disk"""
+    def save_index(self, path: str, kb_hash: str):
+        """Save RAG index to disk, with the KB hash it was built from"""
         data = {
             "documents": self.documents,
             "embeddings_matrix": self.embeddings_matrix,
             "model_name": self.embedding_model_name,
+            "kb_hash": kb_hash,
         }
         
         with open(path, "wb") as f:
             pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
         
         logger.info(f"Saved RAG index to {path} ({len(self.documents)} documents)")
-    
-    def load_index(self, path: str):
-        """Load RAG index from disk"""
-        with open(path, "rb") as f:
-            data = pickle.load(f)
-        
-        self.documents = data["documents"]
-        self.embeddings_matrix = data["embeddings_matrix"]
-
-        logger.info(f"Loaded RAG index from {path} ({len(self.documents)} documents)")

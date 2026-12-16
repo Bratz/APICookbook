@@ -7,7 +7,7 @@ import tempfile
 import pytest
 from fastapi.testclient import TestClient
 
-# The app resolves api_specs/, collections/, frontend/ and logs/ relative to cwd.
+# The app resolves api_specs/, collections/ and frontend/ relative to cwd.
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(PROJECT_ROOT)
 sys.path.insert(0, PROJECT_ROOT)

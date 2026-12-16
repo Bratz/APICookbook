@@ -20,11 +20,11 @@ import time
 from pathlib import Path
 from typing import Dict, Any, Optional, Union
 from datetime import datetime, timezone
-from pydantic import BaseModel, Field, validator
+from typing import Literal
+from pydantic import BaseModel, validator
 import httpx
 
 from dotenv import load_dotenv
-import os
 
 # Load environment variables from .env file
 load_dotenv()
@@ -32,68 +32,14 @@ load_dotenv()
 from backend import api_lookup, build_proxy, build_routes, project_routes
 from backend.agent_guard import AgentGuard
 
-# Fix import paths
-current_dir = Path(__file__).parent
-project_root = current_dir.parent
-sys.path.insert(0, str(project_root))
-sys.path.insert(0, str(current_dir))
-
-# Create logs directory
-log_dir = Path("logs")
-log_dir.mkdir(exist_ok=True)
-
-# Configure logging with both console and file output
-def setup_logging():
-    """Enhanced logging setup with proper debug capture"""
-    log_format = '%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
-    
-    # Clear any existing handlers
-    root_logger = logging.getLogger()
-    root_logger.handlers.clear()
-    
-    # Set root logger to DEBUG to capture everything
-    root_logger.setLevel(logging.DEBUG)
-    
-    # Console handler (INFO level for cleaner console)
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(logging.INFO)
-    console_handler.setFormatter(logging.Formatter(log_format))
-    
-    # Fix for Windows encoding issues
-    # Reconfigure in place: replacing sys.stdout orphans the original stream
-    # (and breaks pytest's capture, which owns it during tests).
-    if sys.platform == "win32":
-        for stream in (sys.stdout, sys.stderr):
-            if hasattr(stream, "reconfigure"):
-                stream.reconfigure(encoding='utf-8', errors='replace')
-    
-    root_logger.addHandler(console_handler)
-    
-    # Main log file (DEBUG level - captures everything)
-    from logging.handlers import RotatingFileHandler
-    file_handler = RotatingFileHandler(
-        'logs/app.log',
-        maxBytes=10*1024*1024,
-        backupCount=5,
-        encoding='utf-8'
-    )
-    file_handler.setLevel(logging.DEBUG)
-    file_handler.setFormatter(logging.Formatter(log_format))
-    root_logger.addHandler(file_handler)
-    
-    # Error log
-    error_handler = RotatingFileHandler(
-        'logs/error.log',
-        maxBytes=10*1024*1024,
-        backupCount=5,
-        encoding='utf-8'
-    )
-    error_handler.setLevel(logging.ERROR)
-    error_handler.setFormatter(logging.Formatter(log_format))
-    root_logger.addHandler(error_handler)
-
-# Call this before creating the app
-setup_logging()
+# Windows consoles: reconfigure in place (replacing sys.stdout breaks pytest's capture, which owns it).
+if sys.platform == "win32":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding='utf-8', errors='replace')
+# Console only: on the VM docker keeps the container's output (compose caps it).
+logging.basicConfig(level=logging.INFO, force=True,
+                    format='%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s')
 logger = logging.getLogger(__name__)
 
 # ============= UTILITY FUNCTIONS =============
@@ -143,7 +89,7 @@ if settings.mcp_enabled:
 # ============= ENHANCED MODELS =============
 class PlaygroundRequest(BaseModel):
     """Request model for playground execution"""
-    type: str = Field(description="Type: 'mcp' or 'api'")
+    type: Literal["mcp", "api"]
     # For MCP
     tool_name: Optional[str] = None
     tool_params: Optional[Dict[str, Any]] = None
@@ -156,12 +102,6 @@ class PlaygroundRequest(BaseModel):
     # Common
     use_auth: bool = True
     timeout: int = 30
-    
-    @validator('type')
-    def validate_type(cls, v):
-        if v not in ['mcp', 'api']:
-            raise ValueError(f"Invalid type: {v}. Must be 'mcp' or 'api'")
-        return v
     
     @validator('url')
     def validate_url_for_api(cls, v, values):
@@ -183,7 +123,6 @@ async def lifespan(app: FastAPI):
     app.state.rag_engine = None
     # No stand-in: a knowledge base that cannot load stops the start, loudly.
     app.state.kb = UnifiedAPIKnowledgeBase()
-    await app.state.kb.load_specifications()
     logger.info("Knowledge base initialized successfully")
     # ============= RAG ENGINE INITIALIZATION =============
     # Initialize RAG engine with auto-training
@@ -209,8 +148,6 @@ async def lifespan(app: FastAPI):
 
     # MCP: the weaver was built at import (it is mounted at /api/mcp); register the APIs it loaded.
     app.state.apiweaver = MCP_WEAVER
-    if hasattr(MCP_WEAVER, 'process_pending_registrations'):
-        await MCP_WEAVER.process_pending_registrations()
 
     logger.info(f"API Server ready on port {settings.api_port}")
     
@@ -272,8 +209,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=settings.cors_allow_credentials,
-    allow_methods=settings.cors_allow_methods,
-    allow_headers=settings.cors_allow_headers,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 _MCP_GUARD = None
@@ -326,7 +263,7 @@ if frontend_path.exists():
         app.mount("/static", StaticFiles(directory="frontend", html=True), name="frontend")
         logger.info(f"Frontend mounted successfully from {frontend_path.absolute()}")
     else:
-        logger.warning(f"Frontend directory exists but index.html not found")
+        logger.warning("Frontend directory exists but index.html not found")
 else:
     logger.warning(f"Frontend directory not found at {frontend_path.absolute()}")
 
@@ -356,7 +293,7 @@ async def health_check():
             "rag": "enabled" if app.state.rag_engine else "disabled"
         },
         "stats": {
-            "endpoints_loaded": len(app.state.kb.endpoints) if app.state.kb else 0,
+            "endpoints_loaded": len(app.state.kb.endpoints),
         },
         "configuration": {
             "rag_enabled": getattr(settings, 'rag_enabled', False)
@@ -364,7 +301,7 @@ async def health_check():
     }
     
     # Add RAG statistics if available
-    if hasattr(app.state, 'rag_engine') and app.state.rag_engine:
+    if app.state.rag_engine:
         health_status["rag_stats"] = {
             "documents": len(app.state.rag_engine.documents),
             "using_embeddings": bool(app.state.rag_engine.embedding_model),
@@ -374,6 +311,18 @@ async def health_check():
     return health_status
 
 # ============= KNOWLEDGE BASE ENDPOINTS =============
+def _rag_hits(query: str, top_k: int) -> list:
+    """(name, endpoint, score) for each confident semantic match (>= LightweightRAG.MIN_SCORE).
+    The index is built at startup; endpoints removed since then are skipped."""
+    hits = []
+    for doc, score in app.state.rag_engine.search(query, top_k=top_k):
+        name = doc.metadata.get('endpoint_name')
+        ep = app.state.kb.endpoints.get(name)
+        if ep is not None:
+            hits.append((name, ep, float(score)))
+    return hits
+
+
 @app.post("/api/knowledge/search")
 async def search_knowledge(request: Request):
     """Search the knowledge base for relevant information"""
@@ -394,43 +343,29 @@ async def search_knowledge(request: Request):
         logger.info(f"[{request_id}] Searching for: {query}")
         
         # Try RAG-based search first if available
-        if hasattr(app.state, 'rag_engine') and app.state.rag_engine:
+        if app.state.rag_engine:
             try:
                 logger.info(f"[{request_id}] Attempting RAG search")
-                
-                # Returns only confident matches (>= LightweightRAG.MIN_SCORE);
-                # an empty result falls through to keyword search below
-                rag_results = app.state.rag_engine.search(query, top_k=limit)
-
-                if rag_results:
-                    results = []
-                    for doc, score in rag_results:
-                        name = doc.metadata.get('endpoint_name')
-                        # The index is built at startup; skip endpoints removed since then
-                        ep = app.state.kb.endpoints.get(name)
-                        if ep is None:
-                            continue
-                        results.append({
-                            'endpoint_name': name,
-                            'method': ep.get('method', 'GET'),
-                            'path': ep.get('url', '/'),
-                            'score': float(score),
-                            'confidence': float(score),
-                            'description': ep.get('description', ''),
-                            'parameters': ep.get('parameters', {}),
-                            'title': name,
-                            'category': ep.get('category', 'general')
-                        })
-
-                    if results:
-                        logger.info(f"[{request_id}] Found {len(results)} results via RAG")
-                        return JSONResponse(content={
-                            "status": "success",
-                            "query": query,
-                            "results": results,
-                            "total": len(results),
-                            "source": "rag"
-                        })
+                results = [{
+                    'endpoint_name': name,
+                    'method': ep.get('method', 'GET'),
+                    'path': ep.get('url', '/'),
+                    'score': score,
+                    'confidence': score,
+                    'description': ep.get('description', ''),
+                    'parameters': ep.get('parameters', {}),
+                    'title': name,
+                    'category': ep.get('category', 'general')
+                } for name, ep, score in _rag_hits(query, limit)]
+                if results:
+                    logger.info(f"[{request_id}] Found {len(results)} results via RAG")
+                    return JSONResponse(content={
+                        "status": "success",
+                        "query": query,
+                        "results": results,
+                        "total": len(results),
+                        "source": "rag"
+                    })
             except Exception as e:
                 logger.warning(f"[{request_id}] RAG search failed: {e}")
         
@@ -441,65 +376,64 @@ async def search_knowledge(request: Request):
         query_words = query_lower.split()
         
         # Search in knowledge base endpoints
-        if hasattr(app.state, 'kb') and app.state.kb and hasattr(app.state.kb, 'endpoints'):
-            for endpoint_name, endpoint_data in app.state.kb.endpoints.items():
-                # Calculate relevance score
-                score = 0.0
-                endpoint_lower = endpoint_name.lower()
-                
-                # Exact match in endpoint name
-                if query_lower in endpoint_lower:
-                    score += 0.8
-                
-                # Check description
-                description = str(endpoint_data.get('description', '')).lower()
-                if query_lower in description:
-                    score += 0.5
-                
-                # Check for word matches
-                for word in query_words:
-                    if len(word) > 2:  # Skip very short words
-                        # Partial word matching in endpoint name
-                        if word in endpoint_lower:
-                            score += 0.3
-                        
-                        # Word in description
-                        if word in description:
-                            score += 0.2
-                        
-                        # Check in URL/path
-                        url = str(endpoint_data.get('url', '')).lower()
-                        if word in url:
-                            score += 0.2
-                        
-                        # Check in parameters
-                        params = endpoint_data.get('parameters', {})
-                        if isinstance(params, dict):
-                            for param_name in params.keys():
-                                if word in str(param_name).lower():
-                                    score += 0.1
-                        
-                        # Check in category
-                        category = str(endpoint_data.get('category', '')).lower()
-                        if word in category:
-                            score += 0.15
-                
-                # Normalize score
-                score = min(score, 1.0)
-                
-                if score > 0:
-                    results.append({
-                        'endpoint_name': endpoint_name,
-                        'method': endpoint_data.get('method', 'GET'),
-                        'path': endpoint_data.get('url', '/'),
-                        'score': score,
-                        'confidence': score,
-                        'description': endpoint_data.get('description', ''),
-                        'parameters': endpoint_data.get('parameters', {}),
-                        'title': endpoint_name,
-                        'category': endpoint_data.get('category', 'general')
-                    })
-        
+        for endpoint_name, endpoint_data in app.state.kb.endpoints.items():
+            # Calculate relevance score
+            score = 0.0
+            endpoint_lower = endpoint_name.lower()
+
+            # Exact match in endpoint name
+            if query_lower in endpoint_lower:
+                score += 0.8
+
+            # Check description
+            description = str(endpoint_data.get('description', '')).lower()
+            if query_lower in description:
+                score += 0.5
+
+            # Check for word matches
+            for word in query_words:
+                if len(word) > 2:  # Skip very short words
+                    # Partial word matching in endpoint name
+                    if word in endpoint_lower:
+                        score += 0.3
+
+                    # Word in description
+                    if word in description:
+                        score += 0.2
+
+                    # Check in URL/path
+                    url = str(endpoint_data.get('url', '')).lower()
+                    if word in url:
+                        score += 0.2
+
+                    # Check in parameters
+                    params = endpoint_data.get('parameters', {})
+                    if isinstance(params, dict):
+                        for param_name in params.keys():
+                            if word in str(param_name).lower():
+                                score += 0.1
+
+                    # Check in category
+                    category = str(endpoint_data.get('category', '')).lower()
+                    if word in category:
+                        score += 0.15
+
+            # Normalize score
+            score = min(score, 1.0)
+
+            if score > 0:
+                results.append({
+                    'endpoint_name': endpoint_name,
+                    'method': endpoint_data.get('method', 'GET'),
+                    'path': endpoint_data.get('url', '/'),
+                    'score': score,
+                    'confidence': score,
+                    'description': endpoint_data.get('description', ''),
+                    'parameters': endpoint_data.get('parameters', {}),
+                    'title': endpoint_name,
+                    'category': endpoint_data.get('category', 'general')
+                })
+
         # Sort by score
         results.sort(key=lambda x: x['score'], reverse=True)
         results = results[:limit]
@@ -530,10 +464,8 @@ async def chat(message_data: Dict[str, Any]):
         # Parse the message
         if isinstance(message_data, dict):
             message_text = message_data.get('message', '')
-            context = message_data.get('context', [])
         else:
             message_text = str(message_data)
-            context = []
         
         logger.debug(f"[{request_id}] Chat request: {message_text[:100]}...")
         
@@ -573,196 +505,181 @@ async def chat(message_data: Dict[str, Any]):
         
         # Check for "list all" or "show all" requests
         if any(phrase in message_lower for phrase in ['list all', 'show all', 'all api', 'all endpoint', 'show me the apis']):
-            if hasattr(app.state, 'kb') and app.state.kb:
-                total_endpoints = len(app.state.kb.endpoints)
-                
-                # Group by category
-                categories = {}
-                for name, data in app.state.kb.endpoints.items():
-                    cat = data.get('category', 'general')
-                    if cat not in categories:
-                        categories[cat] = []
-                    categories[cat].append({
-                        'name': name,
-                        'method': data.get('method', 'GET'),
-                        'path': data.get('url', '/')
-                    })
-                
-                response_text = f"I have access to **{total_endpoints} API endpoints** across {len(categories)} categories:\n\n"
-                
-                # Show top categories
-                for cat, endpoints in list(categories.items())[:5]:
-                    response_text += f"**{cat.replace('_', ' ').title()}** ({len(endpoints)} endpoints):\n"
-                    for ep in endpoints[:3]:
-                        response_text += f"  • `{ep['method']} {ep['path']}`\n"
-                    if len(endpoints) > 3:
-                        response_text += f"  _...and {len(endpoints) - 3} more_\n"
-                    response_text += "\n"
-                
-                if len(categories) > 5:
-                    response_text += f"_...and {len(categories) - 5} more categories_\n"
-                
-                return {
-                    "response": response_text,
-                    "confidence": 0.9,
-                    "mcp_available": settings.mcp_enabled,
-                    "api_references": [],
-                    "metadata": {"source": "knowledge_base", "total_endpoints": total_endpoints}
-                }
-        
+            total_endpoints = len(app.state.kb.endpoints)
+
+            # Group by category
+            categories = {}
+            for name, data in app.state.kb.endpoints.items():
+                cat = data.get('category', 'general')
+                if cat not in categories:
+                    categories[cat] = []
+                categories[cat].append({
+                    'name': name,
+                    'method': data.get('method', 'GET'),
+                    'path': data.get('url', '/')
+                })
+
+            response_text = f"I have access to **{total_endpoints} API endpoints** across {len(categories)} categories:\n\n"
+
+            # Show top categories
+            for cat, endpoints in list(categories.items())[:5]:
+                response_text += f"**{cat.replace('_', ' ').title()}** ({len(endpoints)} endpoints):\n"
+                for ep in endpoints[:3]:
+                    response_text += f"  • `{ep['method']} {ep['path']}`\n"
+                if len(endpoints) > 3:
+                    response_text += f"  _...and {len(endpoints) - 3} more_\n"
+                response_text += "\n"
+
+            if len(categories) > 5:
+                response_text += f"_...and {len(categories) - 5} more categories_\n"
+
+            return {
+                "response": response_text,
+                "confidence": 0.9,
+                "mcp_available": settings.mcp_enabled,
+                "api_references": [],
+                "metadata": {"source": "knowledge_base", "total_endpoints": total_endpoints}
+            }
+
         # Direct knowledge base search for all other queries
         logger.info(f"[{request_id}] Using direct knowledge base search")
         
-        if hasattr(app.state, 'kb') and app.state.kb:
-            results = []
-            query_words = message_lower.split()
-            
-            # Search through all endpoints
-            for endpoint_name, endpoint_data in app.state.kb.endpoints.items():
-                score = 0
-                endpoint_lower = endpoint_name.lower()
-                
-                # Calculate relevance score
-                for word in query_words:
-                    if len(word) > 2:  # Skip very short words
-                        # Check endpoint name
-                        if word in endpoint_lower:
-                            score += 0.4
-                        
-                        # Check description
-                        if word in endpoint_data.get('description', '').lower():
-                            score += 0.3
-                        
-                        # Check URL/path
-                        if word in endpoint_data.get('url', '').lower():
-                            score += 0.2
-                        
-                        # Check category
-                        if word in endpoint_data.get('category', '').lower():
-                            score += 0.3
-                        
-                        # Check parameters
-                        params = endpoint_data.get('parameters', {})
-                        if isinstance(params, dict):
-                            for param_name in params.keys():
-                                if word in param_name.lower():
-                                    score += 0.1
-                
-                if score > 0:
-                    results.append({
-                        'name': endpoint_name,
-                        'method': endpoint_data.get('method', 'GET'),
-                        'path': endpoint_data.get('url', '/'),
-                        'score': min(score, 1.0),
-                        'description': endpoint_data.get('description', ''),
-                        'category': endpoint_data.get('category', 'general'),
-                        'parameters': endpoint_data.get('parameters', {})
-                    })
-            
-            # Sort by relevance
-            results.sort(key=lambda x: x['score'], reverse=True)
-            source = "keyword"
+        results = []
+        query_words = message_lower.split()
 
-            # Prefer confident semantic (bge) matches; the keyword scores above are the fallback.
-            # ponytail: keyword loop still runs first, ~1 ms for 950 endpoints
-            if getattr(app.state, 'rag_engine', None):
-                try:
-                    rag_hits = []
-                    for doc, score in app.state.rag_engine.search(message_text, top_k=5):
-                        name = doc.metadata.get('endpoint_name')
-                        ep = app.state.kb.endpoints.get(name)
-                        if ep is not None:
-                            rag_hits.append({
-                                'name': name,
-                                'method': ep.get('method', 'GET'),
-                                'path': ep.get('url', '/'),
-                                'score': float(score),
-                                'description': ep.get('description', ''),
-                                'category': ep.get('category', 'general'),
-                                'parameters': ep.get('parameters', {})
-                            })
-                    if rag_hits:
-                        results, source = rag_hits, "rag"
-                except Exception as e:
-                    logger.warning(f"[{request_id}] RAG chat search failed, using keyword results: {e}")
+        # Search through all endpoints
+        for endpoint_name, endpoint_data in app.state.kb.endpoints.items():
+            score = 0
+            endpoint_lower = endpoint_name.lower()
 
-            top_results = results[:5]
-            
-            if top_results:
-                # Check if user is asking for code examples
-                if any(word in message_lower for word in ['code', 'example', 'sample', 'how to', 'python', 'javascript']):
-                    # Generate code example for top result
-                    best_match = top_results[0]
-                    code_example = generate_code_example(best_match)
-                    
-                    response_text = f"Here's how to use the **{best_match['name']}** endpoint:\n\n"
-                    response_text += f"**Endpoint:** `{best_match['method']} {best_match['path']}`\n\n"
-                    response_text += f"**Python Example:**\n```python\n{code_example}\n```\n\n"
-                    
-                    if len(top_results) > 1:
-                        response_text += "**Related endpoints:**\n"
-                        for result in top_results[1:4]:
-                            response_text += f"• `{result['method']} {result['path']}`\n"
-                
-                else:
-                    # List matching endpoints
-                    response_text = f"I found **{len(top_results)} relevant API endpoints** for '{message_text}':\n\n"
-                    
-                    for result in top_results:
-                        response_text += f"**{result['name']}**\n"
-                        response_text += f"• Method: `{result['method']}`\n"
-                        response_text += f"• Path: `{result['path']}`\n"
-                        if result['description']:
-                            response_text += f"• Description: {result['description'][:100]}...\n" if len(result['description']) > 100 else f"• Description: {result['description']}\n"
-                        response_text += "\n"
-                    
-                    response_text += "Would you like code examples for any of these?"
-                
-                return {
-                    "response": response_text,
-                    "confidence": top_results[0]['score'],
-                    "mcp_available": settings.mcp_enabled,
-                    "api_references": [
-                        {
-                            "name": r['name'],
-                            "method": r['method'],
-                            "path": r['path']
-                        } for r in top_results[:3]
-                    ],
-                    "metadata": {
-                        "source": source,
-                        "request_id": request_id,
-                        "results_found": len(results)
-                    }
-                }
+            # Calculate relevance score
+            for word in query_words:
+                if len(word) > 2:  # Skip very short words
+                    # Check endpoint name
+                    if word in endpoint_lower:
+                        score += 0.4
+
+                    # Check description
+                    if word in endpoint_data.get('description', '').lower():
+                        score += 0.3
+
+                    # Check URL/path
+                    if word in endpoint_data.get('url', '').lower():
+                        score += 0.2
+
+                    # Check category
+                    if word in endpoint_data.get('category', '').lower():
+                        score += 0.3
+
+                    # Check parameters
+                    params = endpoint_data.get('parameters', {})
+                    if isinstance(params, dict):
+                        for param_name in params.keys():
+                            if word in param_name.lower():
+                                score += 0.1
+
+            if score > 0:
+                results.append({
+                    'name': endpoint_name,
+                    'method': endpoint_data.get('method', 'GET'),
+                    'path': endpoint_data.get('url', '/'),
+                    'score': min(score, 1.0),
+                    'description': endpoint_data.get('description', ''),
+                    'category': endpoint_data.get('category', 'general'),
+                    'parameters': endpoint_data.get('parameters', {})
+                })
+
+        # Sort by relevance
+        results.sort(key=lambda x: x['score'], reverse=True)
+        source = "keyword"
+
+        # Prefer confident semantic (bge) matches; the keyword scores above are the fallback.
+        # ponytail: keyword loop still runs first, ~1 ms for 950 endpoints
+        if app.state.rag_engine:
+            try:
+                rag_hits = [{
+                    'name': name,
+                    'method': ep.get('method', 'GET'),
+                    'path': ep.get('url', '/'),
+                    'score': score,
+                    'description': ep.get('description', ''),
+                    'category': ep.get('category', 'general'),
+                    'parameters': ep.get('parameters', {})
+                } for name, ep, score in _rag_hits(message_text, 5)]
+                if rag_hits:
+                    results, source = rag_hits, "rag"
+            except Exception as e:
+                logger.warning(f"[{request_id}] RAG chat search failed, using keyword results: {e}")
+
+        top_results = results[:5]
+
+        if top_results:
+            # Check if user is asking for code examples
+            if any(word in message_lower for word in ['code', 'example', 'sample', 'how to', 'python', 'javascript']):
+                # Generate code example for top result
+                best_match = top_results[0]
+                code_example = generate_code_example(best_match)
+
+                response_text = f"Here's how to use the **{best_match['name']}** endpoint:\n\n"
+                response_text += f"**Endpoint:** `{best_match['method']} {best_match['path']}`\n\n"
+                response_text += f"**Python Example:**\n```python\n{code_example}\n```\n\n"
+
+                if len(top_results) > 1:
+                    response_text += "**Related endpoints:**\n"
+                    for result in top_results[1:4]:
+                        response_text += f"• `{result['method']} {result['path']}`\n"
+
             else:
-                # No results found
-                response_text = "I couldn't find any APIs matching your query. Try asking about:\n\n"
-                response_text += "• Customer management\n"
-                response_text += "• Account operations\n"
-                response_text += "• Transaction processing\n"
-                response_text += "• Loan management\n\n"
-                response_text += "Or type 'show all apis' to see all available endpoints."
-                
-                return {
-                    "response": response_text,
-                    "confidence": 0.3,
-                    "mcp_available": settings.mcp_enabled,
-                    "api_references": [],
-                    "metadata": {
-                        "source": "knowledge_base",
-                        "request_id": request_id
-                    }
+                # List matching endpoints
+                response_text = f"I found **{len(top_results)} relevant API endpoints** for '{message_text}':\n\n"
+
+                for result in top_results:
+                    response_text += f"**{result['name']}**\n"
+                    response_text += f"• Method: `{result['method']}`\n"
+                    response_text += f"• Path: `{result['path']}`\n"
+                    if result['description']:
+                        response_text += f"• Description: {result['description'][:100]}...\n" if len(result['description']) > 100 else f"• Description: {result['description']}\n"
+                    response_text += "\n"
+
+                response_text += "Would you like code examples for any of these?"
+
+            return {
+                "response": response_text,
+                "confidence": top_results[0]['score'],
+                "mcp_available": settings.mcp_enabled,
+                "api_references": [
+                    {
+                        "name": r['name'],
+                        "method": r['method'],
+                        "path": r['path']
+                    } for r in top_results[:3]
+                ],
+                "metadata": {
+                    "source": source,
+                    "request_id": request_id,
+                    "results_found": len(results)
                 }
-        
-        # Fallback if knowledge base is not available
-        return {
-            "response": "Knowledge base is not available. Please try again later.",
-            "confidence": 0,
-            "mcp_available": settings.mcp_enabled,
-            "api_references": [],
-            "metadata": {"error": True, "request_id": request_id}
-        }
+            }
+        else:
+            # No results found
+            response_text = "I couldn't find any APIs matching your query. Try asking about:\n\n"
+            response_text += "• Customer management\n"
+            response_text += "• Account operations\n"
+            response_text += "• Transaction processing\n"
+            response_text += "• Loan management\n\n"
+            response_text += "Or type 'show all apis' to see all available endpoints."
+
+            return {
+                "response": response_text,
+                "confidence": 0.3,
+                "mcp_available": settings.mcp_enabled,
+                "api_references": [],
+                "metadata": {
+                    "source": "knowledge_base",
+                    "request_id": request_id
+                }
+            }
+
         
     except Exception as e:
         logger.error(f"[{request_id}] Chat endpoint error: {e}", exc_info=True)
@@ -1025,7 +942,7 @@ async def execute_playground_request(request: PlaygroundRequest, token: str = De
                                                          raise_on_error=False)
             result = tool_result.structured_content or {"content": [getattr(c, "text", str(c)) for c in tool_result.content]}
             
-        elif request.type == "api":
+        else:  # "api"
             # Execute direct API call
             async with httpx.AsyncClient(timeout=request.timeout) as client:
                 # Build URL - only the configured BaNCS host is allowed, otherwise
@@ -1091,9 +1008,6 @@ async def execute_playground_request(request: PlaygroundRequest, token: str = De
                     result["body"] = response.json()
                 else:
                     result["body"] = response.text
-        
-        else:
-            raise HTTPException(status_code=400, detail=f"Invalid request type: {request.type}")
         
         # Prepare response
         duration = int((time.time() - start_time) * 1000)  # milliseconds

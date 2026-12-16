@@ -5,7 +5,6 @@ Fixed version with proper async method
 """
 
 import json
-import yaml
 from typing import Dict, List, Optional, Any, Tuple
 from pathlib import Path
 from difflib import SequenceMatcher
@@ -17,18 +16,18 @@ logger = logging.getLogger(__name__)
 
 
 def spec_files() -> List[Tuple[Path, Dict[str, Any]]]:
-    """Every OpenAPI/Swagger/Postman file in api_specs/ and collections/, parsed.
+    """Every OpenAPI/Swagger/Postman JSON file in api_specs/ and collections/, parsed.
 
     The one file reader: the knowledge base and the MCP server (apiweaver.py) both build from it.
     """
     found = []
     for spec_dir in ("api_specs", "collections"):
         for file_path in sorted(Path(spec_dir).glob("*")):
-            if file_path.suffix not in (".json", ".yaml", ".yml"):
+            if file_path.suffix != ".json":
                 continue
             try:
                 with open(file_path) as f:
-                    data = json.load(f) if file_path.suffix == ".json" else yaml.safe_load(f)
+                    data = json.load(f)
                 if isinstance(data, dict):
                     found.append((file_path, data))
             except Exception as e:
@@ -44,7 +43,6 @@ class UnifiedAPIKnowledgeBase:
     def __init__(self):
         self.endpoints = {}
         self.definitions = {}  # Swagger 2.0 schema definitions, for request-body schemas
-        self.api_categories = {}
         
         # Load API specifications synchronously during init
         self._load_api_specifications()
@@ -77,8 +75,6 @@ class UnifiedAPIKnowledgeBase:
                         # Swagger 2.0 "in: body" schema (usually a $ref into self.definitions)
                         "body_schema": next((p.get('schema') for p in details.get('parameters', [])
                                              if isinstance(p, dict) and p.get('in') == 'body'), None),
-                        "mcp_enabled": True,
-                        "mcp_name": endpoint_name.lower(),
                         # the coding agent uses only Swagger operations: templated paths, real schemas
                         "source": "swagger",
                     }
@@ -100,8 +96,6 @@ class UnifiedAPIKnowledgeBase:
                     "description": item.get('description', ''),
                     "category": category,
                     "parameters": self._extract_postman_parameters(request),
-                    "mcp_enabled": True,
-                    "mcp_name": endpoint_name.lower()
                 }
     
     def _extract_postman_url(self, request) -> str:
@@ -156,13 +150,6 @@ class UnifiedAPIKnowledgeBase:
         
         return params
     
-    async def load_specifications(self):
-        """Async method to load specifications - for compatibility with main.py"""
-        # Since we already load in __init__, this is just a placeholder
-        # You could move the loading logic here if you want it to be async
-        logger.info(f"Specifications already loaded: {len(self.endpoints)} endpoints")
-        return self.endpoints
-    
     def search_endpoints(self, query: str) -> List[Tuple[str, int]]:
         """Search for relevant endpoints"""
         if not query:
@@ -176,8 +163,6 @@ class UnifiedAPIKnowledgeBase:
         scored = [(name, round(100 * SequenceMatcher(None, wanted, key(name)).ratio())) for name in self.endpoints]
         scored.sort(key=lambda pair: -pair[1])
         return [(name, score) for name, score in scored[:5] if score > settings.search_threshold]
-
-# ============= ADD THIS TO THE END OF backend/knowledge_base.py =============
 
     def resolved_body_schema(self, name: str) -> Optional[Dict[str, Any]]:
         """The endpoint's request-body schema with every definition its $refs reach inlined, or None.

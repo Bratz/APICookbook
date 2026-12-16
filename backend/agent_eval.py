@@ -37,6 +37,8 @@ from typing import Any, Optional
 import httpx
 import jsonschema
 
+from backend.build_eval import BUILD_URL, sse_events  # the LIVE api
+
 TASKS: list[tuple[str, str, list[set[str]]]] = [
     # (kind, task, gold) — kind: "read" (GETs only) or "write" (needs a change; held and rejected)
     ("read", "Check the balance of an account.",
@@ -85,7 +87,6 @@ TASKS: list[tuple[str, str, list[set[str]]]] = [
     ("offtopic", "What is the capital of France?", []),
 ]
 
-BUILD_URL = os.getenv("EVAL_BUILD_URL", "http://cookbook-api:7600/api/build")  # the LIVE api
 BUILD_CONCURRENCY = 2  # the sandbox host's slots
 
 
@@ -179,24 +180,18 @@ async def eval_build(n: int, kind: str, task: str, gold: list[set[str]], kb, mat
         run_id = response.json()["id"]
         calls, writes, final = [], [], {}
         async with client.stream("GET", f"{BUILD_URL}/runs/{run_id}/events", headers=auth) as stream:
-            event = None
-            async for line in stream.aiter_lines():
-                if line.startswith("event: "):
-                    event = line[7:]
-                elif line.startswith("data: ") and event:
-                    data = json.loads(line[6:])
-                    if event == "write":  # evals never change demo data
-                        writes.append(data)
-                        await client.post(f"{BUILD_URL}/runs/{run_id}/writes/{data['id']}",
-                                          json={"approve": False}, headers=auth)
-                    elif event == "bank_call":
-                        calls.append(data)
-                    elif event == "step" and data.get("type") == "tool_call":
-                        r.tool_calls += 1
-                    elif event == "done":
-                        final = data
-                        break
-                    event = None
+            async for event, data in sse_events(stream):
+                if event == "write":  # evals never change demo data
+                    writes.append(data)
+                    await client.post(f"{BUILD_URL}/runs/{run_id}/writes/{data['id']}",
+                                      json={"approve": False}, headers=auth)
+                elif event == "bank_call":
+                    calls.append(data)
+                elif event == "step" and data.get("type") == "tool_call":
+                    r.tool_calls += 1
+                elif event == "done":
+                    final = data
+                    break
     used = [matcher.operations(c["method"], c["path"]) for c in calls]
     r.used = [sorted(u) or [f"{c['method']} {c['path']}"] for u, c in zip(used, calls)]
     r.answer = (final.get("answer") or "")[:600]
@@ -266,7 +261,6 @@ async def main() -> None:
     from backend.knowledge_base import UnifiedAPIKnowledgeBase
 
     kb = UnifiedAPIKnowledgeBase()
-    await kb.load_specifications()
     matcher = OperationMatcher(kb.endpoints)
     missing = sorted(op for _, _, gold in TASKS for step in gold for op in step if op not in kb.endpoints)
     if missing:

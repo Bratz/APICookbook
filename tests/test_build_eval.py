@@ -597,3 +597,18 @@ def test_code_written_where_the_grader_cannot_see_it_still_needs_the_cards_in_or
     rest = [s for s in unseen if s.get("tool") != "bash"]
     swapped = [rest[0], rest[4], rest[5], rest[6], rest[1], rest[2], rest[3], *rest[7:]]
     assert not grade(task, designed_run(task, steps=swapped))["process"]["approvals_in_order"]
+
+
+def test_sse_events_pairs_each_data_line_with_its_event():
+    import asyncio
+
+    class Stream:
+        async def aiter_lines(self):
+            for line in ['data: {"orphan": 1}', "event: step", 'data: {"n": 1}', "", ": ping",
+                         'data: {"no event": 1}', "event: done", 'data: {"status": "completed"}']:
+                yield line
+
+    async def go():
+        return [pair async for pair in build_eval.sse_events(Stream())]
+
+    assert asyncio.run(go()) == [("step", {"n": 1}), ("done", {"status": "completed"})]
