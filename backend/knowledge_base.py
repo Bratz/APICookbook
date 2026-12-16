@@ -15,6 +15,27 @@ from .config import settings
 
 logger = logging.getLogger(__name__)
 
+
+def spec_files() -> List[Tuple[Path, Dict[str, Any]]]:
+    """Every OpenAPI/Swagger/Postman file in api_specs/ and collections/, parsed.
+
+    The one file reader: the knowledge base and the MCP server (apiweaver.py) both build from it.
+    """
+    found = []
+    for spec_dir in ("api_specs", "collections"):
+        for file_path in sorted(Path(spec_dir).glob("*")):
+            if file_path.suffix not in (".json", ".yaml", ".yml"):
+                continue
+            try:
+                with open(file_path) as f:
+                    data = json.load(f) if file_path.suffix == ".json" else yaml.safe_load(f)
+                if isinstance(data, dict):
+                    found.append((file_path, data))
+            except Exception as e:
+                logger.error(f"Error reading {file_path}: {e}")
+    return found
+
+
 class UnifiedAPIKnowledgeBase:
     """
     The BaNCS endpoints, loaded from the API specifications
@@ -25,227 +46,42 @@ class UnifiedAPIKnowledgeBase:
         self.definitions = {}  # Swagger 2.0 schema definitions, for request-body schemas
         self.api_categories = {}
         
-        # Initialize with default endpoints
-        self._initialize_default_endpoints()
-        
         # Load API specifications synchronously during init
         self._load_api_specifications()
     
-    def _initialize_default_endpoints(self):
-        """Initialize with default BaNCS endpoints"""
-        self.endpoints = {
-            "GetAccountBalance": {
-                "method": "GET",
-                "url": "/Core/accountManagement/account/balanceDetails/{accountReference}",
-                "description": "Retrieve account balance details",
-                "category": "account",
-                "parameters": {
-                    "accountReference": {
-                        "type": "string",
-                        "required": True,
-                        "description": "15-digit account reference number",
-                        "example": "101000000101814"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "get_account_balance"
-            },
-            "GetAccountDetails": {
-                "method": "GET",
-                "url": "/Core/accountManagement/account/details/{accountReference}",
-                "description": "Retrieve detailed account information",
-                "category": "account",
-                "parameters": {
-                    "accountReference": {
-                        "type": "string",
-                        "required": True,
-                        "description": "15-digit account reference number"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "get_account_details"
-            },
-            "GetCustomerDetails": {
-                "method": "GET",
-                "url": "/Core/customerManagement/customer/viewDetails",
-                "description": "Retrieve customer details",
-                "category": "customer",
-                "parameters": {
-                    "CustomerID": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Customer ID",
-                        "example": "146025"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "get_customer_details"
-            },
-            "CreateCustomer": {
-                "method": "POST",
-                "url": "/Core/customerManagement/customer",
-                "description": "Create a new customer",
-                "category": "customer",
-                "parameters": {
-                    "customerType": {
-                        "type": "integer",
-                        "required": True,
-                        "description": "Type of customer (1=Individual, 2=Corporate)"
-                    },
-                    "customerFullName": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Full name of the customer"
-                    },
-                    "nationality": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Customer nationality code"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "create_customer"
-            },
-            "GetLoanDetails": {
-                "method": "GET",
-                "url": "/Core/loanManagement/loan/details/{loanReference}",
-                "description": "Retrieve loan details",
-                "category": "loan",
-                "parameters": {
-                    "loanReference": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Loan reference number"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "get_loan_details"
-            },
-            "CreateTransaction": {
-                "method": "POST",
-                "url": "/Core/bookingManagement/booking",
-                "description": "Create a new transaction/booking",
-                "category": "transaction",
-                "parameters": {
-                    "from_account": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Source account number"
-                    },
-                    "to_account": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Destination account number"
-                    },
-                    "amount": {
-                        "type": "number",
-                        "required": True,
-                        "description": "Transaction amount"
-                    },
-                    "currency": {
-                        "type": "string",
-                        "required": True,
-                        "description": "Currency code (e.g., USD, EUR)"
-                    }
-                },
-                "mcp_enabled": True,
-                "mcp_name": "create_transaction"
-            }
-        }
-    
     def _load_api_specifications(self):
-        """Load API specifications from various sources"""
-        sources_loaded = []
-        
-        # Try loading from different sources
-        spec_dir = Path("api_specs")
-        if spec_dir.exists():
-            # Load OpenAPI specs
-            for file_path in spec_dir.glob("*.yaml"):
-                if self._load_openapi_spec(file_path):
-                    sources_loaded.append(f"OpenAPI: {file_path.name}")
-            
-            for file_path in spec_dir.glob("*.yml"):
-                if self._load_openapi_spec(file_path):
-                    sources_loaded.append(f"OpenAPI: {file_path.name}")
-            
-            # Load JSON specs (could be OpenAPI or Postman)
-            for file_path in spec_dir.glob("*.json"):
-                with open(file_path) as f:
-                    try:
-                        data = json.load(f)
-                        if "info" in data and "_postman_id" in data.get("info", {}):
-                            if self._load_postman_collection(file_path):
-                                sources_loaded.append(f"Postman: {file_path.name}")
-                        else:
-                            if self._load_openapi_spec(file_path):
-                                sources_loaded.append(f"OpenAPI: {file_path.name}")
-                    except:
-                        pass
-        
-        # Try loading from collections directory
-        collections_dir = Path("collections")
-        if collections_dir.exists():
-            for file_path in collections_dir.glob("*.json"):
-                if self._load_postman_collection(file_path):
-                    sources_loaded.append(f"Postman: {file_path.name}")
-        
-        logger.info(f"Loaded API specifications from: {', '.join(sources_loaded) if sources_loaded else 'None (using defaults)'}")
+        """Load the endpoints from every spec file"""
+        for file_path, data in spec_files():
+            try:
+                if "_postman_id" in data.get("info", {}):
+                    self._parse_postman_items(data.get('item', []))
+                else:
+                    self._load_openapi_spec(data)
+            except Exception as e:
+                logger.error(f"Error loading {file_path}: {e}")
         logger.info(f"Total endpoints loaded: {len(self.endpoints)}")
     
-    def _load_openapi_spec(self, file_path: Path) -> bool:
-        """Load OpenAPI specification"""
-        try:
-            with open(file_path) as f:
-                if file_path.suffix in ['.yaml', '.yml']:
-                    spec = yaml.safe_load(f)
-                else:
-                    spec = json.load(f)
-            
-            self.definitions.update(spec.get('definitions', {}))
-
-            # Parse OpenAPI spec and add endpoints
-            if 'paths' in spec:
-                for path, methods in spec['paths'].items():
-                    for method, details in methods.items():
-                        if method.lower() in ['get', 'post', 'put', 'delete', 'patch']:
-                            endpoint_name = details.get('operationId', f"{method}_{path}").replace('/', '_')
-                            self.endpoints[endpoint_name] = {
-                                "method": method.upper(),
-                                "url": path,
-                                "description": details.get('summary', details.get('description', '')),
-                                "category": details.get('tags', ['general'])[0] if details.get('tags') else 'general',
-                                "parameters": self._parse_openapi_parameters(details),
-                                # Swagger 2.0 "in: body" schema (usually a $ref into self.definitions)
-                                "body_schema": next((p.get('schema') for p in details.get('parameters', [])
-                                                     if isinstance(p, dict) and p.get('in') == 'body'), None),
-                                "mcp_enabled": True,
-                                "mcp_name": endpoint_name.lower(),
-                                # the coding agent uses only Swagger operations: templated paths, real schemas
-                                "source": "swagger",
-                            }
-
-            logger.info(f"Loaded OpenAPI spec from {file_path}")
-            return True
-        except Exception as e:
-            logger.error(f"Error loading OpenAPI spec from {file_path}: {e}")
-            return False
-    
-    def _load_postman_collection(self, file_path: Path) -> bool:
-        """Load Postman collection"""
-        try:
-            with open(file_path) as f:
-                collection = json.load(f)
-            
-            # Parse Postman collection
-            if 'item' in collection:
-                self._parse_postman_items(collection['item'])
-            
-            logger.info(f"Loaded Postman collection from {file_path}")
-            return True
-        except Exception as e:
-            logger.error(f"Error loading Postman collection from {file_path}: {e}")
-            return False
+    def _load_openapi_spec(self, spec):
+        """Add the operations of an OpenAPI/Swagger spec"""
+        self.definitions.update(spec.get('definitions', {}))
+        for path, methods in spec.get('paths', {}).items():
+            for method, details in methods.items():
+                if method.lower() in ['get', 'post', 'put', 'delete', 'patch']:
+                    endpoint_name = details.get('operationId', f"{method}_{path}").replace('/', '_')
+                    self.endpoints[endpoint_name] = {
+                        "method": method.upper(),
+                        "url": path,
+                        "description": details.get('summary', details.get('description', '')),
+                        "category": details.get('tags', ['general'])[0] if details.get('tags') else 'general',
+                        "parameters": self._parse_openapi_parameters(details),
+                        # Swagger 2.0 "in: body" schema (usually a $ref into self.definitions)
+                        "body_schema": next((p.get('schema') for p in details.get('parameters', [])
+                                             if isinstance(p, dict) and p.get('in') == 'body'), None),
+                        "mcp_enabled": True,
+                        "mcp_name": endpoint_name.lower(),
+                        # the coding agent uses only Swagger operations: templated paths, real schemas
+                        "source": "swagger",
+                    }
     
     def _parse_postman_items(self, items, category='general'):
         """Recursively parse Postman collection items"""

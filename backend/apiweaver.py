@@ -15,12 +15,10 @@ import os
 os.environ.setdefault('FASTMCP_LOG_LEVEL', 'INFO')
 from fastmcp import FastMCP, Context
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
-from enum import Enum
 from pathlib import Path
-import yaml
 import logging
 from contextvars import ContextVar
+from backend.knowledge_base import spec_files
 
 logger = logging.getLogger(__name__)
 BANK_TOKEN: ContextVar[str] = ContextVar("bank_token", default="")  # the Playground's
@@ -32,14 +30,6 @@ HOLD_TTL_S = 600
 APPROVE_URL = os.getenv("MCP_APPROVE_URL", "https://apicookbook.vercel.app/#approve-")
 
 # ===================== Models =====================
-
-class AuthType(str, Enum):
-    """Authentication types."""
-    NONE = "none"
-    BEARER = "bearer"
-    API_KEY = "api_key"
-    BASIC = "basic"
-    CUSTOM = "custom"
 
 class RequestParam(BaseModel):
     """API request parameter definition."""
@@ -62,24 +52,12 @@ class APIEndpoint(BaseModel):
     headers: Optional[Dict[str, str]] = None
     timeout: float = 30.0
 
-class AuthConfig(BaseModel):
-    """Authentication configuration."""
-    type: AuthType = AuthType.NONE
-    bearer_token: Optional[str] = None
-    api_key: Optional[str] = None
-    api_key_header: Optional[str] = None
-    api_key_param: Optional[str] = None
-    username: Optional[str] = None
-    password: Optional[str] = None
-    custom_headers: Optional[Dict[str, str]] = None
-
 class APIConfig(BaseModel):
     """Complete API configuration."""
     name: str
     base_url: str
     description: Optional[str] = None
     version: str = "1.0"
-    auth: Optional[AuthConfig] = None
     headers: Optional[Dict[str, str]] = None
     endpoints: List[APIEndpoint] = Field(default_factory=list)
 
@@ -105,14 +83,7 @@ class BaNCSAPIWeaver:
             name="TCS_BaNCS",
             base_url="https://demoapps.tcsbancs.com",
             description="TCS BaNCS Banking APIs",
-            auth=AuthConfig(
-                type=AuthType.CUSTOM,
-                custom_headers={
-                    "entity": "GPRDTTSTOU",
-                    "userId": "1",
-                    "languageCode": "1"
-                }
-            ),
+            headers={"entity": "GPRDTTSTOU", "userId": "1", "languageCode": "1"},
             endpoints=[
                 APIEndpoint(
                     name="get_account_balance",
@@ -226,38 +197,15 @@ class BaNCSAPIWeaver:
     
     def _load_apis_from_files(self):
         """Load APIs from specification files."""
-        spec_dirs = [Path("api_specs"), Path("collections")]
-        
-        for spec_dir in spec_dirs:
-            if not spec_dir.exists():
-                continue
-            
-            for file_path in spec_dir.glob("*.json"):
-                try:
-                    with open(file_path) as f:
-                        data = json.load(f)
-                        
-                        # Check if it's a Postman collection
-                        if "info" in data and "_postman_id" in data.get("info", {}):
-                            self._load_postman_collection(data, file_path)
-                        # Check if it's an OpenAPI spec
-                        elif "openapi" in data or "swagger" in data:
-                            self._load_openapi_spec(data, file_path)
-                    
-                    logger.info(f"Loaded API spec from {file_path}")
-                except Exception as e:
-                    logger.error(f"Error loading {file_path}: {e}")
-            
-            # Also check for YAML files
-            for file_path in spec_dir.glob("*.yaml"):
-                try:
-                    with open(file_path) as f:
-                        data = yaml.safe_load(f)
-                        if "openapi" in data or "swagger" in data:
-                            self._load_openapi_spec(data, file_path)
-                    logger.info(f"Loaded API spec from {file_path}")
-                except Exception as e:
-                    logger.error(f"Error loading {file_path}: {e}")
+        for file_path, data in spec_files():
+            try:
+                if "_postman_id" in data.get("info", {}):
+                    self._load_postman_collection(data, file_path)
+                elif "openapi" in data or "swagger" in data:
+                    self._load_openapi_spec(data, file_path)
+                logger.info(f"Loaded API spec from {file_path}")
+            except Exception as e:
+                logger.error(f"Error loading {file_path}: {e}")
     
     def _setup_core_tools(self):
         """Set up the core management tools."""
@@ -275,7 +223,6 @@ class BaNCSAPIWeaver:
                 result[name] = {
                     "base_url": api.base_url,
                     "description": api.description,
-                    "auth_type": api.auth.type if api.auth else "none",
                     "endpoints_count": len(api.endpoints),
                     "endpoints": [
                         {
@@ -517,7 +464,6 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
                     "api_name": api_name,
                     "base_url": api_config.base_url,
                     "description": api_config.description,
-                    "auth_type": api_config.auth.type if api_config.auth else "none",
                     "total_endpoints": len(api_config.endpoints),
                     "endpoints": [
                         {
@@ -611,38 +557,14 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
         logger.info(f"Processed {count} pending registrations")
     
     async def _create_http_client(self, api_config: APIConfig) -> httpx.AsyncClient:
-        """Create an HTTP client with authentication configured."""
-        headers = {}
-        auth = None
-        
-        # Add global headers
-        if api_config.headers:
-            headers.update(api_config.headers)
-        
-        # Configure authentication
-        if api_config.auth:
-            auth_config = api_config.auth
-            
-            if auth_config.type == AuthType.BEARER and auth_config.bearer_token:
-                headers["Authorization"] = f"Bearer {auth_config.bearer_token}"
-            
-            elif auth_config.type == AuthType.API_KEY:
-                if auth_config.api_key_header and auth_config.api_key:
-                    headers[auth_config.api_key_header] = auth_config.api_key
-            
-            elif auth_config.type == AuthType.BASIC and auth_config.username and auth_config.password:
-                auth = httpx.BasicAuth(auth_config.username, auth_config.password)
-            
-            elif auth_config.type == AuthType.CUSTOM and auth_config.custom_headers:
-                headers.update(auth_config.custom_headers)
-        
+        """Create an HTTP client with the API's headers."""
+        headers = dict(api_config.headers or {})  # BaNCS's entity/userId/languageCode
         headers.setdefault("Accept", "application/json")  # BaNCS answers XML otherwise
 
         # Create client
         client = httpx.AsyncClient(
             base_url=api_config.base_url,
             headers=headers,
-            auth=auth,
             timeout=30.0,
             follow_redirects=True
         )
@@ -716,10 +638,6 @@ Use get_api_schema("{api_name}", "{endpoint_name}") for full parameter details.
             headers = {k: v for k, v in headers.items() if k.lower() != "accesstoken"}
             headers["Accesstoken"] = bank_token
 
-        # Handle API key in query params
-        if api_config.auth and api_config.auth.type == AuthType.API_KEY and api_config.auth.api_key_param:
-            query_params[api_config.auth.api_key_param] = api_config.auth.api_key
-        
         # Make request
         try:
             if ctx:
