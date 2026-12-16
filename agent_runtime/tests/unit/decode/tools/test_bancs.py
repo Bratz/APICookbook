@@ -175,7 +175,8 @@ def test_the_prompt_names_the_proxy_base_and_the_approval_rule(monkeypatch):
     # Builds stored money as REAL, let collection records be changed with no trace and showed tables
     # wider than the preview: house standards for each layer, named in the spec and tested.
     assert "House standards" in rules and "never as a float or REAL" in rules
-    assert "textContent" in rules and '{"error": "<code>", "message": "<one sentence>"}' in rules
+    assert "textContent" in rules
+    assert '"message": "<one sentence>", "trace_id": "<the request\'s trace_id>"}' in rules
     assert "no sideways scrolling, not even inside a box" in rules
     # The house's architecture principles (2026-12-09): soft delete, an audit of every write, the OpenAPI
     # contract first, OpenTelemetry's log names, safe retries and stale writes refused, config from the env.

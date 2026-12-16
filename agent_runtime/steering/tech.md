@@ -79,7 +79,9 @@ td{display:block;border:0;padding:var(--s1) 0}td.num{text-align:left}
 td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.75rem;font-weight:700}}
 ```
   - API: JSON only. A bad input gets 400, a missing record 404 and a conflict 409, each with the
-    body {"error": "<code>", "message": "<one sentence>"}. Check every input where it arrives.
+    body {"error": "<code>", "message": "<one sentence>", "trace_id": "<the request's trace_id>"}.
+    A bank that fails or does not answer in time gets 502 with the same body. A body over 1 MB
+    gets 413 (Flask's MAX_CONTENT_LENGTH). Check every input where it arrives.
     A list that can grow takes `limit` and `offset`.
     The contract comes first: write openapi.yaml (OpenAPI 3.1) in the design step, with every
     route, its parameters, its bodies and its error answers, and keep it true. A test checks that
@@ -95,12 +97,24 @@ td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.
     lists and reads leave deleted records out (a read of one answers 404), and a uniqueness rule
     applies only to records that are not deleted.
   - Audit: every create, change and delete writes a row to an append-only `audit` table in the
-    same transaction: when (UTC), the action, the record's kind and id, the old and the new value.
+    same transaction: when (UTC), who (`actor`: the user id the request gives, else "anonymous"),
+    the request's `trace_id`, the action, the record's kind and id, the old and the new value.
     Nothing updates or deletes an audit row. When something records money, a promise or a contact
     with a customer, show its history from the audit table.
   - Logs follow OpenTelemetry's names, with Python's logging (the SDK is not installed): one JSON
     line per request with `timestamp`, `severity_text`, `trace_id` (from the `traceparent` header,
     else a new one), `span_id`, `http.request.method`, `http.route`, `http.response.status_code`
-    and `duration_ms`. Never write a secret or a customer's personal data to a log.
+    and `duration_ms`. bank.py writes one more line per bank call with the same `trace_id`: the
+    operation, `http.request.method`, `http.response.status_code` and `duration_ms`; a write also
+    logs its X-Approval-Summary sentence and whether it was approved. Never write a secret or a
+    customer's personal data to a log; an account number shows only its last 4 digits ("****1814").
+  - Bank calls: every call in bank.py has a timeout (10 s to connect, 30 s to read). A GET may be
+    retried once after a timeout or a 5xx; a write is never retried.
+  - Security: every response sends `Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'`,
+    `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`, and no CORS headers (the page
+    and the API share one origin).
   - Configuration comes from the environment, with working defaults (port, database path); no
     secret in a file. A build that serves HTTP answers `GET /healthz` with {"status": "ok"}.
+    requirements.txt pins each package the app imports to the version installed here
+    (`python -c "from importlib.metadata import version; print(version('flask'))"`), so the
+    visitor's download runs the same.

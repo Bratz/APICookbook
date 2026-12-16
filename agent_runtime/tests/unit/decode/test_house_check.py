@@ -26,7 +26,8 @@ def test_each_rule_finds_its_miss(tmp_path):
     found = _rules(
         tmp_path,
         {
-            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\n',
+            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\nr = requests.get(BASE + "/x")\n',
+            "services/loans.py": 'from flask import jsonify\ndb.execute("SELECT 1")\n',
             "store.py": "CREATE TABLE t (id INTEGER, amount REAL)\n"
             'c.execute(f"SELECT * FROM t WHERE id = {tid}")\n'
             'c.execute("DELETE FROM t WHERE id = ?", (tid,))\n'
@@ -54,6 +55,11 @@ def test_each_rule_finds_its_miss(tmp_path):
         ("house_style", "static/styles.css"),
         ("healthz", "app.py"),
         ("openapi", "openapi.yaml"),
+        ("services_flask", "services/loans.py"),
+        ("sql_outside_store", "services/loans.py"),
+        ("bank_timeout", "bank.py"),
+        ("requirements", "requirements.txt"),
+        ("security_headers", "app.py"),
     }
 
 
@@ -61,8 +67,11 @@ def test_a_build_that_follows_the_rules_has_no_misses(tmp_path):
     found = _rules(
         tmp_path,
         {
-            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\n',
-            "app.py": 'from flask import Flask\napp = Flask(__name__)\n@app.get("/healthz")\ndef health():\n'
+            "bank.py": 'BASE = "https://demoapps.tcsbancs.com/Core"\nr = requests.get(BASE, timeout=(10, 30))\n',
+            "services/loans.py": "from decimal import Decimal\n",
+            "requirements.txt": "flask==3.1.0\n",
+            "app.py": 'from flask import Flask\napp = Flask(__name__)\n'
+            'HEADERS = ("Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy")\n@app.get("/healthz")\ndef health():\n'
             '    return {"status": "ok"}\n@app.get("/api/loans/<int:lid>")\ndef loan(lid):\n'
             '    row = db.execute(f"{COLUMNS} WHERE id = ?", (lid,))\n'
             '    db.execute("UPDATE loan SET status = ?, deleted_at = ? WHERE id = ?", ("deleted", now, lid))\n',

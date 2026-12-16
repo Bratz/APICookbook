@@ -32,6 +32,7 @@ TEXT = (
     ".txt",
 )
 BANK = re.compile(r"tcsbancs\.com|https?://[^\s\"'`]+/Core\b")
+HTTP_CALL = re.compile(r"\b(?:requests|httpx|session|client)\.(?:get|post|put|patch|delete|request)\(", re.I)
 ROUTE = re.compile(r"""(?m)^\s*@\w+\.(?:route|get|post|put|patch|delete)\(\s*["']([^"']+)""")
 
 # (rule, group, which files, pattern, message). Each pattern is matched line by line.
@@ -140,6 +141,7 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
             return ""
 
     has_bank = (root / "bank.py").is_file()
+    has_store = (root / "store.py").is_file()
     paths = [p for p in paths if not SKIP_DIRS & set(p.split("/"))]
     texts = {p: read(p) for p in paths if p.endswith(TEXT) and (root / p).is_file()}
     for path, text in texts.items():
@@ -179,6 +181,21 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
                         number,
                         "The bank's address is outside bank.py. Call the bank through bank.py.",
                     )
+        # structure.md's tiers: services/ holds the rules without Flask, store.py holds every SQL statement
+        if path.startswith("services/") and path.endswith(".py") and not test:
+            for number, line in enumerate(lines, 1):
+                if re.match(r"\s*(?:import flask\b|from flask\b)", line):
+                    miss("services_flask", "API and layout", path, number,
+                         "services/ imports Flask. Keep the rules free of HTTP; the route turns them into JSON.")
+        if has_store and path.endswith(".py") and path != "store.py" and not test:
+            for number, line in enumerate(lines, 1):
+                if re.search(r"\.execute(?:many|script)?\(", line):
+                    miss("sql_outside_store", "Money and data", path, number,
+                         "SQL runs outside store.py. Put every statement in store.py.")
+        # tech.md: every bank call has a timeout
+        if path == "bank.py" and HTTP_CALL.search(text) and "timeout" not in text:
+            miss("bank_timeout", "API and layout", path, 0,
+                 "A bank call has no timeout. Give each one timeout=(10, 30).")
         if path in ("static/styles.css", "web/src/styles.css"):
             style = house_style(steering)
             if style and not _squash(text).startswith(_squash(style)):
@@ -203,6 +220,14 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
             if not _is_test(p)
             for r in ROUTE.findall(read(p))
         }
+        code = "\n".join(read(p) for p in every if not _is_test(p))
+        if not (root / "requirements.txt").is_file():
+            miss("requirements", "API and layout", "requirements.txt", 0,
+                 "The app has no requirements.txt pinning the packages it imports.")
+        for header in ("Content-Security-Policy", "X-Content-Type-Options", "Referrer-Policy"):
+            if header not in code:
+                miss("security_headers", "API and layout", "app.py", 0,
+                     f"The app does not send the {header} header (tech.md, Security).")
         if "/healthz" not in routes:
             miss(
                 "healthz",
