@@ -2,9 +2,8 @@
 
 Drives the real Click ``run`` subcommand through ``CliRunner`` with the runner boundary swapped at
 ``decode.runtime.run_headless_task``. Covers the UX contract the durable runtime used to own:
-stdout carries ONLY the agent's answer (pipe-safe), ``--model`` / ``--repo`` / ``--local`` thread
-through, and the pre-flight guard chain — provider config,
-``RUNTIME_ENABLED``, sandbox backend, sandbox repo — each a friendly stderr line + non-zero exit
+stdout carries ONLY the agent's answer (pipe-safe), ``--model`` threads through, and the pre-flight
+guard chain — the Anthropic key, ``RUNTIME_ENABLED`` — each a friendly stderr line + non-zero exit
 that never builds an agent.
 """
 
@@ -21,9 +20,8 @@ from decode.cli import cli
 
 @pytest.fixture
 def _provider_ok(monkeypatch):
-    """Seed the gemini provider config so the ``decode run`` provider guard passes (offline)."""
-    monkeypatch.setattr(cli_mod.settings, "llm_provider", "gemini")
-    monkeypatch.setattr(cli_mod.settings, "gemini_api_key", SecretStr("test-key"))
+    """Seed the Anthropic key so the ``decode run`` key guard passes (offline)."""
+    monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr("test-key"))
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
 
 
@@ -84,8 +82,6 @@ def test_run_threads_the_task_and_defaults_into_the_runner(monkeypatch, _provide
     assert result.exit_code == 0
     assert captured["task"] == "list the files"
     assert captured["model"] is None
-    assert captured["repo"] is None
-    assert captured["local"] is False
     assert captured["max_requests"] is None
 
 
@@ -186,17 +182,18 @@ def test_run_help_documents_the_model_flag():
 
     assert result.exit_code == 0
     assert "--model" in result.output
-    assert "gemini-2.5-pro" in result.output  # the help's example model id
-    assert "LLM_PROVIDER" in result.output  # notes it does NOT change the provider
+    assert "ANTHROPIC_MODEL" in result.output  # names the default it overrides
 
 
 def test_run_model_flag_threads_the_override_to_the_runner(monkeypatch, _provider_ok):
     captured = _recording_runner(monkeypatch, "the overridden answer")
 
-    result = CliRunner().invoke(cli, ["run", "--model", "gemini-2.5-pro", "refactor the parser"])
+    result = CliRunner().invoke(
+        cli, ["run", "--model", "claude-other-model", "refactor the parser"]
+    )
 
     assert result.exit_code == 0
-    assert captured["model"] == "gemini-2.5-pro"
+    assert captured["model"] == "claude-other-model"
     assert "the overridden answer" in result.stdout
 
 
@@ -215,119 +212,24 @@ def test_run_command_disabled_runtime_guard_does_not_build_an_agent(monkeypatch,
 
 
 def test_run_command_provider_guard_fires_without_a_key(monkeypatch):
-    monkeypatch.setattr(cli_mod.settings, "llm_provider", "gemini")
-    monkeypatch.setattr(cli_mod.settings, "gemini_api_key", SecretStr(""))
+    monkeypatch.setattr(cli_mod.settings, "anthropic_api_key", SecretStr(""))
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", True)
     _no_runner_tripwire(monkeypatch)
 
     result = CliRunner().invoke(cli, ["run", "do it"])
 
     assert result.exit_code != 0
-    assert "GEMINI_API_KEY" in result.stderr
+    assert "ANTHROPIC_API_KEY" in result.stderr
 
 
 def test_run_model_does_not_bypass_the_disabled_runtime_guard(monkeypatch, _provider_ok):
     monkeypatch.setattr(cli_mod.settings, "runtime_enabled", False)
     _no_runner_tripwire(monkeypatch)
 
-    result = CliRunner().invoke(cli, ["run", "--model", "gemini-2.5-pro", "do it"])
+    result = CliRunner().invoke(cli, ["run", "--model", "claude-other-model", "do it"])
 
     assert result.exit_code != 0
     assert "headless runtime is disabled" in result.stderr
-
-
-# ADR-0021 §1: every DECODE_ENV reads the same chain, so a remote environment has no extra way to
-# fail at pre-flight — it just names the nested sandbox app after itself.
-
-
-@pytest.mark.parametrize("env", ["local", "staging", "prod"])
-def test_a_remote_env_runs_the_task_like_local_does(monkeypatch, _provider_ok, env):
-    monkeypatch.setattr(cli_mod.settings, "decode_env", env)
-    _recording_runner(monkeypatch, "the answer")
-
-    result = CliRunner().invoke(cli, ["run", "summarize the repo"])
-
-    assert result.exit_code == 0, result.stderr
-    assert "the answer" in result.stdout
-
-
-# The sandbox backend guard shares the `decode run` pre-flight (ADR-0011 §1). The probes are PATCHED
-# (no real docker daemon); ``sandbox_mode`` is pinned ``none`` suite-wide (rootdir
-# conftest), overridden per test here.
-
-
-def test_run_sandbox_none_default_runs_no_probe_and_runs_the_task(monkeypatch, _provider_ok):
-    calls = {"docker": 0}
-
-    def _docker() -> bool:
-        calls["docker"] += 1
-        return False
-
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", _docker)
-    _recording_runner(monkeypatch, "the headless answer")
-
-    result = CliRunner().invoke(cli, ["run", "summarize the module"])
-
-    assert result.exit_code == 0
-    assert "the headless answer" in result.stdout
-    assert calls == {"docker": 0}  # none mode probes nothing
-
-
-# --- the Workspace repo: threaded into the runner, guarded in none mode (ADR-0012 §3) ------------
-
-
-def test_run_help_documents_the_repo_and_local_flags():
-    result = CliRunner().invoke(cli, ["run", "--help"])
-
-    assert result.exit_code == 0
-    assert "--repo" in result.output
-    assert "--local" in result.output
-
-
-def test_run_repo_and_local_threaded_into_the_runner(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", lambda: True)
-    captured = _recording_runner(monkeypatch, "the sandbox answer")
-
-    result = CliRunner().invoke(cli, ["run", "--repo", "/some/repo", "--local", "build it"])
-
-    assert result.exit_code == 0
-    assert captured["repo"] == "/some/repo"
-    assert captured["local"] is True
-    assert "the sandbox answer" in result.stdout
-
-
-def test_run_repo_falls_back_to_sandbox_repo_setting(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", lambda: True)
-    captured = _recording_runner(monkeypatch, "answer")
-
-    result = CliRunner().invoke(cli, ["run", "build it"])
-
-    assert result.exit_code == 0
-    assert captured["repo"] == "https://from.env/repo.git"
-
-
-def test_run_repo_in_none_mode_is_a_friendly_line_no_agent(monkeypatch, _provider_ok):
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "--repo", "/some/repo", "do it"])
-
-    assert result.exit_code != 0
-    assert "--repo/SANDBOX_REPO" in result.stderr
-    assert "SANDBOX_MODE=docker" in result.stderr  # names the fix
-    assert "Traceback" not in result.stderr
-
-
-def test_run_sandbox_repo_env_in_none_mode_is_a_friendly_line_no_agent(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_repo", "https://from.env/repo.git")
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "list the files"])
-
-    assert result.exit_code != 0
-    assert "--repo/SANDBOX_REPO" in result.stderr
 
 
 # --- `--summary-json`: the Benchmark Job's ground truth (ADR-0022 §1) ----------------------------
@@ -356,16 +258,3 @@ def test_without_the_flag_the_runner_gets_no_summary_path(monkeypatch, _provider
 
     assert CliRunner().invoke(cli, ["run", "do it"]).exit_code == 0
     assert captured["summary_json"] is None
-
-
-def test_run_sandbox_docker_unreachable_is_a_friendly_line_no_agent(monkeypatch, _provider_ok):
-    monkeypatch.setattr(cli_mod.settings, "sandbox_mode", "docker")
-    monkeypatch.setattr(cli_mod, "_docker_daemon_reachable", lambda: False)
-    _no_runner_tripwire(monkeypatch)
-
-    result = CliRunner().invoke(cli, ["run", "list the files"])
-
-    assert result.exit_code != 0
-    assert "SANDBOX_MODE=docker" in result.stderr
-    assert "Docker daemon" in result.stderr
-    assert "Traceback" not in result.stderr

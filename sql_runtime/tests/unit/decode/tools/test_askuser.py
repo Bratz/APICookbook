@@ -8,7 +8,6 @@ cancelled request (abort/shutdown) to a clean ``ModelRetry`` — never a hang.
 
 import asyncio
 import json
-from pathlib import Path
 
 import httpx
 import pytest
@@ -17,13 +16,7 @@ from pydantic_ai import ModelRetry, RunContext
 from decode.agent.deps import AgentDeps, UserQuestionResolver
 from decode.config.settings import settings
 from decode.entities import events
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
 from decode.tools import askuser as askuser_module
-
-
-async def _deny_permission_resolver(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.deny()
 
 
 def _ctx(
@@ -33,10 +26,7 @@ def _ctx(
 ) -> RunContext[AgentDeps]:
     sink = emit if emit is not None else (lambda _e: None)
     deps = AgentDeps(
-        cwd=Path("."),
         emit=sink,  # type: ignore[arg-type]
-        gate=PermissionGate(),
-        resolve_permission=_deny_permission_resolver,
         resolve_user_question=resolve_user_question,
     )
     return RunContext(deps=deps, model=None, usage=None, tool_call_approved=False)  # type: ignore[arg-type]

@@ -26,13 +26,13 @@ def eval_env(database_url, monkeypatch):
     """The eval builds its own database from the fixture: give it the session's database."""
     monkeypatch.setenv("SQL_TEST_DATABASE_URL", database_url)
     saved = (sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR, sql_proxy.CACHE_ENABLED, sql_proxy.TEST_DATA_VERSION,
-             sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key, settings.gemini_api_key)  # fmt: skip
+             sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key)  # fmt: skip
     sql_proxy.LIMITS = sql_proxy.Limits()
     monkeypatch.setattr(sql_eval, "SLOW_S", 1.5)  # a short hang is enough for the timeout question
     monkeypatch.setattr(sql_eval, "SLOW_CLIENT_TIMEOUT_S", "0.5")
     yield
     (sql_proxy.DATABASE_URL, sql_proxy.DATA_DIR, sql_proxy.CACHE_ENABLED, sql_proxy.TEST_DATA_VERSION,
-     sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key, settings.gemini_api_key) = saved  # fmt: skip
+     sql_proxy.LIMITS, settings.sql_proxy_url, settings.anthropic_api_key) = saved  # fmt: skip
 
 
 async def test_one_command_runs_the_benchmark_and_writes_the_report(eval_env, tmp_path):

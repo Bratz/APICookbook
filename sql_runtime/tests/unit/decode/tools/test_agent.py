@@ -6,7 +6,6 @@ The helper runs one child on a persona that declares ``subagent: true``. These t
 """
 
 from collections.abc import AsyncIterator
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -19,9 +18,7 @@ from support.agent_catalog import install_test_catalog
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.entities.permissions import PermissionDecision, PermissionRequest
-from decode.permissions.gate import PermissionGate
-from decode.permissions.types import PermissionMode
+from decode.config.settings import settings
 from decode.tools import agent as agent_tool
 from decode.tools.agent import run_subagent
 
@@ -33,55 +30,39 @@ class Verdict(BaseModel):
     reason: str
 
 
-async def _allow(request: PermissionRequest) -> PermissionDecision:
-    return PermissionDecision.allow()
-
-
 async def _answer(question: str) -> str:
     return "an answer"
 
 
 @pytest.fixture
-def main_agent(mocker, monkeypatch):
+def main_agent(monkeypatch):
     """The real agent (installed as the main-agent seam) and the test catalog with ``helper``."""
-    mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
-    )
+    monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
     install_test_catalog(monkeypatch)
-    agent_tool._reset_semaphores()
     agent = build_agent()
     yield agent
     agent_tool.reset_main_agent()
 
 
-def _ctx(cwd: Path) -> SimpleNamespace:
+def _ctx() -> SimpleNamespace:
     """The part of a parent ``RunContext`` that ``run_subagent`` reads: its deps."""
-    deps = AgentDeps(
-        cwd=cwd,
-        harness_home=cwd / "home",
-        emit=lambda _e: None,
-        gate=PermissionGate(),
-        resolve_permission=_allow,
-        resolve_user_question=_answer,
-        context_window_tokens=1234,
-    )
-    return SimpleNamespace(deps=deps)
+    return SimpleNamespace(deps=AgentDeps(emit=lambda _e: None, resolve_user_question=_answer))
 
 
-async def test_a_primary_persona_is_refused(main_agent, tmp_path):
+async def test_a_primary_persona_is_refused(main_agent):
     with (
         main_agent.override(model=TestModel()),
         pytest.raises(ValueError, match="not a subagent"),
     ):
-        await run_subagent(_ctx(tmp_path), "sql-writer", "a question")  # type: ignore[arg-type]
+        await run_subagent(_ctx(), "sql-writer", "a question")  # type: ignore[arg-type]
 
 
-async def test_an_unknown_persona_is_refused(main_agent, tmp_path):
+async def test_an_unknown_persona_is_refused(main_agent):
     with pytest.raises(ValueError, match="no such agent"):
-        await run_subagent(_ctx(tmp_path), "nope", "a question")  # type: ignore[arg-type]
+        await run_subagent(_ctx(), "nope", "a question")  # type: ignore[arg-type]
 
 
-async def test_a_subagent_runs_and_its_output_comes_back(main_agent, tmp_path):
+async def test_a_subagent_runs_and_its_output_comes_back(main_agent):
     seen: dict[str, object] = {}
 
     async def model_fn(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
@@ -91,15 +72,15 @@ async def test_a_subagent_runs_and_its_output_comes_back(main_agent, tmp_path):
 
     # A child run has an event stream handler, so the model is asked for a stream.
     with main_agent.override(model=FunctionModel(stream_function=model_fn)):
-        result = await run_subagent(_ctx(tmp_path), "helper", "a question")  # type: ignore[arg-type]
+        result = await run_subagent(_ctx(), "helper", "a question")  # type: ignore[arg-type]
 
     assert result.output == "the child's answer"
     assert "helper test subagent" in str(seen["instructions"])  # the persona's prompt was used
     assert seen["tools"] == []  # helper lists no tools, so the child sees none
 
 
-async def test_the_child_gets_fresh_bypass_deps_and_the_request_cap(main_agent, tmp_path, mocker):
-    parent = _ctx(tmp_path)
+async def test_the_child_gets_fresh_deps_and_the_request_cap(main_agent, mocker):
+    parent = _ctx()
     calls: list[dict[str, object]] = []
 
     class _Stub:
@@ -116,18 +97,16 @@ async def test_the_child_gets_fresh_bypass_deps_and_the_request_cap(main_agent, 
     child = call["deps"]
     assert child is not parent.deps
     assert child.active_agent.name == "helper"
-    assert child.gate.mode is PermissionMode.BYPASS
-    assert (child.cwd, child.harness_home) == (parent.deps.cwd, parent.deps.harness_home)
-    assert child.context_window_tokens == 1234
+    assert child.resolve_user_question is not parent.deps.resolve_user_question
     assert call["usage_limits"] == UsageLimits(request_limit=7)
     assert call["message_history"] is None
     assert "output_type" not in call  # not passed when the caller gives none
 
 
-async def test_output_type_is_passed_through(main_agent, tmp_path):
+async def test_output_type_is_passed_through(main_agent):
     with main_agent.override(model=TestModel(custom_output_args={"ok": True, "reason": "fine"})):
         result = await run_subagent(
-            _ctx(tmp_path),  # type: ignore[arg-type]
+            _ctx(),  # type: ignore[arg-type]
             "helper",
             "check this",
             output_type=Verdict,
@@ -136,7 +115,7 @@ async def test_output_type_is_passed_through(main_agent, tmp_path):
     assert result.output == Verdict(ok=True, reason="fine")
 
 
-async def test_message_history_is_passed_through(main_agent, tmp_path):
+async def test_message_history_is_passed_through(main_agent):
     seen: list[int] = []
 
     async def model_fn(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
@@ -144,9 +123,9 @@ async def test_message_history_is_passed_through(main_agent, tmp_path):
         yield "ok"
 
     with main_agent.override(model=FunctionModel(stream_function=model_fn)):
-        first = await run_subagent(_ctx(tmp_path), "helper", "one")  # type: ignore[arg-type]
+        first = await run_subagent(_ctx(), "helper", "one")  # type: ignore[arg-type]
         await run_subagent(
-            _ctx(tmp_path),  # type: ignore[arg-type]
+            _ctx(),  # type: ignore[arg-type]
             "helper",
             "two",
             message_history=first.all_messages(),
@@ -156,7 +135,7 @@ async def test_message_history_is_passed_through(main_agent, tmp_path):
     assert isinstance(first.all_messages()[0], ModelRequest)
 
 
-async def test_exceptions_propagate(main_agent, tmp_path):
+async def test_exceptions_propagate(main_agent):
     async def model_fn(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
         raise RuntimeError("the model broke")
         yield ""  # pragma: no cover - makes this an async generator
@@ -165,12 +144,12 @@ async def test_exceptions_propagate(main_agent, tmp_path):
         main_agent.override(model=FunctionModel(stream_function=model_fn)),
         pytest.raises(RuntimeError, match="the model broke"),
     ):
-        await run_subagent(_ctx(tmp_path), "helper", "a question")  # type: ignore[arg-type]
+        await run_subagent(_ctx(), "helper", "a question")  # type: ignore[arg-type]
 
 
-async def test_without_a_main_agent_the_error_says_so(monkeypatch, tmp_path):
+async def test_without_a_main_agent_the_error_says_so(monkeypatch):
     install_test_catalog(monkeypatch)
     agent_tool.reset_main_agent()
 
     with pytest.raises(RuntimeError, match="set_main_agent"):
-        await run_subagent(_ctx(tmp_path), "helper", "a question")  # type: ignore[arg-type]
+        await run_subagent(_ctx(), "helper", "a question")  # type: ignore[arg-type]

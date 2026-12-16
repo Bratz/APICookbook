@@ -1,90 +1,49 @@
 """Unit tests for the flat tool registry (``decode.tools.registry``) — ADR-0002 §7 / ADR-0003 §2.
 
-Asserts the registry's two jobs without a network call: every expected tool ends up on the
-agent (and the scaffolding ``noop`` never does), and the tool-kind map matches each tool's
-declared classification (the loop reads it via ``tool_kind`` when building a PermissionRequest).
+Asserts the registry's jobs without a network call: every tool ends up on the agent, and the
+per-tool ``prepare=`` callback hides a tool the active persona does not list.
 """
 
 from pydantic import SecretStr
-from pydantic_ai import Agent, DeferredToolRequests
+from pydantic_ai import Agent
 from pydantic_ai.models.test import TestModel
 from support.registered_tools import registered_tools
 
 from decode.agent.deps import AgentDeps
 from decode.agent.factory import build_agent
-from decode.permissions.types import ToolKind
-from decode.tools import tool_kind
-from decode.tools.registry import TOOL_KIND, TOOL_SPECS, register_tools
+from decode.config.settings import settings
+from decode.tools import KNOWN_TOOL_NAMES
+from decode.tools.registry import TOOLS, register_tools
 
 
-def _agent(mocker):
-    mocker.patch(
-        "decode.agent.factory.settings.gemini_api_key", SecretStr("test-key"), create=False
-    )
-    return build_agent()
+def test_registry_lists_the_sql_tools_and_ask_user():
+    assert {
+        "list_views",
+        "get_view_semantics",
+        "get_join_path",
+        "lookup_codes",
+        "run_sql",
+        "ask_user",
+    } == KNOWN_TOOL_NAMES
+    assert {f.__name__ for f in TOOLS} == KNOWN_TOOL_NAMES
 
 
-def test_registry_lists_the_expected_tools():
-    # S0 of the SQL fork (ADR-0025): only ask_user. The SQL tools are appended in later milestones.
-    assert "ask_user" in {spec.name for spec in TOOL_SPECS}
-    removed = {"read", "write", "edit", "bash", "lsp", "todo_write", "sleep", "agent"}
-    assert not removed & {spec.name for spec in TOOL_SPECS}
+def test_build_agent_registers_every_tool(monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
+
+    assert set(registered_tools(build_agent())) == KNOWN_TOOL_NAMES
 
 
-def test_registry_does_not_expose_the_scaffolding_noop_tool():
-    # ADR-0002 §7 + AGENTS.md: the task-005 ``noop`` scaffolding is superseded by the real
-    # tools (006-011) and must NOT ride on the production agent. It survives only as a
-    # TEST-ONLY helper (support.noop_helper.register_noop), never in the registry.
-    assert "noop" not in {spec.name for spec in TOOL_SPECS}
-    assert "noop" not in TOOL_KIND
-    # Unknown tools (including ``noop``) default to OTHER (mutating) via the loop's lookup.
-    assert tool_kind("noop") is ToolKind.OTHER
-
-
-def test_tool_kinds_match_each_spec():
-    by_name = {spec.name: spec for spec in TOOL_SPECS}
-    # ask_user is the human-interaction tool (ungated — never reaches the gate): OTHER.
-    assert by_name["ask_user"].kind is ToolKind.OTHER
-    assert {name: spec.kind for name, spec in by_name.items()} == TOOL_KIND
-
-
-def test_tool_kind_reflects_the_registered_kinds():
-    # The loop consults this exact function when building a PermissionRequest.
-    assert tool_kind("ask_user") is ToolKind.OTHER
-    # Unknown tools default to OTHER (mutating/gated).
-    assert tool_kind("does-not-exist") is ToolKind.OTHER
-
-
-def test_register_tools_registers_every_spec_on_the_agent(mocker):
-    agent = _agent(mocker)
-
-    # build_agent already registers via the registry: every spec must be on the agent...
-    registered = set(registered_tools(agent))
-    assert {spec.name for spec in TOOL_SPECS} <= registered
-    # ...and the scaffolding ``noop`` must NOT be (it is never registered in production).
-    assert "noop" not in registered
-
-
-def test_register_tools_registers_every_spec_onto_a_bare_agent():
-    # The registry is the single source of truth: pointing it at a fresh agent registers
-    # exactly the specs it knows about (no factory in the loop).
-    bare: Agent[AgentDeps, str | DeferredToolRequests] = Agent(
-        TestModel(),
-        deps_type=AgentDeps,
-        output_type=[str, DeferredToolRequests],
-    )
+def test_register_tools_registers_every_tool_onto_a_bare_agent():
+    bare: Agent[AgentDeps, str] = Agent(TestModel(), deps_type=AgentDeps, output_type=str)
 
     register_tools(bare)
 
-    assert set(registered_tools(bare)) == {spec.name for spec in TOOL_SPECS}
+    assert set(registered_tools(bare)) == KNOWN_TOOL_NAMES
 
 
 async def test_restrict_to_active_agent_hides_disallowed_tools():
-    """The per-tool ``prepare=`` callback returns ``None`` for a tool the active agent omits.
-
-    Unit-level proof of ADR-0003 §6: given an active agent whose ``tools`` lacks the tool it
-    returns ``None`` (hide); given one that lists it, it returns the unchanged definition (show).
-    """
+    """The per-tool ``prepare=`` callback returns ``None`` for a tool the active agent omits."""
     from pydantic_ai.tools import ToolDefinition
 
     from decode.agents.loader import load_agent

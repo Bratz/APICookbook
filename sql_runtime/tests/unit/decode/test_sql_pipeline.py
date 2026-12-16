@@ -47,8 +47,6 @@ from decode import sql_pipeline  # noqa: E402
 from decode.agent.deps import AgentDeps  # noqa: E402
 from decode.agent.factory import build_agent  # noqa: E402
 from decode.config.settings import settings  # noqa: E402
-from decode.permissions.gate import PermissionGate  # noqa: E402
-from decode.permissions.types import PermissionMode  # noqa: E402
 from decode.tools import agent as agent_tool  # noqa: E402
 from decode.tools import sql as tools  # noqa: E402
 from decode.tools.askuser import ask_through_proxy  # noqa: E402
@@ -73,10 +71,8 @@ def run(
         lambda **kw: real(transport=httpx.ASGITransport(app=sql_proxy.proxy_app), **kw),
     )
     monkeypatch.setattr(settings, "sql_proxy_url", f"http://proxy/r/{proxy_run.token}")
-    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("test-key"))
     monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
     tools.reset_index()
-    agent_tool._reset_semaphores()
     return proxy_run
 
 
@@ -84,15 +80,7 @@ async def ask(
     script: Script, tmp_path: Path, task: str = QUESTION
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     agent = build_agent()
-    deps = AgentDeps(
-        cwd=tmp_path,
-        harness_home=tmp_path,
-        emit=lambda _e: None,
-        gate=PermissionGate(mode=PermissionMode.BYPASS),
-        resolve_permission=None,  # type: ignore[arg-type]
-        resolve_user_question=ask_through_proxy,
-        context_window_tokens=100_000,
-    )
+    deps = AgentDeps(emit=lambda _e: None, resolve_user_question=ask_through_proxy)
     events = tmp_path / "events.jsonl"
     with agent.override(model=FunctionModel(stream_function=script)):
         text = await sql_pipeline.run_question(task, agent=agent, deps=deps, events_jsonl=events)

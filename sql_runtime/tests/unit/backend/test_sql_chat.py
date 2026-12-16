@@ -30,8 +30,6 @@ from decode import sql_pipeline  # noqa: E402
 from decode.agent.deps import AgentDeps  # noqa: E402
 from decode.agent.factory import build_agent  # noqa: E402
 from decode.config.settings import settings  # noqa: E402
-from decode.permissions.gate import PermissionGate  # noqa: E402
-from decode.permissions.types import PermissionMode  # noqa: E402
 from decode.tools import agent as agent_tool  # noqa: E402
 from decode.tools import sql as tools  # noqa: E402
 from decode.tools.askuser import ask_through_proxy  # noqa: E402
@@ -85,11 +83,7 @@ class FakeRunner:
         settings.sql_proxy_url = proxy_url
         tools.reset_index()
         agent = build_agent()
-        deps = AgentDeps(
-            cwd=self.directory, harness_home=self.directory, emit=lambda _e: None,
-            gate=PermissionGate(mode=PermissionMode.BYPASS), resolve_permission=None,  # type: ignore[arg-type]
-            resolve_user_question=ask_through_proxy, context_window_tokens=100_000,
-        )  # fmt: skip
+        deps = AgentDeps(emit=lambda _e: None, resolve_user_question=ask_through_proxy)
         with agent.override(model=FunctionModel(stream_function=script)):
             run["answer"] = await sql_pipeline.run_question(
                 task, agent=agent, deps=deps, events_jsonl=run["events"]
@@ -113,12 +107,10 @@ def chat(reader_url, tmp_path, monkeypatch):
     monkeypatch.setattr(sql_proxy, "TEST_DATA_VERSION", sample.TEST_DATA_VERSION)
     monkeypatch.setattr(sql_routes, "POLL_S", 0.02)
     monkeypatch.setenv("SQL_COOKIE_SECURE", "0")
-    monkeypatch.setattr(settings, "gemini_api_key", SecretStr("test-key"))
     monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key"))
     monkeypatch.setattr(settings, "sql_proxy_url", "")
     sql_proxy.RUNS.clear(), sql_proxy.JOBS.clear(), sql_proxy._ROWS_TODAY.clear()
     sql_routes._TURNS.clear(), sql_routes._SESSIONS.clear(), sql_routes._failed.clear()
-    agent_tool._reset_semaphores()
     real = httpx.AsyncClient
     monkeypatch.setattr(
         tools.httpx,

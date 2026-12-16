@@ -8,8 +8,7 @@ import httpx
 import pytest
 
 from decode.config.settings import settings
-from decode.tools import sql
-from decode.tools.registry import TOOL_KIND
+from decode.tools import KNOWN_TOOL_NAMES, sql
 from sqlcheck import checks
 from sqlcheck.index import Index
 
@@ -21,9 +20,13 @@ def _fresh(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_the_five_tools_are_registered() -> None:
-    assert {"list_views", "get_view_semantics", "get_join_path", "lookup_codes", "run_sql"} <= set(
-        TOOL_KIND
-    )
+    assert {
+        "list_views",
+        "get_view_semantics",
+        "get_join_path",
+        "lookup_codes",
+        "run_sql",
+    } <= KNOWN_TOOL_NAMES
 
 
 def test_view_cards_are_the_same_text_every_time(index: Index) -> None:

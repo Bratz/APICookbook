@@ -1,9 +1,8 @@
 """The SQL agent's runner (ADR-0025; from the Build & run runner of APICookbook fork F1).
 
 A small private HTTP service that starts one ``decode run`` process per question. Each run is its
-own subprocess in its own directory (its harness home, so its session log is separate), because
-decode keeps state per process. No container is started: the SQL agent runs with
-``SANDBOX_MODE=none``.
+own subprocess in its own directory (its log, answer and summary are separate), because decode
+keeps state per process. No container is started.
 
     POST   /runs          {"task", "model"?, "proxy_url"?}  → 202 {"id"} · 429 when all slots are busy
     GET    /runs/<id>     → {"id", "status", "exit_code", "answer", "summary", "stderr_tail"}
@@ -98,7 +97,7 @@ class Runner:
             ):
                 process = subprocess.Popen(
                     argv,
-                    cwd=directory,  # the run's harness home: its session log lives here
+                    cwd=directory,  # the run's directory: its log lives here
                     stdin=subprocess.DEVNULL,
                     stdout=out,
                     stderr=err,

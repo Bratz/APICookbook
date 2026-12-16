@@ -1,7 +1,7 @@
 """Read + validate the built-in Agents Catalog from bundled Markdown files (ADR-0003 §5).
 
-Each ``builtin/*.md`` persona is YAML frontmatter (``name`` / ``description`` / ``tools`` /
-``mode`` + optional ``allow`` / ``deny`` / ``subagent``) followed by the system-prompt body. The
+Each ``builtin/*.md`` persona is YAML frontmatter (``name`` / ``description`` / ``tools`` +
+optional ``subagent``) followed by the system-prompt body. The
 files are packaged data (:mod:`importlib.resources`), so the catalog works from an installed
 wheel. Validation is loud — any structural problem raises :class:`ValueError` naming the
 offending file/value; unknown frontmatter keys are ignored for forward compatibility.
@@ -17,7 +17,6 @@ import yaml
 
 from decode.entities.agent_def import AgentDef
 from decode.frontmatter import split_frontmatter
-from decode.permissions.types import PermissionMode
 
 logger = logging.getLogger(__name__)
 
@@ -46,34 +45,13 @@ def load_builtin_agents() -> dict[str, AgentDef]:
 def load_agent(name: str) -> AgentDef:
     """Return the built-in agent named ``name`` — primary *or* subagent (ADR-0003 §5).
 
-    Raises :class:`ValueError` listing every available agent name when ``name`` is unknown. The
-    selection surfaces (CLI ``--agent``, ``/agent``) go through :func:`load_primary_agent` instead.
+    Raises :class:`ValueError` listing every available agent name when ``name`` is unknown.
     """
     agents = load_builtin_agents()
     agent = agents.get(name)
     if agent is None:
         available = ", ".join(sorted(agents))
         raise ValueError(f"no such agent {name!r}; available agents: {available}")
-    return agent
-
-
-def load_primary_agent(name: str) -> AgentDef:
-    """Return the built-in **primary** agent named ``name``, rejecting subagents (ADR-0013 §3).
-
-    The shared guard behind both selection surfaces (CLI ``--agent``, ``/agent`` slash command).
-    Raises :class:`ValueError` listing only the **primary** names when ``name`` is unknown *or*
-    names a subagent, so the caller can render one friendly primaries-only line.
-    """
-    agents = load_builtin_agents()
-    primaries = ", ".join(sorted(n for n, a in agents.items() if not a.subagent))
-    agent = agents.get(name)
-    if agent is None:
-        raise ValueError(f"no such agent {name!r}; available agents: {primaries}")
-    if agent.subagent:
-        raise ValueError(
-            f"agent {name!r} is a subagent and cannot be selected as a main agent; "
-            f"available agents: {primaries}"
-        )
     return agent
 
 
@@ -90,9 +68,6 @@ def parse_agent_file(text: str) -> AgentDef:
         name=_require_str(meta, "name"),
         description=_require_str(meta, "description"),
         tools=_require_str_tuple(meta, "tools"),
-        mode=_parse_mode(meta.get("mode")),
-        allow=_optional_str_tuple(meta, "allow"),
-        deny=_optional_str_tuple(meta, "deny"),
         subagent=_optional_bool(meta, "subagent"),
         prompt=body.strip(),
     )
@@ -106,16 +81,6 @@ def _builtin_files() -> list[Traversable]:
     )
 
 
-def _parse_mode(raw: object) -> PermissionMode:
-    if not isinstance(raw, str):
-        raise ValueError("'mode' is required and must be a string")
-    try:
-        return PermissionMode(raw.strip())
-    except ValueError:
-        valid = ", ".join(mode.value for mode in PermissionMode)
-        raise ValueError(f"unknown mode {raw!r}; valid modes: {valid}") from None
-
-
 def _require_str(meta: dict[str, object], key: str) -> str:
     value = meta.get(key)
     if not isinstance(value, str) or not value.strip():
@@ -127,15 +92,6 @@ def _require_str_tuple(meta: dict[str, object], key: str) -> tuple[str, ...]:
     value = meta.get(key)
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise ValueError(f"'{key}' is required and must be a list of strings")
-    return tuple(value)
-
-
-def _optional_str_tuple(meta: dict[str, object], key: str) -> tuple[str, ...]:
-    value = meta.get(key)
-    if value is None:
-        return ()
-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
-        raise ValueError(f"'{key}' must be a list of strings when present")
     return tuple(value)
 
 

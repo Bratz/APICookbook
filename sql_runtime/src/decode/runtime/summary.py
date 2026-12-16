@@ -1,12 +1,10 @@
 """The run summary ``decode run --summary-json`` writes — ground truth without parsing traces (ADR-0022 §1).
 
-A Benchmark Trial is a subprocess ``decode run``; the harness needs to know what the run did (did it
-finish, did it hit its request cap, what did it cost, which branch carries the work) and must not
-have to reconstruct that from a trace.
+A run is a subprocess ``decode run``; its caller needs to know what the run did (did it finish,
+did it hit its request cap, what did it cost) and must not have to reconstruct that from a trace.
 So the runner writes ONE JSON object at the end of the run:
 
-``{session_id, kitaru_session_id, exit_reason, error, requests, input_tokens, output_tokens,
-cost_usd, handback, output}``
+``{session_id, exit_reason, error, requests, input_tokens, output_tokens, cost_usd, output}``
 
 Usage comes from the run's own message history — the same source
 ``evals/harness/driver.py::_build_record`` reads — rather than from the agent's result, because the
@@ -32,7 +30,7 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import TYPE_CHECKING, Any, Literal
+from typing import Any, Literal
 
 from pydantic_ai.messages import ModelMessage, ModelResponse
 
@@ -48,11 +46,6 @@ def one_line(error: BaseException) -> str:
     text = " ".join(f"{type(error).__name__}: {error}".split())
     return text if len(text) <= _REASON_MAX_CHARS else f"{text[:_REASON_MAX_CHARS]}…"
 
-
-if TYPE_CHECKING:
-    # Type-only: importing the Hand-back here would drag the sandbox package into every headless
-    # run, including ``none`` mode, where it must stay unimported.
-    from decode.sandbox.handback import ShipResult
 
 logger = logging.getLogger(__name__)
 
@@ -91,40 +84,22 @@ def summarize_usage(messages: Sequence[ModelMessage]) -> RunUsage:
 def build_summary(
     *,
     session_id: str,
-    kitaru_session_id: str | None,
     exit_reason: ExitReason,
     error: str | None,
     usage: RunUsage,
-    handback: ShipResult | None,
     output: str,
 ) -> dict[str, Any]:
-    """The one JSON object a run's summary file holds — plain types only, ready for ``json.dump``.
-
-    ``handback`` is ``{"branch", "pushed"}`` when the Hand-back shipped a Session Branch, and
-    ``null`` on every skip (no ``--repo``, ``none`` mode, an unchanged Workspace, a failed
-    hand-back) — a branch that does not exist is nothing for a grader to clone. An unpushed branch
-    keeps ``pushed: false`` rather than disappearing: it exists locally, which is what
-    never-lose-results means.
-    """
+    """The one JSON object a run's summary file holds — plain types only, ready for ``json.dump``."""
     return {
         "session_id": session_id,
-        "kitaru_session_id": kitaru_session_id,
         "exit_reason": exit_reason,
         "error": error,
         "requests": usage.requests,
         "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens,
         "cost_usd": usage.cost_usd,
-        "handback": _handback(handback),
         "output": output,
     }
-
-
-def _handback(result: ShipResult | None) -> dict[str, Any] | None:
-    """The Hand-back half of the summary: the branch and whether the push landed, else ``None``."""
-    if result is None or result.branch is None:
-        return None
-    return {"branch": result.branch, "pushed": result.pushed}
 
 
 def write_summary(path: Path, summary: Mapping[str, Any]) -> None:

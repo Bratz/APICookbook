@@ -224,8 +224,6 @@ async def _scripted_run(
     from decode.agent.deps import AgentDeps
     from decode.agent.factory import build_agent
     from decode.config.settings import settings
-    from decode.permissions.gate import PermissionGate
-    from decode.permissions.types import PermissionMode
     from decode.tools import agent as agent_tool
     from decode.tools import sql as tools
     from decode.tools.askuser import ask_through_proxy
@@ -317,24 +315,12 @@ async def _scripted_run(
         settings.sql_proxy_url = proxy_url
         if "SQL_PROXY_TIMEOUT_S" in os.environ or proxy_url.rsplit("/", 1)[-1] in _SLOW:
             settings.sql_proxy_timeout_s = float(SLOW_CLIENT_TIMEOUT_S)
-        for key in (
-            "anthropic_api_key",
-            "gemini_api_key",
-        ):  # the scripted model needs no key, the factory wants one
-            if not getattr(settings, key).get_secret_value():
-                setattr(settings, key, SecretStr("scripted"))
+        # the scripted model needs no key, the factory wants one
+        if not settings.anthropic_api_key.get_secret_value():
+            settings.anthropic_api_key = SecretStr("scripted")
         tools.reset_index()
-        agent_tool._reset_semaphores()
         agent = build_agent()
-        deps = AgentDeps(
-            cwd=directory,
-            harness_home=directory,
-            emit=lambda _e: None,
-            gate=PermissionGate(mode=PermissionMode.BYPASS),
-            resolve_permission=None,  # type: ignore[arg-type]
-            resolve_user_question=ask_through_proxy,
-            context_window_tokens=100_000,
-        )
+        deps = AgentDeps(emit=lambda _e: None, resolve_user_question=ask_through_proxy)
         try:
             with agent.override(model=FunctionModel(stream_function=model)):
                 return await sql_pipeline.run_question(

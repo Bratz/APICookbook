@@ -44,14 +44,11 @@ def test_init_logger_is_idempotent(monkeypatch, _fresh_logger, tmp_path):
 
 
 def test_init_logger_installs_no_console_handler(monkeypatch, _fresh_logger, tmp_path):
-    # Fix 3: logs go to a file, OFF the terminal — no StreamHandler/RichHandler on root.
-    from rich.logging import RichHandler
-
+    # Fix 3: logs go to a file, OFF the terminal — no console handler on root.
     monkeypatch.setenv("DECODE_LOG_FILE", str(tmp_path / "decode.log"))
     dlog.init_logger("INFO")
 
     handlers = logging.getLogger().handlers
-    assert not any(isinstance(h, RichHandler) for h in handlers)
     # A FileHandler is a StreamHandler subclass; a *bare* StreamHandler (console) must be absent.
     assert not any(type(h) is logging.StreamHandler for h in handlers)
 

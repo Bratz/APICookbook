@@ -12,7 +12,7 @@ license = { text = "Apache-2.0" }
 authors = [
     { name = "Paul Iusztin", email = "p.e.iusztin@gmail.com" },
 ]
-keywords = ["coding-agent", "llm", "agent", "tui", "pydantic-ai", "mcp"]
+keywords = ["text-to-sql", "llm", "agent", "pydantic-ai"]
 classifiers = [
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
@@ -27,15 +27,12 @@ dependencies = [
     "pydantic-settings>=2.4",
     "python-dotenv>=1",  # explicit .env-file parsing for pydantic-settings (env_file=".env")
     "click>=8.1,<9",  # major bound only: the old <8.3 zenml cap died with kitaru 0.22 (ADR-0019)
-    "rich>=13",
     # APICookbook fork: Kitaru removed, so the pin follows APICookbook (anthropic extra added)
-    "pydantic-ai-slim[anthropic,google,openai]==2.66.0",
+    "pydantic-ai-slim[anthropic]==2.66.0",
     "httpx>=0.28.1",
     "pyyaml>=6.0.3",
-    "anyio>=4.14.2",
     # SQL agent (ADR-0025)
     "sqlglot>=30.35.0",
-    "psycopg[binary]>=3.3.9",
     "openpyxl>=3.1.5",
     "jsonschema>=4.26.0",
 ]
@@ -52,6 +49,7 @@ dev = [
     "pre-commit>=4.6.0",
     "fastapi==0.135.1",
     "uvicorn==0.42.0",
+    "psycopg[binary]>=3.3.9",  # the backend tests and backend/sql_eval.py; nothing in src imports it
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -81,7 +79,7 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit", "tests/integration"]
+testpaths = ["tests/unit"]
 python_files = "test_*.py"
 python_functions = "test_*"
 addopts = "-ra --strict-markers --import-mode=importlib"
@@ -93,8 +91,6 @@ asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["src", "tests", "."]
 filterwarnings = [
     "error",
-    # APICookbook fork: google-genai (pulled by pydantic-ai 2.66) has an invalid escape in a docstring
-    "ignore:invalid escape sequence:SyntaxWarning",
     # SQL fork: the backend tests use starlette's test client with httpx
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",
 ]

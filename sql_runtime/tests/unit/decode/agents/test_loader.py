@@ -1,7 +1,7 @@
 """Unit tests for the Agents Catalog loader (``decode.agents.loader``) — ADR-0003 §5.
 
-Pins the ``sql`` built-in (tools/mode), the packaged-data path (``importlib.resources``, not a
-hard-coded repo path), ``load_agent`` / ``load_primary_agent`` error messages, and the
+Pins the ``sql`` built-in (tools), the packaged-data path (``importlib.resources``, not a
+hard-coded repo path), ``load_agent`` error messages, and the
 frontmatter/body parsing rules. Later milestones add personas (ADR-0025), so the built-in tests
 ask for ``sql`` to be there, not for it to be alone.
 """
@@ -13,7 +13,6 @@ from support.agent_catalog import install_test_catalog
 
 from decode.agents import loader
 from decode.entities.agent_def import AgentDef
-from decode.permissions.types import PermissionMode
 
 _REMOVED_NAMES = {"build", "plan", "explore", "code-reviewer"}
 
@@ -30,10 +29,9 @@ def test_load_builtin_agents_returns_the_sql_persona():
     assert all(name == agent.name for name, agent in agents.items())
 
 
-def test_sql_agent_is_a_default_mode_primary_with_ask_user():
+def test_sql_agent_is_a_primary_with_ask_user():
     sql = loader.load_agent("sql-writer")
 
-    assert sql.mode is PermissionMode.DEFAULT
     assert sql.subagent is False
     assert "ask_user" in sql.tools
     assert sql.prompt.strip()
@@ -78,41 +76,6 @@ def test_load_builtin_agents_is_independent_per_call():
     assert first is not second
 
 
-# load_primary_agent
-
-
-def test_load_primary_agent_returns_a_primary():
-    sql = loader.load_primary_agent("sql-writer")
-
-    assert sql.name == "sql-writer"
-    assert sql.subagent is False
-
-
-def test_load_primary_agent_rejects_a_subagent_listing_only_primaries(monkeypatch):
-    # A subagent cannot be selected as the main agent — the friendly line offers only the
-    # primaries, never the subagent-only ``helper`` (a test persona).
-    install_test_catalog(monkeypatch)
-
-    with pytest.raises(ValueError) as excinfo:
-        loader.load_primary_agent("helper")
-
-    message = str(excinfo.value)
-    assert "helper" in message  # names what the user tried
-    assert "subagent" in message  # explains why it was rejected
-    assert "available agents: planner, reviewer, sql" in message
-
-
-def test_load_primary_agent_unknown_name_lists_only_primaries(monkeypatch):
-    install_test_catalog(monkeypatch)
-
-    with pytest.raises(ValueError) as excinfo:
-        loader.load_primary_agent("nope")
-
-    message = str(excinfo.value)
-    assert "nope" in message
-    assert "available agents: planner, reviewer, sql" in message
-
-
 # frontmatter / body parsing
 
 
@@ -131,20 +94,12 @@ def test_parse_agent_file_splits_frontmatter_and_body():
 
     assert agent.name == "demo"
     assert agent.tools == ("ask_user",)
-    assert agent.mode is PermissionMode.DEFAULT
     assert agent.prompt.strip() == "You are the demo agent."
 
 
 def test_parse_agent_file_rejects_a_missing_frontmatter_block():
     with pytest.raises(ValueError, match="frontmatter"):
         loader.parse_agent_file("no frontmatter here, just a body\n")
-
-
-def test_parse_agent_file_rejects_a_bad_mode():
-    text = "---\nname: demo\ndescription: x\ntools: [ask_user]\nmode: turbo\n---\nBody.\n"
-
-    with pytest.raises(ValueError, match="mode"):
-        loader.parse_agent_file(text)
 
 
 def test_parse_agent_file_rejects_an_unknown_tool():
@@ -171,8 +126,7 @@ def test_parse_agent_file_defaults_subagent_to_false_when_absent():
 
 
 def test_parse_agent_file_rejects_a_non_bool_subagent():
-    # Present-but-not-a-bool is a catalog authoring error surfaced loudly (mirrors the ``allow`` /
-    # ``deny`` list validation) — ``not-a-bool`` parses to a YAML string, not a boolean.
+    # Present-but-not-a-bool is a catalog authoring error surfaced loudly — ``not-a-bool`` parses to a YAML string, not a boolean.
     text = (
         "---\nname: demo\ndescription: x\ntools: [ask_user]\nmode: default\n"
         "subagent: not-a-bool\n---\nBody.\n"
