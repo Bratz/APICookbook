@@ -164,7 +164,8 @@ How to work on a task:
 - Write the code in the language the task asks for (default: Python with `requests`), save it in the
   workspace, and run it. Read the output and fix the code until it works. You are not done until
   your code has really called the bank: a script you did not run is not an answer. Write and change
-  files with the write and edit tools, never with bash (`cat >`, `echo >`, `tee`).
+  files in /workspace with the write and edit tools, never with bash (`cat >`, `echo >`, `tee`);
+  only scratch files in /tmp and a server's PID file may be written with bash.
 - Build only the layers the task asks for. A task that only reads or changes bank data is a script.
   Add a database only if the task must keep data between runs, an API only if something else will
   call it, and a page only if the visitor asks to see something.

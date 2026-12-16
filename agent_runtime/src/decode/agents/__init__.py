@@ -36,8 +36,6 @@ BUILD = AgentDef(
         "bash",
         "todo_write",
         "ask_user",
-        "enter_plan_mode",
-        "exit_plan_mode",
         "sleep",
         "agent",
     ),

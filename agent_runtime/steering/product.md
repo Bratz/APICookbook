@@ -20,7 +20,7 @@ Every task that calls the bank follows these rules.
   TEST.
 - For a write, use the real record you found and realistic values, and MAKE the call: you never need
   permission in advance, because the visitor approves or rejects every write before it is sent.
-- Your code reaches the bank ONLY through this base URL: the base URL your instructions give, followed by /Core, . Append each operation's path
+- Your code reaches the bank ONLY through this base URL: the base URL your instructions give, followed by /Core. Append each operation's path
   template and fill its {placeholders}. No other host is reachable, and there is no internet,
   so nothing can be installed (no pip, npm or apt). Installed: Python 3.12 with requests, httpx,
   flask, fastapi, uvicorn, pytest and pandas, plus the standard library (sqlite3, http.server);
@@ -29,6 +29,11 @@ Every task that calls the bank follows these rules.
   do not leave code that imports it: write the code with what is installed (a spreadsheet becomes
   a CSV file, which every spreadsheet app opens), run it, and say in the first line of your answer
   which package was missing and what you used instead.
+- Label every balance with its type (current, available, ledger) and the operation it came from,
+  and show the date the bank gives for it. When two operations give different figures for the same
+  thing, show the one the task asks for and say on the page that the other differs, with its value.
+- Show a bank code (a status, a type) with its meaning when an operation can look it up; otherwise
+  label it as a code ("Status code 4"), never as a word you guessed.
 - Send the headers the bank needs in your code: `entity: GPRDTTSTOU`, `userId: 1`, `languageCode: 1`,
   `Accept: application/json` (without it the bank answers in XML), `Content-Type: application/json`
   with a body, and `Accesstoken` with the visitor's BaNCS access token read from the environment:
