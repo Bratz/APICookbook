@@ -890,18 +890,9 @@ async def endpoint_card(name: str):
 
 
 @app.get("/api/openapi")
-async def get_openapi_spec(version: str = "3.0"):
-    """Generate OpenAPI specification"""
-    try:
-        if hasattr(app.state.kb, 'generate_openapi_spec'):
-            spec = await app.state.kb.generate_openapi_spec(version)
-            return spec
-        else:
-            # Fallback: generate basic spec
-            return await app.state.kb.generate_openapi_spec(version)
-    except Exception as e:
-        logger.error(f"OpenAPI generation error: {e}")
-        raise HTTPException(status_code=500, detail="Failed to generate OpenAPI specification")
+async def get_openapi_spec():
+    """The bank's own Swagger 2.0 (OpenAPI 2) file, as published: paths, request bodies and definitions."""
+    return FileResponse("api_specs/api-docs.json", media_type="application/json")
 
 # ============= MCP ENDPOINTS =============
 @app.get("/api/mcp/tools")

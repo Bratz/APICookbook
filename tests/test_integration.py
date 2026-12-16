@@ -36,8 +36,8 @@ def test_list_endpoints(client):
 
 def test_openapi_export(client):
     spec = client.get("/api/openapi").json()
-    assert spec["openapi"].startswith("3.")
-    assert len(spec["paths"]) > 0
+    assert spec["swagger"] == "2.0"  # the bank's own file, served as published
+    assert len(spec["paths"]) > 0 and spec["definitions"]
 
 
 def test_mcp_tools(client):
