@@ -471,9 +471,12 @@ def hidden_files(task: Task) -> list[dict[str, str]]:
 
 
 def reference_files(task: Task, part: str = "reference") -> list[dict[str, str]]:
+    """A task's reference/ or fixture/ files. A build (app.py) without its own bank.py gets the shared one."""
     root = task.folder / part
-    return [{"path": p.relative_to(root).as_posix(), "content": p.read_text(encoding="utf-8")}
-            for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+    paths = {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    if "app.py" in paths and "bank.py" not in paths:
+        paths["bank.py"] = task.folder.parent / "_shared" / "bank.py"
+    return [{"path": rel, "content": paths[rel].read_text(encoding="utf-8")} for rel in sorted(paths, key=Path)]
 
 
 def fixture_files(task: Task) -> list[dict[str, str]]:
