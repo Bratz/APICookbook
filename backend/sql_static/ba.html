@@ -294,7 +294,6 @@ function drawInbox() {
   const card = (r) => `<div class="inbox" data-term="${esc(r.term)}" style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px">
     <div class="row"><strong>${esc(r.term)}</strong><span class="${r.status === "open" ? "" : r.status === "came back" ? "bad" : "soft"}">${esc(r.status)}</span></div>
     <p class="soft" style="margin:4px 0">${r.runs} question(s), last ${esc(when(r.last))}. The agent asked the user ${r.asked} time(s): ${r.answered} answered, ${r.unanswered} not. Refused: ${tags(r)}. Marked wrong: ${r.wrong}.
-      ${r.merged_from.length ? "Holds the rows " + r.merged_from.map((m) => `${esc(m)} <button class="isplit" data-from="${esc(m)}" style="padding:0 6px">Split off</button>`).join(", ") + "." : ""}
       ${r.dismissed ? `Set aside by ${esc(r.dismissed.by)} at ${esc(when(r.dismissed.at))}: ${esc(r.dismissed.reason)}.` : ""}</p>
     <table><tbody>
       <tr><th>Users asked</th><td>${list(r.questions, esc)}</td></tr>
@@ -303,7 +302,7 @@ function drawInbox() {
       <tr><th>Looked up, nothing found</th><td>${list(r.misses, (m) => `<a href="#" class="iview" data-view="${esc(m.split(".")[0])}">${esc(m)}</a>`)}</td></tr>
       ${r.notes.length ? `<tr><th>Users' notes</th><td>${list(r.notes.map((n) => [n, 1]), esc)}</td></tr>` : ""}
     </tbody></table>
-    <div class="row" style="margin-top:8px"><button class="irule" style="flex:none">Draft a house rule</button><button class="imerge" style="flex:none">Merge into…</button>
+    <div class="row" style="margin-top:8px"><button class="irule" style="flex:none">Draft a house rule</button>
       ${r.status === "dismissed" ? `<button class="ireopen" style="flex:none">Open again</button>` : `<button class="idismiss" style="flex:none">Set aside…</button>`}</div></div>`;
   $("editor").innerHTML = `<h2 style="margin:0">From the chat</h2>
     <p class="soft">What users ran into, one row for each term the agent did not know: its questions to users and their answers, the code values it looked up and did not find, refusals and answers marked wrong. Users' answers can disagree: they are evidence for a rule, not the rule. Nothing here changes the semantic layer by itself.</p>
@@ -324,9 +323,7 @@ $("editor").addEventListener("click", async (e) => {
       fresh.scrollIntoView({block: "center"}); fresh.querySelector(".rx").focus();
       say(`Write what "${term}" means. The answers users gave are in From the chat.`); return;
     }
-    if (t.classList.contains("imerge")) { const into = prompt(`Count "${term}" under which row from now on?`); if (!into) return; inboxRows = (await api("POST", "/semantics/inbox/merge", {term, into})).rows; }
-    else if (t.classList.contains("isplit")) { inboxRows = (await api("POST", "/semantics/inbox/merge", {term: t.dataset.from, into: ""})).rows; }
-    else if (t.classList.contains("idismiss")) { const reason = prompt(`Why set "${term}" aside? (for example "fixed by rule casa")`); if (!reason) return; inboxRows = (await api("POST", "/semantics/inbox/dismiss", {term, reason})).rows; }
+    if (t.classList.contains("idismiss")) { const reason = prompt(`Why set "${term}" aside? (for example "fixed by rule casa")`); if (!reason) return; inboxRows = (await api("POST", "/semantics/inbox/dismiss", {term, reason})).rows; }
     else if (t.classList.contains("ireopen")) { inboxRows = (await api("POST", "/semantics/inbox/dismiss", {term, reason: ""})).rows; }
     else return;
     drawInbox();

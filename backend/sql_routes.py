@@ -957,8 +957,8 @@ def _inbox_path() -> Path:
 def _inbox_state() -> dict[str, Any]:
     with contextlib.suppress(OSError, ValueError):
         state = json.loads(_inbox_path().read_text(encoding="utf-8"))
-        return {"merged": dict(state.get("merged") or {}), "dismissed": dict(state.get("dismissed") or {})}
-    return {"merged": {}, "dismissed": {}}
+        return {"dismissed": dict(state.get("dismissed") or {})}
+    return {"dismissed": {}}
 
 
 def _save_inbox_state(state: dict[str, Any]) -> None:
@@ -988,11 +988,6 @@ def inbox_rows() -> list[dict[str, Any]]:
         if item.get("source") == "user":
             wrong.setdefault(str(item.get("run_id", "")), []).append(str(item.get("note") or "")[:300])
 
-    def merged(term: str) -> str:
-        for _ in range(10):  # a chain of merges; ten is more than anyone makes by hand
-            term = state["merged"].get(term, term)
-        return term
-
     rows: dict[str, dict[str, Any]] = {}
     for line in _log_lines("questions.jsonl"):
         asked = line.get("asked") or []
@@ -1000,7 +995,7 @@ def inbox_rows() -> list[dict[str, Any]]:
         notes = wrong.get(str(line.get("run_id", "")), [])
         if not (asked or line.get("misses") or refused or notes):
             continue
-        for term in {merged(t) for t in _terms_of(line)}:
+        for term in _terms_of(line):
             row = rows.setdefault(term, {"term": term, "runs": 0, "asked": 0, "answered": 0, "unanswered": 0,
                                          "refusals": {}, "wrong": 0, "notes": [], "answers": {}, "agent_asked": {},
                                          "misses": {}, "questions": {}, "first": line.get("at", 0), "last": 0})
@@ -1028,7 +1023,6 @@ def inbox_rows() -> list[dict[str, Any]]:
         gone = state["dismissed"].get(term)
         row["status"] = "open" if not gone else ("came back" if row["last"] > gone["at"] else "dismissed")
         row["dismissed"] = gone
-        row["merged_from"] = sorted(t for t in state["merged"] if merged(t) == term)
         for key, n in (("answers", 5), ("agent_asked", 3), ("misses", 5), ("questions", 5)):
             row[key] = _top(row[key], n)
         row["notes"] = row["notes"][:3]
@@ -1040,22 +1034,6 @@ def inbox_rows() -> list[dict[str, Any]]:
 def inbox(user: User = Depends(semantic_editor)) -> Any:
     """What users ran into, one row for each term: the agent's questions and the answers given, the code
     lookups that found nothing, refusals and answers marked wrong. For analysts only; no user names."""
-    return {"rows": inbox_rows()}
-
-
-@app.post("/sql/semantics/inbox/merge")
-async def inbox_merge(request: Request, user: User = Depends(semantic_editor)) -> Any:
-    """Count the row ``term`` under ``into`` from now on; an empty ``into`` undoes the merge."""
-    data = await _json(request)
-    term, into = _words(data.get("term", "")), _words(data.get("into", ""))
-    if not term or term == into:
-        raise HTTPException(status_code=400, detail="Give a row and another row to merge it into.")
-    state = _inbox_state()
-    if into:
-        state["merged"][term] = into
-    else:
-        state["merged"].pop(term, None)
-    _save_inbox_state(state)
     return {"rows": inbox_rows()}
 
 

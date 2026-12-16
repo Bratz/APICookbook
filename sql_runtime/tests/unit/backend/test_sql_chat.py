@@ -373,8 +373,6 @@ def test_the_inbox_groups_what_users_ran_into_by_the_word_the_agent_did_not_know
     (row,) = chat.get("/sql/semantics/inbox").json()["rows"]
     assert row["status"] == "came back" and row["runs"] == 3  # the term turned up after it was set aside
 
-    rows = chat.post("/sql/semantics/inbox/merge", json={"term": "casa", "into": "current and savings"}).json()["rows"]
-    assert [r["term"] for r in rows] == ["current and savings"] and rows[0]["merged_from"] == ["casa"]
 
 def test_a_user_marks_an_answer_as_wrong_and_it_is_queued_as_an_evaluator_miss(chat, tmp_path):
     final = ask(chat, QUESTION, Script([SEMANTICS, answer(DORMANT)], [PASS]))[-1][1]
