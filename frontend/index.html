@@ -966,12 +966,12 @@
         /* Meanings: a list of views beside one editor, like Projects' files beside its editor */
         #buildMeaningsPane { display: flex; flex-direction: column; overflow: hidden; }
         #buildMeaningsPane.hidden { display: none; }
-        .mean-msg { margin: 0; min-height: calc(var(--text-sm) * 1.6); }
+        .mean-msg { margin: 0; }
+        .mean-head-end { margin-left: auto; display: flex; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-2xs); }
         .mean-msg.fail { background: color-mix(in oklab, var(--color-error) 12%, transparent); color: var(--color-error); }
         .mean-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); }
         .mean-side { border-right: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); overflow: hidden auto; padding: var(--space-md); min-width: 0; }
-        .mean-side .tab-title { margin: 0 0 var(--space-2xs); }
-        .mean-side-actions { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: var(--space-sm) 0; }
+        .mean-side #meanErrors p { margin: 0 0 var(--space-xs); }
         .mean-find { height: var(--control-h-sm); margin-bottom: var(--space-xs); }
         .mean-views { list-style: none; margin: 0; padding: 0; }
         .mean-views li { display: flex; align-items: center; gap: var(--space-xs); padding: 3px var(--space-xs); border-radius: var(--radius-chip); font-size: var(--text-xs); }
@@ -979,7 +979,7 @@
         .mean-views li[data-v]:hover { background: var(--color-paper-3); }
         .mean-views li.active { background: var(--color-accent-wash); color: var(--color-ink); }
         .mean-views li.mean-family { margin-top: var(--space-xs); font-weight: var(--weight-bold); color: var(--color-ink); }
-        .mean-views .mean-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .mean-views .mean-name { flex: 1; min-width: 0; overflow-wrap: break-word; }  /* names break after an underscore (<wbr>), not mid-word */
         .mean-views label { display: flex; align-items: center; gap: var(--space-3xs); font-weight: var(--weight-regular); color: var(--color-muted); }
         .mean-editor { overflow: auto; padding: var(--space-md) var(--space-lg); min-width: 0; }
         .mean-editor h2 { margin: 0 0 var(--space-2xs); }
@@ -987,7 +987,21 @@
         .mean-editor .form-label { margin-top: var(--space-sm); }
         .mean-editor .form-textarea { min-height: 4.5rem; font-family: var(--font-body); }
         .mean-editor .ref-table .form-input { height: var(--control-h-sm); }
-        .mean-editor .ref-table .form-textarea { min-height: var(--control-h-sm); }
+        .mean-editor .ref-table code { white-space: normal; overflow-wrap: break-word; }
+        .mean-editor .param-table { table-layout: fixed; width: 100%; }
+        /* An open view: its name, state and Save stay in sight while the fields scroll */
+        .mean-viewbar { position: sticky; top: calc(-1 * var(--space-md)); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm);
+                        margin: calc(-1 * var(--space-md)) calc(-1 * var(--space-lg)) var(--space-sm); padding: var(--space-sm) var(--space-lg);
+                        background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
+        .mean-viewbar h2 { margin: 0; overflow-wrap: break-word; min-width: 0; }
+        .mean-viewbar .btn { margin-left: auto; }
+        /* One field: its business name, other names and personal-data box on a line, what it means below at full width */
+        .mean-fields th:first-child, .mean-fields td:first-child { width: 13rem; }
+        .mean-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5rem; gap: var(--space-2xs) var(--space-xs); align-items: center; }
+        .mean-field .desc { grid-column: 1 / -1; min-height: 3.2rem; }
+        .mean-field label { display: flex; align-items: center; gap: var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+        .mean-field-head span { font-weight: var(--weight-bold); }
+        .mean-rule-text { margin: var(--space-2xs) 0; white-space: pre-wrap; }
         .mean-card { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-sm); margin-bottom: var(--space-sm); }
         .mean-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
         .mean-row > .mean-grow { flex: 1 1 12rem; min-width: 0; }
@@ -997,6 +1011,10 @@
             .mean-main { grid-template-columns: minmax(0, 1fr); overflow: auto; }
             .mean-side { border-right: 0; border-bottom: var(--rule-hair) solid var(--color-rule); max-height: 45vh; }
             .mean-editor { overflow: visible; padding: var(--space-md); }
+            .mean-viewbar { margin-inline: calc(-1 * var(--space-md)); padding-inline: var(--space-md); }
+            .mean-fields th:first-child, .mean-fields td:first-child { width: 7rem; }
+            .mean-field { grid-template-columns: minmax(0, 1fr); }
+            .mean-head-end { margin-left: 0; }
         }
         .run-files { margin-top: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
         .run-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); }
@@ -1523,25 +1541,29 @@
                 <!-- Meanings: the semantic layer the SQL agent reads (views, metrics, joins, house rules), for
                      roles that may edit it. It was a page of its own at /sql/ba with its own look until 2026-12-17. -->
                 <div class="chat-container hidden" id="buildMeaningsPane">
-                    <p class="proj-note text-small mean-msg" id="meanMsg" role="status"></p>
+                    <!-- The same head as a project: the name, its pages as tabs, and the one action that changes what the agent reads -->
+                    <div class="build-proj-head mean-head">
+                        <h1 class="build-proj-name">Meanings</h1>
+                        <nav class="tabs-container" aria-label="Meanings pages">
+                            <button type="button" class="tab" data-mean-tab="views">Views</button>
+                            <button type="button" class="tab" data-mean-tab="rules">House rules</button>
+                            <button type="button" class="tab" data-mean-tab="inbox">From the chat</button>
+                            <button type="button" class="tab" data-mean-tab="users" hidden>Users</button>
+                        </nav>
+                        <div class="mean-head-end">
+                            <span class="text-muted text-small" id="meanVersion"></span>
+                            <button type="button" class="btn btn-primary btn-sm" id="meanPublish">Publish</button>
+                        </div>
+                    </div>
+                    <p class="proj-note text-small mean-msg" id="meanMsg" role="status" hidden></p>
                     <div class="mean-main">
-                        <nav class="mean-side" aria-label="The semantic layer">
-                            <h1 class="tab-title">Meanings</h1>
-                            <p class="text-muted text-small" id="meanVersion"></p>
-                            <div id="meanErrors" class="text-small"></div>
-                            <div class="mean-side-actions">
-                                <button type="button" class="btn btn-secondary btn-sm" id="meanRules">House rules</button>
-                                <button type="button" class="btn btn-secondary btn-sm" id="meanInbox">From the chat</button>
-                                <button type="button" class="btn btn-secondary btn-sm" id="meanUsers" hidden>Users</button>
-                                <button type="button" class="btn btn-primary btn-sm" id="meanPublish">Publish</button>
-                            </div>
+                        <nav class="mean-side" aria-label="Views">
                             <label class="sr-only" for="meanFind">Find a view</label>
                             <input class="form-input mean-find" id="meanFind" type="search" placeholder="Find a view">
+                            <div id="meanErrors" class="text-small"></div>
                             <ul class="mean-views" id="meanViews"><li class="text-muted text-small">Loading the views…</li></ul>
                         </nav>
-                        <section class="mean-editor" id="meanEditor">
-                            <p class="text-muted">Choose a view to edit what it means, or open the house rules. The agent reads only what is published.</p>
-                        </section>
+                        <section class="mean-editor" id="meanEditor"></section>
                     </div>
                 </div>
                 <div class="chat-container hidden" id="buildProjectsPane">
@@ -2871,7 +2893,9 @@
            Object.values(panes).forEach(id => document.getElementById(id).classList.add('hidden'));
            const tab = document.getElementById('chatTab');
            tab.classList.toggle('at-home', path === 'home');
-           if (moved) buildFold(wide(path));  // a project's tabs and Meanings start with the menu folded, and keep what you chose while you stay
+           // A project's tabs start with the menu folded and keep what you chose while you stay. Meanings has its own
+           // list of views on the left, so the menu always folds there: two menus side by side read as one.
+           if (path === 'meanings') buildFold(true); else if (moved) buildFold(wide(path));
            buildMarkCurrent();
            if (path === 'home') { document.getElementById('buildSignIn').hidden = true; return document.getElementById('buildHomePane').classList.remove('hidden'); }
            const signedIn = await buildSignedIn();
@@ -4209,7 +4233,16 @@
        const mEsc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
        const mList = (text) => text.split(',').map(s => s.trim()).filter(Boolean);
        const mReady = (v) => !v.published && !v.errors;
-       function meanSay(text, bad) { const m = mEl('meanMsg'); m.textContent = text; m.classList.toggle('fail', !!bad); }
+       const mName = (s) => mEsc(s).replace(/_/g, '_<wbr>');  // long names break after an underscore, never mid-word
+       function meanSay(text, bad) { const m = mEl('meanMsg'); m.textContent = text; m.hidden = !text; m.classList.toggle('fail', !!bad); }
+       // A new screen: the tab it belongs to, no message from the last one, and the top of the page.
+       function meanScreen(tab, html) {
+           document.querySelectorAll('[data-mean-tab]').forEach(t => t.setAttribute('aria-selected', t.dataset.meanTab === tab));
+           meanSay('');
+           const ed = mEl('meanEditor'); ed.innerHTML = html; ed.scrollTop = 0;
+       }
+       const meanHome = () => meanScreen('views', `<h2>Views</h2>
+             <p class="text-muted">Choose a view in the list to edit what its columns mean, its default filters, metrics and joins. Tick the drafts that are ready to add them to the next publish. The agent reads only what is published.</p>`);
        // A click waits on the server, which took seconds before 2026-12-17 ("the buttons are not working"): say so.
        async function meanApi(method, path, body) {
            meanPending++; document.body.classList.add('mean-busy');
@@ -4217,21 +4250,27 @@
            try { return await dataApi(method, path, body); }
            finally { clearTimeout(slow); if (!--meanPending) { document.body.classList.remove('mean-busy'); if (mEl('meanMsg').textContent === 'Working…') meanSay(''); } }
        }
-       const meanUnlockView = () => meanView ? meanApi('DELETE', `/semantics/views/${meanView}/lock`).catch(() => {}) : null;
+       const meanUnlockView = () => {
+           if (!meanView) return null;
+           const v = meanViewsList.find(x => x.name === meanView);
+           if (v && meanMe && v.locked_by === meanMe.name) v.locked_by = '';  // the list stops saying "editing" at once
+           return meanApi('DELETE', `/semantics/views/${meanView}/lock`).catch(() => {});
+       };
        async function meanLeaveRule() { if (meanRule) await meanApi('DELETE', `/semantics/rules/${meanRule}/lock`).catch(() => {}); meanRule = null; }
        // Leaving the path, or signing out, gives back whatever this page holds locked.
        function meanLeave() { meanUnlockView(); meanView = null; meanLeaveRule(); }
        async function meanStart() {
            if (!meanMe || !meanMe.edit_semantics) { meanSay('Your role cannot edit the meanings.', true); return; }
-           mEl('meanUsers').hidden = !meanMe.manage_users;
+           document.querySelector('[data-mean-tab="users"]').hidden = !meanMe.manage_users;
+           if (!meanView && !meanRule) meanHome();
            try { await meanLoadViews(); } catch (error) { meanSay(error.message, true); }
        }
        async function meanLoadViews() {
            const data = await meanApi('GET', '/semantics/views');
            meanViewsList = data.views;
            const live = meanViewsList.filter(v => v.published).length;
-           mEl('meanVersion').textContent = (data.published_version ? `Published version ${data.published_version}. ` : 'Nothing is published yet. ')
-               + `${meanViewsList.length} views: ${live} published, ${meanViewsList.length - live} drafts only.`;
+           mEl('meanVersion').textContent = (data.published_version ? `Version ${data.published_version}: ` : 'Nothing published yet: ')
+               + `${live} of ${meanViewsList.length} views published`;
            for (const name of [...meanPicked]) if (!meanViewsList.some(v => v.name === name && mReady(v))) meanPicked.delete(name);
            mEl('meanErrors').innerHTML = data.held_back ? `<p class="badge-error">${data.held_back} view(s) have rule errors and stay drafts at a publish.</p>` : '';
            meanDrawViews();
@@ -4245,11 +4284,11 @@
                    family = v.family;
                    const open = meanViewsList.filter(x => x.family === family && mReady(x));
                    const all = open.length && open.every(x => meanPicked.has(x.name));
-                   html += `<li class="mean-family"><span class="mean-name">${mEsc(family)}</span>${open.length ? `<label><input type="checkbox" class="pickfam" data-fam="${mEsc(family)}" ${all ? 'checked' : ''}> publish ${open.length} ready</label>` : ''}</li>`;
+                   html += `<li class="mean-family"><span class="mean-name">${mName(family)}</span>${open.length ? `<label><input type="checkbox" class="pickfam" data-fam="${mEsc(family)}" ${all ? 'checked' : ''}> publish ${open.length} ready</label>` : ''}</li>`;
                }
                const box = mReady(v) ? `<input type="checkbox" class="pick" data-p="${mEsc(v.name)}" ${meanPicked.has(v.name) ? 'checked' : ''} aria-label="Include ${mEsc(v.name)} in the next publish">` : '';
                const state = v.errors ? `<span class="badge-error">${v.errors} error(s)</span>` : v.published ? '' : '<span class="text-muted">draft</span>';
-               html += `<li data-v="${mEsc(v.name)}" class="${meanView === v.name ? 'active' : ''}">${box}<span class="mean-name">${mEsc(v.name)}</span>${v.locked_by ? `<span class="text-muted">editing: ${mEsc(v.locked_by)}</span>` : ''}${state}</li>`;
+               html += `<li data-v="${mEsc(v.name)}" class="${meanView === v.name ? 'active' : ''}">${box}<span class="mean-name">${mName(v.name)}</span>${v.locked_by ? `<span class="text-muted">editing: ${mEsc(v.locked_by)}</span>` : ''}${state}</li>`;
            }
            mEl('meanViews').innerHTML = html || '<li class="text-muted">No view has this in its name.</li>';
            mEl('meanPublish').textContent = meanPicked.size ? `Publish (+${meanPicked.size} new)` : 'Publish';
@@ -4259,9 +4298,10 @@
            if (meanView && meanView !== name) await meanUnlockView();
            meanView = name;
            let view, mine = false;
-           try { view = await meanApi('POST', `/semantics/views/${name}/lock`); mine = true; meanSay('You are editing ' + name + '.'); }
-           catch (error) { view = await meanApi('GET', `/semantics/views/${name}`); meanSay(error.message + ' You can read it.', true); }
-           meanDraw(view, mine); meanLoadViews();
+           let note = '';
+           try { view = await meanApi('POST', `/semantics/views/${name}/lock`); mine = true; }
+           catch (error) { view = await meanApi('GET', `/semantics/views/${name}`); note = error.message + ' You can read it.'; }
+           meanScreen('views', ''); meanDraw(view, mine); if (note) meanSay(note, true); meanLoadViews();
        }
        const meanFilterRow = (f, off) => `<div class="mean-row mean-filter"><input class="form-input mean-grow fc" ${off} placeholder="Column" aria-label="Filter column" value="${mEsc(f.column || '')}">
            <select class="form-input form-select fo" ${off} aria-label="Filter operator" style="width:5rem">${['=', '<>', '>', '>=', '<', '<='].map(o => `<option ${o === f.op ? 'selected' : ''}>${mEsc(o)}</option>`).join('')}</select>
@@ -4279,8 +4319,13 @@
        }
        function meanDraw(view, mine) {
            const off = mine ? '' : 'disabled';
+           const listed = meanViewsList.find(v => v.name === view.name) || {};
+           const state = listed.errors ? `<span class="badge-error">${listed.errors} error(s)</span>` : listed.published ? '<span class="badge-success">published</span>' : '<span class="text-muted text-small">draft</span>';
            mEl('meanEditor').innerHTML = `
-             <h2>${mEsc(view.name)}</h2>
+             <div class="mean-viewbar"><h2>${mName(view.name)}</h2>${state}
+               <span class="text-muted text-small">${mine ? 'You are editing it.' : 'Read only.'}</span>
+               <strong class="text-small" id="meanDirty" hidden>Unsaved changes</strong>
+               <button type="button" class="btn btn-primary btn-sm" id="meanSave" ${off}>Save</button></div>
              <p class="text-muted text-small">Family ${mEsc(view.family)}, source ${mEsc(view.source)}, key ${mEsc(view.primary_key.join(', ') || 'none')}</p>
              <label class="form-label" for="meanUseWhen">Use when (what the view is for, and what it is not for)</label>
              <textarea class="form-input form-textarea" id="meanUseWhen" ${off}>${mEsc(view.use_when)}</textarea>
@@ -4289,22 +4334,22 @@
              <label class="form-label">Default filters (added to every statement unless the question asks to drop them)</label>
              <div id="meanFilters">${view.default_filters.map(f => meanFilterRow(f, off)).join('')}</div>
              <p><button type="button" class="btn btn-secondary btn-sm" id="meanAddFilter" ${off}>Add a filter</button></p>
-             <div class="ref-table"><table class="param-table"><thead><tr><th>Attribute</th><th>Business name</th><th>Description</th><th>Other names</th><th>Personal data</th></tr></thead><tbody>
-             ${view.fields.map(f => `<tr data-f="${mEsc(f.name)}"><td><code>${mEsc(f.name)}</code><br><span class="text-muted text-small">${mEsc(f.datatype || 'no type')}</span></td>
-               <td><input class="form-input label" ${off} value="${mEsc(f.label)}" aria-label="Business name of ${mEsc(f.name)}"></td>
-               <td><textarea class="form-input form-textarea desc" ${off} aria-label="Description of ${mEsc(f.name)}">${mEsc(f.description)}</textarea></td>
-               <td><input class="form-input fsyn" ${off} value="${mEsc(f.synonyms.join(', '))}" aria-label="Other names of ${mEsc(f.name)}"></td>
-               <td><input class="pii" type="checkbox" ${off} ${f.pii ? 'checked' : ''} aria-label="${mEsc(f.name)} is personal data"></td></tr>`).join('')}
+             <div class="ref-table"><table class="param-table mean-fields"><thead><tr><th>Attribute</th>
+               <th><div class="mean-field mean-field-head"><span>Business name</span><span>Other names</span><span>Personal data</span></div></th></tr></thead><tbody>
+             ${view.fields.map(f => `<tr data-f="${mEsc(f.name)}"><td><code>${mName(f.name)}</code><br><span class="text-muted text-small">${mEsc(f.datatype || 'no type')}</span></td>
+               <td><div class="mean-field"><input class="form-input label" ${off} value="${mEsc(f.label)}" placeholder="Business name" aria-label="Business name of ${mEsc(f.name)}">
+               <input class="form-input fsyn" ${off} value="${mEsc(f.synonyms.join(', '))}" placeholder="Other names, comma-separated" aria-label="Other names of ${mEsc(f.name)}">
+               <label><input class="pii" type="checkbox" ${off} ${f.pii ? 'checked' : ''} aria-label="${mEsc(f.name)} is personal data"></label>
+               <textarea class="form-input form-textarea desc" ${off} placeholder="What it means" aria-label="Description of ${mEsc(f.name)}">${mEsc(f.description)}</textarea></div></td></tr>`).join('')}
              </tbody></table></div>
-             <p><button type="button" class="btn btn-primary" id="meanSave" ${off}>Save</button></p>
              <h3>Metrics of this view</h3>
              <p class="text-muted text-small">A metric is a named measure with one fixed expression over this view's columns, such as SUM(AMOUNT) or COUNT(*). The agent must use it as written. Check that the view has one row for the thing you count or add up. A metric is saved by its own button and goes live at the next publish. Save your other edits first: saving a metric reloads this view.</p>
              ${view.metrics.map(m => meanMetricRow(m, off)).join('') || (mine ? '' : '<p class="text-muted text-small">None.</p>')}
              ${mine ? meanMetricRow({ name: '', expression: '', description: '', datatype: '', errors: [], fresh: true }, off) : ''}
              <h3>Joins from this view</h3>
              <p class="text-muted text-small">Only confirmed joins are published.</p>
-             <div class="ref-table"><table class="param-table"><tbody>${view.joins.map(j => `<tr><td><code>${mEsc(view.name)} (${mEsc(j.from_columns.join(', '))})</code> to <code>${mEsc(j.to)} (${mEsc(j.to_columns.join(', '))})</code>${Object.entries(j.fixed).map(([k, v]) => `, ${mEsc(k)} = '${mEsc(v)}'`).join('')}</td>
-               <td class="${j.confirmed ? 'badge-success' : 'badge-error'}">${j.confirmed ? 'confirmed' : 'not confirmed'}</td>
+             <div class="ref-table"><table class="param-table mean-joins"><colgroup><col><col style="width:7.5rem"><col style="width:6rem"></colgroup><tbody>${view.joins.map(j => `<tr><td><code>${mName(view.name)} (${mName(j.from_columns.join(', '))})</code> to <code>${mName(j.to)} (${mName(j.to_columns.join(', '))})</code>${Object.entries(j.fixed).map(([k, v]) => `, ${mName(k)} = '${mEsc(v)}'`).join('')}</td>
+               <td><span class="${j.confirmed ? 'badge-success' : 'badge-error'}">${j.confirmed ? 'confirmed' : 'not confirmed'}</span></td>
                <td><button type="button" class="btn btn-secondary btn-sm" data-j="${mEsc(j.name)}" data-c="${j.confirmed ? '0' : '1'}" ${off}>${j.confirmed ? 'Reject' : 'Confirm'}</button></td></tr>`).join('') || '<tr><td class="text-muted">None.</td></tr>'}</tbody></table></div>`;
        }
        function meanRuleState(r) {
@@ -4315,13 +4360,23 @@
        }
        async function meanOpenRules() {
            await meanUnlockView(); meanView = null; meanDrawViews();
-           await meanLeaveRule(); meanRuleData = await meanApi('GET', '/semantics/rules'); meanDrawRules();
+           await meanLeaveRule(); meanRuleData = await meanApi('GET', '/semantics/rules'); meanScreen('rules', ''); meanDrawRules();
        }
        function meanDrawRules() {
            const d = meanRuleData;
            const models = (sel) => '<option value="">No model pin</option>' + d.models.map(m => `<option ${m === sel ? 'selected' : ''}>${mEsc(m)}</option>`).join('');
            const form = (r, fresh) => {
                const mine = fresh || meanRule === r.id, off = mine ? '' : 'disabled', who = mEsc(r.id || 'the new rule');
+               if (!mine) {
+                   const where = r.type === 'Metric' ? `Metric ${mEsc(r.metric)}, by ${mEsc(r.dimensions.join(', ') || 'no column')}${r.default_time ? `, over ${mEsc(r.default_time)}` : ''}`
+                       : `Applies to ${mEsc(r.scope.join(', ') || 'all')}${r.semantic_model ? `, checked against ${mEsc(r.semantic_model)}` : ''}`;
+                   return `<div class="mean-card rule" data-r="${mEsc(r.id)}" data-type="${mEsc(r.type)}">
+                     <div class="mean-row"><strong>${mEsc(r.id)}</strong>${r.locked_by ? `<span class="text-muted text-small">being edited by ${mEsc(r.locked_by)}</span>` : ''}${meanRuleState(r)}
+                       <button type="button" class="btn btn-secondary btn-sm redit" style="margin-left:auto">Edit</button></div>
+                     <h4 style="margin:var(--space-xs) 0 0">${mEsc(r.title)}</h4>
+                     <p class="mean-rule-text">${mEsc(r.text)}</p>
+                     <p class="text-muted text-small" style="margin:0">${where}.${r.approved_by ? ` Last approved by ${mEsc(r.approved_by)} at ${mEsc(r.approved_at)}.` : ''}</p></div>`;
+               }
                return `<div class="mean-card rule" data-r="${mEsc(r.id)}" data-type="${mEsc(r.type)}">
                  <div class="mean-row">${fresh ? `<input class="form-input mean-grow rid" placeholder="Name, such as amounts-by-currency" aria-label="Name of the new rule" maxlength="63">` : `<strong>${mEsc(r.id)}</strong>${r.locked_by ? `<span class="text-muted text-small">being edited by ${mEsc(r.locked_by)}</span>` : ''}${meanRuleState(r)}`}</div>
                  <label class="form-label">Title</label><input class="form-input rt" ${off} value="${mEsc(r.title)}" aria-label="Title of ${who}">
@@ -4333,8 +4388,7 @@
                    <div class="mean-grow"><label class="form-label">Model it was checked against</label><select class="form-input form-select rm" ${off} aria-label="Model of ${who}">${models(r.semantic_model)}</select></div></div>`}
                  ${r.approved_by ? `<p class="text-muted text-small">Last approved by ${mEsc(r.approved_by)} at ${mEsc(r.approved_at)}.</p>` : ''}
                  <div class="mean-row" style="margin-top:var(--space-xs)">${fresh ? '<button type="button" class="btn btn-primary btn-sm rsave">Add the rule</button>'
-                   : mine ? '<button type="button" class="btn btn-primary btn-sm rsave">Save</button><button type="button" class="btn btn-secondary btn-sm rapprove">Approve</button><button type="button" class="btn btn-ghost btn-sm rretire">Retire</button>'
-                   : '<button type="button" class="btn btn-secondary btn-sm redit">Edit</button>'}</div></div>`;
+                   : '<button type="button" class="btn btn-primary btn-sm rsave">Save</button><button type="button" class="btn btn-secondary btn-sm rapprove">Approve</button><button type="button" class="btn btn-ghost btn-sm rretire">Retire</button>'}</div></div>`;
            };
            mEl('meanEditor').innerHTML = `<h2>House rules</h2>
              <p class="text-muted text-small">A house rule holds across views, such as how amounts in different currencies are shown. Families: ${mEsc(d.families.join(', '))}. A saved rule is a draft; an approved rule goes live at the next publish, and a pinned rule needs a new approval after its model changes. Retire a rule to take it away; its file stays.</p>
@@ -4344,7 +4398,7 @@
        }
        async function meanOpenInbox() {
            await meanUnlockView(); meanView = null; meanDrawViews();
-           await meanLeaveRule(); meanInboxRows = (await meanApi('GET', '/semantics/inbox')).rows; meanDrawInbox();
+           await meanLeaveRule(); meanInboxRows = (await meanApi('GET', '/semantics/inbox')).rows; meanScreen('inbox', ''); meanDrawInbox();
        }
        function meanDrawInbox() {
            const when = (at) => at ? new Date(at * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';
@@ -4370,7 +4424,7 @@
        async function meanOpenUsers() {
            await meanUnlockView(); meanView = null; meanDrawViews(); await meanLeaveRule();
            const data = await meanApi('GET', '/users');
-           mEl('meanEditor').innerHTML = `<h2>Users</h2>
+           meanScreen('users', `<h2>Users</h2>
              <p class="text-muted text-small">Saving a name that exists gives that user the new password and role. A removed user is signed out at once.</p>
              <div class="ref-table"><table class="param-table"><tbody>${data.users.map(u => `<tr><td>${mEsc(u.name)}</td><td>${mEsc(u.role)}</td>
                <td>${u.name === meanMe.name ? '<span class="text-muted">you</span>' : `<button type="button" class="btn btn-ghost btn-sm" data-u="${mEsc(u.name)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
@@ -4379,7 +4433,7 @@
                <div class="mean-grow"><label class="form-label" for="meanURole">Role</label><select class="form-input form-select" id="meanURole">${data.roles.map(r => `<option>${mEsc(r)}</option>`).join('')}</select></div>
                <div class="mean-grow"><label class="form-label" for="meanUPassword">Password (10 characters or more)</label><input class="form-input" id="meanUPassword" type="password" autocomplete="new-password" required minlength="10"></div>
                <button class="btn btn-primary">Save user</button>
-             </form>`;
+             </form>`);
        }
        async function meanClick(e) {
            const t = e.target.closest('button, a');
@@ -4438,10 +4492,12 @@
        }
        function initMeanings() {
            const guard = (fn) => (e) => fn(e).catch(error => meanSay(error.message, true));
-           mEl('meanRules').addEventListener('click', guard(meanOpenRules));
-           mEl('meanInbox').addEventListener('click', guard(meanOpenInbox));
-           mEl('meanUsers').addEventListener('click', guard(meanOpenUsers));
+           const tabs = { views: async () => { await meanUnlockView(); meanView = null; await meanLeaveRule(); meanDrawViews(); meanHome(); },
+                          rules: meanOpenRules, inbox: meanOpenInbox, users: meanOpenUsers };
+           document.querySelectorAll('[data-mean-tab]').forEach(t => t.addEventListener('click', guard(tabs[t.dataset.meanTab])));
            mEl('meanEditor').addEventListener('click', guard(meanClick));
+           // An edit to the view (not to a metric, which has its own button) waits for Save: say so beside it.
+           mEl('meanEditor').addEventListener('input', (e) => { if (mEl('meanDirty') && !e.target.closest('.metric')) mEl('meanDirty').hidden = false; });
            mEl('meanFind').addEventListener('input', meanDrawViews);
            mEl('meanViews').addEventListener('change', (e) => {
                const t = e.target;
