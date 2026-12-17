@@ -64,8 +64,13 @@ def data_dir() -> Path:
     return sql_proxy.DATA_DIR
 
 
+_STORES: dict[Path, SemanticStore] = {}
+
+
 def store() -> SemanticStore:
-    return SemanticStore(data_dir())
+    """One store for each data folder, so its parsed files are kept between requests (a new store
+    for every request parsed every family file again: 1.4 s of the BA form's 4.6 s)."""
+    return _STORES.setdefault(data_dir(), SemanticStore(data_dir()))
 
 
 # ---------------------------------------------------------------- users and sessions

@@ -36,12 +36,24 @@ def _validator() -> jsonschema.Draft202012Validator:
     return jsonschema.Draft202012Validator(json.loads(text))
 
 
+_CHECKED: dict[str, list[str]] = {}  # the model's JSON text -> its schema errors
+
+
 def schema_errors(model: dict[str, Any]) -> list[str]:
-    """Every way ``model`` breaks the Ossie schema, as ``path: message`` lines."""
-    return [
-        f"{'/'.join(str(p) for p in error.absolute_path) or '(root)'}: {error.message}"
-        for error in sorted(_validator().iter_errors(model), key=lambda e: list(e.absolute_path))
-    ]
+    """Every way ``model`` breaks the Ossie schema, as ``path: message`` lines.
+
+    Remembered by the model's content: a real family file takes about a second to check, and the BA
+    form asked for every file twice a request (on 2026-12-17 the list of views took 4.6 s).
+    ponytail: the cache is cleared past 256 models; a model is a few hundred KB of JSON."""
+    key = json.dumps(model, sort_keys=True, default=str)
+    if key not in _CHECKED:
+        if len(_CHECKED) >= 256:
+            _CHECKED.clear()
+        _CHECKED[key] = [
+            f"{'/'.join(str(p) for p in error.absolute_path) or '(root)'}: {error.message}"
+            for error in sorted(_validator().iter_errors(model), key=lambda e: list(e.absolute_path))
+        ]
+    return list(_CHECKED[key])
 
 
 def get_ext(entity: dict[str, Any]) -> dict[str, Any]:
