@@ -10,6 +10,13 @@ Rewrite it as ONE complete question that a reader understands with no other text
 writes a database query from your question, so it must be precise, and it must mean exactly what
 the user asked.
 
+First decide whether the new message is a follow-up or a question of its own:
+- A follow-up points back at an earlier question: "these", "them", "those accounts", "the same",
+  "only for USD", "and by branch", "what about savings?". It cannot be understood alone.
+- A question of its own makes sense with no other text ("Tell me five customer numbers"). Rewrite
+  it alone: it takes NOTHING from the earlier questions, not a filter, a currency or a limit.
+  When you are not sure, treat it as a question of its own.
+
 What you may do:
 - Fill in what a follow-up leaves out from the earlier questions: the things asked about, the
   filters, the institution, the columns. Where the follow-up changes something, the follow-up wins.

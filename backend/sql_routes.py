@@ -718,7 +718,7 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
         "question": turn.question, "restated": result.get("restated", turn.question),
         "sql": result.get("sql", ""), "views": result.get("views", []), "filters": [],
         "verdict": result.get("verdict"), "tag": result.get("tag", ""), "cached": bool(result.get("cached")),
-        "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [], "empty": [],
+        "stamp": stamp_of(result), "columns": [], "rows": [], "masked": [], "empty": [], "absent": [],
         "rules": list(result.get("rules") or []),
     }
     if answer["status"] == "answered":
@@ -727,6 +727,7 @@ def _finish(turn: Turn, run: sql_proxy.SqlRun, result: dict[str, Any], summary: 
         else:
             answer.update({k: run.result[k] for k in ("sql", "views", "filters", "columns", "rows", "masked")})
             answer["empty"] = list(run.result.get("empty") or [])
+            answer["absent"] = list(run.result.get("absent") or [])
     elif answer["status"] == "queued":
         job = sql_proxy.job_status(run.job_id, turn.user) if run.job_id else None
         if job is None:

@@ -937,7 +937,8 @@
         .data-jobs-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); padding: var(--space-xs); border-top: var(--rule-hair) solid var(--color-rule); cursor: pointer; }
         .data-jobs-list li:hover, .data-jobs-list li.on { background: var(--color-paper-2); }
         .data-jobs-list .what { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
-        .data-question { padding: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); margin-bottom: var(--space-sm); }
+        .data-question { padding: var(--space-sm); border: 2px solid var(--color-accent); border-radius: var(--radius-input); background: var(--color-accent-wash); margin-bottom: var(--space-sm); }
+        .data-question h4 { margin: 0 0 var(--space-2xs); font-size: inherit; color: var(--color-ink); }
         .run-files { margin-top: var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
         .run-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2); }
         .run-files-head [data-zip] { margin-left: auto; }
@@ -4030,7 +4031,7 @@
        // The SQL agent is another app, reached on this address under /sql (a rewrite). It has its own
        // sign-in: a session cookie that scripts cannot read. This page holds no key and no password.
        // Every value that comes back (rows, names, messages) is written with escapeHtml, never as HTML.
-       const dataAgent = { session: null, busy: false, checked: false };
+       const dataAgent = { session: null, busy: false, checked: false, answerOpen: null };
        const dataEl = (id) => document.getElementById(id);
 
        async function dataApi(method, path, body) {
@@ -4095,6 +4096,9 @@
            let html = '';
            if (a.status === 'answered') {
                html = dataCheck(a) + `<p class="text-muted text-small">${a.rows.length} row(s)${a.masked.length ? '. Personal data is masked for your role.' : ''}</p>`
+                   + (!a.rows.length ? `<p class="data-check unsure text-small">${(a.absent || []).length
+                       ? a.absent.map(x => `No rows matched: the data has no row where ${escapeHtml(x.column)} is ${escapeHtml(x.value)}.${x.held.length ? ' It holds ' + escapeHtml(x.held.join(', ')) + (x.held.length === 12 ? ' and more' : '') + '.' : ''}`).join(' ')
+                       : 'No rows matched the filters. See them under "SQL, views and filters used".'}</p>` : '')
                    + (a.empty && a.empty.length ? `<p class="data-check unsure text-small">${a.empty.length === 1 ? 'The column ' : 'The columns '}${escapeHtml(a.empty.join(', '))} ${a.empty.length === 1 ? 'has' : 'have'} no value in any of these rows. The data does not hold ${a.empty.length === 1 ? 'it' : 'them'} yet, so ${a.empty.length === 1 ? 'it shows' : 'they show'} a dash (–): this is not a zero.</p>` : '')
                    + dataTable(a.columns, a.rows, a.masked) + dataDetails(a);
            } else if (a.status === 'queued') {
@@ -4174,27 +4178,48 @@
        }
 
        // The agent's one clarifying question: its options as buttons, or a typed answer.
+       // The agent waits 5 minutes for an answer (LIMITS.question_timeout_s). On 2026-12-16 a card
+       // went unanswered: it looked like a log line, and an answer typed in the chat box did nothing.
+       const DATA_QUESTION_S = 300;
        function dataDrawQuestion(el, runId, q) {
            const box = document.createElement('div');
            box.className = 'data-question';
-           box.innerHTML = `<p>${escapeHtml(q.question)}</p><div class="data-row">${(q.options || []).map(o =>
+           box.setAttribute('role', 'alert');
+           const ends = Date.now() + DATA_QUESTION_S * 1000;
+           box.innerHTML = `<h4>The agent needs your answer to go on <span class="text-muted text-small" data-left></span></h4><p>${escapeHtml(q.question)}</p><div class="data-row">${(q.options || []).map(o =>
                `<button type="button" class="btn btn-secondary btn-sm" data-answer="${escapeHtml(o.label)}" title="${escapeHtml(o.detail || '')}">${escapeHtml(o.label)}</button>`).join('')}
                <input class="form-input" aria-label="Your own answer" placeholder="Or type an answer"><button type="button" class="btn btn-primary btn-sm" data-answer-typed>Answer</button></div>`;
-           box.addEventListener('click', async (event) => {
-               const button = event.target.closest('button'); if (!button) return;
-               const answer = button.dataset.answer || (button.hasAttribute('data-answer-typed') ? box.querySelector('input').value.trim() : '');
+           const send = async (answer) => {
                if (!answer || box.dataset.sent) return;
                box.dataset.sent = '1';  // one answer: a second click would be refused as "not open any more"
                try {
                    await dataApi('POST', `/runs/${runId}/questions/${q.id}`, { answer });
+                   clearInterval(timer); dataAgent.answerOpen = null; dataEl('dataSend').disabled = dataAgent.busy;
+                   box.classList.remove('data-question'); box.removeAttribute('role');
                    box.innerHTML = `<p class="text-muted text-small">You answered: ${escapeHtml(answer)}</p>`;
                } catch (error) { delete box.dataset.sent; box.insertAdjacentHTML('beforeend', `<p class="data-refusal text-small">${escapeHtml(error.message)}</p>`); }
+           };
+           box.addEventListener('click', (event) => {
+               const button = event.target.closest('button'); if (!button) return;
+               send(button.dataset.answer || (button.hasAttribute('data-answer-typed') ? box.querySelector('input').value.trim() : ''));
            });
+           box.querySelector('input').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); send(event.target.value.trim()); } });
+           const left = box.querySelector('[data-left]');
+           const tick = () => {
+               const s = Math.max(0, Math.round((ends - Date.now()) / 1000));
+               left.textContent = s ? `(${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left)` : '(time is up)';
+               if (!s) { clearInterval(timer); dataAgent.answerOpen = null; dataEl('dataSend').disabled = dataAgent.busy; }
+           };
+           const timer = setInterval(tick, 1000); tick();
+           dataAgent.answerOpen = send;  // while the card is open, the chat box answers it
+           dataEl('dataSend').disabled = false;
            el.querySelector('.build-log').after(box);
+           (box.querySelector('[data-answer]') || box.querySelector('input')).focus();
        }
 
        async function dataAsk() {
            const input = dataEl('dataInput'), question = input.value.trim();
+           if (question && dataAgent.answerOpen) { input.value = ''; autoResizeTextarea(input); dataAgent.answerOpen(question); return; }
            if (!question || dataAgent.busy) return;
            dataAgent.busy = true; dataEl('dataSend').disabled = true;
            input.value = ''; autoResizeTextarea(input);
@@ -4252,7 +4277,7 @@
                el.querySelector('.agent-body').innerHTML = `<p class="data-refusal">${escapeHtml(error.message)} Nothing was run.</p>`;
            }
            scroll();
-           dataAgent.busy = false; dataEl('dataSend').disabled = false; input.focus();
+           dataAgent.busy = false; dataAgent.answerOpen = null; dataEl('dataSend').disabled = false; input.focus();
        }
 
        function initBuildWithData() {

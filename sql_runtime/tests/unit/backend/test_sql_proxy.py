@@ -114,6 +114,20 @@ def test_a_column_with_no_value_in_any_row_is_named_for_the_user():
     assert sql_proxy.empty_columns(["ID"], []) == []  # no rows: "No rows." says it already
 
 
+def test_an_empty_answer_names_the_value_the_data_does_not_hold(proxy, index):
+    run = start(index)
+    nowhere = GOOD.replace("'B01'", "'Z99'")
+    passed(proxy, run, nowhere)
+    assert proxy.post(f"/r/{run.token}/run", json={"sql": nowhere}).json()["row_count"] == 0
+    [absent] = run.result["absent"]
+    assert absent["column"] == "INST_ID" and absent["value"] == "Z99" and "B01" in absent["held"]
+    # an answer with rows looks nothing up
+    run = start(index)
+    passed(proxy, run)
+    proxy.post(f"/r/{run.token}/run", json={"sql": GOOD})
+    assert run.result["absent"] == []
+
+
 def test_a_role_that_may_see_personal_data_gets_it(proxy, index):
     run = start(index, role=OFFICER)
     passed(proxy, run)

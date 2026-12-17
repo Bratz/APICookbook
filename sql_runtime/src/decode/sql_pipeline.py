@@ -153,11 +153,13 @@ class Unavailable(Exception):
 
 
 def restate_prompt(history: list[str], follow_up: str) -> str:
-    """The enhancer's prompt: the question alone, or a follow-up with the questions before it."""
+    """The enhancer's prompt: the question alone, or the new message with the questions before it.
+    Not labelled a follow-up: on 2026-12-15 "TELL ME FIVE CUSTOMER NUMBERS", a question of its own,
+    took "in INR" from the question before it and came back empty."""
     if not history:
         return f"Question:\n{follow_up}"
     earlier = "\n".join(f"{n}. {text}" for n, text in enumerate(history, start=1))
-    return f"Earlier questions:\n{earlier}\n\nFollow-up:\n{follow_up}"
+    return f"Earlier questions:\n{earlier}\n\nNew message:\n{follow_up}"
 
 
 def intent_prompt(question: str, index: Index) -> str:
@@ -362,8 +364,9 @@ class Pipeline:
         if not settings.sql_enhancer:
             return question
         enhanced = str(await self._child("sql-enhancer", restate_prompt(history, question))).strip()
-        # An empty answer, or one that is far longer than the question, is not a rewrite: keep the original.
-        if not enhanced or len(enhanced) > 3 * len(question) + 300:
+        # An empty answer, one far longer than the question, or one with a blank line (on 2026-12-15 a
+        # reply held its reasoning, then "Rewritten question: ...") is not a rewrite: keep the original.
+        if not enhanced or len(enhanced) > 3 * len(question) + 300 or "\n\n" in enhanced:
             return question
         return enhanced
 

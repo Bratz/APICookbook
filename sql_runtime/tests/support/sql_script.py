@@ -87,7 +87,7 @@ class Script:
                 }
         elif "Rewrite it as ONE complete question" in instructions:
             self.prompts["question"].append(prompt)
-            if "Follow-up:\n" in prompt:
+            if "New message:\n" in prompt:
                 yield "How many dormant accounts are there in each institution?"
             else:  # a complete question comes back as it is, unless the test says otherwise
                 yield self.enhanced or prompt.split("Question:\n", 1)[1]

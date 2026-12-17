@@ -520,8 +520,37 @@ async def execute(run: SqlRun, sql: str, dropped: list[str], *, verified: bool) 
     _count_rows(run.user, len(rows))
     # The statement shown has the cap itself, not the one row over it that was read to tell the lane.
     run.result = {**answer, "sql": _capped(checked.report, run, LIMITS.short_rows), "rows": _masked(rows, columns, run.role), "lane": "short",
-                  "empty": empty_columns(answer["columns"], rows)}
+                  "empty": empty_columns(answer["columns"], rows),
+                  "absent": [] if rows else await asyncio.to_thread(absent_values, checked.report, run.role)}
     return {"status": "ok", "row_count": len(rows), "error": "", "lane": "short"}
+
+
+def absent_values(report: checks.Report, role: Role) -> list[dict[str, Any]]:
+    """For an answer with no rows: each ``column = 'value'`` filter whose value the column never
+    holds, with up to 12 values it does hold. On 2026-12-15 "five account numbers in INR" came back
+    empty with no reason: the data holds no INR account. Columns with personal data are skipped for a
+    role that cannot see them. Names come from the semantic layer, never from the statement's text.
+    ponytail: = filters only; a range or LIKE filter that matches nothing gets no reason."""
+    found: list[dict[str, Any]] = []
+    for node in report.tree.find_all(exp.EQ) if report.tree is not None else ():
+        hit = checks._column_literal(node)
+        owner = checks._resolve(hit[0], report.aliases) if hit else None
+        if owner is None:
+            continue
+        view, column, value = report.aliases[owner[0]], owner[1], hit[2]
+        if view.fields[column].pii and not role.pii:
+            continue
+        try:
+            with _connect(LIMITS.short_timeout_s) as connection:
+                if connection.execute(f"SELECT 1 FROM {view.source} WHERE {column}::text = %s LIMIT 1", [value]).fetchone():
+                    continue
+                held = connection.execute(f"SELECT DISTINCT {column}::text FROM {view.source} "
+                                          f"WHERE {column} IS NOT NULL ORDER BY 1 LIMIT 12").fetchall()
+        except Exception as exc:  # a reason is a help, never a reason to lose the answer
+            logger.warning("could not look up the values of %s.%s: %s", view.name, column, _first_line(exc))
+            continue
+        found.append({"view": view.name, "column": column, "value": value, "held": [r[0] for r in held]})
+    return found
 
 
 def empty_columns(names: list[str], rows: list[tuple[Any, ...]]) -> list[str]:

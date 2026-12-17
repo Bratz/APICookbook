@@ -399,7 +399,7 @@ async def test_a_follow_up_is_restated_first(run: sql_proxy.SqlRun, tmp_path: Pa
     assert result["question"] == "And how many are there in each institution?"
     assert result["restated"] == "How many dormant accounts are there in each institution?"
     assert script.prompts["question"] == [
-        f"Earlier questions:\n1. {QUESTION}\n\nFollow-up:\nAnd how many are there in each institution?"
+        f"Earlier questions:\n1. {QUESTION}\n\nNew message:\nAnd how many are there in each institution?"
     ]
     assert (
         script.prompts["writer"][0] == result["restated"]
@@ -489,6 +489,15 @@ async def test_an_enhancer_answer_that_is_no_rewrite_is_ignored(
     script.enhanced = "Here is a long explanation. " * 60
     result, _ = await ask(script, tmp_path)
     assert result["restated"] == QUESTION and script.prompts["writer"][0] == QUESTION
+
+
+async def test_an_enhancer_answer_with_its_reasoning_is_ignored(
+    run: sql_proxy.SqlRun, tmp_path: Path
+) -> None:
+    script = Script([SEMANTICS, answer(DORMANT)], [PASS])
+    script.enhanced = "Which balance is meant is not said.\n\nRewritten question: How many accounts in INR?"
+    result, _ = await ask(script, tmp_path)
+    assert result["restated"] == QUESTION
 
 
 async def test_the_intent_agent_narrows_the_view_cards_to_the_chosen_families(

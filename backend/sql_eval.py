@@ -287,10 +287,10 @@ async def _scripted_run(
             yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps({"families": listed}))}
         elif "Pick the columns that a query for this question" in instructions:
             yield {0: DeltaToolCall(name=info.output_tools[0].name, json_args=json.dumps({"columns": []}))}
-        elif "Rewrite it as ONE complete question" in instructions and "Follow-up:\n" not in prompt:
+        elif "Rewrite it as ONE complete question" in instructions and "New message:\n" not in prompt:
             yield prompt.split("Question:\n", 1)[1]  # a complete question comes back as it is
         elif "Rewrite it as ONE complete question" in instructions:
-            follow_up = prompt.split("Follow-up:\n")[-1]
+            follow_up = prompt.split("New message:\n")[-1]
             yield next(
                 (
                     q.restated
