@@ -36,7 +36,7 @@ from decode.semantics import ossie
 from decode.semantics import rules as okf
 from decode.semantics.store import SemanticStore, StoreError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from sqlcheck.index import text_hash
 
 from backend import build_pass, sql_proxy
@@ -311,7 +311,11 @@ def chat_page() -> Any:
 
 @app.get("/sql/ba")
 def ba_page() -> Any:
-    return FileResponse(STATIC / "ba.html", headers=_NO_CACHE)
+    """The BA form moved into the cookbook site's Build & run on 2026-12-17; old links land there.
+
+    Relative on purpose: through the site's /sql rewrite it opens the cookbook page.
+    """
+    return RedirectResponse("/#/build/meanings", status_code=308)
 
 
 # ---------------------------------------------------------------- the BA form (no model inside)
