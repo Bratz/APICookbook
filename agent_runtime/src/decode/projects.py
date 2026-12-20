@@ -660,7 +660,7 @@ def parse_pytest(output: str, exit_code: int, spec: str = "") -> dict[str, Any]:
     tests, seen = [], set()
     for line in output.splitlines():
         skip = _SKIPPED.match(line.strip())  # "SKIPPED [1] path:line: reason": the place names it, the reason says why
-        found = skip and ("", "SKIPPED", skip[1]) or _SUMMARY.match(line.strip())
+        found = (skip and ("", "SKIPPED", skip[1])) or _SUMMARY.match(line.strip())
         if not found or found[2] in seen:
             continue
         seen.add(found[2])
