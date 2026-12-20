@@ -5354,7 +5354,7 @@
                    const li = document.createElement('li'); li.className = skipped.includes(x) ? 'text-muted' : 'bad';
                    const tag = document.createElement('strong');
                    tag.textContent = (skipped.includes(x) ? 'Could not check' : 'Failed') + (which(x) ? ` · ${which(x)}` : '') + ': ';
-                   li.append(tag, (x.requirement_text ? x.requirement_text + ' ' : '') + `(${short(x)})`);
+                   li.append(tag, x.reason || ((x.requirement_text ? x.requirement_text + ' ' : '') + `(${short(x)})`));
                    ul.append(li);
                }
                box.append(ul);

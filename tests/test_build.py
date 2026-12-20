@@ -301,7 +301,8 @@ async def test_the_stream_merges_steps_writes_and_bank_calls_then_ends(monkeypat
                 build_proxy.decide(run.token, "w1", approve=True)
                 run.calls[1].update(decision="approved", status=201)
             return httpx.Response(200, json=page)
-        return httpx.Response(200, json={"status": "completed", "exit_code": 0, "answer": "done", "summary": {}})
+        return httpx.Response(200, json={"status": "completed", "exit_code": 0, "answer": "done", "summary": {},
+                                         "acceptance": {"counts": {"passed": 1}}})
 
     monkeypatch.setattr(build_routes, "_call_runner", fake_runner)
     monkeypatch.setattr(build_routes, "STREAM_POLL_S", 0)
@@ -312,7 +313,7 @@ async def test_the_stream_merges_steps_writes_and_bank_calls_then_ends(monkeypat
     kinds = [c.split("\n", 1)[0].removeprefix("event: ") for c in chunks]
 
     assert kinds == ["step", "write", "bank_call", "write_decided", "bank_call", "done"]
-    assert '"answer": "done"' in chunks[-1]
+    assert '"answer": "done"' in chunks[-1] and '"acceptance": {"counts"' in chunks[-1]  # the checks reach the page
     assert not run.alive  # the stream ends the run's token with it
 
 

@@ -704,7 +704,7 @@ async def stream_run(run_id: str, token: str) -> AsyncIterator[str]:
         if page["status"] not in ("running", "unknown") and not page["events"]:
             final = (await _call_runner("GET", f"/runs/{run_id}")).json()
             await settle(run_id, final)
-            yield _sse("done", {k: final.get(k) for k in ("status", "exit_code", "answer", "summary")})
+            yield _sse("done", {k: final.get(k) for k in ("status", "exit_code", "answer", "summary", "acceptance")})
             return
         if time.monotonic() - last_sent > STREAM_PING_S:
             yield ": ping\n\n"  # keeps Vercel's and Caddy's idle timers from closing the stream

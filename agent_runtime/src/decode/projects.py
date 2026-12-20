@@ -634,6 +634,8 @@ def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
 _SUMMARY = re.compile(r"^(PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\s+(\S+)")
 _REQUIREMENT = re.compile(r"^\W*R(\d+)\W+(.+)$")
 _TEST_REQ = re.compile(r"test_r(\d+)(?:_|$)", re.IGNORECASE)
+_SKIPPED = re.compile(r"^SKIPPED\s+\[\d+\]\s+(\S+?:\d+):\s*(.*)$")
+_REQ_IN_TEXT = re.compile(r"\bR(\d+)\b")
 
 
 def has_tests(workspace: Path) -> bool:
@@ -657,13 +659,14 @@ def parse_pytest(output: str, exit_code: int, spec: str = "") -> dict[str, Any]:
             requirements[int(found[1])] = found[2].strip().strip("*").strip()[:200]
     tests, seen = [], set()
     for line in output.splitlines():
-        found = _SUMMARY.match(line.strip())
+        skip = _SKIPPED.match(line.strip())  # "SKIPPED [1] path:line: reason": the place names it, the reason says why
+        found = skip and ("", "SKIPPED", skip[1]) or _SUMMARY.match(line.strip())
         if not found or found[2] in seen:
             continue
         seen.add(found[2])
-        number = _TEST_REQ.search(found[2].rsplit("::", 1)[-1])
+        number = (_REQ_IN_TEXT if skip else _TEST_REQ).search(skip[2] if skip else found[2].rsplit("::", 1)[-1])
         req = int(number[1]) if number else None
-        tests.append({"name": found[2][:300], "outcome": found[1].lower(),
+        tests.append({"name": found[2][:300], "outcome": found[1].lower(), **({"reason": skip[2][:300]} if skip else {}),
                       "requirement": f"R{req}" if req else None, "requirement_text": requirements.get(req, "")})
     counts = {k: sum(t["outcome"] == k for t in tests) for k in ("passed", "failed", "error", "skipped")}
     named = {t["requirement"] for t in tests}

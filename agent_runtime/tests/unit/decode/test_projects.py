@@ -688,3 +688,14 @@ def test_the_writers_brief_and_the_reviewers_carry_the_checks():
     assert "parameterised" in review and '"security": true' in review
     assert projects.parse_review('```json {"findings": [{"severity": "must_fix", "security": true, '
                                  '"problem": "SQL joined from text."}]} ```')["findings"][0]["security"] is True
+
+
+def test_each_skipped_check_is_kept_with_its_reason():
+    out = ("SKIPPED [1] tests/acceptance/test_acceptance.py:138: could not find a customer with no accounts\n"
+           "SKIPPED [1] tests/acceptance/test_acceptance.py:142: R8 needs the bank to fail\n"
+           "FAILED tests/acceptance/test_acceptance.py::test_r3_fields - AssertionError\n")
+    result = projects.parse_pytest(out, 1, "R8. A bank failure gets 502.")
+    assert result["counts"] == {"passed": 0, "failed": 1, "error": 0, "skipped": 2}
+    assert [t.get("reason") for t in result["tests"][:2]] == ["could not find a customer with no accounts",
+                                                              "R8 needs the bank to fail"]
+    assert result["tests"][1]["requirement"] == "R8" and result["tests"][1]["requirement_text"] == "A bank failure gets 502."
