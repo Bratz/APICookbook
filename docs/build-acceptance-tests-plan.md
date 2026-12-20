@@ -150,6 +150,7 @@ Built with the recommended answer to each decision: every open build (1), Sonnet
 - **The tests** start the app from preview.json and call it over HTTP, as the build eval's hidden tests do, through `steering/bankcheck.py` (copied beside them). The build's own tests run with `--ignore=tests/acceptance`.
 - **Protection:** a project run's tests/acceptance/ is put back from its first commit before the tests; check.py's `acceptance_edited` tells the agent while it works.
 - **Results:** a plain run's status carries `acceptance`; a project's review carries `acceptance`. Its cost is `acceptance_cost_usd`, included in `cost_usd` and so in the caps.
+- **The app is started as Open preview starts it:** from preview.json, without the checks' own settings (BANK_URL, CHECK_WORKSPACE). A live test (2026-12-20) showed why: an app whose default bank address was the bank's real host failed every check (the sandbox reaches only the proxy), and the fix run made it read BANK_URL, which passed the checks while Open preview stayed broken.
 - **Part D:** the reviewer's brief has the five security checks; a finding can carry `"security": true`, shown as "Must fix, security".
 - **The page:** "Independent checks (written without seeing the code): N of M passed", the failed and could-not-check lines, and "Fix what the checks found" (a follow-up run) after a plain run; the same block in a project's review, with its failures in "Ask the agent to fix these".
 

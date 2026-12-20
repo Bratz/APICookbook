@@ -61,11 +61,13 @@ def _listening(port: int) -> bool:
 
 
 def base_url() -> str:
-    """The app preview.json describes, started here once."""
+    """The app preview.json describes, started here once, as Open preview starts it: without the checks' own
+    settings (BANK_URL, CHECK_WORKSPACE), so an app that reaches the bank only because it read them is caught."""
     spec = json.loads((WS / "preview.json").read_text(encoding="utf-8"))
     port = int(spec["port"])
     if not _listening(port) and not _started:
-        _started.append(subprocess.Popen(spec["command"], shell=True, cwd=WS,
+        env = {k: v for k, v in os.environ.items() if k not in ("BANK_URL", "CHECK_WORKSPACE")}
+        _started.append(subprocess.Popen(spec["command"], shell=True, cwd=WS, env=env,
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     deadline = time.time() + START_WAIT_S
     while not _listening(port):

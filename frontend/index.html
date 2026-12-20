@@ -5366,7 +5366,7 @@
            const items = bad.map(x => `- Must fix (independent check ${which(x) || short(x)}${x.requirement_text ? ': ' + x.requirement_text : ''}): ${x.name} failed.`);
            // what each failure said (pytest --tb=line: "path:line: AssertionError: R3 ..."), so a fix answers the
            // behaviour the check saw rather than guessing from its name
-           const why = [...new Set((a.output || '').split('\n').map(l => l.trim()).filter(l => /tests\/acceptance\/[^:\s]+:\d+: \S/.test(l)))]
+           const why = [...new Set((a.output || '').split('\n').map(l => l.trim()).filter(l => /tests\/acceptance\/[^:\s]+:\d+: \S/.test(l)).map(l => l.replace(/,?\s*"trace_id":\s*"[^"]*"/g, '')))]
                .map(l => '- ' + l.replace(/^.*?(tests\/acceptance\/)/, '$1').slice(0, 300));
            return { box, items, why, failing: bad.length > 0 };
        }
@@ -6059,7 +6059,7 @@
                    fix.textContent = 'Fix what the checks found';
                    fix.onclick = () => {
                        setLastRun({ id: runId, key: runKey });
-                       let task = 'The independent checks of your last run failed. They were written from SPEC.md without seeing your code and compare with the live bank; you cannot run them here. Fix the behaviour each one found; do not change tests/acceptance/, and do not copy or reword code only to match how a check looks. If a check misreads SPEC.md or the page, say which and why instead of changing the code for it.\n' + checks.items.join('\n') + (checks.why.length ? '\nWhat each check reported:\n' + checks.why.join('\n') : '');
+                       let task = 'The independent checks of your last run failed. They were written from SPEC.md without seeing your code and compare with the live bank; you cannot run them here. Fix the behaviour each one found; do not change tests/acceptance/, and do not copy or reword code only to match how a check looks. The checks start the app as Open preview does, from preview.json with no settings of their own, so the app must reach the bank by the address the house gives it, not by a variable the checks use. If a check misreads SPEC.md or the page, say which and why instead of changing the code for it.\n' + checks.items.join('\n') + (checks.why.length ? '\nWhat each check reported:\n' + checks.why.join('\n') : '');
                        if (task.length > 3500) task = task.slice(0, 3500) + '\n(more checks were cut)';
                        document.getElementById('messageInput').value = task;
                        sendMessage();
