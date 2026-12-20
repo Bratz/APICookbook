@@ -1,6 +1,6 @@
 # Build & run: independent acceptance tests: plan
 
-Status: proposed 2026-12-16, nothing built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
+Status: proposed 2026-12-16; the test writer's agent definition, its place among the SDLC agents and part D added 2026-12-20; nothing built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
 
 ## The problem
 
@@ -28,6 +28,37 @@ The runner then copies `tests/acceptance/` into the build's workspace and runs i
 
 **The build agent cannot change these tests.** The runner keeps its own copy and puts it back before every test run; `check.py` reports any edit to `tests/acceptance/` as a miss (`acceptance_edited`).
 
+#### The test writer as its own agent
+
+It is a third agent definition beside `build.md` and `explore.md`: `agents/builtin/test-writer.md`.
+
+| | Build agent | Test writer | Reviewer |
+|---|---|---|---|
+| Reads | everything in the workspace | the task, the approved requirements card, SPEC.md, openapi.yaml, `/steering` | the change and its tests |
+| Never sees | | the code, the build's tests, its fixtures, its answer | |
+| Writes | the workspace | `tests/acceptance/` only (the runner copies nothing else back) | nothing: a verdict |
+| Bank | GET, and writes held for approval | GET only, through the run's proxy | none |
+| Model and limit | the visitor's run | `runner_test_writer_model` (decision 2) and `runner_test_writer_max_requests`, 25 | as today |
+| Runs | first | after the build, before the review | last, and sees the acceptance results |
+
+- It starts like the reviewer (`runner.py` `_review`): its own throwaway sandbox, its own summary file, its cost added to the run's, and the reviewers' slots shared, so the 1-CPU sandbox host does not run more workers at once.
+- Its prompt says: one test per R line; name the R line in each test's name and message; when a line is unclear, write the test for the banker's reading and say so in the test, never skip it; a check you cannot make is reported as "could not check".
+- The reviewer then reads the acceptance results as well as the change, so a failure the build agent explained away still reaches the visitor.
+
+#### Where it sits among the SDLC agents
+
+Today one build agent does requirements, design, tasks, code and its own tests, each card approved by the visitor; the reviewer and the AGENTS.md keeper are the only other agents. This plan adds a second agent only where independence is the point:
+
+- **Tests:** the test writer (this part).
+- **Security:** checks in the existing reviewer, not a new agent (part D).
+- **Requirements and operations:** no new agent. The visitor approves the requirements card; part C's bank checks challenge it. Operations waits until a build runs somewhere other than Preview.
+
+Each added agent costs model requests (K4: an open build already costs 2.8 times the baseline), so a new one needs the same case: it must see something the build agent cannot.
+
+#### With the base kit
+
+If the base kit (`docs/build-base-kit-plan.md`) is built, the kit's own tests cover the plumbing (audit rows, version checks, headers, bank-call timeouts), so the test writer leaves those out and spends its requests on the R lines and the bank checks.
+
 ### B. The live bank is the answer key
 
 - **Acceptance tests ask the bank directly** through the run's proxy (GET only) and compare: the same accounts, the same amounts to the cent, the flagged rows exactly those that meet the rule. That is what `hidden.py` does with `bank()`.
@@ -44,6 +75,18 @@ A new steering file, `steering/bank-checks.md`: plain-English checks that hold f
 5. A count on the page ("7 flagged") equals the rows it describes.
 
 The list grows one line at a time, each time a review or a banker finds a gap.
+
+### D. Security checks in the reviewer
+
+The reviewer already reads each change in its own sandbox. Its task (`projects.review_task`) gets a short security list, and each finding is labelled `security`:
+
+1. Every SQL statement is parameterised; no text joined into SQL.
+2. No secret, token or full account number in code, logs or answers; account numbers show the last 4 digits.
+3. A route that changes data checks who may do it when the task names roles.
+4. No HTML built from bank or user text without escaping.
+5. No call to any host but the bank proxy.
+
+`check.py` already catches some of these as text (`sql_params`); the reviewer covers what a text check cannot see.
 
 ## What the visitor sees
 
@@ -64,15 +107,18 @@ The button starts a follow-up run whose plan is the failed checks, as "Fix what 
 2. **Writer model:** Sonnet 5.5 (cheaper, recommended to start) or Opus 5.5 (as the reviewer).
 3. **Red result:** a finding with a fix button (recommended), or the run ends as "needs fixing" and the files cannot be saved until fixed.
 4. **Who writes `bank-checks.md`:** the owner (recommended), with the five checks above as a draft.
+5. **The test writer reads the requirements card and SPEC.md** (recommended: SPEC.md holds the R lines the tests name), or the requirements card alone (a more independent reading, but tests that cannot name the R lines).
+6. **Part D:** add the security list to the reviewer now (recommended: a prompt change, no new agent), or later.
 
 ## Milestones
 
 | | What | Done when |
 |---|---|---|
-| A1 | Test writer step in `runner.py` (after the build, before the review), its prompt in `projects.py`, the copy-back and `acceptance_edited` in `check.py`; plain runs get `_run_tests` too | a run's answer shows the independent checks; unit tests cover the copy-back |
+| A1 | `agents/builtin/test-writer.md`; the test writer step in `runner.py` (after the build, before the review), its settings, its prompt in `projects.py`, the copy-back and `acceptance_edited` in `check.py`; plain runs get `_run_tests` too | a run's answer shows the independent checks; unit tests cover the copy-back |
 | A2 | The page block and the fix button (`frontend/index.html`, Build with APIs and Projects) | checked at 1280x800 on the live site |
 | B1 | Proxy keeps GET bodies; the runner writes `tests/fixtures/bank/`; tech.md and structure.md updated | a build's fixtures equal the proxy's record |
 | C1 | `steering/bank-checks.md` with the owner's first checks; the writer's prompt reads it | the customer review's loan flag fails check 1 |
+| D1 | The security list in `projects.review_task`; findings labelled `security` | a seeded unescaped-HTML bug in a build is reported |
 | E1 | Build eval: each task gets a seeded bug in its reference; the independent checks must catch it | the eval reports catches per task |
 
 A1, B1 and C1 touch different files and can be built in that order in one change; A2 is the visible part.
