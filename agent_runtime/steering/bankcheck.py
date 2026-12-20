@@ -32,8 +32,21 @@ PAGE = 50
 _started: list[subprocess.Popen] = []
 
 
+_ANSWERS: dict = {}
+
+
 def bank(path: str, **params):
-    """GET a bank operation (a path under /Core): (response, its JSON or None). A check only reads."""
+    """GET a bank operation (a path under /Core): (response, its JSON or None). A check only reads.
+
+    ponytail: each answer is kept for the whole check run (the bank is slow and the checks ask it the same
+    things); a check that needs a fresh answer after the app wrote something would need its own call."""
+    key = (path, tuple(sorted(params.items())))
+    if key not in _ANSWERS:
+        _ANSWERS[key] = _get(path, params)
+    return _ANSWERS[key]
+
+
+def _get(path: str, params: dict):
     headers = {**HEADERS, "Accesstoken": os.environ.get("BANCS_ACCESS_TOKEN", "")}
     response = requests.get(BANK + path, params=params, headers=headers, timeout=90)
     is_json = response.headers.get("content-type", "").startswith("application/json")

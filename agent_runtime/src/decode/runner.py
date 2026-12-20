@@ -126,7 +126,7 @@ while True:
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
 _TESTS_TIMEOUT_S = 120  # a finished project run's tests, run again for its review
-_CHECKS_TIMEOUT_S = 240  # the independent checks call the bank, which can take tens of seconds an answer
+_CHECKS_TIMEOUT_S = 360  # the independent checks call the bank, which can take tens of seconds an answer
 _CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every user
 _QUESTION_OPEN = "question.open"  # in the run's directory, outside its Workspace
 _CLOCK_TICK_S = 1.0
