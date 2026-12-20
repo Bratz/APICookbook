@@ -10,6 +10,7 @@ question to compare: the bank is the answer key. Here the bank address is the ch
 
 import json
 import os
+import re
 import socket
 import subprocess
 import time
@@ -76,6 +77,20 @@ def base_url() -> str:
 def api(method: str, path: str, **kw):
     """One request to the build's own API, e.g. api("GET", "/api/accounts", params={"limit": 10})."""
     return requests.request(method, base_url() + path, timeout=120, **kw)
+
+
+def page_text(path: str = "/") -> str:
+    """A page as the officer's browser gets it: its HTML plus the app's own scripts and styles it loads, so a
+    check finds text and behaviour wherever the page keeps them, not only in the HTML."""
+    response = api("GET", path)
+    assert response.status_code == 200, f"{path} answered {response.status_code}"
+    text = response.text
+    for src in re.findall(r"""<(?:script[^>]+src|link[^>]+href)=["']([^"']+)["']""", text):
+        if not src.startswith(("http:", "https:", "//")):
+            loaded = api("GET", src if src.startswith("/") else "/" + src)
+            if loaded.status_code == 200:
+                text += "\n" + loaded.text
+    return text
 
 
 def all_rows(path: str, key: str, **params) -> list:

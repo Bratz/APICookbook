@@ -680,6 +680,7 @@ def test_the_writers_brief_and_the_reviewers_carry_the_checks():
     brief = projects.acceptance_task("Project note.\n\nTask: flag low balances")
     assert brief.endswith("Task: flag low balances") and "Project note" not in brief
     assert "never see" in brief and "test_r<number>_" in brief and "bank-checks.md" in brief and "pytest.skip" in brief
+    assert "page_text()" in brief and "never the HTML alone" in brief
     result = {"tests": [{"name": "tests/acceptance/test_acceptance.py::test_r4_loans_not_flagged", "outcome": "failed",
                          "requirement": "R4"},
                         {"name": "tests/acceptance/test_acceptance.py::test_r1_lists", "outcome": "passed"}]}
@@ -699,3 +700,26 @@ def test_each_skipped_check_is_kept_with_its_reason():
     assert [t.get("reason") for t in result["tests"][:2]] == ["could not find a customer with no accounts",
                                                               "R8 needs the bank to fail"]
     assert result["tests"][1]["requirement"] == "R8" and result["tests"][1]["requirement_text"] == "A bank failure gets 502."
+
+
+def test_a_page_check_reads_the_scripts_and_styles_the_page_loads(monkeypatch):
+    pytest.importorskip("requests")
+    import importlib.util
+
+    monkeypatch.setenv("BANK_URL", "http://bank.test/Core")
+    spec = importlib.util.spec_from_file_location("bankcheck", projects._STEERING / "bankcheck.py")
+    bankcheck = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bankcheck)
+    pages = {"/": '<script src="app.js"></script><link rel="stylesheet" href="/styles.css">'
+                  '<script src="https://cdn.test/x.js"></script>',
+             "/app.js": "No deposit accounts", "/styles.css": ".flag {}"}
+
+    class Answer:
+        def __init__(self, path):
+            self.status_code, self.text = (200, pages[path]) if path in pages else (404, "")
+
+    asked = []
+    monkeypatch.setattr(bankcheck, "api", lambda method, path, **kw: asked.append(path) or Answer(path))
+    text = bankcheck.page_text()
+    assert "No deposit accounts" in text and ".flag" in text
+    assert asked == ["/", "/app.js", "/styles.css"]  # the app's own files, never another site's
