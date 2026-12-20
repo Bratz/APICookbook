@@ -74,6 +74,7 @@ class BuildRun:
     preview: Optional[dict[str, str]] = None  # the open preview of this run: {"id", "token"}
     previews: int = 0  # previews started: each opens a fresh bank budget, so a visitor's run has a few
     who: str = ""  # a signed-in user's project run: whose daily cap it counts against (a hash, not the name)
+    check_token: str = ""  # the independent checks' read-only proxy token (docs/build-acceptance-tests-plan.md)
 
 
 # runner run id -> run. ponytail: in memory, so a cookbook-api restart forgets runs in flight (their
@@ -143,6 +144,7 @@ async def settle(run_id: str, final: dict[str, Any]) -> None:
         return
     run.settled = True
     build_proxy.end_run(run.token)
+    build_proxy.end_run(run.check_token)
     if run.operator:
         return  # evals and smoke runs report their own cost; the caps are the visitors' budget
     summary = final.get("summary") or {}
@@ -154,7 +156,7 @@ async def settle(run_id: str, final: dict[str, Any]) -> None:
 
 async def _settle_when_done(run_id: str) -> None:
     """The run's watcher: its cost is counted even if nobody watches it to the end."""
-    deadline = time.time() + 40 * 60  # the run, its tests again and its independent review
+    deadline = time.time() + 50 * 60  # the run, its tests again, its independent checks and its review
     while time.time() < deadline:
         await asyncio.sleep(SETTLE_POLL_S)
         try:
@@ -272,6 +274,14 @@ async def _start(body: StartRequest, operator: bool, token: str,
     """Start a run. With ``project`` = (user, name) it works on a clone of that project (docs/workspaces-plan.md §4)."""
     proxy = build_proxy.new_run()
     proxy.bank_token = token
+    # The independent checks' own address: GETs only, so their tests never hold a write for the visitor.
+    check = build_proxy.new_run(read_only=True)
+    check.bank_token = token
+
+    def end_both() -> None:
+        build_proxy.end_run(proxy.token)
+        build_proxy.end_run(check.token)
+
     # an F5 or smoke run has nobody to answer the agent's questions; a build eval answers them from a script
     proxy.visitor = not operator or body.answers == "eval"
     task, files = body.task, []
@@ -281,19 +291,20 @@ async def _start(body: StartRequest, operator: bool, token: str,
         try:
             task, files = await _follow_up(body.previous, body.task, proxy.token)
         except HTTPException:
-            build_proxy.end_run(proxy.token)
+            end_both()
             raise
     try:
-        payload: dict[str, Any] = {"task": task, "files": files, "proxy_url": build_proxy.public_base(proxy.token)}
+        payload: dict[str, Any] = {"task": task, "files": files, "proxy_url": build_proxy.public_base(proxy.token),
+                                   "check_proxy_url": build_proxy.public_base(check.token)}
         if project:
             payload.update(project={"user": project[0], "name": project[1]},
                            bank_root=api_lookup.BASE_URL.removesuffix("/Core"), fix_of=body.fix_of)
         response = await _call_runner("POST", "/runs", payload)
     except HTTPException:
-        build_proxy.end_run(proxy.token)
+        end_both()
         raise
     if response.status_code != 202:
-        build_proxy.end_run(proxy.token)
+        end_both()
         if project and response.status_code in (400, 404, 409):  # the project is busy, waits for review, or is gone
             answer = response.json()
             return JSONResponse(status_code=response.status_code, content={
@@ -304,7 +315,7 @@ async def _start(body: StartRequest, operator: bool, token: str,
             "message": "Both sandboxes are busy. Try again in a minute." if busy else "The sandbox could not start the run."})
     run_id = response.json()["id"]
     _RUNS[run_id] = BuildRun(token=proxy.token, key=secrets.token_urlsafe(24), operator=operator, task=body.task,
-                             who=who)
+                             who=who, check_token=check.token)
     asyncio.create_task(_settle_when_done(run_id))
     return JSONResponse(status_code=202, content={"id": run_id, "key": _RUNS[run_id].key})
 
@@ -345,6 +356,7 @@ async def answer(run_id: str, question_id: str, body: Answer, authorization: str
 async def stop(run_id: str, authorization: str = Header(""), x_run_key: str = Header("")) -> dict[str, Any]:
     run = _run_for(run_id, authorization, x_run_key)
     build_proxy.end_run(run.token)
+    build_proxy.end_run(run.check_token)  # a stopped run gets no independent checks
     response = await _call_runner("DELETE", f"/runs/{run_id}")
     return {"id": run_id, "stopping": response.status_code == 200}
 

@@ -624,7 +624,8 @@ def review(root: Path, user: str, project: str, raw_run: Any) -> dict[str, Any]:
     run_id = _run_id(raw_run)
     base, files = _changes(directory, run_id)
     return {"run": run_id, "base": base, "files": files, "tests": load_tests(directory, run_id),
-            "checks": load_checks(directory, run_id), "review": load_review(directory, run_id)}
+            "acceptance": load_acceptance(directory, run_id), "checks": load_checks(directory, run_id),
+            "review": load_review(directory, run_id)}
 
 
 # ---------------------------------------------------------------- the run's tests, run again for its review
@@ -686,6 +687,112 @@ def save_tests(directory: Path, run_id: str, result: dict[str, Any]) -> None:
 def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
     try:
         return json.loads(_tests_file(directory, run_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- the independent checks (docs/build-acceptance-tests-plan.md)
+# After an open build, a test writer that never sees the code writes tests/acceptance/ from SPEC.md and openapi.yaml,
+# with the live bank as the answer key. The runner owns those files: it puts its copy back before every test run.
+ACCEPTANCE_DIR = "tests/acceptance"
+ACCEPTANCE_HELPER = "bankcheck.py"
+_STEERING = Path(__file__).resolve().parents[2] / "steering"
+WRITER_INPUTS = ("SPEC.md", "openapi.yaml")  # all the writer sees of the build
+_MAX_ACCEPTANCE_FILES, _MAX_ACCEPTANCE_BYTES = 10, 200_000
+
+
+def is_open_build(workspace: Path) -> bool:
+    return (workspace / "SPEC.md").is_file()
+
+
+def writer_copy(workspace: Path, target: Path) -> None:
+    """The test writer's whole view of the build: SPEC.md and openapi.yaml, nothing else."""
+    target.mkdir(parents=True, exist_ok=True)
+    for name in WRITER_INPUTS:
+        source = workspace / name
+        if source.is_file() and not source.is_symlink():
+            shutil.copyfile(source, target / name)
+
+
+def take_acceptance(writer: Path, workspace: Path) -> list[str]:
+    """Move the writer's tests into the build as tests/acceptance/ (the old checks go), with the helper beside them.
+
+    Only regular .py files directly in the writer's tests/acceptance/, within the caps: nothing else it wrote."""
+    found = writer / ACCEPTANCE_DIR
+    picked, total = [], 0
+    if found.is_dir() and not found.is_symlink():
+        for path in sorted(found.iterdir()):
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or path.suffix != ".py" or path.name == ACCEPTANCE_HELPER
+                    or len(picked) >= _MAX_ACCEPTANCE_FILES or total + info.st_size > _MAX_ACCEPTANCE_BYTES):
+                continue
+            picked.append(path)
+            total += info.st_size
+    if not any(p.name.startswith("test_") for p in picked):
+        return []
+    target = workspace / ACCEPTANCE_DIR
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    for path in picked:
+        shutil.copyfile(path, target / path.name)
+    shutil.copyfile(_STEERING / ACCEPTANCE_HELPER, target / ACCEPTANCE_HELPER)
+    return [f"{ACCEPTANCE_DIR}/{p.name}" for p in picked] + [f"{ACCEPTANCE_DIR}/{ACCEPTANCE_HELPER}"]
+
+
+def restore_acceptance(workspace: Path, start: str) -> None:
+    """A project run's tests/acceptance/ as it was when the run started: the build agent's edits there are undone."""
+    target = workspace / ACCEPTANCE_DIR
+    shutil.rmtree(target, ignore_errors=True)
+    if start and git(workspace, "ls-tree", "-d", start, ACCEPTANCE_DIR, check=False).strip():
+        git(workspace, "checkout", "--quiet", start, "--", ACCEPTANCE_DIR)
+        git(workspace, "reset", "--quiet", "--", ACCEPTANCE_DIR)  # back in the files, not staged
+
+
+def has_acceptance(workspace: Path) -> bool:
+    target = workspace / ACCEPTANCE_DIR
+    return target.is_dir() and any(p.name.startswith("test_") and p.suffix == ".py" for p in target.iterdir())
+
+
+def acceptance_task(task: str) -> str:
+    """The test writer's whole brief. It sees the task, SPEC.md and openapi.yaml, never the code."""
+    asked = task.split(_TASK_START, 1)[-1].strip()
+    return (
+        "You are the independent test writer. Another agent built an app for the task below; you will never see "
+        "its code, its tests or its answer, and that is the point: your tests check what the task and the "
+        "requirements say, so a shared mistake cannot pass. /workspace holds only SPEC.md and openapi.yaml (when "
+        "the app has routes). Read them, then /steering/bank-checks.md (the house's banking checks), "
+        "/steering/product.md (the bank's rules) and /steering/bankcheck.py (the helper your tests import).\n"
+        "Write tests/acceptance/test_acceptance.py with pytest, and nothing else:\n"
+        "- One test per requirement line of SPEC.md (R1, R2, ...), named test_r<number>_<what> with the R line in "
+        "its assert message. Then one test per bank check that applies to this app, named test_bank_<number>_<what>.\n"
+        "- Start with `from bankcheck import api, bank, all_rows, assert_error, money`. Call the app only through "
+        "api(), by the routes and fields openapi.yaml names, and compare with what bank() answers for the same "
+        "question in the same test: the same records, every amount to the cent with its currency, the flagged rows "
+        "exactly those that meet the rule. Never compare with numbers you wrote down: the bank's data changes.\n"
+        "- Find records with GET calls (a list, a search), never by an id you invented.\n"
+        "- Only reads. A route that changes data is tested for its input checks (a bad body gets the house error, "
+        "assert_error) and never with a valid write: here every write is refused.\n"
+        "- When a requirement is unclear, test the reading a banker would expect and say so in a comment above the "
+        "test; never skip it. When the bank cannot answer a check (an operation that fails, data that is not "
+        "there), call pytest.skip with the reason, so it shows as could not check, not as a failure.\n"
+        "- You cannot run the app here. Call the bank with bank() or curl to learn its answers and field names, "
+        "and check that your file imports and is valid Python with python -m py_compile.\n"
+        "Finish with one line: how many tests you wrote, for which R lines and bank checks.\n\nTask: " + asked)
+
+
+def _acceptance_file(directory: Path, run_id: str) -> Path:
+    return directory / ".git" / "decode-acceptance" / f"{run_id}.json"
+
+
+def save_acceptance(directory: Path, run_id: str, result: dict[str, Any]) -> None:
+    target = _acceptance_file(directory, _run_id(run_id))
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(result), encoding="utf-8")
+
+
+def load_acceptance(directory: Path, run_id: str) -> dict[str, Any] | None:
+    try:
+        return json.loads(_acceptance_file(directory, run_id).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
 
@@ -755,12 +862,27 @@ _REVIEW_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 _TASK_START = "\n\nTask: "  # cookbook-api puts its project note before the visitor's task
 
 
-def review_task(task: str, tests: dict[str, Any] | None) -> str:
+# What every review looks for in the code, whatever the task (docs/build-acceptance-tests-plan.md, part D).
+SECURITY_CHECKS = (
+    "every SQL statement is parameterised, no text joined into SQL; "
+    "no secret, token or full account number in code, logs or answers (an account number shows its last 4 digits); "
+    "a route that changes data checks who may do it when the task names roles; "
+    "no HTML built from bank or user text without escaping; "
+    "no call to any host but the bank's address in bank.py")
+
+
+def review_task(task: str, tests: dict[str, Any] | None, acceptance: dict[str, Any] | None = None) -> str:
     """The reviewer's whole brief: what was asked, and how to judge and report the change."""
     asked = task.split(_TASK_START, 1)[-1].strip()
     counts = (tests or {}).get("counts") or {}
     ran = (f"The runner ran the project's tests after the change: {counts.get('passed', 0)} passed, "
            f"{counts.get('failed', 0) + counts.get('error', 0)} failed." if tests else "The change has no tests the runner could run.")
+    if acceptance and acceptance.get("tests"):
+        bad = [t["name"] for t in acceptance["tests"] if t.get("outcome") in ("failed", "error")]
+        ran += (f" Independent checks, written from SPEC.md without seeing the code and run against the live bank "
+                f"(tests/acceptance/): {len(acceptance['tests']) - len(bad)} of {len(acceptance['tests'])} passed."
+                + (f" Failed: {', '.join(bad[:10])}. Judge each: a real failure is a must_fix; a check that misread "
+                   "SPEC.md is worth_a_look." if bad else ""))
     return (
         "You are an independent reviewer. Another agent changed this project for the task below; you have not "
         "seen its work or its reasons, so judge the change fresh. You review, you do not fix: anything you edit "
@@ -770,14 +892,14 @@ def review_task(task: str, tests: dict[str, Any] | None) -> str:
         f"{ran} You may run them (python -m pytest -q); there is no network here, so a test that calls the bank "
         "fails for that reason alone, which is not a finding.\n"
         "Check, in order: does the change do everything the task asks; is it correct (edge cases, errors, "
-        "numbers, money); is it safe (no secrets, no bank change without the user's approval, user text shown "
-        "as text); does each requirement have a test that would fail if the code were wrong; does it keep the "
+        "numbers, money); is it safe (no bank change without the user's approval, and these security "
+        f"checks: {SECURITY_CHECKS}; label such a finding with \"security\": true); does each requirement have a test that would fail if the code were wrong; does it keep the "
         "house rules. Report only real problems you can point at a file and line. must_fix: wrong behaviour, a "
         "security hole, a broken house rule or a requirement not met. worth_a_look: anything else worth the "
         "user's time. No style comments. Write for a business user, in plain words.\n"
         'End your answer with one json block: ```json {"verdict": "one sentence for the user", "findings": '
-        '[{"severity": "must_fix", "file": "app.py", "line": 12, "problem": "what is wrong", "fix": "what to '
-        'change"}]} ``` with an empty findings list when there is nothing to report.\n\nTask: ' + asked)
+        '[{"severity": "must_fix", "security": false, "file": "app.py", "line": 12, "problem": "what is wrong", '
+        '"fix": "what to change"}]} ``` with an empty findings list when there is nothing to report.\n\nTask: ' + asked)
 
 
 def parse_review(answer: str) -> dict[str, Any]:
@@ -794,6 +916,7 @@ def parse_review(answer: str) -> dict[str, Any]:
         if isinstance(f, dict):
             line = f.get("line")
             findings.append({"severity": "must_fix" if f.get("severity") == "must_fix" else "worth_a_look",
+                             "security": f.get("security") is True,
                              "file": str(f.get("file") or "")[:300],
                              "line": line if isinstance(line, int) and line > 0 else None,
                              "problem": str(f.get("problem") or "")[:1000], "fix": str(f.get("fix") or "")[:1000]})
@@ -915,8 +1038,9 @@ def drop_review(directory: Path, run_id: str) -> None:
 
 
 def _drop_results(directory: Path, run_id: str) -> None:
-    """What the runner kept for a review: its tests, the house-rule checks and the independent review."""
-    for file in (_tests_file(directory, run_id), _checks_file(directory, run_id), _review_file(directory, run_id)):
+    """What the runner kept for a review: its tests, the independent checks, the house-rule checks and the review."""
+    for file in (_tests_file(directory, run_id), _acceptance_file(directory, run_id), _checks_file(directory, run_id),
+                 _review_file(directory, run_id)):
         file.unlink(missing_ok=True)
 
 

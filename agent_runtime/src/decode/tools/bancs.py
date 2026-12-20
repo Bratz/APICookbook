@@ -139,6 +139,12 @@ def instructions() -> str:
     base = settings.bancs_proxy_url.rstrip("/")
     if not base:
         return ""
+    if settings.bancs_role == "checks":  # the independent test writer: its brief is its task
+        return f"""The bank's API is reachable from this sandbox only through {base}/Core, and only to read: every
+write is refused there. Use search_api, get_endpoint and get_body_schema to find the operations the
+requirements need, and call them with GET (curl, or Python with requests) to see real answers. The bank's
+rules are in /steering/product.md. The tests you write read the bank's address from the BANK_URL
+environment variable through /steering/bankcheck.py; never write an address into a file."""
     return f"""You are working for a visitor of the APICookbook developer portal: they describe a task with the
 TCS BaNCS banking APIs, and you write code for it, run it in this sandbox, and fix it until it works.
 

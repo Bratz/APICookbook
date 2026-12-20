@@ -126,6 +126,7 @@ while True:
 _MAX_PREVIEW_BODY = 1_000_000  # one request or one response
 _CHECK_TIMEOUT_S = 30
 _TESTS_TIMEOUT_S = 120  # a finished project run's tests, run again for its review
+_CHECKS_TIMEOUT_S = 240  # the independent checks call the bank, which can take tens of seconds an answer
 _CHECKS = threading.BoundedSemaphore(2)  # Python checks at once, across every user
 _QUESTION_OPEN = "question.open"  # in the run's directory, outside its Workspace
 _CLOCK_TICK_S = 1.0
@@ -133,6 +134,7 @@ _MAX_QUESTION_WAIT_S = 9 * 330  # 6 questions and 3 approval cards, each held up
 _PIPELINES = threading.BoundedSemaphore(2)  # pipelines at once, across every user
 _REVIEWS = threading.BoundedSemaphore(2)  # independent reviews at once, across every user
 _REVIEW_TIMEOUT_S = 600
+_WRITER_TIMEOUT_S = 420  # the independent test writer (docs/build-acceptance-tests-plan.md)
 _AGENTS_MD_TIMEOUT_S = 300
 _PIPELINE_TIMEOUT_S = 300
 _PIPELINE_LABELS = ("ubuntu-latest", "ubuntu-24.04", "ubuntu-22.04")  # runs-on values mapped to the sandbox image
@@ -154,8 +156,12 @@ class Run:
     bank_root: str = ""
     task: str = ""
     fix_of: str = ""  # the run whose change waits for review, which this run fixes and replaces
-    phase: str = ""  # "reviewing" while the independent reviewer reads the change
+    phase: str = ""  # "checking" while the independent checks are written and run; "reviewing" during the review
     review_cost: float = 0.0
+    check_proxy_url: str = ""  # the checks' read-only proxy: the test writer and the acceptance tests use only this
+    start: str = ""  # a project run's first commit: its tests/acceptance/ is put back from here
+    acceptance: dict[str, object] | None = None  # the independent checks' result
+    check_cost: float = 0.0
 
 
 @dataclass
@@ -373,6 +379,7 @@ class Runner:
         project: tuple[str, str] | None = None,
         bank_root: str = "",
         fix_of: str = "",
+        check_proxy_url: str = "",
     ) -> Run | None:
         """Start a run, or return ``None`` when every slot is busy.
 
@@ -399,9 +406,10 @@ class Runner:
             directory = self.runs_dir / run_id
             directory.mkdir(parents=True)
             workspace = directory / settings.sandbox_workspace_dir
+            start = ""
             if project:
                 swap = (bank_root, proxy_url) if bank_root and proxy_url else None
-                projects.clone_for_run(project_dir, workspace, swap, fix_of)
+                start = projects.clone_for_run(project_dir, workspace, swap, fix_of)
             for seed in files or []:  # a follow-up starts from the files the run before left
                 target = workspace / seed["path"]
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -430,7 +438,8 @@ class Runner:
                     start_new_session=True,  # its own process group, so a stop kills the whole tree
                 )
             run = Run(id=run_id, directory=directory, process=process, proxy_url=proxy_url,
-                      project=project, bank_root=bank_root, task=task, fix_of=fix_of if project else "")
+                      project=project, bank_root=bank_root, task=task, fix_of=fix_of if project else "",
+                      check_proxy_url=check_proxy_url, start=start)
             self._runs[run_id] = run
         threading.Thread(target=self._watch, args=(run,), daemon=True).start()
         logger.info("[runner] started %s (pid %s)", run_id, process.pid)
@@ -453,9 +462,9 @@ class Runner:
         summary = (
             json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else None
         )
-        if run.review_cost:  # the reviewer's model requests are this run's cost too
-            summary = {**(summary or {}), "review_cost_usd": run.review_cost,
-                       "cost_usd": ((summary or {}).get("cost_usd") or 0) + run.review_cost}
+        if run.review_cost or run.check_cost:  # the reviewer's and the test writer's requests are this run's cost too
+            summary = {**(summary or {}), "review_cost_usd": run.review_cost, "acceptance_cost_usd": run.check_cost,
+                       "cost_usd": ((summary or {}).get("cost_usd") or 0) + run.review_cost + run.check_cost}
         return {
             "id": run.id,
             "status": run.status,
@@ -464,6 +473,7 @@ class Runner:
             "answer": _read(run.directory / "answer.txt"),
             "summary": summary,
             "stderr_tail": _read(run.directory / "stderr.txt")[-_TAIL_CHARS:],
+            "acceptance": run.acceptance,
         }
 
     def events(self, run_id: str, after: int = 0) -> dict[str, object] | None:
@@ -528,26 +538,35 @@ class Runner:
             shutil.rmtree(scratch, ignore_errors=True)
             _CHECKS.release()
 
-    def _run_tests(self, workspace: Path) -> dict[str, object] | None:
+    def _run_tests(self, workspace: Path, checks: Run | None = None) -> dict[str, object] | None:
         """The run's pytest tests, run again on a copy of what it left (so they cannot change the review),
         in a worker exactly like the run's own. ``None`` when there are no tests.
+
+        The build's own tests leave tests/acceptance/ out. With ``checks`` only those run, on a copy whose bank
+        address (the run's proxy, in the app's files) is the checks' read-only one, so no write is ever held.
         ponytail: Python and pytest only; other test runners when a project needs them."""
-        if not projects.has_tests(workspace):
+        if not (projects.has_acceptance(workspace) if checks else projects.has_tests(workspace)):
             return None
         scratch = self.runs_dir / f"decode-tests-{uuid.uuid4().hex}"
         container = ""
         try:
             shutil.copytree(workspace, scratch, symlinks=True, ignore=shutil.ignore_patterns(".git", *projects.SKIP_DIRS))
+            env: list[str] = []
+            if checks:
+                projects.swap_text(scratch, checks.proxy_url, checks.check_proxy_url)
+                env = ["-e", f"BANK_URL={checks.check_proxy_url}/Core", "-e", "CHECK_WORKSPACE=/workspace"]
             started = _docker(*_preview_run_args(scratch.resolve()))
             container = started.stdout.decode().strip()
             if started.returncode != 0 or not container:
                 return {"status": "error", "counts": {}, "tests": [], "untested": [],
                         "output": "The sandbox could not start a worker to run the tests."}
-            done = _docker("exec", "-w", "/workspace", container, "timeout", str(_TESTS_TIMEOUT_S), "python", "-m",
-                           "pytest", "-q", "-rA", "--tb=line", "-p", "no:cacheprovider", timeout=_TESTS_TIMEOUT_S + 30)
+            which = [projects.ACCEPTANCE_DIR] if checks else [f"--ignore={projects.ACCEPTANCE_DIR}"]
+            limit = _CHECKS_TIMEOUT_S if checks else _TESTS_TIMEOUT_S
+            done = _docker("exec", *env, "-w", "/workspace", container, "timeout", str(limit), "python", "-m",
+                           "pytest", "-q", "-rA", "--tb=line", "-p", "no:cacheprovider", *which, timeout=limit + 30)
             output = (done.stdout + done.stderr).decode("utf-8", errors="replace")
             if done.returncode == 124:
-                output += f"\nThe tests took over {_TESTS_TIMEOUT_S} seconds and were stopped."
+                output += f"\nThe tests took over {limit} seconds and were stopped."
             spec = workspace / "SPEC.md"
             return projects.parse_pytest(output, done.returncode, spec.read_text("utf-8", "replace") if spec.is_file() else "")
         finally:
@@ -693,19 +712,34 @@ class Runner:
             _kill_group(run.process)
             run.exit_code = run.process.wait()
         reap_workers(run.directory)
-        if run.project:  # before the status changes, so "finished" means its review is ready
-            workspace = run.directory / settings.sandbox_workspace_dir
-            tests = None
-            try:  # first, while the files still point at this run's proxy (which ends with the run)
-                tests = None if run.stopped else self._run_tests(workspace)
-            except Exception:  # a test run that breaks must not cost the run its review
-                logger.exception("[runner] %s: could not run its tests", run.id)
+        workspace = run.directory / settings.sandbox_workspace_dir
+        tests = acceptance = None
+        # Before the status changes, so "finished" means its checks and review are ready, and while the files
+        # still point at this run's proxy (which ends with the run).
+        if not run.stopped:
+            if run.project:  # a plain run's own tests are not shown, so they are not run again
+                with contextlib.suppress(Exception):  # the build agent's edits to the checks are undone
+                    projects.restore_acceptance(workspace, run.start)
+                try:
+                    tests = self._run_tests(workspace)
+                except Exception:  # a test run that breaks must not cost the run its review
+                    logger.exception("[runner] %s: could not run its tests", run.id)
+            try:
+                acceptance = self._acceptance(run, workspace)
+            except Exception:  # nor do its independent checks
+                logger.exception("[runner] %s: could not run its independent checks", run.id)
+                acceptance = {"status": "error", "counts": {}, "tests": [], "untested": [],
+                              "output": "The independent checks could not run."}
+            run.acceptance = acceptance
+        if run.project:
             try:
                 project_dir = projects.project_dir(settings.runner_workspaces_dir, *run.project)
                 changed = projects.finish_run(project_dir, workspace, run.id, run.task,
                                               (run.proxy_url, run.bank_root) if run.proxy_url and run.bank_root else None)
                 if changed and tests:
                     projects.save_tests(project_dir, run.id, tests)
+                if changed and acceptance:
+                    projects.save_acceptance(project_dir, run.id, acceptance)
                 if changed and run.fix_of:  # this run's change holds the one it fixed
                     projects.drop_review(project_dir, run.fix_of)
             except Exception:  # a failed hand-over must not leave the run "running"
@@ -713,13 +747,16 @@ class Runner:
                 logger.exception("[runner] %s: could not park its changes for review", run.id)
             if changed:  # the house rules, on the files this run changed (steering/check.py)
                 try:
-                    paths = sorted(p for p in projects.review_paths(project_dir, run.id) if (workspace / p).is_file())
+                    # the checks are the runner's own files: the house rule against editing them is for the agent
+                    ran_checks = set(acceptance.get("paths") or []) if acceptance else set()
+                    paths = sorted(p for p in projects.review_paths(project_dir, run.id)
+                                   if (workspace / p).is_file() and p not in ran_checks)
                     projects.save_checks(project_dir, run.id, projects.house_check(workspace, paths))
                 except Exception:  # a check that breaks must not cost the run its review
                     logger.exception("[runner] %s: could not check the house rules", run.id)
             if changed and not run.stopped and settings.runner_review_model:
                 run.phase = "reviewing"
-                self._review(run, project_dir, tests)
+                self._review(run, project_dir, tests, acceptance)
                 run.phase = ""
         if run.stopped:
             run.status = "stopped"
@@ -729,7 +766,63 @@ class Runner:
             run.status = "completed" if run.exit_code == 0 else "failed"
         logger.info("[runner] %s %s (exit %s)", run.id, run.status, run.exit_code)
 
-    def _review(self, run: Run, project_dir: Path, tests: dict[str, object] | None) -> None:
+    def _acceptance(self, run: Run, workspace: Path) -> dict[str, object] | None:
+        """The independent checks of an open build: write them when its SPEC.md or openapi.yaml changed (or it has
+        none yet), then run them on the checks' read-only proxy. ``None`` for a script or a run without checks."""
+        if not run.check_proxy_url or not projects.is_open_build(workspace):
+            return None
+        written: list[str] = []
+        changed = projects.agent_paths(run.directory / "events.jsonl")
+        run.phase = "checking"
+        try:
+            # new checks when there are none, when what they are written from changed, or when the agent touched them
+            if settings.runner_test_writer_model and (
+                    not projects.has_acceptance(workspace) or changed & set(projects.WRITER_INPUTS)
+                    or any(p.startswith(projects.ACCEPTANCE_DIR + "/") for p in changed)):
+                written = self._write_acceptance(run, workspace)
+                if not written and not projects.has_acceptance(workspace):
+                    return {"status": "error", "counts": {}, "tests": [], "untested": [], "paths": [],
+                            "output": "The test writer did not leave any checks.", "cost_usd": run.check_cost}
+            result = self._run_tests(workspace, checks=run)
+        finally:
+            run.phase = ""
+        if result is None:
+            return None
+        return {**result, "paths": written, "cost_usd": run.check_cost, "model": settings.runner_test_writer_model}
+
+    def _write_acceptance(self, run: Run, workspace: Path) -> list[str]:
+        """The test writer: a run that sees only SPEC.md and openapi.yaml, on the read-only proxy."""
+        directory = self.runs_dir / f"{run.id}-checks"
+        try:
+            with _REVIEWS:  # shares the reviewers' slots: the 1-CPU host runs no more workers at once
+                directory.mkdir(parents=True)
+                writer = directory / settings.sandbox_workspace_dir
+                projects.writer_copy(workspace, writer)
+                argv = [*_decode_cmd(), "run", projects.acceptance_task(run.task),
+                        "--max-requests", str(settings.runner_test_writer_max_requests),
+                        "--model", settings.runner_test_writer_model, "--summary-json", str(directory / "summary.json")]
+                with (directory / "answer.txt").open("wb") as out, (directory / "stderr.txt").open("wb") as err:
+                    process = subprocess.Popen(
+                        argv, cwd=directory, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                        env={**{k: v for k, v in os.environ.items() if k != "RUNNER_TOKEN"},
+                             "DECODE_LOG_FILE": str(directory / "decode.log"),
+                             "BANCS_PROXY_URL": run.check_proxy_url, "BANCS_ROLE": "checks"},
+                        start_new_session=True)
+                try:
+                    process.wait(timeout=_WRITER_TIMEOUT_S)
+                except subprocess.TimeoutExpired:
+                    _kill_group(process)
+                    process.wait()
+                with contextlib.suppress(OSError, ValueError, TypeError, AttributeError):  # no summary: no cost known
+                    run.check_cost = float(json.loads((directory / "summary.json").read_text(encoding="utf-8")).get("cost_usd") or 0)
+                reap_workers(directory)
+                return projects.take_acceptance(writer, workspace)
+        finally:
+            reap_workers(directory)
+            shutil.rmtree(directory, ignore_errors=True)
+
+    def _review(self, run: Run, project_dir: Path, tests: dict[str, object] | None,
+                acceptance: dict[str, object] | None = None) -> None:
         """The independent review: a second agent reads the change in its own throwaway sandbox."""
         started = time.time()
         projects.save_review(project_dir, run.id, {"status": "running", "started": started})
@@ -739,7 +832,7 @@ class Runner:
             try:
                 directory.mkdir(parents=True)
                 projects.clone_for_review(project_dir, directory / settings.sandbox_workspace_dir, run.id)
-                argv = [*_decode_cmd(), "run", projects.review_task(run.task, tests),
+                argv = [*_decode_cmd(), "run", projects.review_task(run.task, tests, acceptance),
                         "--max-requests", str(settings.runner_review_max_requests),
                         "--model", settings.runner_review_model, "--summary-json", str(directory / "summary.json")]
                 with (directory / "answer.txt").open("wb") as out, (directory / "stderr.txt").open("wb") as err:
@@ -1077,6 +1170,10 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
             if proxy_url and not _valid_proxy_url(proxy_url):
                 self._send(400, {"error": "proxy_url must be the cookbook proxy's per-run address"})
                 return
+            check_proxy_url = payload.get("check_proxy_url") or ""
+            if check_proxy_url and not _valid_proxy_url(check_proxy_url):
+                self._send(400, {"error": "check_proxy_url must be the cookbook proxy's per-run address"})
+                return
             files = payload.get("files") or []
             if not _valid_seed(files):
                 self._send(
@@ -1096,7 +1193,8 @@ def make_handler(runner: Runner, token: str) -> type[BaseHTTPRequestHandler]:
                     self._send(400, {"error": "fix_of must be a run id"})
                     return
                 run = runner.start(task, model, proxy_url, files,
-                                   (project["user"], project["name"]) if project else None, bank_root, fix_of)
+                                   (project["user"], project["name"]) if project else None, bank_root, fix_of,
+                                   check_proxy_url)
             except projects.ProjectError as exc:
                 self._send(exc.status, {"error": exc.code, "message": exc.message})
                 return

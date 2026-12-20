@@ -4,7 +4,9 @@ The sandbox workers' only network destination (10.0.0.49:7601, private). Every p
 token, ``/r/<token>/...``, so each call belongs to one run and stops working when the run ends.
 
     /r/<token>/<BaNCS path>          GET passes through. POST/PUT/PATCH/DELETE are HELD until the
-                                     run's visitor approves; reject or a timeout answers 403.
+                                     run's visitor approves; reject or a timeout answers 403. A read-only
+                                     token (the independent checks' own, docs/build-acceptance-tests-plan.md)
+                                     answers every write 403 at once: nothing is held or shown.
     /r/<token>/_kb/search?q=...      Read-only API knowledge for the agent's tools (backend/api_lookup.py),
     /r/<token>/_kb/endpoint/<name>   over the same knowledge base as the site's endpoint cards.
     /r/<token>/_kb/body-schema/<name>
@@ -40,6 +42,9 @@ WRITE_TIMEOUT_S = 120.0  # a held write the visitor doesn't answer counts as rej
 TOKEN_NEEDED = ("This call reaches the bank, so it needs your BaNCS access token. Add it under "
                 "Authentication & headers on the home page, or send it in the Accesstoken header.")
 RUN_TTL_S = 20 * 60  # a token dies with its run, or after this, whichever comes first
+CHECK_TTL_S = 45 * 60  # the checks' token: it must outlast the run (15 min), its tests and the test writer
+READ_ONLY_WRITE = ("Not sent: this address is read-only (the independent checks). A check never changes bank data; "
+                   "test a write route for its validation and its request, never by sending it.")
 MAX_CALLS_PER_RUN = 300
 # 403, not 429: a 429 reads as "slow down and retry", and agents then sleep and retry against a limit that never resets.
 CALL_LIMIT = (f"Not sent: this run has used its {MAX_CALLS_PER_RUN} bank calls. Do not retry or sleep, this limit does "
@@ -113,10 +118,12 @@ class ProxyRun:
     visitor: bool = True  # False for operator runs (evals, smoke): nobody watches, so questions are answered at once
     writes_sent: int = 0  # writes the visitor was asked about
     failed_in_a_row: int = 0  # approved writes the bank refused, since the last success or answer
+    read_only: bool = False  # the independent checks' token: every write is refused at once, never held
+    ttl_s: float = RUN_TTL_S
 
     @property
     def alive(self) -> bool:
-        return not self.ended and time.time() - self.created < RUN_TTL_S
+        return not self.ended and time.time() - self.created < self.ttl_s
 
 
 RUNS: dict[str, ProxyRun] = {}
@@ -134,10 +141,12 @@ def require_token(token: str) -> None:
         raise HTTPException(status_code=401, detail=TOKEN_NEEDED)
 
 
-def new_run() -> ProxyRun:
-    for token in [t for t, r in RUNS.items() if time.time() - r.created > 2 * RUN_TTL_S]:
+def new_run(read_only: bool = False) -> ProxyRun:
+    for token in [t for t, r in RUNS.items() if time.time() - r.created > 2 * r.ttl_s]:
         RUNS.pop(token, None)  # ponytail: prune on create; a dict of a few dozen runs a day
     run = ProxyRun(token=secrets.token_urlsafe(24))
+    if read_only:  # nobody watches the checks: no questions, no held writes
+        run.read_only, run.visitor, run.ttl_s = True, False, CHECK_TTL_S
     RUNS[run.token] = run
     return run
 
@@ -328,6 +337,9 @@ async def forward(token: str, path: str, request: Request) -> Response:
 
     record: dict[str, Any] = {"method": method, "path": "/" + path, "at": time.time()}
     run.calls.append(record)
+    if method in WRITE_METHODS and run.read_only:
+        record["decision"] = "read_only"
+        return JSONResponse({"error": READ_ONLY_WRITE, "code": "READ_ONLY"}, status_code=403)
     key = (method, str(target), body)
     if method in WRITE_METHODS and key in run.answered:
         # The same write again (a script re-run): the visitor already answered it, so don't ask twice.

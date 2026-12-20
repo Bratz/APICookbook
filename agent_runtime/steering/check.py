@@ -36,6 +36,8 @@ HTTP_CALL = re.compile(r"\b(?:requests|httpx|session|client)\.(?:get|post|put|pa
 ROUTE = re.compile(r"""(?m)^\s*@\w+\.(?:route|get|post|put|patch|delete)\(\s*["']([^"']+)""")
 
 # (rule, group, which files, pattern, message). Each pattern is matched line by line.
+ACCEPTANCE_DIR = "tests/acceptance"
+
 LINE_RULES = [
     (
         "money_real",
@@ -143,6 +145,11 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
     has_bank = (root / "bank.py").is_file()
     has_store = (root / "store.py").is_file()
     paths = [p for p in paths if not SKIP_DIRS & set(p.split("/"))]
+    for path in paths:  # the independent checks: the runner writes them, a build never does
+        if path.startswith(ACCEPTANCE_DIR + "/"):
+            miss("acceptance_edited", "Tests", path, 0,
+                 "tests/acceptance/ holds the independent checks, written without seeing the code. "
+                 "Do not change them: the runner puts them back before every test run. Fix the code instead.")
     texts = {p: read(p) for p in paths if p.endswith(TEXT) and (root / p).is_file()}
     for path, text in texts.items():
         lines = text.splitlines()

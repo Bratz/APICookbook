@@ -550,8 +550,9 @@ def test_the_reviewer_gets_the_task_alone_and_its_findings_are_read_from_its_jso
               '{"severity": "nit", "file": "a.py", "line": "x", "problem": "Odd name."}, "junk"]} ```')
     review = projects.parse_review(answer)
     assert review["verdict"] == "One bug." and review["findings"] == [
-        {"severity": "must_fix", "file": "app.py", "line": 3, "problem": "Rounds money.", "fix": "Use Decimal."},
-        {"severity": "worth_a_look", "file": "a.py", "line": None, "problem": "Odd name.", "fix": ""}]
+        {"severity": "must_fix", "security": False, "file": "app.py", "line": 3, "problem": "Rounds money.",
+         "fix": "Use Decimal."},
+        {"severity": "worth_a_look", "security": False, "file": "a.py", "line": None, "problem": "Odd name.", "fix": ""}]
     assert projects.parse_review("No problems found, it is fine.") == {
         "status": "done", "verdict": "", "findings": [], "text": "No problems found, it is fine."}
 
@@ -622,3 +623,68 @@ def test_an_angular_pages_linked_node_modules_and_build_cache_stay_out_of_the_re
     assert projects.finish_run(directory, workspace, run_id, "angular page", None)
     _, listing = env("GET", "alice/loans/review", {"run": run_id})
     assert [f["path"] for f in listing["files"]] == ["web/dist/angular/browser/index.html"]
+
+
+# ---------------------------------------------------------------- the independent checks (docs/build-acceptance-tests-plan.md)
+def test_the_test_writer_sees_the_spec_and_contract_alone_and_only_its_checks_come_back(tmp_path):
+    build = tmp_path / "build"
+    (build / "api").mkdir(parents=True)
+    for name in ("SPEC.md", "openapi.yaml", "app.py", "api/loans.py"):
+        (build / name).write_text("x\n")
+    writer = tmp_path / "writer"
+    projects.writer_copy(build, writer)
+    assert sorted(p.name for p in writer.iterdir()) == ["SPEC.md", "openapi.yaml"]
+
+    (writer / "tests" / "acceptance").mkdir(parents=True)
+    (writer / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1_flags(): pass\n")
+    (writer / "tests" / "acceptance" / "notes.txt").write_text("not a test")
+    (writer / "tests" / "acceptance" / "bankcheck.py").write_text("a forged helper")
+    (writer / "app.py").write_text("the writer's own app is never taken")
+    (build / "tests" / "acceptance").mkdir(parents=True)
+    (build / "tests" / "acceptance" / "test_old.py").write_text("old checks go")
+
+    paths = projects.take_acceptance(writer, build)
+    assert paths == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py"]
+    assert sorted(p.name for p in (build / "tests" / "acceptance").iterdir()) == ["bankcheck.py", "test_acceptance.py"]
+    assert "read-only proxy" in (build / "tests" / "acceptance" / "bankcheck.py").read_text()  # the house's helper
+    assert (build / "app.py").read_text() == "x\n"
+    assert projects.has_acceptance(build)
+
+
+def test_a_writer_that_leaves_no_test_file_changes_nothing(tmp_path):
+    build, writer = tmp_path / "build", tmp_path / "writer"
+    (build / "tests" / "acceptance").mkdir(parents=True)
+    (build / "tests" / "acceptance" / "test_kept.py").write_text("kept")
+    (writer / "tests" / "acceptance").mkdir(parents=True)
+    (writer / "tests" / "acceptance" / "helper.py").write_text("no test here")
+    assert projects.take_acceptance(writer, build) == []
+    assert (build / "tests" / "acceptance" / "test_kept.py").read_text() == "kept"
+
+
+def test_a_project_runs_edits_to_its_checks_are_put_back(tmp_path):
+    source = tmp_path / "src"
+    (source / "tests" / "acceptance").mkdir(parents=True)
+    (source / "tests" / "acceptance" / "test_acceptance.py").write_text("assert True\n")
+    projects.create_from(tmp_path / "ws", "alice", "loans", source, "first")
+    workspace = tmp_path / "run"
+    start = projects.clone_for_run(tmp_path / "ws" / "alice" / "loans", workspace, None)
+    (workspace / "tests" / "acceptance" / "test_acceptance.py").write_text("the agent weakened it\n")
+    (workspace / "tests" / "acceptance" / "test_new.py").write_text("the agent added one\n")
+    projects.restore_acceptance(workspace, start)
+    assert (workspace / "tests" / "acceptance" / "test_acceptance.py").read_text() == "assert True\n"
+    assert not (workspace / "tests" / "acceptance" / "test_new.py").exists()
+    assert projects.git(workspace, "status", "--porcelain").strip() == ""
+
+
+def test_the_writers_brief_and_the_reviewers_carry_the_checks():
+    brief = projects.acceptance_task("Project note.\n\nTask: flag low balances")
+    assert brief.endswith("Task: flag low balances") and "Project note" not in brief
+    assert "never see" in brief and "test_r<number>_" in brief and "bank-checks.md" in brief and "pytest.skip" in brief
+    result = {"tests": [{"name": "tests/acceptance/test_acceptance.py::test_r4_loans_not_flagged", "outcome": "failed",
+                         "requirement": "R4"},
+                        {"name": "tests/acceptance/test_acceptance.py::test_r1_lists", "outcome": "passed"}]}
+    review = projects.review_task("t", None, result)
+    assert "1 of 2 passed" in review and "test_r4_loans_not_flagged" in review
+    assert "parameterised" in review and '"security": true' in review
+    assert projects.parse_review('```json {"findings": [{"severity": "must_fix", "security": true, '
+                                 '"problem": "SQL joined from text."}]} ```')["findings"][0]["security"] is True

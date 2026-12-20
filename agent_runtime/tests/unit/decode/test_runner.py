@@ -684,3 +684,69 @@ def test_a_commit_saved_while_a_pipeline_runs_waits_and_runs_next(tmp_path, monk
     assert projects.load_pipeline(project, first)["status"] != "running"
     assert projects.load_pipeline(project, second) is None
     assert projects.load_pipeline(project, third)["status"] != "running"
+
+
+# ---------------------------------------------------------------- the independent checks (docs/build-acceptance-tests-plan.md)
+_CHECK_URL = "http://10.0.0.49:7601/r/" + "c" * 32
+_FAKE_BUILDER_OR_WRITER = (
+    "import json, os, pathlib, sys\n"
+    "args = sys.argv[1:]\n"
+    f"ws = pathlib.Path({str(runner_mod.settings.sandbox_workspace_dir)!r})\n"
+    "summary = args[args.index('--summary-json') + 1]\n"
+    "writer = 'independent test writer' in args[1]\n"
+    "open(summary, 'w').write(json.dumps({'cost_usd': 0.2 if writer else 0.1}))\n"
+    "if writer:\n"
+    "    assert sorted(p.name for p in ws.iterdir()) == ['SPEC.md']  # no code, no tests\n"
+    f"    assert os.environ['BANCS_PROXY_URL'] == {_CHECK_URL!r} and os.environ['BANCS_ROLE'] == 'checks'\n"
+    "    assert args[args.index('--model') + 1] == 'claude-sonnet-5-5'\n"
+    "    (ws / 'tests' / 'acceptance').mkdir(parents=True)\n"
+    "    (ws / 'tests' / 'acceptance' / 'test_acceptance.py').write_text('def test_r1_lists(): pass' + chr(10))\n"
+    "    (ws / 'app.py').write_text('never taken')\n"
+    "else:\n"
+    "    ws.mkdir(parents=True, exist_ok=True)\n"
+    "    (ws / 'SPEC.md').write_text('R1 List the accounts.' + chr(10))\n"
+    "    (ws / 'app.py').write_text('print(1)' + chr(10))\n"
+)
+
+
+def test_an_open_build_gets_independent_checks_written_blind_and_run_read_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner_mod, "_decode_cmd", lambda: [sys.executable, "-c", _FAKE_BUILDER_OR_WRITER])
+    monkeypatch.setattr(runner_mod, "reap_workers", lambda run_dir: None)
+    ran = []
+
+    def run_tests(self, workspace, checks=None):
+        ran.append(checks)
+        if checks is None:
+            return None  # the build left no tests of its own
+        assert (workspace / "tests" / "acceptance" / "bankcheck.py").is_file()
+        return {"status": "failed", "counts": {"passed": 0, "failed": 1}, "untested": [], "output": "",
+                "tests": [{"name": "tests/acceptance/test_acceptance.py::test_r1_lists", "outcome": "failed",
+                           "requirement": "R1", "requirement_text": "List the accounts."}]}
+
+    monkeypatch.setattr(runner_mod.Runner, "_run_tests", run_tests)
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=2, timeout_s=20, max_requests=5)
+    run = runner.start("list the accounts", None, "http://10.0.0.49:7601/r/" + "p" * 32, None, None, "", "", _CHECK_URL)
+    body = _wait(runner, run.id)
+    assert body["status"] == "completed" and body["phase"] == "", body["stderr_tail"]
+    assert ran == [run]  # only the checks, on the checks' proxy (a plain run's own tests are not shown)
+    assert body["acceptance"]["counts"]["failed"] == 1 and body["acceptance"]["cost_usd"] == 0.2
+    assert body["acceptance"]["paths"] == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py"]
+    assert body["summary"]["cost_usd"] == pytest.approx(0.3)  # the writer counts against the budget too
+    workspace = run.directory / runner_mod.settings.sandbox_workspace_dir
+    assert (workspace / "app.py").read_text() == "print(1)\n"  # the writer's own files never reach the build
+    assert not (tmp_path / "runs" / f"{run.id}-checks").exists()
+
+
+def test_a_script_or_a_run_without_the_checks_address_gets_no_checks(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner_mod, "_decode_cmd", lambda: [sys.executable, "-c", _FAKE_BUILDER_OR_WRITER])
+    monkeypatch.setattr(runner_mod, "reap_workers", lambda run_dir: None)
+    monkeypatch.setattr(runner_mod.Runner, "_run_tests", lambda self, workspace, checks=None: None)
+    runner = runner_mod.Runner(tmp_path / "runs", max_runs=2, timeout_s=20, max_requests=5)
+    run = runner.start("list the accounts", None, "", None)
+    assert _wait(runner, run.id)["acceptance"] is None
+    assert not (tmp_path / "runs" / f"{run.id}-checks").exists()
+
+
+def test_the_checks_address_must_be_the_proxys_own(server, runner):
+    status, body = _call(f"{server}/runs", "POST", {"task": "t", "check_proxy_url": "http://evil.example/r/" + "a" * 32})
+    assert status == 400 and "check_proxy_url" in body["error"]

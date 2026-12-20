@@ -110,6 +110,8 @@ class Settings(BaseSettings):
     # --- APICookbook fork (F2a): the run's BaNCS proxy, http://10.0.0.49:7601/r/<token> ---
     # Set per run by the runner. Empty: the BaNCS tools say so and the prompt has no BaNCS part.
     bancs_proxy_url: str = ""
+    # "checks": the run is the independent test writer, on a read-only proxy (its own short bank instructions).
+    bancs_role: str = ""
     # Set by the runner for each run: ask_user keeps this file while a question waits for the visitor, and
     # the runner's clock does not count that time (APICookbook docs/build-design-plan.md, decision 6).
     question_open_file: Path | None = None
@@ -131,6 +133,11 @@ class Settings(BaseSettings):
     # requests (its cost is in the commit message). Empty model = no update.
     runner_agents_md_model: str = "claude-haiku-5-5"
     runner_agents_md_max_requests: int = Field(12, gt=0)
+    # The independent checks of an open build (docs/build-acceptance-tests-plan.md): a test writer on this model,
+    # capped at this many model requests, writes tests/acceptance/ from SPEC.md and openapi.yaml without seeing
+    # the code; its cost counts with the run's. Empty model = no new checks (existing ones still run).
+    runner_test_writer_model: str = "claude-sonnet-5-5"
+    runner_test_writer_max_requests: int = Field(25, gt=0)
     # Where each run's directory (its harness home, workspace, answer and summary) lives; a run
     # directory older than a day is deleted when the next run starts.
     runner_runs_dir: Path = Path("/var/lib/decode/runs")

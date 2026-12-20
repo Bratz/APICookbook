@@ -155,3 +155,10 @@ def test_every_task_line_names_a_requirement(tmp_path):
     tasks = "- [x] T1 bank.py: the call (R1)\n- [x] T2 pipeline and AGENTS.md\n- [ ] T3 checks (R1-R8)\nNotes, not a task\n"
     (tmp_path / "TASKS.md").write_text(tasks, encoding="utf-8")
     assert [(m["rule"], m["line"]) for m in check.check(tmp_path, ["TASKS.md"])] == [("task_requirement", 2)]
+
+
+def test_a_build_that_changes_the_independent_checks_gets_a_miss(tmp_path):
+    (tmp_path / "tests" / "acceptance").mkdir(parents=True)
+    (tmp_path / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): assert True\n")
+    misses = check.check(tmp_path, ["tests/acceptance/test_acceptance.py"])
+    assert [m["rule"] for m in misses] == ["acceptance_edited"]

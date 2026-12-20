@@ -5252,11 +5252,13 @@
                list.append(li);
            }
            const tests = projTestsBox(P.review.tests);
+           const checks = P.review.acceptance ? checksBox(P.review.acceptance) : null;
            const house = projHouseBox(P.review.checks);
            const checked = projReviewerBox(P.review.review, run);
            if (tests.failing) accept.textContent = 'Accept anyway (tests fail)';
+           else if (checks?.failing) accept.textContent = 'Accept anyway (independent checks fail)';
            else if (checked.mustFix || house.items.length) accept.textContent = 'Accept anyway (the review found problems)';
-           const items = [...house.items, ...(checked.items || [])];
+           const items = [...(checks?.items || []), ...house.items, ...(checked.items || [])];
            const fixBox = document.createElement('div'); fixBox.className = 'proj-review-tests';
            if (items.length && !checked.waiting) {  // one button for both: the house rules and the independent review
                const fix = document.createElement('button'); fix.type = 'button'; fix.className = 'btn btn-secondary btn-sm';
@@ -5272,7 +5274,7 @@
            accept.onclick = () => projDecide([...list.querySelectorAll('input:checked')].map(i => i.value));
            reject.onclick = () => { if (confirm('Reject every change from this run?')) projDecide([]); };
            preview.onclick = (e) => projPreview(e.target, run);
-           bar.replaceChildren(head, tests.box, house.box, checked.box, fixBox, list);
+           bar.replaceChildren(head, tests.box, ...(checks ? [checks.box] : []), house.box, checked.box, fixBox, list);
            clearTimeout(P.reviewTimer);
            if (checked.waiting) P.reviewTimer = setTimeout(() => { if (P.tree?.review === run) projRenderReview(); }, 8000);
        }
@@ -5296,7 +5298,7 @@
                for (const f of [...must, ...found.filter(f => f.severity !== 'must_fix')]) {
                    const li = document.createElement('li'); li.className = f.severity === 'must_fix' ? 'bad' : '';
                    const where = f.file ? `${f.file}${f.line ? ':' + f.line : ''}` : '';
-                   const tag = document.createElement('strong'); tag.textContent = (f.severity === 'must_fix' ? 'Must fix' : 'Worth a look') + (where ? ` · ${where}` : '') + ': ';
+                   const tag = document.createElement('strong'); tag.textContent = (f.severity === 'must_fix' ? 'Must fix' : 'Worth a look') + (f.security ? ', security' : '') + (where ? ` · ${where}` : '') + ': ';
                    li.append(tag, f.problem + (f.fix ? ` Fix: ${f.fix}` : ''));
                    ul.append(li);
                }
@@ -5328,6 +5330,41 @@
                box.append(ul);
            }
            return { box, items: misses.map(m => `- Must fix (${where(m)}): house rule ${m.rule}. ${m.message}`) };
+       }
+       // The independent checks (docs/build-acceptance-tests-plan.md): tests a second agent wrote from SPEC.md without
+       // seeing the code, run against the live bank on a read-only address. A failure is a finding, never a block.
+       function checksBox(a) {
+           const box = document.createElement('div'); box.className = 'proj-review-tests';
+           const line = document.createElement('div'); box.append(line);
+           const label = 'Independent checks (written without seeing the code)';
+           const all = a.tests || [], bad = all.filter(x => x.outcome === 'failed' || x.outcome === 'error');
+           const skipped = all.filter(x => x.outcome === 'skipped'), ran = all.length - skipped.length;
+           const short = x => x.name.split('::').pop();
+           const which = x => x.requirement || (short(x).match(/^test_bank_(\d+)/) ? 'bank check ' + short(x).match(/^test_bank_(\d+)/)[1] : '');
+           if (!all.length) {
+               line.className = 'text-muted';
+               line.textContent = `${label}: they could not run. ${(a.output || '').trim().split('\n').pop().slice(0, 200)}`.trim();
+               return { box, items: [], failing: false };
+           }
+           line.className = bad.length ? 'bad' : 'ok';
+           line.textContent = `${label}: ${ran - bad.length} of ${ran} passed` + (skipped.length ? `, ${skipped.length} could not check` : '') + '.';
+           if (bad.length || skipped.length) {
+               const ul = document.createElement('ul');
+               for (const x of [...bad, ...skipped]) {
+                   const li = document.createElement('li'); li.className = skipped.includes(x) ? 'text-muted' : 'bad';
+                   const tag = document.createElement('strong');
+                   tag.textContent = (skipped.includes(x) ? 'Could not check' : 'Failed') + (which(x) ? ` · ${which(x)}` : '') + ': ';
+                   li.append(tag, (x.requirement_text ? x.requirement_text + ' ' : '') + `(${short(x)})`);
+                   ul.append(li);
+               }
+               box.append(ul);
+           }
+           if (bad.length && a.output) {
+               const d = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = 'Check output';
+               const pre = document.createElement('pre'); pre.textContent = a.output; d.append(sm, pre); box.append(d);
+           }
+           const items = bad.map(x => `- Must fix (independent check ${which(x) || short(x)}${x.requirement_text ? ': ' + x.requirement_text : ''}): ${x.name} failed.`);
+           return { box, items, failing: bad.length > 0 };
        }
        // The run's tests, run again by the sandbox after the run: shown before the files so a failure is seen first.
        function projTestsBox(t) {
@@ -5985,6 +6022,8 @@
                        } else if (event === 'phase') {
                            status.innerHTML = data.phase === 'reviewing'
                                ? '<span class="loading-spinner"></span> An independent reviewer is checking the change…'
+                               : data.phase === 'checking'
+                               ? '<span class="loading-spinner"></span> Independent checks: a second agent writes tests from the requirements, without seeing the code, and runs them against the bank…'
                                : '<span class="loading-spinner"></span> Working in the sandbox…';
                        } else if (event === 'done') {
                            final = data;
@@ -6009,6 +6048,22 @@
            el.querySelectorAll('.write-card:not(.decided)').forEach(card => settleWriteCard(card, 'rejected'));
            el.querySelectorAll('.question-card:not(.decided)').forEach(card => settleQuestion(card, { status: 'timeout' }));
            if (opts.project) { opts.onDone?.(runId, runKey, final); scroll(); return; }
+           const checks = final.acceptance ? checksBox(final.acceptance) : null;
+           if (checks) {
+               if (checks.items.length) {
+                   const fix = document.createElement('button'); fix.type = 'button'; fix.className = 'btn btn-secondary btn-sm';
+                   fix.textContent = 'Fix what the checks found';
+                   fix.onclick = () => {
+                       setLastRun({ id: runId, key: runKey });
+                       let task = 'The independent checks of your last run failed. They were written from SPEC.md without seeing your code and compare with the live bank. Fix the code so they pass; do not change tests/acceptance/. If a check misreads SPEC.md, say which and why instead:\n' + checks.items.join('\n');
+                       if (task.length > 3500) task = task.slice(0, 3500) + '\n(more checks were cut)';
+                       document.getElementById('messageInput').value = task;
+                       sendMessage();
+                   };
+                   checks.box.append(fix);
+               }
+               el.querySelector('.message-content').appendChild(checks.box);
+           }
            await showRunFiles(el, runId, runKey);
            if (final.status !== 'stopped' && final.status !== 'lost') setLastRun({ id: runId, key: runKey });
            scroll();

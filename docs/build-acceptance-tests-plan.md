@@ -1,6 +1,6 @@
 # Build & run: independent acceptance tests: plan
 
-Status: proposed 2026-12-16; the test writer's agent definition, its place among the SDLC agents and part D added 2026-12-20; nothing built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
+Status: proposed 2026-12-16; the test writer, its place among the SDLC agents and part D added 2026-12-20. **A1, A2, C1 and D1 built 2026-12-20, not deployed** (see "As built" at the end); B1 and E1 not built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
 
 ## The problem
 
@@ -139,3 +139,21 @@ A1, B1 and C1 touch different files and can be built in that order in one change
 - Running acceptance tests in the project's pipeline (no network there). The pipeline keeps running the build's own tests on the proxy-recorded fixtures.
 - Writes approved by the checks: never.
 - Checks for languages other than Python.
+
+## As built (2026-12-20)
+
+Built with the recommended answer to each decision: every open build (1), Sonnet 5.5 (2), a finding with a fix button (3), the five checks as a draft for the owner (4), SPEC.md and openapi.yaml (5), part D now (6).
+
+- **The checks' own proxy address.** cookbook-api opens a second, read-only token for each run (`build_proxy.new_run(read_only=True)`, 45 minutes): GETs pass, every write gets 403 at once and is never held or shown. The runner gets it as `check_proxy_url`; the test writer and the acceptance tests use only it, so a check can never put an approval card in front of the visitor. Both tokens end together.
+- **The test writer** is a `decode run` like the reviewer, not a selectable agent file: `decode run` has no agent option, so its brief is `projects.acceptance_task`. It runs with `BANCS_ROLE=checks`, which gives it short read-only bank instructions in place of the build agent's.
+- **When it runs:** after the build's own tests, for an open build (SPEC.md in the workspace), when there are no checks yet, or when the run changed SPEC.md, openapi.yaml or tests/acceptance/. Otherwise the existing checks run again, for free.
+- **The tests** start the app from preview.json and call it over HTTP, as the build eval's hidden tests do, through `steering/bankcheck.py` (copied beside them). The build's own tests run with `--ignore=tests/acceptance`.
+- **Protection:** a project run's tests/acceptance/ is put back from its first commit before the tests; check.py's `acceptance_edited` tells the agent while it works.
+- **Results:** a plain run's status carries `acceptance`; a project's review carries `acceptance`. Its cost is `acceptance_cost_usd`, included in `cost_usd` and so in the caps.
+- **Part D:** the reviewer's brief has the five security checks; a finding can carry `"security": true`, shown as "Must fix, security".
+- **The page:** "Independent checks (written without seeing the code): N of M passed", the failed and could-not-check lines, and "Fix what the checks found" (a follow-up run) after a plain run; the same block in a project's review, with its failures in "Ask the agent to fix these".
+
+Not built:
+- **B1** (fixtures from the proxy): the build's own tests would need a fixed way to name and find the recorded answers while the run is still going; that needs a decision before code.
+- **E1** (seeded bugs in the build eval): a paid eval run; it measures A, C and D once they are deployed.
+- **The requirements card** is not given to the writer separately: SPEC.md holds the R lines it names.

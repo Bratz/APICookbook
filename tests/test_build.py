@@ -941,3 +941,36 @@ def test_only_the_operator_can_reset_an_eval_project_and_run_on_it(client, monke
     assert calls[1][2]["files"] == body["files"]
     assert calls[2][2]["project"] == {"user": "eval", "name": "loans"}
     assert build_proxy.RUNS[build_routes._RUNS[started.json()["id"]].token].visitor  # questions wait for the eval
+
+
+@pytest.mark.anyio
+async def test_the_checks_read_only_token_reads_and_refuses_every_write_at_once(proxy):
+    client, _ = proxy
+    check = build_proxy.new_run(read_only=True)
+    try:
+        assert (await client.get(f"/r/{check.token}/Core/accounts")).status_code == 200
+        response = await client.post(f"/r/{check.token}/Core/customer", json={"name": "A"})
+        assert response.status_code == 403 and response.json()["code"] == "READ_ONLY"
+        assert [r.method for r in BANK_CALLS] == ["GET"]  # the write never reached the bank
+        assert build_proxy.pending(check.token) == [] and build_proxy.writes(check.token) == []  # nor a card
+        assert build_proxy.calls(check.token)[-1]["decision"] == "read_only"
+        assert check.ttl_s > build_proxy.RUN_TTL_S and not check.visitor
+    finally:
+        build_proxy.end_run(check.token)
+
+
+def test_a_run_gets_a_checks_address_and_both_tokens_end_together(client, open_build, monkeypatch):
+    sent = {}
+
+    async def runner(method, path, json=None):
+        sent.update(json or {})
+        return httpx.Response(202, json={"id": RUN_ID})
+
+    monkeypatch.setattr(build_routes, "_call_runner", runner)
+    response = client.post("/api/build/runs", json={"task": "list accounts"})
+    assert response.status_code == 202, response.text
+    run = build_routes._RUNS[RUN_ID]
+    assert sent["check_proxy_url"].endswith(run.check_token) and run.check_token != run.token
+    assert build_proxy.RUNS[run.check_token].read_only
+    asyncio.run(build_routes.settle(RUN_ID, {"status": "completed"}))
+    assert not build_proxy.RUNS[run.token].alive and not build_proxy.RUNS[run.check_token].alive
