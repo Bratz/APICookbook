@@ -85,6 +85,34 @@ if ng=$(docker run --rm --runtime runsc --cap-drop ALL --read-only --tmpfs /tmp:
 else
   echo "FAIL  worker cannot build an Angular page: $ng"; failures=$((failures + 1))
 fi
+# The independent checks' headless browser (bankcheck.open_page) starts in a worker with a run's limits on the
+# locked network and reads a page a script draws. Prints the seconds it took.
+if pw=$(docker run --rm --runtime runsc --cap-drop ALL --read-only --tmpfs /tmp:rw,nosuid,size=256m -e HOME=/tmp \
+     --memory 1536m --memory-swap 1536m --cpus 1 --pids-limit 256 --network bancs-only \
+     --user "$RUN_UID" decode-session:latest python -c '
+import http.server, threading, time
+from playwright.sync_api import sync_playwright
+PAGE = b"<p id=x>static</p><script>document.getElementById(\"x\").textContent = \"drawn \" + 6 * 7</script>"
+class Page(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(PAGE)
+    def log_message(self, *args): pass
+server = http.server.HTTPServer(("127.0.0.1", 8765), Page)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+start = time.time()
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage"])
+    page = browser.new_page()
+    page.goto("http://127.0.0.1:8765/")
+    text = page.inner_text("body").strip()
+    browser.close()
+assert text == "drawn 42", text
+print(round(time.time() - start))
+' 2>&1); then
+  echo "PASS  worker's headless browser reads a page a script draws, in ${pw}s"
+else
+  echo "FAIL  worker's headless browser: $(tail -c 600 <<<"$pw")"; failures=$((failures + 1))
+fi
 # A run that starts a server must be able to stop it: by its saved PID (what the prompt teaches), and
 # procps is there for ps and pkill. Not `pkill -f <text>`: that also matches the shell running the command.
 if docker run --rm --runtime runsc --cap-drop ALL --read-only --user "$RUN_UID" -v "$ws:/workspace" -w /workspace \

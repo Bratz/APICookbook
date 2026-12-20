@@ -5,9 +5,10 @@ A check starts the build's app the way preview.json says, calls it over HTTP, an
 question to compare: the bank is the answer key. Here the bank address is the checks' own read-only proxy
 (BANK_URL); in a downloaded copy it is the bank itself.
 
-    from bankcheck import api, bank, all_rows, assert_error, money
+    from bankcheck import api, bank, all_rows, assert_error, money, open_page, seen
 """
 
+import atexit
 import json
 import os
 import re
@@ -82,8 +83,8 @@ def api(method: str, path: str, **kw):
 
 
 def page_text(path: str = "/") -> str:
-    """A page as the officer's browser gets it: its HTML plus the app's own scripts and styles it loads, so a
-    check finds text and behaviour wherever the page keeps them, not only in the HTML."""
+    """A page's code: its HTML plus the app's own scripts and styles it loads. Not what is on screen (that is
+    seen(open_page())): only for what the code holds, such as a link or a label."""
     response = api("GET", path)
     assert response.status_code == 200, f"{path} answered {response.status_code}"
     text = response.text
@@ -93,6 +94,36 @@ def page_text(path: str = "/") -> str:
             if loaded.status_code == 200:
                 text += "\n" + loaded.text
     return text
+
+
+_browser: list = []
+BROWSER_ARGS = ["--disable-gpu", "--disable-dev-shm-usage"]  # gVisor has no GPU; /dev/shm is Docker's 64 MB
+
+
+def open_page(path: str = "/"):
+    """The app's page in a headless browser, as the officer opens it: a Playwright Page. Drive it by what the
+    officer sees, e.g. page.get_by_role("textbox").first.fill("146020"), then
+    page.get_by_role("button", name=re.compile("search", re.I)).click(), and read seen(page)."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        import pytest
+
+        pytest.skip("no headless browser here: the page checks run in the sandbox")
+    if not _browser:
+        driver = sync_playwright().start()
+        _browser.append(driver.chromium.launch(args=BROWSER_ARGS))
+        atexit.register(driver.stop)
+    page = _browser[0].new_page(viewport={"width": 1280, "height": 800})
+    page.set_default_timeout(120_000)  # the app may wait on the bank
+    page.goto(base_url() + path)
+    return page
+
+
+def seen(page) -> str:
+    """The text on screen once the page's own calls have finished: what the officer reads."""
+    page.wait_for_load_state("networkidle")
+    return page.inner_text("body")
 
 
 def all_rows(path: str, key: str, **params) -> list:

@@ -680,7 +680,7 @@ def test_the_writers_brief_and_the_reviewers_carry_the_checks():
     brief = projects.acceptance_task("Project note.\n\nTask: flag low balances")
     assert brief.endswith("Task: flag low balances") and "Project note" not in brief
     assert "never see" in brief and "test_r<number>_" in brief and "bank-checks.md" in brief and "pytest.skip" in brief
-    assert "page_text()" in brief and "never the HTML alone" in brief
+    assert "open_page()" in brief and "seen(page)" in brief and "never on a word alone" in brief
     result = {"tests": [{"name": "tests/acceptance/test_acceptance.py::test_r4_loans_not_flagged", "outcome": "failed",
                          "requirement": "R4"},
                         {"name": "tests/acceptance/test_acceptance.py::test_r1_lists", "outcome": "passed"}]}

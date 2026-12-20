@@ -9,6 +9,8 @@ test, named `test_bank_<number>_...`.
    loan a negative balance is the amount owed, not an overdraft.
 2. Amounts in different currencies are never added into one total, and a ranking never compares them.
 3. Every amount shown equals the bank's to the cent, with its currency.
-4. When two operations give different figures for the same balance, the app says so rather than
-   showing one of them as the balance.
+4. When two operations give different figures for the same balance, the app says so for that account
+   and shows the other figure too, rather than showing one of them as the balance. The test finds an
+   account where the bank's two operations differ and looks for both figures on screen for that account;
+   when none differ, it cannot check.
 5. A count the app shows ("7 flagged") equals the number of rows it describes.

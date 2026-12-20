@@ -42,5 +42,14 @@ RUN cd /opt \
  && rm -rf dist .angular \
  && npm cache clean --force
 
+# A headless browser for the independent checks (docs/build-acceptance-tests-plan.md): bankcheck.open_page opens
+# the app's page as the officer does. Chromium's headless shell only, baked in because a worker has no network;
+# verify-host.sh proves it starts under gVisor with a run's limits.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+RUN pip install --no-cache-dir playwright==1.66.1 \
+ && playwright install --with-deps --only-shell chromium \
+ && rm -rf /var/lib/apt/lists/* \
+ && chmod -R a+rX /opt/pw-browsers
+
 USER 1000:1000
 WORKDIR /workspace
