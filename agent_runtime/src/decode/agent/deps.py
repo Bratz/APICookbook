@@ -26,10 +26,11 @@ if TYPE_CHECKING:
 
 
 def _default_active_agent() -> AgentDef:
-    """The default persona: ``build`` (full tool set; ADR-0003 §7). Lazy import avoids the cycle."""
-    from decode.agents import BUILD
+    """The default persona: ``build`` (full tool set; ADR-0003 §7), or the test writer's. Lazy import avoids the cycle."""
+    from decode.agents import BUILD, CHECKS
+    from decode.config.settings import settings
 
-    return BUILD
+    return CHECKS if settings.bancs_role == "checks" else BUILD
 
 
 # Resolve an ``ask_user`` question into the human's typed answer.

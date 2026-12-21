@@ -629,11 +629,13 @@ def test_an_angular_pages_linked_node_modules_and_build_cache_stay_out_of_the_re
 def test_the_test_writer_sees_the_spec_and_contract_alone_and_only_its_checks_come_back(tmp_path):
     build = tmp_path / "build"
     (build / "api").mkdir(parents=True)
-    for name in ("SPEC.md", "openapi.yaml", "app.py", "api/loans.py"):
+    (build / "steering").mkdir()
+    for name in ("SPEC.md", "openapi.yaml", "app.py", "api/loans.py", "steering/product.md", "steering/notes.txt"):
         (build / name).write_text("x\n")
     writer = tmp_path / "writer"
     projects.writer_copy(build, writer)
-    assert sorted(p.name for p in writer.iterdir()) == ["SPEC.md", "openapi.yaml"]
+    assert sorted(p.relative_to(writer).as_posix() for p in writer.rglob("*") if p.is_file()) == [
+        "SPEC.md", "openapi.yaml", "steering/product.md"]  # the project's own rules, never its code
 
     (writer / "tests" / "acceptance").mkdir(parents=True)
     (writer / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1_flags(): pass\n")
@@ -684,6 +686,11 @@ def test_the_writers_brief_and_the_reviewers_carry_the_checks():
     assert "never see" in brief and "test_r<number>_" in brief and "bank-checks.md" in brief and "pytest.skip" in brief
     assert "146020" in brief and "your own search found nothing" in brief and "share 300 bank calls" in brief
     assert "open_page()" in brief and "seen(page)" in brief and "never on a word alone" in brief
+    assert "/workspace/steering/" in brief and "25 model turns" in brief and "rules on writing code" in brief
+    follow_up = projects.acceptance_task(  # cookbook-api's note carries the builder's report: the writer never sees it
+        "This task follows on from your previous run in this chat.\nPrevious task: x\n\nTask: flag low balances\n"
+        "What you reported then (trimmed): I filtered posType 1\n\nNew task: fix the checks")
+    assert "posType" not in follow_up and "fix the checks" not in follow_up and "SPEC.md holds" in follow_up
     result = {"tests": [{"name": "tests/acceptance/test_acceptance.py::test_r4_loans_not_flagged", "outcome": "failed",
                          "requirement": "R4"},
                         {"name": "tests/acceptance/test_acceptance.py::test_r1_lists", "outcome": "passed"}]}

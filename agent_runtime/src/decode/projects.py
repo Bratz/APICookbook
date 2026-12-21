@@ -711,12 +711,14 @@ def is_open_build(workspace: Path) -> bool:
 
 
 def writer_copy(workspace: Path, target: Path) -> None:
-    """The test writer's whole view of the build: SPEC.md and openapi.yaml, nothing else."""
+    """The test writer's whole view of the build: SPEC.md, openapi.yaml and the project's own rules (steering/*.md)."""
     target.mkdir(parents=True, exist_ok=True)
-    for name in WRITER_INPUTS:
-        source = workspace / name
+    steering = workspace / "steering"
+    rules = sorted(steering.glob("*.md")) if steering.is_dir() and not steering.is_symlink() else []
+    for source in [workspace / name for name in WRITER_INPUTS] + rules:
         if source.is_file() and not source.is_symlink():
-            shutil.copyfile(source, target / name)
+            (target / source.relative_to(workspace)).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target / source.relative_to(workspace))
 
 
 def take_acceptance(writer: Path, workspace: Path) -> list[str]:
@@ -764,12 +766,19 @@ def has_acceptance(workspace: Path) -> bool:
 def acceptance_task(task: str) -> str:
     """The test writer's whole brief. It sees the task, SPEC.md and openapi.yaml, never the code."""
     asked = task.split(_TASK_START, 1)[-1].strip()
+    if FOLLOW_UP_NOTE in task:  # the backend's note on the run before carries the builder's own report: never the writer's
+        asked = "A change to an earlier build. SPEC.md holds its requirements as they stand now."
     return (
         "You are the independent test writer. Another agent built an app for the task below; you will never see "
         "its code, its tests or its answer, and that is the point: your tests check what the task and the "
         "requirements say, so a shared mistake cannot pass. /workspace holds only SPEC.md and openapi.yaml (when "
-        "the app has routes). Read them, then /steering/bank-checks.md (the house's banking checks), "
-        "/steering/product.md (the bank's rules) and /steering/bankcheck.py (the helper your tests import).\n"
+        "the app has routes), and the project's own rules in /workspace/steering/ when it has any: they win where they "
+        "differ from the house's. Read them, then /steering/bank-checks.md (the house's banking checks), "
+        "/steering/product.md (the bank's rules: what it says about data, codes, balances and amounts is what the app "
+        "must show; its rules on writing code and sending writes are the builder's) and /steering/bankcheck.py (the "
+        "helper your tests import).\n"
+        "- You have 25 model turns and 7 minutes; a run that ends with no test file leaves the build unchecked. "
+        "Write the file early and improve it.\n"
         "Write tests/acceptance/test_acceptance.py with pytest, and nothing else:\n"
         "- One test per requirement line of SPEC.md (R1, R2, ...), named test_r<number>_<what> with the R line in "
         "its assert message. Then one test per bank check that applies to this app, named test_bank_<number>_<what>.\n"
@@ -879,6 +888,7 @@ def pipeline_problem(text: str) -> str | None:
 # test results, never the builder's conversation. Its findings ride with the review; it changes nothing.
 _REVIEW_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 _TASK_START = "\n\nTask: "  # cookbook-api puts its project note before the visitor's task
+FOLLOW_UP_NOTE = "This task follows on from your previous run"  # cookbook-api's note on a follow-up (backend/build_routes.py)
 
 
 # What every review looks for in the code, whatever the task (docs/build-acceptance-tests-plan.md, part D).

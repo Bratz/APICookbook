@@ -1,4 +1,4 @@
-"""The two built-in personas: Build (the main agent) and Explore (the read-only subagent).
+"""The built-in personas: Build (the main agent), Checks (the test writer) and Explore (the read-only subagent).
 
 Each prompt is the bundled Markdown file under :mod:`decode.agents.builtin`, read as packaged data
 (:mod:`importlib.resources`) so it works from an installed wheel. Explore is spawned only via the
@@ -40,6 +40,13 @@ BUILD = AgentDef(
         "agent",
     ),
     prompt=_prompt("build"),
+)
+
+# The independent test writer (BANCS_ROLE=checks): its own persona, no subagents and no one to ask.
+CHECKS = AgentDef(
+    name="checks",
+    tools=("search_api", "get_endpoint", "get_body_schema", "read", "glob", "grep", "write", "edit", "bash", "todo_write"),
+    prompt=_prompt("checks"),
 )
 
 EXPLORE = AgentDef(name="explore", tools=("read", "glob", "grep", "lsp"), prompt=_prompt("explore"))

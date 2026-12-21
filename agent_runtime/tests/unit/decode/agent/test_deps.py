@@ -36,6 +36,10 @@ def test_agent_deps_active_agent_defaults_to_build(mocker):
     )
 
     assert deps.active_agent.name == "build"
+    mocker.patch("decode.config.settings.settings.bancs_role", "checks")  # the independent test writer
+    checks = AgentDeps(cwd=Path("."), resolve_user_question=_user_resolver).active_agent
+    assert checks.name == "checks" and "never see the build's code" in checks.prompt
+    assert "ask_user" not in checks.tools and "agent" not in checks.tools
 
 
 def test_agent_deps_active_agent_is_mutable(mocker):
