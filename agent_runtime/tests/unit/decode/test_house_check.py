@@ -114,6 +114,7 @@ def test_agents_md_names_only_files_that_exist_and_each_code_file_touched(tmp_pa
         "api/loans.py": "",
         "static/app.js": "",
         "conftest.py": "",
+        "tests/acceptance/test_acceptance.py": "",  # the runner's, not the build's to place
         "AGENTS.md": "# loans\n- Layout: app.py starts it; api/ holds the routes.\n- Gone: old.py did the paging.\n",
     }
     _rules(tmp_path, files)  # writes them
@@ -162,11 +163,11 @@ def test_a_build_that_changes_the_independent_checks_gets_a_miss(tmp_path):
     (tmp_path / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): assert True\n")
     misses = check.check(tmp_path, ["tests/acceptance/test_acceptance.py"])
     assert [m["rule"] for m in misses] == ["acceptance_edited"]
-    import hashlib  # as the runner wrote them (its .checks.sha256): not an edit, however git sees the files
+    import hashlib  # as the runner wrote them (its checks.sha256): not an edit, however git sees the files
     body = (tmp_path / "tests" / "acceptance" / "test_acceptance.py").read_bytes()
-    (tmp_path / "tests" / "acceptance" / ".checks.sha256").write_text(
+    (tmp_path / "tests" / "acceptance" / "checks.sha256").write_text(
         f"{hashlib.sha256(body).hexdigest()}  test_acceptance.py\n")
-    listed = ["tests/acceptance/test_acceptance.py", "tests/acceptance/.checks.sha256"]
+    listed = ["tests/acceptance/test_acceptance.py", "tests/acceptance/checks.sha256"]
     assert check.check(tmp_path, listed) == []
     (tmp_path / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): pass\n")
     assert [m["rule"] for m in check.check(tmp_path, listed)] == ["acceptance_edited"]

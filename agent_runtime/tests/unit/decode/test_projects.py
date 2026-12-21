@@ -645,9 +645,9 @@ def test_the_test_writer_sees_the_spec_and_contract_alone_and_only_its_checks_co
 
     paths = projects.take_acceptance(writer, build)
     assert paths == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py",
-                     "tests/acceptance/.checks.sha256"]
+                     "tests/acceptance/checks.sha256"]
     assert sorted(p.name for p in (build / "tests" / "acceptance").iterdir()) == [
-        ".checks.sha256", "bankcheck.py", "test_acceptance.py"]
+        "bankcheck.py", "checks.sha256", "test_acceptance.py"]
     assert "read-only proxy" in (build / "tests" / "acceptance" / "bankcheck.py").read_text()  # the house's helper
     assert (build / "app.py").read_text() == "x\n"
     assert projects.has_acceptance(build)
@@ -682,7 +682,7 @@ def test_the_writers_brief_and_the_reviewers_carry_the_checks():
     brief = projects.acceptance_task("Project note.\n\nTask: flag low balances")
     assert brief.endswith("Task: flag low balances") and "Project note" not in brief
     assert "never see" in brief and "test_r<number>_" in brief and "bank-checks.md" in brief and "pytest.skip" in brief
-    assert "146020" in brief and "your own search found nothing" in brief
+    assert "146020" in brief and "your own search found nothing" in brief and "share 300 bank calls" in brief
     assert "open_page()" in brief and "seen(page)" in brief and "never on a word alone" in brief
     result = {"tests": [{"name": "tests/acceptance/test_acceptance.py::test_r4_loans_not_flagged", "outcome": "failed",
                          "requirement": "R4"},

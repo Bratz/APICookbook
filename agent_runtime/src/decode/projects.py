@@ -700,7 +700,7 @@ def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
 # with the live bank as the answer key. The runner owns those files: it puts its copy back before every test run.
 ACCEPTANCE_DIR = "tests/acceptance"
 ACCEPTANCE_HELPER = "bankcheck.py"
-ACCEPTANCE_SUMS = ".checks.sha256"  # what the runner put there: check.py flags only a file that differs from it
+ACCEPTANCE_SUMS = "checks.sha256"  # what the runner put there: check.py flags only a file that differs from it
 _STEERING = Path(__file__).resolve().parents[2] / "steering"
 WRITER_INPUTS = ("SPEC.md", "openapi.yaml")  # all the writer sees of the build
 _MAX_ACCEPTANCE_FILES, _MAX_ACCEPTANCE_BYTES = 10, 200_000
@@ -780,6 +780,8 @@ def acceptance_task(task: str) -> str:
         "- Find records with GET calls (a list, a search), never by an id you invented. The house's example customer "
         "146020 is a real one to start from. Before you finish, run with curl every call your tests use to find "
         "records and see it return rows: a check that skips because your own search found nothing is your bug.\n"
+        "- Your curl calls and the test run share 300 bank calls, and a refused call fails a check. Start from a few "
+        "known records and never loop over the bank's whole customer or account list.\n"
         "- For what the officer sees, open the page with open_page() and use it as they would: you never see its "
         "code, so find fields and buttons by role and visible name (page.get_by_role(\"textbox\").first.fill(...), "
         "page.get_by_role(\"button\", name=re.compile(\"search\", re.I)).click()), then read seen(page), the text "

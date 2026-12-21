@@ -6038,6 +6038,14 @@
            } catch (e) {
                status.textContent = e.message;
            }
+           // a proxy in front can cut a long stream (seen at 15 minutes) while the run goes on: ask the run itself
+           while (!final) {
+               const response = await buildFetch(`/runs/${runId}`, {}, runKey).catch(() => null);
+               if (!response?.ok) break;
+               const run = await response.json();
+               if (run.status !== 'running') { final = run; break; }
+               await new Promise(resolve => setTimeout(resolve, 10000));
+           }
            stop.hidden = true;
            if (!final) { if (!status.textContent.trim()) status.textContent = 'The live view was cut off.'; return; }
            const summary = final.summary || {};

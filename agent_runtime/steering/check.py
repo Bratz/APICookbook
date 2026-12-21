@@ -147,10 +147,10 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
     has_store = (root / "store.py").is_file()
     paths = [p for p in paths if not SKIP_DIRS & set(p.split("/"))]
     sums = dict(  # the independent checks as the runner wrote them: only a file that differs was edited
-        reversed(line.split("  ", 1)) for line in read(f"{ACCEPTANCE_DIR}/.checks.sha256").splitlines() if "  " in line)
+        reversed(line.split("  ", 1)) for line in read(f"{ACCEPTANCE_DIR}/checks.sha256").splitlines() if "  " in line)
     for path in paths:  # the independent checks: the runner writes them, a build never does
         name = path.removeprefix(ACCEPTANCE_DIR + "/")
-        if path.startswith(ACCEPTANCE_DIR + "/") and name != ".checks.sha256" and (
+        if path.startswith(ACCEPTANCE_DIR + "/") and name != "checks.sha256" and (
                 not (root / path).is_file() or sums.get(name) != hashlib.sha256((root / path).read_bytes()).hexdigest()):
             miss("acceptance_edited", "Tests", path, 0,
                  "tests/acceptance/ holds the independent checks, written without seeing the code. "
@@ -326,8 +326,8 @@ def agents_md(root: Path, paths: list[str]) -> list[dict[str, object]]:
         if p.endswith((".py", ".js", ".html", ".css", ".sql")) and (root / p).is_file()
     ):
         parts = path.split("/")
-        if parts[-1] in ("conftest.py", "__init__.py"):  # boilerplate: nothing to say where it fits
-            continue
+        if parts[-1] in ("conftest.py", "__init__.py") or path.startswith(ACCEPTANCE_DIR + "/"):
+            continue  # boilerplate, or the independent checks the runner writes: nothing for the build to place
         if not (
             {path, parts[-1]} & named
             or {"/".join(parts[:i]) + "/" for i in range(1, len(parts))} & named

@@ -731,7 +731,7 @@ def test_an_open_build_gets_independent_checks_written_blind_and_run_read_only(t
     assert ran == [run]  # only the checks, on the checks' proxy (a plain run's own tests are not shown)
     assert body["acceptance"]["counts"]["failed"] == 1 and body["acceptance"]["cost_usd"] == 0.2
     assert body["acceptance"]["paths"] == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py",
-                                           "tests/acceptance/.checks.sha256"]
+                                           "tests/acceptance/checks.sha256"]
     assert body["summary"]["cost_usd"] == pytest.approx(0.3)  # the writer counts against the budget too
     workspace = run.directory / runner_mod.settings.sandbox_workspace_dir
     assert (workspace / "app.py").read_text() == "print(1)\n"  # the writer's own files never reach the build
