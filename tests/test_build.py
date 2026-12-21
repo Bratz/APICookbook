@@ -14,7 +14,7 @@ import zipfile
 import httpx
 import pytest
 
-from backend import build_pass, build_proxy, build_routes
+from backend import api_lookup, build_pass, build_proxy, build_routes
 
 BANK_CALLS: list[httpx.Request] = []
 
@@ -360,7 +360,8 @@ def test_a_follow_up_carries_the_runs_files_and_a_short_note(client, open_build,
             return httpx.Response(202, json={"id": "f" * 32})
         if path.endswith("/files"):
             return httpx.Response(200, json={"status": "completed", "skipped": 0, "files": [
-                {"path": "td.py", "content": f'B = "{old_private}/Core"\n'}]})
+                {"path": "td.py", "content": f'B = "{old_private}/Core"\n'},
+                {"path": "tests/acceptance/bankcheck.py", "content": f'# set BANK_URL ({api_lookup.BASE_URL})\n'}]})
         return httpx.Response(200, json={"status": "completed", "answer": f"Wrote td.py against {old_private}/Core."})
 
     monkeypatch.setattr(build_routes, "_call_runner", fake_runner)
@@ -370,7 +371,9 @@ def test_a_follow_up_carries_the_runs_files_and_a_short_note(client, open_build,
 
     assert second.status_code == 202
     new_private = build_proxy.public_base(build_routes._RUNS["f" * 32].token)
-    assert sent["files"] == [{"path": "td.py", "content": f'B = "{new_private}/Core"\n'}]  # the new run's proxy
+    assert sent["files"] == [{"path": "td.py", "content": f'B = "{new_private}/Core"\n'},  # the new run's proxy
+                             {"path": "tests/acceptance/bankcheck.py",  # the checks as written: their checksums hold
+                              "content": f'# set BANK_URL ({api_lookup.BASE_URL})\n'}]
     assert sent["task"].endswith("New task: add the interest rate")
     assert "Previous task: list deposits" in sent["task"] and "td.py" in sent["task"]
     assert old_private not in sent["task"]  # the old run's token never reaches the new run

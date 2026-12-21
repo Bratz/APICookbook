@@ -196,7 +196,9 @@ async def _follow_up(previous: PreviousRun, task: str, new_token: str) -> tuple[
     answer = response.json().get("answer", "") if response.status_code == 200 else ""
     answer = answer.replace(build_proxy.public_base(before.token), api_lookup.BASE_URL.removesuffix("/Core"))
     bank_root, proxy = api_lookup.BASE_URL.removesuffix("/Core"), build_proxy.public_base(new_token)
-    files = [{"path": f["path"], "content": f["content"].replace(bank_root, proxy)} for f in listing["files"]]
+    # the independent checks stay as the runner wrote them (they read BANK_URL), or their checksums no longer match
+    files = [{"path": f["path"], "content": f["content"] if f["path"].startswith("tests/acceptance/")
+              else f["content"].replace(bank_root, proxy)} for f in listing["files"]]
     names = ", ".join(f["path"] for f in files) or "none"
     note = (f"This task follows on from your previous run in this chat.\n"
             f"Previous task: {before.task[:NOTE_TASK_CHARS]}\n"
