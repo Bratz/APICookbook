@@ -1,6 +1,6 @@
 # Build & run: independent acceptance tests: plan
 
-Status: proposed 2026-12-16; the test writer, its place among the SDLC agents and part D added 2026-12-20. **A1, A2, C1 and D1 built 2026-12-20, not deployed** (see "As built" at the end); B1 and E1 not built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
+Status: proposed 2026-12-16; the test writer, its place among the SDLC agents and part D added 2026-12-20. **A1, A2, C1 and D1 built 2026-12-20 and live; tested on live builds 2026-12-21** (see "As built", "Live results" and "Known gaps" at the end); B1 and E1 not built · Builds on the three cards (`docs/build-design-plan.md`), the independent reviewer (`runner.py` `_review`) and the build eval's hidden tests (`evals/build/_hidden/hidden.py`)
 
 ## The problem
 
@@ -145,7 +145,7 @@ A1, B1 and C1 touch different files and can be built in that order in one change
 Built with the recommended answer to each decision: every open build (1), Sonnet 5.5 (2), a finding with a fix button (3), the five checks as a draft for the owner (4), SPEC.md and openapi.yaml (5), part D now (6).
 
 - **The checks' own proxy address.** cookbook-api opens a second, read-only token for each run (`build_proxy.new_run(read_only=True)`, 45 minutes): GETs pass, every write gets 403 at once and is never held or shown. The runner gets it as `check_proxy_url`; the test writer and the acceptance tests use only it, so a check can never put an approval card in front of the visitor. Both tokens end together.
-- **The test writer** is a `decode run` like the reviewer, not a selectable agent file: `decode run` has no agent option, so its brief is `projects.acceptance_task`. It runs with `BANCS_ROLE=checks`, which gives it short read-only bank instructions in place of the build agent's.
+- **The test writer** is a `decode run` like the reviewer: its brief is `projects.acceptance_task`. It runs with `BANCS_ROLE=checks`, which gives it short read-only bank instructions in place of the build agent's and, since 2026-12-21, its own persona (`agents/builtin/checks.md`, no `ask_user`, no subagents) in place of `build.md`.
 - **When it runs:** after the build's own tests, for an open build (SPEC.md in the workspace), when there are no checks yet, or when the run changed SPEC.md, openapi.yaml or tests/acceptance/. Otherwise the existing checks run again, for free.
 - **The tests** start the app from preview.json and call it over HTTP, as the build eval's hidden tests do, through `steering/bankcheck.py` (copied beside them). The build's own tests run with `--ignore=tests/acceptance`.
 - **Protection:** a project run's tests/acceptance/ is put back from its first commit before the tests; check.py's `acceptance_edited` tells the agent while it works.
@@ -161,3 +161,25 @@ Not built:
 - **B1** (fixtures from the proxy): the build's own tests would need a fixed way to name and find the recorded answers while the run is still going; that needs a decision before code.
 - **E1** (seeded bugs in the build eval): a paid eval run; it measures A, C and D once they are deployed.
 - **The requirements card** is not given to the writer separately: SPEC.md holds the R lines it names.
+
+## Live results and fixes (2026-12-21)
+
+The fix button worked on every build where a check failed (four): a database lock in a watchlist, customers with no accounts in a teller lookup, CASA accounts dropped by a type-code filter in an exposure page, and an unknown customer answered as "the bank refused" (502) instead of "not found" (404) in an overdue-loans page. Each was a real bug in the app. Builds where every check passed (term deposits, loan collections, account statement) showed no button, as designed.
+
+Fixed along the way:
+- **A long run's result** reached the page only through the live stream, which a proxy closed at about 15 minutes. The page now asks the run itself when the stream ends without a result.
+- **The checksum file** is `tests/acceptance/checks.sha256`, not a hidden name: the file list skips hidden names, so follow-ups and saved projects lost it. A follow-up also no longer swaps the bank's address inside `tests/acceptance/`, which changed `bankcheck.py` and broke its checksum.
+- **The writer's brief:** its curl calls and the test run share the checks' 300 bank calls; start from known records, never loop over the bank's whole list. It also names its 25 turns and 7 minutes, and which parts of product.md apply to tests.
+- **What the writer sees:** in a follow-up only "SPEC.md holds the requirements", never the backend's note with the builder's earlier report; and the project's own `steering/*.md`, never its code.
+
+## Known gaps (2026-12-21)
+
+Left on purpose; each waits for a reason to fix it, not another paid test build.
+- **Not yet seen live:** the page's recovery after a stream cut (needs a run over 15 minutes), and the checksum in a follow-up that changes no check (should show no "edited" notice). Both are covered by unit tests.
+- **Page checks that read the page's code.** The writer still checks some page behaviour with `page_text()` (a label, "Loading", a CSS width) rather than what the officer sees. The brief allows it for what the code holds; it is weaker than `seen(page)`.
+- **Amounts with two decimals.** Written checks and `money()` assume two decimal places; a KWD (three) or JPY (none) account would be compared wrongly.
+- **Fixes can map errors broadly.** The overdue-loans fix turned every 400 or 404 from the bank's loan list into "not found". Right for that call, which takes only a customer ID, but a check cannot tell a broad mapping from an exact one.
+- **A failure the checks cannot cause.** A check can only read, so "the bank failed" (502) cannot be provoked; the writer skips that part. The build's own tests on recorded answers are the only cover.
+- **Bank checks the bank's data rarely meets.** Bank check 4 (two operations disagree) and status codes such as dormant or frozen often find no example in the demo bank, so they show as "could not check".
+- **Cost.** A build with checks now costs about $2–4.50 (the writer about $0.33 of it; a fix run $0.16–0.32), more than the $0.20–0.50 for the writer this plan expected, because builds themselves grew. The caps count it all.
+- **Still not built:** B1 (fixtures from the proxy) and E1 (seeded bugs in the build eval). E1 is the way to measure the checks further without live builds.
