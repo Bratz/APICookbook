@@ -8,6 +8,7 @@ and shows the misses in the review. Standard library only: it runs in the sandbo
 
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 import sys
@@ -145,8 +146,12 @@ def check(root: Path, paths: list[str], steering: Path | None = None) -> list[di
     has_bank = (root / "bank.py").is_file()
     has_store = (root / "store.py").is_file()
     paths = [p for p in paths if not SKIP_DIRS & set(p.split("/"))]
+    sums = dict(  # the independent checks as the runner wrote them: only a file that differs was edited
+        reversed(line.split("  ", 1)) for line in read(f"{ACCEPTANCE_DIR}/.checks.sha256").splitlines() if "  " in line)
     for path in paths:  # the independent checks: the runner writes them, a build never does
-        if path.startswith(ACCEPTANCE_DIR + "/"):
+        name = path.removeprefix(ACCEPTANCE_DIR + "/")
+        if path.startswith(ACCEPTANCE_DIR + "/") and name != ".checks.sha256" and (
+                not (root / path).is_file() or sums.get(name) != hashlib.sha256((root / path).read_bytes()).hexdigest()):
             miss("acceptance_edited", "Tests", path, 0,
                  "tests/acceptance/ holds the independent checks, written without seeing the code. "
                  "Do not change them: the runner puts them back before every test run. Fix the code instead.")

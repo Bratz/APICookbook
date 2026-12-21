@@ -162,3 +162,22 @@ def test_a_build_that_changes_the_independent_checks_gets_a_miss(tmp_path):
     (tmp_path / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): assert True\n")
     misses = check.check(tmp_path, ["tests/acceptance/test_acceptance.py"])
     assert [m["rule"] for m in misses] == ["acceptance_edited"]
+    import hashlib  # as the runner wrote them (its .checks.sha256): not an edit, however git sees the files
+    body = (tmp_path / "tests" / "acceptance" / "test_acceptance.py").read_bytes()
+    (tmp_path / "tests" / "acceptance" / ".checks.sha256").write_text(
+        f"{hashlib.sha256(body).hexdigest()}  test_acceptance.py\n")
+    listed = ["tests/acceptance/test_acceptance.py", "tests/acceptance/.checks.sha256"]
+    assert check.check(tmp_path, listed) == []
+    (tmp_path / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): pass\n")
+    assert [m["rule"] for m in check.check(tmp_path, listed)] == ["acceptance_edited"]
+
+
+def test_the_checks_as_the_runner_wrote_them_are_no_edit(tmp_path):
+    writer, build = tmp_path / "writer", tmp_path / "build"
+    (writer / "tests" / "acceptance").mkdir(parents=True)
+    (writer / "tests" / "acceptance" / "test_acceptance.py").write_text("def test_r1(): assert True\n")
+    build.mkdir()
+    paths = projects.take_acceptance(writer, build)
+    assert check.check(build, paths) == []
+    (build / "tests" / "acceptance" / "bankcheck.py").write_text("# weakened\n")
+    assert [m["path"] for m in check.check(build, paths)] == ["tests/acceptance/bankcheck.py"]

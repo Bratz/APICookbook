@@ -644,8 +644,10 @@ def test_the_test_writer_sees_the_spec_and_contract_alone_and_only_its_checks_co
     (build / "tests" / "acceptance" / "test_old.py").write_text("old checks go")
 
     paths = projects.take_acceptance(writer, build)
-    assert paths == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py"]
-    assert sorted(p.name for p in (build / "tests" / "acceptance").iterdir()) == ["bankcheck.py", "test_acceptance.py"]
+    assert paths == ["tests/acceptance/test_acceptance.py", "tests/acceptance/bankcheck.py",
+                     "tests/acceptance/.checks.sha256"]
+    assert sorted(p.name for p in (build / "tests" / "acceptance").iterdir()) == [
+        ".checks.sha256", "bankcheck.py", "test_acceptance.py"]
     assert "read-only proxy" in (build / "tests" / "acceptance" / "bankcheck.py").read_text()  # the house's helper
     assert (build / "app.py").read_text() == "x\n"
     assert projects.has_acceptance(build)

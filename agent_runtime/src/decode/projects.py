@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -699,6 +700,7 @@ def load_tests(directory: Path, run_id: str) -> dict[str, Any] | None:
 # with the live bank as the answer key. The runner owns those files: it puts its copy back before every test run.
 ACCEPTANCE_DIR = "tests/acceptance"
 ACCEPTANCE_HELPER = "bankcheck.py"
+ACCEPTANCE_SUMS = ".checks.sha256"  # what the runner put there: check.py flags only a file that differs from it
 _STEERING = Path(__file__).resolve().parents[2] / "steering"
 WRITER_INPUTS = ("SPEC.md", "openapi.yaml")  # all the writer sees of the build
 _MAX_ACCEPTANCE_FILES, _MAX_ACCEPTANCE_BYTES = 10, 200_000
@@ -739,7 +741,10 @@ def take_acceptance(writer: Path, workspace: Path) -> list[str]:
     for path in picked:
         shutil.copyfile(path, target / path.name)
     shutil.copyfile(_STEERING / ACCEPTANCE_HELPER, target / ACCEPTANCE_HELPER)
-    return [f"{ACCEPTANCE_DIR}/{p.name}" for p in picked] + [f"{ACCEPTANCE_DIR}/{ACCEPTANCE_HELPER}"]
+    names = [p.name for p in picked] + [ACCEPTANCE_HELPER]
+    (target / ACCEPTANCE_SUMS).write_text(
+        "".join(f"{hashlib.sha256((target / n).read_bytes()).hexdigest()}  {n}\n" for n in names), encoding="utf-8")
+    return [f"{ACCEPTANCE_DIR}/{n}" for n in [*names, ACCEPTANCE_SUMS]]
 
 
 def restore_acceptance(workspace: Path, start: str) -> None:
