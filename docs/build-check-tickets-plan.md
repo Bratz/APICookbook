@@ -1,6 +1,6 @@
 # Check tickets: a record for each failed check, kept in the project's git
 
-Status: proposed, 2026-12-22. Nothing built. Follows `docs/build-acceptance-tests-plan.md`.
+Status: decided, 2026-12-22 (the owner's answers are under Decisions). Nothing built. Follows `docs/build-acceptance-tests-plan.md`.
 
 ## The problem
 
@@ -101,6 +101,8 @@ an unknown customer got 502, not 404.
   - Fixed is set only by a passing rerun.
   - Won't fix and Check wrong are set only by the user on the review screen, with a note and their name.
     Check wrong is where the builder's "this check misreads SPEC.md" goes: it proposes, you decide.
+  - **Check wrong sends the check back to the test writer** (see below). It is a waiting status: the
+    ticket stays there until the rewritten check has run.
   - A could-not-check result opens no ticket; it is listed as today.
 - **`modified_files`** holds the files the builder says the fix touched. It drives the accept rule below.
 - **Notes** is the ticket's history, one line per change, newest last. It also keeps the user's note on
@@ -117,7 +119,24 @@ an unknown customer got 502, not 404.
 | The builder's answer | `tools/bancs.py`, follow-up rules | one line per ticket: `CHK-5: fixed in <files>` or `CHK-5: check is wrong, because …`; the runner copies it into the ticket's Notes and `modified_files` |
 | Trailers on accept | `projects.py` accept (about line 1254) | for each ticket that went to Fixed in this run and whose files were all accepted, add `Fixes:`; add one `Checked-by:` |
 | Review screen | `frontend/index.html`, `projects.review` | tickets beside the diff: id, title, outcome; buttons Won't fix and Check wrong, each asking for a note |
-| A run outside a project | the run's files | the ticket files come back in the zip; no history until it is saved as a project |
+| Check wrong | `runner.py`, `projects.acceptance_task` | a test-writer run for one check, with its code, its failure and the user's note; only that function may change; then the checks rerun |
+| A run outside a project | the run's files, `frontend/index.html` | the checks box lists each ticket with its status, and the ticket files come in the zip; no history until it is saved as a project |
+
+### Check wrong: the test writer rewrites the check
+
+When you mark a ticket Check wrong, with a note, the runner starts a test-writer run for that one check:
+
+- **What the writer gets:** its usual brief and inputs (SPEC.md, openapi.yaml, the project's rules, never
+  the code), plus the check's current code, the failure it reported and your note. It may change only that
+  test function in `tests/acceptance/`; the runner refuses any other change and writes the new
+  `checks.sha256`.
+- **Then the checks run again.** If the rewritten check passes, the ticket closes as Fixed, with "check
+  rewritten" in its Notes. If it still fails, the ticket goes back to Open, and you choose again: fix the
+  app, Won't fix, or Check wrong once more.
+- **No limit on rewrites,** as decided. Each one is a paid test-writer run (Sonnet 5.5, at most 25 model
+  requests) and counts against the day's and the user's caps; the button shows that before you click.
+- **The accepted commit says so:** `Check-rewritten: CHK-5 test_r5_unknown_customer_404` in place of
+  `Fixes:`, so the history tells a fixed app from a changed check.
 
 ### Accepting part of a fix
 
@@ -170,21 +189,25 @@ accepted. Otherwise it stays Fixing and goes back to Open at the next run.
 3. **Trailers on accept.** *Done when:* a test accepts a run with two Fixed tickets and one file refused,
    and `git log` shows exactly the one `Fixes:` line it should.
 4. **The builder's answer.** One rule in `tools/bancs.py`. Needs the owner's yes (agent_runtime).
-5. **The page:** the fix button's task, "Fix this one", tickets on the review screen. *Done when:* checked
+5. **Check wrong.** The one-check writer run, the rule that only that function changes, the rerun, and
+   the `Check-rewritten:` trailer. *Done when:* test_runner covers a rewrite that passes, one that still
+   fails, and a writer that touches another test (refused).
+6. **The page:** the fix button's task, "Fix this one", tickets on the review screen and in a one-off
+   run's checks box, and Check wrong with its cost shown. *Done when:* checked
    on the live site at 1280 x 800 against a saved review, with no paid run.
-6. **One live trial**, only with a yes and a spend limit of $5: a project build with a known failing check,
+7. **One live trial**, only with a yes and a spend limit of $5: a project build with a known failing check,
    the fix button, accept, then `git log --grep Fixes:` on the project, and `backlog task list --json` run
    once by hand on a copy to show Backlog.md reads our files.
 
-About a day for steps 1 to 5. Steps 1 to 3 change nothing a visitor sees.
+About a day and a half for steps 1 to 6. Steps 1 to 3 change nothing a visitor sees.
 
-## Decisions for the owner
+## Decisions (the owner, 2026-12-22)
 
-1. The folder: `backlog/` at the project's root (proposed, Backlog.md's default, so its tools find it), or
-   under `tests/acceptance/backlog/` so it sits with the checks.
-2. Whether Check wrong should also send the check back to the test writer to rewrite, or only record the
-   decision.
-3. Whether the trailers go on the accepted commit only (proposed) or also on the run's parked commit.
-4. Whether a run outside a project should show its tickets on the page, or only in the zip.
-5. Whether the MIT/Apache rule also covers tools run on our hosts but never shipped, such as git-bug
-   (GPL v3). It matters only if a Jira or GitLab bridge is wanted later.
+1. **The folder:** `backlog/` at the project's root, Backlog.md's default, so its tools find the tickets.
+   The runner protects `backlog/tasks/chk-*` itself.
+2. **Check wrong** sends the check back to the test writer to rewrite, then the checks rerun. Rewrites are
+   not limited: each is a paid run, shown before the click.
+3. **The trailers** go on the accepted commit only.
+4. **A run outside a project** shows its tickets on the page and in the zip.
+5. **The licence rule stays MIT/Apache only,** for tools run on our hosts too. git-bug is out; look again
+   only if a bank asks for a Jira or GitLab link.
